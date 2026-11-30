@@ -10,6 +10,7 @@ const MUPG_NAME = [null,
   ['塔盾', '液压重拳', '王牌 · 金角'],
   ['流线座舱', '翼下导弹', '王牌 · 光翼'],
   ['反应装甲', '主炮', '王牌 · 雷达'],
+  ['加力燃烧室', '双联磁轨炮', '王牌 · 雷翼'], /* (round 52) 雷霆 */
 ];
 function mechUpgBuild(J) {
   const M = MECHS[J.k] || MECHS[4], Lm = (c, e) => new THREE.MeshLambertMaterial({ color: c, emissive: e || '#000000' });
@@ -178,6 +179,21 @@ function mechUpgBuild(J) {
     anim(2, (p, dt, sp, mx) => { pn.rotation.y = Math.sin(W.t * 4) * 0.35; ant.rotation.z = Math.sin(W.t * 3.1) * 0.04 - 0.08 * clamp(sp / mx, 0, 1); });
   }
   [0, 1, 2].forEach(q => u[q].forEach(o => o.traverse(m => { if (m.isMesh && !m.material.transparent && m.material.type !== 'MeshBasicMaterial') m.castShadow = true; })));
+  if (k === 7) { // ---------------- (round 52) 雷霆: the fighter mech ----------------
+    const wing = Lm('#c3cad3'), red = Lm('#d03a2a', '#200000'), blue = add2('#7fd8ff'), gold2 = Lm('#f2c232', '#5a3a00');
+    // Lv1 加力燃烧室: bigger afterburner rings on both engines (blue glow), swept shoulder plates, red knee fins
+    const rings = []; for (const s of [-1, 1]) { const g2 = G(0, ch, -0.5, -0.24, s * 0.2); C(0, g2, steel, 0.17, 0.19, 0.12, 0, 0, 0, 'y', 16); const b2 = C(0, g2, blue, 0.13, 0.13, 0.02, 0, -0.07, 0, 'y', 16); rings.push(b2); }
+    for (const a of AR) { R(0, a.sh, wing, 0.36, 0.06, 0.3, 0.02, 0, 0.18, a.s * 0.05, 0, 0, a.s * 0.25); R(0, a.sh, red, 0.32, 0.03, 0.06, 0.01, 0, 0.22, a.s * 0.18, 0, 0, a.s * 0.25); }
+    for (const L of LG) R(0, L.kn, red, 0.06, 0.2, 0.14, 0.02, 0.15, 0.02, 0, -0.4);
+    anim(0, () => { const t = W.t * 10; rings.forEach((m, i) => { m.scale.setScalar(0.9 + 0.12 * Math.sin(t + i)); }); });
+    // Lv2 双联磁轨炮: a second rail cannon on the left forearm, a small missile rack on each shoulder
+    const LA = AR.find(a => a.s === 1); if (J.rail && LA) { const r2 = J.rail.clone(true); r2.position.copy(J.rail.position); (LA.fa || LA.el).add(r2); u[1].push(r2); }
+    for (const s of [-1, 1]) { const rk = G(1, ch, -0.12, 0.86, s * 0.34); R(1, rk, dark, 0.34, 0.16, 0.2, 0.03, 0, 0, 0); for (let q = 0; q < 3; q++) { C(1, rk, wing, 0.03, 0.03, 0.34, 0.04, 0.05, (q - 1) * 0.06, 'x', 8); C(1, rk, red, 0.03, 0.0, 0.06, 0.24, 0.05, (q - 1) * 0.06, 'x', 8); } }
+    // Lv3 王牌 · 雷翼: crackling lightning wings spread behind it, a gold crest on the helmet, gold wing edges
+    const lw = [], bl3 = add2('#bfe6ff'); for (const s of [-1, 1]) { const w2 = G(2, ch, -0.5, 0.62, s * 0.24, 0.5, s * 0.2, s * 0.75); for (let q = 0; q < 4; q++) { const m = B(2, w2, bl3, 0.08, 0.03, 0.9 - q * 0.14, -0.14 - q * 0.16, 0, s * (0.5 - q * 0.04), 0, s * (0.15 + q * 0.12)); lw.push(m); } B(2, w2, gold2, 0.5, 0.04, 0.06, -0.3, 0.02, s * 1.0); }
+    if (hd) { R(2, hd, gold2, 0.06, 0.24, 0.04, 0.02, 0.05, 0.42, 0, 0.3); R(2, hd, gold2, 0.3, 0.04, 0.05, 0.02, 0.1, 0.33, 0, 0.1); }
+    anim(2, () => { const t = W.t * 20; lw.forEach((m, i) => { m.material.opacity = 0.35 + 0.35 * Math.abs(Math.sin(t * 0.7 + i * 1.3)); m.scale.x = 0.8 + 0.4 * Math.abs(Math.sin(t + i)); }); });
+  }
   return u;
 }
 function mechUpgTick(J, p, dt, sp, mx) { if (!J.upgA || !J._ul) return; for (const f of J.upgA) if (J._ul > f.lv) f(p, dt, sp, mx || 1); }

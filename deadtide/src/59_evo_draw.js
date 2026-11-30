@@ -774,8 +774,45 @@ function bearTick(p, g, dt, ev = 9) {
 }
 
 
-const BEAST_S = [0, 1.3, 1.25, 1.25, 1.3, 1.25, 1.25]; // overall size per beast
-const BEAST_MK = [null, mkSnake, mkDragon, mkRabbit, mkTurtle, mkPhoenix, mkBear], BEAST_TICK = [null, snakeTick, dragonTick, rabbitTick, turtleTick, phoenixTick, bearTick];
+const BEAST_S = [0, 1.3, 1.25, 1.25, 1.3, 1.25, 1.25, 1.3]; /* (round 52) + 雷鹏 */ // overall size per beast
+/* ---------- (round 52) 雷鹏: a storm roc — a dark-blue body with a pale belly, a gold hooked beak, a crest of three lightning spikes,
+   two great wings of layered feathers striped with yellow lightning, a fanned tail, steel talons; it skims low and crackles ---------- */
+function mkRoc(E) {
+  const g = new THREE.Group(), U = { k: 7, wings: [], tail: [] }; g.userData = U; const rig = new THREE.Group(); g.add(rig); U.rig = rig;
+  const L = (c, e) => new THREE.MeshLambertMaterial({ color: c, emissive: e || '#000000' }), body = L('#2f4c9c', '#060a20'), dark = L('#16204a'), belly = L('#c9d6f0'), gold = L('#ffcf4a', '#3a2400'), steel = L('#9aa5b1');
+  const bolt = new THREE.MeshBasicMaterial({ color: '#ffe85a' }), aura = new THREE.MeshBasicMaterial({ color: '#9fd8ff', transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false });
+  const M = (geo, mat, par, x, y, z, rx, ry, rz, sx, sy, sz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); m.rotation.set(rx || 0, ry || 0, rz || 0); if (sx) m.scale.set(sx, sy || sx, sz || sx); (par || rig).add(m); return m; };
+  M(new THREE.SphereGeometry(0.42, 20, 14), body, rig, 0, 1.05, 0, 0, 0, 0.15, 1.35, 0.85, 0.9); M(new THREE.SphereGeometry(0.3, 16, 12), belly, rig, 0.12, 0.92, 0, 0, 0, 0.2, 1.3, 0.8, 0.85);
+  const neck = new THREE.Group(); neck.position.set(0.45, 1.25, 0); rig.add(neck); U.neck = neck; M(new THREE.CylinderGeometry(0.15, 0.2, 0.38, 12), body, neck, 0.08, 0.1, 0, 0, 0, -0.7);
+  const head = new THREE.Group(); head.position.set(0.24, 0.26, 0); neck.add(head); U.head = head; M(new THREE.SphereGeometry(0.19, 16, 12), body, head, 0, 0, 0, 0, 0, 0, 1.2, 0.95, 0.9);
+  M(new THREE.ConeGeometry(0.075, 0.3, 10), gold, head, 0.3, -0.02, 0, 0, 0, -Math.PI / 2 - 0.35); U.jaw = M(new THREE.ConeGeometry(0.05, 0.18, 8), gold, head, 0.24, -0.08, 0, 0, 0, -Math.PI / 2 + 0.2);
+  for (const z of [-1, 1]) { M(new THREE.SphereGeometry(0.04, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffe85a' }), head, 0.13, 0.05, z * 0.12); M(new THREE.SphereGeometry(0.018, 6, 4), L('#000'), head, 0.155, 0.055, z * 0.135); }
+  for (let q = 0; q < 3; q++) { const c = new THREE.Group(); c.position.set(-0.08 - q * 0.06, 0.15, 0); c.rotation.z = 0.7 + q * 0.25; head.add(c); M(new THREE.BoxGeometry(0.05, 0.2 - q * 0.03, 0.03), bolt, c, 0, 0.1, 0, 0, 0, 0.35); M(new THREE.BoxGeometry(0.05, 0.16 - q * 0.02, 0.03), bolt, c, 0.04, 0.24 - q * 0.02, 0, 0, 0, -0.4); }
+  for (const z of [-1, 1]) { const sh = new THREE.Group(); sh.position.set(0.1, 1.18, z * 0.24); rig.add(sh); const arm = new THREE.Group(); sh.add(arm); M(new THREE.BoxGeometry(0.5, 0.08, 0.7), body, arm, -0.05, 0, z * 0.35);
+    const hand = new THREE.Group(); hand.position.set(-0.05, 0, z * 0.7); arm.add(hand); const fe = [];
+    for (let q = 0; q < 7; q++) { const f = new THREE.Group(); f.position.set(0.12 - q * 0.08, 0, z * (0.05 + q * 0.04)); f.rotation.y = z * (0.05 + q * 0.22); hand.add(f); const len = 0.75 - Math.abs(q - 2) * 0.06;
+      M(new THREE.BoxGeometry(0.16, 0.03, len), q % 2 ? dark : body, f, 0, 0, z * len / 2); M(new THREE.BoxGeometry(0.03, 0.035, len * 0.7), bolt, f, 0.03, 0.005, z * len * 0.45); fe.push(f); }
+    for (let q = 0; q < 5; q++) M(new THREE.BoxGeometry(0.22, 0.035, 0.42), q % 2 ? body : dark, arm, -0.22 - q * 0.02, -0.02, z * (0.15 + q * 0.12), 0, z * 0.5);
+    U.wings.push({ sh, arm, hand, fe, z }); }
+  const tl = new THREE.Group(); tl.position.set(-0.5, 1.02, 0); rig.add(tl); U.tl = tl;
+  for (let k = 0; k < 5; k++) { const f = new THREE.Group(); f.rotation.y = (k - 2) * 0.28; tl.add(f); M(new THREE.BoxGeometry(0.7, 0.03, 0.16), k % 2 ? dark : body, f, -0.35, 0, 0); M(new THREE.BoxGeometry(0.4, 0.035, 0.035), bolt, f, -0.4, 0.01, 0); U.tail.push(f); }
+  for (const z of [-1, 1]) { const lg = new THREE.Group(); lg.position.set(0.05, 0.72, z * 0.16); rig.add(lg); M(new THREE.CylinderGeometry(0.05, 0.04, 0.4, 8), gold, lg, 0, -0.2, 0); for (let q = 0; q < 3; q++) M(new THREE.ConeGeometry(0.025, 0.14, 6), steel, lg, 0.06, -0.42, (q - 1) * 0.05, 0, 0, -Math.PI / 2 - 0.4); }
+  U.aura = M(new THREE.SphereGeometry(0.7, 16, 12), aura, rig, 0, 1.05, 0, 0, 0, 0, 1.7, 0.9, 1.4);
+  return g;
+}
+function rocTick(p, g, dt, ev = 9) {
+  const U = g.userData, sp = p._spd || 0, wt = W.t + p.i * 1.3, t = p._mpT != null ? p._mpT : 9, sT = p._msK === 'storm' && p._msT != null ? p._msT : 9;
+  const beat = t < 0.1 ? ease(t / 0.1) : t < 0.35 ? 1 - ease((t - 0.1) / 0.25) : 0, rise = sT < 0.4 ? ease(sT / 0.4) : sT < 1.7 ? 1 : sT < 2.2 ? 1 - ease((sT - 1.7) / 0.5) : 0;
+  const born = ev < 1.2 ? ev : 9, grow = born < 0.6 ? 0.3 + 0.7 * ease(born / 0.6) : 1, fr = 4.5 + sp * 0.5 + rise * 3, fl = Math.sin(wt * fr);
+  for (const Wg of U.wings) { const s = Wg.z; Wg.sh.rotation.set(-s * ((fl * 0.55 + 0.25) * (1 - beat) + beat * 0.9 + rise * 0.3), -s * (beat * 0.7 - 0.1), 0); Wg.hand.rotation.set(-s * Math.sin(wt * fr - 0.8) * 0.35, 0, 0);
+    Wg.fe.forEach((f, i) => { f.rotation.y = s * (0.05 + i * 0.22) * (1 + beat * 0.3); }); }
+  U.rig.position.y = 0.35 + fl * 0.07 + rise * 2.4; U.rig.rotation.z = -clamp(sp * 0.035, 0, 0.22) + beat * 0.15; U.rig.scale.setScalar(grow);
+  U.neck.rotation.z = Math.sin(wt * 0.8) * 0.08 - beat * 0.25; U.head.rotation.z = Math.sin(wt * 1.4) * 0.06 + beat * 0.2; U.jaw.rotation.z = -Math.PI / 2 + 0.2 - (beat * 0.5 + rise * 0.4);
+  U.tail.forEach((f, k) => { f.rotation.z = Math.sin(wt * 2 + k) * 0.08 - clamp(sp * 0.03, 0, 0.15); });
+  U.aura.material.opacity = 0.015 + beat * 0.08 + rise * 0.06 + Math.abs(Math.sin(W.t * 13)) * 0.015;
+  if (FXR() < dt * (14 + beat * 60 + rise * 40)) { const Wg = U.wings[(FXR() * 2) | 0]; Wg.hand.getWorldPosition(EVW); addP({ x: EVW.x + frnd(-0.3, 0.3), y: EVW.z + frnd(-0.3, 0.3), z: EVW.y, vx: frnd(-1.5, 1.5), vy: frnd(-1.5, 1.5), vz: frnd(-0.5, 1), g: 0, col: FXR() < 0.5 ? '#ffe85a' : '#bfe6ff', s: 0.07, life: 0.25, glow: 1 }); }
+}
+const BEAST_MK = [null, mkSnake, mkDragon, mkRabbit, mkTurtle, mkPhoenix, mkBear, mkRoc], BEAST_TICK = [null, snakeTick, dragonTick, rabbitTick, turtleTick, phoenixTick, bearTick, rocTick];
 function mkBeast(v) { const E = EVO[v], g = BEAST_MK[v](E), root = new THREE.Group(); root.add(g); root.userData = { k: v, g, S: BEAST_S[v] }; g.scale.setScalar(BEAST_S[v]); root.traverse(o => { if (o.isMesh && o.material.blending !== THREE.AdditiveBlending) o.castShadow = true; }); return root; }
 // mech ↔ beast: returns how much of the mech to show (1 = all, 0 = hidden)
 function evoDraw(p, m, dt) {

@@ -93,9 +93,12 @@ function whirlFunnels() { const L = RND.whirls || []; let n = 0;
     F.children[0].rotation.y = W.t * 5; F.children[1].rotation.y = -W.t * 7; F.children[2].rotation.y = W.t * 3; F.children.forEach((c, i) => { c.material.opacity = c.userData.op * k * (1 + 0.15 * Math.sin(W.t * 11 + i * 2)); c.scale.x = c.scale.z = 1 + 0.06 * Math.sin(W.t * 9 + i); }); n++; }
   for (let i = n; i < WFUN.length; i++) WFUN[i].visible = false; }
 /* ================= (round 44) anti-air throws: what a melee mech / beast sends up at a flyer it can't reach ================= */
-const AAK = { blade: ['#ffa040', '#ffffff', 'cres'], shield: ['#5fe0ff', '#cfefff', 'ring'], venom: ['#7dff5a', '#d8ff90', 'ball'], fire: ['#ff7a2a', '#ffd27a', 'ball'], moon: ['#cfe8ff', '#ffffff', 'cres'], water: ['#5ab8ff', '#e0f4ff', 'ball'], rock: ['#8a7a60', '#c8b898', 'rock'] };
+const AAK = { blade: ['#ffa040', '#ffffff', 'cres'], shield: ['#5fe0ff', '#cfefff', 'ring'], venom: ['#7dff5a', '#d8ff90', 'ball'], fire: ['#ff7a2a', '#ffd27a', 'ball'], moon: ['#cfe8ff', '#ffffff', 'cres'], water: ['#5ab8ff', '#e0f4ff', 'ball'], rock: ['#8a7a60', '#c8b898', 'rock'], missile: ['#ffb35a', '#ffffff', 'missile'] }; /* (round 52) the fighter's missiles */
 function aaFxTick(dt) { if (!RND.aas || !RND.aas.length) return;
-  for (const r of RND.aas) { r.t += dt; const u = Math.min(1, r.t / r.T), x = lerp(r.x, r.e[0], u), y = lerp(r.y, r.e[1], u), z = lerp(r.z, r.e[2], u) + Math.sin(u * Math.PI) * (r.kd === 'rock' ? 0.8 : 0.2), K = AAK[r.kd] || AAK.fire, yaw = Math.atan2(r.e[1] - r.y, r.e[0] - r.x);
+  for (const r of RND.aas) { r.t += dt; if (r.t < 0) continue; const u = Math.min(1, r.t / r.T), x = lerp(r.x, r.e[0], u), y = lerp(r.y, r.e[1], u), z = lerp(r.z, r.e[2], u) + Math.sin(u * Math.PI) * (r.kd === 'rock' ? 0.8 : 0.2), K = AAK[r.kd] || AAK.fire, yaw = Math.atan2(r.e[1] - r.y, r.e[0] - r.x);
+    if (K[2] === 'missile') { const sd = r.s || 1, px = -Math.sin(yaw) * Math.sin(u * Math.PI) * 1.3 * sd, py = Math.cos(yaw) * Math.sin(u * Math.PI) * 1.3 * sd, mx = x + px, my = y + py, mz = z + Math.sin(u * Math.PI) * 0.8; /* (round 52) curves out to one side and back in, a white body with a hot tail and a smoke trail */
+      fxAdd({ kind: 'ball', x: mx, y: my, z: mz, s0: 0.12, s1: 0.13, life: 0.04, col: '#ffffff', op: 0.95 }); fxAdd({ kind: 'ball', x: mx, y: my, z: mz, s0: 0.24, s1: 0.26, life: 0.04, col: '#ff9a3a', op: 0.7 });
+      if (FXR() < dt * 70) addP({ x: mx, y: my, z: mz, vx: frnd(-0.3, 0.3), vy: frnd(-0.3, 0.3), vz: 0.3, g: -0.2, col: '#b8b8b8', s: 0.12, life: 0.7, smoke: 1 }); continue; }
     if (K[2] === 'cres') { fxAdd({ kind: 'cres', x, y, z, s0: 0.75, s1: 0.8, life: 0.04, col: K[0], op: 0.9, yaw, roll: 0.9 }); fxAdd({ kind: 'cres', x, y, z: z + 0.01, s0: 0.55, s1: 0.6, life: 0.04, col: K[1], op: 0.6, yaw, roll: 0.9 }); }
     else if (K[2] === 'ring') fxAdd({ kind: 'ring', x, y, z, s0: 0.45, s1: 0.5, life: 0.04, col: K[0], op: 0.85 });
     else if (K[2] === 'rock') { fxAdd({ kind: 'ball', x, y, z, s0: 0.22, s1: 0.24, life: 0.04, col: K[1], op: 0.25 }); addP({ x, y, z, vx: 0, vy: 0, vz: 0, g: 0, col: K[0], s: 0.22, life: 0.035 }); }
@@ -103,5 +106,22 @@ function aaFxTick(dt) { if (!RND.aas || !RND.aas.length) return;
     for (let k = 0; k < 2; k++) addP({ x: x + frnd(-0.12, 0.12), y: y + frnd(-0.12, 0.12), z, vx: 0, vy: 0, vz: r.kd === 'venom' || r.kd === 'water' ? -1 : 0.3, g: r.kd === 'venom' || r.kd === 'water' ? 4 : 0, col: k ? K[0] : K[1], s: 0.06, life: 0.3, smoke: r.kd === 'rock' ? 1 : 0 }); }
   RND.aas = RND.aas.filter(r => r.t < r.T); }
 function aaFxEvent(e) { const K = AAK[e.kd] || AAK.fire;
-  if (e.k === 'aa') { (RND.aas = RND.aas || []).push({ x: e.x, y: e.y, z: e.z, e: e.e, T: Math.max(0.05, e.t), t: 0, kd: e.kd }); sfx(e.kd === 'blade' || e.kd === 'moon' ? 'mslash' : e.kd === 'rock' ? 'throw' : e.kd === 'fire' ? 'flamer' : 'spit', e.x, e.y); return; }
+  if (e.k === 'aa') { (RND.aas = RND.aas || []).push({ x: e.x, y: e.y, z: e.z, e: e.e, T: Math.max(0.05, e.t - (e.d || 0)), t: -(e.d || 0), kd: e.kd, s: e.s }); if (e.kd === 'missile') { sfx('launcher', e.x, e.y); return; } sfx(e.kd === 'blade' || e.kd === 'moon' ? 'mslash' : e.kd === 'rock' ? 'throw' : e.kd === 'fire' ? 'flamer' : 'spit', e.x, e.y); return; }
   fxFlash(e.x, e.y, e.z, 0.7, K[0]); for (let k = 0; k < 10; k++) { const a = FXR() * 6.283, v = frnd(1.5, 4); addP({ x: e.x, y: e.y, z: e.z, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: frnd(-1, 2.5), g: 6, col: k % 2 ? K[0] : K[1], s: 0.06, life: 0.4 }); } if (thr('aah', 0.08)) sfx(e.kd === 'rock' ? 'thunk' : 'rhit', e.x, e.y); }
+
+/* ================= (round 52) the fighter / 雷霆 / 雷鹏 effects ================= */
+// a jagged bolt between two points, made of tracer segments (bright core + wide glow)
+function zapLine(x1, y1, z1, x2, y2, z2, w, life) { const n = 6; let px = x1, py = y1, pz = z1;
+  for (let i = 1; i <= n; i++) { const u = i / n, j = i < n ? 0.35 : 0, nx = lerp(x1, x2, u) + frnd(-j, j), ny = lerp(y1, y2, u) + frnd(-j, j), nz = lerp(z1, z2, u) + frnd(-j, j) * 0.6;
+    RND.tracers.push({ x: px, y: py, z: pz, x2: nx, y2: ny, z2: nz, t: 0, life, w, col: fusRGB('#fff6b0') }); RND.tracers.push({ x: px, y: py, z: pz, x2: nx, y2: ny, z2: nz, t: 0, life: life * 1.3, w: w * 3.2, col: fusRGB('#5ab8ff') }); px = nx; py = ny; pz = nz; } }
+function jetFx(e) {
+  if (e.k === 'rail') { const [x2, y2, z2] = e.e; RND.tracers.push({ x: e.x, y: e.y, z: e.z, x2, y2, z2, t: 0, life: 0.16, w: 0.09, col: fusRGB('#ffffff') }); RND.tracers.push({ x: e.x, y: e.y, z: e.z, x2, y2, z2, t: 0, life: 0.28, w: 0.32, col: fusRGB('#4ac8ff') });
+    fxFlash(e.x, e.y, e.z, 0.7, '#7fd8ff'); for (let k = 0; k < 10; k++) { const u = k / 10; addP({ x: lerp(e.x, x2, u), y: lerp(e.y, y2, u), z: lerp(e.z, z2, u), vx: frnd(-0.8, 0.8), vy: frnd(-0.8, 0.8), vz: frnd(0, 1), g: 0, col: '#bfe6ff', s: 0.06, life: 0.35 }); }
+    sfx('sniper', e.x, e.y); return; }
+  if (e.k === 'zap') { const P = e.e; if (e.s) { zapLine(P[0], P[1], P[2], P[3], P[4], P[5], 0.09, 0.22); fxShock(P[3], P[4], P[5], e.r || 2.4, '#bfe6ff', 1); fxFlash(P[3], P[4], P[5] + 0.5, 1.4, '#ffe85a'); for (let k = 0; k < 8; k++) { const a = FXR() * 6.28; addP({ x: P[3], y: P[4], z: P[5] + 0.1, vx: Math.cos(a) * 3, vy: Math.sin(a) * 3, vz: frnd(1, 3), g: 6, col: k % 2 ? '#ffe85a' : '#bfe6ff', s: 0.07, life: 0.4 }); } sfx('boom', P[3], P[4]); return; }
+    for (let i = 0; i + 5 < P.length; i += 3) zapLine(P[i], P[i + 1], P[i + 2], P[i + 3], P[i + 4], P[i + 5], 0.05, 0.16); for (let i = 3; i + 2 < P.length; i += 3) fxFlash(P[i], P[i + 1], P[i + 2], 0.5, '#bfe6ff'); sfx('spit', P[0], P[1]); return; }
+  if (e.k === 'jhot') { if (e.p === ME) toast('机炮过热：松开开火键，' + BAL.jetCool + ' 秒就好', '#ff9a6a'); return; }
+  if (e.k === 'mskill' && e.t === 'boom') { const ex = e.x + Math.cos(e.a) * e.d, ey = e.y + Math.sin(e.a) * e.d; fxShock(e.x, e.y, e.z, BAL.boomR + 0.6, '#cfefff', 1); fxAdd({ kind: 'wave', x: e.x, y: e.y, z: e.z + 0.4, s0: 0.6, s1: BAL.boomR + 0.8, life: 0.4, col: '#bfe6ff', op: 0.6 });
+    for (let k = 0; k < 3; k++) RND.tracers.push({ x: e.x, y: e.y, z: e.z + 0.8 + k * 0.5, x2: ex, y2: ey, z2: e.z + 0.8 + k * 0.5, t: 0, life: 0.3 + k * 0.08, w: 0.12 - k * 0.03, col: fusRGB(k ? '#7fd8ff' : '#ffffff') }); sfx('mdash', e.x, e.y); sfx('boom', e.x, e.y); return; }
+  if (e.k === 'mskill' && e.t === 'storm') { const [cx, cy, cz] = e.e; fxAdd({ kind: 'shock', x: cx, y: cy, z: cz + 0.06, s0: e.r, s1: e.r, life: 1.8, col: '#5ab8ff', op: 0.45 }); fxAdd({ kind: 'pillar', x: cx, y: cy, z: cz, s0: 0.3, s1: e.r * 0.3, sy: 9, life: 1.6, col: '#3a5ab0', op: 0.18 }); sfx('mclang', e.x, e.y); return; }
+}

@@ -4,7 +4,7 @@
    so speed / armour / fire / skill keys all route here. X again (or the meter running out) → back to the mech; hold X → straight to the vehicle. */
 const evoMul = p => mechMul() * (p && p.rageT > 0 ? 1.4 : 1);
 function evoGainKill(p, z) {
-  if (!p || p.i == null || !(inMech(p) || (p.vehs || 0) & 126)) return; const T = ZT[z.k], big = T.boss || T.kaiju || T.elite || z.k === 'brute' || z.k === 'armored'; /* (round 38i) any kill counts once you have a vehicle (= a mech) */
+  if (!p || p.i == null || !(inMech(p) || (p.vehs || 0) & VMASK)) return; const T = ZT[z.k], big = T.boss || T.kaiju || T.elite || z.k === 'brute' || z.k === 'armored'; /* (round 38i) any kill counts once you have a vehicle (= a mech) */
   if (p.evoOn) { p.evo = Math.min(BAL.evoCap, (p.evo || 0) + (big ? 6 : 1.5)); if (p.veh === 6) { p.mh = p.mh || []; p.mh[6] = Math.min(MECHS[6].hp, mhpOf(p) + MECHS[6].hp * 0.015); } return; } // in beast form a kill stretches it a little; 铁熊 heals on kills
   const was = p.evo || 0; p.evo = Math.min(BAL.evoCap, was + (T.kaiju ? 40 : big ? BAL.evoBig : BAL.evoKill));
   if (was < 100 && p.evo >= 100) emit({ k: 'evoready', p: p.i, n: EVO[p.veh] ? EVO[p.veh].name : '神兽', m: inMech(p) ? 1 : 0 });
@@ -67,6 +67,14 @@ function evoAttack(p, M) {
   const mul = evoMul(p); if (p.rageT > 0) p.gcd *= 0.75;
   p.mcmb = W.t - (p.mlastT || -9) < M.rate + 0.5 ? ((p.mcmb || 0) + 1) % 3 : 0; p.mlastT = W.t;
   let T = null, a = p.aim;
+  if (M.atk === 'bolt') { // (round 52) 雷鹏 雷羽: a bolt at the target that jumps on to 3 more nearby, each jump a little weaker; whoever it touches is numbed
+    const sz = p.z + 1.6, T0 = mgunPick(p, M.range, p.x, p.y, sz) || (p.aimPt && p.aimPt.zb && p.aimPt.zb.hp > 0 ? p.aimPt.zb : null);
+    if (!T0) { emit({ k: 'zap', o: p.i, e: [r2(p.x), r2(p.y), r2(sz), r2(p.x + Math.cos(a) * 6), r2(p.y + Math.sin(a) * 6), r2(p.z + 0.2)] }); return; }
+    const hit = [T0], pts = [r2(p.x + Math.cos(a) * 0.6), r2(p.y + Math.sin(a) * 0.6), r2(sz)]; let cur = T0, dmg = M.dmg * mul;
+    for (let j = 0; j <= BAL.boltJumps; j++) { const big = ZT[cur.k].boss || ZT[cur.k].kaiju; hurtZombie(cur, dmg, p, 0, 0); cur.stun = Math.max(cur.stun || 0, big ? 0.15 : 0.6); pts.push(r2(cur.x), r2(cur.y), r2(cur.z + cur.h * 0.6));
+      if (j === BAL.boltJumps) break; let nx = null, nd = BAL.boltJump; for (const z of W.zs) { if (z.hp <= 0 || z.hidden || hit.includes(z)) continue; const d = Math.hypot(z.x - cur.x, z.y - cur.y); if (d < nd && Math.abs(z.z - cur.z) < 3) { nd = d; nx = z; } }
+      if (!nx) break; hit.push(nx); cur = nx; dmg *= BAL.boltFall; }
+    p.mAim = Math.atan2(T0.y - p.y, T0.x - p.x); emit({ k: 'zap', o: p.i, e: pts }); noiseAt(p.x, p.y, 9, p.z); return; }
   if (M.atk === 'feather') { // 火凤: a fan of five burning feathers
     const A = p.aimPt && !p.aimPt.auto ? p.aimPt : null; if (!A) { T = mgunPick(p, M.range, p.x, p.y, (inAirZ(p) != null ? inAirZ(p) : p.z) + 0.6); if (T) a = Math.atan2(T.y - p.y, T.x - p.x); } else a = Math.atan2(A.y - p.y, A.x - p.x);
     const sz = (inAirZ(p) != null ? inAirZ(p) : p.z) + 0.9, tz = T ? T.z + T.h * 0.5 : A && A.z != null ? A.z + 0.4 : p.z + 0.4, ends = [], starts = [], px_ = -Math.sin(a), py_ = Math.cos(a); /* (round 38b) the wings flap and the feathers leave from the wing tips */
@@ -145,6 +153,11 @@ function evoSkill(p, M, ang, dist, tx, ty) {
     p.mh = p.mh || []; p.mh[p.veh] = Math.min(MECHS[p.veh].hp, mhpOf(p) + MECHS[p.veh].hp * 0.4);
     for (const q of W.p) { if (q.gone || q.dead || q === p || Math.hypot(q.x - p.x, q.y - p.y) > 8) continue; if (q.down) continue; q.hp = Math.min(q.maxHp, q.hp + 60); emit({ k: 'sfx', n: 'heal', x: q.x, y: q.y }); }
     p.rebT = 7; p.rebTk = 0; /* (round 38c) then 7 s of the rebirth fire around it */ emit({ k: 'mskill', o: p.i, t: 'rebirth', x: r2(p.x), y: r2(p.y), z: r2(cz) }); }
+  else if (M.skill === 'storm') { // (round 52) 雷鹏 九天雷暴: it soars up and 8 bolts come down round the target, one after another
+    const cx = clamp(tx, 1, MW - 1), cy = clamp(ty, 1, MH - 1), L = gAt(Math.floor(cx), Math.floor(cy));
+    for (let i = 0; i < BAL.stormN; i++) { const r = i ? BAL.stormR * Math.sqrt(rand()) : 0, a2 = rand() * Math.PI * 2, x = clamp(cx + Math.cos(a2) * r, 1, MW - 1), y = clamp(cy + Math.sin(a2) * r, 1, MH - 1);
+      (W.dly = W.dly || []).push({ t: 0.45 + i * 0.16, stomp: 1, zap: 1, x, y, L: gAt(Math.floor(x), Math.floor(y)), R: BAL.stormBoltR, dmg: BAL.stormDmg * mul, kb: 3, st: 1.2, o: p.i }); }
+    emit({ k: 'mskill', o: p.i, t: 'storm', x: r2(p.x), y: r2(p.y), z: r2(p.z), e: [r2(cx), r2(cy), r2(surfZ(cx, cy, L))], r: BAL.stormR }); }
   else if (M.skill === 'roar') { for (const z of W.zs) { if (z.hp <= 0 || z.hidden) continue; const dx = z.x - p.x, dy = z.y - p.y, d = Math.hypot(dx, dy); if (d > 9 + z.r || !zReach(z, p, 3)) continue; const big = ZT[z.k].boss || ZT[z.k].kaiju;
       if (d < 4) hurtZombie(z, 120 * mul, p, dx / (d || 1) * (big ? 1 : 5), dy / (d || 1) * (big ? 1 : 5)); z.stun = Math.max(z.stun || 0, big ? 0.8 : 3.5); }
     p.rageT = 12; /* (round 38c) stun 2.5 → 3.5 s, rage 8 → 12 s */ emit({ k: 'mskill', o: p.i, t: 'roar', x: r2(p.x), y: r2(p.y), z: r2(p.z) }); }

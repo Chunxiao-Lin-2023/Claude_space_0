@@ -596,3 +596,27 @@
 - **Blueprint wording.** Texts no longer send you to the shop to build a vehicle; they say it is built for everyone the moment it is found. This covers the 尸城求生 blueprint message, the no-vehicle hint on T, the kit panel ("找蓝图") and the help.
 - **Gyro range** 60 → 150 s, setting it apart from the fighter jet coming next.
 - Test: `test/round51.js`; `flight.js` updated for 150 s and the single shop page.
+
+## Round 52 — the fighter jet, its mech 雷霆 and its beast 雷鹏
+
+- **战斗机 (VEH[7], `jet`)**: the fast plane (spd 3.2 vs the gyro's 1.9), single seat, found as a blueprint (`BP_LIST` 'jet'; 尸城求生 too).
+  - **Flight** (`flyStep`): it can't hover. It turns toward where you steer at `BAL.jetTurn` 2.6 rad/s and keeps flying at `jetMin` 62 % when you let go. There is no rotor spin-up.
+  - **Fuel**: it has its own tank, `p.jfuel`, 45 s; `fuelK(v)` picks the tank. F indoors and the shop's 加满油 fill both planes. `flyOK(p, v)` checks the right tank and uses the plane's name in its messages.
+  - **Twin cannon** (`jetFire`): no ammo, 16 dmg every 0.075 s, barrels alternating left and right. After `jetHeat` 1.8 s of fire it overheats (`p.jhot`) and cools in `jetCool` 1.4 s.
+  - **G — 3 homing missiles** (`jetMissiles`): bosses, kaiju and brutes are picked first. Each hits for 130 in radius 2.4. Reload 6 s (`p.jmcd`).
+    - The missiles reuse the round-44 delayed-hit path (`aaShot` / `aaHit`, kind `missile`). They are drawn curving out and back with a smoke trail.
+    - If the target is gone, the missile still lands on its predicted spot.
+  - **Model** (`mkJet`): swept wings with missiles, a bubble canopy, twin canted fins, afterburners that stretch with speed (`S.ab`) and landing gear that folds away in the air. Rider pose: `VPOSE[7]`.
+  - **Snapshot**: fuel, overheat and missile reload are appended to the player array. The vehicle id still fits the 3-bit flag field.
+- **雷霆 (MECHS[7], style `jet`)**: tall and lean (`MECH_DIM.jet`). Wings fold into a V on its back, the engines hang below them, the nose becomes a helmet crest, and the rail cannon runs along the right forearm (`J.rail`).
+  - **磁轨炮** (`mechRail`): a line through up to 5 zombies (−8 % for each one after the first); walls stop it.
+  - **音爆突进** (skill `boom`): a 14-tile rush that throws aside everything in its path (160 + stun). A sonic boom goes off where it started (r 2.6, 90). Cooldown 8 s.
+  - **Upgrades**: Lv1 加力燃烧室 (glowing afterburner rings, shoulder plates), Lv2 双联磁轨炮 (a second rail cannon on the left forearm, missile racks), Lv3 王牌 · 雷翼 (crackling lightning wings, gold crest).
+- **雷鹏 (EVO[7], `roc`)**: a storm roc drawn hovering low; in the sim it stays on the ground, like 赤龙.
+  - **雷羽** (`bolt`): a bolt at the target that jumps to 3 more within 5 tiles, each jump ×0.75, numbing everything it hits.
+  - **九天雷暴** (`storm`): 8 bolts fall within 7 tiles of the target, one every 0.16 s (r 2.4, 170, 1.2 s numb). Cooldown 14 s.
+  - **Model** (`mkRoc` / `rocTick`): built from plain meshes, with lightning-striped wings and tail, flapping and sparking, and it soars up during the storm. Size entry `BEAST_S[7]`.
+- **Shared lists**: `MIDS = [1..7]` and `VMASK = 254` replace the hard-coded six (kit, blueprint book, mech armour, snapshot, upgrade rolls). `CAPIDS = [1..6]` keeps capsules and fusion to the old six until round 53 adds 雷霆's fusion parts and ultimates. A fusion involving 雷霆 is refused with a message for now.
+- **Effects** (`jetFx`): rail beam, jagged chain lightning (`zapLine`), sky bolts with a shock ring, a sonic-boom ring and streaks, the storm's warning ring, an overheat toast. The cannon's tracers are blue.
+- **UI**: shop icon `rjet` and a 战斗机 row (fuel, missiles). The HUD shows the plane's fuel, missile reload and overheat; the key hints show 双联机炮 / 导弹 ×3. Help covers 战斗机, 雷霆 and 雷鹏.
+- Test: `test/round52.js` (desert map, on a cleared strip of flat ground).

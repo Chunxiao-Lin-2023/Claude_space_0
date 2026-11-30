@@ -18,6 +18,7 @@ function fuseDeny(p, q) {
   if (!q) return '附近没有在机甲里的队友（要在 ' + FUS.range + ' 格内）';
   if (!inMech(p) || p.mtr > 0) return '先变成机甲才能合体';
   if (!inMech(q) || q.mtr > 0) return '队友要先变成机甲';
+  if (!CAPIDS.includes(p.veh) || !CAPIDS.includes(q.veh)) return '雷霆的合体（零件 + 合体技）下一版就来，现在先用别的机甲合体'; /* (round 52) until round 53 */
   if (p.evoOn || q.evoOn) return '神兽形态不能合体';
   if (p.mfly || q.mfly) return '先落地再合体';
   if (mhpOf(p) < MECHS[p.veh].hp * 0.15 || mhpOf(q) < MECHS[q.veh].hp * 0.15) return '装甲太破了，修一修再合体';
@@ -121,7 +122,7 @@ const capN = () => (W && W.bps || []).filter(b => b[0] === 'c').length; /* (roun
 const capCount = v => (W && W.bps || []).filter(b => b === 'c' + v).length; /* (round 47) up to BAL.capMax of each kind */
 const capTime = () => activeP().length > 1 ? BAL.capT2 : BAL.capT;
 function fuseCapsule(p) {
-  const why = !inMech(p) || p.mtr > 0 ? '先变成机甲才能用合体胶囊' : p.evoOn ? '神兽形态不能合体' : p.mfly ? '先落地再合体' : W.fus ? (W.fus.a !== p.i && W.fus.b !== p.i ? '队友正在合体：同一时间只能有一台合体机甲，等他结束' : '现在不能合体') : mhpOf(p) < MECHS[p.veh].hp * 0.15 ? '装甲太破了，修一修再合体' : '';
+  const why = !inMech(p) || p.mtr > 0 ? '先变成机甲才能用合体胶囊' : !CAPIDS.includes(p.veh) ? '雷霆的合体下一版就来，现在先换别的机甲用胶囊' : /* (round 52) */ p.evoOn ? '神兽形态不能合体' : p.mfly ? '先落地再合体' : W.fus ? (W.fus.a !== p.i && W.fus.b !== p.i ? '队友正在合体：同一时间只能有一台合体机甲，等他结束' : '现在不能合体') : mhpOf(p) < MECHS[p.veh].hp * 0.15 ? '装甲太破了，修一修再合体' : '';
   if (why) { emit({ k: 'deny', p: p.i, why }); return null; }
   const ix = W.bps.findIndex(b => b[0] === 'c'), kp = +W.bps[ix].slice(1), kb = p.veh, same = kb === kp, m = FUS.hpMul * (same ? FUS.sameHp : 1), mx = (MECHS[kb].hp + MECHS[kp].hp) * m; W.bps.splice(ix, 1);
   const F = W.fus = { a: p.i, b: -1, kb, kp, d: p.i, g: -1, same: same ? 1 : 0, max: Math.round(mx), hp: Math.round(Math.min(mx, (mhpOf(p) + MECHS[kp].hp) * m)), cd: 0, t: W.t, v: 1, left: capTime(), vg: 0.9, ga: p.aim };

@@ -452,13 +452,13 @@ body.touch #hTL{width:160px}body.touch .items{font-size:11px}body.touch .res b{f
 /* (round 36b) desktop: the weapon bar at the bottom already shows every gun's ammo and the grenades, so the top-left card keeps only medkits, respawns and what you're riding */
 body:not(.touch) #hTL>#wcard .wpn,body:not(.touch) #hTL>#wcard .rl{display:none}
 body:not(.touch) #hTL .items>div:nth-child(1),body:not(.touch) #hTL .items>div:nth-child(3){display:none}
-body:not(.touch) #hTL .items{flex-wrap:wrap;gap:1px 10px}body:not(.touch):not([data-veh="6"]) #hTL #iShlW,body:not(.touch):not([data-veh="5"]) #hTL #iFuelW{display:none}body:not(.touch) #hTL .items>#iMechW{flex-basis:100%}
+body:not(.touch) #hTL .items{flex-wrap:wrap;gap:1px 10px}body:not(.touch):not([data-veh="6"]) #hTL #iShlW,body:not(.touch):not([data-veh="5"]):not([data-veh="7"]) #hTL #iFuelW{display:none}body:not(.touch) #hTL .items>#iMechW{flex-basis:100%}
 @media (pointer:coarse) and (max-height:500px),(pointer:coarse) and (max-width:500px){
   body.touch #hTL .items>#iMechW{white-space:normal}
   /* (round 36b) phones: no weapon / item card — the ammo is on the weapon key, grenades / medkits on theirs; only what you're riding (mech, gyrocopter, tank) shows, in one small line */
   body.touch #hTL>#wcard .wpn,body.touch #hTL>#wcard .rl{display:none}
   body.touch #hTL .items>div{display:none}
-  body[data-veh="6"].touch #hTL .items>#iShlW:not(.hidden),body[data-veh="5"].touch #hTL .items>#iFuelW:not(.hidden),body.touch.inmech #hTL .items>#iMechW:not(.hidden){display:block}
+  body[data-veh="6"].touch #hTL .items>#iShlW:not(.hidden),body[data-veh="5"].touch #hTL .items>#iFuelW:not(.hidden),body[data-veh="7"].touch #hTL .items>#iFuelW:not(.hidden),body.touch.inmech #hTL .items>#iMechW:not(.hidden){display:block}
   body.touch #hTL>#wcard{padding:3px 7px}
   body.touch:not([data-veh="1"]):not([data-veh="2"]):not([data-veh="3"]):not([data-veh="4"]):not([data-veh="5"]):not([data-veh="6"]) #hTL>#wcard{display:none}
   body[data-veh="1"].touch #hTL>#wcard,body[data-veh="2"].touch #hTL>#wcard,body[data-veh="3"].touch #hTL>#wcard,body[data-veh="4"].touch #hTL>#wcard{display:none}
@@ -809,7 +809,7 @@ body:not(.touch) #hTL .items{flex-wrap:wrap;gap:1px 10px}body:not(.touch):not([d
       <details><summary>武器和装备</summary>每把枪有自己的用处（切枪时会提示一句）：<b>手枪</b>子弹无限、准，伤害最低；<b>霰弹枪</b>近身清群；<b>步枪</b>持续火力；<b>狙击枪</b>打精英，穿 5 只；<b>弩</b>几乎没声音、钉住丧尸；<b>喷火器</b>堵门，火会传；<b>榴弹发射器</b>炸一片。<br><b>快捷武器</b>：在「装备」（电脑按 <kbd>I</kbd>，触屏拖武器键选「装备…」）里选 4 把放进快捷栏，电脑 <kbd>1</kbd>–<kbd>4</kbd> 切换、<kbd>Z</kbd> 切回上一把。<br><b>近战</b>：刀（右键 / <kbd>V</kbd>）。<br><b>枪怎么来</b>：手枪、霰弹枪、弩开局就有；其余的搜东西时找<b>蓝图</b>（大约 7%，最多 16 次必出，便宜的先出），找到就自动造好，人人一把、带一些弹药。载具也一样：找到蓝图就自动造好。商店只卖弹药、医疗包、手雷、载具维护、合体胶囊和装改装图纸；右上角「一键买满」把能补的都补满（材料不够时每样轮着买）；每样商品旁的绿色「买满」只把这一样补满（胶囊是做满 10 个）。逛商店时被打，标题旁的血量会闪红、显示掉了多少血。<br><b>手雷</b>：电脑按住 <kbd>G</kbd> 会在光标处显示落点圈（爆炸范围），松开扔；触屏点一下自动扔向射程内最大的尸堆，拖动手雷键放落点圈，松手扔。</details>
       <details><summary>商店</summary>在任何建筑里（或营地）按 <kbd>C</kbd> / 点「商店」。分四栏：<b>武器 · 弹药</b>（一把枪和它的子弹在同一张卡上）、<b>道具</b>（四种手雷、医疗包）；放置类道具不在商店，见下面「道具」、<b>载具</b>、<b>强化</b>。材料全队共用，买到的东西归你。</details>
       <details><summary>道具（建造）</summary>按 <kbd>B</kbd> / 点「道具」拿出道具栏：<b>墙、地板、梯子、门、掩体（木板路障 / 射击栅栏）、陷阱（铁丝网 / 地雷）、炮塔（机枪 / 霰弹 / 狙击）、跳板</b>，同类的合在一格——<b>再点一次同一格（或点上面的小条）换材料</b>，比如木墙 → 砖墙 → 钢墙。放下去不分朝向：梯子会自己贴到能爬上去的那面墙。指哪放哪，按住拖动放一排；放一个扣一份材料，右键 / 「拆除」拆掉退一半。墙、地板、梯子、门只能在营地周围的黄框里放（尸城求生哪都能放）；<b>掩体、陷阱、地雷、机枪塔、探照灯、跳板哪都能放</b>（尸城求生里掩体、陷阱、炮塔要先找到蓝图；墙、地板、门、梯子都不用）。方块要有支撑，断了会连锁坍塌。楼上最外圈的墙是半人高的矮墙，能探身往下打。<br><b>跳板</b>：踩上去把你朝走的方向弹出约 5 格，前面有矮楼顶（最多高 2 层）就弹上去，用一次就没——被围住时的逃生道具。</details>
-      <details><summary>载具</summary><b>自行车</b>快 70%，没有发动机（攻楼时不会吵醒楼里的丧尸，别的车会），泥地不减速；骑着开枪射速不降、伤害 +15%，骑起来时 40% 的攻击能闪开；<b>摩托车</b>快 90%，后座带一个队友；<b>货运三轮</b>坐在车上就能搜东西（够得更远、时间减半、材料 +50%）；<b>装甲车</b>车里的人（含后座）受到的伤害只剩 30%，3 秒没挨打每秒回 4 血，撞丧尸 70 伤害并撞倒，后座带一个队友、从射击孔开枪射速不降；<b>旋翼机</b>会飞，越过屋顶和尸群（丧尸咬不到，喷吐者还能打到），只能在地面或楼顶起飞（头顶不能有屋顶），一箱油飞 150 秒，没满随时能加（商店「载具」栏一键加满，或在有屋顶的房间里按 <kbd>F</kbd>），飞着用机头下的机枪打（机上自己的子弹，商店「武器 · 弹药」里买，最多存 500 发），手里的枪不能用，手雷能扔；后座能带一个队友（上去后旋翼空转约 1 秒，队友这时按 <kbd>T</kbd> 上来），后座的人能开枪；再按 <kbd>T</kbd> 降落，没油会自己降落；<b>坦克</b>自带炮塔，开火打炮弹（打到哪炸到哪，120 伤害、半径 2.3，1.6 秒一发；炮弹在商店「武器 · 弹药」栏买，车里最多 200 发），受到的伤害只剩 20%，撞开丧尸，但慢、太大进不了楼（有屋顶的地方开不进去）。所有载具都能直接压过石头、栅栏、碎石、废铁、木头堆和垃圾（车身颠一下、在上面时速度 80%），撞到树干会顺着滑过去，不会被卡住；房屋墙、两格高的墙、土台边和水还是过不去（土台要走坡道）。<b>变形成机甲</b>：骑车时按 <kbd>X</kbd>（触屏：骑车时「刀」键变成「变形」），1 秒后载具站起来变成机甲，再按变回。每种载具一台：自行车→疾风（最快，机枪不用换弹、浮游炮放 10 台悬浮机枪）、摩托→赤刃（臂刃下劈、冲斩）、三轮→工蜂（一次扔 3 个快递、快递雨倾泻 36 个，能搜刮）、装甲车→铁卫（矮壮长臂：左拳、右拳捶地，第三下射出火箭拳炸一片，掀地把周围 7 格的丧尸掀飞，最耐打）、旋翼机→苍隼（火箭弹，技能键起飞 / 降落一直飞，飞着一次齐射 3 发）、坦克→重炮（手臂炮、齐射用炮弹）。机甲会把路上的石头、灌木、栅栏踩平。开火 = 出拳，手雷键 = 技能；装甲打光或电用完会变回载具，装甲和电下车后慢慢恢复，商店「载具」栏能马上修好 / 充满；屋顶下站不起来。在商店「载具」栏或「装备」里选一辆当默认：<kbd>T</kbd> / 点「载具」就上这辆，再按下车；<kbd>Shift</kbd>+<kbd>T</kbd> / 长按「载具」换车。车上也能开枪，只是射速慢（司机 40%、后座 70%；自行车 80%），准度不变。<br><b>怪兽</b>：第 5 夜起隔夜出现（第 11 夜起两只），血很厚，每种有自己的大招，放之前地上会有红色范围提示、身上发光——<b>裂颚兽</b>喷酸（扇形）、<b>钢尾兽</b>甩尾（一圈）或低头冲锋（一条线）、<b>掘地兽</b>钻地从你脚下冒出来还带爬行尸。蓄力时用震地、爆破手雷等把它震晕能打断。</details>
+      <details><summary>载具</summary><b>自行车</b>快 70%，没有发动机（攻楼时不会吵醒楼里的丧尸，别的车会），泥地不减速；骑着开枪射速不降、伤害 +15%，骑起来时 40% 的攻击能闪开；<b>摩托车</b>快 90%，后座带一个队友；<b>货运三轮</b>坐在车上就能搜东西（够得更远、时间减半、材料 +50%）；<b>装甲车</b>车里的人（含后座）受到的伤害只剩 30%，3 秒没挨打每秒回 4 血，撞丧尸 70 伤害并撞倒，后座带一个队友、从射击孔开枪射速不降；<b>旋翼机</b>会飞，越过屋顶和尸群（丧尸咬不到，喷吐者还能打到），只能在地面或楼顶起飞（头顶不能有屋顶），一箱油飞 150 秒，没满随时能加（商店「载具」栏一键加满，或在有屋顶的房间里按 <kbd>F</kbd>），飞着用机头下的机枪打（机上自己的子弹，商店「武器 · 弹药」里买，最多存 500 发），手里的枪不能用，手雷能扔；后座能带一个队友（上去后旋翼空转约 1 秒，队友这时按 <kbd>T</kbd> 上来），后座的人能开枪；再按 <kbd>T</kbd> 降落，没油会自己降落；<b>坦克</b>自带炮塔，开火打炮弹（打到哪炸到哪，120 伤害、半径 2.3，1.6 秒一发；炮弹在商店「武器 · 弹药」栏买，车里最多 200 发），受到的伤害只剩 20%，撞开丧尸，但慢、太大进不了楼（有屋顶的地方开不进去）。<b>战斗机</b>最快（旋翼机的 1.7 倍），单座，不能悬停：不推方向也一直往前飞、转弯有半径，适合一趟一趟地扫射；开火是双联机炮（不用弹药，连射约 2 秒会过热，松开 1.4 秒恢复），<kbd>G</kbd> 发 3 枚追踪导弹（优先打大块头，冷却 6 秒）；一箱油飞 45 秒（和旋翼机分开算，F 加油 / 商店加满会两架一起加），只能在露天起降。所有载具都能直接压过石头、栅栏、碎石、废铁、木头堆和垃圾（车身颠一下、在上面时速度 80%），撞到树干会顺着滑过去，不会被卡住；房屋墙、两格高的墙、土台边和水还是过不去（土台要走坡道）。<b>变形成机甲</b>：骑车时按 <kbd>X</kbd>（触屏：骑车时「刀」键变成「变形」），1 秒后载具站起来变成机甲，再按变回。每种载具一台：自行车→疾风（最快，机枪不用换弹、浮游炮放 10 台悬浮机枪）、摩托→赤刃（臂刃下劈、冲斩）、三轮→工蜂（一次扔 3 个快递、快递雨倾泻 36 个，能搜刮）、装甲车→铁卫（矮壮长臂：左拳、右拳捶地，第三下射出火箭拳炸一片，掀地把周围 7 格的丧尸掀飞，最耐打）、旋翼机→苍隼（火箭弹，技能键起飞 / 降落一直飞，飞着一次齐射 3 发）、坦克→重炮（手臂炮、齐射用炮弹）、战斗机→雷霆（背着折叠机翼和双引擎，磁轨炮一条线打穿 5 只，技能「音爆突进」往前冲 14 格撞飞一路、身后炸一圈音爆）。机甲会把路上的石头、灌木、栅栏踩平。开火 = 出拳，手雷键 = 技能；装甲打光或电用完会变回载具，装甲和电下车后慢慢恢复，商店「载具」栏能马上修好 / 充满；屋顶下站不起来。在商店「载具」栏或「装备」里选一辆当默认：<kbd>T</kbd> / 点「载具」就上这辆，再按下车；<kbd>Shift</kbd>+<kbd>T</kbd> / 长按「载具」换车。车上也能开枪，只是射速慢（司机 40%、后座 70%；自行车 80%），准度不变。<br><b>怪兽</b>：第 5 夜起隔夜出现（第 11 夜起两只），血很厚，每种有自己的大招，放之前地上会有红色范围提示、身上发光——<b>裂颚兽</b>喷酸（扇形）、<b>钢尾兽</b>甩尾（一圈）或低头冲锋（一条线）、<b>掘地兽</b>钻地从你脚下冒出来还带爬行尸。蓄力时用震地、爆破手雷等把它震晕能打断。</details>
       <details><summary>白天和永久任务</summary>出门砍树（木材）、采石（砖石），搜汽车、补给箱和废墟瓦砾（钢材、零件、弹药），离家越远收获越多；回来盖楼；在任何建筑里（或营地工作台）都能造枪、买弹药（按 C / 点「商店」）。河上只有两座桥，丧尸也只能从桥上过河。每 5 夜一次血月。<br>右上角「任务」小条点开是永久任务（击杀、搜索、建造、砍树采石、手雷击杀、整夜无人倒下……），每完成一档拿一个永久提升：生命上限、背包（弹药上限）、医疗包上限、手雷上限、复活次数。</details>
       <details><summary>飞行丧尸和能力者</summary>第 2 夜起有<b>尸鸦</b>群：飞过墙和屋顶在头顶盘旋，尖叫一声后朝地上红圈俯冲（走开就扑空），有时会沿一条红线低空扫过来（往旁边躲）；第 3 夜起混着大个的<b>尸鹫</b>，在高处往你要走到的地方丢酸液（红圈，别停在里面）；第 4 夜起有<b>尸蝠</b>，咬到可能扒在你身上吸血，用刀把它打下来。<b>尸翼弓手</b>（第 3 夜起）站得远远地拉弓：一条红线瞄着你，锁定后闪一下就放箭——锁定后侧移躲开、躲到墙后、举着防暴盾正面挡，或者趁它瞄的时候打它一下就打断了。<b>腐液水母</b>（第 4 夜起）慢慢飘过来，鼓起来后往紫圈里吐一团粘液，地上留一滩紫色粘液，走进去会变慢、机甲会被拖住——走出紫圈，或者趁它鼓着打它，它会炸在自己下面。<b>石像鬼</b>（第 5 夜起）平时是石头（只吃三成伤害），飞高后朝红圈俯冲砸地（击退、机甲会硬直）——躲开红圈，它砸完会卡在地上将近 2 秒，裂缝发光，这时打它伤害 ×1.5。躲进有屋顶的楼里它们就够不着。第 3 夜起每晚有<b>能力者</b>（头顶有名字），每个都有破解办法，破解后它会露出<b>破绽</b>（黄色标签，几秒内受到双倍伤害）：<b>闪影者</b>瞬移到你身后（紫光），出现后有一拍才砍——这时打它就能反击，或者马上走开让它砍空；<b>唤尸者</b>会躲着你、从地下叫丧尸，追上去打，叫的时候打够伤害就打断，它死了叫出来的也跟着倒；<b>护盾者</b>给周围丧尸套护盾，站进护盾里打才打得动，但它会把里面的人震出去（红圈），震之前狠打它能连护盾一起打碎，爆破弹也能；<b>隐身者</b>摸过来时地上有淡淡的红点，偷袭前会闪一下——转身面对它（或打它）就能反击，背对就挨刀。打死能力者掉零件、钢材和特殊手雷。</details>
       <details><summary>蓝图与改装</summary>商店里的<b>「蓝图图鉴」</b>页列出这个模式的全部蓝图：绿色 ✓ 是已经有了，黄色 ◆ 是找到了还没装，灰色是还没找到；最上面是总进度。新开一局时在「模式 / 地图」里选 <b>3 种开局载具</b>（默认货运三轮 + 摩托 + 旋翼机），其它载具要找到它的<b>蓝图</b>（找到就自动造好，人人都有，不用去商店）（尸城求生开局也有三轮、摩托、旋翼机，其它照旧用它自己的载具 / 建筑蓝图，但机甲、枪械、战甲图纸一样会搜到）。搜箱子 / 车 / 柜子时偶尔会翻出蓝图（大约二十个里有一张）：<b>载具蓝图</b>找到就自动造好；<b>机甲强化图纸</b>和<b>枪械改装图纸</b>要在商店里花钢材和零件装上，每种最多 3 级，每一级都能在模型上看到变化，每台机甲各有一套：疾风 护甲套件 → 双联机枪 + 推进器 → 极速尾翼；赤刃 大铠 → 燃烧的妖刀 + 旗指物 → 新月前立 + 鬼火；工蜂 安全帽 → 快递无人机 → 蜂后翅膀；铁卫 塔盾 → 液压重拳 → 金角；苍隼 流线座舱 → 腰挂导弹 → 光翼 + 尾羽；重炮 反应装甲 → 主炮 → 雷达。第 1 级更耐打，第 2 级更痛，第 3 级两样都再加。枪：1 级扩容弹匣（弹匣 ×1.4，枪身变橄榄绿）→ 2 级双持（左手再拿一把，一次 2 发、每发 ×0.6，枪身变蓝、青色弹道）→ 3 级进化成终极形态（金色，弹匣 ×1.7，双持每发 ×0.55）：手枪 = 两台悬浮无人机跟着你打，你停手时它们自己打附近的丧尸；霰弹枪 = 右肩霰弹炮；步枪 = 肩扛重机枪；狙击枪 = 电磁轨道炮（一条线全打穿、无视防暴盾）；弩 = 分裂弩箭（飞出 3.5 格后散成 5 支）；喷火器 = 长龙火鞭（13 格长的火线，甩动瞄准就能横扫，扫过的地面烧一会儿）；榴弹发射器 = 背部火箭巢（每次再打 2 枚火箭）。<br><b>等身战甲</b>：图纸里还有六件战甲（头盔、胸甲、肩甲、护臂、腿甲、动力背包），谁在商店里「穿上」就归谁（自己已有的留给队友），每件花钢材 18、零件 14：头盔视野 +3 格、受伤 −5%，胸甲受伤 −20%，肩甲被击退减半、受伤 −8%，护臂换弹快 25%、射速 +10%，腿甲步行快 12%，动力背包生命上限 +40、4 秒没挨打就每秒回 3 血；穿齐六件受伤再 −10%、怪兽和能力者打你再 −15%（全套合计约少挨 37% 的伤害，打怪兽约少 47%），战甲上的光纹全亮。穿了哪件，人物身上就多哪件。另外，弹匣打空会自动换弹。</details>
@@ -817,7 +817,7 @@ body:not(.touch) #hTL .items{flex-wrap:wrap;gap:1px 10px}body:not(.touch):not([d
       <details><summary>双人合体</summary>所有模式规则一样。两个人都在机甲形态、离得够近（4.5 格内）时，一个人按 <b>J</b>（触屏点「合体」）请求，另一个人 8 秒内也按 J，或点屏幕中间弹出的「同意合体」（触屏右下角的武器键这时也会发金光、写「同意」；不想合就点「不了」，对方会收到）就合体：先请求的那台做本体（×1.15，同种 ×1.25），另一台跳到空中拆开，零件一件件扣到本体身上（分离式盔甲）——<b>疾风</b>：加特林装到本体空着的那只手上（换掉拳头），车轮变成小腿上的轮滑（合体不减速），红围巾、天线；<b>赤刃</b>：太刀从护臂里伸出来变成臂刃，大袖、新月前立、草摺；<b>工蜂</b>：唯一整台缩小，坐在本体空手那边的肩膀上扔快递（两台工蜂合体时不坐肩：一双腿上两个上半身，背后再伸出一对手臂举着快递，脚踩风火轮）；<b>铁卫</b>：竖着的大塔盾（近处举起来砸，远处像回旋镖扔出去再飞回来；盾在手上时正面挨打 ×0.6），重肩甲、胸甲、护膝；<b>苍隼</b>：背后的翅膀、尾翼、小腿喷口；<b>重炮</b>：两门肩炮、反应装甲（挨打再 ×0.9）、测距镜。<br><b>驾驶</b>：移动 + 本体主手的普攻；<b>炮手</b>：零件那只手 / 肩炮 / 翅膀的普攻（自己瞄，副手在本侧能转 ±120°，打身后会变成反手招）+ <b>合体技</b>：每种组合一个专属融合技（比如疾风 + 赤刃「浮游刃阵」、铁卫 + 重炮「地震炮」），两台同种合体时大招变异（「满天星」「修罗六连斩」「蜂王巢」「不动明王」「流星雨」「攻城炮」），冷却 18 秒（变异 22 秒），放的时候两人普攻暂停。<br><b>带苍隼</b>：和疾风 / 赤刃 / 工蜂（或两台苍隼）合体，两人打中丧尸会攒「翼能」，满了自动起飞 4 秒（赤刃挥出刀光波、疾风低空扫射、工蜂从天上砸快递），然后俯冲到驾驶瞄准的地方放落地技；和铁卫 / 重炮合体太重飞不起来，翅膀改成滑行（×1.05），苍隼那边每第 4 下扇出一道旋风把丧尸吸成一团。<br>按 <b>K</b>（触屏点「换手」）两人交换驾驶和炮手。两台的装甲合成一条（总量 ×0.9，同种 ×1.035），挨打再 ×0.8，打丧尸伤害 ×1.2（同种 ×1.35），驾驶员和炮手都不会受伤；按 <b>X</b> 或再按 J 解除，各自按剩下的比例分回装甲；合体装甲被打穿就散开，两台都要修。任何一台没电也会解除。合体胶囊只在单人时掉落和使用。</details>
       <details><summary>合体胶囊（不用队友也能合体）</summary>在 <b>商店 → 合体胶囊</b> 里用材料合成<b>合体胶囊</b>（每个 15 钢材 + 12 零件，只能合成你已经有的机甲，每种最多带 10 个；双人时也能用，但只合体 15 秒，而且同一时间只能有一台合体机甲），每个装着一台机甲。在机甲形态、旁边没有能合体的队友时按 <b>J</b>（触屏点武器键「合体 · 胶囊」）：那台机甲装在胶囊里从天而降，砸进你的机体变成模块，合体 30 秒（双人 15 秒）。合体装甲 = (你现在的装甲 + 胶囊机甲满装甲) × 0.9，伤害 ×1.2，名字、模块外观和双人合体一样。整台都归你控制：<b>开火</b>时本体和模块两种普攻一起打你瞄的地方（各有各的冷却），<b>G</b> 放合体技（两台的技能一起）。时间到、没电、装甲打穿或按 X / J 就解除。商店 → 合体胶囊 里能看到每种带了几个，点「先用」换下一个要用的。</details>
       <details><summary>上高地</summary>高一层的土坡 / 废墟边：朝它一直走，角色会自己攀上去（机甲也行，汽车坦克要走坡道）。坡道比以前多。万一卡进墙里或地形里，过一下会自动把你挪到最近能站的地方。</details>
-      <details><summary>第二形态</summary>有了载具以后，不管步行、开车还是机甲，杀丧尸都会攒<b>进化槽</b>（一只 4%，大块头 / 能力者 15%，怪兽 40%），最多能存到 500%（每 100% 能变 22 秒，打怪兽时小怪清完了也能撑住；变回来剩下的还留着），满 100% 后在机甲形态<b>长按 X</b>（触屏长按变形键，满了会发光）进化成神兽（点一下 X 还是变回载具），期间再杀敌能多撑一会，装甲回 30%（30 秒内一次），进化瞬间把身边的丧尸震开。神兽形态点 X 变回机甲，<b>长按 X</b> 直接变回载具。<br><b>青蛇</b>（自行车）最快、35% 闪避，只用尾巴：两下甩尾横扫一圈、第三下尾巴砸地，都能打晕，技能毒雾；<b>赤龙</b>（摩托）按住喷火，技能龙腾冲 10 格；<b>玉兔</b>（三轮）最耐打，两只长耳朵像鞭子一样往前抽、第三下转一圈，技能月落砸出大坑；<b>玄龟</b>（装甲车）最硬、身边队友减伤 40%，缩壳往前冲撞，技能旋甲刀枪不入；<b>火凤</b>（旋翼机）一直飞，扇翅从翅尖射出火羽，技能涅槃回装甲还给队友回血；<b>铁熊</b>（坦克）前面有丧尸就先肩撞冲过去再一掌拍下，第三下扑过去双掌砸地，杀敌回装甲，技能熊吼震住一片并狂暴。</details>
+      <details><summary>第二形态</summary>有了载具以后，不管步行、开车还是机甲，杀丧尸都会攒<b>进化槽</b>（一只 4%，大块头 / 能力者 15%，怪兽 40%），最多能存到 500%（每 100% 能变 22 秒，打怪兽时小怪清完了也能撑住；变回来剩下的还留着），满 100% 后在机甲形态<b>长按 X</b>（触屏长按变形键，满了会发光）进化成神兽（点一下 X 还是变回载具），期间再杀敌能多撑一会，装甲回 30%（30 秒内一次），进化瞬间把身边的丧尸震开。神兽形态点 X 变回机甲，<b>长按 X</b> 直接变回载具。<br><b>青蛇</b>（自行车）最快、35% 闪避，只用尾巴：两下甩尾横扫一圈、第三下尾巴砸地，都能打晕，技能毒雾；<b>赤龙</b>（摩托）按住喷火，技能龙腾冲 10 格；<b>玉兔</b>（三轮）最耐打，两只长耳朵像鞭子一样往前抽、第三下转一圈，技能月落砸出大坑；<b>玄龟</b>（装甲车）最硬、身边队友减伤 40%，缩壳往前冲撞，技能旋甲刀枪不入；<b>火凤</b>（旋翼机）一直飞，扇翅从翅尖射出火羽，技能涅槃回装甲还给队友回血；<b>铁熊</b>（坦克）前面有丧尸就先肩撞冲过去再一掌拍下，第三下扑过去双掌砸地，杀敌回装甲，技能熊吼震住一片并狂暴；<b>雷鹏</b>（战斗机）浑身带电的巨鸟，贴地低飞，普攻「雷羽」一道闪电再跳 3 只、被劈的麻痹，技能「九天雷暴」往目标周围落 8 道雷。</details>
       <details><summary>怪兽</summary>第 5 夜起隔夜来一只（第 11 夜起两只，每只血少一些）。每个大招都有红色预警，放完会露出<b>破绽</b>（双倍伤害）：喷完酸会喘气、甩尾后站不稳、冲锋撞到结实的墙会晕 3 秒、钻地冒出来会卡住、扑击落地会僵住；预警时打出足够伤害（或用机甲重击 / 爆炸晕住）能直接<b>打断</b>。裂颚兽会远距离<b>扑过来</b>（落点有红圈），钢尾兽会<b>扔巨石</b>（能砸墙），掘地兽会放一排<b>地刺</b>（红线）。怪兽能撞烂木墙木门，砖墙以上的楼里它进不来，但会用远程招数打你。血少于一半会<b>暴怒</b>：吼一声把人震开，技能更快。第 7 夜起还可能来会飞的<b>翼龙兽</b>：在高空盘旋（枪、火箭、旋翼机打得到），沿红线<b>俯冲</b>后会落地僵住（这时近身打），往你要去的地方<b>洒酸</b>（落在屋顶上会腐蚀屋顶），人聚在它下面时会<b>扇风</b>把人吹开；预警时打出足够伤害能把它<b>打下来</b>，在地上躺 3 秒。</details>
       <details><summary>视野和复活</summary>只看得到你和队友视野里的丧尸（画面和地图都是）：步行 18 格，越高看得越远，夜里看得近；装甲车只有 13 格，旋翼机在天上 26 格。丧尸在你们的视野外不会扑、冲、吐、叫或放技能。血少于 30% 屏幕四周会泛红、有心跳声。队友死了，你在任何建筑里或营地按交互键就能让他在你身边复活。</details>
       <details><summary>爬梯和翻越</summary>朝梯子走就爬上去，往下要继续推一下；丧尸爬梯子很慢（攀爬者除外）。没有跳键：走路碰到沙袋、拒马、掩体、栅栏、瓦砾和一人高的墙会自己翻过去，朝一格宽的空隙走会自己跳过去；丧尸不会翻，只能砸。</details>
@@ -5101,6 +5101,7 @@ const VEH = [null,
   { k: 'armor', name: '装甲车', vis: 13,  spd: 1.3, seats: 2, armor: 0.3, ram: 1, heal: 4, port: 1, noise: 8, /* (round 36n) armour 0.35 → 0.3, heals, protects the back seat too, rams hard */ tag: '保护用：车里的人（含后座）受到的伤害只剩 30%；3 秒没挨打就每秒回 4 血（移动医疗站）；撞击 70 伤害并撞倒丧尸；后座能带一个队友，从射击孔开枪射速不降' },
   { k: 'gyro', name: '旋翼机', vis: 26,  spd: 1.9, fly: 1, fuel: 150, /* (round 51) 60 → 150: the long-range one (the fighter jet is the fast one) */ seats: 2, gun: 'chin', noise: 9, tag: '会飞：越过屋顶和尸群。只能从地面或楼顶起飞（头顶不能有屋顶）；一箱油飞 150 秒，没满就能加：商店「载具」栏一键加满，或在有屋顶的房间里按 F；飞着用机头下的机枪打（机上自己的子弹，商店里买），手里的枪不能用；后座能带一个队友，队友能开枪' }, // (round 29)
   { k: 'tank', name: '坦克', vis: 16,  spd: 1.0, armor: 0.2, ram: 1, gun: 'cannon', outdoor: 1, noise: 10, tag: '自带炮塔：开火打炮弹（落点爆炸 120，半径 2.3），炮弹商店里买；受到的伤害只剩 20%，撞开丧尸；慢，太大进不了楼' }, // (round 31)
+  { k: 'jet', name: '战斗机', vis: 30, spd: 3.2, fly: 1, jet: 1, fuel: 45, gun: 'jet', noise: 12, /* (round 52) the fast one: can't hover, short range */ tag: '最快的飞机（旋翼机的 1.7 倍），单座。不能悬停：不推方向也一直往前飞，转弯有半径，一趟一趟地扫射。开火是双联机炮（不用弹药，连射会过热），技能键（G）发 3 枚追踪导弹（冷却 6 秒）。一箱油飞 45 秒，只能在露天起降' },
 ];
 const NVEH = VEH.length - 1;
 const MECH_ON = true;
@@ -5115,6 +5116,7 @@ const MECHS = [null,
   { k: 'bastion', name: '铁卫', hp: 2400, armor: 0.7, dmg: 95, rate: 0.75, reach: 3.4, arc: 1.6, /* (round 35) 2.5 → 3.4, 1.25 → 1.6 */ kb: 7, spd: 0.95, skill: 'slam', sn: '掀地', cd: 10, /* (round 36n) 震地 4.5 / 220 / cd 12 → 掀地 7 / 260 / cd 10, throws them up */ noise: 8, style: 'big', atk: 'heavy', col: ['#55606c', '#2c333b', '#e2b93b'], glow: '#5fe0ff', tag: '最耐打（2400，挨打 ×0.7），普攻：左拳、右拳各捶地一下（半径 2.5），第三下射出火箭拳（飞 9 格，撞到就炸：半径 2.4、×1.4、把丧尸炸飞，0.5 秒后拳头飞回来），走路撞开丧尸；慢。技能「掀地」：把周围 7 格的地掀起来，丧尸全被掀飞到空中（260 伤害，越近越痛，落地晕 2 秒），冷却 10 秒' },
   { k: 'falcon', name: '苍隼', hp: 1000, armor: 1.1, dmg: 55, rate: 0.5, reach: 2.4, arc: 1.15, kb: 5, spd: 1.3, skill: 'fly', sn: '飞行', cd: 1, noise: 9, style: 'fly', atk: 'rocket', range: 16, blast: 2.0, /* (round 35) 1.6 → 2.0 */ col: ['#dfe6ee', '#3a5a7a', '#59b8ff'], glow: '#9fe8ff', tag: '会飞：技能键起飞 / 降落，像旋翼机一样越过屋顶一直飞（飞着耗电 ×2，丧尸够不着，喷吐者能打到）；普攻是肩上的火箭弹（55、半径 2.0、射程 16）；飞在天上时一次齐射 3 发、每发 72；装甲薄（1000，挨打 ×1.1）' },
   { k: 'howitzer', name: '重炮', hp: 2000, armor: 0.8, dmg: 60, rate: 0.6, reach: 2.4, arc: 1.1, kb: 6, spd: 0.8, skill: 'volley', sn: '齐射', cd: 7, noise: 10, style: 'cannon', atk: 'cannon', range: 18, blast: 1.9, /* (round 35) 1.4 → 1.9 */ dmg2: 60, col: ['#5a6b3a', '#2e3622', '#c8b88a'], glow: '#ff9a3a', tag: '普攻是手臂炮（60、半径 1.9、射程 18，不耗弹药），耐打（2000，挨打 ×0.8）；最慢。技能「齐射」：朝目标打 3 发炮弹（每发 110、半径 2.2，用坦克的炮弹），冷却 7 秒' },
+  { k: 'thunder', name: '雷霆', hp: 1100, armor: 1.0, dmg: 70, rate: 0.55, reach: 2.4, arc: 1.1, kb: 5, spd: 1.5, skill: 'boom', sn: '音爆突进', cd: 8, noise: 10, style: 'jet', atk: 'rail', range: 18, pierce: 5, /* (round 52) the fighter jet's mech */ col: ['#cfd6de', '#2c3440', '#ff4a3a'], glow: '#7fd8ff', tag: '战斗机变的机甲：背着折叠机翼和双引擎，手持长管磁轨炮。普攻「磁轨炮」：一条线打穿最多 5 只（70、射程 18）。技能「音爆突进」：引擎全开往前冲 14 格，路上的丧尸撞飞（160 + 晕），身后留一道音爆（半径 2.6，90），冷却 8 秒' },
 ];
 const VEH_OVER = new Set([21, 27, 29, 32, 39, 40]); /* (round 49) small clutter a ground vehicle just rolls over with a jolt: rocks, fences, rubble, bins, scrap, logs */
 const MECH_CRUSH = new Set([21, 22, 27, 29, 32, 39, 40, 41]); // (round 34d) what a mech just walks over and flattens: rocks, trees, fences, rubble, bins, scrap, logs, bushes
@@ -5134,14 +5136,17 @@ const EVO = [null,
     tag: '一直在天上飞。普攻「火羽」：猛扇一下翅膀，从两边翅尖射出 5 根火羽扎向目标（每根 34，14 格，点着丧尸）。技能「涅槃」：一圈烈火（半径 6，240 并着火），自己装甲回 40%，8 格内的队友回 60 血；之后 7 秒身边燃着涅槃之火（4 格内每秒 30、队友每秒回 8 血），冷却 16 秒' },
   { k: 'bear', evo: 1, name: '铁熊', from: '重炮', hp: 2000, armor: 0.45, /* (round 38f) 0.55 → 0.45 */ spd: 1.3, dmg: 135, rate: 0.6, reach: 3.4, arc: 1.5, atk: 'claw', skill: 'roar', sn: '熊吼', cd: 11, col: ['#7a5232', '#3a2616', '#d8d0c0'], glow: '#ff8a3a', noise: 9,
     tag: '每杀一只回 1.5% 装甲。普攻「熊掌」：前面 4 格内有丧尸就先肩撞冲过去（2.5 格，路上撞到的 ×0.5 并撞开），再一掌拍下（前方半径 1.9，135）；第三下扑 3.5 格人立双掌砸地（半径 2.6，×1.5）；没有丧尸就原地拍。技能「熊吼」：一吼震住 9 格内的丧尸 3.5 秒（4 格内再受 120），之后 12 秒狂暴：伤害 +40%、出手更快，冷却 11 秒' },
+  { k: 'roc', evo: 1, name: '雷鹏', from: '雷霆', hp: 1100, armor: 0.55, spd: 1.75, dmg: 60, rate: 0.6, range: 13, atk: 'bolt', skill: 'storm', sn: '九天雷暴', cd: 14, col: ['#3a5ab0', '#141c40', '#ffe45a'], glow: '#bfe6ff', noise: 9, /* (round 52) */
+    tag: '浑身带电的巨鸟，贴地低飞。普攻「雷羽」：一道闪电劈向目标（60），再跳到附近 3 只（每跳 ×0.75，跳距 5 格），被劈的麻痹 0.6 秒。技能「九天雷暴」：飞上天，往目标周围 7 格落 8 道雷（每道半径 2.4、170，麻痹 1.2 秒），冷却 14 秒' },
 ];
 /* (round 38i/j) blueprints outside 尸城求生: a new run starts with two vehicles of your choice; searching now and then turns up a blueprint (about one in 20, no counter shown): a vehicle (unlocked at once), a mech upgrade or a gun upgrade (installed in the shop with materials; each level visibly changes the model) */
 const VKEY = k => VEH.findIndex(v => v && v.k === k);
+const MIDS = [1, 2, 3, 4, 5, 6, 7], VMASK = 254, CAPIDS = [1, 2, 3, 4, 5, 6]; /* (round 52) every vehicle / mech (bit mask); capsules + fusion: the first six until round 53 */
 const VSTART = ['cargo', 'moto', 'gyro']; /* (round 51) every run starts with these three (was a pick of 2: bike + cargo); 尸城求生 too */
 const VSTART_N = 3;
 const bpOn = () => !!(W && W.vbp) && !(typeof isSiege === 'function' && isSiege());
 const upgOn = () => !!W && (bpOn() || (typeof isSiege === 'function' && isSiege())); /* (round 39) mech / gun / armour blueprints drop in every mode (尸城求生 keeps its own vehicle blueprints) */
-const vbpMask = () => W && W.vbp ? W.vbp.reduce((m, k) => m | 1 << VKEY(k), 0) : 126;
+const vbpMask = () => W && W.vbp ? W.vbp.reduce((m, k) => m | 1 << VKEY(k), 0) : VMASK;
 const mlvOf = v => ((W && W.mlv) || [])[v] || 0;
 const UPG_MAX = 3, GUP = [{ n: '原厂', m: 1, r: 1, d: 1, f: 1 }, { n: '扩容弹匣', m: 1.4, r: 1, d: 1, f: 1 }, { n: '双持', m: 1.4, r: 1, d: 2, f: 0.6 }, { n: '终极形态', m: 1.7, r: 1, d: 2, f: 0.55 }]; /* (round 38j) gun upgrade levels: magazine × m, fire rate × r; (round 39c) d = guns in hand (Lv2 a second one in the off hand), f = damage per round; Lv3 also turns the gun into its final form (GEVO) */
 const GEVO = ['悬浮无人机', '肩炮霰弹', '肩扛重机枪', '电磁轨道炮', '分裂弩箭', '长龙火鞭', '背部火箭巢']; /* (round 39c) each gun's Lv3 form */
@@ -5179,7 +5184,7 @@ const gCap = t => t ? BAL.gnCap : BAL.nadeCap;
 // blueprints (尸城求生): what you can build / make from the start, and what has to be found first
 const START_GUNS = [0, 1, 4]; /* (round 48) everyone starts with the pistol, the shotgun and the crossbow */
 const BP_BASE = [1, 2, 3, 4, 5, 6, 7, 53, 56]; /* (round 39) sandbags retired; (round 40e) every wall / floor / door is free: brick + steel walls and steel floor moved here */
-const BP_LIST = [8, 9, 51, 52, 57, 59, 'bike', 'armor', 'tank']; /* (round 51) moto / cargo / gyro are start vehicles now */
+const BP_LIST = [8, 9, 51, 52, 57, 59, 'bike', 'armor', 'tank', 'jet']; /* (round 51) moto / cargo / gyro are start vehicles now */
 const bpName = k => typeof k === 'number' ? B[k].name : (VEH.find(v => v && v.k === k) || { name: k }).name;
 const SLAB_BRIDGE = 11; // slab id for the pre-built bridges (not buildable)
 defB(11, { key: 'bridge', slab: 1, nat: 1, col: '#7e5a36' });
@@ -5242,7 +5247,7 @@ const ZT = {
   shade: { name: '隐身者', hp: 420, spd: 1.5, r: 0.35, h: 1.6, dmg: 12, bdmg: 10, cd: 0.9, sc: 1.55, look: 'walker', skin: '#50505e', elite: { k: 'cloak', cd: 6, col: '#c0c0e0', tip: '隐身摸到你身边偷袭，留意空气里的扭曲，附近炸一下就现形' } },
 };
 const ELITES = ['blinker', 'caller', 'warden', 'shade'];
-const BUILD_TAG = '第 51 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
+const BUILD_TAG = '第 52 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
 // aim assist (SET.assist): fire-button lock range (x weapon range), lock-on time before it fires, spread while auto-aimed, mouse/finger magnet
 const PORT = 1.25; // firing port: your own shots pass a wall / door you built if it is this close to you
 const ASSIST = [{ name: '关', range: 0, acq: 0, spread: 1, mag: 0 }, { name: '标准', range: 0.75, acq: 0.3, spread: 1.5, mag: 1 }, { name: '强', range: 1, acq: 0, spread: 1, mag: 1 }];
@@ -5349,6 +5354,7 @@ const CRAFT = [
   { id: 'armor', cat: 'veh', name: '装甲车', desc: VEH[4].tag, cost: { steel: 24, parts: 16 }, veh: 4, bp: 'armor' },
   { id: 'gyro', cat: 'veh', name: '旋翼机', desc: VEH[5].tag, cost: { steel: 20, parts: 24 }, veh: 5, bp: 'gyro' },
   { id: 'tank', cat: 'veh', name: '坦克', desc: VEH[6].tag, cost: { steel: 40, parts: 30 }, veh: 6, bp: 'tank' },
+  { id: 'jet', cat: 'veh', name: '战斗机', desc: VEH[7].tag, cost: { steel: 36, parts: 34 }, veh: 7, bp: 'jet' },
   { id: 'mfix', cat: 'fuel', name: '修好机甲装甲', desc: '', cost: { steel: 8, parts: 8 }, mfix: 1 }, // (round 34b) all your mechs' hulls
   { id: 'mbat', cat: 'fuel', name: '给机甲充满电', desc: '', cost: { parts: 4 }, mbat: 1 },
   /* (round 36f) the riot shield and the 强化弹头 purchase are gone: the knife is the melee weapon, and the team starts at 弹头 Lv 3 (tasks raise it further) */
@@ -5383,6 +5389,8 @@ const BAL = {
   tankDmg: 120, tankR: 2.3, tankRate: 1.45, /* (round 36b) 1.6 → 1.45 */ tankRange: 20, tankCap: 200, tankStart: 100, // (round 31) tank cannon: a shell that bursts where it hits
   vehBumpT: 0.32, vehBumpSlow: 0.8, vehBumpZ: 0.22, vehTrunkSlide: 0.9, /* (round 49) rolling over clutter: a 0.32 s jolt at 80 % speed; trunks: slide round them */
   mechBat: 120, mechLow: 20, mechPass: 0.1, evoPass: 0.05, biteWU: 0.45, biteDrive: 2.2, bpOdds: 0.035, bpPity: 32, gbpOdds: 0.07, gbpPity: 16, /* (round 47) gun blueprints: their own odds / pity */ aaZ: 5.8, aaR: 10, aaMul: 0.8, aaSpd: 24, /* (round 44) anti-air: melee reaches flyers up to 5.8 above; a flyer out of reach (≤ 10) gets a thrown shot ×0.8 */ fStormT: 2.2, fStormD: 9, fStormPull: 10, fStormSpd: 9, fStormDmg: 15, fStormR: 5.5, fStormHit: 360, /* (round 45) 风暴陨击 (铁卫 + 苍隼): tornado 2.2 s on the aim point (≤ 9), pulls from 10 at ≥ 9×0.6 /s, 15 / 0.5 s, lifts within 3; landing r 5.5, 360 */ fusAsm: 3.0, fusAsmR: 5.5, fusAsmDmg: 80, /* (round 47) the assembly cut-in: 3 s held still and invulnerable, then a shock wave r 5.5, up to 80 */ fUltCd: 18, fUltCdS: 22, /* (round 43) fusion ultimates: 18 s (a mutated same-kind one 22 s) */ fFlyT: 4, fDiveR: 8, fWaveL: 8, fWaveMul: 0.7, fGlide: 1.05, fWhirlR: 8, fWhirlT: 2.5, fWhirlPull: 3.5, fWhirlDmg: 10, /* (round 43) 苍隼 fusions: 4 s in the air, a dive ≤ 8 tiles, the blade wave 8 × 0.7; heavy ones glide ×1.05, a whirlwind ≤ 8 away for 2.5 s pulling in 3.5, 10 / 0.5 s */ fShield: 0.6, fShieldArc: 1.05, fReact: 0.9, fBackArc: 2.1, sbNear: 3.5, sbRange: 10, sbR: 2.6, sbT: 1.2, sbMul: 0.74, /* (round 43) fusion parts: the tower shield ×0.6 from the front ±60°, 重炮's reactive armour ×0.9, the partner's arm strikes behind past 120°; shield slam within 3.5 (r 2.6), boomerang to 10 and back in 1.2 s (70 = 95 × 0.74 per pass) */ bearSee: 4, bearLunge: 2.5, bearLunge3: 3.5, bearRam: 0.5, /* (round 43) 铁熊 charges only at a zombie within 4, 2.5 tiles (the pounce 3.5), ×0.5 to what it rams */ rfRange: 9, rfMul: 1.4, rfR: 2.4, rfKB: 9, rfBack: 0.5, /* (round 43) 铁卫's rocket fist: reach, × its blow, burst radius, knock-back, time to come back */ arrowSpd: 24, arrowRange: 18, bowLock: 0.55, bowFire: 0.9, gooWind: 0.7, gooFly: 0.95, gooR: 1.7, gooT: 5, gooSlow: 0.5, slamRise: 0.35, slamHit: 0.95, slamR: 1.9, slamStuck: 1.7, slamKB: 7, gargStone: 0.3, gargOpen: 1.5, /* (round 41) the new flyers */ capOdds: 0.03, capPity: 45, capMax: 10, /* (round 47) per kind (was 4 in all) */ capT: 30, capT2: 15, capCost: { steel: 15, parts: 12 }, /* (round 47) with two players a capsule fusion lasts 15 s */ /* (round 46) capsules are made in the shop now (not found), so a fusion is shorter: 45 → 30 s */ /* (round 40d) fusion capsules: 3% of searches (at the latest every 45th) while someone has a mech, hold 4, a fusion lasts 45 s */ /* (round 38j) a search finds a blueprint 3.5% of the time, at the latest every 32 searches (≈ one in 20) */ mechDmg: 1.5, mechTough: 1.5, bigHp: 1.25, /* (round 38g) mechs / beasts hit 1.5× harder and lose hull 1.5× slower; (round 38h) only 怪兽 get more hp (1.5 → 1.25, and 尸王 / 巨尸 / 能力者 back to 1): the control skills carry the difficulty now. Everything that isn't a mech does ×bigHp to a 怪兽, so on foot nothing changes */ /* (round 38g) on foot / in a vehicle a zombie must hold on 0.45 s before the first bite; a vehicle moving faster than 2.2 isn't bitten */ /* (round 38f) in beast form only half as much gets through to the pilot */ mechRegen: 0.015, batRegen: 0.4, xformT: 1.0, // (round 34b) mech energy (s), low warning, share of a hit the pilot still feels, hull / energy coming back while not a mech (/s), transform time
+  jetTurn: 2.6, jetMin: 0.62, jetDmg: 16, jetRate: 0.075, jetSpread: 0.05, jetRange: 20, jetHeat: 1.8, jetCool: 1.4, jetMisCd: 6, jetMisDmg: 130, jetMisR: 2.4, jetMisSpd: 16, /* (round 52) the fighter: turn rate (rad/s), cruising floor, twin cannon (heat: seconds of fire, cool-down), 3 homing missiles */
+  railDmg: 70, railPierce: 5, boomD: 14, boomDmg: 160, boomR: 2.6, boomWave: 90, boltDmg: 60, boltJumps: 3, boltJump: 5, boltFall: 0.75, stormN: 8, stormR: 7, stormBoltR: 2.4, stormDmg: 170, /* (round 52) 雷霆 / 雷鹏 */
   gyroDmg: 12, gyroRate: 0.11, /* (round 36b) 0.12 → 0.11 */ gyroSpread: 0.06, gyroRange: 22, gyroCap: 500, gyroStart: 250, // (round 30) gyrocopter chin gun: its own ammo, bought in the shop
   flyHover: 2.2, flyClimb: 0.8, flyDrop: 0.6, fuelLow: 10, refuelT: 4, // (round 29) gyrocopter: cruise 2.2 floors over whatever is below, climb / descend rate (of the take-off curve per second), warn at 10 s of fuel, 4 s to refuel indoors
   zSlope: 0.45, zSlopeC: 0.7, // (round 36) zombie speed going UP a hill slope (climbers barely mind)
@@ -6390,7 +6398,7 @@ function mkPlayer(i, name) {
     i, name, x: RADIO_XY[0] - 0.5 + i * 2, y: RADIO_XY[1] + 0.5 + i, L: 0, z: 0, r: 0.28, h: 1.0, vx: 0, vy: 0, kbx: 0, kby: 0, aim: -Math.PI / 2, aimPt: null,
     hp: BAL.pMaxHp, maxHp: BAL.pMaxHp, arm: 0, down: false, downT: 0, dead: false, gone: false,
     wpn: 1, owned: WPN.map((w, k) => START_GUNS.includes(k) ? 1 : 0), mag: WPN.map((w, k) => k === 0 ? 12 : k === 1 ? 6 : k === 4 ? w.mag : 0), ammo: WPN.map((w, k) => k === 1 ? w.start : k === 4 ? w.loot * 2 : 0), /* (round 48) + the crossbow */ bloom: 0, reloadT: 0, reloadW: 0, fireCD: 0, shoveCD: 0, shoveT: 0,
-    nades: 2, meds: 2, gn: [1, 1, 1], gt: 0, lives: 3, fuel: 150, land: false, gam: 0, gcd: 0, shl: 0, mform: 0, mtr: 0, mto: 0, mh: [], bat: 120, mcd: 0, medT: 0, selfRev: false, useT: 0, useK: '', build: false, sel: 1, demo: false, sdir: 3, veh: 0, vehs: 0, shield: 0, melee: 0,
+    nades: 2, meds: 2, gn: [1, 1, 1], gt: 0, lives: 3, fuel: 150, jfuel: 45, land: false, gam: 0, gcd: 0, shl: 0, mform: 0, mtr: 0, mto: 0, mh: [], bat: 120, mcd: 0, medT: 0, selfRev: false, useT: 0, useK: '', build: false, sel: 1, demo: false, sdir: 3, veh: 0, vehs: 0, shield: 0, melee: 0,
     inp: { mx: 0, my: 0, fire: 0, use: 0 }, kills: 0, hurtT: 0, anim: 0, emptyT: 0, ready: false, recoilT: 0,
   };
 }
@@ -6401,7 +6409,7 @@ function newWorld(seed, names, diff, mode) {
     seed, t: 0, G: m.G, tt: m.tt, blk: m.blk, bhp: m.bhp, slab: m.slab, shp: m.shp, bdir: m.bdir, stab: new Int8Array(NC), srch: new Set(),
     radio: { x: m.radio.x, y: m.radio.y }, bench: m.bench, tasks: [], tkv: 0, clean: true,
     p: names.map((n, i) => mkPlayer(i, n)), zs: [], proj: [], zid: 1, gid: 0,
-    phase: 'day', clock: BAL.dayLen[0], dayLen: BAL.dayLen[0], night: 0, res: Object.assign({}, BAL.startRes), upg: BAL.upgStart, kills: 0, vbp: (typeof SET !== 'undefined' && Array.isArray(SET.vstart) && SET.vstart.length === VSTART_N && SET.vstart.every(k => VKEY(k) > 0) ? SET.vstart : VSTART).slice(), bpN: 0, bps: [], mlv: [0, 0, 0, 0, 0, 0, 0], wlv: WPN.map(() => 0), /* (round 38i/j) */
+    phase: 'day', clock: BAL.dayLen[0], dayLen: BAL.dayLen[0], night: 0, res: Object.assign({}, BAL.startRes), upg: BAL.upgStart, kills: 0, vbp: (typeof SET !== 'undefined' && Array.isArray(SET.vstart) && SET.vstart.length === VSTART_N && SET.vstart.every(k => VKEY(k) > 0) ? SET.vstart : VSTART).slice(), bpN: 0, bps: [], mlv: [0, 0, 0, 0, 0, 0, 0, 0], wlv: WPN.map(() => 0), /* (round 38i/j) */
     spawnQ: [], nightT: 0, strayT: 8, diff, D: BAL.diff[diff] || BAL.diff.normal, rng: mulberry(seed ^ 0x9e3779b9), seq: 0,
     dirty: new Set(), endless: false, over: null, stats: { built: 0, lost: 0 }, navDirty: true, ver: 1,
     ff: { rw: new Float32Array(NC), rc: new Float32Array(NC), pw: new Float32Array(NC), pc: new Float32Array(NC), rT: 0, pT: 0 },
@@ -6461,6 +6469,33 @@ const zReach = (z, p, lim) => Math.abs(z.z - p.z) <= (ZT[z.k] && ZT[z.k].fly ? B
 const airborne = p => !!(p && p.ride && VEH[p.veh] && (VEH[p.veh].fly || (p.mform === 1 && p.mfly && fusFlyNow(p))) && (p.mform !== 1 || p.mfly)); /* (round 43) a fusion with 苍隼 flies in its combo */ // (round 34b) a gyrocopter stood up as a mech walks; (34d) unless 苍隼 is flying
 // the level you would stand on at the top of this column (ground, a roof, a wall top)
 // (round 30) the gyrocopter's chin gun: its own ammo (p.gam), a hitscan burst toward where you aim
+// (round 52) the fighter: twin cannon (no ammo; it overheats after a long burst), 3 homing missiles on the skill key
+function planeLow(p, eps = 1) { return (ownsVeh(p, 5) && (p.fuel || 0) < VEH[5].fuel - eps) || (ownsVeh(p, 7) && (p.jfuel != null ? p.jfuel : VEH[7].fuel) < VEH[7].fuel - eps); }
+function planeLowName(p) { const g = ownsVeh(p, 5) && (p.fuel || 0) < VEH[5].fuel - 1, j = ownsVeh(p, 7) && (p.jfuel || 0) < VEH[7].fuel - 1; return j ? '给' + (g ? '旋翼机和战斗机' : '战斗机') + '加油（战斗机 ' + Math.floor(p.jfuel || 0) + '/' + VEH[7].fuel + ' 秒）' : ''; }
+function jetFire(p) {
+  if (p.gcd > 0) return;
+  if (p.jhot) { if (!(p.emptyT > 0)) { p.emptyT = 1; emit({ k: 'deny', p: p.i, why: '机炮过热：松开开火键，' + BAL.jetCool + ' 秒就好' }); } return; }
+  p.gcd = BAL.jetRate; p.jheat = (p.jheat || 0) + BAL.jetRate; if (p.jheat >= BAL.jetHeat) { p.jhot = true; emit({ k: 'jhot', p: p.i }); }
+  p.jside = 1 - (p.jside || 0); const a = p.aim, sd = p.jside ? 1 : -1, sx = p.x + Math.cos(a) * 0.9 - Math.sin(a) * 0.42 * sd, sy = p.y + Math.sin(a) * 0.9 + Math.cos(a) * 0.42 * sd, sz = p.z + 0.15;
+  const T = p.aimPt || { x: sx + Math.cos(a) * 8, y: sy + Math.sin(a) * 8, z: Math.max(0, sz - 3) };
+  let dx = T.x - sx, dy = T.y - sy, dz = T.z - sz; const n = Math.hypot(dx, dy, dz) || 1; dx /= n; dy /= n; dz /= n;
+  dx += (rand() - 0.5) * 2 * BAL.jetSpread; dy += (rand() - 0.5) * 2 * BAL.jetSpread; dz += (rand() - 0.5) * BAL.jetSpread; const m = Math.hypot(dx, dy, dz); dx /= m; dy /= m; dz /= m;
+  const wall = rayWorld(sx, sy, sz, dx, dy, dz, BAL.jetRange, { lean: LEAN }); let best = null, bd = wall.d;
+  for (const z of W.zs) { if (z.hp <= 0) continue; const d = rayBox(sx, sy, sz, dx, dy, dz, z.x - z.r, z.y - z.r, z.z, z.r * 2, z.r * 2, z.h, bd); if (d >= 0 && d < bd) { bd = d; best = z; } }
+  if (best) hurtZombie(best, BAL.jetDmg * (1 + 0.12 * W.upg), p, dx * 0.5, dy * 0.5);
+  noiseAt(p.x, p.y, 12, p.z);
+  emit({ k: 'gshot', o: p.i, jet: 1, x: r2(sx), y: r2(sy), z: r2(sz), e: [r2(sx + dx * bd), r2(sy + dy * bd), r2(sz + dz * bd)], h: best ? 1 : 0 });
+}
+function jetMissiles(p, v) {
+  if (p.jmcd > 0) { emit({ k: 'deny', p: p.i, why: '导弹装填中（' + Math.ceil(p.jmcd) + ' 秒）' }); return; }
+  const tx = v && v.x != null ? v.x : p.x + Math.cos(p.aim) * 9, ty = v && v.y != null ? v.y : p.y + Math.sin(p.aim) * 9;
+  const C = W.zs.filter(z => z.hp > 0 && !z.hidden && !z.sleep && Math.hypot(z.x - p.x, z.y - p.y) < 20).map(z => ({ z, s: Math.hypot(z.x - tx, z.y - ty) - (ZT[z.k].boss || ZT[z.k].kaiju ? 12 : ZT[z.k].elite || z.k === 'brute' ? 7 : 0) })).sort((a, b) => a.s - b.s).slice(0, 3);
+  if (!C.length) { emit({ k: 'deny', p: p.i, why: '附近没有目标' }); return; }
+  p.jmcd = BAL.jetMisCd;
+  for (let i = 0; i < 3; i++) { const z = C[i % C.length].z, t = clamp(Math.hypot(z.x - p.x, z.y - p.y) / BAL.jetMisSpd, 0.25, 1.4) + i * 0.12;
+    (W.dly = W.dly || []).push({ t, aa: 1, zid: z.id, dmg: BAL.jetMisDmg, o: p.i, kind: 'missile', x: z.x + (z.evx || 0) * t, y: z.y + (z.evy || 0) * t });
+    emit({ k: 'aa', o: p.i, kd: 'missile', x: r2(p.x), y: r2(p.y), z: r2(p.z - 0.2), e: [r2(z.x + (z.evx || 0) * t), r2(z.y + (z.evy || 0) * t), r2(z.z + z.h * 0.5)], t: r2(t), d: r2(i * 0.12), s: i % 2 ? 1 : -1 }); }
+  noiseAt(p.x, p.y, 14, p.z); }
 function gyroFire(p) {
   if (p.gcd > 0) return;
   if (!(p.gam > 0)) { if (!(p.emptyT > 0)) { p.emptyT = 1.5; emit({ k: 'deny', p: p.i, why: '旋翼机机枪没子弹了：商店「武器 · 弹药」里买' }); } return; }
@@ -6505,7 +6540,7 @@ function mechEject(p, why) { if (inMech(p)) startXform(p, 0, why); }
 // fire: a punch / blade swing in front, hits everything in the arc (alternating arms)
 // (round 35) what a mech's next attack goes for: the zombie you picked if it is in range, else the best one in front of you (closer to where you aim
 // and nearer scores higher), in sight, awake and not cloaked. Melee looks a little past its reach (it steps in); ranged within its range.
-const mechRanged = M => M.atk === 'rocket' || M.atk === 'cannon' || M.atk === 'parcel';
+const mechRanged = M => M.atk === 'rocket' || M.atk === 'cannon' || M.atk === 'parcel' || M.atk === 'rail';
 // (round 36k) smart aim for a mech's lobbed / explosive shot when nobody aimed by hand (touch auto-aim, or no aim at all):
 // every zombie in range is a candidate centre, each at its predicted spot when the shot lands; a centre scores the threat-weighted zombies its blast would catch
 // (big ones and elites count more, near ones and ones coming at you count more, a little preference for where you face); the shot goes to the weighted middle of the best group
@@ -6591,6 +6626,7 @@ function mechPunch(p) {
   if (M.atk === 'chop' && airborne(p) && fusOf(p)) { bladeWave(p, a, M); return; } /* (round 43) in the air the blade throws a crescent wave */
   if (M.atk === 'rocket' && fusOf(p) && fusFlyKind(W.fus) === 2) { const F = W.fus; F.rc = ((F.rc || 0) + 1) % 4; if (F.rc === 0) { fuseWhirl(p, T, a); return; } } /* (round 43) heavy + wings: every 4th 苍隼 blow fans out a whirlwind */
   if (fistN) { const tt = mechShoot(p, 'fist', T, a); p.gcd = Math.max(p.gcd, (tt || 0.3) + BAL.rfBack); return; } /* (round 43) the arm is empty until the fist comes back */
+  if (M.atk === 'rail') return mechRail(p, M, T, a); /* (round 52) 雷霆 */
   if (M.atk === 'rocket' || M.atk === 'cannon' || M.atk === 'parcel') return mechShoot(p, M.atk, T, a);
   (W.dly = W.dly || []).push({ t: 0.13, punch: p.i, c: p.mcmb, a, fm: FUS_ALT ? 1 : 0 }); // the blow lands when the swing does (after the wind-up)
 }
@@ -6646,7 +6682,7 @@ function aaPick(p, M) { const A = p.aimPt && p.aimPt.zb; if (A && A.hp > 0 && ZT
 // a homing shot at a flyer: lands after its flight time on wherever the flyer is then; kinds look different (blade wave, venom, fire, crescent, water, rock, shield)
 function aaShot(p, z, kind, dmg) { const pz = pZ(p) + (MECH_DIM[(MECHS[p.veh] || {}).style] || { s: 1 }).s * 2, d = Math.hypot(z.x - p.x, z.y - p.y, z.z + z.h * 0.5 - pz), t = clamp(d / BAL.aaSpd, 0.08, 0.6);
   (W.dly = W.dly || []).push({ t, aa: 1, zid: z.id, dmg, o: p.i, kind }); emit({ k: 'aa', o: p.i, kd: kind, x: r2(p.x), y: r2(p.y), z: r2(pz), e: [r2(z.x + (z.evx || 0) * t), r2(z.y + (z.evy || 0) * t), r2(z.z + z.h * 0.5)], t: r2(t) }); noiseAt(p.x, p.y, 5, p.z); }
-function aaHit(q) { const z = W.zs.find(z2 => z2.id === q.zid), o = W.p[q.o]; if (!z || z.hp <= 0) return; hurtZombie(z, q.dmg, o, 0, 0); z.stun = Math.max(z.stun || 0, 0.3); if (q.kind === 'venom') { z.psn = Math.max(z.psn || 0, 3); z.psnBy = q.o; } if (q.kind === 'fire') { z.burn = Math.max(z.burn || 0, 2.5); z.burnBy = q.o; }
+function aaHit(q) { const z = W.zs.find(z2 => z2.id === q.zid), o = W.p[q.o]; if (q.kind === 'missile') { const x = z ? z.x : q.x, y = z ? z.y : q.y; if (x == null) return; const zz = z ? z.z + z.h * 0.4 : 0; explode(x, y, zz, o, BAL.jetMisR, q.dmg); emit({ k: 'boom', x: r2(x), y: r2(y), z: r2(zz), r: BAL.jetMisR }); return; } /* (round 52) a missile: a blast where it lands */ if (!z || z.hp <= 0) return; hurtZombie(z, q.dmg, o, 0, 0); z.stun = Math.max(z.stun || 0, 0.3); if (q.kind === 'venom') { z.psn = Math.max(z.psn || 0, 3); z.psnBy = q.o; } if (q.kind === 'fire') { z.burn = Math.max(z.burn || 0, 2.5); z.burnBy = q.o; }
   emit({ k: 'aahit', kd: q.kind, x: r2(z.x), y: r2(z.y), z: r2(z.z + z.h * 0.5) }); }
 // (round 43) 铁卫's rocket fist lands: a burst round the point — everything in it is hurt, flung out and stunned
 function rocketFistHit(q) { const o = W.p[q.o]; let n = 0;
@@ -6655,6 +6691,14 @@ function rocketFistHit(q) { const o = W.p[q.o]; let n = 0;
   const fx = Math.floor(q.x), fy = Math.floor(q.y), L0 = Math.max(0, Math.floor(q.zz / FH)); if (inMap(fx, fy)) for (let l = L0; l < L0 + 2 && l < ML; l++) { const i = ci(fx, fy, l); if (W.blk[i] && B[W.blk[i]].brk && !B[W.blk[i]].st && !(W.mine && W.mine.has(i))) damageCell(i, q.dmg); }
   emit({ k: 'rfboom', o: q.o, x: r2(q.x), y: r2(q.y), z: r2(q.zz), r: q.R, h: n ? 1 : 0 }); noiseAt(q.x, q.y, 8, q.zz); }
 // the skill (grenade key): slam / dash / leap toward v = { x, y }
+// (round 52) 雷霆's rail cannon: a straight line through up to 5 zombies (each next one a little less), walls stop it
+function mechRail(p, M, T, a) { const s = (MECH_DIM.jet || { s: 1 }).s, pz = pZ(p) + 1.35 * s, ux = Math.cos(a), uy = Math.sin(a), wx = p.x + ux * 0.9, wy = p.y + uy * 0.9;
+  const D = Math.min(M.range, rayWorld(wx, wy, pz, ux, uy, 0, M.range, { lean: LEAN }).d + 0.9), hits = [];
+  for (const z of W.zs) { if (z.hp <= 0 || z.hidden || !zReach(z, p, 3.2)) continue; const rx = z.x - p.x, ry = z.y - p.y, t = rx * ux + ry * uy; if (t < 0 || t > D + z.r) continue; if (Math.abs(rx * uy - ry * ux) > 0.75 + z.r) continue; hits.push({ z, t }); }
+  hits.sort((q1, q2) => q1.t - q2.t); const H = hits.slice(0, M.pierce || BAL.railPierce);
+  H.forEach((h, i) => { const big = ZT[h.z.k].boss || ZT[h.z.k].kaiju; hurtZombie(h.z, M.dmg * mechMul() * (1 - i * 0.08), p, ux * (big ? 0.5 : 3), uy * (big ? 0.5 : 3)); h.z.stun = Math.max(h.z.stun || 0, 0.2); });
+  const L = H.length >= (M.pierce || BAL.railPierce) ? H[H.length - 1].t + 0.6 : D;
+  emit({ k: 'rail', o: p.i, x: r2(wx), y: r2(wy), z: r2(pz), e: [r2(p.x + ux * L), r2(p.y + uy * L), r2(T ? T.z + T.h * 0.5 : pz - 0.6)], n: H.length }); noiseAt(p.x, p.y, 10, p.z); }
 function mechSkill(p, v, Mo) { /* (round 40) Mo: a fusion fires another mech's skill */
   const M = Mo || mechOf(p); if ((p.mcd || 0) > 0) { emit({ k: 'deny', p: p.i, why: M.sn + '冷却中（' + Math.ceil(p.mcd) + ' 秒）' }); return; }
   if (p.ccStg > 0) { emit({ k: 'deny', p: p.i, why: '硬直中，马上就好' }); return; } if (p.ccLat) shakeOff(p, 99); /* (round 38g) */
@@ -6698,6 +6742,13 @@ function mechSkill(p, v, Mo) { /* (round 40) Mo: a fusion fires another mech's s
       z.stun = Math.max(z.stun || 0, big ? 0.7 : 2.0); if (!big && !Zt.fly) { const u = dx / (d || 1), v = dy / (d || 1), out = 1.6 + 1.6 * (1 - d / RQ), T = 0.9; z.air = { t: 0, T, h: 2.0 + 1.4 * (1 - d / RQ), vx: u * out / T, vy: v * out / T }; } }
     for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2 + rand() * 0.3, r = 2 + rand() * (RQ - 2), x = Math.floor(p.x + Math.cos(a) * r), y = Math.floor(p.y + Math.sin(a) * r); if (!inMap(x, y)) continue; const i = ci(x, y, p.L); if (W.blk[i] && B[W.blk[i]].brk && !B[W.blk[i]].st && !(W.mine && W.mine.has(i))) { const b0 = W.blk[i], d0 = W.bdir[i]; damageCell(i, 200); if (!W.blk[i]) mechScar(i, b0, d0); } }
     emit({ k: 'mskill', o: p.i, t: 'quake', x: r2(p.x), y: r2(p.y), z: r2(p.z), r: RQ }); noiseAt(p.x, p.y, 14, p.z);
+  } else if (M.skill === 'boom') { // (round 52) 雷霆 音爆突进: engines open, a 14-tile rush that throws aside what it hits; a sonic boom goes off where it started
+    const D = BAL.boomD, ux = Math.cos(ang), uy = Math.sin(ang), x0 = p.x, y0 = p.y, L0 = p.L;
+    for (const z of W.zs) { if (z.hp <= 0 || z.hidden || !zReach(z, p, 2.6)) continue; const rx = z.x - p.x, ry = z.y - p.y, t = clamp(rx * ux + ry * uy, 0, D), off = Math.hypot(rx - ux * t, ry - uy * t); if (off > 1.8 + z.r) continue;
+      const big = ZT[z.k].boss || ZT[z.k].kaiju, sg = Math.sign(ux * ry - uy * rx || 1); hurtZombie(z, BAL.boomDmg * mechMul(), p, -uy * sg * (big ? 1 : 7) + ux * (big ? 0 : 2), ux * sg * (big ? 1 : 7) + uy * (big ? 0 : 2)); z.stun = Math.max(z.stun || 0, big ? 0.3 : 1); }
+    mechMove(p, { dash: { t: 0, T: 0.42, dx: ux * D, dy: uy * D } });
+    (W.dly = W.dly || []).push({ t: 0.22, stomp: 1, x: x0, y: y0, L: L0, R: BAL.boomR, dmg: BAL.boomWave * mechMul(), kb: 9, st: 0.8, o: p.i, ring: 1 });
+    emit({ k: 'mskill', o: p.i, t: 'boom', x: r2(x0), y: r2(y0), z: r2(p.z), a: r2(ang), d: D });
   } else if (M.skill === 'dash') {
     const D = Math.min(8, Math.max(3, dist)), ex = p.x + Math.cos(ang) * D, ey = p.y + Math.sin(ang) * D;
     for (const z of W.zs) { if (z.hp <= 0 || z.hidden || !zReach(z, p, 2)) continue; // anything within 1.5 of the path
@@ -6725,7 +6776,7 @@ function stepDelayed(dt) {
     if (q.thr != null) { const z = W.zs.find(z => z.id === q.thr); if (z && z.hp > 0) { const f = clamp(1 - q.t / q.T, 0, 1), gz = surfZ(q.x, q.y, q.L); z.x = lerp(q.x0, q.x, f); z.y = lerp(q.y0, q.y, f); z.z = lerp(q.z0, gz, f) + Math.sin(f * Math.PI) * 3; z.stun = Math.max(z.stun || 0, 0.3);
       if (q.t <= 0) { z.L = q.L; z.z = gz; const o = W.p[q.o]; hurtZombie(z, 200 * mechMul(), o, 0, 0); for (const y of W.zs) { if (y === z || y.hp <= 0 || y.hidden) continue; const d = Math.hypot(y.x - q.x, y.y - q.y); if (d < 2) { hurtZombie(y, 100, o, (y.x - q.x) / (d || 1) * 5, (y.y - q.y) / (d || 1) * 5); y.stun = Math.max(y.stun || 0, 0.8); } } emit({ k: 'slam', x: r2(q.x), y: r2(q.y), z: r2(gz), r: 2 }); emit({ k: 'sfx', n: 'smash', x: q.x, y: q.y }); } } else q.t = 0; continue; } // (round 34b) a thrown zombie flies, then smashes down
     if (q.t > 0) continue; if (q.punch != null) { if (W.p[q.punch]) { FUS_ALT = !!(q.fm && W.fus && W.fus.v && W.fus.a === q.punch); mechPunchHit(W.p[q.punch], q.c, q.a); FUS_ALT = false; } continue; } const o = W.p[q.o];
-    if (q.stomp) { if (o) { evoRound(o, q.x, q.y, q.R, q.dmg, q.kb || 8, q.st || 1, q.psn, q.psnM, q.ring); if (q.moon) { const gz = surfZ(q.x, q.y, q.L); emit({ k: 'moonfx', x: r2(q.x), y: r2(q.y), z: r2(gz), r: q.R }); if (q.zone) { (W.evz = W.evz || []).push({ k: 'moon', x: q.x, y: q.y, z: gz, r: q.R, t: q.zone, o: q.o, m: q.dmg / 320 }); (W.cz = W.cz || []).push({ k: 5, x: r2(q.x), y: r2(q.y), z: r2(gz), r: q.R, t: q.zone }); emit({ k: 'ezone', zk: 'moon', x: r2(q.x), y: r2(q.y), z: r2(gz), r: q.R, t: q.zone }); } } } continue; } if (q.claw) { if (o && inMech(o)) evoClaw(o, q.a, q.dmg); continue; } if (q.ears) { if (o && inMech(o)) evoEars(o, q.a, q.dmg, q.big); continue; } if (q.earspin) { if (o && inMech(o)) evoEarSpin(o, q.dmg); continue; } /* (round 38d) 玉兔 */ /* (round 37) beast blows */
+    if (q.stomp) { if (q.zap) { const gz = surfZ(q.x, q.y, q.L); emit({ k: 'zap', s: 1, r: q.R, e: [r2(q.x + frnd(-0.6, 0.6)), r2(q.y + frnd(-0.6, 0.6)), r2(gz + 10), r2(q.x), r2(q.y), r2(gz)] }); } /* (round 52) 雷鹏's storm: each bolt comes down from the sky */ if (o) { evoRound(o, q.x, q.y, q.R, q.dmg, q.kb || 8, q.st || 1, q.psn, q.psnM, q.ring); if (q.moon) { const gz = surfZ(q.x, q.y, q.L); emit({ k: 'moonfx', x: r2(q.x), y: r2(q.y), z: r2(gz), r: q.R }); if (q.zone) { (W.evz = W.evz || []).push({ k: 'moon', x: q.x, y: q.y, z: gz, r: q.R, t: q.zone, o: q.o, m: q.dmg / 320 }); (W.cz = W.cz || []).push({ k: 5, x: r2(q.x), y: r2(q.y), z: r2(gz), r: q.R, t: q.zone }); emit({ k: 'ezone', zk: 'moon', x: r2(q.x), y: r2(q.y), z: r2(gz), r: q.R, t: q.zone }); } } } continue; } if (q.claw) { if (o && inMech(o)) evoClaw(o, q.a, q.dmg); continue; } if (q.ears) { if (o && inMech(o)) evoEars(o, q.a, q.dmg, q.big); continue; } if (q.earspin) { if (o && inMech(o)) evoEarSpin(o, q.dmg); continue; } /* (round 38d) 玉兔 */ /* (round 37) beast blows */
     if (q.launch) { if (o && inMech(o)) { const ft = q.ft * frnd(0.85, 1.1), sd = rand() < 0.5 ? -1 : 1, ca2 = Math.cos(o.aim), sa2 = Math.sin(o.aim); emit({ k: 'mrkt', o: q.o, kd: 'bigparcel', x: r2(o.x - ca2 * 0.5 * q.s2 - sa2 * sd * 0.3), y: r2(o.y - sa2 * 0.5 * q.s2 + ca2 * sd * 0.3), z: r2(pZ(o) + 2.4 * q.s2), e: [r2(q.x), r2(q.y), r2(q.zz)], t: r2(ft) }); W.dly.push({ t: ft, box: 1, big: 1, x: q.x, y: q.y, zz: q.zz, R: 1.5, dmg: BAL.rainDmg * mechMul(), o: q.o }); } continue; } /* (round 36n) one parcel of the 快递雨 torrent leaves the rack */
     if (q.rfist) { rocketFistHit(q); continue; } /* (round 43) */
     if (q.aa) { aaHit(q); continue; } /* (round 44) */
@@ -6768,9 +6819,10 @@ function offSeat(p, d) {
 const landOK = (x, y) => { x = Math.floor(x); y = Math.floor(y); return inMap(x, y) && standable(x, y, skyTop(x, y), 'p'); };
 function landSpot(x, y) { let best = null, bd = 1e9; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const cx = Math.floor(x) + dx, cy = Math.floor(y) + dy, d = dx * dx + dy * dy; if (d < bd && landOK(cx, cy)) { bd = d; best = [cx + 0.5, cy + 0.5]; } } return best; }
 // take off only from the ground or a roof: nothing overhead, and some fuel
-function flyOK(p) {
-  if (skyTop(p.x, p.y) > p.L) { emit({ k: 'deny', p: p.i, why: '旋翼机只能在地面或楼顶起飞：头顶不能有屋顶' }); return false; }
-  if (!(p.fuel > 0.5)) { emit({ k: 'deny', p: p.i, why: '旋翼机没油了：进楼里按 F 加油' }); return false; }
+const fuelK = v => v === 7 ? 'jfuel' : 'fuel'; /* (round 52) the fighter has its own tank */
+function flyOK(p, v) { v = v || p.veh; const nm = VEH[v] ? VEH[v].name : '飞机';
+  if (skyTop(p.x, p.y) > p.L) { emit({ k: 'deny', p: p.i, why: nm + '只能在地面或楼顶起飞：头顶不能有屋顶' }); return false; }
+  if (!((p[fuelK(v)] != null ? p[fuelK(v)] : VEH[v].fuel) > 0.5)) { emit({ k: 'deny', p: p.i, why: nm + '没油了：进楼里按 F 加油' }); return false; }
   return true;
 }
 // owner-side flight: glide where you steer, hover 2.2 floors over whatever is below (looking ahead so it climbs before a building), come down when landing
@@ -6778,6 +6830,11 @@ function flyStep(p, dt) {
   const I = p.inp, m = Math.hypot(I.mx, I.my), k = m > 1 ? 1 / m : 1, V = VEH[p.veh];
   p.spool = p.mform === 1 ? 2 : (p.spool || 0) + dt; // (round 30) 1.2 s of rotor spin-up on the ground first: time for a teammate to hop in the back (34d: 苍隼's jets don't need it)
   let lx = I.mx * k, ly = I.my * k, hold = false;
+  if (V.jet && p.mform !== 1) { p.spool = 2; /* (round 52) the fighter: no hovering — it turns at a limited rate toward where you steer and keeps flying when you let go */
+    if (p._jh == null) p._jh = Math.hypot(p.vx, p.vy) > 0.3 ? Math.atan2(p.vy, p.vx) : p.aim;
+    if (m > 0.2) { const d = angDiff(Math.atan2(ly, lx), p._jh); p._jh += clamp(d, -BAL.jetTurn * dt, BAL.jetTurn * dt); }
+    const thr = p.land ? 0.5 : m > 0.2 ? 1 : BAL.jetMin; lx = Math.cos(p._jh) * thr; ly = Math.sin(p._jh) * thr; }
+  else p._jh = null;
   if (p.land && !landOK(p.x, p.y)) { const t = landSpot(p.x, p.y); if (t) { const dx = t[0] - p.x, dy = t[1] - p.y, d = Math.hypot(dx, dy) || 1; lx = dx / d; ly = dy / d; } hold = p.alt < 0.35; } // (round 31) never set down on a car, a crate or a fence: slide to the nearest spot you can stand on
   p.alt = clamp((p.alt || 0) + (p.land ? (hold ? 0 : -BAL.flyDrop) : p.spool > 1.2 ? BAL.flyClimb : 0) * dt, 0, 1);
   const spd = BAL.pSpeed * (p.mform === 1 ? mechOf(p).spd * 1.15 : V.spd) * (0.3 + 0.7 * p.alt) * (p.land ? 0.7 : 1), a = Math.min(1, dt * 3.5);
@@ -6949,11 +7006,12 @@ function stepActions(p, dt) {
     if (p.bat < 10 && !p.land && !fusOf(p)) { p.land = true; emit({ k: 'deny', p: p.i, why: '苍隼电量低，正在降落' }); }
     const g = skyTop(p.x, p.y); if (p.land && p.z - surfZ(p.x, p.y, g) < 0.08 && landOK(p.x, p.y)) { p.mfly = false; p.land = false; p.L = g; p.z = surfZ(p.x, p.y, g); p.alt = 0; emit({ k: 'sfx', n: 'land', x: p.x, y: p.y, o: p.i }); }
   } else if (airborne(p)) {
-    p.fuel = Math.max(0, (p.fuel != null ? p.fuel : VEH[p.veh].fuel) - dt);
-    if (p.fuel < BAL.fuelLow && !p._lowF) { p._lowF = 1; emit({ k: 'deny', p: p.i, why: '旋翼机油快没了（还剩 ' + Math.ceil(p.fuel) + ' 秒），没油会自己降落' }); }
-    if (p.fuel <= 0 && !p.land) { p.land = true; emit({ k: 'deny', p: p.i, why: '旋翼机没油了，正在降落：进楼里按 F 加油' }); }
+    const fk = fuelK(p.veh), nm = VEH[p.veh].name; p[fk] = Math.max(0, (p[fk] != null ? p[fk] : VEH[p.veh].fuel) - dt); /* (round 52) each plane burns its own tank */
+    if (p[fk] < BAL.fuelLow && !p._lowF) { p._lowF = 1; emit({ k: 'deny', p: p.i, why: nm + '油快没了（还剩 ' + Math.ceil(p[fk]) + ' 秒），没油会自己降落' }); }
+    if (p[fk] <= 0 && !p.land) { p.land = true; emit({ k: 'deny', p: p.i, why: nm + '没油了，正在降落：进楼里按 F 加油' }); }
     const g = skyTop(p.x, p.y); if (p.land && p.z - surfZ(p.x, p.y, g) < 0.08 && landOK(p.x, p.y)) { p.ride = false; p.land = false; p.L = g; p.z = surfZ(p.x, p.y, g); p.alt = 0; emit({ k: 'sfx', n: 'land', x: p.x, y: p.y, o: p.i }); }
-  } else { p._lowF = p.fuel < BAL.fuelLow ? p._lowF : 0; if (p.land) p.land = false; }
+  } else { p._lowF = p[fuelK(p.veh)] < BAL.fuelLow ? p._lowF : 0; if (p.land) p.land = false; }
+  if (p.jheat > 0 && !(p.inp && p.inp.fire && vehGun(p) === 'jet')) { p.jheat = Math.max(0, p.jheat - dt * BAL.jetHeat / BAL.jetCool); if (p.jheat <= 0) p.jhot = false; } /* (round 52) the cannon cools */ if (p.jmcd > 0) p.jmcd = Math.max(0, p.jmcd - dt);
   if (p.mcd > 0) p.mcd = Math.max(0, p.mcd - dt);
   if (!p.ride && (p.mform || p.mtr || p.mfly)) { p.mform = 0; p.mtr = 0; p.mfly = false; } // off the vehicle (got out, knocked down): it is a vehicle again
   if (p.mtr > 0) { p.mtr -= dt; if (p.mtr <= 0) { p.mtr = 0; p.mform = p.mto || 0; if (p.mform && VEH[p.veh] && VEH[p.veh].fly) { const g = skyTop(p.x, p.y); p.L = g; p.z = surfZ(p.x, p.y, g); p.alt = 0; p.land = false; } } } // (round 34b) a gyrocopter that stood up drops to the ground
@@ -6987,7 +7045,7 @@ function stepActions(p, dt) {
   }
   if (p.down) { p.downT -= dt; if (p.downT <= 0) { p.down = false; p.dead = true; p.reloadT = 0; p.medT = 0; p.ride = false; p.downT = W.phase === 'night' ? BAL.respawnNight : BAL.respawnDay; emit({ k: 'dead', p: p.i, t: p.lives > 0 ? Math.round(p.downT) : -1, n: p.lives || 0 }); checkLose(); return; } }
   const wi = p.down ? 0 : p.wpn, w = WPN[wi];
-  p.gcd = (p.gcd || 0) - dt; if (I.fire && vehGun(p) && vehGun(p) !== 'busy') (vehGun(p) === 'cannon' ? tankFire(p) : vehGun(p) === 'mech' ? mechPunch(p) : gyroFire(p)); if (W.fus && W.fus.v && W.fus.a === p.i) fuseAI(p, dt, !!I.fire && vehGun(p) === 'mech'); /* (round 40d) the capsule module fires with you */ // (round 30 / 31) the aircraft's chin gun or the tank's cannon fires instead of your gun
+  p.gcd = (p.gcd || 0) - dt; if (I.fire && vehGun(p) && vehGun(p) !== 'busy') (vehGun(p) === 'cannon' ? tankFire(p) : vehGun(p) === 'mech' ? mechPunch(p) : vehGun(p) === 'jet' ? jetFire(p) : gyroFire(p)); if (W.fus && W.fus.v && W.fus.a === p.i) fuseAI(p, dt, !!I.fire && vehGun(p) === 'mech'); /* (round 40d) the capsule module fires with you */ // (round 30 / 31) the aircraft's chin gun or the tank's cannon fires instead of your gun
   if (I.fire && !p.build && !vehGun(p) && p.fireCD <= 0 && p.cdW[wi] <= 0 && p.reloadT <= 0 && p.medT <= 0) {
     if (p.mag[wi] > 0) fireWeapon(p, wi);
     else if (w.inf || p.ammo[wi] > 0) startReload(p);
@@ -7022,7 +7080,7 @@ function useTarget(p) {
   }
   if (!p.ride && !p.down && !(best && (best.k === 'revive' || best.k === 'rez'))) { const dead = W.p.find(q => q !== p && q.dead && !q.gone && q.lives > 0); const ix = Math.floor(p.x), iy = Math.floor(p.y); // (round 34d) a teammate is waiting to respawn: inside any building or at the camp you can bring them back right here
     if (dead && (houseInterior(ix, iy) || skyTop(p.x, p.y) > p.L || inCamp(p))) best = { k: 'rezhere', i: -1, t: 3, name: '在这里让 ' + dead.name + ' 复活（' + Math.ceil(dead.downT) + ' 秒后会自己回据点）', who: dead.i }; }
-  if (!best && !p.ride && ownsVeh(p, 5) && (p.fuel || 0) < VEH[5].fuel - 1 && skyTop(p.x, p.y) > p.L) best = { k: 'fuel', i: -1, t: BAL.refuelT, name: '给旋翼机加油（' + Math.floor(p.fuel || 0) + '/' + VEH[5].fuel + ' 秒）' }; // (round 29) any roofed room refuels the gyrocopter
+  if (!best && !p.ride && planeLow(p) && skyTop(p.x, p.y) > p.L) best = { k: 'fuel', i: -1, t: BAL.refuelT, name: planeLowName(p) || '给旋翼机加油（' + Math.floor(p.fuel || 0) + '/' + VEH[5].fuel + ' 秒）' }; // (round 29) any roofed room refuels the gyrocopter
   return best;
 }
 // (round 47) guns and vehicles are no longer sold: a blueprint builds one for every player at once (a vehicle with its starting rounds / shells,
@@ -7039,7 +7097,7 @@ function gunBpRoll(p) { const gl = GUN_BP().filter(k => !(W.gbp || []).includes(
   (W.gbp = W.gbp || []).push(k); syncBP(); emit({ k: 'bpget', t: 'w', v: k, p: p.i }); return '蓝图·' + WPN[k].name; }
 function bpRoll(p) { // (round 38j) which blueprint a lucky search turns up: a vehicle you don't have yet, an upgrade for one of your mechs, or for a gun (yours more likely)
   const sg = isSiege(), haveV = k => sg ? hasBP(k) : W.vbp.includes(k), pend = b => (W.bps || []).filter(x => x === b).length, lock = sg ? [] : VEH.filter(q => q && !W.vbp.includes(q.k)).map(q => q.k); W.bps = W.bps || [];
-  const mechs = [1, 2, 3, 4, 5, 6].filter(v => haveV(VEH[v].k) && mlvOf(v) + pend('m' + v) < UPG_MAX), guns = WPN.map((w, k) => k).filter(k => wlvOf(k) + pend('g' + k) < UPG_MAX);
+  const mechs = MIDS.filter(v => haveV(VEH[v].k) && mlvOf(v) + pend('m' + v) < UPG_MAX), guns = WPN.map((w, k) => k).filter(k => wlvOf(k) + pend('g' + k) < UPG_MAX);
   const arms = ARM.map((a, k) => k).filter(k => !armHas(p, k) && !pend('a' + k)); /* (round 38k) armour pieces the finder doesn't wear yet */
   const opts = []; if (lock.length) opts.push(['v', 0.35]); if (mechs.length) opts.push(['m', 0.25]); if (guns.length) opts.push(['g', 0.2]); if (arms.length) opts.push(['a', 0.2]); if (!opts.length) return '';
   let r = rand() * opts.reduce((a, o) => a + o[1], 0), t = opts[0][0]; for (const o of opts) { if (r < o[1]) { t = o[0]; break; } r -= o[1]; }
@@ -7053,7 +7111,7 @@ function completeUse(p, tgt) {
   if (tgt.k === 'rev') { const q = W.p[tgt.i]; if (!q.down) return; q.down = false; q.hp = 35; q.medT = 0; q.selfRev = false; emit({ k: 'revive', p: q.i, by: p.i }); return; }
   if (tgt.k === 'tur') { turretDone(p, tgt); return; }
   if (tgt.k === 'rezhere') { const q = W.p.find(q => q !== p && q.dead && !q.gone && q.lives > 0); if (q) respawnP(q, p); return; } // (round 34d)
-  if (tgt.k === 'fuel') { p.fuel = VEH[5].fuel; emit({ k: 'sfx', n: 'reload', x: p.x, y: p.y }); return; } // (round 29)
+  if (tgt.k === 'fuel') { p.fuel = VEH[5].fuel; p.jfuel = VEH[7].fuel; /* (round 52) both planes */ emit({ k: 'sfx', n: 'reload', x: p.x, y: p.y }); return; } // (round 29)
   if (tgt.k === 'obj') { modeDone(p, tgt); return; }
   const i = tgt.i, x = cx_(i), y = cy_(i), L = cl_(i), wx = x + 0.5, wy = y + 0.5, wz = L * FH + 1;
   const m = (1 + Math.min(40, Math.max(0, radioDist(x, y) - 8)) / BAL.lootFar) * (isSiege() ? SIEGE.loot : 1) * (p.ride && VEH[p.veh] && VEH[p.veh].search ? BAL.cargoLoot : 1); // capped where the old 96-map edge was; 尸城求生 pays double
@@ -7390,11 +7448,11 @@ function doAct(p, a, v) {
     case 'ride': if (!p.down && !p.dead) {
       if (p.pass != null && p.pass >= 0) { const d = W.p[p.pass]; if (airborne(d) && d.z - surfZ(d.x, d.y, skyTop(d.x, d.y)) > 0.5) { emit({ k: 'deny', p: p.i, why: '在天上不能跳下去：等驾驶员降落（落地后自动下来）' }); break; } p.pass = -1; offSeat(p, d); emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); break; }     // hop off the back
       if (airborne(p)) { if (!p.land) { p.land = true; emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); } break; } // (round 29) in the air: T / F brings it down, you get out on touchdown
-      if (v >= 1 && ownsVeh(p, v)) { if (VEH[v].fly && !flyOK(p)) break; if (VEH[v].outdoor && skyTop(p.x, p.y) > p.L) { emit({ k: 'deny', p: p.i, why: VEH[v].name + '太大，只能在室外开' }); break; } p.land = false; p.veh = v; p.ride = true; p.build = false; if (!vehSeats(p)) for (const q of W.p) if (q.pass === p.i) q.pass = -1; emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); break; }
+      if (v >= 1 && ownsVeh(p, v)) { if (VEH[v].fly && !flyOK(p, v)) break; if (VEH[v].outdoor && skyTop(p.x, p.y) > p.L) { emit({ k: 'deny', p: p.i, why: VEH[v].name + '太大，只能在室外开' }); break; } p.land = false; p.veh = v; p.ride = true; p.build = false; if (!vehSeats(p)) for (const q of W.p) if (q.pass === p.i) q.pass = -1; emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); break; }
       const d = pillionFor(p);
       if (d && !p.ride) { p.pass = d.i; p.build = false; emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); emit({ k: 'pillion', p: p.i, d: d.i }); break; } // get on behind a teammate
-      if (!ownsVeh(p, p.veh)) p.veh = [4, 2, 3, 1, 5].find(k => ownsVeh(p, k)) || 0;
-      if (p.veh && !p.ride && VEH[p.veh].fly && !flyOK(p)) break;
+      if (!ownsVeh(p, p.veh)) p.veh = [4, 2, 3, 1, 5, 7, 6].find(k => ownsVeh(p, k)) || 0;
+      if (p.veh && !p.ride && VEH[p.veh].fly && !flyOK(p, p.veh)) break;
       if (p.veh && !p.ride && VEH[p.veh].outdoor && skyTop(p.x, p.y) > p.L) { emit({ k: 'deny', p: p.i, why: VEH[p.veh].name + '太大，只能在室外开' }); break; }
       if (p.veh) { p.land = false; p.ride = !p.ride; p.mform = 0; p.mtr = 0; if (p.ride) p.build = false; else for (const q of W.p) if (q.pass === p.i) q.pass = -1; emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); }
     } break;
@@ -7408,7 +7466,7 @@ function doAct(p, a, v) {
       p.fireCD = Math.max(p.fireCD, 0.2); emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); } break;
     case 'knife': if (p.melee === 1 && p.shield) bash(p, v); else knife(p, typeof v === 'number' ? v : -1); break;
     case 'melee': p.melee = v === 1 && p.shield ? 1 : 0; break;
-    case 'nade': if (inMech(p)) { const fr = fusRole(p); if (fr === 'g' || (fr === 'd' && W.fus.v)) fuseSkill(p, v); /* (round 40d) alone, you fire the combined skill yourself */ else if (fr === 'd') emit({ k: 'deny', p: p.i, why: '合体中大招归炮手放：按 K 换手' }); else mechSkill(p, v); } else throwNade(p, v); break;
+    case 'nade': if (inMech(p)) { const fr = fusRole(p); if (fr === 'g' || (fr === 'd' && W.fus.v)) fuseSkill(p, v); /* (round 40d) alone, you fire the combined skill yourself */ else if (fr === 'd') emit({ k: 'deny', p: p.i, why: '合体中大招归炮手放：按 K 换手' }); else mechSkill(p, v); } else if (p.ride && VEH[p.veh] && VEH[p.veh].jet) jetMissiles(p, v); /* (round 52) */ else throwNade(p, v); break;
     case 'fuse': fuseAct(p); break; /* (round 40) */
     case 'fusno': { const R = W.fusReq; if (R && R.to === p.i) { W.fusReq = null; emit({ k: 'deny', p: R.from, why: (p.name || '队友') + ' 拒绝了合体' }); } break; } /* (round 42b) */
     case 'fswap': fuseSwap(p); break; // (round 34) in a mech the grenade key is its skill
@@ -7426,7 +7484,7 @@ function doAct(p, a, v) {
     case 'demo': doDemolish(p, v.x, v.y, v.l); break;
     case 'crush': if (inMech(p) && typeof v === 'number' && v >= 0 && v < NC && MECH_CRUSH.has(W.blk[v]) && !(W.mine && W.mine.has(v)) && Math.hypot(cx_(v) + 0.5 - p.x, cy_(v) + 0.5 - p.y) < 2.6) { const r = B[W.blk[v]].res, g = GATHER[W.blk[v]]; if (p.veh === 3 && g) { mechScar(v, null, null, BAL.workerRegrow); const n = Math.max(1, Math.round(rand(g.n[0], g.n[1]) * BAL.workerGather)); W.res[g.res] += n; taskAdd('gather'); emit({ k: 'loot', p: p.i, x: cx_(v) + 0.5, y: cy_(v) + 0.5, z: cl_(v) * FH + 1, text: '+' + n + ' ' + RES.find(q => q.k === g.res).name }); setCell(v, 0, W.slab[v], null, 'mine'); } /* (round 36) 工蜂's passive: what it flattens is gathered (and so doesn't grow back) */ else { mechScar(v); setCell(v, 0, W.slab[v], null, 'brk'); if (r && rand() < 0.5) W.res[r] = (W.res[r] || 0) + 1; } emit({ k: 'sfx', n: 'bash', x: cx_(v) + 0.5, y: cy_(v) + 0.5 }); } break; // (round 34d) a mech flattens what is in its way
     case 'capmake': { const k = v | 0; /* (round 46) make a fusion capsule of a mech you own (solo only) */
-      const why = !(k >= 1 && k <= 6) || !ownsVeh(p, k) ? '先造出这台机甲，才能合成它的胶囊' : capCount(k) >= BAL.capMax ? MECHS[k].name + '胶囊最多带 ' + BAL.capMax + ' 个' : !affordable(W.res, BAL.capCost) ? '材料不足' : '';
+      const why = !CAPIDS.includes(k) || !ownsVeh(p, k) ? '先造出这台机甲，才能合成它的胶囊' : capCount(k) >= BAL.capMax ? MECHS[k].name + '胶囊最多带 ' + BAL.capMax + ' 个' : !affordable(W.res, BAL.capCost) ? '材料不足' : '';
       if (why) { emit({ k: 'deny', p: p.i, why }); break; } for (const r in BAL.capCost) W.res[r] -= BAL.capCost[r]; (W.bps = W.bps || []).push('c' + k); emit({ k: 'bpget', t: 'c', v: k, p: p.i, made: 1 }); break; }
     case 'bpinst': { const b = (W.bps || [])[v | 0]; if (!b) break; const t = b[0], k = +b.slice(1); if (t === 'c') { W.bps.splice(v | 0, 1); W.bps.unshift(b); break; } /* (round 40d) a capsule: use this one next */ if (t === 'a') { if (armHas(p, k)) { emit({ k: 'deny', p: p.i, why: '你已经穿着' + ARM[k].n + '了：让队友来装' }); break; } const c = armCost(); if (!affordable(W.res, c)) { emit({ k: 'deny', p: p.i, why: '材料不足' }); break; } for (const r in c) W.res[r] -= c[r]; W.bps.splice(v | 0, 1); p.arm = (p.arm || 0) | 1 << k; if (k === 5) { p.maxHp = pMaxHpOf(p); p.hp = Math.min(p.maxHp, p.hp + 40); } emit({ k: 'bpuse', p: p.i, t, v: k, full: armFull(p) ? 1 : 0 }); break; } /* (round 38k) armour: worn by whoever installs it */
       const lv = t === 'm' ? mlvOf(k) : wlvOf(k), c = t === 'm' ? mlvCost(lv) : gunCost(lv); /* (round 38j) install a found upgrade blueprint with materials */
@@ -7519,18 +7577,18 @@ function craftBlocked(p, c) {
   if (c.bp && !hasBP(c.bp)) return '需要蓝图';
   if (c.veh && ownsVeh(p, c.veh)) return '已拥有';
   if ((c.mfix || c.mbat) && inMech(p)) return '先变回载具';
-  if ((c.mfix || c.mbat) && !(p.vehs & 126)) return '没有载具';
-  if (c.mfix && [1, 2, 3, 4, 5, 6].every(v => !ownsVeh(p, v) || mhpOf(p, v) >= MECHS[v].hp - 1)) return '装甲完好';
+  if ((c.mfix || c.mbat) && !(p.vehs & VMASK)) return '没有载具';
+  if (c.mfix && MIDS.every(v => !ownsVeh(p, v) || mhpOf(p, v) >= MECHS[v].hp - 1)) return '装甲完好';
   if (c.mbat && (p.bat || 0) >= BAL.mechBat - 0.5) return '电是满的';
   if (c.shield && p.shield) return '已拥有';
   if (c.wpn && p.owned[c.wpn]) return '已拥有';
   if (c.ammo && !p.owned[c.ammo[0]]) return '没有这把枪';
   if (c.ammo && p.ammo[c.ammo[0]] >= ammoCap(c.ammo[0])) return '背包满了'; // (round 32)
-  if ((c.gam || c.fuel) && !ownsVeh(p, 5)) return '没有旋翼机';
+  if (c.gam && !ownsVeh(p, 5)) return '没有旋翼机'; if (c.fuel && !ownsVeh(p, 5) && !ownsVeh(p, 7)) return '没有飞机';
   if (c.shl && !ownsVeh(p, 6)) return '没有坦克';
   if (c.shl && (p.shl || 0) >= BAL.tankCap) return '已满';
   if (c.fuel && airborne(p)) return '先落地';
-  if (c.fuel && (p.fuel || 0) >= VEH[5].fuel - 0.5) return '油是满的';
+  if (c.fuel && !planeLow(p, 0.5)) return '油是满的';
   if (c.gam && (p.gam || 0) >= BAL.gyroCap) return '已满';
   if (c.nade && gCount(p, c.gt || 0) >= gCap(c.gt || 0)) return '已满';
   if (c.med && p.meds >= BAL.medCap) return '已满';
@@ -7563,7 +7621,7 @@ function applyCraft(p, c) {
   if (c.med) p.meds = Math.min(BAL.medCap, p.meds + 1);
   if (c.upg) W.upg++;
   if (c.gam) p.gam = Math.min(BAL.gyroCap, (p.gam || 0) + c.gam);
-  if (c.fuel) p.fuel = VEH[5].fuel;
+  if (c.fuel) { p.fuel = VEH[5].fuel; p.jfuel = VEH[7].fuel; }
   if (c.shl) p.shl = Math.min(BAL.tankCap, (p.shl || 0) + c.shl);
   if (c.mfix) p.mh = [];
   if (c.mbat) p.bat = BAL.mechBat;
@@ -8319,7 +8377,7 @@ function gooStep(dt) {
    so speed / armour / fire / skill keys all route here. X again (or the meter running out) → back to the mech; hold X → straight to the vehicle. */
 const evoMul = p => mechMul() * (p && p.rageT > 0 ? 1.4 : 1);
 function evoGainKill(p, z) {
-  if (!p || p.i == null || !(inMech(p) || (p.vehs || 0) & 126)) return; const T = ZT[z.k], big = T.boss || T.kaiju || T.elite || z.k === 'brute' || z.k === 'armored'; /* (round 38i) any kill counts once you have a vehicle (= a mech) */
+  if (!p || p.i == null || !(inMech(p) || (p.vehs || 0) & VMASK)) return; const T = ZT[z.k], big = T.boss || T.kaiju || T.elite || z.k === 'brute' || z.k === 'armored'; /* (round 38i) any kill counts once you have a vehicle (= a mech) */
   if (p.evoOn) { p.evo = Math.min(BAL.evoCap, (p.evo || 0) + (big ? 6 : 1.5)); if (p.veh === 6) { p.mh = p.mh || []; p.mh[6] = Math.min(MECHS[6].hp, mhpOf(p) + MECHS[6].hp * 0.015); } return; } // in beast form a kill stretches it a little; 铁熊 heals on kills
   const was = p.evo || 0; p.evo = Math.min(BAL.evoCap, was + (T.kaiju ? 40 : big ? BAL.evoBig : BAL.evoKill));
   if (was < 100 && p.evo >= 100) emit({ k: 'evoready', p: p.i, n: EVO[p.veh] ? EVO[p.veh].name : '神兽', m: inMech(p) ? 1 : 0 });
@@ -8382,6 +8440,14 @@ function evoAttack(p, M) {
   const mul = evoMul(p); if (p.rageT > 0) p.gcd *= 0.75;
   p.mcmb = W.t - (p.mlastT || -9) < M.rate + 0.5 ? ((p.mcmb || 0) + 1) % 3 : 0; p.mlastT = W.t;
   let T = null, a = p.aim;
+  if (M.atk === 'bolt') { // (round 52) 雷鹏 雷羽: a bolt at the target that jumps on to 3 more nearby, each jump a little weaker; whoever it touches is numbed
+    const sz = p.z + 1.6, T0 = mgunPick(p, M.range, p.x, p.y, sz) || (p.aimPt && p.aimPt.zb && p.aimPt.zb.hp > 0 ? p.aimPt.zb : null);
+    if (!T0) { emit({ k: 'zap', o: p.i, e: [r2(p.x), r2(p.y), r2(sz), r2(p.x + Math.cos(a) * 6), r2(p.y + Math.sin(a) * 6), r2(p.z + 0.2)] }); return; }
+    const hit = [T0], pts = [r2(p.x + Math.cos(a) * 0.6), r2(p.y + Math.sin(a) * 0.6), r2(sz)]; let cur = T0, dmg = M.dmg * mul;
+    for (let j = 0; j <= BAL.boltJumps; j++) { const big = ZT[cur.k].boss || ZT[cur.k].kaiju; hurtZombie(cur, dmg, p, 0, 0); cur.stun = Math.max(cur.stun || 0, big ? 0.15 : 0.6); pts.push(r2(cur.x), r2(cur.y), r2(cur.z + cur.h * 0.6));
+      if (j === BAL.boltJumps) break; let nx = null, nd = BAL.boltJump; for (const z of W.zs) { if (z.hp <= 0 || z.hidden || hit.includes(z)) continue; const d = Math.hypot(z.x - cur.x, z.y - cur.y); if (d < nd && Math.abs(z.z - cur.z) < 3) { nd = d; nx = z; } }
+      if (!nx) break; hit.push(nx); cur = nx; dmg *= BAL.boltFall; }
+    p.mAim = Math.atan2(T0.y - p.y, T0.x - p.x); emit({ k: 'zap', o: p.i, e: pts }); noiseAt(p.x, p.y, 9, p.z); return; }
   if (M.atk === 'feather') { // 火凤: a fan of five burning feathers
     const A = p.aimPt && !p.aimPt.auto ? p.aimPt : null; if (!A) { T = mgunPick(p, M.range, p.x, p.y, (inAirZ(p) != null ? inAirZ(p) : p.z) + 0.6); if (T) a = Math.atan2(T.y - p.y, T.x - p.x); } else a = Math.atan2(A.y - p.y, A.x - p.x);
     const sz = (inAirZ(p) != null ? inAirZ(p) : p.z) + 0.9, tz = T ? T.z + T.h * 0.5 : A && A.z != null ? A.z + 0.4 : p.z + 0.4, ends = [], starts = [], px_ = -Math.sin(a), py_ = Math.cos(a); /* (round 38b) the wings flap and the feathers leave from the wing tips */
@@ -8460,6 +8526,11 @@ function evoSkill(p, M, ang, dist, tx, ty) {
     p.mh = p.mh || []; p.mh[p.veh] = Math.min(MECHS[p.veh].hp, mhpOf(p) + MECHS[p.veh].hp * 0.4);
     for (const q of W.p) { if (q.gone || q.dead || q === p || Math.hypot(q.x - p.x, q.y - p.y) > 8) continue; if (q.down) continue; q.hp = Math.min(q.maxHp, q.hp + 60); emit({ k: 'sfx', n: 'heal', x: q.x, y: q.y }); }
     p.rebT = 7; p.rebTk = 0; /* (round 38c) then 7 s of the rebirth fire around it */ emit({ k: 'mskill', o: p.i, t: 'rebirth', x: r2(p.x), y: r2(p.y), z: r2(cz) }); }
+  else if (M.skill === 'storm') { // (round 52) 雷鹏 九天雷暴: it soars up and 8 bolts come down round the target, one after another
+    const cx = clamp(tx, 1, MW - 1), cy = clamp(ty, 1, MH - 1), L = gAt(Math.floor(cx), Math.floor(cy));
+    for (let i = 0; i < BAL.stormN; i++) { const r = i ? BAL.stormR * Math.sqrt(rand()) : 0, a2 = rand() * Math.PI * 2, x = clamp(cx + Math.cos(a2) * r, 1, MW - 1), y = clamp(cy + Math.sin(a2) * r, 1, MH - 1);
+      (W.dly = W.dly || []).push({ t: 0.45 + i * 0.16, stomp: 1, zap: 1, x, y, L: gAt(Math.floor(x), Math.floor(y)), R: BAL.stormBoltR, dmg: BAL.stormDmg * mul, kb: 3, st: 1.2, o: p.i }); }
+    emit({ k: 'mskill', o: p.i, t: 'storm', x: r2(p.x), y: r2(p.y), z: r2(p.z), e: [r2(cx), r2(cy), r2(surfZ(cx, cy, L))], r: BAL.stormR }); }
   else if (M.skill === 'roar') { for (const z of W.zs) { if (z.hp <= 0 || z.hidden) continue; const dx = z.x - p.x, dy = z.y - p.y, d = Math.hypot(dx, dy); if (d > 9 + z.r || !zReach(z, p, 3)) continue; const big = ZT[z.k].boss || ZT[z.k].kaiju;
       if (d < 4) hurtZombie(z, 120 * mul, p, dx / (d || 1) * (big ? 1 : 5), dy / (d || 1) * (big ? 1 : 5)); z.stun = Math.max(z.stun || 0, big ? 0.8 : 3.5); }
     p.rageT = 12; /* (round 38c) stun 2.5 → 3.5 s, rage 8 → 12 s */ emit({ k: 'mskill', o: p.i, t: 'roar', x: r2(p.x), y: r2(p.y), z: r2(p.z) }); }
@@ -8512,6 +8583,7 @@ function fuseDeny(p, q) {
   if (!q) return '附近没有在机甲里的队友（要在 ' + FUS.range + ' 格内）';
   if (!inMech(p) || p.mtr > 0) return '先变成机甲才能合体';
   if (!inMech(q) || q.mtr > 0) return '队友要先变成机甲';
+  if (!CAPIDS.includes(p.veh) || !CAPIDS.includes(q.veh)) return '雷霆的合体（零件 + 合体技）下一版就来，现在先用别的机甲合体'; /* (round 52) until round 53 */
   if (p.evoOn || q.evoOn) return '神兽形态不能合体';
   if (p.mfly || q.mfly) return '先落地再合体';
   if (mhpOf(p) < MECHS[p.veh].hp * 0.15 || mhpOf(q) < MECHS[q.veh].hp * 0.15) return '装甲太破了，修一修再合体';
@@ -8615,7 +8687,7 @@ const capN = () => (W && W.bps || []).filter(b => b[0] === 'c').length; /* (roun
 const capCount = v => (W && W.bps || []).filter(b => b === 'c' + v).length; /* (round 47) up to BAL.capMax of each kind */
 const capTime = () => activeP().length > 1 ? BAL.capT2 : BAL.capT;
 function fuseCapsule(p) {
-  const why = !inMech(p) || p.mtr > 0 ? '先变成机甲才能用合体胶囊' : p.evoOn ? '神兽形态不能合体' : p.mfly ? '先落地再合体' : W.fus ? (W.fus.a !== p.i && W.fus.b !== p.i ? '队友正在合体：同一时间只能有一台合体机甲，等他结束' : '现在不能合体') : mhpOf(p) < MECHS[p.veh].hp * 0.15 ? '装甲太破了，修一修再合体' : '';
+  const why = !inMech(p) || p.mtr > 0 ? '先变成机甲才能用合体胶囊' : !CAPIDS.includes(p.veh) ? '雷霆的合体下一版就来，现在先换别的机甲用胶囊' : /* (round 52) */ p.evoOn ? '神兽形态不能合体' : p.mfly ? '先落地再合体' : W.fus ? (W.fus.a !== p.i && W.fus.b !== p.i ? '队友正在合体：同一时间只能有一台合体机甲，等他结束' : '现在不能合体') : mhpOf(p) < MECHS[p.veh].hp * 0.15 ? '装甲太破了，修一修再合体' : '';
   if (why) { emit({ k: 'deny', p: p.i, why }); return null; }
   const ix = W.bps.findIndex(b => b[0] === 'c'), kp = +W.bps[ix].slice(1), kb = p.veh, same = kb === kp, m = FUS.hpMul * (same ? FUS.sameHp : 1), mx = (MECHS[kb].hp + MECHS[kp].hp) * m; W.bps.splice(ix, 1);
   const F = W.fus = { a: p.i, b: -1, kb, kp, d: p.i, g: -1, same: same ? 1 : 0, max: Math.round(mx), hp: Math.round(Math.min(mx, (mhpOf(p) + MECHS[kp].hp) * m)), cd: 0, t: W.t, v: 1, left: capTime(), vg: 0.9, ga: p.aim };
@@ -10185,7 +10257,7 @@ function fxEvent(e) {
   switch (e.k) {
     case 'shot': if (guest && e.o === ME && wlvOf(e.w) < 2 && !e.dr) break; shotFx(e.o, e.w, e.e, e); break; /* (round 39c) upgraded guns aren't predicted on a guest: draw the host's shot */
     case 'cshot': { if (e.t) (RND.mrk = RND.mrk || []).push({ x: e.x, y: e.y, z: e.z, e: e.e, T: Math.max(0.05, e.t), t: 0, kd: 'cannon', sm: e.big ? 3.2 : 1.5 }); /* (round 43) a shell you can follow */ RND.tracers.push({ x: e.x, y: e.y, z: e.z, x2: e.e[0], y2: e.e[1], z2: e.e[2], t: 0, life: 0.12, w: 0.09, col: [1, 0.7, 0.35] }); RND.flashes.push({ x: e.x, y: e.y, z: e.z, t: 0, life: 0.08 }); sfx('cannon', e.x, e.y); const q = W.p[e.o]; if (q) q._crec = 1; for (let k = 0; k < 6; k++) addP({ x: e.x, y: e.y, z: e.z, vx: frnd(-0.6, 0.6), vy: frnd(-0.6, 0.6), vz: frnd(0.2, 0.8), g: -0.3, col: '#8d8a84', s: 0.1, life: 0.8, smoke: 1 }); break; } // (round 31) tank cannon
-    case 'gshot': if (e.fm) RND.fgT = W.t; /* (round 40d) the capsule's 疾风 module fired */ else if (e.mg) { const q = W.p[e.o]; if (q) { q._mgT = W.t; q._mA = e.a; q._mAT = 0.3; } } /* (round 36n) 疾风's machine gun */ RND.tracers.push({ x: e.x, y: e.y, z: e.z, x2: e.e[0], y2: e.e[1], z2: e.e[2], t: 0, life: 0.07, w: e.mg ? 0.025 : 0.03, col: e.mg ? [1, 0.9, 0.55] : [1, 0.8, 0.4] }); RND.flashes.push({ x: e.x, y: e.y, z: e.z, t: 0, life: 0.04 }); if (thr('gyro', 0.1)) sfx('gyro', e.x, e.y); if (e.h) addP({ x: e.e[0], y: e.e[1], z: e.e[2], vx: frnd(-1, 1), vy: frnd(-1, 1), vz: 1, col: '#7a1010', s: 0.06, life: 0.4 }); break; // (round 30) gyrocopter chin gun
+    case 'gshot': if (e.fm) RND.fgT = W.t; /* (round 40d) the capsule's 疾风 module fired */ else if (e.mg) { const q = W.p[e.o]; if (q) { q._mgT = W.t; q._mA = e.a; q._mAT = 0.3; } } /* (round 36n) 疾风's machine gun */ RND.tracers.push({ x: e.x, y: e.y, z: e.z, x2: e.e[0], y2: e.e[1], z2: e.e[2], t: 0, life: 0.07, w: e.mg ? 0.025 : 0.03, col: e.jet ? [0.55, 0.85, 1] : e.mg ? [1, 0.9, 0.55] : [1, 0.8, 0.4] }); RND.flashes.push({ x: e.x, y: e.y, z: e.z, t: 0, life: 0.04 }); if (e.jet ? thr('jetgun', 0.07) && sfx('rifle', e.x, e.y) : thr('gyro', 0.1)) sfx('gyro', e.x, e.y); if (e.h) addP({ x: e.e[0], y: e.e[1], z: e.e[2], vx: frnd(-1, 1), vy: frnd(-1, 1), vz: 1, col: '#7a1010', s: 0.06, life: 0.4 }); break; // (round 30) gyrocopter chin gun
     case 'tshot': { if (e.i != null) (RND.taim = RND.taim || {})[e.i] = Math.atan2(e.ty - e.y, e.tx - e.x); RND.flashes.push({ x: e.x, y: e.y, z: e.z, t: 0, life: 0.06, big: e.w === 'snipe' || e.w === 'shot' }); RND.tracers.push({ x: e.x, y: e.y, z: e.z, x2: e.tx, y2: e.ty, z2: e.tz, t: 0, life: e.w === 'snipe' ? 0.3 : 0.12, w: e.w === 'snipe' ? 0.16 : 0.08, col: e.w === 'frost' ? [0.1, 0.25, 0.35] : [0.35, 0.22, 0.08] }); for (let k = 0; k < 4; k++) addP({ x: e.tx, y: e.ty, z: e.tz, vx: frnd(-2, 2), vy: frnd(-2, 2), vz: frnd(0.5, 2.5), col: e.w === 'frost' ? '#bfeaff' : '#ffd070', s: 0.04, life: 0.25, g: 6 }); /* (round 42) */
       const a = Math.atan2(e.ty - e.y, e.tx - e.x), d = Math.hypot(e.tx - e.x, e.ty - e.y);
       if (e.w === 'shot') { for (let k = 0; k < 6; k++) { const q = a + (k / 5 - 0.5) * 0.8, L = Math.min(5, d + 0.6); RND.tracers.push({ x: e.x, y: e.y, z: e.z, x2: e.x + Math.cos(q) * L, y2: e.y + Math.sin(q) * L, z2: e.tz, t: 0, life: 0.07, w: 0.03, col: [1, 0.75, 0.4] }); } sfx('shotgun', e.x, e.y); }
@@ -10271,7 +10343,8 @@ function fxEvent(e) {
       if (L) { RND.floats.push({ x: e.x, y: e.y, z: e.z + 3.2, text: L[0], col: L[1], t: 0 }); if (e.p === ME && L[2]) { UI.ccTip = UI.ccTip || {}; if (!UI.ccTip[e.c]) { UI.ccTip[e.c] = 1; toast(L[2], L[1]); } } if (e.c === 'stg' && q) { sfx('mclang', e.x, e.y); if (e.p === ME) shake(e.x, e.y, 0.35); } } } break;
     case 'dodge': RND.floats.push({ x: e.x, y: e.y, z: e.z + 1.6, text: '闪避', col: '#9ff0ff', t: 0 }); if (thr('dodge', 0.2)) sfx('mdash', e.x, e.y); break; /* (round 36n) */
     case 'zland': fxShock(e.x, e.y, e.z, 1.1, '#e8dcc0', '#8a7a60'); /* (round 42) */ for (let k = 0; k < 6; k++) addP({ x: e.x, y: e.y, z: e.z + 0.05, vx: frnd(-1.5, 1.5), vy: frnd(-1.5, 1.5), vz: 0.3, g: -0.2, col: '#9a8a70', s: 0.1, life: 0.45, smoke: 1 }); break;
-    case 'mskill': { let q = W.p[e.o]; if (q && W.fus && W.fus.b === e.o) q = W.p[W.fus.a] || q; /* (round 40) */ if (q) { q._msT = 0; q._msK = e.t; }
+    case 'rail': case 'zap': case 'jhot': jetFx(e); break; /* (round 52) */
+    case 'mskill': { let q = W.p[e.o]; if (q && W.fus && W.fus.b === e.o) q = W.p[W.fus.a] || q; /* (round 40) */ if (q) { q._msT = 0; q._msK = e.t; } if (e.t === 'boom' || e.t === 'storm') jetFx(e);
       if (['venom', 'dragdash', 'moon', 'spin', 'rebirth', 'roar'].includes(e.t)) evoSkillFx(e); /* (round 37) */
       else if (e.t === 'quake') { shake(e.x, e.y, 1.0); quakeFx(e); sfx('collapse', e.x, e.y); sfx('cannon', e.x, e.y); }
       else if (e.t === 'drones') { sfx('xform', e.x, e.y); }
@@ -10467,9 +10540,12 @@ function whirlFunnels() { const L = RND.whirls || []; let n = 0;
     F.children[0].rotation.y = W.t * 5; F.children[1].rotation.y = -W.t * 7; F.children[2].rotation.y = W.t * 3; F.children.forEach((c, i) => { c.material.opacity = c.userData.op * k * (1 + 0.15 * Math.sin(W.t * 11 + i * 2)); c.scale.x = c.scale.z = 1 + 0.06 * Math.sin(W.t * 9 + i); }); n++; }
   for (let i = n; i < WFUN.length; i++) WFUN[i].visible = false; }
 /* ================= (round 44) anti-air throws: what a melee mech / beast sends up at a flyer it can't reach ================= */
-const AAK = { blade: ['#ffa040', '#ffffff', 'cres'], shield: ['#5fe0ff', '#cfefff', 'ring'], venom: ['#7dff5a', '#d8ff90', 'ball'], fire: ['#ff7a2a', '#ffd27a', 'ball'], moon: ['#cfe8ff', '#ffffff', 'cres'], water: ['#5ab8ff', '#e0f4ff', 'ball'], rock: ['#8a7a60', '#c8b898', 'rock'] };
+const AAK = { blade: ['#ffa040', '#ffffff', 'cres'], shield: ['#5fe0ff', '#cfefff', 'ring'], venom: ['#7dff5a', '#d8ff90', 'ball'], fire: ['#ff7a2a', '#ffd27a', 'ball'], moon: ['#cfe8ff', '#ffffff', 'cres'], water: ['#5ab8ff', '#e0f4ff', 'ball'], rock: ['#8a7a60', '#c8b898', 'rock'], missile: ['#ffb35a', '#ffffff', 'missile'] }; /* (round 52) the fighter's missiles */
 function aaFxTick(dt) { if (!RND.aas || !RND.aas.length) return;
-  for (const r of RND.aas) { r.t += dt; const u = Math.min(1, r.t / r.T), x = lerp(r.x, r.e[0], u), y = lerp(r.y, r.e[1], u), z = lerp(r.z, r.e[2], u) + Math.sin(u * Math.PI) * (r.kd === 'rock' ? 0.8 : 0.2), K = AAK[r.kd] || AAK.fire, yaw = Math.atan2(r.e[1] - r.y, r.e[0] - r.x);
+  for (const r of RND.aas) { r.t += dt; if (r.t < 0) continue; const u = Math.min(1, r.t / r.T), x = lerp(r.x, r.e[0], u), y = lerp(r.y, r.e[1], u), z = lerp(r.z, r.e[2], u) + Math.sin(u * Math.PI) * (r.kd === 'rock' ? 0.8 : 0.2), K = AAK[r.kd] || AAK.fire, yaw = Math.atan2(r.e[1] - r.y, r.e[0] - r.x);
+    if (K[2] === 'missile') { const sd = r.s || 1, px = -Math.sin(yaw) * Math.sin(u * Math.PI) * 1.3 * sd, py = Math.cos(yaw) * Math.sin(u * Math.PI) * 1.3 * sd, mx = x + px, my = y + py, mz = z + Math.sin(u * Math.PI) * 0.8; /* (round 52) curves out to one side and back in, a white body with a hot tail and a smoke trail */
+      fxAdd({ kind: 'ball', x: mx, y: my, z: mz, s0: 0.12, s1: 0.13, life: 0.04, col: '#ffffff', op: 0.95 }); fxAdd({ kind: 'ball', x: mx, y: my, z: mz, s0: 0.24, s1: 0.26, life: 0.04, col: '#ff9a3a', op: 0.7 });
+      if (FXR() < dt * 70) addP({ x: mx, y: my, z: mz, vx: frnd(-0.3, 0.3), vy: frnd(-0.3, 0.3), vz: 0.3, g: -0.2, col: '#b8b8b8', s: 0.12, life: 0.7, smoke: 1 }); continue; }
     if (K[2] === 'cres') { fxAdd({ kind: 'cres', x, y, z, s0: 0.75, s1: 0.8, life: 0.04, col: K[0], op: 0.9, yaw, roll: 0.9 }); fxAdd({ kind: 'cres', x, y, z: z + 0.01, s0: 0.55, s1: 0.6, life: 0.04, col: K[1], op: 0.6, yaw, roll: 0.9 }); }
     else if (K[2] === 'ring') fxAdd({ kind: 'ring', x, y, z, s0: 0.45, s1: 0.5, life: 0.04, col: K[0], op: 0.85 });
     else if (K[2] === 'rock') { fxAdd({ kind: 'ball', x, y, z, s0: 0.22, s1: 0.24, life: 0.04, col: K[1], op: 0.25 }); addP({ x, y, z, vx: 0, vy: 0, vz: 0, g: 0, col: K[0], s: 0.22, life: 0.035 }); }
@@ -10477,8 +10553,25 @@ function aaFxTick(dt) { if (!RND.aas || !RND.aas.length) return;
     for (let k = 0; k < 2; k++) addP({ x: x + frnd(-0.12, 0.12), y: y + frnd(-0.12, 0.12), z, vx: 0, vy: 0, vz: r.kd === 'venom' || r.kd === 'water' ? -1 : 0.3, g: r.kd === 'venom' || r.kd === 'water' ? 4 : 0, col: k ? K[0] : K[1], s: 0.06, life: 0.3, smoke: r.kd === 'rock' ? 1 : 0 }); }
   RND.aas = RND.aas.filter(r => r.t < r.T); }
 function aaFxEvent(e) { const K = AAK[e.kd] || AAK.fire;
-  if (e.k === 'aa') { (RND.aas = RND.aas || []).push({ x: e.x, y: e.y, z: e.z, e: e.e, T: Math.max(0.05, e.t), t: 0, kd: e.kd }); sfx(e.kd === 'blade' || e.kd === 'moon' ? 'mslash' : e.kd === 'rock' ? 'throw' : e.kd === 'fire' ? 'flamer' : 'spit', e.x, e.y); return; }
+  if (e.k === 'aa') { (RND.aas = RND.aas || []).push({ x: e.x, y: e.y, z: e.z, e: e.e, T: Math.max(0.05, e.t - (e.d || 0)), t: -(e.d || 0), kd: e.kd, s: e.s }); if (e.kd === 'missile') { sfx('launcher', e.x, e.y); return; } sfx(e.kd === 'blade' || e.kd === 'moon' ? 'mslash' : e.kd === 'rock' ? 'throw' : e.kd === 'fire' ? 'flamer' : 'spit', e.x, e.y); return; }
   fxFlash(e.x, e.y, e.z, 0.7, K[0]); for (let k = 0; k < 10; k++) { const a = FXR() * 6.283, v = frnd(1.5, 4); addP({ x: e.x, y: e.y, z: e.z, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: frnd(-1, 2.5), g: 6, col: k % 2 ? K[0] : K[1], s: 0.06, life: 0.4 }); } if (thr('aah', 0.08)) sfx(e.kd === 'rock' ? 'thunk' : 'rhit', e.x, e.y); }
+
+/* ================= (round 52) the fighter / 雷霆 / 雷鹏 effects ================= */
+// a jagged bolt between two points, made of tracer segments (bright core + wide glow)
+function zapLine(x1, y1, z1, x2, y2, z2, w, life) { const n = 6; let px = x1, py = y1, pz = z1;
+  for (let i = 1; i <= n; i++) { const u = i / n, j = i < n ? 0.35 : 0, nx = lerp(x1, x2, u) + frnd(-j, j), ny = lerp(y1, y2, u) + frnd(-j, j), nz = lerp(z1, z2, u) + frnd(-j, j) * 0.6;
+    RND.tracers.push({ x: px, y: py, z: pz, x2: nx, y2: ny, z2: nz, t: 0, life, w, col: fusRGB('#fff6b0') }); RND.tracers.push({ x: px, y: py, z: pz, x2: nx, y2: ny, z2: nz, t: 0, life: life * 1.3, w: w * 3.2, col: fusRGB('#5ab8ff') }); px = nx; py = ny; pz = nz; } }
+function jetFx(e) {
+  if (e.k === 'rail') { const [x2, y2, z2] = e.e; RND.tracers.push({ x: e.x, y: e.y, z: e.z, x2, y2, z2, t: 0, life: 0.16, w: 0.09, col: fusRGB('#ffffff') }); RND.tracers.push({ x: e.x, y: e.y, z: e.z, x2, y2, z2, t: 0, life: 0.28, w: 0.32, col: fusRGB('#4ac8ff') });
+    fxFlash(e.x, e.y, e.z, 0.7, '#7fd8ff'); for (let k = 0; k < 10; k++) { const u = k / 10; addP({ x: lerp(e.x, x2, u), y: lerp(e.y, y2, u), z: lerp(e.z, z2, u), vx: frnd(-0.8, 0.8), vy: frnd(-0.8, 0.8), vz: frnd(0, 1), g: 0, col: '#bfe6ff', s: 0.06, life: 0.35 }); }
+    sfx('sniper', e.x, e.y); return; }
+  if (e.k === 'zap') { const P = e.e; if (e.s) { zapLine(P[0], P[1], P[2], P[3], P[4], P[5], 0.09, 0.22); fxShock(P[3], P[4], P[5], e.r || 2.4, '#bfe6ff', 1); fxFlash(P[3], P[4], P[5] + 0.5, 1.4, '#ffe85a'); for (let k = 0; k < 8; k++) { const a = FXR() * 6.28; addP({ x: P[3], y: P[4], z: P[5] + 0.1, vx: Math.cos(a) * 3, vy: Math.sin(a) * 3, vz: frnd(1, 3), g: 6, col: k % 2 ? '#ffe85a' : '#bfe6ff', s: 0.07, life: 0.4 }); } sfx('boom', P[3], P[4]); return; }
+    for (let i = 0; i + 5 < P.length; i += 3) zapLine(P[i], P[i + 1], P[i + 2], P[i + 3], P[i + 4], P[i + 5], 0.05, 0.16); for (let i = 3; i + 2 < P.length; i += 3) fxFlash(P[i], P[i + 1], P[i + 2], 0.5, '#bfe6ff'); sfx('spit', P[0], P[1]); return; }
+  if (e.k === 'jhot') { if (e.p === ME) toast('机炮过热：松开开火键，' + BAL.jetCool + ' 秒就好', '#ff9a6a'); return; }
+  if (e.k === 'mskill' && e.t === 'boom') { const ex = e.x + Math.cos(e.a) * e.d, ey = e.y + Math.sin(e.a) * e.d; fxShock(e.x, e.y, e.z, BAL.boomR + 0.6, '#cfefff', 1); fxAdd({ kind: 'wave', x: e.x, y: e.y, z: e.z + 0.4, s0: 0.6, s1: BAL.boomR + 0.8, life: 0.4, col: '#bfe6ff', op: 0.6 });
+    for (let k = 0; k < 3; k++) RND.tracers.push({ x: e.x, y: e.y, z: e.z + 0.8 + k * 0.5, x2: ex, y2: ey, z2: e.z + 0.8 + k * 0.5, t: 0, life: 0.3 + k * 0.08, w: 0.12 - k * 0.03, col: fusRGB(k ? '#7fd8ff' : '#ffffff') }); sfx('mdash', e.x, e.y); sfx('boom', e.x, e.y); return; }
+  if (e.k === 'mskill' && e.t === 'storm') { const [cx, cy, cz] = e.e; fxAdd({ kind: 'shock', x: cx, y: cy, z: cz + 0.06, s0: e.r, s1: e.r, life: 1.8, col: '#5ab8ff', op: 0.45 }); fxAdd({ kind: 'pillar', x: cx, y: cy, z: cz, s0: 0.3, s1: e.r * 0.3, sy: 9, life: 1.6, col: '#3a5ab0', op: 0.18 }); sfx('mclang', e.x, e.y); return; }
+}
 
 /* ---- 52_arch.js ---- */
 /* ================= architecture art: procedural textures, detailed walls, crowns, ruins =================
@@ -11856,6 +11949,40 @@ function mkGyro() {
   S.dust = [-0.3, 0.02, 0.34]; v.userData.S = S; return v;
 }
 
+// (round 52) the fighter jet: a long grey fuselage with a pointed nose, a bubble canopy, swept wings with missiles under them,
+// two canted tail fins and two engines whose afterburners (S.ab) stretch with speed; tricycle landing gear (folds up in the air)
+function mkJet() {
+  const v = new THREE.Group(), S = { spin: [], steer: [], ab: [], gear: [] }, bd = lam('#c3cad3'), dk = lam('#262c34'), mid = lam('#8793a1'), rd = lam('#d03a2a'), cr = lam('#b8bcc2');
+  const glass = new THREE.MeshLambertMaterial({ color: '#7fd0ff', transparent: true, opacity: 0.42, emissive: '#10303f' });
+  const abM = new THREE.MeshBasicMaterial({ color: '#7fd8ff', transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }), abM2 = new THREE.MeshBasicMaterial({ color: '#ffb35a', transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+  // landing gear
+  const g1 = new THREE.Group(); v.add(g1); S.gear.push(g1); S.spin.push(vWheel(g1, 0.95, 0, 0.08, 0.05, 'bike')); vRod(g1, cr, [0.95, 0.1, 0], [0.92, 0.4, 0], 0.02);
+  for (const s of [-1, 1]) { const g2 = new THREE.Group(); v.add(g2); S.gear.push(g2); S.spin.push(vWheel(g2, -0.32, s * 0.42, 0.1, 0.06, 'bike')); vRod(g2, cr, [-0.32, 0.12, s * 0.42], [-0.28, 0.42, s * 0.3], 0.022); }
+  // fuselage + nose + intakes + spine
+  vBox(v, bd, 2.3, 0.34, 0.46, -0.2, 0.52, 0); vBox(v, mid, 2.2, 0.1, 0.48, -0.24, 0.38, 0); vBox(v, bd, 1.4, 0.12, 0.3, -0.45, 0.72, 0);
+  vCyl(v, bd, 0.012, 0.2, 0.7, 1.28, 0.53, 0, 'x', 14); vBox(v, dk, 0.08, 0.06, 0.1, 1.6, 0.53, 0); vCyl(v, rd, 0.2, 0.2, 0.04, 0.94, 0.53, 0, 'x', 14);
+  for (const s of [-1, 1]) { vBox(v, mid, 0.7, 0.26, 0.16, 0.18, 0.46, s * 0.3, 0, s * 0.12); vBox(v, dk, 0.04, 0.2, 0.12, 0.54, 0.46, s * 0.33, 0, s * 0.12); }
+  // cockpit: a dark tub and a long bubble canopy; seat, stick
+  vBox(v, dk, 0.62, 0.1, 0.3, 0.32, 0.7, 0); vBox(v, dk, 0.06, 0.34, 0.28, 0.05, 0.86, 0, 0.18);
+  const cp = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), glass); cp.scale.set(2.2, 1.25, 1); cp.position.set(0.38, 0.72, 0); v.add(cp);
+  vRod(v, dk, [0.5, 0.66, 0], [0.48, 0.82, 0], 0.012); vCyl(v, lam('#111'), 0.018, 0.018, 0.05, 0.48, 0.84, 0, 'y', 6);
+  // swept wings (two plates each) with a red tip, two missiles under each
+  for (const s of [-1, 1]) { const wg = new THREE.Group(); wg.position.set(-0.25, 0.47, s * 0.22); wg.rotation.y = -s * 0.55; v.add(wg);
+    vBox(wg, bd, 0.8, 0.045, 1.25, -0.05, 0, s * 0.62); vBox(wg, mid, 0.5, 0.05, 0.9, -0.12, -0.02, s * 0.5); vBox(wg, rd, 0.3, 0.05, 0.08, -0.08, 0.005, s * 1.22);
+    for (const q of [0.45, 0.85]) { vCyl(wg, cr, 0.045, 0.045, 0.62, 0.05, -0.08, s * q, 'x', 8); vCyl(wg, rd, 0.045, 0.0, 0.12, 0.42, -0.08, s * q, 'x', 8); vBox(wg, dk, 0.14, 0.008, 0.1, -0.22, -0.08, s * q); }
+    vBox(v, vLit(s > 0 ? '#2aa04a' : '#c0201a', s > 0 ? '#3aff6a' : '#ff3020', 0.6), 0.04, 0.03, 0.03, -0.3 - 0.7, 0.48, s * 1.08); }
+  // tail: two canted fins, small tailplanes
+  for (const s of [-1, 1]) { vBox(v, bd, 0.5, 0.56, 0.035, -1.1, 0.88, s * 0.2, 0.35, 0, s * 0.25); vBox(v, rd, 0.16, 0.12, 0.04, -1.24, 1.12, s * 0.27, 0.35, 0, s * 0.25); vBox(v, bd, 0.42, 0.035, 0.5, -1.18, 0.5, s * 0.42, 0, -s * 0.35); }
+  // engines: two nozzles, afterburner cones (stretched by speed in vehTick)
+  for (const s of [-1, 1]) { vCyl(v, dk, 0.13, 0.15, 0.28, -1.42, 0.5, s * 0.14, 'x', 14); vCyl(v, lam('#4a3a30'), 0.1, 0.1, 0.03, -1.57, 0.5, s * 0.14, 'x', 14);
+    const f = new THREE.Group(); f.position.set(-1.58, 0.5, s * 0.14); v.add(f); const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.8, 12, 1, true).translate(0, 0.4, 0).rotateZ(Math.PI / 2), abM); f.add(c1); const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.45, 10, 1, true).translate(0, 0.225, 0).rotateZ(Math.PI / 2), abM2); f.add(c2); S.ab.push(f); }
+  for (const s of [-1, 1]) vBox(v, rd, 1.8, 0.02, 0.004, -0.25, 0.6, s * 0.232);
+  const hl = vLit('#fff4cf', '#ffe08a', 0.5), tl = vLit('#c0201a', '#ff2010', 0.35); vBox(v, hl, 0.03, 0.05, 0.08, 0.9, 0.36, 0); vBox(v, tl, 0.03, 0.03, 0.03, -1.3, 1.16, 0);
+  S.grip = [vMark(v, 0.46, 0.82, -0.04), vMark(v, 0.42, 0.78, 0.1)];
+  vLights(S, v, [hl], [tl], [0.9, 0.36, 0]); if (S.beam) S.beam.rotation.z = -0.5;
+  S.dust = [-0.4, 0.02, 0.45]; v.userData.S = S; return v;
+}
+
 // (round 31) tank: tracked hull with road wheels (spin), sloped glacis, skirts, engine deck; a turret (turns to the aim) with a recoiling gun, the commander stands in the hatch
 function mkTank() {
   const v = new THREE.Group(), S = { spin: [], steer: [] }, ol = lam('#5a6b3a'), od = lam('#3e4a2a'), tr = lam('#1d1d1f'), st = lam('#7b8087'), dk = lam('#1b1b1b');
@@ -11889,9 +12016,9 @@ function mkTank() {
 }
 
 function mkVehicles() {
-  const g = new THREE.Group(), bike = mkBike(), moto = mkMoto(), cargo = mkCargo(), armor = mkArmor(), gyro = mkGyro(), tank = mkTank();
-  for (const q of [bike, moto, cargo, armor, gyro, tank]) q.traverse(o => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; } });
-  g.add(bike, moto, cargo, armor, gyro, tank); g.userData = { bike, moto, cargo, armor, gyro, tank, all: [null, bike, moto, cargo, armor, gyro, tank] }; return g;
+  const g = new THREE.Group(), bike = mkBike(), moto = mkMoto(), cargo = mkCargo(), armor = mkArmor(), gyro = mkGyro(), tank = mkTank(), jet = mkJet(); /* (round 52) */
+  for (const q of [bike, moto, cargo, armor, gyro, tank, jet]) q.traverse(o => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; } });
+  g.add(bike, moto, cargo, armor, gyro, tank, jet); g.userData = { bike, moto, cargo, armor, gyro, tank, jet, all: [null, bike, moto, cargo, armor, gyro, tank, jet] }; return g;
 }
 
 // how a rider sits on each vehicle: H = hip height, lean = torso pitch (negative = forward), pedal = [x, y, crank radius] or peg = [x, y, half-width],
@@ -11904,6 +12031,7 @@ const VPOSE = [null,
   { H: 0.55, lean: -0.06, peg: [0.3, 0.41, 0.1], pH: 0.55, pLean: -0.02, pPeg: [-0.08, 0.41, 0.11], hold: [0.06, 0.78, 0.34], roll: -0.15 },
   { H: 0.58, lean: -0.08, peg: [0.42, 0.36, 0.1], pH: 0.67, pLean: -0.04, pPeg: [-0.12, 0.43, 0.13], hold: [0.12, 0.64, 0.25], roll: 0.9, fly: 1 },
   { H: 0.9, lean: 0, peg: [0.0, 0.55, 0.1], roll: -0.06, turret: 1 },                                                    // (round 31) tank: the commander stands in the turret hatch, turns with it                                          // (round 29) gyrocopter: banks and noses down in flight
+  { H: 0.74, lean: 0.12, peg: [0.42, 0.58, 0.1], roll: 1.5, fly: 1 }, /* (round 52) fighter: reclined in the cockpit, banks hard */
 ];
 // two-bone leg IK: put the ankle of leg L at (tx, ty, tz) in the lower-body frame, hip pivot at (hx, hy, hz); the thigh abducts (rotation.x) for sideways targets
 function legIK(L, hx, hy, hz, tx, ty, tz, toe) {
@@ -11947,6 +12075,8 @@ function vehTick(p, m, dt, dk) {
   if (S.wheel) S.wheel.rotation.x = -(p._steer || 0) * 3;
   if (S.turret) { S.turret.rotation.y = -angDiff(p._ly, p.aim); const ap = p.aimPt, hd = ap ? Math.hypot(ap.x - p.x, ap.y - p.y) : 8; S.barrel.rotation.z = lerp(S.barrel.rotation.z, ap ? clamp(Math.atan2(ap.z - (p.z + 0.8), Math.max(1, hd)), -0.15, 0.4) : 0, Math.min(1, dt * 8)); p._crec = Math.max(0, (p._crec || 0) - dt * 2.5); S.barrel.position.x = 0.44 - 0.16 * p._crec; } // turret to the aim, gun recoils
   if (S.gun) { S.gun.rotation.y = -angDiff(p._ly, p.aim); const ap = p.aimPt, hd = ap ? Math.hypot(ap.x - p.x, ap.y - p.y) : 6; S.gun.rotation.z = lerp(S.gun.rotation.z, ap ? clamp(Math.atan2(ap.z - (p.z + 0.25), Math.max(0.5, hd)), -1.3, 0.3) : -0.3, Math.min(1, dt * 10)); }
+  if (S.ab) { const air = p.z - surfZ(p.x, p.y, skyTop(p.x, p.y)), thr = air > 0.25 ? clamp(sp / (BAL.pSpeed * VEH[7].spd), 0.35, 1.25) : p.ride ? 0.18 : 0; /* (round 52) the afterburners stretch with speed; the gear folds up in the air */
+    for (const f of S.ab) { f.visible = thr > 0; f.scale.set(thr * (0.85 + FXR() * 0.3), 1 + thr * 0.15, 1 + thr * 0.15); } for (const gq of S.gear) gq.visible = air < 0.7; }
   if (S.rotor) { const air = p.z - surfZ(p.x, p.y, skyTop(p.x, p.y)); p._rot = lerp(p._rot || 0, p.land && air < 0.15 ? 6 : 30, Math.min(1, dt * 1.5)); S.rotor.rotation.y += p._rot * dt; S.prop.rotation.x += p._rot * 1.4 * dt;
     if (air < 3.5 && air > 0.05 && FXR() < dt * 30) { const a = FXR() * 6.28, r = 0.6 + FXR() * 0.8, gz = p.z - air; addP({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r, z: gz + 0.05, vx: Math.cos(a) * 2.2, vy: Math.sin(a) * 2.2, vz: 0.15, g: -0.1, col: '#8a7e6a', s: 0.08, life: 0.5, smoke: 1 }); } } // rotor + prop spin; downwash kicks up dust close to the ground
   if (S.load) { // (round 34d) the haul rattles over bumps (more the faster you go) and jumps when something new lands in the bed
@@ -11981,6 +12111,7 @@ const MECH_DIM = { // s = overall scale; th / sh = thigh / shin; cw = chest widt
   big: { s: 1.2, th: 0.56, sh: 0.56, ft: 0.18, cw: 1.36, arm: 1.3, hunch: 0.12, al: 1.25, fs: 1.3 }, // (round 43) 铁卫: short legs (0.7 → 0.56), a broad chest (1.18 → 1.36), long arms (al) and big fists (fs), a low stance
   fly: { s: 0.94, th: 0.74, sh: 0.78, ft: 0.15, cw: 0.82, arm: 0.88, hunch: 0.02 },
   cannon: { s: 1.12, th: 0.56, sh: 0.6, ft: 0.18, cw: 1.12, arm: 1.12, hunch: 0.1 },
+  jet: { s: 1.02, th: 0.76, sh: 0.82, ft: 0.16, cw: 0.92, arm: 0.94, hunch: 0.03 }, // (round 52) 雷霆: tall and lean, like the fighter stood up
 };
 const MECH_LEG = { th: 0.74, sh: 0.76, ft: 0.16 }; // (kept for anything that still asks; each mech carries its own J.LEG)
 const _mgeo = {};
@@ -12216,6 +12347,20 @@ function mkMech(k) {
     for (const s2 of [-1, 1]) { const gun = new THREE.Group(); gun.position.set(-0.15, 0.84, s2 * 0.44); ch.add(gun); mRB(gun, dark, 0.38, 0.24, 0.26, 0.06, 0, 0, 0); mPart(gun, mTaper(0.07, 0.06, 0.95, 12), main, 0.12, 0.02, 0, Math.PI / 2); mRB(gun, blk, 0.09, 0.11, 0.11, 0.03, 1.08, 0.02, 0); (J.guns = J.guns || []).push(gun); }
     for (const G of J.legs) { mRB(G.kn, tyre, 0.09, D.sh * 0.8, 0.3, 0.03, -0.21, -D.sh * 0.5, 0); for (let t2 = 0; t2 < 5; t2++) vBox(G.kn, steel, 0.09, 0.025, 0.31, -0.23, -0.12 - t2 * D.sh * 0.15, 0); } }
   g.traverse(o => { if (o.isMesh && !o.material.transparent && o.material.type !== 'MeshBasicMaterial') o.castShadow = true; });
+  if (st === 'jet') { // (round 52) 雷霆: the fighter stood up — its wings fold into a V on the back, the two engines hang below them, the nose becomes a helmet crest, the rail cannon runs along the right forearm
+    const wingM = lit('#c3cad3'), red = lit('#d03a2a');
+    for (const s of [-1, 1]) { const wg = new THREE.Group(); wg.position.set(-0.42, 0.55, s * 0.22); wg.rotation.set(s * 0.55, s * 0.3, 0.55); ch.add(wg); wg.userData.s = s;
+      mRB(wg, wingM, 0.62, 0.05, 1.05, 0.02, -0.12, 0, s * 0.5); mRB(wg, dark, 0.42, 0.055, 0.7, 0.02, -0.18, 0.01, s * 0.4); mRB(wg, red, 0.26, 0.06, 0.09, 0.02, -0.1, 0.012, s * 1.0); vBox(wg, glow, 0.34, 0.02, 0.03, -0.1, 0.035, s * 0.7);
+      J.wings = (J.wings || []).concat(wg); }
+    for (const s of [-1, 1]) { const en = new THREE.Group(); en.position.set(-0.5, 0.12, s * 0.2); ch.add(en); mPart(en, mTaper(0.13, 0.15, 0.55, 14), steel, 0, 0, 0); mPart(en, mTaper(0.1, 0.12, 0.06, 14), lit('#4a3a30'), 0, -0.3, 0); vBox(en, red, 0.3, 0.03, 0.03, 0, 0.1, 0, 0, 0, Math.PI / 2);
+      const f = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.7, 10).rotateX(Math.PI).translate(0, -0.35, 0), flameM); f.position.set(0, -0.32, 0); en.add(f); J.flames.push(f); }
+    if (J.head) { const hd2 = J.head; mPart(hd2, new THREE.ConeGeometry(0.1, 0.42, 12).rotateZ(-Math.PI / 2), lit('#c3cad3'), 0.3, 0.2, 0); mPart(hd2, new THREE.CylinderGeometry(0.1, 0.1, 0.03, 12).rotateZ(Math.PI / 2), red, 0.12, 0.2, 0);
+      const vis = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#7fd0ff', transparent: true, opacity: 0.5, emissive: '#10303f' })); vis.scale.set(1.3, 0.7, 0.9); vis.position.set(0.06, 0.24, 0); hd2.add(vis);
+      for (const s of [-1, 1]) mRB(hd2, red, 0.18, 0.12, 0.03, 0.01, -0.1, 0.32, s * 0.12, 0.4, 0, s * 0.3); }
+    const RA = J.arms.find(a => a.s === -1) || J.arms[0]; if (RA) { const rc = new THREE.Group(); rc.position.set(0.12, -0.25, 0); (RA.fa || RA.el).add(rc); J.rail = rc;
+      mRB(rc, dark, 0.2, 0.62, 0.18, 0.04, 0, -0.25, 0); mPart(rc, mTaper(0.05, 0.05, 0.9, 10), steel, 0.02, -0.95, 0.05); mPart(rc, mTaper(0.05, 0.05, 0.9, 10), steel, 0.02, -0.95, -0.05);
+      for (let q = 0; q < 4; q++) mPart(rc, new THREE.TorusGeometry(0.085, 0.018, 6, 14).rotateX(Math.PI / 2), glow, 0.02, -0.6 - q * 0.18, 0);
+      mRB(rc, red, 0.21, 0.06, 0.19, 0.02, 0, 0.02, 0); J.railTip = vMark(rc, 0.02, -1.42, 0); } }
   g.userData.J = J; return g;
 }
 
@@ -12394,6 +12539,7 @@ const MUPG_NAME = [null,
   ['塔盾', '液压重拳', '王牌 · 金角'],
   ['流线座舱', '翼下导弹', '王牌 · 光翼'],
   ['反应装甲', '主炮', '王牌 · 雷达'],
+  ['加力燃烧室', '双联磁轨炮', '王牌 · 雷翼'], /* (round 52) 雷霆 */
 ];
 function mechUpgBuild(J) {
   const M = MECHS[J.k] || MECHS[4], Lm = (c, e) => new THREE.MeshLambertMaterial({ color: c, emissive: e || '#000000' });
@@ -12562,6 +12708,21 @@ function mechUpgBuild(J) {
     anim(2, (p, dt, sp, mx) => { pn.rotation.y = Math.sin(W.t * 4) * 0.35; ant.rotation.z = Math.sin(W.t * 3.1) * 0.04 - 0.08 * clamp(sp / mx, 0, 1); });
   }
   [0, 1, 2].forEach(q => u[q].forEach(o => o.traverse(m => { if (m.isMesh && !m.material.transparent && m.material.type !== 'MeshBasicMaterial') m.castShadow = true; })));
+  if (k === 7) { // ---------------- (round 52) 雷霆: the fighter mech ----------------
+    const wing = Lm('#c3cad3'), red = Lm('#d03a2a', '#200000'), blue = add2('#7fd8ff'), gold2 = Lm('#f2c232', '#5a3a00');
+    // Lv1 加力燃烧室: bigger afterburner rings on both engines (blue glow), swept shoulder plates, red knee fins
+    const rings = []; for (const s of [-1, 1]) { const g2 = G(0, ch, -0.5, -0.24, s * 0.2); C(0, g2, steel, 0.17, 0.19, 0.12, 0, 0, 0, 'y', 16); const b2 = C(0, g2, blue, 0.13, 0.13, 0.02, 0, -0.07, 0, 'y', 16); rings.push(b2); }
+    for (const a of AR) { R(0, a.sh, wing, 0.36, 0.06, 0.3, 0.02, 0, 0.18, a.s * 0.05, 0, 0, a.s * 0.25); R(0, a.sh, red, 0.32, 0.03, 0.06, 0.01, 0, 0.22, a.s * 0.18, 0, 0, a.s * 0.25); }
+    for (const L of LG) R(0, L.kn, red, 0.06, 0.2, 0.14, 0.02, 0.15, 0.02, 0, -0.4);
+    anim(0, () => { const t = W.t * 10; rings.forEach((m, i) => { m.scale.setScalar(0.9 + 0.12 * Math.sin(t + i)); }); });
+    // Lv2 双联磁轨炮: a second rail cannon on the left forearm, a small missile rack on each shoulder
+    const LA = AR.find(a => a.s === 1); if (J.rail && LA) { const r2 = J.rail.clone(true); r2.position.copy(J.rail.position); (LA.fa || LA.el).add(r2); u[1].push(r2); }
+    for (const s of [-1, 1]) { const rk = G(1, ch, -0.12, 0.86, s * 0.34); R(1, rk, dark, 0.34, 0.16, 0.2, 0.03, 0, 0, 0); for (let q = 0; q < 3; q++) { C(1, rk, wing, 0.03, 0.03, 0.34, 0.04, 0.05, (q - 1) * 0.06, 'x', 8); C(1, rk, red, 0.03, 0.0, 0.06, 0.24, 0.05, (q - 1) * 0.06, 'x', 8); } }
+    // Lv3 王牌 · 雷翼: crackling lightning wings spread behind it, a gold crest on the helmet, gold wing edges
+    const lw = [], bl3 = add2('#bfe6ff'); for (const s of [-1, 1]) { const w2 = G(2, ch, -0.5, 0.62, s * 0.24, 0.5, s * 0.2, s * 0.75); for (let q = 0; q < 4; q++) { const m = B(2, w2, bl3, 0.08, 0.03, 0.9 - q * 0.14, -0.14 - q * 0.16, 0, s * (0.5 - q * 0.04), 0, s * (0.15 + q * 0.12)); lw.push(m); } B(2, w2, gold2, 0.5, 0.04, 0.06, -0.3, 0.02, s * 1.0); }
+    if (hd) { R(2, hd, gold2, 0.06, 0.24, 0.04, 0.02, 0.05, 0.42, 0, 0.3); R(2, hd, gold2, 0.3, 0.04, 0.05, 0.02, 0.1, 0.33, 0, 0.1); }
+    anim(2, () => { const t = W.t * 20; lw.forEach((m, i) => { m.material.opacity = 0.35 + 0.35 * Math.abs(Math.sin(t * 0.7 + i * 1.3)); m.scale.x = 0.8 + 0.4 * Math.abs(Math.sin(t + i)); }); });
+  }
   return u;
 }
 function mechUpgTick(J, p, dt, sp, mx) { if (!J.upgA || !J._ul) return; for (const f of J.upgA) if (J._ul > f.lv) f(p, dt, sp, mx || 1); }
@@ -14064,8 +14225,45 @@ function bearTick(p, g, dt, ev = 9) {
 }
 
 
-const BEAST_S = [0, 1.3, 1.25, 1.25, 1.3, 1.25, 1.25]; // overall size per beast
-const BEAST_MK = [null, mkSnake, mkDragon, mkRabbit, mkTurtle, mkPhoenix, mkBear], BEAST_TICK = [null, snakeTick, dragonTick, rabbitTick, turtleTick, phoenixTick, bearTick];
+const BEAST_S = [0, 1.3, 1.25, 1.25, 1.3, 1.25, 1.25, 1.3]; /* (round 52) + 雷鹏 */ // overall size per beast
+/* ---------- (round 52) 雷鹏: a storm roc — a dark-blue body with a pale belly, a gold hooked beak, a crest of three lightning spikes,
+   two great wings of layered feathers striped with yellow lightning, a fanned tail, steel talons; it skims low and crackles ---------- */
+function mkRoc(E) {
+  const g = new THREE.Group(), U = { k: 7, wings: [], tail: [] }; g.userData = U; const rig = new THREE.Group(); g.add(rig); U.rig = rig;
+  const L = (c, e) => new THREE.MeshLambertMaterial({ color: c, emissive: e || '#000000' }), body = L('#2f4c9c', '#060a20'), dark = L('#16204a'), belly = L('#c9d6f0'), gold = L('#ffcf4a', '#3a2400'), steel = L('#9aa5b1');
+  const bolt = new THREE.MeshBasicMaterial({ color: '#ffe85a' }), aura = new THREE.MeshBasicMaterial({ color: '#9fd8ff', transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false });
+  const M = (geo, mat, par, x, y, z, rx, ry, rz, sx, sy, sz) => { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); m.rotation.set(rx || 0, ry || 0, rz || 0); if (sx) m.scale.set(sx, sy || sx, sz || sx); (par || rig).add(m); return m; };
+  M(new THREE.SphereGeometry(0.42, 20, 14), body, rig, 0, 1.05, 0, 0, 0, 0.15, 1.35, 0.85, 0.9); M(new THREE.SphereGeometry(0.3, 16, 12), belly, rig, 0.12, 0.92, 0, 0, 0, 0.2, 1.3, 0.8, 0.85);
+  const neck = new THREE.Group(); neck.position.set(0.45, 1.25, 0); rig.add(neck); U.neck = neck; M(new THREE.CylinderGeometry(0.15, 0.2, 0.38, 12), body, neck, 0.08, 0.1, 0, 0, 0, -0.7);
+  const head = new THREE.Group(); head.position.set(0.24, 0.26, 0); neck.add(head); U.head = head; M(new THREE.SphereGeometry(0.19, 16, 12), body, head, 0, 0, 0, 0, 0, 0, 1.2, 0.95, 0.9);
+  M(new THREE.ConeGeometry(0.075, 0.3, 10), gold, head, 0.3, -0.02, 0, 0, 0, -Math.PI / 2 - 0.35); U.jaw = M(new THREE.ConeGeometry(0.05, 0.18, 8), gold, head, 0.24, -0.08, 0, 0, 0, -Math.PI / 2 + 0.2);
+  for (const z of [-1, 1]) { M(new THREE.SphereGeometry(0.04, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffe85a' }), head, 0.13, 0.05, z * 0.12); M(new THREE.SphereGeometry(0.018, 6, 4), L('#000'), head, 0.155, 0.055, z * 0.135); }
+  for (let q = 0; q < 3; q++) { const c = new THREE.Group(); c.position.set(-0.08 - q * 0.06, 0.15, 0); c.rotation.z = 0.7 + q * 0.25; head.add(c); M(new THREE.BoxGeometry(0.05, 0.2 - q * 0.03, 0.03), bolt, c, 0, 0.1, 0, 0, 0, 0.35); M(new THREE.BoxGeometry(0.05, 0.16 - q * 0.02, 0.03), bolt, c, 0.04, 0.24 - q * 0.02, 0, 0, 0, -0.4); }
+  for (const z of [-1, 1]) { const sh = new THREE.Group(); sh.position.set(0.1, 1.18, z * 0.24); rig.add(sh); const arm = new THREE.Group(); sh.add(arm); M(new THREE.BoxGeometry(0.5, 0.08, 0.7), body, arm, -0.05, 0, z * 0.35);
+    const hand = new THREE.Group(); hand.position.set(-0.05, 0, z * 0.7); arm.add(hand); const fe = [];
+    for (let q = 0; q < 7; q++) { const f = new THREE.Group(); f.position.set(0.12 - q * 0.08, 0, z * (0.05 + q * 0.04)); f.rotation.y = z * (0.05 + q * 0.22); hand.add(f); const len = 0.75 - Math.abs(q - 2) * 0.06;
+      M(new THREE.BoxGeometry(0.16, 0.03, len), q % 2 ? dark : body, f, 0, 0, z * len / 2); M(new THREE.BoxGeometry(0.03, 0.035, len * 0.7), bolt, f, 0.03, 0.005, z * len * 0.45); fe.push(f); }
+    for (let q = 0; q < 5; q++) M(new THREE.BoxGeometry(0.22, 0.035, 0.42), q % 2 ? body : dark, arm, -0.22 - q * 0.02, -0.02, z * (0.15 + q * 0.12), 0, z * 0.5);
+    U.wings.push({ sh, arm, hand, fe, z }); }
+  const tl = new THREE.Group(); tl.position.set(-0.5, 1.02, 0); rig.add(tl); U.tl = tl;
+  for (let k = 0; k < 5; k++) { const f = new THREE.Group(); f.rotation.y = (k - 2) * 0.28; tl.add(f); M(new THREE.BoxGeometry(0.7, 0.03, 0.16), k % 2 ? dark : body, f, -0.35, 0, 0); M(new THREE.BoxGeometry(0.4, 0.035, 0.035), bolt, f, -0.4, 0.01, 0); U.tail.push(f); }
+  for (const z of [-1, 1]) { const lg = new THREE.Group(); lg.position.set(0.05, 0.72, z * 0.16); rig.add(lg); M(new THREE.CylinderGeometry(0.05, 0.04, 0.4, 8), gold, lg, 0, -0.2, 0); for (let q = 0; q < 3; q++) M(new THREE.ConeGeometry(0.025, 0.14, 6), steel, lg, 0.06, -0.42, (q - 1) * 0.05, 0, 0, -Math.PI / 2 - 0.4); }
+  U.aura = M(new THREE.SphereGeometry(0.7, 16, 12), aura, rig, 0, 1.05, 0, 0, 0, 0, 1.7, 0.9, 1.4);
+  return g;
+}
+function rocTick(p, g, dt, ev = 9) {
+  const U = g.userData, sp = p._spd || 0, wt = W.t + p.i * 1.3, t = p._mpT != null ? p._mpT : 9, sT = p._msK === 'storm' && p._msT != null ? p._msT : 9;
+  const beat = t < 0.1 ? ease(t / 0.1) : t < 0.35 ? 1 - ease((t - 0.1) / 0.25) : 0, rise = sT < 0.4 ? ease(sT / 0.4) : sT < 1.7 ? 1 : sT < 2.2 ? 1 - ease((sT - 1.7) / 0.5) : 0;
+  const born = ev < 1.2 ? ev : 9, grow = born < 0.6 ? 0.3 + 0.7 * ease(born / 0.6) : 1, fr = 4.5 + sp * 0.5 + rise * 3, fl = Math.sin(wt * fr);
+  for (const Wg of U.wings) { const s = Wg.z; Wg.sh.rotation.set(-s * ((fl * 0.55 + 0.25) * (1 - beat) + beat * 0.9 + rise * 0.3), -s * (beat * 0.7 - 0.1), 0); Wg.hand.rotation.set(-s * Math.sin(wt * fr - 0.8) * 0.35, 0, 0);
+    Wg.fe.forEach((f, i) => { f.rotation.y = s * (0.05 + i * 0.22) * (1 + beat * 0.3); }); }
+  U.rig.position.y = 0.35 + fl * 0.07 + rise * 2.4; U.rig.rotation.z = -clamp(sp * 0.035, 0, 0.22) + beat * 0.15; U.rig.scale.setScalar(grow);
+  U.neck.rotation.z = Math.sin(wt * 0.8) * 0.08 - beat * 0.25; U.head.rotation.z = Math.sin(wt * 1.4) * 0.06 + beat * 0.2; U.jaw.rotation.z = -Math.PI / 2 + 0.2 - (beat * 0.5 + rise * 0.4);
+  U.tail.forEach((f, k) => { f.rotation.z = Math.sin(wt * 2 + k) * 0.08 - clamp(sp * 0.03, 0, 0.15); });
+  U.aura.material.opacity = 0.015 + beat * 0.08 + rise * 0.06 + Math.abs(Math.sin(W.t * 13)) * 0.015;
+  if (FXR() < dt * (14 + beat * 60 + rise * 40)) { const Wg = U.wings[(FXR() * 2) | 0]; Wg.hand.getWorldPosition(EVW); addP({ x: EVW.x + frnd(-0.3, 0.3), y: EVW.z + frnd(-0.3, 0.3), z: EVW.y, vx: frnd(-1.5, 1.5), vy: frnd(-1.5, 1.5), vz: frnd(-0.5, 1), g: 0, col: FXR() < 0.5 ? '#ffe85a' : '#bfe6ff', s: 0.07, life: 0.25, glow: 1 }); }
+}
+const BEAST_MK = [null, mkSnake, mkDragon, mkRabbit, mkTurtle, mkPhoenix, mkBear, mkRoc], BEAST_TICK = [null, snakeTick, dragonTick, rabbitTick, turtleTick, phoenixTick, bearTick, rocTick];
 function mkBeast(v) { const E = EVO[v], g = BEAST_MK[v](E), root = new THREE.Group(); root.add(g); root.userData = { k: v, g, S: BEAST_S[v] }; g.scale.setScalar(BEAST_S[v]); root.traverse(o => { if (o.isMesh && o.material.blending !== THREE.AdditiveBlending) o.castShadow = true; }); return root; }
 // mech ↔ beast: returns how much of the mech to show (1 = all, 0 = hidden)
 function evoDraw(p, m, dt) {
@@ -14281,7 +14479,7 @@ function nextQuick(d) { const me = W.p[ME], q = quickList(me); if (q.length < 2)
 function swapLast() { const me = W.p[ME]; if (UI.prevW != null && me.owned[UI.prevW] && UI.prevW !== me.wpn) { if (me.build) toggleBuild(false); act('wpn', UI.prevW); } else nextQuick(1); }
 // vehicles: T gets on your default one; Shift+T / a long press on 载具 picks another you own (and gets on it)
 function rideKey(pick) {
-  const me = W.p[ME], own = [1, 2, 3, 4, 5, 6].filter(v => (me.vehs || 0) >> v & 1);
+  const me = W.p[ME], own = MIDS.filter(v => (me.vehs || 0) >> v & 1);
   // (round 26) next to a teammate who is riding: their back seat comes first (T on PC, 载具 on touch); say so when their vehicle has none
   if (!me.ride && !(me.pass >= 0) && !pick) {
     if (pillionFor(me)) { act('ride'); return; }
@@ -14982,7 +15180,7 @@ function verWarn() { const t = typeof verMismatch === 'function' ? verMismatch()
 const ZI = ZKEYS;
 function pFlags(p) { return (p.down ? 1 : 0) | (p.dead ? 2 : 0) | (p.gone ? 4 : 0) | (p.build ? 32 : 0) | (p.ready ? 64 : 0) | (p.selfRev ? 128 : 0) | (p.ride ? 256 : 0) | ((p.veh || 0) << 9) | ((p.pass != null && p.pass >= 0 ? p.pass + 1 : 0) << 12) | (p.land ? 1 << 15 : 0); } // (round 29) bit 15: the gyrocopter is coming down // veh: 3 bits (round 22: four vehicles)
 function makeSnap() {
-  const P = p => [r2(p.x), r2(p.y), p.L, r2(p.vx), r2(p.vy), r2(p.aim), Math.ceil(p.hp), pFlags(p), Math.round(p.downT * 10) / 10, p.wpn, p.mag.join(','), p.ammo.join(','), p.owned.join(''), p.nades, p.meds, Math.round(p.useT * 100), Math.round(p.medT * 10) / 10, Math.round(p.reloadT * 10) / 10, p.kills, Math.round(p.anim * 10) / 10, p.sel, p.aimPt ? [r2(p.aimPt.x), r2(p.aimPt.y), r2(p.aimPt.z)] : 0, p.vehs || 0, p.shield ? 1 : 0, p.melee || 0, p.gn || [0, 0, 0], p.lives || 0, Math.round((p.fuel || 0) * 10) / 10, airborne(p) ? r2(p.z) : 0, p.gam || 0, p.shl || 0, p.vehs & 126 ? [p.mform || 0, Math.round((p.mtr || 0) * 10) / 10, [1, 2, 3, 4, 5, 6].map(v => p.mh && p.mh[v] != null ? Math.round(p.mh[v]) : -1), Math.round((p.bat || 0) * 10) / 10, Math.round((p.mcd || 0) * 10) / 10, Math.round(p.evo || 0), (p.evoOn ? 1 : 0) | (p.spinT > 0 ? 2 : 0) | (p.rageT > 0 ? 4 : 0) | (p.rebT > 0 ? 8 : 0), (p.ccStg > 0 ? 1 : 0) | (p.ccSlw > 0 ? 2 : 0) | (p.ccBrk > 0 ? 4 : 0) | (Math.min(3, p.ccLat || 0) << 3)] : 0, p.arm || 0]; /* (round 38k) armour bits; (round 37) 进化 meter + beast flags; (round 38g) control on the mech */
+  const P = p => [r2(p.x), r2(p.y), p.L, r2(p.vx), r2(p.vy), r2(p.aim), Math.ceil(p.hp), pFlags(p), Math.round(p.downT * 10) / 10, p.wpn, p.mag.join(','), p.ammo.join(','), p.owned.join(''), p.nades, p.meds, Math.round(p.useT * 100), Math.round(p.medT * 10) / 10, Math.round(p.reloadT * 10) / 10, p.kills, Math.round(p.anim * 10) / 10, p.sel, p.aimPt ? [r2(p.aimPt.x), r2(p.aimPt.y), r2(p.aimPt.z)] : 0, p.vehs || 0, p.shield ? 1 : 0, p.melee || 0, p.gn || [0, 0, 0], p.lives || 0, Math.round((p.fuel || 0) * 10) / 10, airborne(p) ? r2(p.z) : 0, p.gam || 0, p.shl || 0, p.vehs & VMASK ? [p.mform || 0, Math.round((p.mtr || 0) * 10) / 10, MIDS.map(v => p.mh && p.mh[v] != null ? Math.round(p.mh[v]) : -1), Math.round((p.bat || 0) * 10) / 10, Math.round((p.mcd || 0) * 10) / 10, Math.round(p.evo || 0), (p.evoOn ? 1 : 0) | (p.spinT > 0 ? 2 : 0) | (p.rageT > 0 ? 4 : 0) | (p.rebT > 0 ? 8 : 0), (p.ccStg > 0 ? 1 : 0) | (p.ccSlw > 0 ? 2 : 0) | (p.ccBrk > 0 ? 4 : 0) | (Math.min(3, p.ccLat || 0) << 3)] : 0, p.arm || 0, Math.round((p.jfuel || 0) * 10) / 10, (p.jhot ? 1 : 0) | (p.jmcd > 0 ? Math.ceil(p.jmcd) << 1 : 0)]; /* (round 52) fighter: fuel, cannon hot, missile reload; (round 38k) armour bits; (round 37) 进化 meter + beast flags; (round 38g) control on the mech */
   const z = []; for (const q of W.zs) z.push(q.id, ZI.indexOf(q.k), Math.round(q.x * 100), Math.round(q.y * 100), q.L, Math.round(q.z * 100), Math.round(q.face * 100), Math.ceil(q.hp / q.max * 100), (q.climbing ? 1 : 0) | (q.atk > 0 ? 2 : 0) | (q.hitT > 0 ? 4 : 0) | (q.moving ? 8 : 0) | (q.burn > 0 ? 16 : 0) | (q.scr > 0 ? 32 : 0) | (q.rage > 0 ? 64 : 0) | (q.hidden ? 128 : 0) | (q.sleep ? 256 : 0) | ((q.aw || 0) > 0.15 ? 512 : 0) | ((q.tl || 0) << 10) | ((q.kt || 0) << 12) | (q.kc ? 16384 : 0) | (q.sh > 0 ? 32768 : 0) | (q.ck ? 65536 : 0)); // (round 35) bit 15: a 护盾者's bubble is up, bit 16: cloaked; kt also carries a flyer's dive / an elite's skill // tl (round 23): brute tells, 2 bits; kt / kc (round 34): kaiju skill state
   const pr = []; for (const b of W.proj) pr.push(b.k === 'nade' ? (b.gt ? 2 + b.gt : 0) : b.k === 'gl' ? (b.rk ? 9 : 2) : b.k === 'arrow' ? 10 : b.k === 'goo' ? 11 : 1, /* (round 41) arrows 10, goo 11 */ r2(b.x), r2(b.y), r2(b.z), r2(b.vx), r2(b.vy), r2(b.vz));
   const d = []; for (const i of W.dirty) d.push(i, Math.round(W.bhp[i]), Math.round(W.shp[i])); W.dirty.clear();
@@ -15043,7 +15241,7 @@ function applySnap(s) {
   if (s.bp) { W.vbp = s.bp[0] < 0 ? null : VEH.filter((q, i) => q && s.bp[0] >> i & 1).map(q => q.k); W.mlv = String(s.bp[1] || '').split('').map(Number); W.wlv = String(s.bp[2] || '').split('').map(Number); W.bps = s.bp[3] ? s.bp[3].split(',') : []; W.gbp = String(s.bp[4] || '').split('').filter(Boolean).map(Number); } /* (round 38i/j); (round 47) */
   s.p.forEach((a, i) => {
     const p = W.p[i]; if (!p) return;
-    const [x, y, L, vx, vy, aim, hp, fl, downT, wpn, mag, ammo, owned, nades, meds, useT, medT, reloadT, kills, anim, sel, ap, vehs, shield, melee, gn, lives, fuel, fz, gam, shl, mc, arm] = a; if (arm != null && W.p[i]) { W.p[i].arm = arm; W.p[i].maxHp = pMaxHpOf(W.p[i]); } /* (round 38k) */
+    const [x, y, L, vx, vy, aim, hp, fl, downT, wpn, mag, ammo, owned, nades, meds, useT, medT, reloadT, kills, anim, sel, ap, vehs, shield, melee, gn, lives, fuel, fz, gam, shl, mc, arm, jf, jh] = a; if (W.p[i] && jf != null) { W.p[i].jfuel = jf; W.p[i].jhot = !!(jh & 1); W.p[i].jmcd = jh >> 1; } /* (round 52) */ if (arm != null && W.p[i]) { W.p[i].arm = arm; W.p[i].maxHp = pMaxHpOf(W.p[i]); } /* (round 38k) */
     const mine = i === ME;
     p.hp = hp; p.down = !!(fl & 1); p.dead = !!(fl & 2); p.gone = !!(fl & 4); p.downT = downT; p.selfRev = !!(fl & 128); p.ride = !!(fl & 256); p.veh = (fl >> 9) & 7; p.pass = ((fl >> 12) & 7) - 1; p.land = !!(fl & 32768); p.fuel = fuel || 0; p.fz = fz || 0; p.gam = gam || 0; p.shl = shl || 0; if (mc) { p.mform = mc[0]; p.mtr = mc[1]; p.mh = [null].concat(mc[2].map(h => h < 0 ? null : h)); p.bat = mc[3]; p.mcd = mc[4]; p.evo = mc[5] || 0; p.evoOn = !!(mc[6] & 1); p.spinT = mc[6] & 2 ? 1 : 0; p.rageT = mc[6] & 4 ? 1 : 0; p.rebT = mc[6] & 8 ? 1 : 0; const cc = mc[7] || 0; p.ccStg = cc & 1 ? 1 : 0; p.ccSlw = cc & 2 ? 1 : 0; p.ccBrk = cc & 4 ? 1 : 0; p.ccLat = (cc >> 3) & 3; } // (round 34b) mech form, transform timer, hulls, energy, skill cooldown
     p.mag = mag.split(',').map(Number); p.ammo = ammo.split(',').map(Number); p.owned = owned.split('').map(Number);
@@ -15177,6 +15375,7 @@ function uiKeys(me) {
     else rows = [['左键', '射击'], ['R', '换弹', me.mag[wi] === 0 && canRl ? 2 : canRl ? 0 : -1], ['G', GREN[me.gt || 0].sn + ' ×' + gCount(me, me.gt || 0) + ' 按住瞄', gCount(me, me.gt || 0) ? 0 : -1], ['5–8', '换手雷'],
       ['H', me.down ? '自救' : '医疗 ×' + me.meds, !me.meds ? -1 : (me.down || me.hp < me.maxHp * 0.4) ? 2 : me.hp >= me.maxHp ? -1 : 0],
       ['右键', me.melee === 1 && me.shield ? '盾推 / V' : '刀 / V'], ...(me.shield ? [['X', '换成' + (me.melee === 1 ? '刀' : '盾')]] : []), ['F', ut ? ut.name : '交互', ut ? 1 : 0], ['1–4', '快捷武器'], ['Z', '切回上一把'], ['I', '装备'], ['C', '商店', bench ? 1 : -1], ['B', '道具']];
+    if (me.ride && VEH[me.veh] && VEH[me.veh].jet && !inMech(me)) { rows[0] = ['左键', me.jhot ? '机炮过热' : '双联机炮', me.jhot ? -1 : 0]; rows[1] = ['F / T', airborne(me) ? '降落' : '起飞 / 下车', 0]; rows[2] = ['G', '导弹 ×3' + (me.jmcd > 0 ? ' ' + Math.ceil(me.jmcd) + 's' : ''), me.jmcd > 0 ? -1 : 0]; } /* (round 52) the fighter's keys */
     const pil = !me.ride && !(me.pass >= 0) && pillionFor(me);
     if (me.vehs || me.pass >= 0 || pil) rows.push(['T', me.ride || me.pass >= 0 ? '下车' : pil ? '坐后座' : '上' + (VEH[me.veh] ? VEH[me.veh].name : '车'), me.ride || me.pass >= 0 || pil ? 1 : 0]);
     if (me.vehs & (me.vehs - 1)) rows.push(['⇧T', '换一辆车']);
@@ -15300,7 +15499,7 @@ function hudTick(dt) {
     { const F = fusOf(me); if (F) { const ro = fusRole(me); $('iMech').textContent = '「' + fusName(F) + '」' + (F.v ? '胶囊合体 · 剩 ' + Math.max(0, Math.ceil(F.left)) + ' 秒' : ro === 'd' ? '驾驶' : '炮手') + ' · 合体装甲 ' + Math.round(F.hp) + '/' + F.max + ' · 电 ' + Math.floor(me.bat || 0) + (fusFlyKind(F) === 1 ? (F.fly || F.flyL > 0 ? ' · 飞行中 ' + Math.ceil(F.fly ? F.fly.T - F.fly.t : F.flyL) + 's' : ' · 翼能 ' + '▮'.repeat(Math.round((F.wg || 0) * 5)) + '▯'.repeat(5 - Math.round((F.wg || 0) * 5))) : fusFlyKind(F) === 2 ? ' · 滑行 / 每 4 下一道旋风' : '') /* (round 43) */ + (INP.touch ? '' : ' · 合体技 ' + (F.cd > 0 ? Math.ceil(F.cd) + 's' : '好了') + (ro === 'd' && !F.v ? '（炮手放）' : '（G）')); mw.classList.toggle('low', F.hp < F.max * 0.25 || (me.bat || 0) < BAL.mechLow || (F.v && F.left < 8)); } } /* (round 40) fused */ } } // (round 34b) mech line whenever you drive
   { const dv = String(me.ride ? me.veh : 0); if (document.body.dataset.veh !== dv) document.body.dataset.veh = dv; const im = inMech(me) || me.mtr > 0; if (document.body.classList.contains('inmech') !== im) document.body.classList.toggle('inmech', im); } // (round 36b) phones show only the info for what you're riding
   { const sw = $('iShlW'), ht = ownsVeh(me, 6); sw.classList.toggle('hidden', !ht); if (ht) $('iShl').textContent = me.shl || 0; } // (round 31) tank shells
-  { const fw = $('iFuelW'), has = ownsVeh(me, 5); fw.classList.toggle('hidden', !has); if (has) { const f = Math.ceil(me.fuel || 0); $('iFuel').textContent = f + ' 秒 · 弹 ' + (me.gam || 0); fw.style.color = f < BAL.fuelLow ? '#ff7a6a' : airborne(me) ? '#9fe0ff' : ''; } } // (round 29) gyrocopter fuel
+  { const fw = $('iFuelW'), jet = me.veh === 7 && ownsVeh(me, 7), has = ownsVeh(me, 5) || jet; fw.classList.toggle('hidden', !has); if (has) { const f = Math.ceil((jet ? me.jfuel : me.fuel) || 0); $('iFuel').textContent = jet ? f + ' 秒 · 导弹 ' + (me.jmcd > 0 ? Math.ceil(me.jmcd) + 's' : '就绪') + (me.jhot ? ' · 过热' : '') : f + ' 秒 · 弹 ' + (me.gam || 0); fw.style.color = f < BAL.fuelLow || me.jhot ? '#ff7a6a' : airborne(me) ? '#9fe0ff' : ''; } } // (round 29) gyrocopter fuel; (round 52) the fighter's // (round 29) gyrocopter fuel
   uiKeys(me);
   const q = quickList(me), qk = q.join(','); if (UI.wbK !== qk) { UI.wbK = qk;
     $('wbar').innerHTML = q.map((k, j) => `<button data-w="${k}"><span><kbd>${j + 1}</kbd>${WPN[k].name}</span><small id="wb${k}"></small></button>`).join('') + `<i class="wsep"></i><button id="wbMel" class="mel"><span><kbd>X</kbd><b>刀</b></span><small>右键 / V</small></button>` + GREN.map((g, t) => `<button data-g="${t}" class="gr"><span><kbd>${t + 5}</kbd>${g.sn}</span><small id="wg${t}"></small></button>`).join('') + `<button id="wbKit" class="kit"><span><kbd>I</kbd>装备</span><small>换快捷枪</small></button><button id="wbItem" class="kit item"><span><kbd>B</kbd>道具</span><small>墙 · 陷阱 · 跳板</small></button>`;
@@ -15447,6 +15646,7 @@ const SICO = (() => {
     w5: S(`<rect x="6" y="9" width="20" height="19" rx="2.5" fill="#c9352d" stroke="#6e1612" stroke-width="1"/><path d="M10 9 V6 H19 V9" fill="none" stroke="#6e1612" stroke-width="2"/><rect x="21" y="5" width="4" height="5" rx="1" fill="#8b949c"/><path d="M16 13 C20 17 20.5 20.5 18.5 23.5 C17.8 21.5 16.6 20.8 16 20.2 C15.4 21.6 14.2 22.4 13.5 23.6 C11.5 20.5 12.6 16.5 16 13 Z" fill="#ffcf3a" stroke="#ff8a1e" stroke-width="1"/>`),
     w6: S(`<path d="M9 17 Q9 6 16 5 Q23 6 23 17 Z" fill="#6f7f3a" stroke="#38401b" stroke-width=".9"/><rect x="9" y="13.5" width="14" height="2.4" fill="#f0d23a"/><rect x="8.5" y="17" width="15" height="11" rx="1.5" fill="#e0b04a" stroke="#8a6418" stroke-width=".9"/><rect x="8.5" y="25" width="15" height="1.4" fill="rgba(0,0,0,.25)"/>`),
     rgyro: S(`<path d="M3 8 H29" stroke="#c9d0d6" stroke-width="2" stroke-linecap="round"/><rect x="15" y="8" width="2" height="4" fill="#7a838b"/><path d="M8 17 Q8 11.5 15 11.5 H18 Q23 11.5 23 17 Q23 21 18 21 H12 Q8 21 8 17 Z" fill="#4f8a4a" stroke="#22421f" stroke-width="1"/><path d="M17.5 13 Q21.5 13 21.5 17 H17.5 Z" fill="#a9e3ff" opacity=".85"/><path d="M8.5 16 L2.5 14.5 V18.5 Z" fill="#4f8a4a" stroke="#22421f" stroke-width=".8"/><path d="M10 24.5 H23 M12 21 V24.5 M20 21 V24.5" stroke="#555d63" stroke-width="1.6" fill="none" stroke-linecap="round"/>`),
+    rjet: S(`<path d="M16 3 L18.2 11 L28 18.5 V21 L18 18.5 L17.4 25 L21 27.5 V29 L16 28 L11 29 V27.5 L14.6 25 L14 18.5 L4 21 V18.5 L13.8 11 Z" fill="#c3cad3" stroke="#3a424c" stroke-width="1" stroke-linejoin="round"/><path d="M16 6 L17.2 11 H14.8 Z" fill="#7fd0ff"/><path d="M4 18.5 L7 18 M28 18.5 L25 18" stroke="#d03a2a" stroke-width="1.6"/><path d="M14.3 29 L16 31.5 L17.7 29 Z" fill="#7fd8ff"/>`), /* (round 52) */
     rtank: S(`<rect x="3.5" y="19" width="25" height="8" rx="4" fill="#3a4030" stroke="#1d2018" stroke-width="1"/><g fill="#7a8466"><circle cx="8" cy="23" r="2"/><circle cx="13.3" cy="23" r="2"/><circle cx="18.7" cy="23" r="2"/><circle cx="24" cy="23" r="2"/></g><rect x="5" y="15" width="22" height="5" rx="1.5" fill="#6d7a45" stroke="#333a20" stroke-width=".9"/><path d="M10 15 Q10 10 16 10 Q21 10 21 15 Z" fill="#7f8d52" stroke="#333a20" stroke-width=".9"/><rect x="20" y="11.3" width="10" height="2.4" rx="1" fill="#59633a" stroke="#333a20" stroke-width=".7"/>`),
     rmech: S(`<rect x="15" y="2.5" width="2" height="5" fill="#8b949c"/><circle cx="16" cy="2.6" r="1.6" fill="#ff5a4a"/><rect x="6" y="7" width="20" height="17" rx="4" fill="#9aa5b1" stroke="#4a525a" stroke-width="1"/><rect x="9" y="11.5" width="14" height="5.5" rx="2.5" fill="#1d2630"/><rect x="10.5" y="13" width="11" height="2.5" rx="1.2" fill="#5ee0ff"/><rect x="11" y="19.5" width="10" height="2" rx="1" fill="#5c656e"/><rect x="3" y="12" width="3" height="7" rx="1" fill="#6f7a85"/><rect x="26" y="12" width="3" height="7" rx="1" fill="#6f7a85"/><path d="M10 24 L8 29 H24 L22 24 Z" fill="#7a8591" stroke="#4a525a" stroke-width=".8"/>`),
     bp: S(`<rect x="7" y="5" width="21" height="22" rx="1.5" fill="#2f6fb5" stroke="#173e6a" stroke-width="1"/><g stroke="rgba(255,255,255,.35)" stroke-width=".7"><path d="M7 10.5 H28 M7 16 H28 M7 21.5 H28 M12.5 5 V27 M18 5 V27 M23.5 5 V27"/></g><path d="M11 22 L15 12 L19 18 L22 14 L25 22 Z" fill="none" stroke="#e8f3ff" stroke-width="1.4" stroke-linejoin="round"/><rect x="3.5" y="4" width="5" height="24" rx="2.5" fill="#5d93d1" stroke="#173e6a" stroke-width="1"/>`),
@@ -15481,13 +15681,13 @@ function bpProgress() {
     add('枪械', '手枪、霰弹枪、弩开局就有；其余搜东西时找蓝图（约 7%，最多 16 次必出，便宜的先出），找到就自动造好，人人一把', gl.map(k => chip(WPN[k].name, hasG(k) ? 'ok' : 'no')).join(''), gl.filter(hasG).length, gl.length); }
   if (up) {
     const lvChips = (n, cur, pk, nm) => [1, 2, 3].map(lv => chip('Lv' + lv + ' ' + nm(lv), lv <= cur ? 'ok' : lv <= cur + pend(pk) ? 'pd' : 'no')).join('');
-    const mk = [1, 2, 3, 4, 5, 6], mg = mk.map(v => `<div class="bprow"><b>${MECHS[v].name}</b>${lvChips(v, mlvOf(v), 'm' + v, lv => mupName(v, lv))}</div>`).join('');
-    add('机甲强化', '搜东西时约 3.5% 出一张图纸（强化 / 改装 / 战甲 / 载具里随机），找到后在 商店 → 改装图纸 用材料装上', mg, mk.reduce((a, v) => a + Math.min(3, mlvOf(v) + pend('m' + v)), 0), 18);
+    const mk = MIDS, mg = mk.map(v => `<div class="bprow"><b>${MECHS[v].name}</b>${lvChips(v, mlvOf(v), 'm' + v, lv => mupName(v, lv))}</div>`).join('');
+    add('机甲强化', '搜东西时约 3.5% 出一张图纸（强化 / 改装 / 战甲 / 载具里随机），找到后在 商店 → 改装图纸 用材料装上', mg, mk.reduce((a, v) => a + Math.min(3, mlvOf(v) + pend('m' + v)), 0), mk.length * 3);
     const gk = WPN.map((w, k) => k), gg = gk.map(k => `<div class="bprow"><b>${WPN[k].name}</b>${lvChips(k, wlvOf(k), 'g' + k, lv => gunUpName(k, lv))}</div>`).join('');
     add('枪械改装', '同上，在 商店 → 改装图纸 里装上', gg, gk.reduce((a, k) => a + Math.min(3, wlvOf(k) + pend('g' + k)), 0), gk.length * 3);
     add('等身战甲（你自己）', '同上，每人各穿各的，在 商店 → 改装图纸 里穿上', ARM.map((a, k) => chip(a.n, armHas(me, k) ? 'ok' : pend('a' + k) ? 'pd' : 'no')).join(''), ARM.filter((a, k) => armHas(me, k) || pend('a' + k)).length, ARM.length);
   } else add('强化图纸', '', '', 0, 0, '这个模式关掉了强化图纸（模式选择里能打开）');
-  const cn = capN(), cc = [1, 2, 3, 4, 5, 6].map(v => pend('c' + v)).map((n, i) => n ? chip(MECHS[i + 1].name + ' ×' + n, 'ok') : '').join('');
+  const cn = capN(), cc = CAPIDS.map(v => pend('c' + v)).map((n, i) => n ? chip(MECHS[i + 1].name + ' ×' + n, 'ok') : '').join('');
   add('合体胶囊（用掉就没了）', '在 商店 → 合体胶囊 里用材料合成（' + costText(BAL.capCost) + '，只能合成你已有的机甲），每种最多带 ' + BAL.capMax + ' 个；在机甲里按 J 用：单人合体 ' + BAL.capT + ' 秒，双人 ' + BAL.capT2 + ' 秒（同一时间只能有一台合体机甲）', cc || '<span class="bpc no">身上没有</span>', cn, BAL.capMax * 6, '');
   const N = sec.reduce((a, q) => a + (q.title.startsWith('合体胶囊') ? 0 : q.n), 0), T = sec.reduce((a, q) => a + (q.title.startsWith('合体胶囊') ? 0 : q.tot), 0);
   return `<div class="bpbook"><div class="bptot"><b>蓝图收集 ${N} / ${T}</b><span><span class="bpc ok">✓ 有了</span><span class="bpc pd">◆ 找到了还没装</span><span class="bpc no">没找到</span></span></div>`
@@ -15498,8 +15698,8 @@ function capList() { // (round 40d) the fusion capsules you carry; J uses the fi
   return capMake() + (W.bps || []).map((b, k) => [b, k]).filter(([b]) => b[0] === 'c').map(([b, k], i) => { const n = +b.slice(1);
     return `<div class="sres bpr"><b>胶囊</b><span>${MECHS[n].name}合体胶囊（在机甲里按 J：它从天而降变成${FUS_MOD[n]}，和你合体 ${BAL.capT} 秒）${i ? '' : ' · 下一个用它'}</span>${i ? `<button class="sbtn" data-bi="${k}"><b>先用这个</b><span>免费</span></button>` : ''}</div>`; }).join(''); }
 // (round 46) make a capsule of a mech you own: one button each, greyed when you can't afford it or carry the maximum
-function capMake() { const me = W.p[ME]; if (!me || !(me.vehs & 126)) return ''; const n = capN(), full = n >= BAL.capMax, ok = affordable(W.res, BAL.capCost);
-  const bt = [1, 2, 3, 4, 5, 6].filter(v => ownsVeh(me, v)).map(v => `<button class="sbtn${ok && !full ? '' : ' no'}" data-cap="${v}"><b>${MECHS[v].name}</b><span>${costText(BAL.capCost)}</span></button>`).join('');
+function capMake() { const me = W.p[ME]; if (!me || !(me.vehs & VMASK)) return ''; const n = capN(), full = n >= BAL.capMax, ok = affordable(W.res, BAL.capCost);
+  const bt = CAPIDS.filter(v => ownsVeh(me, v)).map(v => `<button class="sbtn${ok && !full ? '' : ' no'}" data-cap="${v}"><b>${MECHS[v].name}</b><span>${costText(BAL.capCost)}</span></button>`).join('');
   UI.stips = UI.stips || {}; UI.stips.rcap = { t: '合成合体胶囊', d: `选一台你已经造出来的机甲做成胶囊。在机甲里按 J（触屏点武器键），它从天而降变成模块和你合体 ${BAL.capT} 秒；整台归你控制，G 放合体技。最多带 ${BAL.capMax} 个，只在单人时用（双人直接和队友合体）。` };
   return `<div class="sres bpr" data-k="rcap"><b>合成胶囊</b><span>${n} / ${BAL.capMax}${full ? ' · 满了' : ''}</span>${bt}</div>`; }
 function bpList(t) { // (round 38j) found upgrade blueprints of one kind ('m' mech / 'g' gun), each with an install button
@@ -15531,12 +15731,13 @@ function renderCraft() { /* (round 47) one compact page in sections (补给 · �
     // 载具: what your vehicles burn — gyro fuel + gun rounds, tank shells, mech armour + battery
     { let v = '';
       if (ownsVeh(me, 5)) { const f = CRAFT.find(c => c.fuel), g = CRAFT.find(c => c.gam), fu = Math.floor(me.fuel || 0), fm = VEH[5].fuel; v += row('rgyro', '旋翼机', `油 ${fu}/${fm} · 弹 ${me.gam || 0}/${BAL.gyroCap}`, shopBtnV(f, '加满油') + shopBtnV(g, '弹 ×150') + maxBtn(g.id), { t: '旋翼机：油和机枪弹', d: `油：飞的时候一直烧，最多 ${fm} 秒；这里加满免费，也能在有屋顶的房间里按 F 加。<br>机枪：飞的时候按开火，一发 ${BAL.gyroDmg}，打你瞄的地方；最多 ${BAL.gyroCap} 发。` }, fu < fm * 0.3 || (me.gam || 0) < 60 ? 'lo' : 'own'); }
+      if (ownsVeh(me, 7)) { const f = CRAFT.find(c => c.fuel), fu = Math.floor(me.jfuel != null ? me.jfuel : VEH[7].fuel), fm = VEH[7].fuel; v += row('rjet', '战斗机', `油 ${fu}/${fm} · 导弹 ${me.jmcd > 0 ? '装填中' : '就绪'} · 机炮不用弹药`, shopBtnV(f, '加满油') || '<span class="sok">油是满的</span>', { t: '战斗机：油', d: `一箱油飞 ${fm} 秒，飞着一直烧；这里加满免费（旋翼机和战斗机一起加），也能在有屋顶的房间里按 F 加。机炮不用弹药但连射会过热，导弹自己装填。` }, fu < 10 ? 'lo' : 'own'); } /* (round 52) */
       if (ownsVeh(me, 6)) { const g = CRAFT.find(c => c.shl); v += row('rtank', '坦克', `炮弹 ${me.shl || 0}/${BAL.tankCap}`, shopBtn(g, '炮弹 ×25') + maxBtn(g.id), { t: '坦克炮弹', d: `开坦克时按开火：打到哪炸到哪（${BAL.tankDmg}，半径 ${BAL.tankR}），${BAL.tankRate} 秒一发。车里最多 ${BAL.tankCap} 发。` }, (me.shl || 0) < 15 ? 'lo' : 'own'); }
-      if (me.vehs & 126) { const fx = CRAFT.find(c => c.mfix), bt = CRAFT.find(c => c.mbat), hs = [1, 2, 3, 4, 5, 6].filter(v2 => ownsVeh(me, v2)), arm = Math.round(Math.min(...hs.map(v2 => mhpOf(me, v2) / MECHS[v2].hp)) * 100), bat = Math.floor(me.bat != null ? me.bat : BAL.mechBat);
+      if (me.vehs & VMASK) { const fx = CRAFT.find(c => c.mfix), bt = CRAFT.find(c => c.mbat), hs = MIDS.filter(v2 => ownsVeh(me, v2)), arm = Math.round(Math.min(...hs.map(v2 => mhpOf(me, v2) / MECHS[v2].hp)) * 100), bat = Math.floor(me.bat != null ? me.bat : BAL.mechBat);
         v += row('rmech', '机甲', `装甲 ${arm}% · 电 ${bat}/${BAL.mechBat}`, (shopBtnV(fx, '修装甲') + shopBtnV(bt, '充电') || '<span class="sok">都好着</span>'), { t: '机甲维护', d: '装甲：' + hs.map(v2 => MECHS[v2].name + ' ' + Math.round(mhpOf(me, v2)) + '/' + MECHS[v2].hp).join('，') + '。<br>不是机甲形态时装甲和电会慢慢恢复；这里马上修好 / 充满（要先变回载具）。' }, arm < 50 || bat < BAL.mechBat * 0.3 ? 'lo' : 'own'); }
       if (v) sec.push(['veh', '载具', '油 · 弹 · 装甲 · 电', `<div class="sgrid one">${v}</div>`]); }
     // 合体胶囊: one row per mech you own — how many you carry, make one, use this kind next
-    if (me.vehs & 126) sec.push(['cap', '合体胶囊', `每个 ${costText(BAL.capCost)} · 单人 ${BAL.capT} 秒 · 双人 ${BAL.capT2} 秒 · 每种最多 ${BAL.capMax} 个 · 机甲里按 J`, `<div class="sgrid">${capRows()}</div>`]);
+    if (me.vehs & (VMASK & 126)) sec.push(['cap', '合体胶囊', `每个 ${costText(BAL.capCost)} · 单人 ${BAL.capT} 秒 · 双人 ${BAL.capT2} 秒 · 每种最多 ${BAL.capMax} 个 · 机甲里按 J`, `<div class="sgrid">${capRows()}</div>`]);
     // 改装图纸: blueprints you found, waiting for materials
     if (upgOn()) { const na = ARM.filter((a, k) => armHas(me, k)).length; let u = bpList('a') + bpList('g') + bpList('m');
       if (na) { u += `<div class="sres" data-k="arm">${SICO('arm')}<b>战甲 ${na}/6</b><span>${ARM.map((a, k) => armHas(me, k) ? a.n.replace('战甲', '') : '').filter(Boolean).join(' · ')}${na === 6 ? ' · 全套' : ''}</span></div>`; T.arm = { t: '等身战甲', d: ARM.map((a, k) => (armHas(me, k) ? '✓ ' : '· ') + a.n + '：' + a.d).join('<br>') + '<br>' + ARM_SET }; }
@@ -15565,7 +15766,7 @@ function shopCols0() { const box = $('clist').querySelector('.scols'); if (!box)
   secs.forEach((s, i) => { let j = 0; for (let k = 1; k < n; k++) if (tot[k] < tot[j] - 1) j = k; cols[j].appendChild(s); tot[j] += hs[i]; }); }
 addEventListener('resize', () => { if ($('craft') && !$('craft').classList.contains('hidden') && W && !W.over) renderCraft(); });
 function capRows() { const me = W.p[ME]; if (!me) return ''; const ok = affordable(W.res, BAL.capCost), first = capNext();
-  return [1, 2, 3, 4, 5, 6].filter(v => ownsVeh(me, v)).map(v => { const n = capCount(v), full = n >= BAL.capMax;
+  return CAPIDS.filter(v => ownsVeh(me, v)).map(v => { const n = capCount(v), full = n >= BAL.capMax;
     UI.stips['cap' + v] = { t: MECHS[v].name + '合体胶囊', d: `在机甲里按 J（触屏点武器键）：${MECHS[v].name}从天而降变成${FUS_MOD[v]}，和你合体（单人 ${BAL.capT} 秒，双人 ${BAL.capT2} 秒）。整台归你控制，G 放合体技。每种最多带 ${BAL.capMax} 个。` };
     return `<div class="si${n ? ' own' : ''}${first === v ? ' nx' : ''}" data-k="cap${v}">${SICO('cap' + v)}<span class="sn"><b>${MECHS[v].name}</b><em>×${n}${first === v ? ' · 下一个' : ''}</em></span>${n && first !== v ? `<button class="sbtn go" data-cn="${v}"><b>先用</b></button>` : ''}<button class="sbtn${ok && !full ? '' : ' no'}" data-cap="${v}"><b>${full ? '满了' : '合成'}</b></button>${maxBtn('cap' + v, 1)}</div>`; }).join(''); }
 /* (round 22) 装备: pick the 4 quick weapons and the default vehicle; works anywhere */
@@ -15576,7 +15777,7 @@ function renderKit() {
   $('kslots').innerHTML = [0, 1, 2, 3].map(j => `<button data-s="${j}" class="${j === sl ? 'sel' : ''}"><kbd>${j + 1}</kbd><b>${q[j] != null ? WPN[q[j]].name : '空'}</b></button>`).join('');
   $('kwpn').innerHTML = WPN.map((w, k) => { const own = me.owned[k], j = q.indexOf(k);
     return `<button data-w="${k}" class="kw${own ? '' : ' no'}${k === me.wpn ? ' cur' : ''}" ${own ? '' : 'disabled'}><b>${w.name}${j >= 0 ? ' <i>' + (j + 1) + '</i>' : ''}</b><small>${own ? (w.inf ? '∞' : me.mag[k] + ' / ' + me.ammo[k]) : '找蓝图'}</small><span>${w.tag || ''}</span></button>`; }).join('');
-  $('kveh').innerHTML = [1, 2, 3, 4, 5, 6].map(v => { const own = (me.vehs || 0) >> v & 1;
+  $('kveh').innerHTML = MIDS.map(v => { const own = (me.vehs || 0) >> v & 1;
     return `<button data-v="${v}" class="${own ? '' : 'no'}${own && me.veh === v ? ' sel' : ''}" ${own ? '' : 'disabled'}><b>${VEH[v].name}</b><small>${own ? (me.veh === v ? '默认 ✓' : '设为默认') : '找蓝图'}</small></button>`; }).join('');
   $('kslots').querySelectorAll('button').forEach(b => b.onclick = () => { UI.kitSlot = +b.dataset.s; renderKit(); sfx('click'); });
   $('kwpn').querySelectorAll('button[data-w]').forEach(b => b.onclick = () => {
@@ -15968,7 +16169,7 @@ function saveGame(quiet, share) {
   const S = {
     v: SAVE_V, rid: W.rid, mw: MW, at: Date.now(), name: W.saveName || '', mode: W.mode, map: W.map, obj: W.obj, seed: W.seed, diff: W.diff, night: W.night, phase: W.phase, clock: W.clock, dayLen: W.dayLen, nightT: W.nightT,
     res: W.res, upg: W.upg, bp: { vbp: W.vbp || null, gbp: W.gbp || [], gn: W.gbN || 0, n: W.bpN || 0, mlv: W.mlv || null, wlv: W.wlv || null, bps: W.bps || [] }, /* (round 38i/j) */ kills: W.kills, stats: W.stats, endless: W.endless, clean: W.clean, tasks: W.tasks, srch: [...W.srch], spotN: W.spotN, t: W.t,
-    p: W.p.map(p => ({ name: p.name, x: p.x, y: p.y, L: inAirZ(p) != null ? skyTop(p.x, p.y) : p.L, /* (round 31) saved in flight: put them on what is below */ hp: p.hp, dead: p.dead, wpn: p.wpn, owned: p.owned, mag: p.mag, ammo: p.ammo, meds: p.meds, nades: p.nades, kills: p.kills, veh: p.veh || 0, vehs: p.vehs || 0, shield: p.shield ? 1 : 0, melee: p.melee || 0, gn: p.gn || [0, 0, 0], lives: p.lives || 0, fuel: p.fuel != null ? +p.fuel.toFixed(1) : 60, gam: p.gam || 0, shl: p.shl || 0, mh: (p.mh || []).map(h => h == null ? null : Math.round(h)), bat: +(p.bat != null ? p.bat : BAL.mechBat).toFixed(1), evo: Math.round(p.evo || 0), arm: p.arm || 0 })).concat(W.p.length < 2 && W.p2keep ? [W.p2keep] : []), /* (round 34) a two-player save played on alone still keeps the teammate's kit */
+    p: W.p.map(p => ({ name: p.name, x: p.x, y: p.y, L: inAirZ(p) != null ? skyTop(p.x, p.y) : p.L, /* (round 31) saved in flight: put them on what is below */ hp: p.hp, dead: p.dead, wpn: p.wpn, owned: p.owned, mag: p.mag, ammo: p.ammo, meds: p.meds, nades: p.nades, kills: p.kills, veh: p.veh || 0, vehs: p.vehs || 0, shield: p.shield ? 1 : 0, melee: p.melee || 0, gn: p.gn || [0, 0, 0], lives: p.lives || 0, fuel: p.fuel != null ? +p.fuel.toFixed(1) : 60, jfuel: p.jfuel != null ? +p.jfuel.toFixed(1) : 45, /* (round 52) */ gam: p.gam || 0, shl: p.shl || 0, mh: (p.mh || []).map(h => h == null ? null : Math.round(h)), bat: +(p.bat != null ? p.bat : BAL.mechBat).toFixed(1), evo: Math.round(p.evo || 0), arm: p.arm || 0 })).concat(W.p.length < 2 && W.p2keep ? [W.p2keep] : []), /* (round 34) a two-player save played on alone still keeps the teammate's kit */
     zs: W.zs.filter(z => z.hp > 0).slice(0, 300).map(z => [z.k, +z.x.toFixed(2), +z.y.toFixed(2), z.L, Math.round(z.hp), Math.round(z.max), z.mz ? 1 : 0, z.g || 0, z.sleep ? 1 : 0, z.occ == null ? -1 : z.occ]),
     q: W.spawnQ.slice(0, 500).map(s => [+s.t.toFixed(1), s.k, s.side, s.at == null ? -1 : s.at, s.f ? +s.f.toFixed(2) : 0, s.g || 0]), gid: W.gid || 0,
     g: [rleEnc(W.blk), rleEnc(W.slab), rleEnc(W.bdir), rleEnc(hpPack(W.bhp)), rleEnc(hpPack(W.shp))].map(b64e),
@@ -16041,7 +16242,7 @@ function applySave(S) {
   W.vbp = S.bp && S.bp.vbp ? S.bp.vbp.slice() : VEH.filter(Boolean).map(q => q.k); W.bpN = S.bp ? S.bp.n || 0 : 0; W.gbp = S.bp && S.bp.gbp ? S.bp.gbp.slice() : []; W.gbN = S.bp ? S.bp.gn || 0 : 0; /* (round 47) */ W.mlv = S.bp && S.bp.mlv ? S.bp.mlv.map(x => Math.min(UPG_MAX, x)) : [0, 0, 0, 0, 0, 0, 0]; W.wlv = S.bp && S.bp.wlv ? S.bp.wlv.slice() : WPN.map(() => 0); W.bps = S.bp && S.bp.bps ? S.bp.bps.slice() : []; /* (round 38i/j) older saves: every vehicle unlocked */
   W.srch = new Set(S.srch || []); W.spotN = S.spotN || null; if (!W.spotN) { W.spotN = spotCount(); for (const k in W.spotN) W.spotN[k] = Math.round(W.spotN[k] * 2); } W.tkv++; W.rng = mulberry((S.seed ^ (S.night * 7919) ^ (S.at & 0xffff)) >>> 0);
   const p = W.p[0], P = K0.P;
-  if (P) { Object.assign(p, { x: P.x, y: P.y, L: P.L, hp: P.dead ? BAL.pMaxHp * 0.5 : P.hp, wpn: P.wpn, owned: P.owned, mag: P.mag, ammo: P.ammo, meds: P.meds, nades: P.nades, kills: P.kills, veh: P.veh || 0, vehs: P.vehs != null ? P.vehs : (P.veh ? 1 << P.veh : 0), shield: 0, melee: 0, /* (round 36f) no more riot shield */ gn: P.gn || [0, 0, 0], lives: P.lives != null ? P.lives : livesFor(W.diff, W.mode), fuel: P.fuel != null ? P.fuel : 60, gam: P.gam || 0, shl: P.shl || 0, mh: P.mh || [], bat: P.bat != null ? P.bat : BAL.mechBat, evo: Math.min(BAL.evoCap, P.evo || 0), arm: P.arm || 0 }); p.vehs &= 127; if (p.veh === 7) p.veh = [4, 2, 3, 1, 5, 6].find(k => p.vehs >> k & 1) || 0; p.dead = false; /* (round 34b) the stand-alone mech of 34a became the vehicles' second stage */ p.down = false; } // (round 22) vehs = owned bitmask; older saves only knew the best one
+  if (P) { Object.assign(p, { x: P.x, y: P.y, L: P.L, hp: P.dead ? BAL.pMaxHp * 0.5 : P.hp, wpn: P.wpn, owned: P.owned, mag: P.mag, ammo: P.ammo, meds: P.meds, nades: P.nades, kills: P.kills, veh: P.veh || 0, vehs: P.vehs != null ? P.vehs : (P.veh ? 1 << P.veh : 0), shield: 0, melee: 0, /* (round 36f) no more riot shield */ gn: P.gn || [0, 0, 0], lives: P.lives != null ? P.lives : livesFor(W.diff, W.mode), fuel: P.fuel != null ? P.fuel : 60, jfuel: P.jfuel != null ? P.jfuel : VEH[7].fuel, gam: P.gam || 0, shl: P.shl || 0, mh: P.mh || [], bat: P.bat != null ? P.bat : BAL.mechBat, evo: Math.min(BAL.evoCap, P.evo || 0), arm: P.arm || 0 }); p.vehs &= 127; if (p.veh === 7) p.veh = [4, 2, 3, 1, 5, 6].find(k => p.vehs >> k & 1) || 0; p.dead = false; /* (round 34b) the stand-alone mech of 34a became the vehicles' second stage */ p.down = false; } // (round 22) vehs = owned bitmask; older saves only knew the best one
   // older saves may have fewer weapons
   for (const k of ['owned', 'mag', 'ammo']) while (p[k].length < NW) p[k].push(0);
   p.z = pZ(p); p.zv = p.z; CAM.tx = p.x; CAM.ty = p.y;

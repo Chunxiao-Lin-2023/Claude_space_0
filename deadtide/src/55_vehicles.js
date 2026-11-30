@@ -254,6 +254,40 @@ function mkGyro() {
   S.dust = [-0.3, 0.02, 0.34]; v.userData.S = S; return v;
 }
 
+// (round 52) the fighter jet: a long grey fuselage with a pointed nose, a bubble canopy, swept wings with missiles under them,
+// two canted tail fins and two engines whose afterburners (S.ab) stretch with speed; tricycle landing gear (folds up in the air)
+function mkJet() {
+  const v = new THREE.Group(), S = { spin: [], steer: [], ab: [], gear: [] }, bd = lam('#c3cad3'), dk = lam('#262c34'), mid = lam('#8793a1'), rd = lam('#d03a2a'), cr = lam('#b8bcc2');
+  const glass = new THREE.MeshLambertMaterial({ color: '#7fd0ff', transparent: true, opacity: 0.42, emissive: '#10303f' });
+  const abM = new THREE.MeshBasicMaterial({ color: '#7fd8ff', transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }), abM2 = new THREE.MeshBasicMaterial({ color: '#ffb35a', transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+  // landing gear
+  const g1 = new THREE.Group(); v.add(g1); S.gear.push(g1); S.spin.push(vWheel(g1, 0.95, 0, 0.08, 0.05, 'bike')); vRod(g1, cr, [0.95, 0.1, 0], [0.92, 0.4, 0], 0.02);
+  for (const s of [-1, 1]) { const g2 = new THREE.Group(); v.add(g2); S.gear.push(g2); S.spin.push(vWheel(g2, -0.32, s * 0.42, 0.1, 0.06, 'bike')); vRod(g2, cr, [-0.32, 0.12, s * 0.42], [-0.28, 0.42, s * 0.3], 0.022); }
+  // fuselage + nose + intakes + spine
+  vBox(v, bd, 2.3, 0.34, 0.46, -0.2, 0.52, 0); vBox(v, mid, 2.2, 0.1, 0.48, -0.24, 0.38, 0); vBox(v, bd, 1.4, 0.12, 0.3, -0.45, 0.72, 0);
+  vCyl(v, bd, 0.012, 0.2, 0.7, 1.28, 0.53, 0, 'x', 14); vBox(v, dk, 0.08, 0.06, 0.1, 1.6, 0.53, 0); vCyl(v, rd, 0.2, 0.2, 0.04, 0.94, 0.53, 0, 'x', 14);
+  for (const s of [-1, 1]) { vBox(v, mid, 0.7, 0.26, 0.16, 0.18, 0.46, s * 0.3, 0, s * 0.12); vBox(v, dk, 0.04, 0.2, 0.12, 0.54, 0.46, s * 0.33, 0, s * 0.12); }
+  // cockpit: a dark tub and a long bubble canopy; seat, stick
+  vBox(v, dk, 0.62, 0.1, 0.3, 0.32, 0.7, 0); vBox(v, dk, 0.06, 0.34, 0.28, 0.05, 0.86, 0, 0.18);
+  const cp = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), glass); cp.scale.set(2.2, 1.25, 1); cp.position.set(0.38, 0.72, 0); v.add(cp);
+  vRod(v, dk, [0.5, 0.66, 0], [0.48, 0.82, 0], 0.012); vCyl(v, lam('#111'), 0.018, 0.018, 0.05, 0.48, 0.84, 0, 'y', 6);
+  // swept wings (two plates each) with a red tip, two missiles under each
+  for (const s of [-1, 1]) { const wg = new THREE.Group(); wg.position.set(-0.25, 0.47, s * 0.22); wg.rotation.y = -s * 0.55; v.add(wg);
+    vBox(wg, bd, 0.8, 0.045, 1.25, -0.05, 0, s * 0.62); vBox(wg, mid, 0.5, 0.05, 0.9, -0.12, -0.02, s * 0.5); vBox(wg, rd, 0.3, 0.05, 0.08, -0.08, 0.005, s * 1.22);
+    for (const q of [0.45, 0.85]) { vCyl(wg, cr, 0.045, 0.045, 0.62, 0.05, -0.08, s * q, 'x', 8); vCyl(wg, rd, 0.045, 0.0, 0.12, 0.42, -0.08, s * q, 'x', 8); vBox(wg, dk, 0.14, 0.008, 0.1, -0.22, -0.08, s * q); }
+    vBox(v, vLit(s > 0 ? '#2aa04a' : '#c0201a', s > 0 ? '#3aff6a' : '#ff3020', 0.6), 0.04, 0.03, 0.03, -0.3 - 0.7, 0.48, s * 1.08); }
+  // tail: two canted fins, small tailplanes
+  for (const s of [-1, 1]) { vBox(v, bd, 0.5, 0.56, 0.035, -1.1, 0.88, s * 0.2, 0.35, 0, s * 0.25); vBox(v, rd, 0.16, 0.12, 0.04, -1.24, 1.12, s * 0.27, 0.35, 0, s * 0.25); vBox(v, bd, 0.42, 0.035, 0.5, -1.18, 0.5, s * 0.42, 0, -s * 0.35); }
+  // engines: two nozzles, afterburner cones (stretched by speed in vehTick)
+  for (const s of [-1, 1]) { vCyl(v, dk, 0.13, 0.15, 0.28, -1.42, 0.5, s * 0.14, 'x', 14); vCyl(v, lam('#4a3a30'), 0.1, 0.1, 0.03, -1.57, 0.5, s * 0.14, 'x', 14);
+    const f = new THREE.Group(); f.position.set(-1.58, 0.5, s * 0.14); v.add(f); const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.8, 12, 1, true).translate(0, 0.4, 0).rotateZ(Math.PI / 2), abM); f.add(c1); const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.45, 10, 1, true).translate(0, 0.225, 0).rotateZ(Math.PI / 2), abM2); f.add(c2); S.ab.push(f); }
+  for (const s of [-1, 1]) vBox(v, rd, 1.8, 0.02, 0.004, -0.25, 0.6, s * 0.232);
+  const hl = vLit('#fff4cf', '#ffe08a', 0.5), tl = vLit('#c0201a', '#ff2010', 0.35); vBox(v, hl, 0.03, 0.05, 0.08, 0.9, 0.36, 0); vBox(v, tl, 0.03, 0.03, 0.03, -1.3, 1.16, 0);
+  S.grip = [vMark(v, 0.46, 0.82, -0.04), vMark(v, 0.42, 0.78, 0.1)];
+  vLights(S, v, [hl], [tl], [0.9, 0.36, 0]); if (S.beam) S.beam.rotation.z = -0.5;
+  S.dust = [-0.4, 0.02, 0.45]; v.userData.S = S; return v;
+}
+
 // (round 31) tank: tracked hull with road wheels (spin), sloped glacis, skirts, engine deck; a turret (turns to the aim) with a recoiling gun, the commander stands in the hatch
 function mkTank() {
   const v = new THREE.Group(), S = { spin: [], steer: [] }, ol = lam('#5a6b3a'), od = lam('#3e4a2a'), tr = lam('#1d1d1f'), st = lam('#7b8087'), dk = lam('#1b1b1b');
@@ -287,9 +321,9 @@ function mkTank() {
 }
 
 function mkVehicles() {
-  const g = new THREE.Group(), bike = mkBike(), moto = mkMoto(), cargo = mkCargo(), armor = mkArmor(), gyro = mkGyro(), tank = mkTank();
-  for (const q of [bike, moto, cargo, armor, gyro, tank]) q.traverse(o => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; } });
-  g.add(bike, moto, cargo, armor, gyro, tank); g.userData = { bike, moto, cargo, armor, gyro, tank, all: [null, bike, moto, cargo, armor, gyro, tank] }; return g;
+  const g = new THREE.Group(), bike = mkBike(), moto = mkMoto(), cargo = mkCargo(), armor = mkArmor(), gyro = mkGyro(), tank = mkTank(), jet = mkJet(); /* (round 52) */
+  for (const q of [bike, moto, cargo, armor, gyro, tank, jet]) q.traverse(o => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; } });
+  g.add(bike, moto, cargo, armor, gyro, tank, jet); g.userData = { bike, moto, cargo, armor, gyro, tank, jet, all: [null, bike, moto, cargo, armor, gyro, tank, jet] }; return g;
 }
 
 // how a rider sits on each vehicle: H = hip height, lean = torso pitch (negative = forward), pedal = [x, y, crank radius] or peg = [x, y, half-width],
@@ -302,6 +336,7 @@ const VPOSE = [null,
   { H: 0.55, lean: -0.06, peg: [0.3, 0.41, 0.1], pH: 0.55, pLean: -0.02, pPeg: [-0.08, 0.41, 0.11], hold: [0.06, 0.78, 0.34], roll: -0.15 },
   { H: 0.58, lean: -0.08, peg: [0.42, 0.36, 0.1], pH: 0.67, pLean: -0.04, pPeg: [-0.12, 0.43, 0.13], hold: [0.12, 0.64, 0.25], roll: 0.9, fly: 1 },
   { H: 0.9, lean: 0, peg: [0.0, 0.55, 0.1], roll: -0.06, turret: 1 },                                                    // (round 31) tank: the commander stands in the turret hatch, turns with it                                          // (round 29) gyrocopter: banks and noses down in flight
+  { H: 0.74, lean: 0.12, peg: [0.42, 0.58, 0.1], roll: 1.5, fly: 1 }, /* (round 52) fighter: reclined in the cockpit, banks hard */
 ];
 // two-bone leg IK: put the ankle of leg L at (tx, ty, tz) in the lower-body frame, hip pivot at (hx, hy, hz); the thigh abducts (rotation.x) for sideways targets
 function legIK(L, hx, hy, hz, tx, ty, tz, toe) {
@@ -345,6 +380,8 @@ function vehTick(p, m, dt, dk) {
   if (S.wheel) S.wheel.rotation.x = -(p._steer || 0) * 3;
   if (S.turret) { S.turret.rotation.y = -angDiff(p._ly, p.aim); const ap = p.aimPt, hd = ap ? Math.hypot(ap.x - p.x, ap.y - p.y) : 8; S.barrel.rotation.z = lerp(S.barrel.rotation.z, ap ? clamp(Math.atan2(ap.z - (p.z + 0.8), Math.max(1, hd)), -0.15, 0.4) : 0, Math.min(1, dt * 8)); p._crec = Math.max(0, (p._crec || 0) - dt * 2.5); S.barrel.position.x = 0.44 - 0.16 * p._crec; } // turret to the aim, gun recoils
   if (S.gun) { S.gun.rotation.y = -angDiff(p._ly, p.aim); const ap = p.aimPt, hd = ap ? Math.hypot(ap.x - p.x, ap.y - p.y) : 6; S.gun.rotation.z = lerp(S.gun.rotation.z, ap ? clamp(Math.atan2(ap.z - (p.z + 0.25), Math.max(0.5, hd)), -1.3, 0.3) : -0.3, Math.min(1, dt * 10)); }
+  if (S.ab) { const air = p.z - surfZ(p.x, p.y, skyTop(p.x, p.y)), thr = air > 0.25 ? clamp(sp / (BAL.pSpeed * VEH[7].spd), 0.35, 1.25) : p.ride ? 0.18 : 0; /* (round 52) the afterburners stretch with speed; the gear folds up in the air */
+    for (const f of S.ab) { f.visible = thr > 0; f.scale.set(thr * (0.85 + FXR() * 0.3), 1 + thr * 0.15, 1 + thr * 0.15); } for (const gq of S.gear) gq.visible = air < 0.7; }
   if (S.rotor) { const air = p.z - surfZ(p.x, p.y, skyTop(p.x, p.y)); p._rot = lerp(p._rot || 0, p.land && air < 0.15 ? 6 : 30, Math.min(1, dt * 1.5)); S.rotor.rotation.y += p._rot * dt; S.prop.rotation.x += p._rot * 1.4 * dt;
     if (air < 3.5 && air > 0.05 && FXR() < dt * 30) { const a = FXR() * 6.28, r = 0.6 + FXR() * 0.8, gz = p.z - air; addP({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r, z: gz + 0.05, vx: Math.cos(a) * 2.2, vy: Math.sin(a) * 2.2, vz: 0.15, g: -0.1, col: '#8a7e6a', s: 0.08, life: 0.5, smoke: 1 }); } } // rotor + prop spin; downwash kicks up dust close to the ground
   if (S.load) { // (round 34d) the haul rattles over bumps (more the faster you go) and jumps when something new lands in the bed
@@ -379,6 +416,7 @@ const MECH_DIM = { // s = overall scale; th / sh = thigh / shin; cw = chest widt
   big: { s: 1.2, th: 0.56, sh: 0.56, ft: 0.18, cw: 1.36, arm: 1.3, hunch: 0.12, al: 1.25, fs: 1.3 }, // (round 43) 铁卫: short legs (0.7 → 0.56), a broad chest (1.18 → 1.36), long arms (al) and big fists (fs), a low stance
   fly: { s: 0.94, th: 0.74, sh: 0.78, ft: 0.15, cw: 0.82, arm: 0.88, hunch: 0.02 },
   cannon: { s: 1.12, th: 0.56, sh: 0.6, ft: 0.18, cw: 1.12, arm: 1.12, hunch: 0.1 },
+  jet: { s: 1.02, th: 0.76, sh: 0.82, ft: 0.16, cw: 0.92, arm: 0.94, hunch: 0.03 }, // (round 52) 雷霆: tall and lean, like the fighter stood up
 };
 const MECH_LEG = { th: 0.74, sh: 0.76, ft: 0.16 }; // (kept for anything that still asks; each mech carries its own J.LEG)
 const _mgeo = {};
@@ -614,6 +652,20 @@ function mkMech(k) {
     for (const s2 of [-1, 1]) { const gun = new THREE.Group(); gun.position.set(-0.15, 0.84, s2 * 0.44); ch.add(gun); mRB(gun, dark, 0.38, 0.24, 0.26, 0.06, 0, 0, 0); mPart(gun, mTaper(0.07, 0.06, 0.95, 12), main, 0.12, 0.02, 0, Math.PI / 2); mRB(gun, blk, 0.09, 0.11, 0.11, 0.03, 1.08, 0.02, 0); (J.guns = J.guns || []).push(gun); }
     for (const G of J.legs) { mRB(G.kn, tyre, 0.09, D.sh * 0.8, 0.3, 0.03, -0.21, -D.sh * 0.5, 0); for (let t2 = 0; t2 < 5; t2++) vBox(G.kn, steel, 0.09, 0.025, 0.31, -0.23, -0.12 - t2 * D.sh * 0.15, 0); } }
   g.traverse(o => { if (o.isMesh && !o.material.transparent && o.material.type !== 'MeshBasicMaterial') o.castShadow = true; });
+  if (st === 'jet') { // (round 52) 雷霆: the fighter stood up — its wings fold into a V on the back, the two engines hang below them, the nose becomes a helmet crest, the rail cannon runs along the right forearm
+    const wingM = lit('#c3cad3'), red = lit('#d03a2a');
+    for (const s of [-1, 1]) { const wg = new THREE.Group(); wg.position.set(-0.42, 0.55, s * 0.22); wg.rotation.set(s * 0.55, s * 0.3, 0.55); ch.add(wg); wg.userData.s = s;
+      mRB(wg, wingM, 0.62, 0.05, 1.05, 0.02, -0.12, 0, s * 0.5); mRB(wg, dark, 0.42, 0.055, 0.7, 0.02, -0.18, 0.01, s * 0.4); mRB(wg, red, 0.26, 0.06, 0.09, 0.02, -0.1, 0.012, s * 1.0); vBox(wg, glow, 0.34, 0.02, 0.03, -0.1, 0.035, s * 0.7);
+      J.wings = (J.wings || []).concat(wg); }
+    for (const s of [-1, 1]) { const en = new THREE.Group(); en.position.set(-0.5, 0.12, s * 0.2); ch.add(en); mPart(en, mTaper(0.13, 0.15, 0.55, 14), steel, 0, 0, 0); mPart(en, mTaper(0.1, 0.12, 0.06, 14), lit('#4a3a30'), 0, -0.3, 0); vBox(en, red, 0.3, 0.03, 0.03, 0, 0.1, 0, 0, 0, Math.PI / 2);
+      const f = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.7, 10).rotateX(Math.PI).translate(0, -0.35, 0), flameM); f.position.set(0, -0.32, 0); en.add(f); J.flames.push(f); }
+    if (J.head) { const hd2 = J.head; mPart(hd2, new THREE.ConeGeometry(0.1, 0.42, 12).rotateZ(-Math.PI / 2), lit('#c3cad3'), 0.3, 0.2, 0); mPart(hd2, new THREE.CylinderGeometry(0.1, 0.1, 0.03, 12).rotateZ(Math.PI / 2), red, 0.12, 0.2, 0);
+      const vis = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#7fd0ff', transparent: true, opacity: 0.5, emissive: '#10303f' })); vis.scale.set(1.3, 0.7, 0.9); vis.position.set(0.06, 0.24, 0); hd2.add(vis);
+      for (const s of [-1, 1]) mRB(hd2, red, 0.18, 0.12, 0.03, 0.01, -0.1, 0.32, s * 0.12, 0.4, 0, s * 0.3); }
+    const RA = J.arms.find(a => a.s === -1) || J.arms[0]; if (RA) { const rc = new THREE.Group(); rc.position.set(0.12, -0.25, 0); (RA.fa || RA.el).add(rc); J.rail = rc;
+      mRB(rc, dark, 0.2, 0.62, 0.18, 0.04, 0, -0.25, 0); mPart(rc, mTaper(0.05, 0.05, 0.9, 10), steel, 0.02, -0.95, 0.05); mPart(rc, mTaper(0.05, 0.05, 0.9, 10), steel, 0.02, -0.95, -0.05);
+      for (let q = 0; q < 4; q++) mPart(rc, new THREE.TorusGeometry(0.085, 0.018, 6, 14).rotateX(Math.PI / 2), glow, 0.02, -0.6 - q * 0.18, 0);
+      mRB(rc, red, 0.21, 0.06, 0.19, 0.02, 0, 0.02, 0); J.railTip = vMark(rc, 0.02, -1.42, 0); } }
   g.userData.J = J; return g;
 }
 

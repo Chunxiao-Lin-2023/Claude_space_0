@@ -126,6 +126,7 @@ const VEH = [null,
   { k: 'armor', name: '装甲车', vis: 13,  spd: 1.3, seats: 2, armor: 0.3, ram: 1, heal: 4, port: 1, noise: 8, /* (round 36n) armour 0.35 → 0.3, heals, protects the back seat too, rams hard */ tag: '保护用：车里的人（含后座）受到的伤害只剩 30%；3 秒没挨打就每秒回 4 血（移动医疗站）；撞击 70 伤害并撞倒丧尸；后座能带一个队友，从射击孔开枪射速不降' },
   { k: 'gyro', name: '旋翼机', vis: 26,  spd: 1.9, fly: 1, fuel: 150, /* (round 51) 60 → 150: the long-range one (the fighter jet is the fast one) */ seats: 2, gun: 'chin', noise: 9, tag: '会飞：越过屋顶和尸群。只能从地面或楼顶起飞（头顶不能有屋顶）；一箱油飞 150 秒，没满就能加：商店「载具」栏一键加满，或在有屋顶的房间里按 F；飞着用机头下的机枪打（机上自己的子弹，商店里买），手里的枪不能用；后座能带一个队友，队友能开枪' }, // (round 29)
   { k: 'tank', name: '坦克', vis: 16,  spd: 1.0, armor: 0.2, ram: 1, gun: 'cannon', outdoor: 1, noise: 10, tag: '自带炮塔：开火打炮弹（落点爆炸 120，半径 2.3），炮弹商店里买；受到的伤害只剩 20%，撞开丧尸；慢，太大进不了楼' }, // (round 31)
+  { k: 'jet', name: '战斗机', vis: 30, spd: 3.2, fly: 1, jet: 1, fuel: 45, gun: 'jet', noise: 12, /* (round 52) the fast one: can't hover, short range */ tag: '最快的飞机（旋翼机的 1.7 倍），单座。不能悬停：不推方向也一直往前飞，转弯有半径，一趟一趟地扫射。开火是双联机炮（不用弹药，连射会过热），技能键（G）发 3 枚追踪导弹（冷却 6 秒）。一箱油飞 45 秒，只能在露天起降' },
 ];
 const NVEH = VEH.length - 1;
 const MECH_ON = true;
@@ -140,6 +141,7 @@ const MECHS = [null,
   { k: 'bastion', name: '铁卫', hp: 2400, armor: 0.7, dmg: 95, rate: 0.75, reach: 3.4, arc: 1.6, /* (round 35) 2.5 → 3.4, 1.25 → 1.6 */ kb: 7, spd: 0.95, skill: 'slam', sn: '掀地', cd: 10, /* (round 36n) 震地 4.5 / 220 / cd 12 → 掀地 7 / 260 / cd 10, throws them up */ noise: 8, style: 'big', atk: 'heavy', col: ['#55606c', '#2c333b', '#e2b93b'], glow: '#5fe0ff', tag: '最耐打（2400，挨打 ×0.7），普攻：左拳、右拳各捶地一下（半径 2.5），第三下射出火箭拳（飞 9 格，撞到就炸：半径 2.4、×1.4、把丧尸炸飞，0.5 秒后拳头飞回来），走路撞开丧尸；慢。技能「掀地」：把周围 7 格的地掀起来，丧尸全被掀飞到空中（260 伤害，越近越痛，落地晕 2 秒），冷却 10 秒' },
   { k: 'falcon', name: '苍隼', hp: 1000, armor: 1.1, dmg: 55, rate: 0.5, reach: 2.4, arc: 1.15, kb: 5, spd: 1.3, skill: 'fly', sn: '飞行', cd: 1, noise: 9, style: 'fly', atk: 'rocket', range: 16, blast: 2.0, /* (round 35) 1.6 → 2.0 */ col: ['#dfe6ee', '#3a5a7a', '#59b8ff'], glow: '#9fe8ff', tag: '会飞：技能键起飞 / 降落，像旋翼机一样越过屋顶一直飞（飞着耗电 ×2，丧尸够不着，喷吐者能打到）；普攻是肩上的火箭弹（55、半径 2.0、射程 16）；飞在天上时一次齐射 3 发、每发 72；装甲薄（1000，挨打 ×1.1）' },
   { k: 'howitzer', name: '重炮', hp: 2000, armor: 0.8, dmg: 60, rate: 0.6, reach: 2.4, arc: 1.1, kb: 6, spd: 0.8, skill: 'volley', sn: '齐射', cd: 7, noise: 10, style: 'cannon', atk: 'cannon', range: 18, blast: 1.9, /* (round 35) 1.4 → 1.9 */ dmg2: 60, col: ['#5a6b3a', '#2e3622', '#c8b88a'], glow: '#ff9a3a', tag: '普攻是手臂炮（60、半径 1.9、射程 18，不耗弹药），耐打（2000，挨打 ×0.8）；最慢。技能「齐射」：朝目标打 3 发炮弹（每发 110、半径 2.2，用坦克的炮弹），冷却 7 秒' },
+  { k: 'thunder', name: '雷霆', hp: 1100, armor: 1.0, dmg: 70, rate: 0.55, reach: 2.4, arc: 1.1, kb: 5, spd: 1.5, skill: 'boom', sn: '音爆突进', cd: 8, noise: 10, style: 'jet', atk: 'rail', range: 18, pierce: 5, /* (round 52) the fighter jet's mech */ col: ['#cfd6de', '#2c3440', '#ff4a3a'], glow: '#7fd8ff', tag: '战斗机变的机甲：背着折叠机翼和双引擎，手持长管磁轨炮。普攻「磁轨炮」：一条线打穿最多 5 只（70、射程 18）。技能「音爆突进」：引擎全开往前冲 14 格，路上的丧尸撞飞（160 + 晕），身后留一道音爆（半径 2.6，90），冷却 8 秒' },
 ];
 const VEH_OVER = new Set([21, 27, 29, 32, 39, 40]); /* (round 49) small clutter a ground vehicle just rolls over with a jolt: rocks, fences, rubble, bins, scrap, logs */
 const MECH_CRUSH = new Set([21, 22, 27, 29, 32, 39, 40, 41]); // (round 34d) what a mech just walks over and flattens: rocks, trees, fences, rubble, bins, scrap, logs, bushes
@@ -159,14 +161,17 @@ const EVO = [null,
     tag: '一直在天上飞。普攻「火羽」：猛扇一下翅膀，从两边翅尖射出 5 根火羽扎向目标（每根 34，14 格，点着丧尸）。技能「涅槃」：一圈烈火（半径 6，240 并着火），自己装甲回 40%，8 格内的队友回 60 血；之后 7 秒身边燃着涅槃之火（4 格内每秒 30、队友每秒回 8 血），冷却 16 秒' },
   { k: 'bear', evo: 1, name: '铁熊', from: '重炮', hp: 2000, armor: 0.45, /* (round 38f) 0.55 → 0.45 */ spd: 1.3, dmg: 135, rate: 0.6, reach: 3.4, arc: 1.5, atk: 'claw', skill: 'roar', sn: '熊吼', cd: 11, col: ['#7a5232', '#3a2616', '#d8d0c0'], glow: '#ff8a3a', noise: 9,
     tag: '每杀一只回 1.5% 装甲。普攻「熊掌」：前面 4 格内有丧尸就先肩撞冲过去（2.5 格，路上撞到的 ×0.5 并撞开），再一掌拍下（前方半径 1.9，135）；第三下扑 3.5 格人立双掌砸地（半径 2.6，×1.5）；没有丧尸就原地拍。技能「熊吼」：一吼震住 9 格内的丧尸 3.5 秒（4 格内再受 120），之后 12 秒狂暴：伤害 +40%、出手更快，冷却 11 秒' },
+  { k: 'roc', evo: 1, name: '雷鹏', from: '雷霆', hp: 1100, armor: 0.55, spd: 1.75, dmg: 60, rate: 0.6, range: 13, atk: 'bolt', skill: 'storm', sn: '九天雷暴', cd: 14, col: ['#3a5ab0', '#141c40', '#ffe45a'], glow: '#bfe6ff', noise: 9, /* (round 52) */
+    tag: '浑身带电的巨鸟，贴地低飞。普攻「雷羽」：一道闪电劈向目标（60），再跳到附近 3 只（每跳 ×0.75，跳距 5 格），被劈的麻痹 0.6 秒。技能「九天雷暴」：飞上天，往目标周围 7 格落 8 道雷（每道半径 2.4、170，麻痹 1.2 秒），冷却 14 秒' },
 ];
 /* (round 38i/j) blueprints outside 尸城求生: a new run starts with two vehicles of your choice; searching now and then turns up a blueprint (about one in 20, no counter shown): a vehicle (unlocked at once), a mech upgrade or a gun upgrade (installed in the shop with materials; each level visibly changes the model) */
 const VKEY = k => VEH.findIndex(v => v && v.k === k);
+const MIDS = [1, 2, 3, 4, 5, 6, 7], VMASK = 254, CAPIDS = [1, 2, 3, 4, 5, 6]; /* (round 52) every vehicle / mech (bit mask); capsules + fusion: the first six until round 53 */
 const VSTART = ['cargo', 'moto', 'gyro']; /* (round 51) every run starts with these three (was a pick of 2: bike + cargo); 尸城求生 too */
 const VSTART_N = 3;
 const bpOn = () => !!(W && W.vbp) && !(typeof isSiege === 'function' && isSiege());
 const upgOn = () => !!W && (bpOn() || (typeof isSiege === 'function' && isSiege())); /* (round 39) mech / gun / armour blueprints drop in every mode (尸城求生 keeps its own vehicle blueprints) */
-const vbpMask = () => W && W.vbp ? W.vbp.reduce((m, k) => m | 1 << VKEY(k), 0) : 126;
+const vbpMask = () => W && W.vbp ? W.vbp.reduce((m, k) => m | 1 << VKEY(k), 0) : VMASK;
 const mlvOf = v => ((W && W.mlv) || [])[v] || 0;
 const UPG_MAX = 3, GUP = [{ n: '原厂', m: 1, r: 1, d: 1, f: 1 }, { n: '扩容弹匣', m: 1.4, r: 1, d: 1, f: 1 }, { n: '双持', m: 1.4, r: 1, d: 2, f: 0.6 }, { n: '终极形态', m: 1.7, r: 1, d: 2, f: 0.55 }]; /* (round 38j) gun upgrade levels: magazine × m, fire rate × r; (round 39c) d = guns in hand (Lv2 a second one in the off hand), f = damage per round; Lv3 also turns the gun into its final form (GEVO) */
 const GEVO = ['悬浮无人机', '肩炮霰弹', '肩扛重机枪', '电磁轨道炮', '分裂弩箭', '长龙火鞭', '背部火箭巢']; /* (round 39c) each gun's Lv3 form */
@@ -204,7 +209,7 @@ const gCap = t => t ? BAL.gnCap : BAL.nadeCap;
 // blueprints (尸城求生): what you can build / make from the start, and what has to be found first
 const START_GUNS = [0, 1, 4]; /* (round 48) everyone starts with the pistol, the shotgun and the crossbow */
 const BP_BASE = [1, 2, 3, 4, 5, 6, 7, 53, 56]; /* (round 39) sandbags retired; (round 40e) every wall / floor / door is free: brick + steel walls and steel floor moved here */
-const BP_LIST = [8, 9, 51, 52, 57, 59, 'bike', 'armor', 'tank']; /* (round 51) moto / cargo / gyro are start vehicles now */
+const BP_LIST = [8, 9, 51, 52, 57, 59, 'bike', 'armor', 'tank', 'jet']; /* (round 51) moto / cargo / gyro are start vehicles now */
 const bpName = k => typeof k === 'number' ? B[k].name : (VEH.find(v => v && v.k === k) || { name: k }).name;
 const SLAB_BRIDGE = 11; // slab id for the pre-built bridges (not buildable)
 defB(11, { key: 'bridge', slab: 1, nat: 1, col: '#7e5a36' });
@@ -267,7 +272,7 @@ const ZT = {
   shade: { name: '隐身者', hp: 420, spd: 1.5, r: 0.35, h: 1.6, dmg: 12, bdmg: 10, cd: 0.9, sc: 1.55, look: 'walker', skin: '#50505e', elite: { k: 'cloak', cd: 6, col: '#c0c0e0', tip: '隐身摸到你身边偷袭，留意空气里的扭曲，附近炸一下就现形' } },
 };
 const ELITES = ['blinker', 'caller', 'warden', 'shade'];
-const BUILD_TAG = '第 51 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
+const BUILD_TAG = '第 52 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
 // aim assist (SET.assist): fire-button lock range (x weapon range), lock-on time before it fires, spread while auto-aimed, mouse/finger magnet
 const PORT = 1.25; // firing port: your own shots pass a wall / door you built if it is this close to you
 const ASSIST = [{ name: '关', range: 0, acq: 0, spread: 1, mag: 0 }, { name: '标准', range: 0.75, acq: 0.3, spread: 1.5, mag: 1 }, { name: '强', range: 1, acq: 0, spread: 1, mag: 1 }];
@@ -374,6 +379,7 @@ const CRAFT = [
   { id: 'armor', cat: 'veh', name: '装甲车', desc: VEH[4].tag, cost: { steel: 24, parts: 16 }, veh: 4, bp: 'armor' },
   { id: 'gyro', cat: 'veh', name: '旋翼机', desc: VEH[5].tag, cost: { steel: 20, parts: 24 }, veh: 5, bp: 'gyro' },
   { id: 'tank', cat: 'veh', name: '坦克', desc: VEH[6].tag, cost: { steel: 40, parts: 30 }, veh: 6, bp: 'tank' },
+  { id: 'jet', cat: 'veh', name: '战斗机', desc: VEH[7].tag, cost: { steel: 36, parts: 34 }, veh: 7, bp: 'jet' },
   { id: 'mfix', cat: 'fuel', name: '修好机甲装甲', desc: '', cost: { steel: 8, parts: 8 }, mfix: 1 }, // (round 34b) all your mechs' hulls
   { id: 'mbat', cat: 'fuel', name: '给机甲充满电', desc: '', cost: { parts: 4 }, mbat: 1 },
   /* (round 36f) the riot shield and the 强化弹头 purchase are gone: the knife is the melee weapon, and the team starts at 弹头 Lv 3 (tasks raise it further) */
@@ -408,6 +414,8 @@ const BAL = {
   tankDmg: 120, tankR: 2.3, tankRate: 1.45, /* (round 36b) 1.6 → 1.45 */ tankRange: 20, tankCap: 200, tankStart: 100, // (round 31) tank cannon: a shell that bursts where it hits
   vehBumpT: 0.32, vehBumpSlow: 0.8, vehBumpZ: 0.22, vehTrunkSlide: 0.9, /* (round 49) rolling over clutter: a 0.32 s jolt at 80 % speed; trunks: slide round them */
   mechBat: 120, mechLow: 20, mechPass: 0.1, evoPass: 0.05, biteWU: 0.45, biteDrive: 2.2, bpOdds: 0.035, bpPity: 32, gbpOdds: 0.07, gbpPity: 16, /* (round 47) gun blueprints: their own odds / pity */ aaZ: 5.8, aaR: 10, aaMul: 0.8, aaSpd: 24, /* (round 44) anti-air: melee reaches flyers up to 5.8 above; a flyer out of reach (≤ 10) gets a thrown shot ×0.8 */ fStormT: 2.2, fStormD: 9, fStormPull: 10, fStormSpd: 9, fStormDmg: 15, fStormR: 5.5, fStormHit: 360, /* (round 45) 风暴陨击 (铁卫 + 苍隼): tornado 2.2 s on the aim point (≤ 9), pulls from 10 at ≥ 9×0.6 /s, 15 / 0.5 s, lifts within 3; landing r 5.5, 360 */ fusAsm: 3.0, fusAsmR: 5.5, fusAsmDmg: 80, /* (round 47) the assembly cut-in: 3 s held still and invulnerable, then a shock wave r 5.5, up to 80 */ fUltCd: 18, fUltCdS: 22, /* (round 43) fusion ultimates: 18 s (a mutated same-kind one 22 s) */ fFlyT: 4, fDiveR: 8, fWaveL: 8, fWaveMul: 0.7, fGlide: 1.05, fWhirlR: 8, fWhirlT: 2.5, fWhirlPull: 3.5, fWhirlDmg: 10, /* (round 43) 苍隼 fusions: 4 s in the air, a dive ≤ 8 tiles, the blade wave 8 × 0.7; heavy ones glide ×1.05, a whirlwind ≤ 8 away for 2.5 s pulling in 3.5, 10 / 0.5 s */ fShield: 0.6, fShieldArc: 1.05, fReact: 0.9, fBackArc: 2.1, sbNear: 3.5, sbRange: 10, sbR: 2.6, sbT: 1.2, sbMul: 0.74, /* (round 43) fusion parts: the tower shield ×0.6 from the front ±60°, 重炮's reactive armour ×0.9, the partner's arm strikes behind past 120°; shield slam within 3.5 (r 2.6), boomerang to 10 and back in 1.2 s (70 = 95 × 0.74 per pass) */ bearSee: 4, bearLunge: 2.5, bearLunge3: 3.5, bearRam: 0.5, /* (round 43) 铁熊 charges only at a zombie within 4, 2.5 tiles (the pounce 3.5), ×0.5 to what it rams */ rfRange: 9, rfMul: 1.4, rfR: 2.4, rfKB: 9, rfBack: 0.5, /* (round 43) 铁卫's rocket fist: reach, × its blow, burst radius, knock-back, time to come back */ arrowSpd: 24, arrowRange: 18, bowLock: 0.55, bowFire: 0.9, gooWind: 0.7, gooFly: 0.95, gooR: 1.7, gooT: 5, gooSlow: 0.5, slamRise: 0.35, slamHit: 0.95, slamR: 1.9, slamStuck: 1.7, slamKB: 7, gargStone: 0.3, gargOpen: 1.5, /* (round 41) the new flyers */ capOdds: 0.03, capPity: 45, capMax: 10, /* (round 47) per kind (was 4 in all) */ capT: 30, capT2: 15, capCost: { steel: 15, parts: 12 }, /* (round 47) with two players a capsule fusion lasts 15 s */ /* (round 46) capsules are made in the shop now (not found), so a fusion is shorter: 45 → 30 s */ /* (round 40d) fusion capsules: 3% of searches (at the latest every 45th) while someone has a mech, hold 4, a fusion lasts 45 s */ /* (round 38j) a search finds a blueprint 3.5% of the time, at the latest every 32 searches (≈ one in 20) */ mechDmg: 1.5, mechTough: 1.5, bigHp: 1.25, /* (round 38g) mechs / beasts hit 1.5× harder and lose hull 1.5× slower; (round 38h) only 怪兽 get more hp (1.5 → 1.25, and 尸王 / 巨尸 / 能力者 back to 1): the control skills carry the difficulty now. Everything that isn't a mech does ×bigHp to a 怪兽, so on foot nothing changes */ /* (round 38g) on foot / in a vehicle a zombie must hold on 0.45 s before the first bite; a vehicle moving faster than 2.2 isn't bitten */ /* (round 38f) in beast form only half as much gets through to the pilot */ mechRegen: 0.015, batRegen: 0.4, xformT: 1.0, // (round 34b) mech energy (s), low warning, share of a hit the pilot still feels, hull / energy coming back while not a mech (/s), transform time
+  jetTurn: 2.6, jetMin: 0.62, jetDmg: 16, jetRate: 0.075, jetSpread: 0.05, jetRange: 20, jetHeat: 1.8, jetCool: 1.4, jetMisCd: 6, jetMisDmg: 130, jetMisR: 2.4, jetMisSpd: 16, /* (round 52) the fighter: turn rate (rad/s), cruising floor, twin cannon (heat: seconds of fire, cool-down), 3 homing missiles */
+  railDmg: 70, railPierce: 5, boomD: 14, boomDmg: 160, boomR: 2.6, boomWave: 90, boltDmg: 60, boltJumps: 3, boltJump: 5, boltFall: 0.75, stormN: 8, stormR: 7, stormBoltR: 2.4, stormDmg: 170, /* (round 52) 雷霆 / 雷鹏 */
   gyroDmg: 12, gyroRate: 0.11, /* (round 36b) 0.12 → 0.11 */ gyroSpread: 0.06, gyroRange: 22, gyroCap: 500, gyroStart: 250, // (round 30) gyrocopter chin gun: its own ammo, bought in the shop
   flyHover: 2.2, flyClimb: 0.8, flyDrop: 0.6, fuelLow: 10, refuelT: 4, // (round 29) gyrocopter: cruise 2.2 floors over whatever is below, climb / descend rate (of the take-off curve per second), warn at 10 s of fuel, 4 s to refuel indoors
   zSlope: 0.45, zSlopeC: 0.7, // (round 36) zombie speed going UP a hill slope (climbers barely mind)

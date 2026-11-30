@@ -4,7 +4,7 @@ function mkPlayer(i, name) {
     i, name, x: RADIO_XY[0] - 0.5 + i * 2, y: RADIO_XY[1] + 0.5 + i, L: 0, z: 0, r: 0.28, h: 1.0, vx: 0, vy: 0, kbx: 0, kby: 0, aim: -Math.PI / 2, aimPt: null,
     hp: BAL.pMaxHp, maxHp: BAL.pMaxHp, arm: 0, down: false, downT: 0, dead: false, gone: false,
     wpn: 1, owned: WPN.map((w, k) => START_GUNS.includes(k) ? 1 : 0), mag: WPN.map((w, k) => k === 0 ? 12 : k === 1 ? 6 : k === 4 ? w.mag : 0), ammo: WPN.map((w, k) => k === 1 ? w.start : k === 4 ? w.loot * 2 : 0), /* (round 48) + the crossbow */ bloom: 0, reloadT: 0, reloadW: 0, fireCD: 0, shoveCD: 0, shoveT: 0,
-    nades: 2, meds: 2, gn: [1, 1, 1], gt: 0, lives: 3, fuel: 150, land: false, gam: 0, gcd: 0, shl: 0, mform: 0, mtr: 0, mto: 0, mh: [], bat: 120, mcd: 0, medT: 0, selfRev: false, useT: 0, useK: '', build: false, sel: 1, demo: false, sdir: 3, veh: 0, vehs: 0, shield: 0, melee: 0,
+    nades: 2, meds: 2, gn: [1, 1, 1], gt: 0, lives: 3, fuel: 150, jfuel: 45, land: false, gam: 0, gcd: 0, shl: 0, mform: 0, mtr: 0, mto: 0, mh: [], bat: 120, mcd: 0, medT: 0, selfRev: false, useT: 0, useK: '', build: false, sel: 1, demo: false, sdir: 3, veh: 0, vehs: 0, shield: 0, melee: 0,
     inp: { mx: 0, my: 0, fire: 0, use: 0 }, kills: 0, hurtT: 0, anim: 0, emptyT: 0, ready: false, recoilT: 0,
   };
 }
@@ -15,7 +15,7 @@ function newWorld(seed, names, diff, mode) {
     seed, t: 0, G: m.G, tt: m.tt, blk: m.blk, bhp: m.bhp, slab: m.slab, shp: m.shp, bdir: m.bdir, stab: new Int8Array(NC), srch: new Set(),
     radio: { x: m.radio.x, y: m.radio.y }, bench: m.bench, tasks: [], tkv: 0, clean: true,
     p: names.map((n, i) => mkPlayer(i, n)), zs: [], proj: [], zid: 1, gid: 0,
-    phase: 'day', clock: BAL.dayLen[0], dayLen: BAL.dayLen[0], night: 0, res: Object.assign({}, BAL.startRes), upg: BAL.upgStart, kills: 0, vbp: (typeof SET !== 'undefined' && Array.isArray(SET.vstart) && SET.vstart.length === VSTART_N && SET.vstart.every(k => VKEY(k) > 0) ? SET.vstart : VSTART).slice(), bpN: 0, bps: [], mlv: [0, 0, 0, 0, 0, 0, 0], wlv: WPN.map(() => 0), /* (round 38i/j) */
+    phase: 'day', clock: BAL.dayLen[0], dayLen: BAL.dayLen[0], night: 0, res: Object.assign({}, BAL.startRes), upg: BAL.upgStart, kills: 0, vbp: (typeof SET !== 'undefined' && Array.isArray(SET.vstart) && SET.vstart.length === VSTART_N && SET.vstart.every(k => VKEY(k) > 0) ? SET.vstart : VSTART).slice(), bpN: 0, bps: [], mlv: [0, 0, 0, 0, 0, 0, 0, 0], wlv: WPN.map(() => 0), /* (round 38i/j) */
     spawnQ: [], nightT: 0, strayT: 8, diff, D: BAL.diff[diff] || BAL.diff.normal, rng: mulberry(seed ^ 0x9e3779b9), seq: 0,
     dirty: new Set(), endless: false, over: null, stats: { built: 0, lost: 0 }, navDirty: true, ver: 1,
     ff: { rw: new Float32Array(NC), rc: new Float32Array(NC), pw: new Float32Array(NC), pc: new Float32Array(NC), rT: 0, pT: 0 },
@@ -75,6 +75,33 @@ const zReach = (z, p, lim) => Math.abs(z.z - p.z) <= (ZT[z.k] && ZT[z.k].fly ? B
 const airborne = p => !!(p && p.ride && VEH[p.veh] && (VEH[p.veh].fly || (p.mform === 1 && p.mfly && fusFlyNow(p))) && (p.mform !== 1 || p.mfly)); /* (round 43) a fusion with 苍隼 flies in its combo */ // (round 34b) a gyrocopter stood up as a mech walks; (34d) unless 苍隼 is flying
 // the level you would stand on at the top of this column (ground, a roof, a wall top)
 // (round 30) the gyrocopter's chin gun: its own ammo (p.gam), a hitscan burst toward where you aim
+// (round 52) the fighter: twin cannon (no ammo; it overheats after a long burst), 3 homing missiles on the skill key
+function planeLow(p, eps = 1) { return (ownsVeh(p, 5) && (p.fuel || 0) < VEH[5].fuel - eps) || (ownsVeh(p, 7) && (p.jfuel != null ? p.jfuel : VEH[7].fuel) < VEH[7].fuel - eps); }
+function planeLowName(p) { const g = ownsVeh(p, 5) && (p.fuel || 0) < VEH[5].fuel - 1, j = ownsVeh(p, 7) && (p.jfuel || 0) < VEH[7].fuel - 1; return j ? '给' + (g ? '旋翼机和战斗机' : '战斗机') + '加油（战斗机 ' + Math.floor(p.jfuel || 0) + '/' + VEH[7].fuel + ' 秒）' : ''; }
+function jetFire(p) {
+  if (p.gcd > 0) return;
+  if (p.jhot) { if (!(p.emptyT > 0)) { p.emptyT = 1; emit({ k: 'deny', p: p.i, why: '机炮过热：松开开火键，' + BAL.jetCool + ' 秒就好' }); } return; }
+  p.gcd = BAL.jetRate; p.jheat = (p.jheat || 0) + BAL.jetRate; if (p.jheat >= BAL.jetHeat) { p.jhot = true; emit({ k: 'jhot', p: p.i }); }
+  p.jside = 1 - (p.jside || 0); const a = p.aim, sd = p.jside ? 1 : -1, sx = p.x + Math.cos(a) * 0.9 - Math.sin(a) * 0.42 * sd, sy = p.y + Math.sin(a) * 0.9 + Math.cos(a) * 0.42 * sd, sz = p.z + 0.15;
+  const T = p.aimPt || { x: sx + Math.cos(a) * 8, y: sy + Math.sin(a) * 8, z: Math.max(0, sz - 3) };
+  let dx = T.x - sx, dy = T.y - sy, dz = T.z - sz; const n = Math.hypot(dx, dy, dz) || 1; dx /= n; dy /= n; dz /= n;
+  dx += (rand() - 0.5) * 2 * BAL.jetSpread; dy += (rand() - 0.5) * 2 * BAL.jetSpread; dz += (rand() - 0.5) * BAL.jetSpread; const m = Math.hypot(dx, dy, dz); dx /= m; dy /= m; dz /= m;
+  const wall = rayWorld(sx, sy, sz, dx, dy, dz, BAL.jetRange, { lean: LEAN }); let best = null, bd = wall.d;
+  for (const z of W.zs) { if (z.hp <= 0) continue; const d = rayBox(sx, sy, sz, dx, dy, dz, z.x - z.r, z.y - z.r, z.z, z.r * 2, z.r * 2, z.h, bd); if (d >= 0 && d < bd) { bd = d; best = z; } }
+  if (best) hurtZombie(best, BAL.jetDmg * (1 + 0.12 * W.upg), p, dx * 0.5, dy * 0.5);
+  noiseAt(p.x, p.y, 12, p.z);
+  emit({ k: 'gshot', o: p.i, jet: 1, x: r2(sx), y: r2(sy), z: r2(sz), e: [r2(sx + dx * bd), r2(sy + dy * bd), r2(sz + dz * bd)], h: best ? 1 : 0 });
+}
+function jetMissiles(p, v) {
+  if (p.jmcd > 0) { emit({ k: 'deny', p: p.i, why: '导弹装填中（' + Math.ceil(p.jmcd) + ' 秒）' }); return; }
+  const tx = v && v.x != null ? v.x : p.x + Math.cos(p.aim) * 9, ty = v && v.y != null ? v.y : p.y + Math.sin(p.aim) * 9;
+  const C = W.zs.filter(z => z.hp > 0 && !z.hidden && !z.sleep && Math.hypot(z.x - p.x, z.y - p.y) < 20).map(z => ({ z, s: Math.hypot(z.x - tx, z.y - ty) - (ZT[z.k].boss || ZT[z.k].kaiju ? 12 : ZT[z.k].elite || z.k === 'brute' ? 7 : 0) })).sort((a, b) => a.s - b.s).slice(0, 3);
+  if (!C.length) { emit({ k: 'deny', p: p.i, why: '附近没有目标' }); return; }
+  p.jmcd = BAL.jetMisCd;
+  for (let i = 0; i < 3; i++) { const z = C[i % C.length].z, t = clamp(Math.hypot(z.x - p.x, z.y - p.y) / BAL.jetMisSpd, 0.25, 1.4) + i * 0.12;
+    (W.dly = W.dly || []).push({ t, aa: 1, zid: z.id, dmg: BAL.jetMisDmg, o: p.i, kind: 'missile', x: z.x + (z.evx || 0) * t, y: z.y + (z.evy || 0) * t });
+    emit({ k: 'aa', o: p.i, kd: 'missile', x: r2(p.x), y: r2(p.y), z: r2(p.z - 0.2), e: [r2(z.x + (z.evx || 0) * t), r2(z.y + (z.evy || 0) * t), r2(z.z + z.h * 0.5)], t: r2(t), d: r2(i * 0.12), s: i % 2 ? 1 : -1 }); }
+  noiseAt(p.x, p.y, 14, p.z); }
 function gyroFire(p) {
   if (p.gcd > 0) return;
   if (!(p.gam > 0)) { if (!(p.emptyT > 0)) { p.emptyT = 1.5; emit({ k: 'deny', p: p.i, why: '旋翼机机枪没子弹了：商店「武器 · 弹药」里买' }); } return; }
@@ -119,7 +146,7 @@ function mechEject(p, why) { if (inMech(p)) startXform(p, 0, why); }
 // fire: a punch / blade swing in front, hits everything in the arc (alternating arms)
 // (round 35) what a mech's next attack goes for: the zombie you picked if it is in range, else the best one in front of you (closer to where you aim
 // and nearer scores higher), in sight, awake and not cloaked. Melee looks a little past its reach (it steps in); ranged within its range.
-const mechRanged = M => M.atk === 'rocket' || M.atk === 'cannon' || M.atk === 'parcel';
+const mechRanged = M => M.atk === 'rocket' || M.atk === 'cannon' || M.atk === 'parcel' || M.atk === 'rail';
 // (round 36k) smart aim for a mech's lobbed / explosive shot when nobody aimed by hand (touch auto-aim, or no aim at all):
 // every zombie in range is a candidate centre, each at its predicted spot when the shot lands; a centre scores the threat-weighted zombies its blast would catch
 // (big ones and elites count more, near ones and ones coming at you count more, a little preference for where you face); the shot goes to the weighted middle of the best group
@@ -205,6 +232,7 @@ function mechPunch(p) {
   if (M.atk === 'chop' && airborne(p) && fusOf(p)) { bladeWave(p, a, M); return; } /* (round 43) in the air the blade throws a crescent wave */
   if (M.atk === 'rocket' && fusOf(p) && fusFlyKind(W.fus) === 2) { const F = W.fus; F.rc = ((F.rc || 0) + 1) % 4; if (F.rc === 0) { fuseWhirl(p, T, a); return; } } /* (round 43) heavy + wings: every 4th 苍隼 blow fans out a whirlwind */
   if (fistN) { const tt = mechShoot(p, 'fist', T, a); p.gcd = Math.max(p.gcd, (tt || 0.3) + BAL.rfBack); return; } /* (round 43) the arm is empty until the fist comes back */
+  if (M.atk === 'rail') return mechRail(p, M, T, a); /* (round 52) 雷霆 */
   if (M.atk === 'rocket' || M.atk === 'cannon' || M.atk === 'parcel') return mechShoot(p, M.atk, T, a);
   (W.dly = W.dly || []).push({ t: 0.13, punch: p.i, c: p.mcmb, a, fm: FUS_ALT ? 1 : 0 }); // the blow lands when the swing does (after the wind-up)
 }
@@ -260,7 +288,7 @@ function aaPick(p, M) { const A = p.aimPt && p.aimPt.zb; if (A && A.hp > 0 && ZT
 // a homing shot at a flyer: lands after its flight time on wherever the flyer is then; kinds look different (blade wave, venom, fire, crescent, water, rock, shield)
 function aaShot(p, z, kind, dmg) { const pz = pZ(p) + (MECH_DIM[(MECHS[p.veh] || {}).style] || { s: 1 }).s * 2, d = Math.hypot(z.x - p.x, z.y - p.y, z.z + z.h * 0.5 - pz), t = clamp(d / BAL.aaSpd, 0.08, 0.6);
   (W.dly = W.dly || []).push({ t, aa: 1, zid: z.id, dmg, o: p.i, kind }); emit({ k: 'aa', o: p.i, kd: kind, x: r2(p.x), y: r2(p.y), z: r2(pz), e: [r2(z.x + (z.evx || 0) * t), r2(z.y + (z.evy || 0) * t), r2(z.z + z.h * 0.5)], t: r2(t) }); noiseAt(p.x, p.y, 5, p.z); }
-function aaHit(q) { const z = W.zs.find(z2 => z2.id === q.zid), o = W.p[q.o]; if (!z || z.hp <= 0) return; hurtZombie(z, q.dmg, o, 0, 0); z.stun = Math.max(z.stun || 0, 0.3); if (q.kind === 'venom') { z.psn = Math.max(z.psn || 0, 3); z.psnBy = q.o; } if (q.kind === 'fire') { z.burn = Math.max(z.burn || 0, 2.5); z.burnBy = q.o; }
+function aaHit(q) { const z = W.zs.find(z2 => z2.id === q.zid), o = W.p[q.o]; if (q.kind === 'missile') { const x = z ? z.x : q.x, y = z ? z.y : q.y; if (x == null) return; const zz = z ? z.z + z.h * 0.4 : 0; explode(x, y, zz, o, BAL.jetMisR, q.dmg); emit({ k: 'boom', x: r2(x), y: r2(y), z: r2(zz), r: BAL.jetMisR }); return; } /* (round 52) a missile: a blast where it lands */ if (!z || z.hp <= 0) return; hurtZombie(z, q.dmg, o, 0, 0); z.stun = Math.max(z.stun || 0, 0.3); if (q.kind === 'venom') { z.psn = Math.max(z.psn || 0, 3); z.psnBy = q.o; } if (q.kind === 'fire') { z.burn = Math.max(z.burn || 0, 2.5); z.burnBy = q.o; }
   emit({ k: 'aahit', kd: q.kind, x: r2(z.x), y: r2(z.y), z: r2(z.z + z.h * 0.5) }); }
 // (round 43) 铁卫's rocket fist lands: a burst round the point — everything in it is hurt, flung out and stunned
 function rocketFistHit(q) { const o = W.p[q.o]; let n = 0;
@@ -269,6 +297,14 @@ function rocketFistHit(q) { const o = W.p[q.o]; let n = 0;
   const fx = Math.floor(q.x), fy = Math.floor(q.y), L0 = Math.max(0, Math.floor(q.zz / FH)); if (inMap(fx, fy)) for (let l = L0; l < L0 + 2 && l < ML; l++) { const i = ci(fx, fy, l); if (W.blk[i] && B[W.blk[i]].brk && !B[W.blk[i]].st && !(W.mine && W.mine.has(i))) damageCell(i, q.dmg); }
   emit({ k: 'rfboom', o: q.o, x: r2(q.x), y: r2(q.y), z: r2(q.zz), r: q.R, h: n ? 1 : 0 }); noiseAt(q.x, q.y, 8, q.zz); }
 // the skill (grenade key): slam / dash / leap toward v = { x, y }
+// (round 52) 雷霆's rail cannon: a straight line through up to 5 zombies (each next one a little less), walls stop it
+function mechRail(p, M, T, a) { const s = (MECH_DIM.jet || { s: 1 }).s, pz = pZ(p) + 1.35 * s, ux = Math.cos(a), uy = Math.sin(a), wx = p.x + ux * 0.9, wy = p.y + uy * 0.9;
+  const D = Math.min(M.range, rayWorld(wx, wy, pz, ux, uy, 0, M.range, { lean: LEAN }).d + 0.9), hits = [];
+  for (const z of W.zs) { if (z.hp <= 0 || z.hidden || !zReach(z, p, 3.2)) continue; const rx = z.x - p.x, ry = z.y - p.y, t = rx * ux + ry * uy; if (t < 0 || t > D + z.r) continue; if (Math.abs(rx * uy - ry * ux) > 0.75 + z.r) continue; hits.push({ z, t }); }
+  hits.sort((q1, q2) => q1.t - q2.t); const H = hits.slice(0, M.pierce || BAL.railPierce);
+  H.forEach((h, i) => { const big = ZT[h.z.k].boss || ZT[h.z.k].kaiju; hurtZombie(h.z, M.dmg * mechMul() * (1 - i * 0.08), p, ux * (big ? 0.5 : 3), uy * (big ? 0.5 : 3)); h.z.stun = Math.max(h.z.stun || 0, 0.2); });
+  const L = H.length >= (M.pierce || BAL.railPierce) ? H[H.length - 1].t + 0.6 : D;
+  emit({ k: 'rail', o: p.i, x: r2(wx), y: r2(wy), z: r2(pz), e: [r2(p.x + ux * L), r2(p.y + uy * L), r2(T ? T.z + T.h * 0.5 : pz - 0.6)], n: H.length }); noiseAt(p.x, p.y, 10, p.z); }
 function mechSkill(p, v, Mo) { /* (round 40) Mo: a fusion fires another mech's skill */
   const M = Mo || mechOf(p); if ((p.mcd || 0) > 0) { emit({ k: 'deny', p: p.i, why: M.sn + '冷却中（' + Math.ceil(p.mcd) + ' 秒）' }); return; }
   if (p.ccStg > 0) { emit({ k: 'deny', p: p.i, why: '硬直中，马上就好' }); return; } if (p.ccLat) shakeOff(p, 99); /* (round 38g) */
@@ -312,6 +348,13 @@ function mechSkill(p, v, Mo) { /* (round 40) Mo: a fusion fires another mech's s
       z.stun = Math.max(z.stun || 0, big ? 0.7 : 2.0); if (!big && !Zt.fly) { const u = dx / (d || 1), v = dy / (d || 1), out = 1.6 + 1.6 * (1 - d / RQ), T = 0.9; z.air = { t: 0, T, h: 2.0 + 1.4 * (1 - d / RQ), vx: u * out / T, vy: v * out / T }; } }
     for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2 + rand() * 0.3, r = 2 + rand() * (RQ - 2), x = Math.floor(p.x + Math.cos(a) * r), y = Math.floor(p.y + Math.sin(a) * r); if (!inMap(x, y)) continue; const i = ci(x, y, p.L); if (W.blk[i] && B[W.blk[i]].brk && !B[W.blk[i]].st && !(W.mine && W.mine.has(i))) { const b0 = W.blk[i], d0 = W.bdir[i]; damageCell(i, 200); if (!W.blk[i]) mechScar(i, b0, d0); } }
     emit({ k: 'mskill', o: p.i, t: 'quake', x: r2(p.x), y: r2(p.y), z: r2(p.z), r: RQ }); noiseAt(p.x, p.y, 14, p.z);
+  } else if (M.skill === 'boom') { // (round 52) 雷霆 音爆突进: engines open, a 14-tile rush that throws aside what it hits; a sonic boom goes off where it started
+    const D = BAL.boomD, ux = Math.cos(ang), uy = Math.sin(ang), x0 = p.x, y0 = p.y, L0 = p.L;
+    for (const z of W.zs) { if (z.hp <= 0 || z.hidden || !zReach(z, p, 2.6)) continue; const rx = z.x - p.x, ry = z.y - p.y, t = clamp(rx * ux + ry * uy, 0, D), off = Math.hypot(rx - ux * t, ry - uy * t); if (off > 1.8 + z.r) continue;
+      const big = ZT[z.k].boss || ZT[z.k].kaiju, sg = Math.sign(ux * ry - uy * rx || 1); hurtZombie(z, BAL.boomDmg * mechMul(), p, -uy * sg * (big ? 1 : 7) + ux * (big ? 0 : 2), ux * sg * (big ? 1 : 7) + uy * (big ? 0 : 2)); z.stun = Math.max(z.stun || 0, big ? 0.3 : 1); }
+    mechMove(p, { dash: { t: 0, T: 0.42, dx: ux * D, dy: uy * D } });
+    (W.dly = W.dly || []).push({ t: 0.22, stomp: 1, x: x0, y: y0, L: L0, R: BAL.boomR, dmg: BAL.boomWave * mechMul(), kb: 9, st: 0.8, o: p.i, ring: 1 });
+    emit({ k: 'mskill', o: p.i, t: 'boom', x: r2(x0), y: r2(y0), z: r2(p.z), a: r2(ang), d: D });
   } else if (M.skill === 'dash') {
     const D = Math.min(8, Math.max(3, dist)), ex = p.x + Math.cos(ang) * D, ey = p.y + Math.sin(ang) * D;
     for (const z of W.zs) { if (z.hp <= 0 || z.hidden || !zReach(z, p, 2)) continue; // anything within 1.5 of the path
@@ -339,7 +382,7 @@ function stepDelayed(dt) {
     if (q.thr != null) { const z = W.zs.find(z => z.id === q.thr); if (z && z.hp > 0) { const f = clamp(1 - q.t / q.T, 0, 1), gz = surfZ(q.x, q.y, q.L); z.x = lerp(q.x0, q.x, f); z.y = lerp(q.y0, q.y, f); z.z = lerp(q.z0, gz, f) + Math.sin(f * Math.PI) * 3; z.stun = Math.max(z.stun || 0, 0.3);
       if (q.t <= 0) { z.L = q.L; z.z = gz; const o = W.p[q.o]; hurtZombie(z, 200 * mechMul(), o, 0, 0); for (const y of W.zs) { if (y === z || y.hp <= 0 || y.hidden) continue; const d = Math.hypot(y.x - q.x, y.y - q.y); if (d < 2) { hurtZombie(y, 100, o, (y.x - q.x) / (d || 1) * 5, (y.y - q.y) / (d || 1) * 5); y.stun = Math.max(y.stun || 0, 0.8); } } emit({ k: 'slam', x: r2(q.x), y: r2(q.y), z: r2(gz), r: 2 }); emit({ k: 'sfx', n: 'smash', x: q.x, y: q.y }); } } else q.t = 0; continue; } // (round 34b) a thrown zombie flies, then smashes down
     if (q.t > 0) continue; if (q.punch != null) { if (W.p[q.punch]) { FUS_ALT = !!(q.fm && W.fus && W.fus.v && W.fus.a === q.punch); mechPunchHit(W.p[q.punch], q.c, q.a); FUS_ALT = false; } continue; } const o = W.p[q.o];
-    if (q.stomp) { if (o) { evoRound(o, q.x, q.y, q.R, q.dmg, q.kb || 8, q.st || 1, q.psn, q.psnM, q.ring); if (q.moon) { const gz = surfZ(q.x, q.y, q.L); emit({ k: 'moonfx', x: r2(q.x), y: r2(q.y), z: r2(gz), r: q.R }); if (q.zone) { (W.evz = W.evz || []).push({ k: 'moon', x: q.x, y: q.y, z: gz, r: q.R, t: q.zone, o: q.o, m: q.dmg / 320 }); (W.cz = W.cz || []).push({ k: 5, x: r2(q.x), y: r2(q.y), z: r2(gz), r: q.R, t: q.zone }); emit({ k: 'ezone', zk: 'moon', x: r2(q.x), y: r2(q.y), z: r2(gz), r: q.R, t: q.zone }); } } } continue; } if (q.claw) { if (o && inMech(o)) evoClaw(o, q.a, q.dmg); continue; } if (q.ears) { if (o && inMech(o)) evoEars(o, q.a, q.dmg, q.big); continue; } if (q.earspin) { if (o && inMech(o)) evoEarSpin(o, q.dmg); continue; } /* (round 38d) 玉兔 */ /* (round 37) beast blows */
+    if (q.stomp) { if (q.zap) { const gz = surfZ(q.x, q.y, q.L); emit({ k: 'zap', s: 1, r: q.R, e: [r2(q.x + frnd(-0.6, 0.6)), r2(q.y + frnd(-0.6, 0.6)), r2(gz + 10), r2(q.x), r2(q.y), r2(gz)] }); } /* (round 52) 雷鹏's storm: each bolt comes down from the sky */ if (o) { evoRound(o, q.x, q.y, q.R, q.dmg, q.kb || 8, q.st || 1, q.psn, q.psnM, q.ring); if (q.moon) { const gz = surfZ(q.x, q.y, q.L); emit({ k: 'moonfx', x: r2(q.x), y: r2(q.y), z: r2(gz), r: q.R }); if (q.zone) { (W.evz = W.evz || []).push({ k: 'moon', x: q.x, y: q.y, z: gz, r: q.R, t: q.zone, o: q.o, m: q.dmg / 320 }); (W.cz = W.cz || []).push({ k: 5, x: r2(q.x), y: r2(q.y), z: r2(gz), r: q.R, t: q.zone }); emit({ k: 'ezone', zk: 'moon', x: r2(q.x), y: r2(q.y), z: r2(gz), r: q.R, t: q.zone }); } } } continue; } if (q.claw) { if (o && inMech(o)) evoClaw(o, q.a, q.dmg); continue; } if (q.ears) { if (o && inMech(o)) evoEars(o, q.a, q.dmg, q.big); continue; } if (q.earspin) { if (o && inMech(o)) evoEarSpin(o, q.dmg); continue; } /* (round 38d) 玉兔 */ /* (round 37) beast blows */
     if (q.launch) { if (o && inMech(o)) { const ft = q.ft * frnd(0.85, 1.1), sd = rand() < 0.5 ? -1 : 1, ca2 = Math.cos(o.aim), sa2 = Math.sin(o.aim); emit({ k: 'mrkt', o: q.o, kd: 'bigparcel', x: r2(o.x - ca2 * 0.5 * q.s2 - sa2 * sd * 0.3), y: r2(o.y - sa2 * 0.5 * q.s2 + ca2 * sd * 0.3), z: r2(pZ(o) + 2.4 * q.s2), e: [r2(q.x), r2(q.y), r2(q.zz)], t: r2(ft) }); W.dly.push({ t: ft, box: 1, big: 1, x: q.x, y: q.y, zz: q.zz, R: 1.5, dmg: BAL.rainDmg * mechMul(), o: q.o }); } continue; } /* (round 36n) one parcel of the 快递雨 torrent leaves the rack */
     if (q.rfist) { rocketFistHit(q); continue; } /* (round 43) */
     if (q.aa) { aaHit(q); continue; } /* (round 44) */
@@ -382,9 +425,10 @@ function offSeat(p, d) {
 const landOK = (x, y) => { x = Math.floor(x); y = Math.floor(y); return inMap(x, y) && standable(x, y, skyTop(x, y), 'p'); };
 function landSpot(x, y) { let best = null, bd = 1e9; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const cx = Math.floor(x) + dx, cy = Math.floor(y) + dy, d = dx * dx + dy * dy; if (d < bd && landOK(cx, cy)) { bd = d; best = [cx + 0.5, cy + 0.5]; } } return best; }
 // take off only from the ground or a roof: nothing overhead, and some fuel
-function flyOK(p) {
-  if (skyTop(p.x, p.y) > p.L) { emit({ k: 'deny', p: p.i, why: '旋翼机只能在地面或楼顶起飞：头顶不能有屋顶' }); return false; }
-  if (!(p.fuel > 0.5)) { emit({ k: 'deny', p: p.i, why: '旋翼机没油了：进楼里按 F 加油' }); return false; }
+const fuelK = v => v === 7 ? 'jfuel' : 'fuel'; /* (round 52) the fighter has its own tank */
+function flyOK(p, v) { v = v || p.veh; const nm = VEH[v] ? VEH[v].name : '飞机';
+  if (skyTop(p.x, p.y) > p.L) { emit({ k: 'deny', p: p.i, why: nm + '只能在地面或楼顶起飞：头顶不能有屋顶' }); return false; }
+  if (!((p[fuelK(v)] != null ? p[fuelK(v)] : VEH[v].fuel) > 0.5)) { emit({ k: 'deny', p: p.i, why: nm + '没油了：进楼里按 F 加油' }); return false; }
   return true;
 }
 // owner-side flight: glide where you steer, hover 2.2 floors over whatever is below (looking ahead so it climbs before a building), come down when landing
@@ -392,6 +436,11 @@ function flyStep(p, dt) {
   const I = p.inp, m = Math.hypot(I.mx, I.my), k = m > 1 ? 1 / m : 1, V = VEH[p.veh];
   p.spool = p.mform === 1 ? 2 : (p.spool || 0) + dt; // (round 30) 1.2 s of rotor spin-up on the ground first: time for a teammate to hop in the back (34d: 苍隼's jets don't need it)
   let lx = I.mx * k, ly = I.my * k, hold = false;
+  if (V.jet && p.mform !== 1) { p.spool = 2; /* (round 52) the fighter: no hovering — it turns at a limited rate toward where you steer and keeps flying when you let go */
+    if (p._jh == null) p._jh = Math.hypot(p.vx, p.vy) > 0.3 ? Math.atan2(p.vy, p.vx) : p.aim;
+    if (m > 0.2) { const d = angDiff(Math.atan2(ly, lx), p._jh); p._jh += clamp(d, -BAL.jetTurn * dt, BAL.jetTurn * dt); }
+    const thr = p.land ? 0.5 : m > 0.2 ? 1 : BAL.jetMin; lx = Math.cos(p._jh) * thr; ly = Math.sin(p._jh) * thr; }
+  else p._jh = null;
   if (p.land && !landOK(p.x, p.y)) { const t = landSpot(p.x, p.y); if (t) { const dx = t[0] - p.x, dy = t[1] - p.y, d = Math.hypot(dx, dy) || 1; lx = dx / d; ly = dy / d; } hold = p.alt < 0.35; } // (round 31) never set down on a car, a crate or a fence: slide to the nearest spot you can stand on
   p.alt = clamp((p.alt || 0) + (p.land ? (hold ? 0 : -BAL.flyDrop) : p.spool > 1.2 ? BAL.flyClimb : 0) * dt, 0, 1);
   const spd = BAL.pSpeed * (p.mform === 1 ? mechOf(p).spd * 1.15 : V.spd) * (0.3 + 0.7 * p.alt) * (p.land ? 0.7 : 1), a = Math.min(1, dt * 3.5);
@@ -563,11 +612,12 @@ function stepActions(p, dt) {
     if (p.bat < 10 && !p.land && !fusOf(p)) { p.land = true; emit({ k: 'deny', p: p.i, why: '苍隼电量低，正在降落' }); }
     const g = skyTop(p.x, p.y); if (p.land && p.z - surfZ(p.x, p.y, g) < 0.08 && landOK(p.x, p.y)) { p.mfly = false; p.land = false; p.L = g; p.z = surfZ(p.x, p.y, g); p.alt = 0; emit({ k: 'sfx', n: 'land', x: p.x, y: p.y, o: p.i }); }
   } else if (airborne(p)) {
-    p.fuel = Math.max(0, (p.fuel != null ? p.fuel : VEH[p.veh].fuel) - dt);
-    if (p.fuel < BAL.fuelLow && !p._lowF) { p._lowF = 1; emit({ k: 'deny', p: p.i, why: '旋翼机油快没了（还剩 ' + Math.ceil(p.fuel) + ' 秒），没油会自己降落' }); }
-    if (p.fuel <= 0 && !p.land) { p.land = true; emit({ k: 'deny', p: p.i, why: '旋翼机没油了，正在降落：进楼里按 F 加油' }); }
+    const fk = fuelK(p.veh), nm = VEH[p.veh].name; p[fk] = Math.max(0, (p[fk] != null ? p[fk] : VEH[p.veh].fuel) - dt); /* (round 52) each plane burns its own tank */
+    if (p[fk] < BAL.fuelLow && !p._lowF) { p._lowF = 1; emit({ k: 'deny', p: p.i, why: nm + '油快没了（还剩 ' + Math.ceil(p[fk]) + ' 秒），没油会自己降落' }); }
+    if (p[fk] <= 0 && !p.land) { p.land = true; emit({ k: 'deny', p: p.i, why: nm + '没油了，正在降落：进楼里按 F 加油' }); }
     const g = skyTop(p.x, p.y); if (p.land && p.z - surfZ(p.x, p.y, g) < 0.08 && landOK(p.x, p.y)) { p.ride = false; p.land = false; p.L = g; p.z = surfZ(p.x, p.y, g); p.alt = 0; emit({ k: 'sfx', n: 'land', x: p.x, y: p.y, o: p.i }); }
-  } else { p._lowF = p.fuel < BAL.fuelLow ? p._lowF : 0; if (p.land) p.land = false; }
+  } else { p._lowF = p[fuelK(p.veh)] < BAL.fuelLow ? p._lowF : 0; if (p.land) p.land = false; }
+  if (p.jheat > 0 && !(p.inp && p.inp.fire && vehGun(p) === 'jet')) { p.jheat = Math.max(0, p.jheat - dt * BAL.jetHeat / BAL.jetCool); if (p.jheat <= 0) p.jhot = false; } /* (round 52) the cannon cools */ if (p.jmcd > 0) p.jmcd = Math.max(0, p.jmcd - dt);
   if (p.mcd > 0) p.mcd = Math.max(0, p.mcd - dt);
   if (!p.ride && (p.mform || p.mtr || p.mfly)) { p.mform = 0; p.mtr = 0; p.mfly = false; } // off the vehicle (got out, knocked down): it is a vehicle again
   if (p.mtr > 0) { p.mtr -= dt; if (p.mtr <= 0) { p.mtr = 0; p.mform = p.mto || 0; if (p.mform && VEH[p.veh] && VEH[p.veh].fly) { const g = skyTop(p.x, p.y); p.L = g; p.z = surfZ(p.x, p.y, g); p.alt = 0; p.land = false; } } } // (round 34b) a gyrocopter that stood up drops to the ground
@@ -601,7 +651,7 @@ function stepActions(p, dt) {
   }
   if (p.down) { p.downT -= dt; if (p.downT <= 0) { p.down = false; p.dead = true; p.reloadT = 0; p.medT = 0; p.ride = false; p.downT = W.phase === 'night' ? BAL.respawnNight : BAL.respawnDay; emit({ k: 'dead', p: p.i, t: p.lives > 0 ? Math.round(p.downT) : -1, n: p.lives || 0 }); checkLose(); return; } }
   const wi = p.down ? 0 : p.wpn, w = WPN[wi];
-  p.gcd = (p.gcd || 0) - dt; if (I.fire && vehGun(p) && vehGun(p) !== 'busy') (vehGun(p) === 'cannon' ? tankFire(p) : vehGun(p) === 'mech' ? mechPunch(p) : gyroFire(p)); if (W.fus && W.fus.v && W.fus.a === p.i) fuseAI(p, dt, !!I.fire && vehGun(p) === 'mech'); /* (round 40d) the capsule module fires with you */ // (round 30 / 31) the aircraft's chin gun or the tank's cannon fires instead of your gun
+  p.gcd = (p.gcd || 0) - dt; if (I.fire && vehGun(p) && vehGun(p) !== 'busy') (vehGun(p) === 'cannon' ? tankFire(p) : vehGun(p) === 'mech' ? mechPunch(p) : vehGun(p) === 'jet' ? jetFire(p) : gyroFire(p)); if (W.fus && W.fus.v && W.fus.a === p.i) fuseAI(p, dt, !!I.fire && vehGun(p) === 'mech'); /* (round 40d) the capsule module fires with you */ // (round 30 / 31) the aircraft's chin gun or the tank's cannon fires instead of your gun
   if (I.fire && !p.build && !vehGun(p) && p.fireCD <= 0 && p.cdW[wi] <= 0 && p.reloadT <= 0 && p.medT <= 0) {
     if (p.mag[wi] > 0) fireWeapon(p, wi);
     else if (w.inf || p.ammo[wi] > 0) startReload(p);
@@ -636,7 +686,7 @@ function useTarget(p) {
   }
   if (!p.ride && !p.down && !(best && (best.k === 'revive' || best.k === 'rez'))) { const dead = W.p.find(q => q !== p && q.dead && !q.gone && q.lives > 0); const ix = Math.floor(p.x), iy = Math.floor(p.y); // (round 34d) a teammate is waiting to respawn: inside any building or at the camp you can bring them back right here
     if (dead && (houseInterior(ix, iy) || skyTop(p.x, p.y) > p.L || inCamp(p))) best = { k: 'rezhere', i: -1, t: 3, name: '在这里让 ' + dead.name + ' 复活（' + Math.ceil(dead.downT) + ' 秒后会自己回据点）', who: dead.i }; }
-  if (!best && !p.ride && ownsVeh(p, 5) && (p.fuel || 0) < VEH[5].fuel - 1 && skyTop(p.x, p.y) > p.L) best = { k: 'fuel', i: -1, t: BAL.refuelT, name: '给旋翼机加油（' + Math.floor(p.fuel || 0) + '/' + VEH[5].fuel + ' 秒）' }; // (round 29) any roofed room refuels the gyrocopter
+  if (!best && !p.ride && planeLow(p) && skyTop(p.x, p.y) > p.L) best = { k: 'fuel', i: -1, t: BAL.refuelT, name: planeLowName(p) || '给旋翼机加油（' + Math.floor(p.fuel || 0) + '/' + VEH[5].fuel + ' 秒）' }; // (round 29) any roofed room refuels the gyrocopter
   return best;
 }
 // (round 47) guns and vehicles are no longer sold: a blueprint builds one for every player at once (a vehicle with its starting rounds / shells,
@@ -653,7 +703,7 @@ function gunBpRoll(p) { const gl = GUN_BP().filter(k => !(W.gbp || []).includes(
   (W.gbp = W.gbp || []).push(k); syncBP(); emit({ k: 'bpget', t: 'w', v: k, p: p.i }); return '蓝图·' + WPN[k].name; }
 function bpRoll(p) { // (round 38j) which blueprint a lucky search turns up: a vehicle you don't have yet, an upgrade for one of your mechs, or for a gun (yours more likely)
   const sg = isSiege(), haveV = k => sg ? hasBP(k) : W.vbp.includes(k), pend = b => (W.bps || []).filter(x => x === b).length, lock = sg ? [] : VEH.filter(q => q && !W.vbp.includes(q.k)).map(q => q.k); W.bps = W.bps || [];
-  const mechs = [1, 2, 3, 4, 5, 6].filter(v => haveV(VEH[v].k) && mlvOf(v) + pend('m' + v) < UPG_MAX), guns = WPN.map((w, k) => k).filter(k => wlvOf(k) + pend('g' + k) < UPG_MAX);
+  const mechs = MIDS.filter(v => haveV(VEH[v].k) && mlvOf(v) + pend('m' + v) < UPG_MAX), guns = WPN.map((w, k) => k).filter(k => wlvOf(k) + pend('g' + k) < UPG_MAX);
   const arms = ARM.map((a, k) => k).filter(k => !armHas(p, k) && !pend('a' + k)); /* (round 38k) armour pieces the finder doesn't wear yet */
   const opts = []; if (lock.length) opts.push(['v', 0.35]); if (mechs.length) opts.push(['m', 0.25]); if (guns.length) opts.push(['g', 0.2]); if (arms.length) opts.push(['a', 0.2]); if (!opts.length) return '';
   let r = rand() * opts.reduce((a, o) => a + o[1], 0), t = opts[0][0]; for (const o of opts) { if (r < o[1]) { t = o[0]; break; } r -= o[1]; }
@@ -667,7 +717,7 @@ function completeUse(p, tgt) {
   if (tgt.k === 'rev') { const q = W.p[tgt.i]; if (!q.down) return; q.down = false; q.hp = 35; q.medT = 0; q.selfRev = false; emit({ k: 'revive', p: q.i, by: p.i }); return; }
   if (tgt.k === 'tur') { turretDone(p, tgt); return; }
   if (tgt.k === 'rezhere') { const q = W.p.find(q => q !== p && q.dead && !q.gone && q.lives > 0); if (q) respawnP(q, p); return; } // (round 34d)
-  if (tgt.k === 'fuel') { p.fuel = VEH[5].fuel; emit({ k: 'sfx', n: 'reload', x: p.x, y: p.y }); return; } // (round 29)
+  if (tgt.k === 'fuel') { p.fuel = VEH[5].fuel; p.jfuel = VEH[7].fuel; /* (round 52) both planes */ emit({ k: 'sfx', n: 'reload', x: p.x, y: p.y }); return; } // (round 29)
   if (tgt.k === 'obj') { modeDone(p, tgt); return; }
   const i = tgt.i, x = cx_(i), y = cy_(i), L = cl_(i), wx = x + 0.5, wy = y + 0.5, wz = L * FH + 1;
   const m = (1 + Math.min(40, Math.max(0, radioDist(x, y) - 8)) / BAL.lootFar) * (isSiege() ? SIEGE.loot : 1) * (p.ride && VEH[p.veh] && VEH[p.veh].search ? BAL.cargoLoot : 1); // capped where the old 96-map edge was; 尸城求生 pays double
@@ -1004,11 +1054,11 @@ function doAct(p, a, v) {
     case 'ride': if (!p.down && !p.dead) {
       if (p.pass != null && p.pass >= 0) { const d = W.p[p.pass]; if (airborne(d) && d.z - surfZ(d.x, d.y, skyTop(d.x, d.y)) > 0.5) { emit({ k: 'deny', p: p.i, why: '在天上不能跳下去：等驾驶员降落（落地后自动下来）' }); break; } p.pass = -1; offSeat(p, d); emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); break; }     // hop off the back
       if (airborne(p)) { if (!p.land) { p.land = true; emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); } break; } // (round 29) in the air: T / F brings it down, you get out on touchdown
-      if (v >= 1 && ownsVeh(p, v)) { if (VEH[v].fly && !flyOK(p)) break; if (VEH[v].outdoor && skyTop(p.x, p.y) > p.L) { emit({ k: 'deny', p: p.i, why: VEH[v].name + '太大，只能在室外开' }); break; } p.land = false; p.veh = v; p.ride = true; p.build = false; if (!vehSeats(p)) for (const q of W.p) if (q.pass === p.i) q.pass = -1; emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); break; }
+      if (v >= 1 && ownsVeh(p, v)) { if (VEH[v].fly && !flyOK(p, v)) break; if (VEH[v].outdoor && skyTop(p.x, p.y) > p.L) { emit({ k: 'deny', p: p.i, why: VEH[v].name + '太大，只能在室外开' }); break; } p.land = false; p.veh = v; p.ride = true; p.build = false; if (!vehSeats(p)) for (const q of W.p) if (q.pass === p.i) q.pass = -1; emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); break; }
       const d = pillionFor(p);
       if (d && !p.ride) { p.pass = d.i; p.build = false; emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); emit({ k: 'pillion', p: p.i, d: d.i }); break; } // get on behind a teammate
-      if (!ownsVeh(p, p.veh)) p.veh = [4, 2, 3, 1, 5].find(k => ownsVeh(p, k)) || 0;
-      if (p.veh && !p.ride && VEH[p.veh].fly && !flyOK(p)) break;
+      if (!ownsVeh(p, p.veh)) p.veh = [4, 2, 3, 1, 5, 7, 6].find(k => ownsVeh(p, k)) || 0;
+      if (p.veh && !p.ride && VEH[p.veh].fly && !flyOK(p, p.veh)) break;
       if (p.veh && !p.ride && VEH[p.veh].outdoor && skyTop(p.x, p.y) > p.L) { emit({ k: 'deny', p: p.i, why: VEH[p.veh].name + '太大，只能在室外开' }); break; }
       if (p.veh) { p.land = false; p.ride = !p.ride; p.mform = 0; p.mtr = 0; if (p.ride) p.build = false; else for (const q of W.p) if (q.pass === p.i) q.pass = -1; emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); }
     } break;
@@ -1022,7 +1072,7 @@ function doAct(p, a, v) {
       p.fireCD = Math.max(p.fireCD, 0.2); emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); } break;
     case 'knife': if (p.melee === 1 && p.shield) bash(p, v); else knife(p, typeof v === 'number' ? v : -1); break;
     case 'melee': p.melee = v === 1 && p.shield ? 1 : 0; break;
-    case 'nade': if (inMech(p)) { const fr = fusRole(p); if (fr === 'g' || (fr === 'd' && W.fus.v)) fuseSkill(p, v); /* (round 40d) alone, you fire the combined skill yourself */ else if (fr === 'd') emit({ k: 'deny', p: p.i, why: '合体中大招归炮手放：按 K 换手' }); else mechSkill(p, v); } else throwNade(p, v); break;
+    case 'nade': if (inMech(p)) { const fr = fusRole(p); if (fr === 'g' || (fr === 'd' && W.fus.v)) fuseSkill(p, v); /* (round 40d) alone, you fire the combined skill yourself */ else if (fr === 'd') emit({ k: 'deny', p: p.i, why: '合体中大招归炮手放：按 K 换手' }); else mechSkill(p, v); } else if (p.ride && VEH[p.veh] && VEH[p.veh].jet) jetMissiles(p, v); /* (round 52) */ else throwNade(p, v); break;
     case 'fuse': fuseAct(p); break; /* (round 40) */
     case 'fusno': { const R = W.fusReq; if (R && R.to === p.i) { W.fusReq = null; emit({ k: 'deny', p: R.from, why: (p.name || '队友') + ' 拒绝了合体' }); } break; } /* (round 42b) */
     case 'fswap': fuseSwap(p); break; // (round 34) in a mech the grenade key is its skill
@@ -1040,7 +1090,7 @@ function doAct(p, a, v) {
     case 'demo': doDemolish(p, v.x, v.y, v.l); break;
     case 'crush': if (inMech(p) && typeof v === 'number' && v >= 0 && v < NC && MECH_CRUSH.has(W.blk[v]) && !(W.mine && W.mine.has(v)) && Math.hypot(cx_(v) + 0.5 - p.x, cy_(v) + 0.5 - p.y) < 2.6) { const r = B[W.blk[v]].res, g = GATHER[W.blk[v]]; if (p.veh === 3 && g) { mechScar(v, null, null, BAL.workerRegrow); const n = Math.max(1, Math.round(rand(g.n[0], g.n[1]) * BAL.workerGather)); W.res[g.res] += n; taskAdd('gather'); emit({ k: 'loot', p: p.i, x: cx_(v) + 0.5, y: cy_(v) + 0.5, z: cl_(v) * FH + 1, text: '+' + n + ' ' + RES.find(q => q.k === g.res).name }); setCell(v, 0, W.slab[v], null, 'mine'); } /* (round 36) 工蜂's passive: what it flattens is gathered (and so doesn't grow back) */ else { mechScar(v); setCell(v, 0, W.slab[v], null, 'brk'); if (r && rand() < 0.5) W.res[r] = (W.res[r] || 0) + 1; } emit({ k: 'sfx', n: 'bash', x: cx_(v) + 0.5, y: cy_(v) + 0.5 }); } break; // (round 34d) a mech flattens what is in its way
     case 'capmake': { const k = v | 0; /* (round 46) make a fusion capsule of a mech you own (solo only) */
-      const why = !(k >= 1 && k <= 6) || !ownsVeh(p, k) ? '先造出这台机甲，才能合成它的胶囊' : capCount(k) >= BAL.capMax ? MECHS[k].name + '胶囊最多带 ' + BAL.capMax + ' 个' : !affordable(W.res, BAL.capCost) ? '材料不足' : '';
+      const why = !CAPIDS.includes(k) || !ownsVeh(p, k) ? '先造出这台机甲，才能合成它的胶囊' : capCount(k) >= BAL.capMax ? MECHS[k].name + '胶囊最多带 ' + BAL.capMax + ' 个' : !affordable(W.res, BAL.capCost) ? '材料不足' : '';
       if (why) { emit({ k: 'deny', p: p.i, why }); break; } for (const r in BAL.capCost) W.res[r] -= BAL.capCost[r]; (W.bps = W.bps || []).push('c' + k); emit({ k: 'bpget', t: 'c', v: k, p: p.i, made: 1 }); break; }
     case 'bpinst': { const b = (W.bps || [])[v | 0]; if (!b) break; const t = b[0], k = +b.slice(1); if (t === 'c') { W.bps.splice(v | 0, 1); W.bps.unshift(b); break; } /* (round 40d) a capsule: use this one next */ if (t === 'a') { if (armHas(p, k)) { emit({ k: 'deny', p: p.i, why: '你已经穿着' + ARM[k].n + '了：让队友来装' }); break; } const c = armCost(); if (!affordable(W.res, c)) { emit({ k: 'deny', p: p.i, why: '材料不足' }); break; } for (const r in c) W.res[r] -= c[r]; W.bps.splice(v | 0, 1); p.arm = (p.arm || 0) | 1 << k; if (k === 5) { p.maxHp = pMaxHpOf(p); p.hp = Math.min(p.maxHp, p.hp + 40); } emit({ k: 'bpuse', p: p.i, t, v: k, full: armFull(p) ? 1 : 0 }); break; } /* (round 38k) armour: worn by whoever installs it */
       const lv = t === 'm' ? mlvOf(k) : wlvOf(k), c = t === 'm' ? mlvCost(lv) : gunCost(lv); /* (round 38j) install a found upgrade blueprint with materials */
@@ -1133,18 +1183,18 @@ function craftBlocked(p, c) {
   if (c.bp && !hasBP(c.bp)) return '需要蓝图';
   if (c.veh && ownsVeh(p, c.veh)) return '已拥有';
   if ((c.mfix || c.mbat) && inMech(p)) return '先变回载具';
-  if ((c.mfix || c.mbat) && !(p.vehs & 126)) return '没有载具';
-  if (c.mfix && [1, 2, 3, 4, 5, 6].every(v => !ownsVeh(p, v) || mhpOf(p, v) >= MECHS[v].hp - 1)) return '装甲完好';
+  if ((c.mfix || c.mbat) && !(p.vehs & VMASK)) return '没有载具';
+  if (c.mfix && MIDS.every(v => !ownsVeh(p, v) || mhpOf(p, v) >= MECHS[v].hp - 1)) return '装甲完好';
   if (c.mbat && (p.bat || 0) >= BAL.mechBat - 0.5) return '电是满的';
   if (c.shield && p.shield) return '已拥有';
   if (c.wpn && p.owned[c.wpn]) return '已拥有';
   if (c.ammo && !p.owned[c.ammo[0]]) return '没有这把枪';
   if (c.ammo && p.ammo[c.ammo[0]] >= ammoCap(c.ammo[0])) return '背包满了'; // (round 32)
-  if ((c.gam || c.fuel) && !ownsVeh(p, 5)) return '没有旋翼机';
+  if (c.gam && !ownsVeh(p, 5)) return '没有旋翼机'; if (c.fuel && !ownsVeh(p, 5) && !ownsVeh(p, 7)) return '没有飞机';
   if (c.shl && !ownsVeh(p, 6)) return '没有坦克';
   if (c.shl && (p.shl || 0) >= BAL.tankCap) return '已满';
   if (c.fuel && airborne(p)) return '先落地';
-  if (c.fuel && (p.fuel || 0) >= VEH[5].fuel - 0.5) return '油是满的';
+  if (c.fuel && !planeLow(p, 0.5)) return '油是满的';
   if (c.gam && (p.gam || 0) >= BAL.gyroCap) return '已满';
   if (c.nade && gCount(p, c.gt || 0) >= gCap(c.gt || 0)) return '已满';
   if (c.med && p.meds >= BAL.medCap) return '已满';
@@ -1177,7 +1227,7 @@ function applyCraft(p, c) {
   if (c.med) p.meds = Math.min(BAL.medCap, p.meds + 1);
   if (c.upg) W.upg++;
   if (c.gam) p.gam = Math.min(BAL.gyroCap, (p.gam || 0) + c.gam);
-  if (c.fuel) p.fuel = VEH[5].fuel;
+  if (c.fuel) { p.fuel = VEH[5].fuel; p.jfuel = VEH[7].fuel; }
   if (c.shl) p.shl = Math.min(BAL.tankCap, (p.shl || 0) + c.shl);
   if (c.mfix) p.mh = [];
   if (c.mbat) p.bat = BAL.mechBat;
