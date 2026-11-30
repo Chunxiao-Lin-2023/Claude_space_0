@@ -620,3 +620,41 @@
 - **Effects** (`jetFx`): rail beam, jagged chain lightning (`zapLine`), sky bolts with a shock ring, a sonic-boom ring and streaks, the storm's warning ring, an overheat toast. The cannon's tracers are blue.
 - **UI**: shop icon `rjet` and a 战斗机 row (fuel, missiles). The HUD shows the plane's fuel, missile reload and overheat; the key hints show 双联机炮 / 导弹 ×3. Help covers 战斗机, 雷霆 and 雷鹏.
 - Test: `test/round52.js` (desert map, on a cleared strip of flat ground).
+
+## Round 53 — four armour sets (head / body / legs); faster blueprints, guns + armour + vehicles first; 尸城求生 buildings unlocked
+
+- **Data.** `ASETS` holds four sets × three pieces. Piece index = `set * 3 + slot`, and `ARM` is the flat list of 12.
+  - `p.arm` = bit mask of the pieces you own; `p.armW[slot]` = which set you wear in that slot (−1 = none).
+  - Helpers: `armOn(p, set, slot)`, `armFullS(p, set)`, `armDmgMul`, `pMaxHpOf`, `armSpd`, `armDodge`, `armAux`.
+  - Each piece works on its own; all three of one set add the set's signature.
+- **The sets:**
+
+  | Set | Head | Body | Legs | Full set |
+  |---|---|---|---|---|
+  | **战甲** | vision +3, −5 % damage | −20 % damage, +40 HP, regen | half knock-back, +8 % walk | −10 % more, −15 % vs kaiju / elites |
+  | **蜘蛛** | vision +2, no night shrink | 4 spider legs: climbs any one-high block with a top (walls, terrace edges) at once, before vaulting (`climbTarget`) | no slow in mud or goo | climbs two floors at once, +10 % walk |
+  | **疾光** | 12 % dodge (`dodge` event) | reload −30 % | stride ×1.25 | walking ×1.6 total, 25 % dodge, light after-images |
+  | **千臂** | +10 % rate of fire | 2 mechanical arms fire two of your other guns with you, best first (`AUX_ORDER` rifle, launcher, sniper …) | spread −35 % | 4 arms, 3 extra guns |
+
+  - The 千臂 arms (`auxFire`) use each gun's own magazine, reload it from your ammo by themselves, and fire at ×0.5 rate (×0.7 with the full set).
+- **Wearing.**
+  - A found piece is installed in the shop (steel 18, parts 14) and goes straight on.
+  - The 装备 panel (I) lists, per slot, every piece you own, plus 不穿, and shows the active full set. Picking one sends the action `armw`.
+- **Migration.** Saves from before round 53 had six 战甲 pieces (`armMigrate`):
+  - helmet → head;
+  - breastplate / power pack → body;
+  - pauldrons / gauntlets / leg armour → legs;
+  - all of them worn.
+- **Model.** `ARMG` has 12 groups; the old six 战甲 groups fold into head / body / legs. Each new set has its own parts:
+  - 八眼 mask, carapace with 4 animated jointed legs, clawed greaves;
+  - gold helmet with lightning fins, lightning-bolt chest plate, glowing boots;
+  - goggles, backpack with gun arms (`AFULL[3]` adds the lower pair), heavy greaves.
+
+  Visibility follows what is worn, not what is owned. Closed helmets (战甲, 疾光) hide the face; the body pieces replace the backpack.
+- **Blueprints.**
+  - `bpOdds` 0.035 → 0.1 and `bpPity` 32 → 10; `gbpOdds` 0.07 → 0.15 and `gbpPity` 16 → 7.
+  - Guns keep their own earlier roll. In `bpRoll`, vehicles 0.4 and armour 0.4 come first, upgrades 0.1 each, until vehicles and armour are all found; then upgrades 0.5 each.
+- **尸城求生.** Every building piece is in `BP_BASE` from the start; `BP_LIST` is vehicles only.
+- **Fixes.** Loading a save no longer drops vehicle bit 7, now the fighter. Only pre-round-52 saves, which have no `jfuel`, are masked as before. The same applies to the guest's kit from a host's save.
+- **Snapshot.** `armW` is packed into one number at the end of the player array.
+- Test: `test/round53.js`.

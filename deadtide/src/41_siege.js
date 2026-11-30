@@ -14,7 +14,7 @@ const SIEGE = {
   bpOdds: { milcrate: 0.5, toolbox: 0.3, backpack: 0.18, cabinet: 0.14, crate: 0.14, car: 0.1, ammobox: 0.08 },
 };
 MODE_IDS.unshift('siege');
-MODES.siege = { name: '尸城求生', icon: '🏚', map: 'town', timed: 1, anyBuild: 1, ring: 1, desc: '丧尸占了半座城：清掉楼里的尸群，就在那里搭临时据点。搜蓝图解锁路障、地雷、机枪塔和车。每夜到点就天亮，撑过 10 夜就赢。' };
+MODES.siege = { name: '尸城求生', icon: '🏚', map: 'town', timed: 1, anyBuild: 1, ring: 1, desc: '丧尸占了半座城：清掉楼里的尸群，就在那里搭临时据点。路障、地雷、机枪塔开局就能造，搜蓝图解锁其它车。每夜到点就天亮，撑过 10 夜就赢。' };
 // round 19: the new mode becomes everyone's default once (a later pick on the title screen sticks)
 if (!SET.m19) { SET.mode = 'siege'; SET.map = 'town'; SET.m19 = 1; saveSet(); }
 const isSiege = () => !!(W && W.mode === 'siege');

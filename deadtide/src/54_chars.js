@@ -298,6 +298,11 @@ function laserTick(p, m, wi, gl, grip) { // (round 39) Lv2+ guns throw a laser-s
   if (ap) d = Math.min(R, Math.hypot(ap.x - _lzV.x, ap.z - _lzV.y, ap.y - _lzV.z)); d = Math.max(0.3, d);
   const ws = _lzS.x || 1; bm.scale.x = d / ws; bm.userData.dot.scale.set(1 / bm.scale.x, 1, 1); bm.material.opacity = 0.42 + 0.12 * Math.sin(W.t * 23 + p.i);
 }
+// (round 53) armour animation: the spider legs walk / reach; 疾光's full set leaves light after-images
+function armAnim(p, m, wb, fs) { const sp = Math.hypot(p.vx || 0, p.vy || 0), t = (p.anim || 0) + W.t * 0.5;
+  if (m.sLegs && wb >> 4 & 1) for (const L of m.sLegs) { const ph = t * 1.2 + (L.f ? Math.PI : 0) + (L.s > 0 ? Math.PI / 2 : 0), w = Math.min(1, sp / 4);
+    L.a1.rotation.set(L.s * (1.05 + Math.sin(ph) * 0.18 * w), 0, (L.f ? -0.55 : 0.45) + Math.cos(ph) * 0.25 * w); L.a2.rotation.set(L.s * -(1.9 + Math.sin(ph + 1) * 0.2 * w), 0, 0); }
+  if (fs & 4 && sp > 3 && FXR() < 0.5) { const a = FXR() * 6.28; addP({ x: (p.rx != null ? p.rx : p.x) - (p.vx || 0) * 0.04 + Math.cos(a) * 0.15, y: (p.ry != null ? p.ry : p.y) - (p.vy || 0) * 0.04 + Math.sin(a) * 0.15, z: (p.rz != null ? p.rz : p.z) + 0.3 + FXR() * 1.0, vx: -(p.vx || 0) * 0.15, vy: -(p.vy || 0) * 0.15, vz: 0, g: 0, col: FXR() < 0.6 ? '#ffe066' : '#ff6a3a', s: 0.09, life: 0.3 }); } }
 function mkPlayerModel(i) {
   const C = PCOL[i % 2], g = new THREE.Group(), mats = [];
   const M = col => { const m = new THREE.MeshLambertMaterial({ color: col, flatShading: true }); mats.push(m); return m; };
@@ -427,10 +432,10 @@ function mkPlayerModel(i) {
   const nade = mk([[new THREE.IcosahedronGeometry(0.05, 0), '#3c4a32']]);
   // (round 38k) 等身战甲: six pieces (helmet, breastplate, pauldrons, gauntlets, leg armour, power pack), each its own group so a partial set shows exactly what you wear;
   // gunmetal plates with lighter panels and trim, and glowing seams in the player's colour (cyan / amber) that all light up with the full set
-  const ARMG = [[], [], [], [], [], []], ASET = [];
+  const ARMG = [[], [], [], [], [], [], [], [], [], [], [], []], ASET = [], AFULL = [[], [], [], []], OM = [0, 1, 1, 1, 2, 1]; /* (round 53) 12 pieces (set * 3 + slot); the six old 战甲 groups fold into its head / body / legs */
   { const B = '#444d5a', P = C.j, E = '#c3ccd6', GL = new THREE.MeshBasicMaterial({ color: i % 2 ? '#ffb547' : '#5fe3ff' }), DK = '#12161c';
-    const am = (k, geo, col, par, x, y, z) => { const m = mesh(geo, col, par, x, y, z); m.visible = false; ARMG[k].push(m); return m; };
-    const ag = (k, geo, par, x, y, z, set) => { const m = new THREE.Mesh(geo, GL); m.position.set(x || 0, y || 0, z || 0); par.add(m); m.visible = false; (set ? ASET : ARMG[k]).push(m); return m; };
+    const am = (k, geo, col, par, x, y, z) => { const m = mesh(geo, col, par, x, y, z); m.visible = false; ARMG[OM[k]].push(m); return m; };
+    const ag = (k, geo, par, x, y, z, set) => { const m = new THREE.Mesh(geo, GL); m.position.set(x || 0, y || 0, z || 0); par.add(m); m.visible = false; (set ? ASET : ARMG[OM[k]]).push(m); return m; };
     const cyl = (r1, r2, h, n) => new THREE.CylinderGeometry(r1, r2, h, n || 10);
     // helmet: closed shell, dark visor with a glowing slit, cheek plates, ear pods, crest
     am(0, boxG(0.25, 0.2, 0.235, -0.005, 0.13, 0), B, head); am(0, boxG(0.22, 0.06, 0.215, -0.015, 0.245, 0), B, head); am(0, boxG(0.16, 0.012, 0.14, -0.02, 0.278, 0), P, head);
@@ -458,13 +463,47 @@ function mkPlayerModel(i) {
       am(4, boxG(0.05, 0.15, 0.1, 0.05, -0.11, 0), B, Lg.th); am(4, boxG(0.09, 0.12, 0.02, 0, -0.11, s * 0.062), P, Lg.th); am(4, boxG(0.075, 0.08, 0.1, 0.056, -0.012, 0), E, Lg.kn);
       am(4, boxG(0.045, 0.16, 0.085, 0.046, -0.12, 0), B, Lg.kn); ag(4, boxG(0.008, 0.1, 0.01, 0.071, -0.12, 0), Lg.kn); am(4, boxG(0.19, 0.06, 0.12, 0.045, -0.02, 0), B, Lg.ft); am(4, boxG(0.05, 0.05, 0.11, 0.122, -0.03, 0), P, Lg.ft); });
     // power pack (replaces the backpack): armoured body, twin coils with glowing strips, vent and nozzles
-    const pk = grp(torso, -0.15, 0.2, 0); pk.visible = false; ARMG[5].push(pk); pk.userData.pack = pack;
+    const pk = grp(torso, -0.15, 0.2, 0); pk.visible = false; ARMG[1].push(pk); pk.userData.pack = pack;
     mesh(boxG(0.13, 0.27, 0.24, 0, 0, 0), B, pk); mesh(boxG(0.02, 0.18, 0.12, -0.072, 0, 0), P, pk); mesh(boxG(0.1, 0.03, 0.2, 0, 0.15, 0), E, pk);
     for (const s of [-1, 1]) { mesh(cyl(0.035, 0.035, 0.24), P, pk, -0.06, 0, s * 0.085); const gm = new THREE.Mesh(boxG(0.01, 0.18, 0.012, -0.097, 0, s * 0.085), GL); pk.add(gm); mesh(cyl(0.025, 0.035, 0.05, 8), E, pk, -0.03, -0.155, s * 0.07); } }
+  // (round 53) the other three sets — 蜘蛛 / 疾光 / 千臂 — head, body, legs each; AFULL[set] = what only the full set adds
+  const sLegs = [];
+  { const pc = (k, geo, col, par, x, y, z) => { const m = mesh(geo, col, par, x, y, z); m.visible = false; (k < 0 ? AFULL[-k - 1] : ARMG[k]).push(m); return m; };
+    const pr = (k, geo, col, par, x, y, z, rx, ry, rz) => { const m = pc(k, geo, col, par, x, y, z); m.rotation.set(rx || 0, ry || 0, rz || 0); return m; };
+    const gl = (k, geo, color, par, x, y, z) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color })); m.position.set(x || 0, y || 0, z || 0); par.add(m); m.visible = false; (k < 0 ? AFULL[-k - 1] : ARMG[k]).push(m); return m; };
+    const cyl = (r1, r2, h, n) => new THREE.CylinderGeometry(r1, r2, h, n || 10), grpK = (k, par, x, y, z) => { const q = grp(par, x, y, z); q.visible = false; (k < 0 ? AFULL[-k - 1] : ARMG[k]).push(q); return q; };
+    // 蜘蛛 · 八眼护目: a black mask over the face with eight red eyes
+    pc(3, boxG(0.05, 0.13, 0.21, 0.11, 0.12, 0), '#1a1418', head); for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) gl(3, new THREE.SphereGeometry(r ? 0.015 : 0.021, 8, 6), '#ff2a3a', head, 0.138, 0.155 - r * 0.048, (c - 1.5) * (r ? 0.042 : 0.052));
+    // 蜘蛛 · 蛛腿背甲: a dark-red carapace and four jointed legs from the back (they walk)
+    pc(4, boxG(0.06, 0.2, 0.26, 0.11, 0.26, 0), '#3a1420', torso); pc(4, boxG(0.13, 0.26, 0.27, -0.1, 0.26, 0), '#2a1018', torso); gl(4, boxG(0.008, 0.16, 0.02, 0.143, 0.26, 0), '#ff2a3a', torso);
+    for (const s of [-1, 1]) for (const f of [0, 1]) { const root = grpK(4, torso, -0.16, 0.34 - f * 0.1, s * 0.1); const a1 = new THREE.Group(); root.add(a1);
+      mesh(cyl(0.034, 0.028, 0.4).translate(0, 0.2, 0), '#2a1018', a1); mesh(new THREE.SphereGeometry(0.042, 8, 6), '#c03a5a', a1); const a2 = new THREE.Group(); a2.position.y = 0.4; a1.add(a2);
+      mesh(new THREE.SphereGeometry(0.038, 8, 6), '#c03a5a', a2); mesh(cyl(0.028, 0.008, 0.56).translate(0, 0.28, 0), '#3a1420', a2); mesh(boxG(0.03, 0.12, 0.05, 0, 0.18, 0), '#c03a5a', a2); sLegs.push({ a1, a2, s, f }); }
+    // 蜘蛛 · 抓地腿甲: segmented greaves with red bands, claws on the boots
+    legs.forEach(Lg => { pc(5, boxG(0.07, 0.15, 0.1, 0.03, -0.11, 0), '#2a1018', Lg.th); pc(5, boxG(0.06, 0.16, 0.09, 0.044, -0.12, 0), '#2a1018', Lg.kn); pc(5, boxG(0.066, 0.025, 0.096, 0.044, -0.06, 0), '#c03a5a', Lg.kn); pc(5, boxG(0.066, 0.025, 0.096, 0.044, -0.16, 0), '#c03a5a', Lg.kn);
+      for (let q = 0; q < 3; q++) pr(5, new THREE.ConeGeometry(0.013, 0.07, 5), '#d8d0c8', Lg.ft, 0.16, -0.045, (q - 1) * 0.036, 0, 0, -Math.PI / 2); });
+    // 疾光 · 头盔: a gold streamlined helmet, red visor, lightning fins over the ears
+    pc(6, boxG(0.255, 0.2, 0.24, -0.005, 0.13, 0), '#d8a020', head); pc(6, boxG(0.03, 0.065, 0.21, 0.12, 0.125, 0), '#c0201a', head); pc(6, boxG(0.2, 0.03, 0.06, -0.02, 0.24, 0), '#ffe066', head);
+    for (const s of [-1, 1]) { pr(6, boxG(0.12, 0.022, 0.014, 0, 0, 0), '#ffe066', head, -0.02, 0.2, s * 0.126, 0, 0, 0.55); pr(6, boxG(0.09, 0.02, 0.014, 0, 0, 0), '#ffe066', head, 0.04, 0.165, s * 0.126, 0, 0, -0.55); }
+    // 疾光 · 护甲: a red chest plate with a gold lightning bolt
+    pc(7, boxG(0.05, 0.2, 0.255, 0.12, 0.26, 0), '#b0201a', torso); pc(7, boxG(0.11, 0.24, 0.27, -0.1, 0.25, 0), '#8a1810', torso);
+    pr(7, boxG(0.01, 0.1, 0.03, 0, 0, 0), '#ffe066', torso, 0.148, 0.3, 0.012, 0.45, 0, 0); pr(7, boxG(0.01, 0.1, 0.03, 0, 0, 0), '#ffe066', torso, 0.148, 0.22, -0.012, 0.45, 0, 0); pr(7, boxG(0.01, 0.03, 0.06, 0, 0, 0), '#ffe066', torso, 0.148, 0.26, 0, 0, 0, 0);
+    // 疾光 · 长靴: gold boots with a red shin guard and glowing soles
+    legs.forEach(Lg => { pc(8, boxG(0.05, 0.16, 0.09, 0.046, -0.12, 0), '#b0201a', Lg.kn); pc(8, boxG(0.21, 0.07, 0.13, 0.05, -0.02, 0), '#d8a020', Lg.ft); gl(8, boxG(0.19, 0.012, 0.11, 0.05, -0.058, 0), '#ffe066', Lg.ft); pr(8, boxG(0.08, 0.02, 0.012, 0, 0, 0), '#ffe066', Lg.ft, -0.04, 0.02, 0.07, 0, 0, 0.6); });
+    // 千臂 · 战术目镜: a dark band with two orange lenses and a side sensor
+    pc(9, boxG(0.04, 0.055, 0.245, 0.112, 0.15, 0), '#2a2a2a', head); for (const s of [-1, 1]) gl(9, boxG(0.012, 0.038, 0.065, 0.134, 0.15, s * 0.05), '#ff9a3a', head); pr(9, cyl(0.022, 0.022, 0.05), '#555555', head, 0, 0.16, 0.135, Math.PI / 2, 0, 0);
+    // 千臂 · 机械臂背架: a backpack frame with two arms holding guns over the shoulders (the full set adds two more, lower)
+    pc(10, boxG(0.11, 0.28, 0.26, -0.155, 0.22, 0), '#5a5a5a', torso); pc(10, boxG(0.115, 0.03, 0.265, -0.155, 0.3, 0), '#ff8a3a', torso);
+    const mArm = (k, s, low) => { const g0 = grpK(k, torso, -0.16, low ? 0.2 : 0.36, s * 0.12), mat = lam('#7a7a7a'), j = lam('#ff8a3a'), y1 = low ? 0.02 : 0.16, z1 = s * (low ? 0.24 : 0.17);
+      vRod(g0, mat, [0, 0, 0], [0.04, y1, z1], 0.02); mesh(new THREE.SphereGeometry(0.03, 8, 6), '#ff8a3a', g0, 0.04, y1, z1); vRod(g0, mat, [0.04, y1, z1], [0.2, y1 + 0.03, z1 + s * 0.04], 0.017);
+      mesh(boxG(0.24, 0.06, 0.05, 0.3, y1 + 0.03, z1 + s * 0.04), low ? '#3a3a3a' : '#2a2a2a', g0); mesh(cyl(0.014, 0.014, 0.18).rotateZ(-Math.PI / 2).translate(0.5, y1 + 0.04, z1 + s * 0.04), '#1a1a1a', g0); gl(k, new THREE.SphereGeometry(0.016, 6, 4), '#ff9a3a', g0, 0.6, y1 + 0.04, z1 + s * 0.04); };
+    for (const s of [-1, 1]) { mArm(10, s, 0); mArm(-4, s, 1); }
+    // 千臂 · 稳定腿甲: heavy grey greaves with orange knee struts
+    legs.forEach(Lg => { pc(11, boxG(0.08, 0.16, 0.11, 0.04, -0.11, 0), '#6a6a6a', Lg.th); pc(11, boxG(0.07, 0.17, 0.1, 0.046, -0.12, 0), '#6a6a6a', Lg.kn); pc(11, boxG(0.02, 0.2, 0.02, -0.05, -0.12, 0), '#ff8a3a', Lg.kn); pc(11, boxG(0.21, 0.065, 0.14, 0.05, -0.02, 0), '#4a4a4a', Lg.ft); }); }
   SCN.add(g);
   // (round 22) riot shield strapped to the left forearm side, facing the aim
   const shield = grp(torso, 0.17, 0.16, -0.19); mesh(boxG(0.035, 0.5, 0.3, 0, 0, 0), '#2e3a44', shield); mesh(boxG(0.04, 0.12, 0.22, 0.005, 0.12, 0), '#8fb4c8', shield); mesh(boxG(0.04, 0.03, 0.3, 0.004, -0.06, 0), '#e8d26a', shield); shield.visible = false;
-  return { g, lower, hips, legs, upper, torso, head, aim, arms, gunG, guns, offG, X3, knife, hammer, medkit, nade, mats, i, shield, ARMG, ASET };
+  return { g, lower, hips, legs, upper, torso, head, aim, arms, gunG, guns, offG, X3, knife, hammer, medkit, nade, mats, i, shield, ARMG, ASET, AFULL, sLegs, packRef: pack };
 }
 // two-bone IK inside the aim rig: put the hand of arm A at target T (aim-rig coordinates)
 const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _q1 = new THREE.Quaternion(), _down = new THREE.Vector3(0, -1, 0), _pole = new THREE.Vector3();
@@ -593,7 +632,11 @@ function drawPlayers(vl, dt) {
     const bashing = p.melee === 1 && p.shield, kn = p.knT > 0 && !build && !med && !p.down ? clamp(1 - p.knT / (bashing ? 0.3 : 0.28), 0, 1) : -1;
     const fired0 = W.t - (p._lastShot || -9) < 1.4, busy = reload || med || thr || build || kn >= 0 || fired0 || !!(p.inp && p.inp.fire);
     p._grip = lerp(p._grip || 0, RP && !busy ? 1 : 0, Math.min(1, dt * 7)); const grip = RP ? p._grip : 0; // (round 27) riding and not shooting: hands on the bars
-    m.guns.forEach((gm, k) => gm.visible = !build && !med && !thr && kn < 0 && k === wi && grip < 0.5); { const ug = m.guns[wi] && m.guns[wi].userData.up, gl = wlvOf(wi); if (ug && m._gl !== wi * 10 + gl) { m._gl = wi * 10 + gl; ug.forEach((u, k) => u.visible = gl > k); gunTint(m.guns[wi], gl); } laserTick(p, m, wi, gl, grip); } /* (round 38j) the gun's upgrade parts */ { const ab = p.arm || 0; if (m._arm !== ab && m.ARMG) { m._arm = ab; m.ARMG.forEach((L, k) => { const on = !!(ab >> k & 1); for (const o of L) o.visible = on; }); m.ASET.forEach(o => { o.visible = ab === 63; }); const pk = m.ARMG[5][0]; if (pk && pk.userData.pack) pk.userData.pack.visible = !(ab & 32); if (m.head.userData.tail) m.head.userData.tail.visible = !(ab & 1); for (const o of m.head.children) if (!m.ARMG[0].includes(o) && !m.ASET.includes(o) && o !== m.head.userData.tail) o.visible = !(ab & 1); } /* a closed helmet hides the face and hair inside it */ } /* (round 38k) armour pieces */ m.knife.visible = kn >= 0 && !bashing; m.hammer.visible = build; m.medkit.visible = med; m.nade.visible = thr;
+    m.guns.forEach((gm, k) => gm.visible = !build && !med && !thr && kn < 0 && k === wi && grip < 0.5); { const ug = m.guns[wi] && m.guns[wi].userData.up, gl = wlvOf(wi); if (ug && m._gl !== wi * 10 + gl) { m._gl = wi * 10 + gl; ug.forEach((u, k) => u.visible = gl > k); gunTint(m.guns[wi], gl); } laserTick(p, m, wi, gl, grip); } /* (round 38j) the gun's upgrade parts */ { const wb = ARM.reduce((a2, q, k) => a2 | (armOn(p, q.set, q.slot) ? 1 << k : 0), 0), fs = ASETS.reduce((a2, S, s2) => a2 | (armFullS(p, s2) ? 1 << s2 : 0), 0), key = wb * 16 + fs; /* (round 53) what is worn, not what is owned */
+      if (m._arm !== key && m.ARMG) { m._arm = key; m.ARMG.forEach((L, k) => { const on = !!(wb >> k & 1); for (const o of L) o.visible = on; }); m.ASET.forEach(o => { o.visible = !!(fs & 1); }); if (m.AFULL) m.AFULL.forEach((L, s2) => { for (const o of L) o.visible = !!(fs >> s2 & 1); });
+        if (m.packRef) m.packRef.visible = !(wb & (1 << 1 | 1 << 4 | 1 << 7 | 1 << 10)); const closed = !!(wb & (1 | 1 << 6)), helm = new Set([...m.ARMG[0], ...m.ARMG[3], ...m.ARMG[6], ...m.ARMG[9], ...m.ASET]); if (m.head.userData.tail) m.head.userData.tail.visible = !closed;
+        for (const o of m.head.children) if (!helm.has(o) && o !== m.head.userData.tail) o.visible = !closed; } /* a closed helmet hides the face and hair inside it */
+      armAnim(p, m, wb, fs); } /* (round 38k / 53) armour pieces */ m.knife.visible = kn >= 0 && !bashing; m.hammer.visible = build; m.medkit.visible = med; m.nade.visible = thr;
     // stance: shouldered up when shooting or standing, low ready (muzzle down, butt still in the shoulder) when on the move
     const S = STANCE[wi], fired = W.t - (p._lastShot || -9) < 1.4, plain = down || build || med || thr;
     p._rdy = lerp(p._rdy == null ? 1 : p._rdy, plain || !moving || fired || (p.inp && p.inp.fire) ? 1 : 0, Math.min(1, dt * 8));

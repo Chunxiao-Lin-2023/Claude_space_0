@@ -378,14 +378,14 @@ function bpProgress() {
   else { const ks = VEH.filter(v => v).map(v => v.k), has = k => !W.vbp || W.vbp.includes(k);
     add('载具（能变机甲）', '开局有 3 种（默认三轮 + 摩托 + 旋翼机，可在模式里换）；其余搜东西时偶尔掉。找到就自动造好，人人都有（这个模式造建筑不要蓝图）', ks.map(k => chip(bpName(k), has(k) ? 'ok' : 'no')).join(''), ks.filter(has).length, ks.length); }
   { const gl = GUN_BP(), hasG = k => (W.gbp || []).includes(k) || me.owned[k]; /* (round 47) guns come from blueprints now */
-    add('枪械', '手枪、霰弹枪、弩开局就有；其余搜东西时找蓝图（约 7%，最多 16 次必出，便宜的先出），找到就自动造好，人人一把', gl.map(k => chip(WPN[k].name, hasG(k) ? 'ok' : 'no')).join(''), gl.filter(hasG).length, gl.length); }
+    add('枪械', '手枪、霰弹枪、弩开局就有；其余搜东西时找蓝图（约 15%，最多 7 次必出，便宜的先出），找到就自动造好，人人一把', gl.map(k => chip(WPN[k].name, hasG(k) ? 'ok' : 'no')).join(''), gl.filter(hasG).length, gl.length); }
   if (up) {
     const lvChips = (n, cur, pk, nm) => [1, 2, 3].map(lv => chip('Lv' + lv + ' ' + nm(lv), lv <= cur ? 'ok' : lv <= cur + pend(pk) ? 'pd' : 'no')).join('');
     const mk = MIDS, mg = mk.map(v => `<div class="bprow"><b>${MECHS[v].name}</b>${lvChips(v, mlvOf(v), 'm' + v, lv => mupName(v, lv))}</div>`).join('');
-    add('机甲强化', '搜东西时约 3.5% 出一张图纸（强化 / 改装 / 战甲 / 载具里随机），找到后在 商店 → 改装图纸 用材料装上', mg, mk.reduce((a, v) => a + Math.min(3, mlvOf(v) + pend('m' + v)), 0), mk.length * 3);
+    add('机甲强化', '搜东西时约 10% 出一张图纸（最多 10 次必出；先出载具和等身装甲，都齐了再多出强化 / 改装），找到后在 商店 → 改装图纸 用材料装上', mg, mk.reduce((a, v) => a + Math.min(3, mlvOf(v) + pend('m' + v)), 0), mk.length * 3);
     const gk = WPN.map((w, k) => k), gg = gk.map(k => `<div class="bprow"><b>${WPN[k].name}</b>${lvChips(k, wlvOf(k), 'g' + k, lv => gunUpName(k, lv))}</div>`).join('');
     add('枪械改装', '同上，在 商店 → 改装图纸 里装上', gg, gk.reduce((a, k) => a + Math.min(3, wlvOf(k) + pend('g' + k)), 0), gk.length * 3);
-    add('等身战甲（你自己）', '同上，每人各穿各的，在 商店 → 改装图纸 里穿上', ARM.map((a, k) => chip(a.n, armHas(me, k) ? 'ok' : pend('a' + k) ? 'pd' : 'no')).join(''), ARM.filter((a, k) => armHas(me, k) || pend('a' + k)).length, ARM.length);
+    add('等身装甲（你自己，4 套 × 3 件）', '搜东西时和载具蓝图一起优先出（每人各穿各的），在 商店 → 改装图纸 里穿上，在「装备」里选每个部位穿哪套；同一套 3 件凑齐有套装能力', ASETS.map((S, s) => `<div class="bprow"><b>${S.n}</b>` + S.parts.map((q, sl) => chip(ASLOT[sl] + ' · ' + q.n, armHas(me, s * 3 + sl) ? 'ok' : pend('a' + (s * 3 + sl)) ? 'pd' : 'no')).join('') + '</div>').join(''), ARM.filter((a, k) => armHas(me, k) || pend('a' + k)).length, ARM.length); /* (round 53) */
   } else add('强化图纸', '', '', 0, 0, '这个模式关掉了强化图纸（模式选择里能打开）');
   const cn = capN(), cc = CAPIDS.map(v => pend('c' + v)).map((n, i) => n ? chip(MECHS[i + 1].name + ' ×' + n, 'ok') : '').join('');
   add('合体胶囊（用掉就没了）', '在 商店 → 合体胶囊 里用材料合成（' + costText(BAL.capCost) + '，只能合成你已有的机甲），每种最多带 ' + BAL.capMax + ' 个；在机甲里按 J 用：单人合体 ' + BAL.capT + ' 秒，双人 ' + BAL.capT2 + ' 秒（同一时间只能有一台合体机甲）', cc || '<span class="bpc no">身上没有</span>', cn, BAL.capMax * 6, '');
@@ -404,7 +404,7 @@ function capMake() { const me = W.p[ME]; if (!me || !(me.vehs & VMASK)) return '
   return `<div class="sres bpr" data-k="rcap"><b>合成胶囊</b><span>${n} / ${BAL.capMax}${full ? ' · 满了' : ''}</span>${bt}</div>`; }
 function bpList(t) { // (round 38j) found upgrade blueprints of one kind ('m' mech / 'g' gun), each with an install button
   if (t === 'a') { const me = W.p[ME]; return (W.bps || []).map((b, k) => [b, k]).filter(([b]) => b[0] === 'a').map(([b, k]) => { const n = +b.slice(1), c = armCost(), has = armHas(me, n), ok = !has && affordable(W.res, c); /* (round 38k) armour: worn by whoever installs it */
-    return `<div class="sres bpr">${SICO('arm')}<span>${ARM[n].n}（${ARM[n].d}）${has ? ' · 你已穿着，留给队友' : ''}</span><button class="sbtn${ok ? '' : ' no'}" data-bi="${k}" ${has ? 'disabled' : ''}><b>${has ? '已有' : '穿上'}</b><span>${has ? '' : costText(c)}</span></button></div>`; }).join(''); }
+    return `<div class="sres bpr">${SICO('arm')}<span>${ASETS[ARM[n].set].n} · ${ARM[n].n}（${ARM[n].d}）${has ? ' · 你已经有了，留给队友' : ''}</span><button class="sbtn${ok ? '' : ' no'}" data-bi="${k}" ${has ? 'disabled' : ''}><b>${has ? '已有' : '穿上'}</b><span>${has ? '' : costText(c)}</span></button></div>`; }).join(''); }
   return (W.bps || []).map((b, k) => [b, k]).filter(([b]) => b[0] === t).map(([b, k]) => { const n = +b.slice(1), lv = t === 'm' ? mlvOf(n) : wlvOf(n), c = t === 'm' ? mlvCost(lv) : gunCost(lv), ok = affordable(W.res, c), U = t === 'm' ? MUP[lv + 1] : GUP[lv + 1];
     const eff = t === 'm' ? (U.t > MUP[lv].t ? '更耐打 ×' + U.t : '') + (U.d > MUP[lv].d ? (U.t > MUP[lv].t ? '、' : '') + '伤害 ×' + U.d : '') : lv + 1 >= 3 ? GEVO_D[n] + (U.m > GUP[lv].m ? '，弹匣 ×' + U.m : '') : [U.m > GUP[lv].m ? '弹匣 ×' + U.m : '', U.d > GUP[lv].d ? '左手再拿一把（一次 2 发，每发 ×' + U.f + '）' : ''].filter(Boolean).join('、'); /* (round 39c) */
     return `<div class="sres bpr">${SICO('bp')}<span>${t === 'm' ? MECHS[n].name : WPN[n].name} · ${t === 'm' ? U.n : gunUpName(n, lv + 1)}（Lv${lv + 1}，${eff}）</span><button class="sbtn${ok ? '' : ' no'}" data-bi="${k}"><b>安装</b><span>${costText(c)}</span></button></div>`; }).join(''); }
@@ -440,7 +440,7 @@ function renderCraft() { /* (round 47) one compact page in sections (补给 · �
     if (me.vehs & (VMASK & 126)) sec.push(['cap', '合体胶囊', `每个 ${costText(BAL.capCost)} · 单人 ${BAL.capT} 秒 · 双人 ${BAL.capT2} 秒 · 每种最多 ${BAL.capMax} 个 · 机甲里按 J`, `<div class="sgrid">${capRows()}</div>`]);
     // 改装图纸: blueprints you found, waiting for materials
     if (upgOn()) { const na = ARM.filter((a, k) => armHas(me, k)).length; let u = bpList('a') + bpList('g') + bpList('m');
-      if (na) { u += `<div class="sres" data-k="arm">${SICO('arm')}<b>战甲 ${na}/6</b><span>${ARM.map((a, k) => armHas(me, k) ? a.n.replace('战甲', '') : '').filter(Boolean).join(' · ')}${na === 6 ? ' · 全套' : ''}</span></div>`; T.arm = { t: '等身战甲', d: ARM.map((a, k) => (armHas(me, k) ? '✓ ' : '· ') + a.n + '：' + a.d).join('<br>') + '<br>' + ARM_SET }; }
+      if (na) { const W3 = me.armW || [-1, -1, -1], full = ASETS.findIndex((S, s) => armFullS(me, s)); u += `<div class="sres" data-k="arm">${SICO('arm')}<b>装甲 ${na}/${ARM.length}</b><span>穿着：${[0, 1, 2].map(sl => ASLOT[sl] + ' ' + (W3[sl] >= 0 ? ASETS[W3[sl]].parts[sl].n : '—')).join(' · ')}${full >= 0 ? ' · ' + ASETS[full].n + '套装' : ''}（在「装备」里换）</span></div>`; T.arm = { t: '等身装甲', d: ASETS.map((S, s) => '<b>' + S.n + '</b>：' + S.parts.map((q, sl) => (armHas(me, s * 3 + sl) ? '✓ ' : '· ') + q.n + '（' + q.d + '）').join('；') + '<br>套装：' + S.set).join('<br>') }; /* (round 53) */ }
       sec.push(['upg', '改装图纸', u ? '找到的图纸在这里用材料装上' : '还没有待装的图纸 · 搜东西时会找到', u ? `<div class="sgrid one">${u}</div>` : '']); }
     h = `<div class="sjump">${sec.map(([k, n]) => `<button data-j="${k}">${n}</button>`).join('')}<span>枪和载具：找到蓝图就自动造好</span></div>` + (() => { const S = ([k, n, sub, body]) => `<section class="ssec" id="sx-${k}"><h4>${n}<em>${sub}</em></h4>${body}</section>`; /* (round 50) two columns on a wide screen: supplies left, the rest right */
       return `<div class="scols">${sec.map(S).join('')}</div>`; })();
@@ -485,6 +485,10 @@ function renderKit() {
     if (j >= 0 && j !== s0) { cur[j] = cur[s0]; cur[s0] = k; } else if (j < 0) cur[s0] = k;
     SET.quick = cur.filter(x => x != null); saveSet(); UI.kitSlot = (s0 + 1) % 4; UI.wbK = ''; renderKit(); sfx('click');
   });
+  { const W3 = me.armW || [-1, -1, -1]; /* (round 53) which set you wear in each slot: owned pieces only */
+    $('karm').innerHTML = [0, 1, 2].map(sl => `<div class="ar"><b>${ASLOT[sl]}</b>` + ASETS.map((S, s) => armHas(me, s * 3 + sl) ? `<button data-as="${sl}" data-set="${s}" class="ghost${W3[sl] === s ? ' sel' : ''}" style="border-left:3px solid ${S.col}">${S.parts[sl].n}<small>${S.parts[sl].d}</small></button>` : '').join('') + (W3[sl] >= 0 ? `<button data-as="${sl}" data-set="-1" class="ghost off">不穿</button>` : '') + (ASETS.some((S, s) => armHas(me, s * 3 + sl)) ? '' : '<small class="lbl">还没有：搜东西时找装甲蓝图</small>') + '</div>').join('');
+    const full = ASETS.findIndex((S, s) => armFullS(me, s)); $('karmSet').textContent = full >= 0 ? '· ' + ASETS[full].n + '套装：' + ASETS[full].set : '';
+    $('karm').querySelectorAll('button[data-as]').forEach(b => b.onclick = () => { const v = { s: +b.dataset.as, set: +b.dataset.set }; act('armw', v); if (NETROLE === 'guest') { me.armW = me.armW || [-1, -1, -1]; me.armW[v.s] = v.set; } sfx('click'); setTimeout(renderKit, NETROLE === 'guest' ? 250 : 0); }); }
   $('kveh').querySelectorAll('button[data-v]').forEach(b => b.onclick = () => { const v = +b.dataset.v; act('vdef', v); if (NETROLE === 'guest') me.veh = v; sfx('click'); setTimeout(renderKit, NETROLE === 'guest' ? 250 : 0); });
 }
 /* pause / help / over */
