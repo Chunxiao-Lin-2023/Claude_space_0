@@ -430,6 +430,7 @@ function stepMove(p, dt) {
   }
   if (p.dash) { const D = p.dash, f = Math.min(dt, D.T - D.t) / D.T; moveEnt(p, D.dx * f, D.dy * f, 'p', true); D.t += dt; if (D.t >= D.T) p.dash = null; p.z = pZ(p); p.anim += dt * 8; return; }
   if (p.L > 0 && p.L > skyTop(p.x, p.y)) { p.L = skyTop(p.x, p.y); p.z = pZ(p); } // (round 31) knocked down mid-air, or a save made in flight: fall to what is below
+  if (unstick(p, dt)) return; /* (round 46) inside a solid block (e.g. pushed into a hillside from a room): out to the nearest place you can stand */
   const spd = BAL.pSpeed * (p.down ? 0.22 : 1) * (p.medT > 0 && !p.ride ? 0.45 : 1) * (p.build ? 0.9 : 1) * (inMud(p.x, p.y, p.L) && !(p.ride && VEH[p.veh] && VEH[p.veh].mud) ? MUD_SLOW : 1) * (p.ride && VEH[p.veh] ? (inMech(p) ? mechOf(p).spd * (p.spinT > 0 ? 1.7 : 1) * (W.fus && fusOf(p) ? fusSpd(W.fus) : 1) : VEH[p.veh].spd) : 1) * (p.mtr > 0 ? 0 : 1) * ccSpeed(p) * (!p.ride && armHas(p, 4) ? 1.12 : 1) * ((p.gooT > 0 || inGoo(p)) && !inMech(p) ? BAL.gooSlow : 1); /* (round 41) goo (a guest checks the puddles itself) */ /* (round 38k/l) leg armour */ // (round 34b) standing still while it transforms; (round 38g) staggered / slowed / climbers on it
   const tx = I.mx * k * spd, ty = I.my * k * spd, a = Math.min(1, dt * 14);
   p.vx = lerp(p.vx, tx, a); p.vy = lerp(p.vy, ty, a);
@@ -445,7 +446,8 @@ function stepMove(p, dt) {
   let vk = 0;
   if (p.bump >= 0 && m > 0.5 && !p.down) {
     const bx = cx_(p.bump) - Math.floor(p.x), by = cy_(p.bump) - Math.floor(p.y);
-    if (Math.abs(bx) + Math.abs(by) === 1 && (bx * I.mx + by * I.my) / m > 0.7 && jumpTarget(p, bx, by)) { vk = vaultKind(W.blk[p.bump]); p.vaultT = (p.vaultT || 0) + dt; if (p.vaultT >= (vk === 2 ? 0.2 : 0.06)) { p.vaultT = 0; startJump(p, bx, by); } }
+    const jt = Math.abs(bx) + Math.abs(by) === 1 && (bx * I.mx + by * I.my) / m > 0.7 ? jumpTarget(p, bx, by) : null; /* (round 46) k 5: climb up a terrace edge */
+    if (jt) { vk = jt.k === 5 ? 5 : vaultKind(W.blk[p.bump]); p.vaultT = (p.vaultT || 0) + dt; if (p.vaultT >= (vk === 2 ? 0.2 : vk === 5 ? 0.15 : 0.06)) { p.vaultT = 0; startJump(p, bx, by); } }
   }
   if (!vk) p.vaultT = 0; else p.edgeK = 3;
   // (round 23, no jump button any more) running at a one-tile gap leaps it; walking up to the edge and pushing still drops you down it
@@ -469,6 +471,20 @@ const NADE_LOW = { 21: 0.45, 27: 0.6, 29: 0.4, 32: 0.6, 39: 0.4, 40: 0.4, 41: 0.
 function nadeStop(blk, hz) { if (!blk) return false; if (solidFor(blk, 'b') && !NADE_LOW[blk] && !B[blk].low) return true; if (!solidFor(blk, 'b') && !solidFor(blk, 'p')) return false; const h = B[blk].low || NADE_LOW[blk]; return h ? hz < h : true; }
 /* ---------- vaulting and jumping (local to each player, like walking) ---------- */
 function vaultKind(b) { if (!b) return 0; const Bb = B[b]; if (Bb.vault || b === 27 || b === 29 || b === 26 || b === 32 || b === 37 || b === 21 || b === 39 || b === 40) return 1; /* (round 34d) you hop over rocks, scrap and logs */ if (b === 1 || b === 2 || b === 3 || b === 8 || b === 24 || b === 31 || b === 40) return 2; return 0; }
+// (round 46) a player whose feet are inside something solid (terrain, a wall) for a quarter second is moved to the nearest cell they can stand in —
+// same floor first, then one up (the hill top) or down; a mech pushing through something it crushes is left alone
+function unstick(p, dt) {
+  if (p.jmp || p.dead || airborne(p) || p.mfly) { p.stuckT = 0; return false; }
+  const cx = Math.floor(p.x), cy = Math.floor(p.y); if (!inMap(cx, cy)) return false; const b = W.blk[ci(cx, cy, p.L)];
+  if (!b || enterable(cx, cy, p.L, 'p') || (inMech(p) && MECH_CRUSH.has(b))) { p.stuckT = 0; return false; }
+  p.stuckT = (p.stuckT || 0) + dt; if (p.stuckT < 0.25) return false;
+  const s = freeSpot(p.x, p.y, p.L); p.stuckT = 0; if (!s) return false;
+  p.x = s.x; p.y = s.y; p.L = s.L; p.z = pZ(p); p.vx = p.vy = 0; p.kbx = p.kby = 0; p.dash = null; if (p.ride && W.fus && fusOf(p)) for (const q of W.p) if (q && q !== p && fusOf(q)) { q.x = p.x; q.y = p.y; q.L = p.L; q.z = p.z; }
+  if (p.i === ME) toast('卡进墙里了，已经把你挪出来', '#ffd27a'); return true; }
+function freeSpot(x, y, L) { const x0 = Math.floor(x), y0 = Math.floor(y); let best = null, bs = 1e9;
+  for (let r = 0; r <= 6 && !best; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const xx = x0 + dx, yy = y0 + dy; if (!inMap(xx, yy)) continue;
+    for (const l of [L, L + 1, L - 1, L + 2, L - 2]) { if (l < 0 || l >= ML || !standable(xx, yy, l, 'p')) continue; const sc = Math.hypot(xx + 0.5 - x, yy + 0.5 - y) + Math.abs(l - L) * 0.7; if (sc < bs) { bs = sc; best = { x: xx + 0.5, y: yy + 0.5, L: l }; } } }
+  return best; }
 function jumpTarget(p, dx, dy) {
   const cx = Math.floor(p.x), cy = Math.floor(p.y), L = p.L, ax = cx + dx, ay = cy + dy, bx = cx + 2 * dx, by = cy + 2 * dy;
   if (!inMap(ax, ay)) return null;
@@ -479,6 +495,8 @@ function jumpTarget(p, dx, dy) {
     const l2 = land(bx, by); if (l2 >= 0) return { x: bx + 0.5, y: by + 0.5, L: l2, T: vk === 2 ? 0.55 : 0.36, h: vk === 2 ? 0.95 : 0.55, k: vk };
     return null;
   }
+  // (round 46) climb up a one-floor terrace edge (dirt / ruin with room on top and no ceiling over you): on foot or in a mech, not in a car
+  { const bb = W.blk[ci(ax, ay, L)]; if ((bb === 20 || bb === 24) && L + 1 < ML && !(p.ride && !inMech(p)) && standable(ax, ay, L + 1, 'p') && enterable(cx, cy, L + 1, 'p') && !W.slab[ci(cx, cy, L + 1)]) return { x: ax + 0.5, y: ay + 0.5, L: L + 1, T: inMech(p) ? 0.5 : 0.42, h: 0.4, k: 5, up: 1 }; }
   // a gap: leap one empty tile to the same floor
   if (enterable(ax, ay, L, 'p') && !standable(ax, ay, L, 'p') && standable(bx, by, L, 'p')) return { x: bx + 0.5, y: by + 0.5, L, T: 0.45, h: 0.55, k: 3 };
   return null;
@@ -487,8 +505,8 @@ function startJump(p, dx, dy, hop) {
   if (p.jmp || p.down || p.dead || p.medT > 0) return false;
   const t = jumpTarget(p, dx, dy);
   if (!t) { if (!hop) return false; p.jmp = { t: 0, T: 0.34, x0: p.x, y0: p.y, x1: p.x + dx * 0.25 * (standable(Math.floor(p.x + dx * 0.6), Math.floor(p.y + dy * 0.6), p.L, 'p') ? 1 : 0), y1: p.y + dy * 0.25 * (standable(Math.floor(p.x + dx * 0.6), Math.floor(p.y + dy * 0.6), p.L, 'p') ? 1 : 0), L: p.L, h: 0.4, k: 0 }; emitLocal('jump'); return true; }
-  p.jmp = { t: 0, T: t.T, x0: p.x, y0: p.y, x1: t.x, y1: t.y, L: t.L, h: t.h + Math.max(0, p.L - t.L) * 0.15, k: t.k };
-  emitLocal(t.k === 2 ? 'vault' : 'jump'); return true;
+  p.jmp = { t: 0, T: t.T, x0: p.x, y0: p.y, x1: t.x, y1: t.y, L: t.L, h: t.h + Math.max(0, p.L - t.L) * 0.15, k: t.k, up: t.up || 0 };
+  emitLocal(t.k === 2 || t.k === 5 ? 'vault' : 'jump'); return true;
 }
 // where a jump pad throws you: up to BAL.padDist tiles along your walk (else your aim), the highest floor (up to padUp above) with room to land
 function padTarget(p) {
@@ -636,7 +654,7 @@ function completeUse(p, tgt) {
   if (S.vanish) setCell(i, 0, W.slab[i], null, 'loot'); else { W.srch.add(i); W.ver++; emit({ k: 'spot', i, v: 1 }); }
   taskAdd('search'); if (!inZone(x, y)) taskAdd('far');
   const got = [];
-  if (activeP().length === 1 && activeP().some(q => q.vehs & 126)) { W.capN = (W.capN || 0) + 1; if (capN() < BAL.capMax && (rand() < BAL.capOdds || W.capN >= BAL.capPity)) { W.capN = 0; const v = 1 + Math.floor(rand() * 6); (W.bps = W.bps || []).push('c' + v); emit({ k: 'bpget', t: 'c', v, p: p.i }); got.push(MECHS[v].name + '合体胶囊'); } } /* (round 40d) a fusion capsule now and then, once anyone has a mech */
+  /* (round 46) fusion capsules no longer turn up in searches: they're made in the shop (商店 → 载具, 'capmake') */
   if (upgOn() && (W.vbp || isSiege())) { W.bpN = (W.bpN || 0) + 1; if (rand() < BAL.bpOdds || W.bpN >= BAL.bpPity) { const b = bpRoll(p); if (b) { W.bpN = 0; got.push(b); } } } /* (round 38j) now and then a blueprint */
   for (const k in S.loot) { const [a, b] = S.loot[k]; const n = Math.round(rand(a, b) * m); if (n > 0) { W.res[k] += n; got.push('+' + n + ' ' + RES.find(r => r.k === k).name); } }
   if (S.ammo) { for (const q of activeP()) for (let wi = 1; wi < NW; wi++) if (q.owned[wi] || S.allAmmo) q.ammo[wi] += Math.round(WPN[wi].loot * S.ammo * m * (q.owned[wi] ? 1 : 0.5)); got.push(S.allAmmo ? '各种子弹' : '全队弹药'); }
@@ -988,6 +1006,9 @@ function doAct(p, a, v) {
     case 'build': if (!RETIRED.includes(+v.b)) doBuild(p, v.x, v.y, v.l, v.b, v.d); break; /* (round 39) retired kinds can't be built */
     case 'demo': doDemolish(p, v.x, v.y, v.l); break;
     case 'crush': if (inMech(p) && typeof v === 'number' && v >= 0 && v < NC && MECH_CRUSH.has(W.blk[v]) && !(W.mine && W.mine.has(v)) && Math.hypot(cx_(v) + 0.5 - p.x, cy_(v) + 0.5 - p.y) < 2.6) { const r = B[W.blk[v]].res, g = GATHER[W.blk[v]]; if (p.veh === 3 && g) { mechScar(v, null, null, BAL.workerRegrow); const n = Math.max(1, Math.round(rand(g.n[0], g.n[1]) * BAL.workerGather)); W.res[g.res] += n; taskAdd('gather'); emit({ k: 'loot', p: p.i, x: cx_(v) + 0.5, y: cy_(v) + 0.5, z: cl_(v) * FH + 1, text: '+' + n + ' ' + RES.find(q => q.k === g.res).name }); setCell(v, 0, W.slab[v], null, 'mine'); } /* (round 36) 工蜂's passive: what it flattens is gathered (and so doesn't grow back) */ else { mechScar(v); setCell(v, 0, W.slab[v], null, 'brk'); if (r && rand() < 0.5) W.res[r] = (W.res[r] || 0) + 1; } emit({ k: 'sfx', n: 'bash', x: cx_(v) + 0.5, y: cy_(v) + 0.5 }); } break; // (round 34d) a mech flattens what is in its way
+    case 'capmake': { const k = v | 0; /* (round 46) make a fusion capsule of a mech you own (solo only) */
+      const why = !capSolo() ? '双人时直接按 J 和队友合体，不用胶囊' : !(k >= 1 && k <= 6) || !ownsVeh(p, k) ? '先造出这台机甲，才能合成它的胶囊' : capN() >= BAL.capMax ? '最多带 ' + BAL.capMax + ' 个胶囊' : !affordable(W.res, BAL.capCost) ? '材料不足' : '';
+      if (why) { emit({ k: 'deny', p: p.i, why }); break; } for (const r in BAL.capCost) W.res[r] -= BAL.capCost[r]; (W.bps = W.bps || []).push('c' + k); emit({ k: 'bpget', t: 'c', v: k, p: p.i, made: 1 }); break; }
     case 'bpinst': { const b = (W.bps || [])[v | 0]; if (!b) break; const t = b[0], k = +b.slice(1); if (t === 'c') { W.bps.splice(v | 0, 1); W.bps.unshift(b); break; } /* (round 40d) a capsule: use this one next */ if (t === 'a') { if (armHas(p, k)) { emit({ k: 'deny', p: p.i, why: '你已经穿着' + ARM[k].n + '了：让队友来装' }); break; } const c = armCost(); if (!affordable(W.res, c)) { emit({ k: 'deny', p: p.i, why: '材料不足' }); break; } for (const r in c) W.res[r] -= c[r]; W.bps.splice(v | 0, 1); p.arm = (p.arm || 0) | 1 << k; if (k === 5) { p.maxHp = pMaxHpOf(p); p.hp = Math.min(p.maxHp, p.hp + 40); } emit({ k: 'bpuse', p: p.i, t, v: k, full: armFull(p) ? 1 : 0 }); break; } /* (round 38k) armour: worn by whoever installs it */
       const lv = t === 'm' ? mlvOf(k) : wlvOf(k), c = t === 'm' ? mlvCost(lv) : gunCost(lv); /* (round 38j) install a found upgrade blueprint with materials */
       if (lv >= UPG_MAX) { W.bps.splice(v | 0, 1); break; } if (!affordable(W.res, c)) { emit({ k: 'deny', p: p.i, why: '材料不足' }); break; } for (const r in c) W.res[r] -= c[r]; W.bps.splice(v | 0, 1);

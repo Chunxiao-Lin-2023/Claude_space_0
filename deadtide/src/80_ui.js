@@ -342,15 +342,20 @@ function bpProgress() {
     add('等身战甲（你自己）', '同上，每人各穿各的，在 商店 → 武器 里穿上', ARM.map((a, k) => chip(a.n, armHas(me, k) ? 'ok' : pend('a' + k) ? 'pd' : 'no')).join(''), ARM.filter((a, k) => armHas(me, k) || pend('a' + k)).length, ARM.length);
   } else add('强化图纸', '', '', 0, 0, '这个模式关掉了强化图纸（模式选择里能打开）');
   const cn = capN(), cc = [1, 2, 3, 4, 5, 6].map(v => pend('c' + v)).map((n, i) => n && capSolo() ? chip(MECHS[i + 1].name + ' ×' + n, 'ok') : '').join('');
-  add('合体胶囊（用掉就没了）', capSolo() ? '单人时有机甲后，搜东西约 3% 出一个，最多带 ' + BAL.capMax + ' 个；在机甲里按 J 用' : '双人时不掉胶囊，身上的先收着（回到单人才能用），两个人直接按 J 合体', cc || '<span class="bpc no">' + (capSolo() ? '身上没有' : '双人时收起') + '</span>', cn, BAL.capMax, '');
+  add('合体胶囊（用掉就没了）', capSolo() ? '单人时在 商店 → 载具 里用材料合成（' + costText(BAL.capCost) + '，只能合成你已有的机甲），最多带 ' + BAL.capMax + ' 个；在机甲里按 J 用，合体 ' + BAL.capT + ' 秒' : '双人时不掉胶囊，身上的先收着（回到单人才能用），两个人直接按 J 合体', cc || '<span class="bpc no">' + (capSolo() ? '身上没有' : '双人时收起') + '</span>', cn, BAL.capMax, '');
   const N = sec.reduce((a, q) => a + (q.title.startsWith('合体胶囊') ? 0 : q.n), 0), T = sec.reduce((a, q) => a + (q.title.startsWith('合体胶囊') ? 0 : q.tot), 0);
   return `<div class="bpbook"><div class="bptot"><b>蓝图收集 ${N} / ${T}</b><span><span class="bpc ok">✓ 有了</span><span class="bpc pd">◆ 找到了还没装</span><span class="bpc no">没找到</span></span></div>`
     + sec.map(q => `<div class="bpsec"><div class="bph"><b>${q.title}</b>${q.tot ? `<em>${q.n} / ${q.tot}</em>` : ''}</div>${q.from ? `<div class="bpf">${q.from}</div>` : ''}${q.note ? `<div class="bpf">${q.note}</div>` : ''}<div class="bpg">${q.chips}</div></div>`).join('') + '</div>';
 }
 function capList() { // (round 40d) the fusion capsules you carry; J uses the first, a button moves another to the front
   if (!capSolo()) return ''; /* (round 43) */
-  return (W.bps || []).map((b, k) => [b, k]).filter(([b]) => b[0] === 'c').map(([b, k], i) => { const n = +b.slice(1);
+  return capMake() + (W.bps || []).map((b, k) => [b, k]).filter(([b]) => b[0] === 'c').map(([b, k], i) => { const n = +b.slice(1);
     return `<div class="sres bpr"><b>胶囊</b><span>${MECHS[n].name}合体胶囊（在机甲里按 J：它从天而降变成${FUS_MOD[n]}，和你合体 ${BAL.capT} 秒）${i ? '' : ' · 下一个用它'}</span>${i ? `<button class="sbtn" data-bi="${k}"><b>先用这个</b><span>免费</span></button>` : ''}</div>`; }).join(''); }
+// (round 46) make a capsule of a mech you own: one button each, greyed when you can't afford it or carry the maximum
+function capMake() { const me = W.p[ME]; if (!me || !(me.vehs & 126)) return ''; const n = capN(), full = n >= BAL.capMax, ok = affordable(W.res, BAL.capCost);
+  const bt = [1, 2, 3, 4, 5, 6].filter(v => ownsVeh(me, v)).map(v => `<button class="sbtn${ok && !full ? '' : ' no'}" data-cap="${v}"><b>${MECHS[v].name}</b><span>${costText(BAL.capCost)}</span></button>`).join('');
+  UI.stips = UI.stips || {}; UI.stips.rcap = { t: '合成合体胶囊', d: `选一台你已经造出来的机甲做成胶囊。在机甲里按 J（触屏点武器键），它从天而降变成模块和你合体 ${BAL.capT} 秒；整台归你控制，G 放合体技。最多带 ${BAL.capMax} 个，只在单人时用（双人直接和队友合体）。` };
+  return `<div class="sres bpr" data-k="rcap"><b>合成胶囊</b><span>${n} / ${BAL.capMax}${full ? ' · 满了' : ''}</span>${bt}</div>`; }
 function bpList(t) { // (round 38j) found upgrade blueprints of one kind ('m' mech / 'g' gun), each with an install button
   if (t === 'a') { const me = W.p[ME]; return (W.bps || []).map((b, k) => [b, k]).filter(([b]) => b[0] === 'a').map(([b, k]) => { const n = +b.slice(1), c = armCost(), has = armHas(me, n), ok = !has && affordable(W.res, c); /* (round 38k) armour: worn by whoever installs it */
     return `<div class="sres bpr"><b>图纸</b><span>${ARM[n].n}（${ARM[n].d}）${has ? ' · 你已穿着，留给队友' : ''}</span><button class="sbtn${ok ? '' : ' no'}" data-bi="${k}" ${has ? 'disabled' : ''}><b>${has ? '已有' : '穿上'}</b><span>${has ? '' : costText(c)}</span></button></div>`; }).join(''); }
@@ -399,6 +404,7 @@ function renderCraft() {
   }
   $('clist').innerHTML = h;
   $('clist').querySelectorAll('button[data-c]').forEach(b => b.addEventListener('click', () => shopBuy(CRAFT.find(c => c.id === b.dataset.c))));
+  $('clist').querySelectorAll('button[data-cap]').forEach(b => b.addEventListener('click', () => { act('capmake', +b.dataset.cap); sfx('click'); setTimeout(() => { if (!$('craft').classList.contains('hidden')) renderCraft(); }, 0); })); /* (round 46) */
   $('clist').querySelectorAll('button[data-bi]').forEach(b => b.addEventListener('click', () => { const k = +b.dataset.bi, bp = W.bps[k]; if (!bp) return; const t = bp[0], n = +bp.slice(1), c = t === 'c' ? {} : t === 'a' ? armCost() : t === 'm' ? mlvCost(mlvOf(n)) : gunCost(wlvOf(n)); if (!affordable(W.res, c)) { toast('材料不足', '#ff8a7a'); sfx('deny'); return; } act('bpinst', k); sfx('click'); setTimeout(() => { if (!$('craft').classList.contains('hidden')) renderCraft(); }, NETROLE === 'guest' ? 300 : 0); })); /* (round 38j) */
   $('clist').querySelectorAll('button[data-g]').forEach(b => b.addEventListener('click', () => { closeCraft(); selItem(+b.dataset.g); }));
   $('clist').querySelectorAll('button.mel').forEach(b => b.addEventListener('click', () => { switchMelee(+b.dataset.m); setTimeout(renderCraft, NETROLE === 'guest' ? 250 : 0); }));

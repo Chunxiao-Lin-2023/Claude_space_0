@@ -521,3 +521,10 @@
 - 隼刃回旋: four darker single-frame blades + a thin edge ring at the reach (six bright overlapping crescents and a filled shock added up to a white disc in daylight).
 - 空中炮阵: the big ring drawn at flight height is gone.
 - `window.__camLock` (tests / recordings only) holds the camera on a point.
+
+## Round 46 — climb terrace edges, more ramps, out of walls, solo capsules from the shop
+- Climb: walking into a one-floor dirt / ruin edge for 0.15 s climbs onto it (`jumpTarget` k 5, `up` 1; 0.42 s on foot, 0.5 s in a mech). Not in vehicle form, not with a ceiling over you.
+- Ramps: each map had 1–9 (the old pass used `d2(...) < 36`, but `d2` is a distance, so ramps were 36 apart, not 6). An extra pass picked by position hash (the random stream is untouched, so seeds and saves are unaffected) puts one at least 6 apart: town 6 → 33, desert 9 → 43, forest 7 → 29, snow 5 → 27, city 2 → 7, islands 1 → 5.
+- Unstick: feet inside a solid block for 0.25 s → moved to the nearest standable cell (same floor, then ±1, ±2), with a toast (`unstick` / `freeSpot`).
+- Solo fusion capsules: no longer found while searching; made in 商店 → 载具 (`capmake`, 15 steel + 12 parts, only for mechs you own, max 4). Capsule fusions last 45 → 30 s.
+- test/round46.js; keys40 expects 剩 2x/3x s.

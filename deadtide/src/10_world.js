@@ -345,6 +345,15 @@ function genMap(seed) {
   for (const [x, y] of crates) if (inMap(x, y) && !blk[ci(x, y, G[col(x, y)])] && tt[col(x, y)] !== TT.water && radioDist0(x, y) > 9) put(x, y, G[col(x, y)], 26);
   if (M.after) M.after(K);
   for (const [x0, y0, x1, y1] of TOWN_HOUSES) for (let x = x0 - 1; x <= x1 + 1; x++) { const y = y1 + 2; if (inMap(x, y) && !blk[ci(x, y, 0)] && G[col(x, y)] === 0 && tt[col(x, y)] !== TT.road && tt[col(x, y)] !== TT.water && hash2(x, y) < 0.7) put(x, y, 0, 27); }
+  // (round 46) more ramps: the hills had 1–9 per map. Same shape as above, at least 6 apart, picked by a position hash so the random stream (and everything
+  // generated from it) stays as it was; cells already used (buildings, trees, rocks) are skipped
+  for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) { const g = G[col(x, y)]; if (blk[ci(x, y, g)] || slab[ci(x, y, g)] || tt[col(x, y)] === TT.water || tt[col(x, y)] === TT.road) continue;
+    for (let d = 0; d < 4; d++) { const [dx, dy] = DIRS[d], hx = x + dx, hy = y + dy, bx = x - dx, by = y - dy, sx = x + dy, sy = y + dx, ox = x - dy, oy = y - dx;
+      if (!inMap(hx, hy) || !inMap(bx, by) || !inMap(sx, sy) || !inMap(ox, oy)) continue;
+      if (G[col(hx, hy)] !== g + 1 || G[col(bx, by)] !== g || G[col(sx, sy)] !== g || G[col(ox, oy)] !== g || tt[col(bx, by)] === TT.water) continue;
+      if (blk[ci(bx, by, g)] || blk[ci(hx, hy, g + 1)] || slab[ci(hx, hy, g + 1)]) continue;
+      if (ramps.some(q => d2(q[0], q[1], x, y) < 6) || hash2(x * 3 + d, y * 5 + 17) > 0.45) continue; /* d2 is a distance: 6 apart (the pass above meant 6 but wrote 36) */
+      ramps.push([x, y]); blk[ci(x, y, g)] = 28; bdir[ci(x, y, g)] = d; tt[col(x, y)] = TT.dirt; break; } }
   // spots
   const spots = [];
   for (let i = 0; i < NC; i++) if (B[blk[i]].spot) spots.push({ i, k: B[blk[i]].spot, searched: false });
