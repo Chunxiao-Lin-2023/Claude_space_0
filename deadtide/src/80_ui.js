@@ -292,7 +292,7 @@ function openCraft() {
 function closeCraft() { $('craft').classList.add('hidden'); $('stip').classList.add('hidden'); }
 document.addEventListener('pointerdown', e => { const b = document.getElementById('stip'); if (b && !b.classList.contains('hidden') && !b.contains(e.target)) b.classList.add('hidden'); }, true); // (round 36f) the detail card closes on any tap outside it
 // (round 22) the shop: tabs by kind; a gun and its ammo share one card; vehicles have their own tab
-const SHOP_TABS = [['gun', '武器 · 道具'], ['veh', '载具'], ['bp', '蓝图']]; /* (round 40e) 蓝图: what you have found and what is still out there */ // (round 36f) weapons and grenades share one tab (medkit first); the 强化 tab is gone
+const SHOP_TABS = [['shop', '商店'], ['bp', '蓝图图鉴']]; /* (round 47) */ const SHOP_TABS_OLD = [['gun', '武器 · 道具'], ['veh', '载具'], ['bp', '蓝图']]; /* (round 40e) 蓝图: what you have found and what is still out there */ // (round 36f) weapons and grenades share one tab (medkit first); the 强化 tab is gone
 function shopBuy(c) {
   const me = W.p[ME], why = craftBlocked(me, c);
   if (why) { toast(why, '#ff8a7a'); sfx('deny'); return; }
@@ -330,19 +330,21 @@ function bpProgress() {
   // buildings + vehicles: 尸城求生 has its own list; elsewhere only vehicles need one
   if (sg) { const got = W.obj && W.obj.bp || [];
     add('建造', '开局自带 ' + BP_BASE.length + ' 种；其余在图纸箱必掉，其它箱子偶尔掉', BP_BASE.map(k => chip(bpName(k), 'ok', '自带')).join('') + BP_LIST.filter(k => typeof k === 'number').map(k => chip(bpName(k), got.includes(k) ? 'ok' : 'no')).join(''), BP_LIST.filter(k => typeof k === 'number' && got.includes(k)).length, BP_LIST.filter(k => typeof k === 'number').length);
-    add('载具（能变机甲）', '同上', BP_LIST.filter(k => typeof k === 'string').map(k => chip(bpName(k), got.includes(k) ? 'ok' : 'no')).join(''), BP_LIST.filter(k => typeof k === 'string' && got.includes(k)).length, BP_LIST.filter(k => typeof k === 'string').length); }
+    add('载具（能变机甲）', '同上；找到就自动造好，人人都有', BP_LIST.filter(k => typeof k === 'string').map(k => chip(bpName(k), got.includes(k) ? 'ok' : 'no')).join(''), BP_LIST.filter(k => typeof k === 'string' && got.includes(k)).length, BP_LIST.filter(k => typeof k === 'string').length); }
   else { const ks = VEH.filter(v => v).map(v => v.k), has = k => !W.vbp || W.vbp.includes(k);
-    add('载具（能变机甲）', '开局选 2 种；其余搜东西时偶尔掉（这个模式造建筑不要蓝图）', ks.map(k => chip(bpName(k), has(k) ? 'ok' : 'no')).join(''), ks.filter(has).length, ks.length); }
+    add('载具（能变机甲）', '开局选 2 种；其余搜东西时偶尔掉。找到就自动造好，人人都有（这个模式造建筑不要蓝图）', ks.map(k => chip(bpName(k), has(k) ? 'ok' : 'no')).join(''), ks.filter(has).length, ks.length); }
+  { const gl = GUN_BP(), hasG = k => (W.gbp || []).includes(k) || me.owned[k]; /* (round 47) guns come from blueprints now */
+    add('枪械', '手枪、霰弹枪开局就有；其余搜东西时找蓝图（约 7%，最多 16 次必出，便宜的先出），找到就自动造好，人人一把', gl.map(k => chip(WPN[k].name, hasG(k) ? 'ok' : 'no')).join(''), gl.filter(hasG).length, gl.length); }
   if (up) {
     const lvChips = (n, cur, pk, nm) => [1, 2, 3].map(lv => chip('Lv' + lv + ' ' + nm(lv), lv <= cur ? 'ok' : lv <= cur + pend(pk) ? 'pd' : 'no')).join('');
     const mk = [1, 2, 3, 4, 5, 6], mg = mk.map(v => `<div class="bprow"><b>${MECHS[v].name}</b>${lvChips(v, mlvOf(v), 'm' + v, lv => mupName(v, lv))}</div>`).join('');
-    add('机甲强化', '搜东西时约 3.5% 出一张图纸（强化 / 改装 / 战甲 / 载具里随机），找到后在 商店 → 载具 用材料装上', mg, mk.reduce((a, v) => a + Math.min(3, mlvOf(v) + pend('m' + v)), 0), 18);
+    add('机甲强化', '搜东西时约 3.5% 出一张图纸（强化 / 改装 / 战甲 / 载具里随机），找到后在 商店 → 改装图纸 用材料装上', mg, mk.reduce((a, v) => a + Math.min(3, mlvOf(v) + pend('m' + v)), 0), 18);
     const gk = WPN.map((w, k) => k), gg = gk.map(k => `<div class="bprow"><b>${WPN[k].name}</b>${lvChips(k, wlvOf(k), 'g' + k, lv => gunUpName(k, lv))}</div>`).join('');
-    add('枪械改装', '同上，在 商店 → 武器 里装上', gg, gk.reduce((a, k) => a + Math.min(3, wlvOf(k) + pend('g' + k)), 0), gk.length * 3);
-    add('等身战甲（你自己）', '同上，每人各穿各的，在 商店 → 武器 里穿上', ARM.map((a, k) => chip(a.n, armHas(me, k) ? 'ok' : pend('a' + k) ? 'pd' : 'no')).join(''), ARM.filter((a, k) => armHas(me, k) || pend('a' + k)).length, ARM.length);
+    add('枪械改装', '同上，在 商店 → 改装图纸 里装上', gg, gk.reduce((a, k) => a + Math.min(3, wlvOf(k) + pend('g' + k)), 0), gk.length * 3);
+    add('等身战甲（你自己）', '同上，每人各穿各的，在 商店 → 改装图纸 里穿上', ARM.map((a, k) => chip(a.n, armHas(me, k) ? 'ok' : pend('a' + k) ? 'pd' : 'no')).join(''), ARM.filter((a, k) => armHas(me, k) || pend('a' + k)).length, ARM.length);
   } else add('强化图纸', '', '', 0, 0, '这个模式关掉了强化图纸（模式选择里能打开）');
-  const cn = capN(), cc = [1, 2, 3, 4, 5, 6].map(v => pend('c' + v)).map((n, i) => n && capSolo() ? chip(MECHS[i + 1].name + ' ×' + n, 'ok') : '').join('');
-  add('合体胶囊（用掉就没了）', capSolo() ? '单人时在 商店 → 载具 里用材料合成（' + costText(BAL.capCost) + '，只能合成你已有的机甲），最多带 ' + BAL.capMax + ' 个；在机甲里按 J 用，合体 ' + BAL.capT + ' 秒' : '双人时不掉胶囊，身上的先收着（回到单人才能用），两个人直接按 J 合体', cc || '<span class="bpc no">' + (capSolo() ? '身上没有' : '双人时收起') + '</span>', cn, BAL.capMax, '');
+  const cn = capN(), cc = [1, 2, 3, 4, 5, 6].map(v => pend('c' + v)).map((n, i) => n ? chip(MECHS[i + 1].name + ' ×' + n, 'ok') : '').join('');
+  add('合体胶囊（用掉就没了）', '在 商店 → 合体胶囊 里用材料合成（' + costText(BAL.capCost) + '，只能合成你已有的机甲），每种最多带 ' + BAL.capMax + ' 个；在机甲里按 J 用：单人合体 ' + BAL.capT + ' 秒，双人 ' + BAL.capT2 + ' 秒（同一时间只能有一台合体机甲）', cc || '<span class="bpc no">身上没有</span>', cn, BAL.capMax * 6, '');
   const N = sec.reduce((a, q) => a + (q.title.startsWith('合体胶囊') ? 0 : q.n), 0), T = sec.reduce((a, q) => a + (q.title.startsWith('合体胶囊') ? 0 : q.tot), 0);
   return `<div class="bpbook"><div class="bptot"><b>蓝图收集 ${N} / ${T}</b><span><span class="bpc ok">✓ 有了</span><span class="bpc pd">◆ 找到了还没装</span><span class="bpc no">没找到</span></span></div>`
     + sec.map(q => `<div class="bpsec"><div class="bph"><b>${q.title}</b>${q.tot ? `<em>${q.n} / ${q.tot}</em>` : ''}</div>${q.from ? `<div class="bpf">${q.from}</div>` : ''}${q.note ? `<div class="bpf">${q.note}</div>` : ''}<div class="bpg">${q.chips}</div></div>`).join('') + '</div>';
@@ -362,55 +364,50 @@ function bpList(t) { // (round 38j) found upgrade blueprints of one kind ('m' me
   return (W.bps || []).map((b, k) => [b, k]).filter(([b]) => b[0] === t).map(([b, k]) => { const n = +b.slice(1), lv = t === 'm' ? mlvOf(n) : wlvOf(n), c = t === 'm' ? mlvCost(lv) : gunCost(lv), ok = affordable(W.res, c), U = t === 'm' ? MUP[lv + 1] : GUP[lv + 1];
     const eff = t === 'm' ? (U.t > MUP[lv].t ? '更耐打 ×' + U.t : '') + (U.d > MUP[lv].d ? (U.t > MUP[lv].t ? '、' : '') + '伤害 ×' + U.d : '') : lv + 1 >= 3 ? GEVO_D[n] + (U.m > GUP[lv].m ? '，弹匣 ×' + U.m : '') : [U.m > GUP[lv].m ? '弹匣 ×' + U.m : '', U.d > GUP[lv].d ? '左手再拿一把（一次 2 发，每发 ×' + U.f + '）' : ''].filter(Boolean).join('、'); /* (round 39c) */
     return `<div class="sres bpr"><b>图纸</b><span>${t === 'm' ? MECHS[n].name : WPN[n].name} · ${t === 'm' ? U.n : gunUpName(n, lv + 1)}（Lv${lv + 1}，${eff}）</span><button class="sbtn${ok ? '' : ' no'}" data-bi="${k}"><b>安装</b><span>${costText(c)}</span></button></div>`; }).join(''); }
-function renderCraft() {
-  const me = W.p[ME], tab = SET.shopTab && SHOP_TABS.some(t => t[0] === SET.shopTab) ? SET.shopTab : 'gun';
+function renderCraft() { /* (round 47) one compact page in sections (补给 · 载具 · 合体胶囊 · 改装图纸) + the blueprint book; guns and vehicles
+   are no longer sold: their blueprints build them for everyone the moment they are found */
+  const me = W.p[ME], tab = SET.shopTab === 'bp' ? 'bp' : 'shop';
   $('ctabs').innerHTML = SHOP_TABS.map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'sel' : ''}">${n}</button>`).join('');
   $('ctabs').querySelectorAll('button').forEach(b => b.onclick = () => { $('stip').classList.add('hidden'); SET.shopTab = b.dataset.t; saveSet(); renderCraft(); sfx('click'); });
-  $('cres').textContent = '材料：' + RES.map(r => r.name + ' ' + W.res[r.k]).join(' · ') + ' · 弹头 Lv' + W.upg; // (round 36f) the team damage level (tasks raise it)
-  let h = ''; // (round 36f) the 常买 strip is gone: medkit and grenades head the weapons tab, fuel / ammo / upkeep head the vehicle tab, your own guns come first
-  // (round 36f) cards carry only a name, what you have and the button; everything else (what it does, setting a default vehicle) is in the long-press card
-  const T = UI.stips = {}, card = (k, own, name, em, btns, tip, cls) => { T[k] = tip; return `<div class="sc${own ? ' own' : ''}${cls ? ' ' + cls : ''}" data-k="${k}"><div class="sh"><b>${name}</b><em>${em}</em></div><div class="sb">${btns}</div></div>`; };
-  if (tab === 'bp') h = bpProgress(); /* (round 40e) */
-  else if (tab === 'gun') {
-    if (upgOn()) { const me2 = W.p[ME], na = ARM.filter((a, k) => armHas(me2, k)).length, bl = bpList('a') + bpList('g') + (na ? `<div class="sres" data-k="arm"><b>战甲 ${na}/6</b><span>${ARM.map((a, k) => armHas(me2, k) ? a.n.replace('战甲', '') : '').filter(Boolean).join(' · ')}${na === 6 ? ' · 全套' : ''}</span></div>` : ''); if (na) T.arm = { t: '等身战甲', d: ARM.map((a, k) => (armHas(me2, k) ? '✓ ' : '· ') + a.n + '：' + a.d).join('<br>') + '<br>' + ARM_SET }; if (bl) h += `<div class="stop">${bl}</div>`; } /* (round 38k) armour + gun blueprints */ /* (round 38j) gun upgrade blueprints you found, ready to install */
-    { const c = CRAFT.find(x => x.med); h += card('med', me.meds > 0, c.name, me.meds + ' / ' + BAL.medCap, shopBtn(c, '买'), { t: c.name, d: c.desc }, 'smed'); }
-    h += `<div class="sgrid2">`;
-    for (const c of CRAFT.filter(x => x.nade)) { const n = c.gt ? gCount(me, c.gt) : me.nades, cap = c.gt ? BAL.gnCap : BAL.nadeCap; h += card(c.id, n > 0, c.name.replace(' ×2', ''), n + ' / ' + cap, shopBtn(c, '买 ×2'), { t: c.name, d: c.desc }); }
-    h += `</div>`;
-    const ord = WPN.map((w, k) => k).sort((a, b) => { const sc = k => { const own = me.owned[k], buy = CRAFT.find(c => c.wpn === k); return own ? (WPN[k].inf ? 1 : 0) : buy && !craftBlocked(me, buy) ? 2 : 3; }; return sc(a) - sc(b) || a - b; }); // (round 36d) your guns first (ammo to buy), then what you can afford, then the rest
-    h += ord.map(k => { const w = WPN[k];
-      const buy = CRAFT.find(c => c.wpn === k), am = CRAFT.find(c => c.ammo && c.ammo[0] === k), own = me.owned[k];
-      const st = own ? (w.inf ? '子弹无限' : me.mag[k] + ' / ' + me.ammo[k]) : '没有'; // (round 32) backpack cap is in the long-press card
-      const btns = !own && buy ? shopBtn(buy, '造') : own && am ? shopBtn(am, '买' + am.name.replace(/^.*?(×\s*\d+)$/, '$1')) : own && w.inf ? '<span class="sfree">不用买</span>' : '';
-      return card('w' + k, own, w.name + (wlvOf(k) ? ' <small class="mlv">' + gunUpName(k, wlvOf(k)) + '</small>' : ''), st, btns, { t: w.name, d: (w.tag || '') + (wlvOf(k) ? '<br>改装：' + gunUpName(k, wlvOf(k)) + '（弹匣 ×' + GUP[wlvOf(k)].m + (GUP[wlvOf(k)].d > 1 ? '、双持' : '') + '）' + (wlvOf(k) >= 3 ? '<br>' + GEVO_D[k] : '') : '') + (own && !w.inf ? '<br>背包最多带 ' + ammoCap(k) + ' 发' : '') + (am ? '<br>弹药：' + am.name + '，' + costText(am.cost) : '') });
-    }).join('');
-    h += card('knife', true, '刀', '近战', '<span class="sfree">右键 / V</span>', { t: '刀（近战）', d: '右键 / V（触屏「刀」键）：冲上去砍一只，背后砍双倍，睡着的一刀死。不用买、不会坏。' });
-  } else {
-    // (round 36f) what flying and driving burn, right at the top: gyro fuel + gun rounds, tank shells, mech armour + battery
-    let top = '';
-    if (ownsVeh(me, 5)) { const f = CRAFT.find(c => c.fuel), g = CRAFT.find(c => c.gam), fu = Math.floor(me.fuel || 0), fm = VEH[5].fuel; top += `<div class="sres" data-k="rgyro"><b>旋翼机</b><span class="${fu < fm * 0.3 ? 'lo' : ''}">油 ${fu}/${fm}</span><span class="${(me.gam || 0) < 60 ? 'lo' : ''}">弹 ${me.gam || 0}/${BAL.gyroCap}</span>${shopBtn(f, '加满油')}${shopBtn(g, '弹 ×150')}</div>`;
-      T.rgyro = { t: '旋翼机：油和机枪弹', d: `油：飞的时候一直烧，最多 ${fm} 秒；这里加满免费，也能在有屋顶的房间里按 F 加。<br>机枪：飞的时候按开火，一发 ${BAL.gyroDmg}，打你瞄的地方；子弹存在飞机上，最多 ${BAL.gyroCap} 发，造飞机时送 250 发。` }; }
-    if (ownsVeh(me, 6)) { const g = CRAFT.find(c => c.shl); top += `<div class="sres" data-k="rtank"><b>坦克</b><span class="${(me.shl || 0) < 15 ? 'lo' : ''}">炮弹 ${me.shl || 0}/${BAL.tankCap}</span>${shopBtn(g, '炮弹 ×25')}</div>`;
-      T.rtank = { t: '坦克炮弹', d: `开坦克时按开火：打到哪炸到哪（${BAL.tankDmg}，半径 ${BAL.tankR}），${BAL.tankRate} 秒一发。车里最多 ${BAL.tankCap} 发，造坦克时送 100 发。` }; }
-    if (me.vehs & 126) { const fx = CRAFT.find(c => c.mfix), bt = CRAFT.find(c => c.mbat), hs = [1, 2, 3, 4, 5, 6].filter(v => ownsVeh(me, v)), low = hs.some(v => mhpOf(me, v) < MECHS[v].hp * 0.5), bat = Math.floor(me.bat != null ? me.bat : BAL.mechBat);
-      top += `<div class="sres" data-k="rmech"><b>机甲</b><span class="${bat < BAL.mechBat * 0.3 ? 'lo' : ''}">电 ${bat}/${BAL.mechBat}</span><span class="${low ? 'lo' : ''}">装甲 ${Math.round(Math.min(...hs.map(v => mhpOf(me, v) / MECHS[v].hp)) * 100)}%</span>${shopBtn(fx, '修装甲')}${shopBtn(bt, '充电')}</div>`;
-      T.rmech = { t: '机甲维护', d: '装甲：' + hs.map(v => MECHS[v].name + ' ' + Math.round(mhpOf(me, v)) + '/' + MECHS[v].hp).join('，') + '。<br>不是机甲形态时装甲和电会慢慢恢复；这里马上修好 / 充满（要先变回载具）。' }; } // (round 34b)
-    if (upgOn()) top += bpList('m'); /* (round 38j) mech upgrade blueprints you found */ top += capList(); /* (round 40d) */
-    if (top) h += `<div class="stop">${top}</div>`;
-    h += CRAFT.filter(c => c.cat === 'veh').map(c => { const v = c.veh, own = (me.vehs || 0) >> v & 1, def = own && me.veh === v, M = MECHS[v], lock = !hasBP(VEH[v].k), lv = mlvOf(v);
-      const refit = '', unlock = '<span class="sfree">搜东西时找它的蓝图</span>'; /* (round 38j) */
-      return card('v' + v, own, c.name + (lv ? ' <small class="mlv">' + mupName(v, lv) + '</small>' : ''), lock ? '未解锁' : def ? '默认 ✓' : own ? '已有' : '×' + VEH[v].spd, lock ? unlock : (own ? (def ? '<span class="sfree">T 上车</span>' : '<span class="sfree">长按设默认</span>') : shopBtn(c, '造')) + refit,
-        { t: c.name + (M ? ' / ' + M.name : ''), d: c.desc + '<br>速度 ×' + VEH[v].spd + (M ? `<br><b>二阶段 · ${M.name}</b>（骑着按 X / 「变形」，1 秒）：${M.tag}` + (EVO[v] ? `<br><b>第二形态 · ${EVO[v].name}</b>（机甲杀敌攒满进化槽后按 X，持续 ${BAL.evoT} 秒）：${EVO[v].tag}` : '') : '') + (own ? '<br>默认载具：T（触屏点「载具」）就上这辆；Shift+T / 长按「载具」换车' : ''), v: own && !def ? v : null }); }).join('');
+  $('cres').textContent = '材料：' + RES.map(r => r.name + ' ' + W.res[r.k]).join(' · ') + ' · 弹头 Lv' + W.upg;
+  const T = UI.stips = {}, row = (k, name, em, btns, tip, cls) => { if (tip) T[k] = tip; return `<div class="si${cls ? ' ' + cls : ''}" data-k="${k}"><b>${name}</b><em>${em}</em>${btns}</div>`; };
+  let h = '';
+  if (tab === 'bp') h = bpProgress();
+  else { const sec = [];
+    // 补给: what you use up — medkits, the four grenades, ammo for the guns you have
+    { let a = ''; const c = CRAFT.find(x => x.med); a += row('med', c.name, me.meds + ' / ' + BAL.medCap, shopBtn(c, '买'), { t: c.name, d: c.desc }, me.meds ? 'own' : 'lo');
+      for (const c2 of CRAFT.filter(x => x.nade)) { const n = c2.gt ? gCount(me, c2.gt) : me.nades, cap = c2.gt ? BAL.gnCap : BAL.nadeCap; a += row(c2.id, c2.name.replace(' ×2', ''), n + ' / ' + cap, shopBtn(c2, '×2'), { t: c2.name, d: c2.desc }, n ? 'own' : ''); }
+      WPN.forEach((w, k) => { if (!me.owned[k] || w.inf) return; const am = CRAFT.find(x => x.ammo && x.ammo[0] === k); if (!am) return; const lo = me.ammo[k] + me.mag[k] < magCap(k);
+        a += row('w' + k, w.name + (wlvOf(k) ? ' <small class="mlv">' + gunUpName(k, wlvOf(k)) + '</small>' : ''), me.mag[k] + ' / ' + me.ammo[k], shopBtn(am, am.name.replace(/^.*?(×\s*\d+)$/, '$1')), { t: w.name + ' · ' + am.name, d: (w.tag || '') }, lo ? 'lo' : 'own'); });
+      sec.push(['sup', '补给', '医疗包 · 手雷 · 弹药', `<div class="sgrid">${a}</div>`]); }
+    // 载具: what your vehicles burn — gyro fuel + gun rounds, tank shells, mech armour + battery
+    { let v = '';
+      if (ownsVeh(me, 5)) { const f = CRAFT.find(c => c.fuel), g = CRAFT.find(c => c.gam), fu = Math.floor(me.fuel || 0), fm = VEH[5].fuel; v += row('rgyro', '旋翼机', `油 ${fu}/${fm} · 弹 ${me.gam || 0}/${BAL.gyroCap}`, shopBtn(f, '加满油') + shopBtn(g, '弹 ×150'), { t: '旋翼机：油和机枪弹', d: `油：飞的时候一直烧，最多 ${fm} 秒；这里加满免费，也能在有屋顶的房间里按 F 加。<br>机枪：飞的时候按开火，一发 ${BAL.gyroDmg}，打你瞄的地方；最多 ${BAL.gyroCap} 发。` }, fu < fm * 0.3 || (me.gam || 0) < 60 ? 'lo' : 'own'); }
+      if (ownsVeh(me, 6)) { const g = CRAFT.find(c => c.shl); v += row('rtank', '坦克', `炮弹 ${me.shl || 0}/${BAL.tankCap}`, shopBtn(g, '炮弹 ×25'), { t: '坦克炮弹', d: `开坦克时按开火：打到哪炸到哪（${BAL.tankDmg}，半径 ${BAL.tankR}），${BAL.tankRate} 秒一发。车里最多 ${BAL.tankCap} 发。` }, (me.shl || 0) < 15 ? 'lo' : 'own'); }
+      if (me.vehs & 126) { const fx = CRAFT.find(c => c.mfix), bt = CRAFT.find(c => c.mbat), hs = [1, 2, 3, 4, 5, 6].filter(v2 => ownsVeh(me, v2)), arm = Math.round(Math.min(...hs.map(v2 => mhpOf(me, v2) / MECHS[v2].hp)) * 100), bat = Math.floor(me.bat != null ? me.bat : BAL.mechBat);
+        v += row('rmech', '机甲', `装甲 ${arm}% · 电 ${bat}/${BAL.mechBat}`, shopBtn(fx, '修装甲') + shopBtn(bt, '充电'), { t: '机甲维护', d: '装甲：' + hs.map(v2 => MECHS[v2].name + ' ' + Math.round(mhpOf(me, v2)) + '/' + MECHS[v2].hp).join('，') + '。<br>不是机甲形态时装甲和电会慢慢恢复；这里马上修好 / 充满（要先变回载具）。' }, arm < 50 || bat < BAL.mechBat * 0.3 ? 'lo' : 'own'); }
+      if (v) sec.push(['veh', '载具', '油 · 弹 · 装甲 · 电', `<div class="sgrid one">${v}</div>`]); }
+    // 合体胶囊: one row per mech you own — how many you carry, make one, use this kind next
+    if (me.vehs & 126) sec.push(['cap', '合体胶囊', `单人合体 ${BAL.capT} 秒 · 双人 ${BAL.capT2} 秒 · 每种最多带 ${BAL.capMax} 个 · 在机甲里按 J 用`, `<div class="sgrid">${capRows()}</div>`]);
+    // 改装图纸: blueprints you found, waiting for materials
+    if (upgOn()) { const na = ARM.filter((a, k) => armHas(me, k)).length; let u = bpList('a') + bpList('g') + bpList('m');
+      if (na) { u += `<div class="sres" data-k="arm"><b>战甲 ${na}/6</b><span>${ARM.map((a, k) => armHas(me, k) ? a.n.replace('战甲', '') : '').filter(Boolean).join(' · ')}${na === 6 ? ' · 全套' : ''}</span></div>`; T.arm = { t: '等身战甲', d: ARM.map((a, k) => (armHas(me, k) ? '✓ ' : '· ') + a.n + '：' + a.d).join('<br>') + '<br>' + ARM_SET }; }
+      sec.push(['upg', '改装图纸', u ? '找到的图纸在这里用材料装上' : '还没有待装的图纸 · 搜东西时会找到', u ? `<div class="sgrid one">${u}</div>` : '']); }
+    h = `<div class="sjump">${sec.map(([k, n]) => `<button data-j="${k}">${n}</button>`).join('')}<span>枪和载具：找到蓝图就自动造好</span></div>` + sec.map(([k, n, sub, body]) => `<section class="ssec" id="sx-${k}"><h4>${n}<em>${sub}</em></h4>${body}</section>`).join('');
   }
   $('clist').innerHTML = h;
+  $('clist').querySelectorAll('button[data-j]').forEach(b => b.addEventListener('click', () => { const t = $('sx-' + b.dataset.j); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); sfx('click'); }));
   $('clist').querySelectorAll('button[data-c]').forEach(b => b.addEventListener('click', () => shopBuy(CRAFT.find(c => c.id === b.dataset.c))));
-  $('clist').querySelectorAll('button[data-cap]').forEach(b => b.addEventListener('click', () => { act('capmake', +b.dataset.cap); sfx('click'); setTimeout(() => { if (!$('craft').classList.contains('hidden')) renderCraft(); }, 0); })); /* (round 46) */
-  $('clist').querySelectorAll('button[data-bi]').forEach(b => b.addEventListener('click', () => { const k = +b.dataset.bi, bp = W.bps[k]; if (!bp) return; const t = bp[0], n = +bp.slice(1), c = t === 'c' ? {} : t === 'a' ? armCost() : t === 'm' ? mlvCost(mlvOf(n)) : gunCost(wlvOf(n)); if (!affordable(W.res, c)) { toast('材料不足', '#ff8a7a'); sfx('deny'); return; } act('bpinst', k); sfx('click'); setTimeout(() => { if (!$('craft').classList.contains('hidden')) renderCraft(); }, NETROLE === 'guest' ? 300 : 0); })); /* (round 38j) */
-  $('clist').querySelectorAll('button[data-g]').forEach(b => b.addEventListener('click', () => { closeCraft(); selItem(+b.dataset.g); }));
-  $('clist').querySelectorAll('button.mel').forEach(b => b.addEventListener('click', () => { switchMelee(+b.dataset.m); setTimeout(renderCraft, NETROLE === 'guest' ? 250 : 0); }));
+  $('clist').querySelectorAll('button[data-cap]').forEach(b => b.addEventListener('click', () => { act('capmake', +b.dataset.cap); sfx('click'); setTimeout(() => { if (!$('craft').classList.contains('hidden')) renderCraft(); }, NETROLE === 'guest' ? 250 : 0); })); /* (round 46) */
+  $('clist').querySelectorAll('button[data-cn]').forEach(b => b.addEventListener('click', () => { const i = (W.bps || []).indexOf('c' + b.dataset.cn); if (i >= 0) act('bpinst', i); sfx('click'); setTimeout(() => { if (!$('craft').classList.contains('hidden')) renderCraft(); }, NETROLE === 'guest' ? 250 : 0); })); /* (round 47) use this kind next */
+  $('clist').querySelectorAll('button[data-bi]').forEach(b => b.addEventListener('click', () => { const k = +b.dataset.bi, bp = W.bps[k]; if (!bp) return; const t = bp[0], n = +bp.slice(1), c = t === 'c' ? {} : t === 'a' ? armCost() : t === 'm' ? mlvCost(mlvOf(n)) : gunCost(wlvOf(n)); if (!affordable(W.res, c)) { toast('材料不足', '#ff8a7a'); sfx('deny'); return; } act('bpinst', k); sfx('click'); setTimeout(() => { if (!$('craft').classList.contains('hidden')) renderCraft(); }, NETROLE === 'guest' ? 250 : 0); }));
   shopTipWire();
-  $('clist').querySelectorAll('button.vdef').forEach(b => b.addEventListener('click', () => { const v = +b.dataset.v; act('vdef', v); if (NETROLE === 'guest') me.veh = v; sfx('click'); setTimeout(renderCraft, NETROLE === 'guest' ? 250 : 0); }));
 }
+// (round 47) the capsule rows: per mech you own — carried / max, make one, put this kind first
+function capRows() { const me = W.p[ME]; if (!me) return ''; const ok = affordable(W.res, BAL.capCost), first = capNext();
+  return [1, 2, 3, 4, 5, 6].filter(v => ownsVeh(me, v)).map(v => { const n = capCount(v), full = n >= BAL.capMax;
+    UI.stips['cap' + v] = { t: MECHS[v].name + '合体胶囊', d: `在机甲里按 J（触屏点武器键）：${MECHS[v].name}从天而降变成${FUS_MOD[v]}，和你合体（单人 ${BAL.capT} 秒，双人 ${BAL.capT2} 秒）。整台归你控制，G 放合体技。每种最多带 ${BAL.capMax} 个。` };
+    return `<div class="si${n ? ' own' : ''}${first === v ? ' nx' : ''}" data-k="cap${v}"><b>${MECHS[v].name}</b><em>×${n}${first === v ? ' · 下一个' : ''}</em>${n && first !== v ? `<button class="sbtn go" data-cn="${v}"><b>先用</b></button>` : ''}<button class="sbtn${ok && !full ? '' : ' no'}" data-cap="${v}"><b>${full ? '满了' : '合成'}</b><span>${costText(BAL.capCost)}</span></button></div>`; }).join(''); }
 /* (round 22) 装备: pick the 4 quick weapons and the default vehicle; works anywhere */
 function openKit() { if (!W || W.over) return; UI.kitSlot = UI.kitSlot || 0; renderKit(); $('kit').classList.remove('hidden'); toggleWpick(false); sfx('click'); }
 function closeKit() { $('kit').classList.add('hidden'); }

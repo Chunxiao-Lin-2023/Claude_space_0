@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   let ok = true; const check = (n, c, v) => { console.log((c ? 'PASS ' : 'FAIL ') + n, v || ''); if (!c) ok = false; };
   const c = await b.newContext({ viewport: { width: 500, height: 360 } }); await c.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const p = await c.newPage(); p.setDefaultTimeout(240000); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready);
+  await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready); await p.evaluate(() => { window.__dbg.noAsm = true; });
   await p.evaluate(() => (SET.mode = 'classic', SET.map = 'town', SET.bconf = 0, $('soloBtn').click())); await p.waitForFunction(() => W && W.t > 0.5);
   await p.evaluate(() => { window.requestAnimationFrame = () => 0; window.__dbg.skipDraw = true;
     // helpers: an open spot under the sky and a spot indoors, both walkable
@@ -25,8 +25,8 @@ const { chromium } = require('playwright');
   let s = await S(() => { const me = mech(4), out = {}; W.bps = ['c2', 'c3']; out.solo = capN();
     const q = mkPlayer(1, 'B'); W.p.push(q); out.duo = capN(); const cells = []; for (let i = 0; i < W.blk.length && cells.length < 200; i++) { const b = W.blk[i]; if (b && B[b] && B[b].spot && SPOTS[B[b].spot] && !SPOTS[B[b].spot].bp && !W.srch.has(i)) cells.push(i); }
     W.capN = BAL.capPity; for (const c of cells.slice(0, 120)) completeUse(me, { k: 'spot', i: c }); out.duoDrop = W.bps.filter(b => b[0] === 'c').length; out.kept = W.bps.join('|');
-    evs.length = 0; doAct(me, 'fuse'); out.duoJ = !W.fus || !W.fus.v; q.gone = true; out.back = capN(); W.p.pop(); return out; });
-  check('capsules: usable alone; with two players none show, none drop, J does not use one; back alone they are still there', s.solo === 2 && s.duo === 0 && s.duoDrop === 2 && s.duoJ && s.back === 2, JSON.stringify(s));
+    evs.length = 0; doAct(me, 'fuse'); out.duoJ = !!(W.fus && W.fus.v && W.fus.left === 15); if (W.fus) fuseSplit(W.fus, 'x'); q.gone = true; out.back = capN(); W.p.pop(); return out; });
+  check('capsules (round 47): shown with two players too, searches never drop them, J uses one for 15 s', s.solo === 2 && s.duo === 2 && s.duoDrop === 2 && s.duoJ && s.back === 1, JSON.stringify(s));
   // 铁卫: pound, pound, rocket fist
   s = await S(() => { const me = mech(4), out = {}; const z1 = zAt(me, 2.0, 0), far = [zAt(me, 7.5, 0, 500), zAt(me, 7.8, 1.0, 500), zAt(me, 8.2, -0.9, 500)];
     const hp = () => Math.round(1e5 - z1.hp); const blows = [];

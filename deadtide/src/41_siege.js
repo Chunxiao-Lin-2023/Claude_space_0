@@ -105,7 +105,7 @@ function siegeBlueprint(kind, sure) {
   if (!isSiege()) return '';
   const O = W.obj, left = BP_LIST.filter(k => !O.bp.includes(k));
   if (!left.length || (!sure && !(rand() < (SIEGE.bpOdds[kind] || 0)))) return '';
-  const k = left[Math.floor(rand() * left.length)]; O.bp.push(k); objChanged();
+  const k = left[Math.floor(rand() * left.length)]; O.bp.push(k); objChanged(); syncBP(); /* (round 47) a vehicle blueprint builds it at once */
   modeSay('找到蓝图：' + bpName(k) + (typeof k === 'number' ? '（道具栏里解锁了）' : '（商店 → 载具 里能造了）'), '#7fd0ff', true);
   return '蓝图·' + bpName(k);
 }

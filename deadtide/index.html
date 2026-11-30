@@ -220,6 +220,25 @@ body:not(.touch) .tch{display:none}
 .modal .card{width:min(560px,96vw);max-height:calc(100dvh - 16px);overflow:auto;display:flex;flex-direction:column;gap:10px;margin:auto}
 .modal h3{margin:0;font-family:var(--title);font-weight:400;font-size:30px;letter-spacing:.06em;color:var(--amber)}
 .clist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* (round 47) the compact shop: a jump bar, then sections of one-line items in two columns */
+.clist .sjump{grid-column:1/-1;position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:2px 0 6px;background:linear-gradient(rgba(16,15,14,.97),rgba(16,15,14,.9))}
+.clist .sjump button{min-height:30px;padding:3px 12px;font-size:13px}
+.clist .sjump span{margin-left:auto;font-size:11px;color:var(--sub)}
+.clist .ssec{grid-column:1/-1;display:flex;flex-direction:column;gap:5px;scroll-margin-top:44px}
+.clist .ssec h4{margin:2px 0 0;font-size:14px;color:var(--amber);display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.clist .ssec h4 em{font-style:normal;font-size:11px;color:var(--sub);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clist .sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.clist .sgrid.one{grid-template-columns:1fr}
+.clist .si{display:flex;align-items:center;gap:8px;min-height:38px;padding:3px 5px 3px 9px;border-radius:5px;background:rgba(255,255,255,.035);border-left:3px solid #5d6670;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.clist .si.own{border-left-color:#7dc88c}
+.clist .si.lo{border-left-color:#e2483d}.clist .si.lo em{color:#ff8a7a}
+.clist .si.nx{background:rgba(255,208,64,.09)}
+.clist .si b{font-size:13.5px;white-space:nowrap}
+.clist .si em{flex:1;min-width:0;font-style:normal;font-size:11.5px;color:#bfe3c6;font-family:var(--num);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clist .si .sbtn{flex:none;min-width:0!important;min-height:30px;padding:2px 9px;margin:0;align-self:center}
+.clist .si .sbtn b{font-size:12.5px}
+.clist .ssec .sres{margin:0}
+@media (max-width:640px){.clist .sgrid{grid-template-columns:1fr}}
 .modal .card.shop,.modal .card.kitc{width:min(720px,96vw)}
 .ctabs{display:flex;gap:6px;flex-wrap:wrap}.ctabs button{flex:1;min-height:40px;font-size:14px}.ctabs button.sel{border-color:var(--amber);color:var(--amber);background:rgba(255,179,71,.14)}
 .sc{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03)}
@@ -735,7 +754,7 @@ body:not(.touch) #hTL .items{flex-wrap:wrap;gap:1px 10px}body:not(.touch):not([d
       <p class="hsub">点标题展开 · 触屏随时点右上角「?」看按键说明</p>
       <details open><summary>目标</summary>标题页点「模式」选玩法和地图：<b>尸城求生</b>（默认）丧尸占了半座城——红色标记的楼里睡着尸群（头上「z」）：你在它视线里待久了它会察觉（「?」越变越大，背对你的察觉得慢），开枪会把附近的吵醒（隔着墙听得小一半，弩几乎没声），<b>用刀能悄悄一刀解决睡着的丧尸</b>；清掉一栋楼拿图纸箱和奖励，任何地方都能就地建造临时据点；箱子里能搜到<b>蓝图</b>，解锁砖墙、钢墙、拒马、铁丝网、捕兽夹、探照灯、地雷、机枪塔和四种载具（见「载具」）；搜刮收获翻倍，地上到处有弹药盒；每夜到点就天亮，撑过 10 夜获胜。<b>经典守夜</b>撑过 15 夜；<b>修车逃离</b>找齐 6 个零件修好卡车；<b>摧毁尸巢</b>炸掉 5 个尸巢和母巢；<b>信号塔</b>守住 4 座塔的校准再等直升机；<b>抢空投</b>集齐 6 个空投信标后守住撤离点；<b>尸王狩猎</b>击杀 4 只尸王。当前目标显示在屏幕上方，屏幕边的箭头和大地图（点小地图 / 按 M）指路。所有人同时倒下就失败。丧尸会一路追着离它最近的人，挡路的墙会被砸开。</details>
       <details><summary>丧尸</summary>游荡者、疾跑者、攀爬者（翻墙）、喷吐者（吐酸）、重锤（拆墙）、巨尸（血月），还有成群的尸犬、贴地的爬行尸、死了会炸开（连墙一起炸）的爆尸、会尖叫让周围丧尸发狂并引来更多丧尸的尖叫者、正面打不动的防暴尸（绕到侧面后面，或者用狙击枪、弩、火、炸药）。</details>
-      <details><summary>武器和装备</summary>每把枪有自己的用处（切枪时会提示一句）：<b>手枪</b>子弹无限、准，伤害最低；<b>霰弹枪</b>近身清群；<b>步枪</b>持续火力；<b>狙击枪</b>打精英，穿 5 只；<b>弩</b>几乎没声音、钉住丧尸；<b>喷火器</b>堵门，火会传；<b>榴弹发射器</b>炸一片。<br><b>快捷武器</b>：在「装备」（电脑按 <kbd>I</kbd>，触屏拖武器键选「装备…」）里选 4 把放进快捷栏，电脑 <kbd>1</kbd>–<kbd>4</kbd> 切换、<kbd>Z</kbd> 切回上一把。<br><b>近战</b>：刀或<b>防暴盾</b>（商店 → 武器 里买，二选一，<kbd>X</kbd> / 触屏在「刀 / 盾」键上滑一下切换）。盾推：把前面一片丧尸（最多 8 只）推开约 3 格、晕 1 秒；拿着盾时正面挨打少受一半。<br><b>手雷</b>：电脑按住 <kbd>G</kbd> 会在光标处显示落点圈（爆炸范围），松开扔；触屏点一下自动扔向射程内最大的尸堆，拖动手雷键放落点圈，松手扔。</details>
+      <details><summary>武器和装备</summary>每把枪有自己的用处（切枪时会提示一句）：<b>手枪</b>子弹无限、准，伤害最低；<b>霰弹枪</b>近身清群；<b>步枪</b>持续火力；<b>狙击枪</b>打精英，穿 5 只；<b>弩</b>几乎没声音、钉住丧尸；<b>喷火器</b>堵门，火会传；<b>榴弹发射器</b>炸一片。<br><b>快捷武器</b>：在「装备」（电脑按 <kbd>I</kbd>，触屏拖武器键选「装备…」）里选 4 把放进快捷栏，电脑 <kbd>1</kbd>–<kbd>4</kbd> 切换、<kbd>Z</kbd> 切回上一把。<br><b>近战</b>：刀（右键 / <kbd>V</kbd>）。<br><b>枪怎么来</b>：手枪、霰弹枪开局就有；其余的搜东西时找<b>蓝图</b>（大约 7%，最多 16 次必出，便宜的先出），找到就自动造好，人人一把、带一些弹药。载具也一样：找到蓝图就自动造好。商店只卖弹药、医疗包、手雷、载具维护、合体胶囊和装改装图纸。<br><b>手雷</b>：电脑按住 <kbd>G</kbd> 会在光标处显示落点圈（爆炸范围），松开扔；触屏点一下自动扔向射程内最大的尸堆，拖动手雷键放落点圈，松手扔。</details>
       <details><summary>商店</summary>在任何建筑里（或营地）按 <kbd>C</kbd> / 点「商店」。分四栏：<b>武器 · 弹药</b>（一把枪和它的子弹在同一张卡上）、<b>道具</b>（四种手雷、医疗包）；放置类道具不在商店，见下面「道具」、<b>载具</b>、<b>强化</b>。材料全队共用，买到的东西归你。</details>
       <details><summary>道具（建造）</summary>按 <kbd>B</kbd> / 点「道具」拿出道具栏：<b>墙、地板、梯子、门、掩体（木板路障 / 射击栅栏）、陷阱（铁丝网 / 地雷）、炮塔（机枪 / 霰弹 / 狙击）、跳板</b>，同类的合在一格——<b>再点一次同一格（或点上面的小条）换材料</b>，比如木墙 → 砖墙 → 钢墙。放下去不分朝向：梯子会自己贴到能爬上去的那面墙。指哪放哪，按住拖动放一排；放一个扣一份材料，右键 / 「拆除」拆掉退一半。墙、地板、梯子、门只能在营地周围的黄框里放（尸城求生哪都能放）；<b>掩体、陷阱、地雷、机枪塔、探照灯、跳板哪都能放</b>（尸城求生里掩体、陷阱、炮塔要先找到蓝图；墙、地板、门、梯子都不用）。方块要有支撑，断了会连锁坍塌。楼上最外圈的墙是半人高的矮墙，能探身往下打。<br><b>跳板</b>：踩上去把你朝走的方向弹出约 5 格，前面有矮楼顶（最多高 2 层）就弹上去，用一次就没——被围住时的逃生道具。</details>
       <details><summary>载具</summary><b>自行车</b>快 70%，没有发动机（攻楼时不会吵醒楼里的丧尸，别的车会），泥地不减速；骑着开枪射速不降、伤害 +15%，骑起来时 40% 的攻击能闪开；<b>摩托车</b>快 90%，后座带一个队友；<b>货运三轮</b>坐在车上就能搜东西（够得更远、时间减半、材料 +50%）；<b>装甲车</b>车里的人（含后座）受到的伤害只剩 30%，3 秒没挨打每秒回 4 血，撞丧尸 70 伤害并撞倒，后座带一个队友、从射击孔开枪射速不降；<b>旋翼机</b>会飞，越过屋顶和尸群（丧尸咬不到，喷吐者还能打到），只能在地面或楼顶起飞（头顶不能有屋顶），一箱油飞 60 秒，没满随时能加（商店「载具」栏一键加满，或在有屋顶的房间里按 <kbd>F</kbd>），飞着用机头下的机枪打（机上自己的子弹，商店「武器 · 弹药」里买，最多存 500 发），手里的枪不能用，手雷能扔；后座能带一个队友（上去后旋翼空转约 1 秒，队友这时按 <kbd>T</kbd> 上来），后座的人能开枪；再按 <kbd>T</kbd> 降落，没油会自己降落；<b>坦克</b>自带炮塔，开火打炮弹（打到哪炸到哪，120 伤害、半径 2.3，1.6 秒一发；炮弹在商店「武器 · 弹药」栏买，车里最多 200 发），受到的伤害只剩 20%，撞开丧尸，但慢、太大进不了楼（有屋顶的地方开不进去）。<b>变形成机甲</b>：骑车时按 <kbd>X</kbd>（触屏：骑车时「刀」键变成「变形」），1 秒后载具站起来变成机甲，再按变回。每种载具一台：自行车→疾风（最快，机枪不用换弹、浮游炮放 10 台悬浮机枪）、摩托→赤刃（臂刃下劈、冲斩）、三轮→工蜂（一次扔 3 个快递、快递雨倾泻 36 个，能搜刮）、装甲车→铁卫（矮壮长臂：左拳、右拳捶地，第三下射出火箭拳炸一片，掀地把周围 7 格的丧尸掀飞，最耐打）、旋翼机→苍隼（火箭弹，技能键起飞 / 降落一直飞，飞着一次齐射 3 发）、坦克→重炮（手臂炮、齐射用炮弹）。机甲会把路上的石头、灌木、栅栏踩平。开火 = 出拳，手雷键 = 技能；装甲打光或电用完会变回载具，装甲和电下车后慢慢恢复，商店「载具」栏能马上修好 / 充满；屋顶下站不起来。在商店「载具」栏或「装备」里选一辆当默认：<kbd>T</kbd> / 点「载具」就上这辆，再按下车；<kbd>Shift</kbd>+<kbd>T</kbd> / 长按「载具」换车。车上也能开枪，只是射速慢（司机 40%、后座 70%；自行车 80%），准度不变。<br><b>怪兽</b>：第 5 夜起隔夜出现（第 11 夜起两只），血很厚，每种有自己的大招，放之前地上会有红色范围提示、身上发光——<b>裂颚兽</b>喷酸（扇形）、<b>钢尾兽</b>甩尾（一圈）或低头冲锋（一条线）、<b>掘地兽</b>钻地从你脚下冒出来还带爬行尸。蓄力时用震地、爆破手雷等把它震晕能打断。</details>
@@ -744,7 +763,7 @@ body:not(.touch) #hTL .items{flex-wrap:wrap;gap:1px 10px}body:not(.touch):not([d
       <details><summary>蓝图与改装</summary>商店里的<b>「蓝图」</b>页列出这个模式的全部蓝图：绿色 ✓ 是已经有了，黄色 ◆ 是找到了还没装，灰色是还没找到；最上面是总进度。新开一局时在「模式 / 地图」里选 <b>2 种开局载具</b>（默认自行车 + 货运三轮），其它载具要找到它的<b>蓝图</b>才能造（尸城求生照旧用它自己的载具 / 建筑蓝图，但机甲、枪械、战甲图纸一样会搜到）。搜箱子 / 车 / 柜子时偶尔会翻出蓝图（大约二十个里有一张）：<b>载具蓝图</b>找到就解锁；<b>机甲强化图纸</b>和<b>枪械改装图纸</b>要在商店里花钢材和零件装上，每种最多 3 级，每一级都能在模型上看到变化，每台机甲各有一套：疾风 护甲套件 → 双联机枪 + 推进器 → 极速尾翼；赤刃 大铠 → 燃烧的妖刀 + 旗指物 → 新月前立 + 鬼火；工蜂 安全帽 → 快递无人机 → 蜂后翅膀；铁卫 塔盾 → 液压重拳 → 金角；苍隼 流线座舱 → 腰挂导弹 → 光翼 + 尾羽；重炮 反应装甲 → 主炮 → 雷达。第 1 级更耐打，第 2 级更痛，第 3 级两样都再加。枪：1 级扩容弹匣（弹匣 ×1.4，枪身变橄榄绿）→ 2 级双持（左手再拿一把，一次 2 发、每发 ×0.6，枪身变蓝、青色弹道）→ 3 级进化成终极形态（金色，弹匣 ×1.7，双持每发 ×0.55）：手枪 = 两台悬浮无人机跟着你打，你停手时它们自己打附近的丧尸；霰弹枪 = 右肩霰弹炮；步枪 = 肩扛重机枪；狙击枪 = 电磁轨道炮（一条线全打穿、无视防暴盾）；弩 = 分裂弩箭（飞出 3.5 格后散成 5 支）；喷火器 = 长龙火鞭（13 格长的火线，甩动瞄准就能横扫，扫过的地面烧一会儿）；榴弹发射器 = 背部火箭巢（每次再打 2 枚火箭）。<br><b>等身战甲</b>：图纸里还有六件战甲（头盔、胸甲、肩甲、护臂、腿甲、动力背包），谁在商店里「穿上」就归谁（自己已有的留给队友），每件花钢材 18、零件 14：头盔视野 +3 格、受伤 −5%，胸甲受伤 −20%，肩甲被击退减半、受伤 −8%，护臂换弹快 25%、射速 +10%，腿甲步行快 12%，动力背包生命上限 +40、4 秒没挨打就每秒回 3 血；穿齐六件受伤再 −10%、怪兽和能力者打你再 −15%（全套合计约少挨 37% 的伤害，打怪兽约少 47%），战甲上的光纹全亮。穿了哪件，人物身上就多哪件。另外，弹匣打空会自动换弹。</details>
       <details><summary>机甲被控制</summary>机甲打得更狠、更扛打，但大块头和特殊丧尸会想办法困住它（只对机甲 / 神兽有效，步行不受影响），每种都有预警、也都有办法：<b>硬直</b>（重锤震地 / 冲撞、怪兽甩尾 / 冲锋 / 扑击 / 巨石 / 钻出、翼龙俯冲；0.6–1 秒不能动也不能出招）——看到地上的红圈和冲撞预警就走开；<b>减速</b>（喷吐者酸液、裂颚兽酸息、毒液尸王的毒池）——离开酸液；<b>破甲</b>（防暴尸、钢尾兽甩尾；6 秒内机甲挨打 +25%）——先打掉它；<b>扒住</b>（攀爬者跳到机甲上，最多 3 只，每只慢 15% 还一直挠装甲）——普攻甩掉一只，放技能 / 变形 / 进化全部甩掉。同一种控制 5 秒内再中只有一半时间；进化成神兽的瞬间解除所有控制。被控制时机甲头顶会写出来。<br>步行和开车：丧尸要贴着你一小会儿（约 0.45 秒）才咬得到，从旁边擦过、开着车冲过去都不会挨咬。</details>
       <details><summary>双人合体</summary>所有模式规则一样。两个人都在机甲形态、离得够近（4.5 格内）时，一个人按 <b>J</b>（触屏点「合体」）请求，另一个人 8 秒内也按 J，或点屏幕中间弹出的「同意合体」（触屏右下角的武器键这时也会发金光、写「同意」；不想合就点「不了」，对方会收到）就合体：先请求的那台做本体（×1.15，同种 ×1.25），另一台跳到空中拆开，零件一件件扣到本体身上（分离式盔甲）——<b>疾风</b>：加特林装到本体空着的那只手上（换掉拳头），车轮变成小腿上的轮滑（合体不减速），红围巾、天线；<b>赤刃</b>：太刀从护臂里伸出来变成臂刃，大袖、新月前立、草摺；<b>工蜂</b>：唯一整台缩小，坐在本体空手那边的肩膀上扔快递（两台工蜂合体时不坐肩：一双腿上两个上半身，背后再伸出一对手臂举着快递，脚踩风火轮）；<b>铁卫</b>：竖着的大塔盾（近处举起来砸，远处像回旋镖扔出去再飞回来；盾在手上时正面挨打 ×0.6），重肩甲、胸甲、护膝；<b>苍隼</b>：背后的翅膀、尾翼、小腿喷口；<b>重炮</b>：两门肩炮、反应装甲（挨打再 ×0.9）、测距镜。<br><b>驾驶</b>：移动 + 本体主手的普攻；<b>炮手</b>：零件那只手 / 肩炮 / 翅膀的普攻（自己瞄，副手在本侧能转 ±120°，打身后会变成反手招）+ <b>合体技</b>：每种组合一个专属融合技（比如疾风 + 赤刃「浮游刃阵」、铁卫 + 重炮「地震炮」），两台同种合体时大招变异（「满天星」「修罗六连斩」「蜂王巢」「不动明王」「流星雨」「攻城炮」），冷却 18 秒（变异 22 秒），放的时候两人普攻暂停。<br><b>带苍隼</b>：和疾风 / 赤刃 / 工蜂（或两台苍隼）合体，两人打中丧尸会攒「翼能」，满了自动起飞 4 秒（赤刃挥出刀光波、疾风低空扫射、工蜂从天上砸快递），然后俯冲到驾驶瞄准的地方放落地技；和铁卫 / 重炮合体太重飞不起来，翅膀改成滑行（×1.05），苍隼那边每第 4 下扇出一道旋风把丧尸吸成一团。<br>按 <b>K</b>（触屏点「换手」）两人交换驾驶和炮手。两台的装甲合成一条（总量 ×0.9，同种 ×1.035），挨打再 ×0.8，打丧尸伤害 ×1.2（同种 ×1.35），驾驶员和炮手都不会受伤；按 <b>X</b> 或再按 J 解除，各自按剩下的比例分回装甲；合体装甲被打穿就散开，两台都要修。任何一台没电也会解除。合体胶囊只在单人时掉落和使用。</details>
-      <details><summary>合体胶囊（一个人也能合体）</summary>在 <b>商店 → 载具</b> 里用材料合成<b>合体胶囊</b>（每个 15 钢材 + 12 零件，只能合成你已经造出来的机甲，最多带 4 个；只在单人时用），每个装着一台机甲。在机甲形态、旁边没有能合体的队友时按 <b>J</b>（触屏点武器键「合体 · 胶囊」）：那台机甲装在胶囊里从天而降，砸进你的机体变成模块，合体 30 秒。合体装甲 = (你现在的装甲 + 胶囊机甲满装甲) × 0.9，伤害 ×1.2，名字、模块外观和双人合体一样。整台都归你控制：<b>开火</b>时本体和模块两种普攻一起打你瞄的地方（各有各的冷却），<b>G</b> 放合体技（两台的技能一起）。时间到、没电、装甲打穿或按 X / J 就解除。商店 → 载具 里能看到身上的胶囊，点「先用这个」换下一个要用的。</details>
+      <details><summary>合体胶囊（不用队友也能合体）</summary>在 <b>商店 → 合体胶囊</b> 里用材料合成<b>合体胶囊</b>（每个 15 钢材 + 12 零件，只能合成你已经有的机甲，每种最多带 10 个；双人时也能用，但只合体 15 秒，而且同一时间只能有一台合体机甲），每个装着一台机甲。在机甲形态、旁边没有能合体的队友时按 <b>J</b>（触屏点武器键「合体 · 胶囊」）：那台机甲装在胶囊里从天而降，砸进你的机体变成模块，合体 30 秒（双人 15 秒）。合体装甲 = (你现在的装甲 + 胶囊机甲满装甲) × 0.9，伤害 ×1.2，名字、模块外观和双人合体一样。整台都归你控制：<b>开火</b>时本体和模块两种普攻一起打你瞄的地方（各有各的冷却），<b>G</b> 放合体技（两台的技能一起）。时间到、没电、装甲打穿或按 X / J 就解除。商店 → 合体胶囊 里能看到每种带了几个，点「先用」换下一个要用的。</details>
       <details><summary>上高地</summary>高一层的土坡 / 废墟边：朝它一直走，角色会自己攀上去（机甲也行，汽车坦克要走坡道）。坡道比以前多。万一卡进墙里或地形里，过一下会自动把你挪到最近能站的地方。</details>
       <details><summary>第二形态</summary>有了载具以后，不管步行、开车还是机甲，杀丧尸都会攒<b>进化槽</b>（一只 4%，大块头 / 能力者 15%，怪兽 40%），最多能存到 500%（每 100% 能变 22 秒，打怪兽时小怪清完了也能撑住；变回来剩下的还留着），满 100% 后在机甲形态<b>长按 X</b>（触屏长按变形键，满了会发光）进化成神兽（点一下 X 还是变回载具），期间再杀敌能多撑一会，装甲回 30%（30 秒内一次），进化瞬间把身边的丧尸震开。神兽形态点 X 变回机甲，<b>长按 X</b> 直接变回载具。<br><b>青蛇</b>（自行车）最快、35% 闪避，只用尾巴：两下甩尾横扫一圈、第三下尾巴砸地，都能打晕，技能毒雾；<b>赤龙</b>（摩托）按住喷火，技能龙腾冲 10 格；<b>玉兔</b>（三轮）最耐打，两只长耳朵像鞭子一样往前抽、第三下转一圈，技能月落砸出大坑；<b>玄龟</b>（装甲车）最硬、身边队友减伤 40%，缩壳往前冲撞，技能旋甲刀枪不入；<b>火凤</b>（旋翼机）一直飞，扇翅从翅尖射出火羽，技能涅槃回装甲还给队友回血；<b>铁熊</b>（坦克）前面有丧尸就先肩撞冲过去再一掌拍下，第三下扑过去双掌砸地，杀敌回装甲，技能熊吼震住一片并狂暴。</details>
       <details><summary>怪兽</summary>第 5 夜起隔夜来一只（第 11 夜起两只，每只血少一些）。每个大招都有红色预警，放完会露出<b>破绽</b>（双倍伤害）：喷完酸会喘气、甩尾后站不稳、冲锋撞到结实的墙会晕 3 秒、钻地冒出来会卡住、扑击落地会僵住；预警时打出足够伤害（或用机甲重击 / 爆炸晕住）能直接<b>打断</b>。裂颚兽会远距离<b>扑过来</b>（落点有红圈），钢尾兽会<b>扔巨石</b>（能砸墙），掘地兽会放一排<b>地刺</b>（红线）。怪兽能撞烂木墙木门，砖墙以上的楼里它进不来，但会用远程招数打你。血少于一半会<b>暴怒</b>：吼一声把人震开，技能更快。第 7 夜起还可能来会飞的<b>翼龙兽</b>：在高空盘旋（枪、火箭、旋翼机打得到），沿红线<b>俯冲</b>后会落地僵住（这时近身打），往你要去的地方<b>洒酸</b>（落在屋顶上会腐蚀屋顶），人聚在它下面时会<b>扇风</b>把人吹开；预警时打出足够伤害能把它<b>打下来</b>，在地上躺 3 秒。</details>
@@ -5168,7 +5187,7 @@ const ZT = {
   shade: { name: '隐身者', hp: 420, spd: 1.5, r: 0.35, h: 1.6, dmg: 12, bdmg: 10, cd: 0.9, sc: 1.55, look: 'walker', skin: '#50505e', elite: { k: 'cloak', cd: 6, col: '#c0c0e0', tip: '隐身摸到你身边偷袭，留意空气里的扭曲，附近炸一下就现形' } },
 };
 const ELITES = ['blinker', 'caller', 'warden', 'shade'];
-const BUILD_TAG = '第 46 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
+const BUILD_TAG = '第 47 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
 // aim assist (SET.assist): fire-button lock range (x weapon range), lock-on time before it fires, spread while auto-aimed, mouse/finger magnet
 const PORT = 1.25; // firing port: your own shots pass a wall / door you built if it is this close to you
 const ASSIST = [{ name: '关', range: 0, acq: 0, spread: 1, mag: 0 }, { name: '标准', range: 0.75, acq: 0.3, spread: 1.5, mag: 1 }, { name: '强', range: 1, acq: 0, spread: 1, mag: 1 }];
@@ -5307,7 +5326,7 @@ const BAL = {
   smokeR: 3.8, smokeT: 10, smokeConf: 1.2,                      // smoke: zombies in the cloud lose you, wander and don't bite (and for 1.2 s after leaving)
   blastR: 4.4, blastDmg: 70, blastKB: 24, blastStun: 1.6,       // blast: little damage, throws everything out of the way (clears a path)
   tankDmg: 120, tankR: 2.3, tankRate: 1.45, /* (round 36b) 1.6 → 1.45 */ tankRange: 20, tankCap: 200, tankStart: 100, // (round 31) tank cannon: a shell that bursts where it hits
-  mechBat: 120, mechLow: 20, mechPass: 0.1, evoPass: 0.05, biteWU: 0.45, biteDrive: 2.2, bpOdds: 0.035, bpPity: 32, aaZ: 5.8, aaR: 10, aaMul: 0.8, aaSpd: 24, /* (round 44) anti-air: melee reaches flyers up to 5.8 above; a flyer out of reach (≤ 10) gets a thrown shot ×0.8 */ fStormT: 2.2, fStormD: 9, fStormPull: 10, fStormSpd: 9, fStormDmg: 15, fStormR: 5.5, fStormHit: 360, /* (round 45) 风暴陨击 (铁卫 + 苍隼): tornado 2.2 s on the aim point (≤ 9), pulls from 10 at ≥ 9×0.6 /s, 15 / 0.5 s, lifts within 3; landing r 5.5, 360 */ fUltCd: 18, fUltCdS: 22, /* (round 43) fusion ultimates: 18 s (a mutated same-kind one 22 s) */ fFlyT: 4, fDiveR: 8, fWaveL: 8, fWaveMul: 0.7, fGlide: 1.05, fWhirlR: 8, fWhirlT: 2.5, fWhirlPull: 3.5, fWhirlDmg: 10, /* (round 43) 苍隼 fusions: 4 s in the air, a dive ≤ 8 tiles, the blade wave 8 × 0.7; heavy ones glide ×1.05, a whirlwind ≤ 8 away for 2.5 s pulling in 3.5, 10 / 0.5 s */ fShield: 0.6, fShieldArc: 1.05, fReact: 0.9, fBackArc: 2.1, sbNear: 3.5, sbRange: 10, sbR: 2.6, sbT: 1.2, sbMul: 0.74, /* (round 43) fusion parts: the tower shield ×0.6 from the front ±60°, 重炮's reactive armour ×0.9, the partner's arm strikes behind past 120°; shield slam within 3.5 (r 2.6), boomerang to 10 and back in 1.2 s (70 = 95 × 0.74 per pass) */ bearSee: 4, bearLunge: 2.5, bearLunge3: 3.5, bearRam: 0.5, /* (round 43) 铁熊 charges only at a zombie within 4, 2.5 tiles (the pounce 3.5), ×0.5 to what it rams */ rfRange: 9, rfMul: 1.4, rfR: 2.4, rfKB: 9, rfBack: 0.5, /* (round 43) 铁卫's rocket fist: reach, × its blow, burst radius, knock-back, time to come back */ arrowSpd: 24, arrowRange: 18, bowLock: 0.55, bowFire: 0.9, gooWind: 0.7, gooFly: 0.95, gooR: 1.7, gooT: 5, gooSlow: 0.5, slamRise: 0.35, slamHit: 0.95, slamR: 1.9, slamStuck: 1.7, slamKB: 7, gargStone: 0.3, gargOpen: 1.5, /* (round 41) the new flyers */ capOdds: 0.03, capPity: 45, capMax: 4, capT: 30, capCost: { steel: 15, parts: 12 }, /* (round 46) capsules are made in the shop now (not found), so a fusion is shorter: 45 → 30 s */ /* (round 40d) fusion capsules: 3% of searches (at the latest every 45th) while someone has a mech, hold 4, a fusion lasts 45 s */ /* (round 38j) a search finds a blueprint 3.5% of the time, at the latest every 32 searches (≈ one in 20) */ mechDmg: 1.5, mechTough: 1.5, bigHp: 1.25, /* (round 38g) mechs / beasts hit 1.5× harder and lose hull 1.5× slower; (round 38h) only 怪兽 get more hp (1.5 → 1.25, and 尸王 / 巨尸 / 能力者 back to 1): the control skills carry the difficulty now. Everything that isn't a mech does ×bigHp to a 怪兽, so on foot nothing changes */ /* (round 38g) on foot / in a vehicle a zombie must hold on 0.45 s before the first bite; a vehicle moving faster than 2.2 isn't bitten */ /* (round 38f) in beast form only half as much gets through to the pilot */ mechRegen: 0.015, batRegen: 0.4, xformT: 1.0, // (round 34b) mech energy (s), low warning, share of a hit the pilot still feels, hull / energy coming back while not a mech (/s), transform time
+  mechBat: 120, mechLow: 20, mechPass: 0.1, evoPass: 0.05, biteWU: 0.45, biteDrive: 2.2, bpOdds: 0.035, bpPity: 32, gbpOdds: 0.07, gbpPity: 16, /* (round 47) gun blueprints: their own odds / pity */ aaZ: 5.8, aaR: 10, aaMul: 0.8, aaSpd: 24, /* (round 44) anti-air: melee reaches flyers up to 5.8 above; a flyer out of reach (≤ 10) gets a thrown shot ×0.8 */ fStormT: 2.2, fStormD: 9, fStormPull: 10, fStormSpd: 9, fStormDmg: 15, fStormR: 5.5, fStormHit: 360, /* (round 45) 风暴陨击 (铁卫 + 苍隼): tornado 2.2 s on the aim point (≤ 9), pulls from 10 at ≥ 9×0.6 /s, 15 / 0.5 s, lifts within 3; landing r 5.5, 360 */ fusAsm: 3.0, fusAsmR: 5.5, fusAsmDmg: 80, /* (round 47) the assembly cut-in: 3 s held still and invulnerable, then a shock wave r 5.5, up to 80 */ fUltCd: 18, fUltCdS: 22, /* (round 43) fusion ultimates: 18 s (a mutated same-kind one 22 s) */ fFlyT: 4, fDiveR: 8, fWaveL: 8, fWaveMul: 0.7, fGlide: 1.05, fWhirlR: 8, fWhirlT: 2.5, fWhirlPull: 3.5, fWhirlDmg: 10, /* (round 43) 苍隼 fusions: 4 s in the air, a dive ≤ 8 tiles, the blade wave 8 × 0.7; heavy ones glide ×1.05, a whirlwind ≤ 8 away for 2.5 s pulling in 3.5, 10 / 0.5 s */ fShield: 0.6, fShieldArc: 1.05, fReact: 0.9, fBackArc: 2.1, sbNear: 3.5, sbRange: 10, sbR: 2.6, sbT: 1.2, sbMul: 0.74, /* (round 43) fusion parts: the tower shield ×0.6 from the front ±60°, 重炮's reactive armour ×0.9, the partner's arm strikes behind past 120°; shield slam within 3.5 (r 2.6), boomerang to 10 and back in 1.2 s (70 = 95 × 0.74 per pass) */ bearSee: 4, bearLunge: 2.5, bearLunge3: 3.5, bearRam: 0.5, /* (round 43) 铁熊 charges only at a zombie within 4, 2.5 tiles (the pounce 3.5), ×0.5 to what it rams */ rfRange: 9, rfMul: 1.4, rfR: 2.4, rfKB: 9, rfBack: 0.5, /* (round 43) 铁卫's rocket fist: reach, × its blow, burst radius, knock-back, time to come back */ arrowSpd: 24, arrowRange: 18, bowLock: 0.55, bowFire: 0.9, gooWind: 0.7, gooFly: 0.95, gooR: 1.7, gooT: 5, gooSlow: 0.5, slamRise: 0.35, slamHit: 0.95, slamR: 1.9, slamStuck: 1.7, slamKB: 7, gargStone: 0.3, gargOpen: 1.5, /* (round 41) the new flyers */ capOdds: 0.03, capPity: 45, capMax: 10, /* (round 47) per kind (was 4 in all) */ capT: 30, capT2: 15, capCost: { steel: 15, parts: 12 }, /* (round 47) with two players a capsule fusion lasts 15 s */ /* (round 46) capsules are made in the shop now (not found), so a fusion is shorter: 45 → 30 s */ /* (round 40d) fusion capsules: 3% of searches (at the latest every 45th) while someone has a mech, hold 4, a fusion lasts 45 s */ /* (round 38j) a search finds a blueprint 3.5% of the time, at the latest every 32 searches (≈ one in 20) */ mechDmg: 1.5, mechTough: 1.5, bigHp: 1.25, /* (round 38g) mechs / beasts hit 1.5× harder and lose hull 1.5× slower; (round 38h) only 怪兽 get more hp (1.5 → 1.25, and 尸王 / 巨尸 / 能力者 back to 1): the control skills carry the difficulty now. Everything that isn't a mech does ×bigHp to a 怪兽, so on foot nothing changes */ /* (round 38g) on foot / in a vehicle a zombie must hold on 0.45 s before the first bite; a vehicle moving faster than 2.2 isn't bitten */ /* (round 38f) in beast form only half as much gets through to the pilot */ mechRegen: 0.015, batRegen: 0.4, xformT: 1.0, // (round 34b) mech energy (s), low warning, share of a hit the pilot still feels, hull / energy coming back while not a mech (/s), transform time
   gyroDmg: 12, gyroRate: 0.11, /* (round 36b) 0.12 → 0.11 */ gyroSpread: 0.06, gyroRange: 22, gyroCap: 500, gyroStart: 250, // (round 30) gyrocopter chin gun: its own ammo, bought in the shop
   flyHover: 2.2, flyClimb: 0.8, flyDrop: 0.6, fuelLow: 10, refuelT: 4, // (round 29) gyrocopter: cruise 2.2 floors over whatever is below, climb / descend rate (of the take-off curve per second), warn at 10 s of fuel, 4 s to refuel indoors
   zSlope: 0.45, zSlopeC: 0.7, // (round 36) zombie speed going UP a hill slope (climbers barely mind)
@@ -6652,6 +6671,7 @@ function stepDelayed(dt) {
     if (q.launch) { if (o && inMech(o)) { const ft = q.ft * frnd(0.85, 1.1), sd = rand() < 0.5 ? -1 : 1, ca2 = Math.cos(o.aim), sa2 = Math.sin(o.aim); emit({ k: 'mrkt', o: q.o, kd: 'bigparcel', x: r2(o.x - ca2 * 0.5 * q.s2 - sa2 * sd * 0.3), y: r2(o.y - sa2 * 0.5 * q.s2 + ca2 * sd * 0.3), z: r2(pZ(o) + 2.4 * q.s2), e: [r2(q.x), r2(q.y), r2(q.zz)], t: r2(ft) }); W.dly.push({ t: ft, box: 1, big: 1, x: q.x, y: q.y, zz: q.zz, R: 1.5, dmg: BAL.rainDmg * mechMul(), o: q.o }); } continue; } /* (round 36n) one parcel of the 快递雨 torrent leaves the rack */
     if (q.rfist) { rocketFistHit(q); continue; } /* (round 43) */
     if (q.aa) { aaHit(q); continue; } /* (round 44) */
+    if (q.fasm) { fuseAsmBurst(q); continue; } /* (round 47) */
     if (q.sslam) { shieldSlamHit(q); continue; }
     if (q.fsweep) { fuseSweepHit(q); continue; }
     if (q.fistZ != null) { const z = W.zs.find(z => z.id === q.fistZ); if (z && z.hp > 0) { const big = ZT[z.k].boss || ZT[z.k].kaiju; hurtZombie(z, 140 * mechMul(), o, q.dx * (big ? 2 : 9), q.dy * (big ? 2 : 9)); z.stun = Math.max(z.stun || 0, big ? 0.2 : 1); emit({ k: 'mhit', o: q.o, h: 1, x: r2(z.x), y: r2(z.y), z: r2(z.z + 0.8), r: 1 }); } continue; }
@@ -6931,13 +6951,25 @@ function useTarget(p) {
   if (!best && !p.ride && ownsVeh(p, 5) && (p.fuel || 0) < VEH[5].fuel - 1 && skyTop(p.x, p.y) > p.L) best = { k: 'fuel', i: -1, t: BAL.refuelT, name: '给旋翼机加油（' + Math.floor(p.fuel || 0) + '/' + VEH[5].fuel + ' 秒）' }; // (round 29) any roofed room refuels the gyrocopter
   return best;
 }
+// (round 47) guns and vehicles are no longer sold: a blueprint builds one for every player at once (a vehicle with its starting rounds / shells,
+// a gun with a full magazine and some spare ammo). Run every second, so loading, a teammate joining or an unlock anywhere all end the same way.
+const GUN_BP = () => CRAFT.filter(c => c.wpn).map(c => c.wpn);
+function syncBP() { if (!W || !W.p) return; const vk = []; for (let v = 1; v < VEH.length; v++) if (VEH[v] && hasBP(VEH[v].k)) vk.push(v);
+  for (const p of W.p) { if (!p || p.gone) continue;
+    for (const v of vk) if (!ownsVeh(p, v)) { p.vehs = (p.vehs || 0) | 1 << v; if (!p.veh) p.veh = v; if (VEH[v].fly) p.gam = Math.max(p.gam || 0, BAL.gyroStart); if (VEH[v].gun === 'cannon') p.shl = Math.max(p.shl || 0, BAL.tankStart); }
+    for (const k of W.gbp || []) if (!p.owned[k]) { p.owned[k] = 1; p.mag[k] = magCap(k); p.ammo[k] += WPN[k].loot * 2 || 10; } } }
+// a search may turn up a gun blueprint (its own odds and pity, cheaper guns sooner) while someone still lacks a gun
+function gunBpRoll(p) { const gl = GUN_BP().filter(k => !(W.gbp || []).includes(k) && activeP().some(q => !q.owned[k])); if (!gl.length) return '';
+  W.gbN = (W.gbN || 0) + 1; if (!(rand() < BAL.gbpOdds || W.gbN >= BAL.gbpPity)) return ''; W.gbN = 0;
+  const wt = gl.map(k => 1 / Math.pow((CRAFT.find(c => c.wpn === k).cost.parts || 10), 1.5)), tot = wt.reduce((a, b) => a + b, 0); let r = rand() * tot, k = gl[gl.length - 1]; for (let i = 0; i < gl.length; i++) { r -= wt[i]; if (r <= 0) { k = gl[i]; break; } }
+  (W.gbp = W.gbp || []).push(k); syncBP(); emit({ k: 'bpget', t: 'w', v: k, p: p.i }); return '蓝图·' + WPN[k].name; }
 function bpRoll(p) { // (round 38j) which blueprint a lucky search turns up: a vehicle you don't have yet, an upgrade for one of your mechs, or for a gun (yours more likely)
   const sg = isSiege(), haveV = k => sg ? hasBP(k) : W.vbp.includes(k), pend = b => (W.bps || []).filter(x => x === b).length, lock = sg ? [] : VEH.filter(q => q && !W.vbp.includes(q.k)).map(q => q.k); W.bps = W.bps || [];
   const mechs = [1, 2, 3, 4, 5, 6].filter(v => haveV(VEH[v].k) && mlvOf(v) + pend('m' + v) < UPG_MAX), guns = WPN.map((w, k) => k).filter(k => wlvOf(k) + pend('g' + k) < UPG_MAX);
   const arms = ARM.map((a, k) => k).filter(k => !armHas(p, k) && !pend('a' + k)); /* (round 38k) armour pieces the finder doesn't wear yet */
   const opts = []; if (lock.length) opts.push(['v', 0.35]); if (mechs.length) opts.push(['m', 0.25]); if (guns.length) opts.push(['g', 0.2]); if (arms.length) opts.push(['a', 0.2]); if (!opts.length) return '';
   let r = rand() * opts.reduce((a, o) => a + o[1], 0), t = opts[0][0]; for (const o of opts) { if (r < o[1]) { t = o[0]; break; } r -= o[1]; }
-  if (t === 'v') { const k = lock[Math.floor(rand() * lock.length)]; W.vbp.push(k); emit({ k: 'bpget', t, v: k, p: p.i }); return '蓝图·' + bpName(k); }
+  if (t === 'v') { const k = lock[Math.floor(rand() * lock.length)]; W.vbp.push(k); syncBP(); emit({ k: 'bpget', t, v: k, p: p.i }); return '蓝图·' + bpName(k); } /* (round 47) built at once */
   if (t === 'a') { const k = arms[Math.floor(rand() * arms.length)]; W.bps.push('a' + k); emit({ k: 'bpget', t, v: k, p: p.i }); return '蓝图·' + ARM[k].n; }
   if (t === 'm') { const own = mechs.filter(v => ownsVeh(p, v)), L = own.length && rand() < 0.75 ? own : mechs, v = L[Math.floor(rand() * L.length)]; W.bps.push('m' + v); emit({ k: 'bpget', t, v, p: p.i }); return '蓝图·' + MECHS[v].name + '强化'; }
   const own = guns.filter(k => p.owned[k]), L = own.length && rand() < 0.75 ? own : guns, k = L[Math.floor(rand() * L.length)]; W.bps.push('g' + k); emit({ k: 'bpget', t, v: k, p: p.i }); return '蓝图·' + WPN[k].name + '改装';
@@ -6964,6 +6996,7 @@ function completeUse(p, tgt) {
   taskAdd('search'); if (!inZone(x, y)) taskAdd('far');
   const got = [];
   /* (round 46) fusion capsules no longer turn up in searches: they're made in the shop (商店 → 载具, 'capmake') */
+  { const g = gunBpRoll(p); if (g) got.push(g); } /* (round 47) */
   if (upgOn() && (W.vbp || isSiege())) { W.bpN = (W.bpN || 0) + 1; if (rand() < BAL.bpOdds || W.bpN >= BAL.bpPity) { const b = bpRoll(p); if (b) { W.bpN = 0; got.push(b); } } } /* (round 38j) now and then a blueprint */
   for (const k in S.loot) { const [a, b] = S.loot[k]; const n = Math.round(rand(a, b) * m); if (n > 0) { W.res[k] += n; got.push('+' + n + ' ' + RES.find(r => r.k === k).name); } }
   if (S.ammo) { for (const q of activeP()) for (let wi = 1; wi < NW; wi++) if (q.owned[wi] || S.allAmmo) q.ammo[wi] += Math.round(WPN[wi].loot * S.ammo * m * (q.owned[wi] ? 1 : 0.5)); got.push(S.allAmmo ? '各种子弹' : '全队弹药'); }
@@ -7316,7 +7349,7 @@ function doAct(p, a, v) {
     case 'demo': doDemolish(p, v.x, v.y, v.l); break;
     case 'crush': if (inMech(p) && typeof v === 'number' && v >= 0 && v < NC && MECH_CRUSH.has(W.blk[v]) && !(W.mine && W.mine.has(v)) && Math.hypot(cx_(v) + 0.5 - p.x, cy_(v) + 0.5 - p.y) < 2.6) { const r = B[W.blk[v]].res, g = GATHER[W.blk[v]]; if (p.veh === 3 && g) { mechScar(v, null, null, BAL.workerRegrow); const n = Math.max(1, Math.round(rand(g.n[0], g.n[1]) * BAL.workerGather)); W.res[g.res] += n; taskAdd('gather'); emit({ k: 'loot', p: p.i, x: cx_(v) + 0.5, y: cy_(v) + 0.5, z: cl_(v) * FH + 1, text: '+' + n + ' ' + RES.find(q => q.k === g.res).name }); setCell(v, 0, W.slab[v], null, 'mine'); } /* (round 36) 工蜂's passive: what it flattens is gathered (and so doesn't grow back) */ else { mechScar(v); setCell(v, 0, W.slab[v], null, 'brk'); if (r && rand() < 0.5) W.res[r] = (W.res[r] || 0) + 1; } emit({ k: 'sfx', n: 'bash', x: cx_(v) + 0.5, y: cy_(v) + 0.5 }); } break; // (round 34d) a mech flattens what is in its way
     case 'capmake': { const k = v | 0; /* (round 46) make a fusion capsule of a mech you own (solo only) */
-      const why = !capSolo() ? '双人时直接按 J 和队友合体，不用胶囊' : !(k >= 1 && k <= 6) || !ownsVeh(p, k) ? '先造出这台机甲，才能合成它的胶囊' : capN() >= BAL.capMax ? '最多带 ' + BAL.capMax + ' 个胶囊' : !affordable(W.res, BAL.capCost) ? '材料不足' : '';
+      const why = !(k >= 1 && k <= 6) || !ownsVeh(p, k) ? '先造出这台机甲，才能合成它的胶囊' : capCount(k) >= BAL.capMax ? MECHS[k].name + '胶囊最多带 ' + BAL.capMax + ' 个' : !affordable(W.res, BAL.capCost) ? '材料不足' : '';
       if (why) { emit({ k: 'deny', p: p.i, why }); break; } for (const r in BAL.capCost) W.res[r] -= BAL.capCost[r]; (W.bps = W.bps || []).push('c' + k); emit({ k: 'bpget', t: 'c', v: k, p: p.i, made: 1 }); break; }
     case 'bpinst': { const b = (W.bps || [])[v | 0]; if (!b) break; const t = b[0], k = +b.slice(1); if (t === 'c') { W.bps.splice(v | 0, 1); W.bps.unshift(b); break; } /* (round 40d) a capsule: use this one next */ if (t === 'a') { if (armHas(p, k)) { emit({ k: 'deny', p: p.i, why: '你已经穿着' + ARM[k].n + '了：让队友来装' }); break; } const c = armCost(); if (!affordable(W.res, c)) { emit({ k: 'deny', p: p.i, why: '材料不足' }); break; } for (const r in c) W.res[r] -= c[r]; W.bps.splice(v | 0, 1); p.arm = (p.arm || 0) | 1 << k; if (k === 5) { p.maxHp = pMaxHpOf(p); p.hp = Math.min(p.maxHp, p.hp + 40); } emit({ k: 'bpuse', p: p.i, t, v: k, full: armFull(p) ? 1 : 0 }); break; } /* (round 38k) armour: worn by whoever installs it */
       const lv = t === 'm' ? mlvOf(k) : wlvOf(k), c = t === 'm' ? mlvCost(lv) : gunCost(lv); /* (round 38j) install a found upgrade blueprint with materials */
@@ -7675,7 +7708,7 @@ function barrelBoom(i, p) {
 function simStep(dt) {
   W.t += dt;
   for (const p of W.p) { if (p.gone) continue; if (p.i === ME) stepMove(p, dt); stepActions(p, dt); }
-  fuseStep(dt); /* (round 40) */ gooStep(dt); /* (round 41) */ sboomStep(dt); whirlStep(dt); /* (round 43) */
+  fuseStep(dt); /* (round 40) */ gooStep(dt); /* (round 41) */ sboomStep(dt); whirlStep(dt); /* (round 43) */ W.sbT = (W.sbT || 0) - dt; if (W.sbT <= 0) { W.sbT = 1; syncBP(); } /* (round 47) blueprints → everyone's guns and vehicles */
   if (!W.over) {
     stepPhase(dt);
     updateFields(dt);
@@ -8410,7 +8443,7 @@ function fuseStart(A, B) {
   for (const q of [A, B]) { if (q.ccLat) shakeOff(q, 99); ccClear(q); q.mfly = false; q.invT = Math.max(q.invT || 0, 1.2); }
   const bx = r2(B.x), by = r2(B.y), bz = r2(B.z); /* (round 40c) where the partner leaps from, for the cut-in */
   B.x = A.x; B.y = A.y; B.z = A.z; B.L = A.L; B.zv = A.zv;
-  emit({ k: 'fuse', a: A.i, b: B.i, kb, kp, x: r2(A.x), y: r2(A.y), z: r2(A.z), bx, by, bz });
+  fuseAsmHold(F, [A, B]); emit({ k: 'fuse', a: A.i, b: B.i, kb, kp, x: r2(A.x), y: r2(A.y), z: r2(A.z), bx, by, bz });
   return F;
 }
 // split: each mech gets its share of what's left of the pooled hull; broken = both hulls at 0 (they fall back to vehicles)
@@ -8437,7 +8470,7 @@ function fuseStep(dt) {
   const F = W.fus; if (!F) { if (W.fuq || W.ftmp || W.fblades || W.fhive || W.ffire) fuseUltStep(null, dt); return; }
   if (F.v) { const D = W.p[F.a]; /* (round 40d) a capsule fusion: one pilot, a timer */
     if (!D || D.gone || D.dead || D.down || !inMech(D)) { fuseSplit(F, '合体解除了'); return; }
-    if (!capSolo()) { fuseSplit(F, '队友来了：胶囊合体解除（双人直接按 J 合体）'); return; } /* (round 43) */
+    /* (round 47) a teammate joining no longer ends a capsule fusion */
     if (F.cd > 0) { F.cd = Math.max(0, F.cd - dt); D.mcd = F.cd; }
     fuseFlyStep(F, dt); fuseUltStep(F, dt); /* (round 43) */ F.left -= dt; if ((D.bat || 0) < 1) { fuseSplit(F, '机甲没电了，合体解除'); return; } if (F.left <= 0) fuseSplit(F, '胶囊能量用完了，合体解除'); return; } const D = W.p[F.d], G = W.p[F.g];
   if (!D || !G || D.gone || G.gone || D.dead || G.dead || D.down || G.down || !inMech(D) || !inMech(G)) { fuseSplit(F, '合体解除了'); return; }
@@ -8473,21 +8506,30 @@ function shieldSlamHit(q) { const p = W.p[q.o], F = fusOf(p), D = F ? W.p[F.d] |
   emit({ k: 'mhit', o: q.o, h: n ? 1 : 0, x: r2(cx), y: r2(cy), z: r2(D.z + 0.15), g: 1, r: R }); emit({ k: 'sslam', o: F ? F.a : q.o, x: r2(cx), y: r2(cy), z: r2(D.z), r: R }); noiseAt(cx, cy, 7, D.z); }
 function fuseSnap(G) { const F = fusOf(G), D = F && W.p[F.d]; if (!D || D === G) return; G.x = D.x; G.y = D.y; G.z = D.z; G.L = D.L; G.zv = D.zv; G.vx = D.vx || 0; G.vy = D.vy || 0; }
 
+/* (round 47) the assembly cut-in takes BAL.fusAsm seconds: the fused mech is held still, can't attack and takes no damage meanwhile;
+   when the last piece locks on it lets out a shock wave that throws the crowd back */
+function fuseAsmHold(F, who) { if (typeof window !== 'undefined' && window.__dbg && window.__dbg.noAsm) return; /* tests of how fusions fight skip the cut-in hold */ const T = BAL.fusAsm; F.lockT = Math.max(F.lockT || 0, W.t + T); F.ultT = Math.max(F.ultT || 0, W.t + T); for (const q of who) if (q) q.invT = Math.max(q.invT || 0, T + 0.2); (W.dly = W.dly || []).push({ t: T, fasm: 1, o: F.a }); }
+function fuseAsmBurst(q) { const F = W.fus, D = F && W.p[F.a]; if (!D || F.a !== q.o) return; const R = BAL.fusAsmR;
+  for (const z of W.zs) { if (z.hp <= 0 || z.hidden || Math.abs(z.z - D.z) > 3) continue; const dx = z.x - D.x, dy = z.y - D.y, d = Math.hypot(dx, dy); if (d > R + z.r) continue; const big = ZT[z.k].boss || ZT[z.k].kaiju, k = (big ? 1.5 : 16) * (1 - d / (R + 1) * 0.5);
+    hurtZombie(z, BAL.fusAsmDmg * (1 - d / (R + 1) * 0.5), D, dx / (d || 1) * k, dy / (d || 1) * k); z.stun = Math.max(z.stun || 0, big ? 0.3 : 1.0); if (!big && !ZT[z.k].fly && !z.air) z.air = { t: 0, T: 0.55, h: 1.1, vx: dx / (d || 1) * k * 0.4, vy: dy / (d || 1) * k * 0.4 }; } /* thrown back and off their feet */
+  noiseAt(D.x, D.y, 14, D.z); }
 /* ================= (round 40d) fusion capsules: fuse on your own ================= */
 // Found while searching ('c' + mech kind in W.bps). With no partner close by, J in mech form uses the first one: that mech drops out of the
 // sky into yours as the module (same pooled hull / ×1.2 damage / names as a co-op fusion) for BAL.capT seconds. You control all of it: fire
 // swings the body's attack and the module's together (fuseAI, each on its own cooldown) at what you aim at; G is the combined skill.
 const capNext = () => { const b = (W && W.bps || []).find(b => b[0] === 'c'); return b ? +b.slice(1) : 0; };
 const capSolo = () => !!(W && W.p && W.p.filter(q => !q.gone).length === 1); /* (round 43) capsules are a solo thing: with two players none drop and the ones you carry stay hidden until you play alone again */
-const capN = () => capSolo() ? (W && W.bps || []).filter(b => b[0] === 'c').length : 0;
+const capN = () => (W && W.bps || []).filter(b => b[0] === 'c').length; /* (round 47) capsules work with two players too (15 s) */
+const capCount = v => (W && W.bps || []).filter(b => b === 'c' + v).length; /* (round 47) up to BAL.capMax of each kind */
+const capTime = () => activeP().length > 1 ? BAL.capT2 : BAL.capT;
 function fuseCapsule(p) {
-  const why = !inMech(p) || p.mtr > 0 ? '先变成机甲才能用合体胶囊' : p.evoOn ? '神兽形态不能合体' : p.mfly ? '先落地再合体' : W.fus ? '现在不能合体' : mhpOf(p) < MECHS[p.veh].hp * 0.15 ? '装甲太破了，修一修再合体' : '';
+  const why = !inMech(p) || p.mtr > 0 ? '先变成机甲才能用合体胶囊' : p.evoOn ? '神兽形态不能合体' : p.mfly ? '先落地再合体' : W.fus ? (W.fus.a !== p.i && W.fus.b !== p.i ? '队友正在合体：同一时间只能有一台合体机甲，等他结束' : '现在不能合体') : mhpOf(p) < MECHS[p.veh].hp * 0.15 ? '装甲太破了，修一修再合体' : '';
   if (why) { emit({ k: 'deny', p: p.i, why }); return null; }
   const ix = W.bps.findIndex(b => b[0] === 'c'), kp = +W.bps[ix].slice(1), kb = p.veh, same = kb === kp, m = FUS.hpMul * (same ? FUS.sameHp : 1), mx = (MECHS[kb].hp + MECHS[kp].hp) * m; W.bps.splice(ix, 1);
-  const F = W.fus = { a: p.i, b: -1, kb, kp, d: p.i, g: -1, same: same ? 1 : 0, max: Math.round(mx), hp: Math.round(Math.min(mx, (mhpOf(p) + MECHS[kp].hp) * m)), cd: 0, t: W.t, v: 1, left: BAL.capT, vg: 0.9, ga: p.aim };
+  const F = W.fus = { a: p.i, b: -1, kb, kp, d: p.i, g: -1, same: same ? 1 : 0, max: Math.round(mx), hp: Math.round(Math.min(mx, (mhpOf(p) + MECHS[kp].hp) * m)), cd: 0, t: W.t, v: 1, left: capTime(), vg: 0.9, ga: p.aim };
   if (p.ccLat) shakeOff(p, 99); ccClear(p); p.invT = Math.max(p.invT || 0, 1.2);
   const a = p.aim + 2.2; /* it comes down behind you, from high up */
-  emit({ k: 'fuse', a: p.i, b: -1, kb, kp, v: 1, x: r2(p.x), y: r2(p.y), z: r2(p.z), bx: r2(p.x + Math.cos(a) * 3.5), by: r2(p.y + Math.sin(a) * 3.5), bz: r2(p.z + 9) });
+  fuseAsmHold(F, [p]); emit({ k: 'fuse', a: p.i, b: -1, kb, kp, v: 1, x: r2(p.x), y: r2(p.y), z: r2(p.z), bx: r2(p.x + Math.cos(a) * 3.5), by: r2(p.y + Math.sin(a) * 3.5), bz: r2(p.z + 9) });
   return F;
 }
 // the module's attack, on its own cooldown, only while you hold fire, at what you aim at (round 40e: no AI — you control it): the driver's
@@ -9293,7 +9335,7 @@ function siegeBlueprint(kind, sure) {
   if (!isSiege()) return '';
   const O = W.obj, left = BP_LIST.filter(k => !O.bp.includes(k));
   if (!left.length || (!sure && !(rand() < (SIEGE.bpOdds[kind] || 0)))) return '';
-  const k = left[Math.floor(rand() * left.length)]; O.bp.push(k); objChanged();
+  const k = left[Math.floor(rand() * left.length)]; O.bp.push(k); objChanged(); syncBP(); /* (round 47) a vehicle blueprint builds it at once */
   modeSay('找到蓝图：' + bpName(k) + (typeof k === 'number' ? '（道具栏里解锁了）' : '（商店 → 载具 里能造了）'), '#7fd0ff', true);
   return '蓝图·' + bpName(k);
 }
@@ -10105,7 +10147,7 @@ function fxEvent(e) {
     case 'xform': { const q = W.p[e.o]; if (!q) break; q._xfT = 0; q._xfTo = e.to; q._xfS = -1; sfx('xform', q.x, q.y); shake(q.x, q.y, 0.12); break; } // (round 34b) start the 1 s transformation on every screen
     case 'mmove': if (guest && e.p === ME) { const p = W.p[ME]; if (e.m.dash) p.dash = e.m.dash; if (e.m.jmp) p.jmp = e.m.jmp; } break; // (round 34) a mech dash / leap the host started for this screen's survivor
     case 'fusreq': { const a = W.p[e.o], b = W.p[e.to]; if (e.to === ME) { UI.fusAsk = W.t + 1e-3; UI.fusAskW = { n: a ? a.name : '队友', f: FUS_NAME[fusKey(e.kb, e.kp)] || '合体机甲', kb: e.kb, kp: e.kp }; toast((a ? a.name : '队友') + ' 想和你合体成「' + UI.fusAskW.f + '」：8 秒内' + (document.body.classList.contains('touch') ? '点「同意合体」' : '按 J 或点「同意合体」'), '#ffd040'); sfx('ready'); } /* (round 42b) + the accept card */ else if (e.o === ME) toast('已经请求合体，等 ' + (b ? b.name : '队友') + ' 同意（8 秒）', '#ffd040'); break; } /* (round 40) */
-    case 'fuse': { UI.fusAsk = 0; const nm = FUS_NAME[fusKey(e.kb, e.kp)] || '合体机甲'; if (e.v) { if (e.a === ME) toast('合体胶囊！' + MECHS[e.kp].name + '从天而降，变成' + FUS_MOD[e.kp] + '：「' + nm + '」—— 全归你控制：开火 = ' + MECHS[e.kb].name + ' + ' + MECHS[e.kp].name + '两种普攻一起打，G 合体技，' + BAL.capT + ' 秒；X / J 提前解除', '#ffd040'); fuseAnimStart(e); break; } toast('合体！「' + nm + '」：' + MECHS[e.kb].name + '做本体，' + MECHS[e.kp].name + '变成' + FUS_MOD[e.kp] + (e.a === ME ? ' —— 你是驾驶：移动 + ' + MECHS[e.kb].name + '的普攻' : e.b === ME ? ' —— 你是炮手：' + MECHS[e.kp].name + '的普攻（自己瞄）+ 合体技' : '') + '；K 换手，X 解除', '#ffd040');
+    case 'fuse': { UI.fusAsk = 0; const nm = FUS_NAME[fusKey(e.kb, e.kp)] || '合体机甲'; if (e.v) { if (e.a === ME) toast('合体胶囊！' + MECHS[e.kp].name + '从天而降，变成' + FUS_MOD[e.kp] + '：「' + nm + '」—— 全归你控制：开火 = ' + MECHS[e.kb].name + ' + ' + MECHS[e.kp].name + '两种普攻一起打，G 合体技，' + capTime() + ' 秒；X / J 提前解除', '#ffd040'); fuseAnimStart(e); break; } toast('合体！「' + nm + '」：' + MECHS[e.kb].name + '做本体，' + MECHS[e.kp].name + '变成' + FUS_MOD[e.kp] + (e.a === ME ? ' —— 你是驾驶：移动 + ' + MECHS[e.kb].name + '的普攻' : e.b === ME ? ' —— 你是炮手：' + MECHS[e.kp].name + '的普攻（自己瞄）+ 合体技' : '') + '；K 换手，X 解除', '#ffd040');
       fuseAnimStart(e); break; } /* (round 40c) the cut-in (57_mechupg.js) */
     case 'unfuse': { if (e.a === ME || e.b === ME) toast((e.why || '合体解除') + (e.br ? '' : '：两台机甲各自分开'), e.br ? '#ff6a5a' : '#cfe0ff'); fuseAnimEnd(e); for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283; addP({ x: e.x, y: e.y, z: e.z + 1.5, vx: Math.cos(a) * 4, vy: Math.sin(a) * 4, vz: frnd(0, 2), col: '#ffd040', s: 0.06, life: 0.5 }); } sfx('clank', e.x, e.y); break; }
     case 'fswap': { if (e.d === ME) toast('换手：你现在是驾驶（移动 + 本体普攻）', '#ffd040'); else if (e.g === ME) toast('换手：你现在是炮手（模块普攻 + 合体技）', '#ffd040'); sfx('thunk'); break; }
@@ -10127,7 +10169,7 @@ function fxEvent(e) {
     case 'evo': evoEvent(e); break; case 'ezone': evoZone(e); break; /* (round 38c) */ case 'evoready': if (e.p === ME) { toast(e.m === 0 ? '进化槽满了：变成机甲后长按 X 就能进化（继续打丧尸还能多存）' : '进化槽满了：长按 X（触屏长按变形键）变成' + e.n + '；点一下 X 还是变回载具。继续攒能存更多时间', '#ffd24a'); sfx('ready'); } break; case 'efe': evoFeathers(e); break; case 'moonfx': evoMoonFx(e); break;
     case 'ebr': { const q = W.p[e.o]; if (q) { q._brT = W.t; q._mA = e.a; q._mAT = 0.3; } if (thr('ebr', 0.25)) sfx('flamer', q ? q.x : 0, q ? q.y : 0); break; } /* (round 37) beast events */
     case 'drones': droneEvent(e); break; case 'dsh': droneShots(e); break; /* (round 36n) 浮游炮 */
-    case 'bpget': { const who = e.p === ME ? '' : (W.p[e.p] ? W.p[e.p].name + ' ' : ''); toast(who + (e.t === 'v' ? '找到蓝图：' + bpName(e.v) + '（商店里能造了）' : e.t === 'c' ? (e.made ? '合成了「' : '捡到「') + MECHS[e.v].name + '合体胶囊」！在机甲里按 J（触屏点武器键）召唤它合体 ' + BAL.capT + ' 秒' : e.t === 'a' ? '找到图纸：' + ARM[e.v].n + '（商店 → 武器 · 道具 里穿上）' : e.t === 'm' ? '找到图纸：' + MECHS[e.v].name + '强化（商店 → 载具 里装上）' : '找到图纸：' + WPN[e.v].name + '改装（商店 → 武器 里装上）'), '#7fd0ff'); sfx('ready'); } break; /* (round 38j) */
+    case 'bpget': { const who = e.p === ME ? '' : (W.p[e.p] ? W.p[e.p].name + ' ' : ''); toast(who + (e.t === 'v' ? '找到蓝图：' + bpName(e.v) + ' —— 已经造好，人人都有（I 装备里设成默认载具）' : e.t === 'w' ? '找到蓝图：' + WPN[e.v].name + ' —— 已经造好，人人一把，带了些弹药' : e.t === 'c' ? (e.made ? '合成了「' : '捡到「') + MECHS[e.v].name + '合体胶囊」！在机甲里按 J（触屏点武器键）召唤它合体 ' + capTime() + ' 秒' : e.t === 'a' ? '找到图纸：' + ARM[e.v].n + '（商店 → 改装图纸 里穿上）' : e.t === 'm' ? '找到图纸：' + MECHS[e.v].name + '强化（商店 → 改装图纸 里装上）' : '找到图纸：' + WPN[e.v].name + '改装（商店 → 改装图纸 里装上）') /* (round 47) */, '#7fd0ff'); sfx('ready'); } break; /* (round 38j) */
     case 'bpuse': { const who = e.p === ME ? '' : (W.p[e.p] ? W.p[e.p].name + ' ' : ''); toast(who + (e.t === 'a' ? '穿上了' + ARM[e.v].n + '（' + ARM[e.v].d + '）' + (e.full ? ' —— 全套战甲！' + ARM_SET : '') : e.t === 'm' ? MECHS[e.v].name + ' 装上了「' + mupName(e.v, e.lv) + '」' : WPN[e.v].name + (e.lv >= 3 ? ' 进化成了「' + GEVO[e.v] + '」—— ' + GEVO_D[e.v] : e.lv === 2 ? ' 升级「双持」：左手再拿一把' : ' 装上了「' + GUP[e.lv].n + '」')), '#7fd0ff'); sfx('thunk'); } break;
     case 'mcc': { const q = W.p[e.p], L = { stg: ['硬直！', '#ffb04a', '机甲被震住了：看到地上的红圈 / 冲撞预警就提前走开'], slw: ['减速', '#a6e06a', '酸液让机甲变慢了：离开酸液，或者等它过去'], brk: ['破甲', '#ff6a5a', '防暴尸撬开了装甲：6 秒内机甲挨打 +25%，先把它打掉'], lat: ['被扒住', '#e0a0ff', '攀爬者扒在机甲上（越多越慢）：普攻甩掉一只，放技能 / 变形 / 进化全部甩掉'], off: ['甩掉了' + (e.n > 1 ? ' ×' + e.n : ''), '#d8fff0'] }[e.c]; /* (round 38g) */
       if (L) { RND.floats.push({ x: e.x, y: e.y, z: e.z + 3.2, text: L[0], col: L[1], t: 0 }); if (e.p === ME && L[2]) { UI.ccTip = UI.ccTip || {}; if (!UI.ccTip[e.c]) { UI.ccTip[e.c] = 1; toast(L[2], L[1]); } } if (e.c === 'stg' && q) { sfx('mclang', e.x, e.y); if (e.p === ME) shake(e.x, e.y, 0.35); } } } break;
@@ -12551,7 +12593,7 @@ function fuseDraw(p, m, dt) {
   const F = W.fus, mm = m.mech, J = mm && mm.userData.J; if (!J) return;
   const on = !!(F && F.a === p.i && J.k === F.kb), sc = on ? (F.same ? FUS.sameScale : FUS.scale) : 1, cur = mm.userData.fsc || 1;
   const A = on && RND.fusA && RND.fusA.a === p.i ? RND.fusA : null, U = !on && RND.fusU && RND.fusU.a === p.i && RND.fusU.t < FUSA.out ? RND.fusU : null;
-  if (A) { const k = clamp((A.t - FUSA.hit) / FUSA.asm, 0, 1); mm.userData.fsc = A.t < FUSA.hit ? 1 - 0.07 * Math.sin(A.t / FUSA.hit * Math.PI) : 1 + (sc - 1) * backOut(k, 2.4); } /* (round 40c) braces while the partner flies in, then pops up past its new size and settles */
+  if (A) { const s0 = A.surge0 || fusEnd() - FUSA.surge, k = clamp((A.t - s0) / (fusEnd() - s0 + 0.2), 0, 1); mm.userData.fsc = A.t < FUSA.hit ? 1 - 0.08 * Math.sin(Math.min(1, A.t / FUSA.lift) * Math.PI * 0.5) : A.t < s0 ? 1 + (sc - 1) * 0.5 * (A.prog || 0) : 1 + (sc - 1) * (0.5 + 0.5 * backOut(k, 2.4)); } /* (round 47) crouches while the partner rises, grows a little with each piece, then the surge brings it to full size */
   else { const s2 = lerp(cur, sc, Math.min(1, dt * 4)); mm.userData.fsc = Math.abs(s2 - sc) < 0.005 ? sc : s2; }
   const mods = mm.userData.fmods || (mm.userData.fmods = {});
   let hid = null; for (const k in mods) { const v = (on && +k === F.kp) || (!!U && +k === U.kp); mods[k].visible = v; for (const o of mods[k].userData.ex) o.visible = v; if (v && mods[k].userData.hide.length) hid = mods[k].userData.hide; }
@@ -12560,22 +12602,44 @@ function fuseDraw(p, m, dt) {
   { let tz = 0, lz = 0, lt = 1; for (const k in mods) if (mods[k].visible && mods[k].userData.torZ) { tz = mods[k].userData.torZ; lz = mods[k].userData.legZ || 0; lt = mods[k].userData.legT || 1; } J.tor.position.z = tz; for (const L of J.legs) { if (L._z0 == null) L._z0 = L.hip.position.z; L.hip.position.z = L._z0 + L.s * lz; L.hip.scale.set(lt, 1, lt); } } /* (round 43c/d) 蜂王工蜂: twin torsos, a wider stance on thicker legs */
   if (!on) { J.fOff = -1; return; } const md = mods[F.kp] || (mods[F.kp] = fuseModBuild(mm, F.kp, F.kp === J.k)); J.fOff = md.userData.hide.length ? md.userData.off : -1; J.fKp = F.kp; p._fusFly = !!(F.fly || F.flyL > 0); p._fusGlide = fusFlyKind(F) === 2 && (p._spd || 0) > 0.6; /* (round 43) the wings spread to fly / half-open to glide */ /* (round 40b) it attaches itself: the chest, the helmet, the feet */
   if (A) fusePartsAnim(md, A, p); /* (round 43) the pieces fly in from where the partner came apart and lock on one after another */
-  else if (md.scale.x !== 1) fuseModScale(md, 1, 0);
+  else { fusePartsReset(md); if (md.scale.x !== 1) fuseModScale(md, 1, 0); }
   const G = W.p[F.g], gT = W.t - (RND.fgT != null ? RND.fgT : -9); md.userData.tick(F, p, dt, G ? G.aim : F.v ? F.ga : p.aim, gT); /* (round 40d) a capsule module aims where it last attacked */
 }
 /* ================= (round 40c) the fusion cut-in: the partner leaps up spinning and streaks into the body; a flash, a light pillar and a
    shock ring; the body pops up to its fused size while the module's parts burst out of its chest into place; the combo's name slams on screen.
    A split plays it backwards: the parts spin back into the chest and the partner is thrown out to the side. Render only (the sim fuses at once). */
-const FUSA = { hit: 0.5, asm: 0.9, out: 0.3, pop: 0.4, fly: 0.22, step: 0.1 }; /* (round 43) hit = the partner comes apart over the body; then a piece every 0.1 s, each 0.22 s in flight */
-const FUV = new THREE.Vector3();
+/* (round 47) a slower, readable cut-in (BAL.fusAsm s in all, the sim holds the mech still meanwhile):
+   lift  0 → 0.7   the partner (or the capsule's pod) rises over the body, turning
+   hover 0.7 → 1.05 it hangs there, glowing brighter, then bursts (hit)
+   hang  1.05 → 1.35 its pieces spread into a ring around the burst, drifting
+   then each piece, in order weapon → shoulder → chest → back → helmet → legs, flies along an arc into its slot and locks on (flash + clank),
+   the body growing a little with each; surge: a ring of light sweeps up the body; at BAL.fusAsm the final blast and the banner */
+const FUSA = { lift: 0.7, hit: 1.05, hang: 0.3, fly: 0.42, surge: 0.38, out: 0.3, pop: 0.4, asm: 0.4 };
+const FUV = new THREE.Vector3(), FUVL = new THREE.Vector3();
+const fusEnd = () => BAL.fusAsm;
 function fusePartsAnim(md, A, p) {
-  const parts = md.userData.parts || (md.userData.parts = (() => { const L = [md, ...md.userData.ex].map(o => ({ o, ord: o.userData.ord != null ? o.userData.ord : 3 })).sort((a, b) => a.ord - b.ord); let i = -1, last = -99; for (const q of L) { if (q.ord !== last) { i++; last = q.ord; } q.i = i; } L.n = i + 1; return L; })());
-  A.tEnd = FUSA.hit + FUSA.fly + (parts.n - 1) * FUSA.step + 0.12; const cb = MECHS[A.kp].glow, ax = A.ax, ay = A.ay, az = A.az;
-  for (const q of parts) { if (q.aid !== A.t0) { q.aid = A.t0; q.st = q.sn = 0; } const ti = FUSA.hit + FUSA.fly + q.i * FUSA.step; let s = 0.001;
-    if (A.t >= ti - FUSA.fly && !q.st && ax != null) { q.st = 1; q.o.getWorldPosition(FUV); const x = FUV.x, y = FUV.z, z = FUV.y; RND.tracers.push({ x: ax, y: ay, z: az, x2: x, y2: y, z2: z, t: 0, life: FUSA.fly + 0.12, w: q.i ? 0.12 : 0.2, col: fusRGB(cb) }); for (let k = 0; k < 5; k++) { const u = k / 5; addP({ x: lerp(ax, x, u), y: lerp(ay, y, u), z: lerp(az, z, u) + Math.sin(u * Math.PI) * 0.4, vx: 0, vy: 0, vz: 0, g: 0, col: k % 2 ? cb : '#ffffff', s: 0.1, life: 0.25 }); } }
-    if (A.t >= ti) { const k = clamp((A.t - ti) / 0.2, 0, 1); s = Math.max(0.001, backOut(k, 2.2)); if (!q.sn) { q.sn = 1; q.o.getWorldPosition(FUV); fxAdd({ kind: 'ball', x: FUV.x, y: FUV.z, z: FUV.y, s0: 0.12, s1: 0.55, life: 0.14, col: '#ffffff', op: 0.75 }); fxAdd({ kind: 'ring', x: FUV.x, y: FUV.z, z: FUV.y, s0: 0.15, s1: 0.8, life: 0.2, col: cb, op: 0.7 }); for (let k2 = 0; k2 < 5; k2++) addP({ x: FUV.x, y: FUV.z, z: FUV.y, vx: frnd(-2.5, 2.5), vy: frnd(-2.5, 2.5), vz: frnd(0.5, 2.5), g: 6, col: k2 % 2 ? '#ffd040' : cb, s: 0.05, life: 0.3 }); if (thr('fsnap', 0.06)) sfx('clank', FUV.x, FUV.z); } }
-    q.o.scale.setScalar(s); if (q.o === md) md.rotation.y = 0; }
+  const parts = md.userData.parts || (md.userData.parts = (() => { const L = [md, ...md.userData.ex].map(o => ({ o, ord: o.userData.ord != null ? o.userData.ord : 3, p0: o.position.clone() })).sort((a, b) => a.ord - b.ord); let i = -1, last = -99; for (const q of L) { if (q.ord !== last) { i++; last = q.ord; } q.i = i; } L.n = i + 1; L.forEach((q, k) => q.k = k); return L; })());
+  const n = parts.n, t1 = FUSA.hit + FUSA.hang, step = Math.max(0.08, (fusEnd() - FUSA.surge - FUSA.fly - t1) / Math.max(1, n - 1)); A.tEnd = fusEnd(); A.surge0 = t1 + (n - 1) * step + FUSA.fly;
+  const cb = MECHS[A.kp].glow, ax = A.ax, ay = A.ay, az = A.az; md.userData.animDirty = true; let done = 0;
+  for (const q of parts) { if (q.aid !== A.t0) { q.aid = A.t0; q.sn = 0; q.tr = null; } const ti = t1 + q.i * step, o = q.o, par = o.parent;
+    if (A.t < FUSA.hit || ax == null) { o.scale.setScalar(0.001); o.position.copy(q.p0); continue; }
+    // where it hangs after the burst: a slowly turning ring around the burst point, each piece at its own angle and height
+    const ang = q.k * 2.39996 + (A.t - FUSA.hit) * 0.9, sp = Math.min(1, (A.t - FUSA.hit) / 0.16), R = (1.25 + (q.k % 3) * 0.3) * sp, hx = ax + Math.cos(ang) * R, hy = ay + Math.sin(ang) * R, hz = az + ((q.k % 4) - 1.5) * 0.28 * sp + Math.sin(A.t * 5 + q.k) * 0.06;
+    par.updateWorldMatrix(true, false); FUV.copy(q.p0); par.localToWorld(FUV); const tx = FUV.x, tz = FUV.y, ty = FUV.z; /* its slot, in world space (three: y up) */
+    let x, y, z, s;
+    if (A.t < ti) { x = hx; y = hy; z = hz; s = 0.72 * (0.4 + 0.6 * sp); }
+    else if (A.t < ti + FUSA.fly) { const u = (A.t - ti) / FUSA.fly, e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, mx = (hx + tx) / 2, my = (hy + ty) / 2, mz = Math.max(hz, tz) + 1.1, a1 = 1 - e;
+      x = a1 * a1 * hx + 2 * a1 * e * mx + e * e * tx; y = a1 * a1 * hy + 2 * a1 * e * my + e * e * ty; z = a1 * a1 * hz + 2 * a1 * e * mz + e * e * tz; s = lerp(0.72, 1, e); /* a curve up and over into its slot */
+      if (q.tr) RND.tracers.push({ x: q.tr[0], y: q.tr[1], z: q.tr[2], x2: x, y2: y, z2: z, t: 0, life: 0.22, w: q.i ? 0.1 : 0.16, col: fusRGB(cb) }); q.tr = [x, y, z];
+      if (FXR() < 0.5) addP({ x, y, z, vx: 0, vy: 0, vz: 0, g: 0, col: FXR() < 0.5 ? cb : '#ffffff', s: 0.07, life: 0.3 }); }
+    else { x = tx; y = ty; z = tz; const k = clamp((A.t - ti - FUSA.fly) / 0.24, 0, 1); s = Math.max(0.001, k >= 1 ? 1 : 1 + 0.22 * Math.sin(k * Math.PI)); done++;
+      if (!q.sn) { q.sn = 1; q.tr = null; fxAdd({ kind: 'ball', x, y, z, s0: 0.15, s1: 0.7, life: 0.16, col: '#ffffff', op: 0.85 }); fxAdd({ kind: 'ring', x, y, z, s0: 0.2, s1: 1.1, life: 0.26, col: cb, op: 0.8 }); fxAdd({ kind: 'ring', x, y, z, s0: 0.1, s1: 0.7, life: 0.2, col: '#ffd040', op: 0.7 });
+        for (let k2 = 0; k2 < 8; k2++) addP({ x, y, z, vx: frnd(-3, 3), vy: frnd(-3, 3), vz: frnd(0.5, 3), g: 6, col: k2 % 2 ? '#ffd040' : cb, s: 0.05, life: 0.35 }); if (thr('fsnap', 0.05)) sfx('clank', x, y); shake(x, y, 0.06); } }
+    FUVL.set(x, z, y); par.worldToLocal(FUVL); o.position.copy(FUVL); o.scale.setScalar(s); if (o === md) md.rotation.y = 0; }
+  A.prog = done / parts.length;
 }
+// (round 47) put the pieces back exactly where they were built once a cut-in is over (or was cut short)
+function fusePartsReset(md) { if (!md.userData.animDirty) return; md.userData.animDirty = false; for (const q of md.userData.parts || []) { q.o.position.copy(q.p0); q.o.scale.setScalar(1); } md.scale.setScalar(1); md.rotation.y = 0; }
 function backOut(k, s) { const u = k - 1; return 1 + (s + 1) * u * u * u + s * u * u; }
 function fuseModScale(g, s, ry) { g.scale.setScalar(s); g.rotation.y = ry; for (const o of g.userData.ex) o.scale.setScalar(s); }
 const fusRGB = c => { const q = new THREE.Color(c); return [q.r, q.g, q.b]; };
@@ -12613,17 +12677,25 @@ function fuseAnimPost(dt) { // after drawPlayers: fly the partner's model in (or
     if (!ma || !W.p[A.a]) { RND.fusA = null; if (RND.fusVM) RND.fusVM.g.visible = false; return; } /* not on W.fus: a guest can get the event a moment before the snapshot */
     const tx = ma.g.position.x, ty = ma.g.position.z, tz = ma.g.position.y, ca = MECHS[A.kb].glow, cb = MECHS[A.kp].glow;
     if (A.b < 0) { const V = RND.fusVM; m = V && A.t < FUSA.hit ? V : null; if (V) { V.g.visible = A.t < FUSA.hit; V.rim.rotation.z = A.t * 9; V.pod.material.opacity = 0.25 + 0.2 * Math.sin(A.t * 30); } } /* (round 40d) the capsule pod stands in for a partner */
-    A.ax = tx; A.ay = ty; A.az = tz + 3.6; /* (round 43) where the partner comes apart: high over the body */
-    if (A.t < FUSA.hit) { const u = A.t / FUSA.hit, e2 = u * u;
-      if (m && m.g.visible) { const x = lerp(A.sx, tx, A.b < 0 ? e2 : ease(u)), y = lerp(A.sy, ty, A.b < 0 ? e2 : ease(u)), z = A.b < 0 ? lerp(A.sz, A.az - 1.2, e2) : lerp(A.sz, A.az - 1.2, ease(u)) + Math.sin(u * Math.PI) * 1.4; /* a capsule falls straight in; a partner leaps up over the body */
-        m.g.position.set(x, z, y); m.g.scale.setScalar(lerp(1, 0.85, e2)); m.g.rotation.set(0, e2 * Math.PI * 3, Math.sin(u * Math.PI) * 0.35); /* leaps up, spinning */
-        for (let k = 0; k < 4; k++) addP({ x: x + frnd(-0.3, 0.3), y: y + frnd(-0.3, 0.3), z: z + 0.4 + FXR() * 1.2 * (1 - e2 * 0.7), vx: 0, vy: 0, vz: frnd(-0.4, 0.4), g: 0, col: k % 2 ? cb : '#ffffff', s: 0.1, life: 0.45 });
-        if (A.px != null) RND.tracers.push({ x: A.px, y: A.py, z: A.pz, x2: x, y2: y, z2: z + 0.8, t: 0, life: 0.3, w: 0.2, col: fusRGB(cb) });
+    A.ax = tx; A.ay = ty; A.az = tz + 4.4; /* (round 43) where the partner comes apart: high over the body; (round 47) a little higher, clear of a tall body's head */
+    if (A.t < FUSA.hit) { const u = Math.min(1, A.t / FUSA.lift), e2 = u * u, hv = A.t > FUSA.lift ? (A.t - FUSA.lift) / (FUSA.hit - FUSA.lift) : 0; /* (round 47) rise, then hang there glowing */
+      if (m && m.g.visible) { const hz = A.az - 1.2; let x, y, z;
+        if (hv > 0) { x = tx; y = ty; z = hz + Math.sin(A.t * 6) * 0.08; }
+        else if (A.b < 0) { const f = 1 - (1 - u) * (1 - u); x = lerp(A.sx, tx, f); y = lerp(A.sy, ty, f); z = lerp(A.sz, hz, f); if (thr('fpodb', 0.05)) fxAdd({ kind: 'pillar', x, y, z: hz - 3.4, s0: 0.5, s1: 0.5, sy: z - hz + 4, life: 0.08, col: cb, op: 0.18 }); } /* a capsule slows to a stop over the body */
+        else { x = lerp(A.sx, tx, ease(u)); y = lerp(A.sy, ty, ease(u)); z = lerp(A.sz, hz, ease(u)) + Math.sin(u * Math.PI) * 1.2; } /* a partner leaps up and over */
+        m.g.position.set(x, z, y); m.g.scale.setScalar(lerp(1, 0.85, u)); m.g.rotation.set(0, ease(u) * Math.PI * 2 + hv * hv * Math.PI * 2, Math.sin(u * Math.PI) * 0.25);
+        for (let k = 0; k < 3; k++) addP({ x: x + frnd(-0.3, 0.3), y: y + frnd(-0.3, 0.3), z: z + 0.4 + FXR() * 1.2, vx: 0, vy: 0, vz: frnd(-0.4, 0.4), g: 0, col: k % 2 ? cb : '#ffffff', s: 0.09, life: 0.4 });
+        if (hv > 0) { for (let k = 0; k < 1 + Math.floor(hv * 5); k++) { const a = FXR() * 6.283, r = 1.6 - hv * 0.6; addP({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, z: z + 0.9 + frnd(-0.6, 0.6), vx: -Math.cos(a) * 2 - Math.sin(a) * 3, vy: -Math.sin(a) * 2 + Math.cos(a) * 3, vz: 0, g: 0, col: k % 2 ? cb : '#fff2c0', s: 0.08, life: 0.3 }); } /* light gathering in */
+          if (thr('fhov', 0.07)) fxAdd({ kind: 'ring', x, y, z: z + 0.9, s0: 1.8 - hv, s1: 0.6, life: 0.14, col: cb, op: 0.4 + hv * 0.5 }); }
+        if (A.px != null && hv <= 0) RND.tracers.push({ x: A.px, y: A.py, z: A.pz, x2: x, y2: y, z2: z + 0.8, t: 0, life: 0.3, w: 0.2, col: fusRGB(cb) });
         A.px = x; A.py = y; A.pz = z + 0.8; }
-      for (let k = 0; k < 3; k++) { const a = FXR() * 6.283, r = 2.6 - u * 1.2; addP({ x: tx + Math.cos(a) * r, y: ty + Math.sin(a) * r, z: tz + 0.2 + FXR() * 2.6, vx: -Math.cos(a) * 3 - Math.sin(a) * 2.5, vy: -Math.sin(a) * 3 + Math.cos(a) * 2.5, vz: 0.4, g: 0, col: k ? '#ffd040' : ca, s: 0.07, life: 0.55 }); } /* sparks spiralling into the body */
+      for (let k = 0; k < 2; k++) { const a = FXR() * 6.283, r = 2.6 - u * 1.2; addP({ x: tx + Math.cos(a) * r, y: ty + Math.sin(a) * r, z: tz + 0.2 + FXR() * 2.6, vx: -Math.cos(a) * 3 - Math.sin(a) * 2.5, vy: -Math.sin(a) * 3 + Math.cos(a) * 2.5, vz: 0.4, g: 0, col: k ? '#ffd040' : ca, s: 0.07, life: 0.55 }); } /* sparks spiralling into the body */
     } else if (!A.br) { A.br = 1; if (m) m.g.scale.setScalar(0.001); if (A.b < 0 && RND.fusVM) RND.fusVM.g.visible = false; const x = A.ax, y = A.ay, z = A.az; /* (round 43) it comes apart in the air: a flash and its pieces scatter */
       fxAdd({ kind: 'ball', x, y, z, s0: 0.3, s1: 1.6, life: 0.16, col: '#ffffff', op: 0.85 }); fxAdd({ kind: 'ring', x, y, z, s0: 0.4, s1: 2.6, life: 0.3, col: cb, op: 0.8 }); const mc = MECHS[A.kp].col;
       for (let k = 0; k < 26; k++) { const a = FXR() * 6.283, s2 = frnd(2, 6); addP({ x, y, z, vx: Math.cos(a) * s2, vy: Math.sin(a) * s2, vz: frnd(-1, 3), g: 4, col: k % 3 === 0 ? cb : mc[k % 3], s: frnd(0.08, 0.16), life: 0.45 }); } sfx('clank', x, y); shake(x, y, 0.2);
+    } else if (!A.hit && A.t < (A.tEnd || 1.3)) { if (A.surge0 && A.t >= A.surge0 && thr('fsurge', 0.05)) { const u = clamp((A.t - A.surge0) / ((A.tEnd || 1.3) - A.surge0), 0, 1); /* (round 47) the surge: rings of light sweep up the body */
+        fxAdd({ kind: 'ring', x: tx, y: ty, z: tz + 0.1 + u * 3.6, s0: 1.5, s1: 1.9, life: 0.14, col: '#ffd040', op: 0.85 }); fxAdd({ kind: 'ring', x: tx, y: ty, z: tz + 0.1 + u * 3.6, s0: 1.2, s1: 1.4, life: 0.1, col: cb, op: 0.6 });
+        for (let k = 0; k < 4; k++) { const a = FXR() * 6.283; addP({ x: tx + Math.cos(a) * 1.4, y: ty + Math.sin(a) * 1.4, z: tz + u * 3.6, vx: Math.cos(a) * 0.5, vy: Math.sin(a) * 0.5, vz: 2, g: 0, col: k % 2 ? '#ffd040' : '#ffffff', s: 0.07, life: 0.35 }); } }
     } else if (!A.hit && A.t >= (A.tEnd || 1.3)) { A.hit = 1; const x = tx, y = ty, z = tz;
       fxAdd({ kind: 'ball', x, y, z: z + 1.4, s0: 0.3, s1: 2.1, life: 0.18, col: '#ffffff', op: 0.9 }); /* a short white flash, not a dome over everything */
       fxAdd({ kind: 'ball', x, y, z: z + 1.4, s0: 0.6, s1: 2.8, life: 0.3, col: '#ffd040', op: 0.25 });
@@ -14818,7 +14890,7 @@ function makeSnap() {
   const z = []; for (const q of W.zs) z.push(q.id, ZI.indexOf(q.k), Math.round(q.x * 100), Math.round(q.y * 100), q.L, Math.round(q.z * 100), Math.round(q.face * 100), Math.ceil(q.hp / q.max * 100), (q.climbing ? 1 : 0) | (q.atk > 0 ? 2 : 0) | (q.hitT > 0 ? 4 : 0) | (q.moving ? 8 : 0) | (q.burn > 0 ? 16 : 0) | (q.scr > 0 ? 32 : 0) | (q.rage > 0 ? 64 : 0) | (q.hidden ? 128 : 0) | (q.sleep ? 256 : 0) | ((q.aw || 0) > 0.15 ? 512 : 0) | ((q.tl || 0) << 10) | ((q.kt || 0) << 12) | (q.kc ? 16384 : 0) | (q.sh > 0 ? 32768 : 0) | (q.ck ? 65536 : 0)); // (round 35) bit 15: a 护盾者's bubble is up, bit 16: cloaked; kt also carries a flyer's dive / an elite's skill // tl (round 23): brute tells, 2 bits; kt / kc (round 34): kaiju skill state
   const pr = []; for (const b of W.proj) pr.push(b.k === 'nade' ? (b.gt ? 2 + b.gt : 0) : b.k === 'gl' ? (b.rk ? 9 : 2) : b.k === 'arrow' ? 10 : b.k === 'goo' ? 11 : 1, /* (round 41) arrows 10, goo 11 */ r2(b.x), r2(b.y), r2(b.z), r2(b.vx), r2(b.vy), r2(b.vz));
   const d = []; for (const i of W.dirty) d.push(i, Math.round(W.bhp[i]), Math.round(W.shp[i])); W.dirty.clear();
-  return { t: 's', T: r2(W.t), ph: W.phase, cl: Math.round(W.clock * 10) / 10, dl: W.dayLen, n: W.night, nt: Math.round(W.nightT), tk: NET.tkv === W.tkv && (NET.tkN = (NET.tkN || 0) + 1) % 12 ? 0 : (NET.tkv = W.tkv, W.tasks.map(t => [t.k, t.need, t.got, t.done, t.txt, t.rt])), res: RES.map(r => W.res[r.k]), u: W.upg, k: W.kills, p: W.p.map(P), z, pr, d, sl: W.spawnQ.length, cz: (W.cz || []).map(c => [c.k, c.x, c.y, c.z, c.r, r2(c.t)]), ob: NET.obv === W.obv ? 0 : (NET.obv = W.obv, W.obj), pk: W.perk || 0, go: (W.goo || []).map(q => [q.x, q.y, q.z, q.r, Math.round(q.t * 10) / 10]), /* (round 41) goo puddles */ fu: W.fus ? [W.fus.a, W.fus.b, W.fus.kb, W.fus.kp, W.fus.d, Math.round(W.fus.hp), W.fus.max, r2(W.fus.cd), W.fus.same, W.fus.v ? 1 : 0, Math.round(W.fus.left || 0), r2(W.fus.ga || 0), Math.round((W.fus.wg || 0) * 100), W.fus.fly ? r2(W.fus.fly.T - W.fus.fly.t) : W.fus.uFly ? r2(W.fus.uFly.T - W.fus.uFly.t) : 0, /* (round 43) a flight from the combo or an ultimate */ W.fus.shOut > W.t ? r2(W.fus.shOut - W.t) : 0] : 0, /* (round 40) ; (round 40d) capsule flag, time left, the module's aim */ bp: [W.vbp ? vbpMask() : -1, (W.mlv || []).join(''), (W.wlv || []).join(''), (W.bps || []).join(',')] }; /* (round 38i) blueprints */ // (round 32) permanent upgrades (the caps read them)
+  return { t: 's', T: r2(W.t), ph: W.phase, cl: Math.round(W.clock * 10) / 10, dl: W.dayLen, n: W.night, nt: Math.round(W.nightT), tk: NET.tkv === W.tkv && (NET.tkN = (NET.tkN || 0) + 1) % 12 ? 0 : (NET.tkv = W.tkv, W.tasks.map(t => [t.k, t.need, t.got, t.done, t.txt, t.rt])), res: RES.map(r => W.res[r.k]), u: W.upg, k: W.kills, p: W.p.map(P), z, pr, d, sl: W.spawnQ.length, cz: (W.cz || []).map(c => [c.k, c.x, c.y, c.z, c.r, r2(c.t)]), ob: NET.obv === W.obv ? 0 : (NET.obv = W.obv, W.obj), pk: W.perk || 0, go: (W.goo || []).map(q => [q.x, q.y, q.z, q.r, Math.round(q.t * 10) / 10]), /* (round 41) goo puddles */ fu: W.fus ? [W.fus.a, W.fus.b, W.fus.kb, W.fus.kp, W.fus.d, Math.round(W.fus.hp), W.fus.max, r2(W.fus.cd), W.fus.same, W.fus.v ? 1 : 0, Math.round(W.fus.left || 0), r2(W.fus.ga || 0), Math.round((W.fus.wg || 0) * 100), W.fus.fly ? r2(W.fus.fly.T - W.fus.fly.t) : W.fus.uFly ? r2(W.fus.uFly.T - W.fus.uFly.t) : 0, /* (round 43) a flight from the combo or an ultimate */ W.fus.shOut > W.t ? r2(W.fus.shOut - W.t) : 0, W.fus.lockT > W.t ? r2(W.fus.lockT - W.t) : 0 /* (round 47) assembling: held still */] : 0, /* (round 40) ; (round 40d) capsule flag, time left, the module's aim */ bp: [W.vbp ? vbpMask() : -1, (W.mlv || []).join(''), (W.wlv || []).join(''), (W.bps || []).join(','), (W.gbp || []).join('')] }; /* (round 38i) blueprints; (round 47) gun blueprints */ // (round 32) permanent upgrades (the caps read them)
 }
 function hostNetTick(dt) {
   if (!NET.gctl || !NET.gctl.open) return;
@@ -14871,8 +14943,8 @@ function applySnap(s) {
   if (s.tk) { W.tasks = s.tk.map(a => ({ k: a[0], need: a[1], got: a[2], done: a[3], txt: a[4], rt: a[5] })); W.tkv++; }
   RES.forEach((r, i) => W.res[r.k] = s.res[i]); W.spawnLeft = s.sl;
   W.goo = (s.go || []).map(q => ({ x: q[0], y: q[1], z: q[2], r: q[3], t: q[4] })); /* (round 41) */
-  W.fus = s.fu ? { a: s.fu[0], b: s.fu[1], kb: s.fu[2], kp: s.fu[3], d: s.fu[4], g: s.fu[9] ? -1 : s.fu[4] === s.fu[0] ? s.fu[1] : s.fu[0], hp: s.fu[5], max: s.fu[6], cd: s.fu[7], same: s.fu[8], v: s.fu[9] || 0, left: s.fu[10] || 0, ga: s.fu[11] || 0, wg: (s.fu[12] || 0) / 100, flyL: s.fu[13] || 0, shOut: s.fu[14] ? W.t + s.fu[14] : 0 } : null; /* (round 43) wing meter, flight left, shield out */ /* (round 40) */
-  if (s.bp) { W.vbp = s.bp[0] < 0 ? null : VEH.filter((q, i) => q && s.bp[0] >> i & 1).map(q => q.k); W.mlv = String(s.bp[1] || '').split('').map(Number); W.wlv = String(s.bp[2] || '').split('').map(Number); W.bps = s.bp[3] ? s.bp[3].split(',') : []; } /* (round 38i/j) */
+  W.fus = s.fu ? { a: s.fu[0], b: s.fu[1], kb: s.fu[2], kp: s.fu[3], d: s.fu[4], g: s.fu[9] ? -1 : s.fu[4] === s.fu[0] ? s.fu[1] : s.fu[0], hp: s.fu[5], max: s.fu[6], cd: s.fu[7], same: s.fu[8], v: s.fu[9] || 0, left: s.fu[10] || 0, ga: s.fu[11] || 0, wg: (s.fu[12] || 0) / 100, flyL: s.fu[13] || 0, shOut: s.fu[14] ? W.t + s.fu[14] : 0, lockT: s.fu[15] ? W.t + s.fu[15] : 0 } : null; /* (round 43) wing meter, flight left, shield out */ /* (round 40) */
+  if (s.bp) { W.vbp = s.bp[0] < 0 ? null : VEH.filter((q, i) => q && s.bp[0] >> i & 1).map(q => q.k); W.mlv = String(s.bp[1] || '').split('').map(Number); W.wlv = String(s.bp[2] || '').split('').map(Number); W.bps = s.bp[3] ? s.bp[3].split(',') : []; W.gbp = String(s.bp[4] || '').split('').filter(Boolean).map(Number); } /* (round 38i/j); (round 47) */
   s.p.forEach((a, i) => {
     const p = W.p[i]; if (!p) return;
     const [x, y, L, vx, vy, aim, hp, fl, downT, wpn, mag, ammo, owned, nades, meds, useT, medT, reloadT, kills, anim, sel, ap, vehs, shield, melee, gn, lives, fuel, fz, gam, shl, mc, arm] = a; if (arm != null && W.p[i]) { W.p[i].arm = arm; W.p[i].maxHp = pMaxHpOf(W.p[i]); } /* (round 38k) */
@@ -15226,7 +15298,7 @@ function openCraft() {
 function closeCraft() { $('craft').classList.add('hidden'); $('stip').classList.add('hidden'); }
 document.addEventListener('pointerdown', e => { const b = document.getElementById('stip'); if (b && !b.classList.contains('hidden') && !b.contains(e.target)) b.classList.add('hidden'); }, true); // (round 36f) the detail card closes on any tap outside it
 // (round 22) the shop: tabs by kind; a gun and its ammo share one card; vehicles have their own tab
-const SHOP_TABS = [['gun', '武器 · 道具'], ['veh', '载具'], ['bp', '蓝图']]; /* (round 40e) 蓝图: what you have found and what is still out there */ // (round 36f) weapons and grenades share one tab (medkit first); the 强化 tab is gone
+const SHOP_TABS = [['shop', '商店'], ['bp', '蓝图图鉴']]; /* (round 47) */ const SHOP_TABS_OLD = [['gun', '武器 · 道具'], ['veh', '载具'], ['bp', '蓝图']]; /* (round 40e) 蓝图: what you have found and what is still out there */ // (round 36f) weapons and grenades share one tab (medkit first); the 强化 tab is gone
 function shopBuy(c) {
   const me = W.p[ME], why = craftBlocked(me, c);
   if (why) { toast(why, '#ff8a7a'); sfx('deny'); return; }
@@ -15264,19 +15336,21 @@ function bpProgress() {
   // buildings + vehicles: 尸城求生 has its own list; elsewhere only vehicles need one
   if (sg) { const got = W.obj && W.obj.bp || [];
     add('建造', '开局自带 ' + BP_BASE.length + ' 种；其余在图纸箱必掉，其它箱子偶尔掉', BP_BASE.map(k => chip(bpName(k), 'ok', '自带')).join('') + BP_LIST.filter(k => typeof k === 'number').map(k => chip(bpName(k), got.includes(k) ? 'ok' : 'no')).join(''), BP_LIST.filter(k => typeof k === 'number' && got.includes(k)).length, BP_LIST.filter(k => typeof k === 'number').length);
-    add('载具（能变机甲）', '同上', BP_LIST.filter(k => typeof k === 'string').map(k => chip(bpName(k), got.includes(k) ? 'ok' : 'no')).join(''), BP_LIST.filter(k => typeof k === 'string' && got.includes(k)).length, BP_LIST.filter(k => typeof k === 'string').length); }
+    add('载具（能变机甲）', '同上；找到就自动造好，人人都有', BP_LIST.filter(k => typeof k === 'string').map(k => chip(bpName(k), got.includes(k) ? 'ok' : 'no')).join(''), BP_LIST.filter(k => typeof k === 'string' && got.includes(k)).length, BP_LIST.filter(k => typeof k === 'string').length); }
   else { const ks = VEH.filter(v => v).map(v => v.k), has = k => !W.vbp || W.vbp.includes(k);
-    add('载具（能变机甲）', '开局选 2 种；其余搜东西时偶尔掉（这个模式造建筑不要蓝图）', ks.map(k => chip(bpName(k), has(k) ? 'ok' : 'no')).join(''), ks.filter(has).length, ks.length); }
+    add('载具（能变机甲）', '开局选 2 种；其余搜东西时偶尔掉。找到就自动造好，人人都有（这个模式造建筑不要蓝图）', ks.map(k => chip(bpName(k), has(k) ? 'ok' : 'no')).join(''), ks.filter(has).length, ks.length); }
+  { const gl = GUN_BP(), hasG = k => (W.gbp || []).includes(k) || me.owned[k]; /* (round 47) guns come from blueprints now */
+    add('枪械', '手枪、霰弹枪开局就有；其余搜东西时找蓝图（约 7%，最多 16 次必出，便宜的先出），找到就自动造好，人人一把', gl.map(k => chip(WPN[k].name, hasG(k) ? 'ok' : 'no')).join(''), gl.filter(hasG).length, gl.length); }
   if (up) {
     const lvChips = (n, cur, pk, nm) => [1, 2, 3].map(lv => chip('Lv' + lv + ' ' + nm(lv), lv <= cur ? 'ok' : lv <= cur + pend(pk) ? 'pd' : 'no')).join('');
     const mk = [1, 2, 3, 4, 5, 6], mg = mk.map(v => `<div class="bprow"><b>${MECHS[v].name}</b>${lvChips(v, mlvOf(v), 'm' + v, lv => mupName(v, lv))}</div>`).join('');
-    add('机甲强化', '搜东西时约 3.5% 出一张图纸（强化 / 改装 / 战甲 / 载具里随机），找到后在 商店 → 载具 用材料装上', mg, mk.reduce((a, v) => a + Math.min(3, mlvOf(v) + pend('m' + v)), 0), 18);
+    add('机甲强化', '搜东西时约 3.5% 出一张图纸（强化 / 改装 / 战甲 / 载具里随机），找到后在 商店 → 改装图纸 用材料装上', mg, mk.reduce((a, v) => a + Math.min(3, mlvOf(v) + pend('m' + v)), 0), 18);
     const gk = WPN.map((w, k) => k), gg = gk.map(k => `<div class="bprow"><b>${WPN[k].name}</b>${lvChips(k, wlvOf(k), 'g' + k, lv => gunUpName(k, lv))}</div>`).join('');
-    add('枪械改装', '同上，在 商店 → 武器 里装上', gg, gk.reduce((a, k) => a + Math.min(3, wlvOf(k) + pend('g' + k)), 0), gk.length * 3);
-    add('等身战甲（你自己）', '同上，每人各穿各的，在 商店 → 武器 里穿上', ARM.map((a, k) => chip(a.n, armHas(me, k) ? 'ok' : pend('a' + k) ? 'pd' : 'no')).join(''), ARM.filter((a, k) => armHas(me, k) || pend('a' + k)).length, ARM.length);
+    add('枪械改装', '同上，在 商店 → 改装图纸 里装上', gg, gk.reduce((a, k) => a + Math.min(3, wlvOf(k) + pend('g' + k)), 0), gk.length * 3);
+    add('等身战甲（你自己）', '同上，每人各穿各的，在 商店 → 改装图纸 里穿上', ARM.map((a, k) => chip(a.n, armHas(me, k) ? 'ok' : pend('a' + k) ? 'pd' : 'no')).join(''), ARM.filter((a, k) => armHas(me, k) || pend('a' + k)).length, ARM.length);
   } else add('强化图纸', '', '', 0, 0, '这个模式关掉了强化图纸（模式选择里能打开）');
-  const cn = capN(), cc = [1, 2, 3, 4, 5, 6].map(v => pend('c' + v)).map((n, i) => n && capSolo() ? chip(MECHS[i + 1].name + ' ×' + n, 'ok') : '').join('');
-  add('合体胶囊（用掉就没了）', capSolo() ? '单人时在 商店 → 载具 里用材料合成（' + costText(BAL.capCost) + '，只能合成你已有的机甲），最多带 ' + BAL.capMax + ' 个；在机甲里按 J 用，合体 ' + BAL.capT + ' 秒' : '双人时不掉胶囊，身上的先收着（回到单人才能用），两个人直接按 J 合体', cc || '<span class="bpc no">' + (capSolo() ? '身上没有' : '双人时收起') + '</span>', cn, BAL.capMax, '');
+  const cn = capN(), cc = [1, 2, 3, 4, 5, 6].map(v => pend('c' + v)).map((n, i) => n ? chip(MECHS[i + 1].name + ' ×' + n, 'ok') : '').join('');
+  add('合体胶囊（用掉就没了）', '在 商店 → 合体胶囊 里用材料合成（' + costText(BAL.capCost) + '，只能合成你已有的机甲），每种最多带 ' + BAL.capMax + ' 个；在机甲里按 J 用：单人合体 ' + BAL.capT + ' 秒，双人 ' + BAL.capT2 + ' 秒（同一时间只能有一台合体机甲）', cc || '<span class="bpc no">身上没有</span>', cn, BAL.capMax * 6, '');
   const N = sec.reduce((a, q) => a + (q.title.startsWith('合体胶囊') ? 0 : q.n), 0), T = sec.reduce((a, q) => a + (q.title.startsWith('合体胶囊') ? 0 : q.tot), 0);
   return `<div class="bpbook"><div class="bptot"><b>蓝图收集 ${N} / ${T}</b><span><span class="bpc ok">✓ 有了</span><span class="bpc pd">◆ 找到了还没装</span><span class="bpc no">没找到</span></span></div>`
     + sec.map(q => `<div class="bpsec"><div class="bph"><b>${q.title}</b>${q.tot ? `<em>${q.n} / ${q.tot}</em>` : ''}</div>${q.from ? `<div class="bpf">${q.from}</div>` : ''}${q.note ? `<div class="bpf">${q.note}</div>` : ''}<div class="bpg">${q.chips}</div></div>`).join('') + '</div>';
@@ -15296,55 +15370,50 @@ function bpList(t) { // (round 38j) found upgrade blueprints of one kind ('m' me
   return (W.bps || []).map((b, k) => [b, k]).filter(([b]) => b[0] === t).map(([b, k]) => { const n = +b.slice(1), lv = t === 'm' ? mlvOf(n) : wlvOf(n), c = t === 'm' ? mlvCost(lv) : gunCost(lv), ok = affordable(W.res, c), U = t === 'm' ? MUP[lv + 1] : GUP[lv + 1];
     const eff = t === 'm' ? (U.t > MUP[lv].t ? '更耐打 ×' + U.t : '') + (U.d > MUP[lv].d ? (U.t > MUP[lv].t ? '、' : '') + '伤害 ×' + U.d : '') : lv + 1 >= 3 ? GEVO_D[n] + (U.m > GUP[lv].m ? '，弹匣 ×' + U.m : '') : [U.m > GUP[lv].m ? '弹匣 ×' + U.m : '', U.d > GUP[lv].d ? '左手再拿一把（一次 2 发，每发 ×' + U.f + '）' : ''].filter(Boolean).join('、'); /* (round 39c) */
     return `<div class="sres bpr"><b>图纸</b><span>${t === 'm' ? MECHS[n].name : WPN[n].name} · ${t === 'm' ? U.n : gunUpName(n, lv + 1)}（Lv${lv + 1}，${eff}）</span><button class="sbtn${ok ? '' : ' no'}" data-bi="${k}"><b>安装</b><span>${costText(c)}</span></button></div>`; }).join(''); }
-function renderCraft() {
-  const me = W.p[ME], tab = SET.shopTab && SHOP_TABS.some(t => t[0] === SET.shopTab) ? SET.shopTab : 'gun';
+function renderCraft() { /* (round 47) one compact page in sections (补给 · 载具 · 合体胶囊 · 改装图纸) + the blueprint book; guns and vehicles
+   are no longer sold: their blueprints build them for everyone the moment they are found */
+  const me = W.p[ME], tab = SET.shopTab === 'bp' ? 'bp' : 'shop';
   $('ctabs').innerHTML = SHOP_TABS.map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'sel' : ''}">${n}</button>`).join('');
   $('ctabs').querySelectorAll('button').forEach(b => b.onclick = () => { $('stip').classList.add('hidden'); SET.shopTab = b.dataset.t; saveSet(); renderCraft(); sfx('click'); });
-  $('cres').textContent = '材料：' + RES.map(r => r.name + ' ' + W.res[r.k]).join(' · ') + ' · 弹头 Lv' + W.upg; // (round 36f) the team damage level (tasks raise it)
-  let h = ''; // (round 36f) the 常买 strip is gone: medkit and grenades head the weapons tab, fuel / ammo / upkeep head the vehicle tab, your own guns come first
-  // (round 36f) cards carry only a name, what you have and the button; everything else (what it does, setting a default vehicle) is in the long-press card
-  const T = UI.stips = {}, card = (k, own, name, em, btns, tip, cls) => { T[k] = tip; return `<div class="sc${own ? ' own' : ''}${cls ? ' ' + cls : ''}" data-k="${k}"><div class="sh"><b>${name}</b><em>${em}</em></div><div class="sb">${btns}</div></div>`; };
-  if (tab === 'bp') h = bpProgress(); /* (round 40e) */
-  else if (tab === 'gun') {
-    if (upgOn()) { const me2 = W.p[ME], na = ARM.filter((a, k) => armHas(me2, k)).length, bl = bpList('a') + bpList('g') + (na ? `<div class="sres" data-k="arm"><b>战甲 ${na}/6</b><span>${ARM.map((a, k) => armHas(me2, k) ? a.n.replace('战甲', '') : '').filter(Boolean).join(' · ')}${na === 6 ? ' · 全套' : ''}</span></div>` : ''); if (na) T.arm = { t: '等身战甲', d: ARM.map((a, k) => (armHas(me2, k) ? '✓ ' : '· ') + a.n + '：' + a.d).join('<br>') + '<br>' + ARM_SET }; if (bl) h += `<div class="stop">${bl}</div>`; } /* (round 38k) armour + gun blueprints */ /* (round 38j) gun upgrade blueprints you found, ready to install */
-    { const c = CRAFT.find(x => x.med); h += card('med', me.meds > 0, c.name, me.meds + ' / ' + BAL.medCap, shopBtn(c, '买'), { t: c.name, d: c.desc }, 'smed'); }
-    h += `<div class="sgrid2">`;
-    for (const c of CRAFT.filter(x => x.nade)) { const n = c.gt ? gCount(me, c.gt) : me.nades, cap = c.gt ? BAL.gnCap : BAL.nadeCap; h += card(c.id, n > 0, c.name.replace(' ×2', ''), n + ' / ' + cap, shopBtn(c, '买 ×2'), { t: c.name, d: c.desc }); }
-    h += `</div>`;
-    const ord = WPN.map((w, k) => k).sort((a, b) => { const sc = k => { const own = me.owned[k], buy = CRAFT.find(c => c.wpn === k); return own ? (WPN[k].inf ? 1 : 0) : buy && !craftBlocked(me, buy) ? 2 : 3; }; return sc(a) - sc(b) || a - b; }); // (round 36d) your guns first (ammo to buy), then what you can afford, then the rest
-    h += ord.map(k => { const w = WPN[k];
-      const buy = CRAFT.find(c => c.wpn === k), am = CRAFT.find(c => c.ammo && c.ammo[0] === k), own = me.owned[k];
-      const st = own ? (w.inf ? '子弹无限' : me.mag[k] + ' / ' + me.ammo[k]) : '没有'; // (round 32) backpack cap is in the long-press card
-      const btns = !own && buy ? shopBtn(buy, '造') : own && am ? shopBtn(am, '买' + am.name.replace(/^.*?(×\s*\d+)$/, '$1')) : own && w.inf ? '<span class="sfree">不用买</span>' : '';
-      return card('w' + k, own, w.name + (wlvOf(k) ? ' <small class="mlv">' + gunUpName(k, wlvOf(k)) + '</small>' : ''), st, btns, { t: w.name, d: (w.tag || '') + (wlvOf(k) ? '<br>改装：' + gunUpName(k, wlvOf(k)) + '（弹匣 ×' + GUP[wlvOf(k)].m + (GUP[wlvOf(k)].d > 1 ? '、双持' : '') + '）' + (wlvOf(k) >= 3 ? '<br>' + GEVO_D[k] : '') : '') + (own && !w.inf ? '<br>背包最多带 ' + ammoCap(k) + ' 发' : '') + (am ? '<br>弹药：' + am.name + '，' + costText(am.cost) : '') });
-    }).join('');
-    h += card('knife', true, '刀', '近战', '<span class="sfree">右键 / V</span>', { t: '刀（近战）', d: '右键 / V（触屏「刀」键）：冲上去砍一只，背后砍双倍，睡着的一刀死。不用买、不会坏。' });
-  } else {
-    // (round 36f) what flying and driving burn, right at the top: gyro fuel + gun rounds, tank shells, mech armour + battery
-    let top = '';
-    if (ownsVeh(me, 5)) { const f = CRAFT.find(c => c.fuel), g = CRAFT.find(c => c.gam), fu = Math.floor(me.fuel || 0), fm = VEH[5].fuel; top += `<div class="sres" data-k="rgyro"><b>旋翼机</b><span class="${fu < fm * 0.3 ? 'lo' : ''}">油 ${fu}/${fm}</span><span class="${(me.gam || 0) < 60 ? 'lo' : ''}">弹 ${me.gam || 0}/${BAL.gyroCap}</span>${shopBtn(f, '加满油')}${shopBtn(g, '弹 ×150')}</div>`;
-      T.rgyro = { t: '旋翼机：油和机枪弹', d: `油：飞的时候一直烧，最多 ${fm} 秒；这里加满免费，也能在有屋顶的房间里按 F 加。<br>机枪：飞的时候按开火，一发 ${BAL.gyroDmg}，打你瞄的地方；子弹存在飞机上，最多 ${BAL.gyroCap} 发，造飞机时送 250 发。` }; }
-    if (ownsVeh(me, 6)) { const g = CRAFT.find(c => c.shl); top += `<div class="sres" data-k="rtank"><b>坦克</b><span class="${(me.shl || 0) < 15 ? 'lo' : ''}">炮弹 ${me.shl || 0}/${BAL.tankCap}</span>${shopBtn(g, '炮弹 ×25')}</div>`;
-      T.rtank = { t: '坦克炮弹', d: `开坦克时按开火：打到哪炸到哪（${BAL.tankDmg}，半径 ${BAL.tankR}），${BAL.tankRate} 秒一发。车里最多 ${BAL.tankCap} 发，造坦克时送 100 发。` }; }
-    if (me.vehs & 126) { const fx = CRAFT.find(c => c.mfix), bt = CRAFT.find(c => c.mbat), hs = [1, 2, 3, 4, 5, 6].filter(v => ownsVeh(me, v)), low = hs.some(v => mhpOf(me, v) < MECHS[v].hp * 0.5), bat = Math.floor(me.bat != null ? me.bat : BAL.mechBat);
-      top += `<div class="sres" data-k="rmech"><b>机甲</b><span class="${bat < BAL.mechBat * 0.3 ? 'lo' : ''}">电 ${bat}/${BAL.mechBat}</span><span class="${low ? 'lo' : ''}">装甲 ${Math.round(Math.min(...hs.map(v => mhpOf(me, v) / MECHS[v].hp)) * 100)}%</span>${shopBtn(fx, '修装甲')}${shopBtn(bt, '充电')}</div>`;
-      T.rmech = { t: '机甲维护', d: '装甲：' + hs.map(v => MECHS[v].name + ' ' + Math.round(mhpOf(me, v)) + '/' + MECHS[v].hp).join('，') + '。<br>不是机甲形态时装甲和电会慢慢恢复；这里马上修好 / 充满（要先变回载具）。' }; } // (round 34b)
-    if (upgOn()) top += bpList('m'); /* (round 38j) mech upgrade blueprints you found */ top += capList(); /* (round 40d) */
-    if (top) h += `<div class="stop">${top}</div>`;
-    h += CRAFT.filter(c => c.cat === 'veh').map(c => { const v = c.veh, own = (me.vehs || 0) >> v & 1, def = own && me.veh === v, M = MECHS[v], lock = !hasBP(VEH[v].k), lv = mlvOf(v);
-      const refit = '', unlock = '<span class="sfree">搜东西时找它的蓝图</span>'; /* (round 38j) */
-      return card('v' + v, own, c.name + (lv ? ' <small class="mlv">' + mupName(v, lv) + '</small>' : ''), lock ? '未解锁' : def ? '默认 ✓' : own ? '已有' : '×' + VEH[v].spd, lock ? unlock : (own ? (def ? '<span class="sfree">T 上车</span>' : '<span class="sfree">长按设默认</span>') : shopBtn(c, '造')) + refit,
-        { t: c.name + (M ? ' / ' + M.name : ''), d: c.desc + '<br>速度 ×' + VEH[v].spd + (M ? `<br><b>二阶段 · ${M.name}</b>（骑着按 X / 「变形」，1 秒）：${M.tag}` + (EVO[v] ? `<br><b>第二形态 · ${EVO[v].name}</b>（机甲杀敌攒满进化槽后按 X，持续 ${BAL.evoT} 秒）：${EVO[v].tag}` : '') : '') + (own ? '<br>默认载具：T（触屏点「载具」）就上这辆；Shift+T / 长按「载具」换车' : ''), v: own && !def ? v : null }); }).join('');
+  $('cres').textContent = '材料：' + RES.map(r => r.name + ' ' + W.res[r.k]).join(' · ') + ' · 弹头 Lv' + W.upg;
+  const T = UI.stips = {}, row = (k, name, em, btns, tip, cls) => { if (tip) T[k] = tip; return `<div class="si${cls ? ' ' + cls : ''}" data-k="${k}"><b>${name}</b><em>${em}</em>${btns}</div>`; };
+  let h = '';
+  if (tab === 'bp') h = bpProgress();
+  else { const sec = [];
+    // 补给: what you use up — medkits, the four grenades, ammo for the guns you have
+    { let a = ''; const c = CRAFT.find(x => x.med); a += row('med', c.name, me.meds + ' / ' + BAL.medCap, shopBtn(c, '买'), { t: c.name, d: c.desc }, me.meds ? 'own' : 'lo');
+      for (const c2 of CRAFT.filter(x => x.nade)) { const n = c2.gt ? gCount(me, c2.gt) : me.nades, cap = c2.gt ? BAL.gnCap : BAL.nadeCap; a += row(c2.id, c2.name.replace(' ×2', ''), n + ' / ' + cap, shopBtn(c2, '×2'), { t: c2.name, d: c2.desc }, n ? 'own' : ''); }
+      WPN.forEach((w, k) => { if (!me.owned[k] || w.inf) return; const am = CRAFT.find(x => x.ammo && x.ammo[0] === k); if (!am) return; const lo = me.ammo[k] + me.mag[k] < magCap(k);
+        a += row('w' + k, w.name + (wlvOf(k) ? ' <small class="mlv">' + gunUpName(k, wlvOf(k)) + '</small>' : ''), me.mag[k] + ' / ' + me.ammo[k], shopBtn(am, am.name.replace(/^.*?(×\s*\d+)$/, '$1')), { t: w.name + ' · ' + am.name, d: (w.tag || '') }, lo ? 'lo' : 'own'); });
+      sec.push(['sup', '补给', '医疗包 · 手雷 · 弹药', `<div class="sgrid">${a}</div>`]); }
+    // 载具: what your vehicles burn — gyro fuel + gun rounds, tank shells, mech armour + battery
+    { let v = '';
+      if (ownsVeh(me, 5)) { const f = CRAFT.find(c => c.fuel), g = CRAFT.find(c => c.gam), fu = Math.floor(me.fuel || 0), fm = VEH[5].fuel; v += row('rgyro', '旋翼机', `油 ${fu}/${fm} · 弹 ${me.gam || 0}/${BAL.gyroCap}`, shopBtn(f, '加满油') + shopBtn(g, '弹 ×150'), { t: '旋翼机：油和机枪弹', d: `油：飞的时候一直烧，最多 ${fm} 秒；这里加满免费，也能在有屋顶的房间里按 F 加。<br>机枪：飞的时候按开火，一发 ${BAL.gyroDmg}，打你瞄的地方；最多 ${BAL.gyroCap} 发。` }, fu < fm * 0.3 || (me.gam || 0) < 60 ? 'lo' : 'own'); }
+      if (ownsVeh(me, 6)) { const g = CRAFT.find(c => c.shl); v += row('rtank', '坦克', `炮弹 ${me.shl || 0}/${BAL.tankCap}`, shopBtn(g, '炮弹 ×25'), { t: '坦克炮弹', d: `开坦克时按开火：打到哪炸到哪（${BAL.tankDmg}，半径 ${BAL.tankR}），${BAL.tankRate} 秒一发。车里最多 ${BAL.tankCap} 发。` }, (me.shl || 0) < 15 ? 'lo' : 'own'); }
+      if (me.vehs & 126) { const fx = CRAFT.find(c => c.mfix), bt = CRAFT.find(c => c.mbat), hs = [1, 2, 3, 4, 5, 6].filter(v2 => ownsVeh(me, v2)), arm = Math.round(Math.min(...hs.map(v2 => mhpOf(me, v2) / MECHS[v2].hp)) * 100), bat = Math.floor(me.bat != null ? me.bat : BAL.mechBat);
+        v += row('rmech', '机甲', `装甲 ${arm}% · 电 ${bat}/${BAL.mechBat}`, shopBtn(fx, '修装甲') + shopBtn(bt, '充电'), { t: '机甲维护', d: '装甲：' + hs.map(v2 => MECHS[v2].name + ' ' + Math.round(mhpOf(me, v2)) + '/' + MECHS[v2].hp).join('，') + '。<br>不是机甲形态时装甲和电会慢慢恢复；这里马上修好 / 充满（要先变回载具）。' }, arm < 50 || bat < BAL.mechBat * 0.3 ? 'lo' : 'own'); }
+      if (v) sec.push(['veh', '载具', '油 · 弹 · 装甲 · 电', `<div class="sgrid one">${v}</div>`]); }
+    // 合体胶囊: one row per mech you own — how many you carry, make one, use this kind next
+    if (me.vehs & 126) sec.push(['cap', '合体胶囊', `单人合体 ${BAL.capT} 秒 · 双人 ${BAL.capT2} 秒 · 每种最多带 ${BAL.capMax} 个 · 在机甲里按 J 用`, `<div class="sgrid">${capRows()}</div>`]);
+    // 改装图纸: blueprints you found, waiting for materials
+    if (upgOn()) { const na = ARM.filter((a, k) => armHas(me, k)).length; let u = bpList('a') + bpList('g') + bpList('m');
+      if (na) { u += `<div class="sres" data-k="arm"><b>战甲 ${na}/6</b><span>${ARM.map((a, k) => armHas(me, k) ? a.n.replace('战甲', '') : '').filter(Boolean).join(' · ')}${na === 6 ? ' · 全套' : ''}</span></div>`; T.arm = { t: '等身战甲', d: ARM.map((a, k) => (armHas(me, k) ? '✓ ' : '· ') + a.n + '：' + a.d).join('<br>') + '<br>' + ARM_SET }; }
+      sec.push(['upg', '改装图纸', u ? '找到的图纸在这里用材料装上' : '还没有待装的图纸 · 搜东西时会找到', u ? `<div class="sgrid one">${u}</div>` : '']); }
+    h = `<div class="sjump">${sec.map(([k, n]) => `<button data-j="${k}">${n}</button>`).join('')}<span>枪和载具：找到蓝图就自动造好</span></div>` + sec.map(([k, n, sub, body]) => `<section class="ssec" id="sx-${k}"><h4>${n}<em>${sub}</em></h4>${body}</section>`).join('');
   }
   $('clist').innerHTML = h;
+  $('clist').querySelectorAll('button[data-j]').forEach(b => b.addEventListener('click', () => { const t = $('sx-' + b.dataset.j); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); sfx('click'); }));
   $('clist').querySelectorAll('button[data-c]').forEach(b => b.addEventListener('click', () => shopBuy(CRAFT.find(c => c.id === b.dataset.c))));
-  $('clist').querySelectorAll('button[data-cap]').forEach(b => b.addEventListener('click', () => { act('capmake', +b.dataset.cap); sfx('click'); setTimeout(() => { if (!$('craft').classList.contains('hidden')) renderCraft(); }, 0); })); /* (round 46) */
-  $('clist').querySelectorAll('button[data-bi]').forEach(b => b.addEventListener('click', () => { const k = +b.dataset.bi, bp = W.bps[k]; if (!bp) return; const t = bp[0], n = +bp.slice(1), c = t === 'c' ? {} : t === 'a' ? armCost() : t === 'm' ? mlvCost(mlvOf(n)) : gunCost(wlvOf(n)); if (!affordable(W.res, c)) { toast('材料不足', '#ff8a7a'); sfx('deny'); return; } act('bpinst', k); sfx('click'); setTimeout(() => { if (!$('craft').classList.contains('hidden')) renderCraft(); }, NETROLE === 'guest' ? 300 : 0); })); /* (round 38j) */
-  $('clist').querySelectorAll('button[data-g]').forEach(b => b.addEventListener('click', () => { closeCraft(); selItem(+b.dataset.g); }));
-  $('clist').querySelectorAll('button.mel').forEach(b => b.addEventListener('click', () => { switchMelee(+b.dataset.m); setTimeout(renderCraft, NETROLE === 'guest' ? 250 : 0); }));
+  $('clist').querySelectorAll('button[data-cap]').forEach(b => b.addEventListener('click', () => { act('capmake', +b.dataset.cap); sfx('click'); setTimeout(() => { if (!$('craft').classList.contains('hidden')) renderCraft(); }, NETROLE === 'guest' ? 250 : 0); })); /* (round 46) */
+  $('clist').querySelectorAll('button[data-cn]').forEach(b => b.addEventListener('click', () => { const i = (W.bps || []).indexOf('c' + b.dataset.cn); if (i >= 0) act('bpinst', i); sfx('click'); setTimeout(() => { if (!$('craft').classList.contains('hidden')) renderCraft(); }, NETROLE === 'guest' ? 250 : 0); })); /* (round 47) use this kind next */
+  $('clist').querySelectorAll('button[data-bi]').forEach(b => b.addEventListener('click', () => { const k = +b.dataset.bi, bp = W.bps[k]; if (!bp) return; const t = bp[0], n = +bp.slice(1), c = t === 'c' ? {} : t === 'a' ? armCost() : t === 'm' ? mlvCost(mlvOf(n)) : gunCost(wlvOf(n)); if (!affordable(W.res, c)) { toast('材料不足', '#ff8a7a'); sfx('deny'); return; } act('bpinst', k); sfx('click'); setTimeout(() => { if (!$('craft').classList.contains('hidden')) renderCraft(); }, NETROLE === 'guest' ? 250 : 0); }));
   shopTipWire();
-  $('clist').querySelectorAll('button.vdef').forEach(b => b.addEventListener('click', () => { const v = +b.dataset.v; act('vdef', v); if (NETROLE === 'guest') me.veh = v; sfx('click'); setTimeout(renderCraft, NETROLE === 'guest' ? 250 : 0); }));
 }
+// (round 47) the capsule rows: per mech you own — carried / max, make one, put this kind first
+function capRows() { const me = W.p[ME]; if (!me) return ''; const ok = affordable(W.res, BAL.capCost), first = capNext();
+  return [1, 2, 3, 4, 5, 6].filter(v => ownsVeh(me, v)).map(v => { const n = capCount(v), full = n >= BAL.capMax;
+    UI.stips['cap' + v] = { t: MECHS[v].name + '合体胶囊', d: `在机甲里按 J（触屏点武器键）：${MECHS[v].name}从天而降变成${FUS_MOD[v]}，和你合体（单人 ${BAL.capT} 秒，双人 ${BAL.capT2} 秒）。整台归你控制，G 放合体技。每种最多带 ${BAL.capMax} 个。` };
+    return `<div class="si${n ? ' own' : ''}${first === v ? ' nx' : ''}" data-k="cap${v}"><b>${MECHS[v].name}</b><em>×${n}${first === v ? ' · 下一个' : ''}</em>${n && first !== v ? `<button class="sbtn go" data-cn="${v}"><b>先用</b></button>` : ''}<button class="sbtn${ok && !full ? '' : ' no'}" data-cap="${v}"><b>${full ? '满了' : '合成'}</b><span>${costText(BAL.capCost)}</span></button></div>`; }).join(''); }
 /* (round 22) 装备: pick the 4 quick weapons and the default vehicle; works anywhere */
 function openKit() { if (!W || W.over) return; UI.kitSlot = UI.kitSlot || 0; renderKit(); $('kit').classList.remove('hidden'); toggleWpick(false); sfx('click'); }
 function closeKit() { $('kit').classList.add('hidden'); }
@@ -15738,7 +15807,7 @@ function saveGame(quiet, share) {
   if (!canSave()) return false; if (!W.rid) W.rid = ((Math.random() * 2 ** 31) >>> 0).toString(36) + Date.now().toString(36); /* (round 45) a run id: the teammate's copy of this run goes back into the same slot */
   const S = {
     v: SAVE_V, rid: W.rid, mw: MW, at: Date.now(), name: W.saveName || '', mode: W.mode, map: W.map, obj: W.obj, seed: W.seed, diff: W.diff, night: W.night, phase: W.phase, clock: W.clock, dayLen: W.dayLen, nightT: W.nightT,
-    res: W.res, upg: W.upg, bp: { vbp: W.vbp || null, n: W.bpN || 0, mlv: W.mlv || null, wlv: W.wlv || null, bps: W.bps || [] }, /* (round 38i/j) */ kills: W.kills, stats: W.stats, endless: W.endless, clean: W.clean, tasks: W.tasks, srch: [...W.srch], spotN: W.spotN, t: W.t,
+    res: W.res, upg: W.upg, bp: { vbp: W.vbp || null, gbp: W.gbp || [], gn: W.gbN || 0, n: W.bpN || 0, mlv: W.mlv || null, wlv: W.wlv || null, bps: W.bps || [] }, /* (round 38i/j) */ kills: W.kills, stats: W.stats, endless: W.endless, clean: W.clean, tasks: W.tasks, srch: [...W.srch], spotN: W.spotN, t: W.t,
     p: W.p.map(p => ({ name: p.name, x: p.x, y: p.y, L: inAirZ(p) != null ? skyTop(p.x, p.y) : p.L, /* (round 31) saved in flight: put them on what is below */ hp: p.hp, dead: p.dead, wpn: p.wpn, owned: p.owned, mag: p.mag, ammo: p.ammo, meds: p.meds, nades: p.nades, kills: p.kills, veh: p.veh || 0, vehs: p.vehs || 0, shield: p.shield ? 1 : 0, melee: p.melee || 0, gn: p.gn || [0, 0, 0], lives: p.lives || 0, fuel: p.fuel != null ? +p.fuel.toFixed(1) : 60, gam: p.gam || 0, shl: p.shl || 0, mh: (p.mh || []).map(h => h == null ? null : Math.round(h)), bat: +(p.bat != null ? p.bat : BAL.mechBat).toFixed(1), evo: Math.round(p.evo || 0), arm: p.arm || 0 })).concat(W.p.length < 2 && W.p2keep ? [W.p2keep] : []), /* (round 34) a two-player save played on alone still keeps the teammate's kit */
     zs: W.zs.filter(z => z.hp > 0).slice(0, 300).map(z => [z.k, +z.x.toFixed(2), +z.y.toFixed(2), z.L, Math.round(z.hp), Math.round(z.max), z.mz ? 1 : 0, z.g || 0, z.sleep ? 1 : 0, z.occ == null ? -1 : z.occ]),
     q: W.spawnQ.slice(0, 500).map(s => [+s.t.toFixed(1), s.k, s.side, s.at == null ? -1 : s.at, s.f ? +s.f.toFixed(2) : 0, s.g || 0]), gid: W.gid || 0,
@@ -15809,7 +15878,7 @@ function applySave(S) {
   W.p2keep = K1.P ? JSON.parse(JSON.stringify(K1.P)) : null; // (round 34) the teammate's kit stays in the save even when you carry on alone
   W.saveName = S.name || ''; W.rid = S.rid || null; W.perm = S.perm || null; W.perk = S.perk || null; W.mine = new Set(S.mine || []);
   Object.assign(W, { night: S.night, phase: S.phase, clock: S.clock, dayLen: S.dayLen, nightT: S.nightT || 0, res: S.res, upg: Math.max(S.upg || 0, BAL.upgStart), kills: S.kills, stats: S.stats, endless: !!S.endless, clean: S.clean !== false, tasks: S.tasks || [], t: S.t || 0 });
-  W.vbp = S.bp && S.bp.vbp ? S.bp.vbp.slice() : VEH.filter(Boolean).map(q => q.k); W.bpN = S.bp ? S.bp.n || 0 : 0; W.mlv = S.bp && S.bp.mlv ? S.bp.mlv.map(x => Math.min(UPG_MAX, x)) : [0, 0, 0, 0, 0, 0, 0]; W.wlv = S.bp && S.bp.wlv ? S.bp.wlv.slice() : WPN.map(() => 0); W.bps = S.bp && S.bp.bps ? S.bp.bps.slice() : []; /* (round 38i/j) older saves: every vehicle unlocked */
+  W.vbp = S.bp && S.bp.vbp ? S.bp.vbp.slice() : VEH.filter(Boolean).map(q => q.k); W.bpN = S.bp ? S.bp.n || 0 : 0; W.gbp = S.bp && S.bp.gbp ? S.bp.gbp.slice() : []; W.gbN = S.bp ? S.bp.gn || 0 : 0; /* (round 47) */ W.mlv = S.bp && S.bp.mlv ? S.bp.mlv.map(x => Math.min(UPG_MAX, x)) : [0, 0, 0, 0, 0, 0, 0]; W.wlv = S.bp && S.bp.wlv ? S.bp.wlv.slice() : WPN.map(() => 0); W.bps = S.bp && S.bp.bps ? S.bp.bps.slice() : []; /* (round 38i/j) older saves: every vehicle unlocked */
   W.srch = new Set(S.srch || []); W.spotN = S.spotN || null; if (!W.spotN) { W.spotN = spotCount(); for (const k in W.spotN) W.spotN[k] = Math.round(W.spotN[k] * 2); } W.tkv++; W.rng = mulberry((S.seed ^ (S.night * 7919) ^ (S.at & 0xffff)) >>> 0);
   const p = W.p[0], P = K0.P;
   if (P) { Object.assign(p, { x: P.x, y: P.y, L: P.L, hp: P.dead ? BAL.pMaxHp * 0.5 : P.hp, wpn: P.wpn, owned: P.owned, mag: P.mag, ammo: P.ammo, meds: P.meds, nades: P.nades, kills: P.kills, veh: P.veh || 0, vehs: P.vehs != null ? P.vehs : (P.veh ? 1 << P.veh : 0), shield: 0, melee: 0, /* (round 36f) no more riot shield */ gn: P.gn || [0, 0, 0], lives: P.lives != null ? P.lives : livesFor(W.diff, W.mode), fuel: P.fuel != null ? P.fuel : 60, gam: P.gam || 0, shl: P.shl || 0, mh: P.mh || [], bat: P.bat != null ? P.bat : BAL.mechBat, evo: Math.min(BAL.evoCap, P.evo || 0), arm: P.arm || 0 }); p.vehs &= 127; if (p.veh === 7) p.veh = [4, 2, 3, 1, 5, 6].find(k => p.vehs >> k & 1) || 0; p.dead = false; /* (round 34b) the stand-alone mech of 34a became the vehicles' second stage */ p.down = false; } // (round 22) vehs = owned bitmask; older saves only knew the best one

@@ -9,7 +9,7 @@ const IPAD = 'Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X) AppleWebKit/605.1.15
     const c = await b.newContext(touch ? { viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true, userAgent: IPAD } : { viewport: { width: 1280, height: 800 } });
     await c.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
     const p = await c.newPage(); p.setDefaultTimeout(240000); const errs = []; p.on('pageerror', e => errs.push(e.message));
-    await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready, null, { timeout: 120000 });
+    await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready, null, { timeout: 120000 }); await p.evaluate(() => { window.__dbg.noAsm = true; });
     await p.evaluate(() => (SET.mode = 'classic', SET.map = 'town', $('soloBtn').click())); await p.waitForFunction(() => W && W.t > 0.5, null, { timeout: 90000 });
     const S = (fn, a) => p.evaluate(fn, a);
     const wait = s => p.evaluate(s => new Promise(r => { const t0 = W.t; const f = () => W.t - t0 >= s ? r() : setTimeout(f, 20); f(); }), s);

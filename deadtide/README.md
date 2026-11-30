@@ -528,3 +528,12 @@
 - Unstick: feet inside a solid block for 0.25 s → moved to the nearest standable cell (same floor, then ±1, ±2), with a toast (`unstick` / `freeSpot`).
 - Solo fusion capsules: no longer found while searching; made in 商店 → 载具 (`capmake`, 15 steel + 12 parts, only for mechs you own, max 4). Capsule fusions last 45 → 30 s.
 - test/round46.js; keys40 expects 剩 2x/3x s.
+
+## Round 47 — a slower, finer fusion cut-in; a compact shop; blueprints build guns and vehicles; capsules in co-op
+- Cut-in (`FUSA`, `fusePartsAnim`, `BAL.fusAsm` 3 s): the partner (or capsule pod) rises 0.7 s, hangs glowing 0.35 s and bursts; its pieces hang in a ring, then fly one group at a time along arcs into their slots (each actually moves, world → slot, with a trail) and lock on with a flash and clank; the body grows with each piece; a ring of light sweeps up the body; final blast + banner at 3 s. Pieces are put back exactly after (`fusePartsReset`). Hover point 3.6 → 4.4 above the body.
+- Sim: `fuseAsmHold` — the fused mech is held still, can't attack, both pilots invulnerable for 3 s (lock synced to guests, `fu[15]`); then `fuseAsmBurst`: r 5.5, up to 80 damage, crowd thrown back ~2 cells and off its feet.
+- Shop: tabs 商店 / 蓝图图鉴; 商店 is one compact page with a jump bar and sections 补给 (medkit, grenades, ammo of your guns) · 载具 (fuel, rounds, shells, armour, battery) · 合体胶囊 (one row per mech: ×n, 先用, 合成) · 改装图纸 (install found blueprints). Guns and vehicles are not sold.
+- Blueprints build: a vehicle blueprint gives the vehicle to every player at once (with starting rounds / shells); guns now come from gun blueprints found while searching (`gunBpRoll`: 7 %, pity 16, cheaper first; `W.gbp`, saved and synced), each giving every player the gun with ammo. `syncBP` runs every second.
+- Capsules: work with two players too (15 s; one fusion at a time — the other is told to wait); up to 10 of each kind (was 4 in all); a teammate joining no longer ends one.
+- Help: guns / vehicles from blueprints, capsule rules; the stale riot-shield line removed.
+- test/round47.js; tests of fusion fighting set `__dbg.noAsm`; round40 / 43a / 46 updated for the new timeline and capsule rules.

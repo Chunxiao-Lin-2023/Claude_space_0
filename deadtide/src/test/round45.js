@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   let ok = true; const check = (n, c, v) => { console.log((c ? 'PASS ' : 'FAIL ') + n, v || ''); if (!c) ok = false; };
   const ctx = await b.newContext({ viewport: { width: 600, height: 400 } }); await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
-  const errs = []; const mk = async () => { const p = await ctx.newPage(); p.setDefaultTimeout(300000); p.on('pageerror', e => errs.push(e.message)); await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready); await p.evaluate(() => { window.__dbg.skipDraw = true; }); return p; };
+  const errs = []; const mk = async () => { const p = await ctx.newPage(); p.setDefaultTimeout(300000); p.on('pageerror', e => errs.push(e.message)); await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready); await p.evaluate(() => { window.__dbg.noAsm = true; }); await p.evaluate(() => { window.__dbg.skipDraw = true; }); return p; };
   const A = await mk(), B = await mk();
   for (const map of ['town', 'city']) {
     // host: a built-up two-player save → open a room from it; the channel keeps what a Safari peer would accept (≤ 64 KB)

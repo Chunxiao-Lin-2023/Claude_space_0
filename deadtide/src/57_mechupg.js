@@ -305,7 +305,7 @@ function fuseDraw(p, m, dt) {
   const F = W.fus, mm = m.mech, J = mm && mm.userData.J; if (!J) return;
   const on = !!(F && F.a === p.i && J.k === F.kb), sc = on ? (F.same ? FUS.sameScale : FUS.scale) : 1, cur = mm.userData.fsc || 1;
   const A = on && RND.fusA && RND.fusA.a === p.i ? RND.fusA : null, U = !on && RND.fusU && RND.fusU.a === p.i && RND.fusU.t < FUSA.out ? RND.fusU : null;
-  if (A) { const k = clamp((A.t - FUSA.hit) / FUSA.asm, 0, 1); mm.userData.fsc = A.t < FUSA.hit ? 1 - 0.07 * Math.sin(A.t / FUSA.hit * Math.PI) : 1 + (sc - 1) * backOut(k, 2.4); } /* (round 40c) braces while the partner flies in, then pops up past its new size and settles */
+  if (A) { const s0 = A.surge0 || fusEnd() - FUSA.surge, k = clamp((A.t - s0) / (fusEnd() - s0 + 0.2), 0, 1); mm.userData.fsc = A.t < FUSA.hit ? 1 - 0.08 * Math.sin(Math.min(1, A.t / FUSA.lift) * Math.PI * 0.5) : A.t < s0 ? 1 + (sc - 1) * 0.5 * (A.prog || 0) : 1 + (sc - 1) * (0.5 + 0.5 * backOut(k, 2.4)); } /* (round 47) crouches while the partner rises, grows a little with each piece, then the surge brings it to full size */
   else { const s2 = lerp(cur, sc, Math.min(1, dt * 4)); mm.userData.fsc = Math.abs(s2 - sc) < 0.005 ? sc : s2; }
   const mods = mm.userData.fmods || (mm.userData.fmods = {});
   let hid = null; for (const k in mods) { const v = (on && +k === F.kp) || (!!U && +k === U.kp); mods[k].visible = v; for (const o of mods[k].userData.ex) o.visible = v; if (v && mods[k].userData.hide.length) hid = mods[k].userData.hide; }
@@ -314,22 +314,44 @@ function fuseDraw(p, m, dt) {
   { let tz = 0, lz = 0, lt = 1; for (const k in mods) if (mods[k].visible && mods[k].userData.torZ) { tz = mods[k].userData.torZ; lz = mods[k].userData.legZ || 0; lt = mods[k].userData.legT || 1; } J.tor.position.z = tz; for (const L of J.legs) { if (L._z0 == null) L._z0 = L.hip.position.z; L.hip.position.z = L._z0 + L.s * lz; L.hip.scale.set(lt, 1, lt); } } /* (round 43c/d) 蜂王工蜂: twin torsos, a wider stance on thicker legs */
   if (!on) { J.fOff = -1; return; } const md = mods[F.kp] || (mods[F.kp] = fuseModBuild(mm, F.kp, F.kp === J.k)); J.fOff = md.userData.hide.length ? md.userData.off : -1; J.fKp = F.kp; p._fusFly = !!(F.fly || F.flyL > 0); p._fusGlide = fusFlyKind(F) === 2 && (p._spd || 0) > 0.6; /* (round 43) the wings spread to fly / half-open to glide */ /* (round 40b) it attaches itself: the chest, the helmet, the feet */
   if (A) fusePartsAnim(md, A, p); /* (round 43) the pieces fly in from where the partner came apart and lock on one after another */
-  else if (md.scale.x !== 1) fuseModScale(md, 1, 0);
+  else { fusePartsReset(md); if (md.scale.x !== 1) fuseModScale(md, 1, 0); }
   const G = W.p[F.g], gT = W.t - (RND.fgT != null ? RND.fgT : -9); md.userData.tick(F, p, dt, G ? G.aim : F.v ? F.ga : p.aim, gT); /* (round 40d) a capsule module aims where it last attacked */
 }
 /* ================= (round 40c) the fusion cut-in: the partner leaps up spinning and streaks into the body; a flash, a light pillar and a
    shock ring; the body pops up to its fused size while the module's parts burst out of its chest into place; the combo's name slams on screen.
    A split plays it backwards: the parts spin back into the chest and the partner is thrown out to the side. Render only (the sim fuses at once). */
-const FUSA = { hit: 0.5, asm: 0.9, out: 0.3, pop: 0.4, fly: 0.22, step: 0.1 }; /* (round 43) hit = the partner comes apart over the body; then a piece every 0.1 s, each 0.22 s in flight */
-const FUV = new THREE.Vector3();
+/* (round 47) a slower, readable cut-in (BAL.fusAsm s in all, the sim holds the mech still meanwhile):
+   lift  0 → 0.7   the partner (or the capsule's pod) rises over the body, turning
+   hover 0.7 → 1.05 it hangs there, glowing brighter, then bursts (hit)
+   hang  1.05 → 1.35 its pieces spread into a ring around the burst, drifting
+   then each piece, in order weapon → shoulder → chest → back → helmet → legs, flies along an arc into its slot and locks on (flash + clank),
+   the body growing a little with each; surge: a ring of light sweeps up the body; at BAL.fusAsm the final blast and the banner */
+const FUSA = { lift: 0.7, hit: 1.05, hang: 0.3, fly: 0.42, surge: 0.38, out: 0.3, pop: 0.4, asm: 0.4 };
+const FUV = new THREE.Vector3(), FUVL = new THREE.Vector3();
+const fusEnd = () => BAL.fusAsm;
 function fusePartsAnim(md, A, p) {
-  const parts = md.userData.parts || (md.userData.parts = (() => { const L = [md, ...md.userData.ex].map(o => ({ o, ord: o.userData.ord != null ? o.userData.ord : 3 })).sort((a, b) => a.ord - b.ord); let i = -1, last = -99; for (const q of L) { if (q.ord !== last) { i++; last = q.ord; } q.i = i; } L.n = i + 1; return L; })());
-  A.tEnd = FUSA.hit + FUSA.fly + (parts.n - 1) * FUSA.step + 0.12; const cb = MECHS[A.kp].glow, ax = A.ax, ay = A.ay, az = A.az;
-  for (const q of parts) { if (q.aid !== A.t0) { q.aid = A.t0; q.st = q.sn = 0; } const ti = FUSA.hit + FUSA.fly + q.i * FUSA.step; let s = 0.001;
-    if (A.t >= ti - FUSA.fly && !q.st && ax != null) { q.st = 1; q.o.getWorldPosition(FUV); const x = FUV.x, y = FUV.z, z = FUV.y; RND.tracers.push({ x: ax, y: ay, z: az, x2: x, y2: y, z2: z, t: 0, life: FUSA.fly + 0.12, w: q.i ? 0.12 : 0.2, col: fusRGB(cb) }); for (let k = 0; k < 5; k++) { const u = k / 5; addP({ x: lerp(ax, x, u), y: lerp(ay, y, u), z: lerp(az, z, u) + Math.sin(u * Math.PI) * 0.4, vx: 0, vy: 0, vz: 0, g: 0, col: k % 2 ? cb : '#ffffff', s: 0.1, life: 0.25 }); } }
-    if (A.t >= ti) { const k = clamp((A.t - ti) / 0.2, 0, 1); s = Math.max(0.001, backOut(k, 2.2)); if (!q.sn) { q.sn = 1; q.o.getWorldPosition(FUV); fxAdd({ kind: 'ball', x: FUV.x, y: FUV.z, z: FUV.y, s0: 0.12, s1: 0.55, life: 0.14, col: '#ffffff', op: 0.75 }); fxAdd({ kind: 'ring', x: FUV.x, y: FUV.z, z: FUV.y, s0: 0.15, s1: 0.8, life: 0.2, col: cb, op: 0.7 }); for (let k2 = 0; k2 < 5; k2++) addP({ x: FUV.x, y: FUV.z, z: FUV.y, vx: frnd(-2.5, 2.5), vy: frnd(-2.5, 2.5), vz: frnd(0.5, 2.5), g: 6, col: k2 % 2 ? '#ffd040' : cb, s: 0.05, life: 0.3 }); if (thr('fsnap', 0.06)) sfx('clank', FUV.x, FUV.z); } }
-    q.o.scale.setScalar(s); if (q.o === md) md.rotation.y = 0; }
+  const parts = md.userData.parts || (md.userData.parts = (() => { const L = [md, ...md.userData.ex].map(o => ({ o, ord: o.userData.ord != null ? o.userData.ord : 3, p0: o.position.clone() })).sort((a, b) => a.ord - b.ord); let i = -1, last = -99; for (const q of L) { if (q.ord !== last) { i++; last = q.ord; } q.i = i; } L.n = i + 1; L.forEach((q, k) => q.k = k); return L; })());
+  const n = parts.n, t1 = FUSA.hit + FUSA.hang, step = Math.max(0.08, (fusEnd() - FUSA.surge - FUSA.fly - t1) / Math.max(1, n - 1)); A.tEnd = fusEnd(); A.surge0 = t1 + (n - 1) * step + FUSA.fly;
+  const cb = MECHS[A.kp].glow, ax = A.ax, ay = A.ay, az = A.az; md.userData.animDirty = true; let done = 0;
+  for (const q of parts) { if (q.aid !== A.t0) { q.aid = A.t0; q.sn = 0; q.tr = null; } const ti = t1 + q.i * step, o = q.o, par = o.parent;
+    if (A.t < FUSA.hit || ax == null) { o.scale.setScalar(0.001); o.position.copy(q.p0); continue; }
+    // where it hangs after the burst: a slowly turning ring around the burst point, each piece at its own angle and height
+    const ang = q.k * 2.39996 + (A.t - FUSA.hit) * 0.9, sp = Math.min(1, (A.t - FUSA.hit) / 0.16), R = (1.25 + (q.k % 3) * 0.3) * sp, hx = ax + Math.cos(ang) * R, hy = ay + Math.sin(ang) * R, hz = az + ((q.k % 4) - 1.5) * 0.28 * sp + Math.sin(A.t * 5 + q.k) * 0.06;
+    par.updateWorldMatrix(true, false); FUV.copy(q.p0); par.localToWorld(FUV); const tx = FUV.x, tz = FUV.y, ty = FUV.z; /* its slot, in world space (three: y up) */
+    let x, y, z, s;
+    if (A.t < ti) { x = hx; y = hy; z = hz; s = 0.72 * (0.4 + 0.6 * sp); }
+    else if (A.t < ti + FUSA.fly) { const u = (A.t - ti) / FUSA.fly, e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2, mx = (hx + tx) / 2, my = (hy + ty) / 2, mz = Math.max(hz, tz) + 1.1, a1 = 1 - e;
+      x = a1 * a1 * hx + 2 * a1 * e * mx + e * e * tx; y = a1 * a1 * hy + 2 * a1 * e * my + e * e * ty; z = a1 * a1 * hz + 2 * a1 * e * mz + e * e * tz; s = lerp(0.72, 1, e); /* a curve up and over into its slot */
+      if (q.tr) RND.tracers.push({ x: q.tr[0], y: q.tr[1], z: q.tr[2], x2: x, y2: y, z2: z, t: 0, life: 0.22, w: q.i ? 0.1 : 0.16, col: fusRGB(cb) }); q.tr = [x, y, z];
+      if (FXR() < 0.5) addP({ x, y, z, vx: 0, vy: 0, vz: 0, g: 0, col: FXR() < 0.5 ? cb : '#ffffff', s: 0.07, life: 0.3 }); }
+    else { x = tx; y = ty; z = tz; const k = clamp((A.t - ti - FUSA.fly) / 0.24, 0, 1); s = Math.max(0.001, k >= 1 ? 1 : 1 + 0.22 * Math.sin(k * Math.PI)); done++;
+      if (!q.sn) { q.sn = 1; q.tr = null; fxAdd({ kind: 'ball', x, y, z, s0: 0.15, s1: 0.7, life: 0.16, col: '#ffffff', op: 0.85 }); fxAdd({ kind: 'ring', x, y, z, s0: 0.2, s1: 1.1, life: 0.26, col: cb, op: 0.8 }); fxAdd({ kind: 'ring', x, y, z, s0: 0.1, s1: 0.7, life: 0.2, col: '#ffd040', op: 0.7 });
+        for (let k2 = 0; k2 < 8; k2++) addP({ x, y, z, vx: frnd(-3, 3), vy: frnd(-3, 3), vz: frnd(0.5, 3), g: 6, col: k2 % 2 ? '#ffd040' : cb, s: 0.05, life: 0.35 }); if (thr('fsnap', 0.05)) sfx('clank', x, y); shake(x, y, 0.06); } }
+    FUVL.set(x, z, y); par.worldToLocal(FUVL); o.position.copy(FUVL); o.scale.setScalar(s); if (o === md) md.rotation.y = 0; }
+  A.prog = done / parts.length;
 }
+// (round 47) put the pieces back exactly where they were built once a cut-in is over (or was cut short)
+function fusePartsReset(md) { if (!md.userData.animDirty) return; md.userData.animDirty = false; for (const q of md.userData.parts || []) { q.o.position.copy(q.p0); q.o.scale.setScalar(1); } md.scale.setScalar(1); md.rotation.y = 0; }
 function backOut(k, s) { const u = k - 1; return 1 + (s + 1) * u * u * u + s * u * u; }
 function fuseModScale(g, s, ry) { g.scale.setScalar(s); g.rotation.y = ry; for (const o of g.userData.ex) o.scale.setScalar(s); }
 const fusRGB = c => { const q = new THREE.Color(c); return [q.r, q.g, q.b]; };
@@ -367,17 +389,25 @@ function fuseAnimPost(dt) { // after drawPlayers: fly the partner's model in (or
     if (!ma || !W.p[A.a]) { RND.fusA = null; if (RND.fusVM) RND.fusVM.g.visible = false; return; } /* not on W.fus: a guest can get the event a moment before the snapshot */
     const tx = ma.g.position.x, ty = ma.g.position.z, tz = ma.g.position.y, ca = MECHS[A.kb].glow, cb = MECHS[A.kp].glow;
     if (A.b < 0) { const V = RND.fusVM; m = V && A.t < FUSA.hit ? V : null; if (V) { V.g.visible = A.t < FUSA.hit; V.rim.rotation.z = A.t * 9; V.pod.material.opacity = 0.25 + 0.2 * Math.sin(A.t * 30); } } /* (round 40d) the capsule pod stands in for a partner */
-    A.ax = tx; A.ay = ty; A.az = tz + 3.6; /* (round 43) where the partner comes apart: high over the body */
-    if (A.t < FUSA.hit) { const u = A.t / FUSA.hit, e2 = u * u;
-      if (m && m.g.visible) { const x = lerp(A.sx, tx, A.b < 0 ? e2 : ease(u)), y = lerp(A.sy, ty, A.b < 0 ? e2 : ease(u)), z = A.b < 0 ? lerp(A.sz, A.az - 1.2, e2) : lerp(A.sz, A.az - 1.2, ease(u)) + Math.sin(u * Math.PI) * 1.4; /* a capsule falls straight in; a partner leaps up over the body */
-        m.g.position.set(x, z, y); m.g.scale.setScalar(lerp(1, 0.85, e2)); m.g.rotation.set(0, e2 * Math.PI * 3, Math.sin(u * Math.PI) * 0.35); /* leaps up, spinning */
-        for (let k = 0; k < 4; k++) addP({ x: x + frnd(-0.3, 0.3), y: y + frnd(-0.3, 0.3), z: z + 0.4 + FXR() * 1.2 * (1 - e2 * 0.7), vx: 0, vy: 0, vz: frnd(-0.4, 0.4), g: 0, col: k % 2 ? cb : '#ffffff', s: 0.1, life: 0.45 });
-        if (A.px != null) RND.tracers.push({ x: A.px, y: A.py, z: A.pz, x2: x, y2: y, z2: z + 0.8, t: 0, life: 0.3, w: 0.2, col: fusRGB(cb) });
+    A.ax = tx; A.ay = ty; A.az = tz + 4.4; /* (round 43) where the partner comes apart: high over the body; (round 47) a little higher, clear of a tall body's head */
+    if (A.t < FUSA.hit) { const u = Math.min(1, A.t / FUSA.lift), e2 = u * u, hv = A.t > FUSA.lift ? (A.t - FUSA.lift) / (FUSA.hit - FUSA.lift) : 0; /* (round 47) rise, then hang there glowing */
+      if (m && m.g.visible) { const hz = A.az - 1.2; let x, y, z;
+        if (hv > 0) { x = tx; y = ty; z = hz + Math.sin(A.t * 6) * 0.08; }
+        else if (A.b < 0) { const f = 1 - (1 - u) * (1 - u); x = lerp(A.sx, tx, f); y = lerp(A.sy, ty, f); z = lerp(A.sz, hz, f); if (thr('fpodb', 0.05)) fxAdd({ kind: 'pillar', x, y, z: hz - 3.4, s0: 0.5, s1: 0.5, sy: z - hz + 4, life: 0.08, col: cb, op: 0.18 }); } /* a capsule slows to a stop over the body */
+        else { x = lerp(A.sx, tx, ease(u)); y = lerp(A.sy, ty, ease(u)); z = lerp(A.sz, hz, ease(u)) + Math.sin(u * Math.PI) * 1.2; } /* a partner leaps up and over */
+        m.g.position.set(x, z, y); m.g.scale.setScalar(lerp(1, 0.85, u)); m.g.rotation.set(0, ease(u) * Math.PI * 2 + hv * hv * Math.PI * 2, Math.sin(u * Math.PI) * 0.25);
+        for (let k = 0; k < 3; k++) addP({ x: x + frnd(-0.3, 0.3), y: y + frnd(-0.3, 0.3), z: z + 0.4 + FXR() * 1.2, vx: 0, vy: 0, vz: frnd(-0.4, 0.4), g: 0, col: k % 2 ? cb : '#ffffff', s: 0.09, life: 0.4 });
+        if (hv > 0) { for (let k = 0; k < 1 + Math.floor(hv * 5); k++) { const a = FXR() * 6.283, r = 1.6 - hv * 0.6; addP({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, z: z + 0.9 + frnd(-0.6, 0.6), vx: -Math.cos(a) * 2 - Math.sin(a) * 3, vy: -Math.sin(a) * 2 + Math.cos(a) * 3, vz: 0, g: 0, col: k % 2 ? cb : '#fff2c0', s: 0.08, life: 0.3 }); } /* light gathering in */
+          if (thr('fhov', 0.07)) fxAdd({ kind: 'ring', x, y, z: z + 0.9, s0: 1.8 - hv, s1: 0.6, life: 0.14, col: cb, op: 0.4 + hv * 0.5 }); }
+        if (A.px != null && hv <= 0) RND.tracers.push({ x: A.px, y: A.py, z: A.pz, x2: x, y2: y, z2: z + 0.8, t: 0, life: 0.3, w: 0.2, col: fusRGB(cb) });
         A.px = x; A.py = y; A.pz = z + 0.8; }
-      for (let k = 0; k < 3; k++) { const a = FXR() * 6.283, r = 2.6 - u * 1.2; addP({ x: tx + Math.cos(a) * r, y: ty + Math.sin(a) * r, z: tz + 0.2 + FXR() * 2.6, vx: -Math.cos(a) * 3 - Math.sin(a) * 2.5, vy: -Math.sin(a) * 3 + Math.cos(a) * 2.5, vz: 0.4, g: 0, col: k ? '#ffd040' : ca, s: 0.07, life: 0.55 }); } /* sparks spiralling into the body */
+      for (let k = 0; k < 2; k++) { const a = FXR() * 6.283, r = 2.6 - u * 1.2; addP({ x: tx + Math.cos(a) * r, y: ty + Math.sin(a) * r, z: tz + 0.2 + FXR() * 2.6, vx: -Math.cos(a) * 3 - Math.sin(a) * 2.5, vy: -Math.sin(a) * 3 + Math.cos(a) * 2.5, vz: 0.4, g: 0, col: k ? '#ffd040' : ca, s: 0.07, life: 0.55 }); } /* sparks spiralling into the body */
     } else if (!A.br) { A.br = 1; if (m) m.g.scale.setScalar(0.001); if (A.b < 0 && RND.fusVM) RND.fusVM.g.visible = false; const x = A.ax, y = A.ay, z = A.az; /* (round 43) it comes apart in the air: a flash and its pieces scatter */
       fxAdd({ kind: 'ball', x, y, z, s0: 0.3, s1: 1.6, life: 0.16, col: '#ffffff', op: 0.85 }); fxAdd({ kind: 'ring', x, y, z, s0: 0.4, s1: 2.6, life: 0.3, col: cb, op: 0.8 }); const mc = MECHS[A.kp].col;
       for (let k = 0; k < 26; k++) { const a = FXR() * 6.283, s2 = frnd(2, 6); addP({ x, y, z, vx: Math.cos(a) * s2, vy: Math.sin(a) * s2, vz: frnd(-1, 3), g: 4, col: k % 3 === 0 ? cb : mc[k % 3], s: frnd(0.08, 0.16), life: 0.45 }); } sfx('clank', x, y); shake(x, y, 0.2);
+    } else if (!A.hit && A.t < (A.tEnd || 1.3)) { if (A.surge0 && A.t >= A.surge0 && thr('fsurge', 0.05)) { const u = clamp((A.t - A.surge0) / ((A.tEnd || 1.3) - A.surge0), 0, 1); /* (round 47) the surge: rings of light sweep up the body */
+        fxAdd({ kind: 'ring', x: tx, y: ty, z: tz + 0.1 + u * 3.6, s0: 1.5, s1: 1.9, life: 0.14, col: '#ffd040', op: 0.85 }); fxAdd({ kind: 'ring', x: tx, y: ty, z: tz + 0.1 + u * 3.6, s0: 1.2, s1: 1.4, life: 0.1, col: cb, op: 0.6 });
+        for (let k = 0; k < 4; k++) { const a = FXR() * 6.283; addP({ x: tx + Math.cos(a) * 1.4, y: ty + Math.sin(a) * 1.4, z: tz + u * 3.6, vx: Math.cos(a) * 0.5, vy: Math.sin(a) * 0.5, vz: 2, g: 0, col: k % 2 ? '#ffd040' : '#ffffff', s: 0.07, life: 0.35 }); } }
     } else if (!A.hit && A.t >= (A.tEnd || 1.3)) { A.hit = 1; const x = tx, y = ty, z = tz;
       fxAdd({ kind: 'ball', x, y, z: z + 1.4, s0: 0.3, s1: 2.1, life: 0.18, col: '#ffffff', op: 0.9 }); /* a short white flash, not a dome over everything */
       fxAdd({ kind: 'ball', x, y, z: z + 1.4, s0: 0.6, s1: 2.8, life: 0.3, col: '#ffd040', op: 0.25 });

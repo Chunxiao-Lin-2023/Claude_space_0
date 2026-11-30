@@ -343,6 +343,7 @@ function stepDelayed(dt) {
     if (q.launch) { if (o && inMech(o)) { const ft = q.ft * frnd(0.85, 1.1), sd = rand() < 0.5 ? -1 : 1, ca2 = Math.cos(o.aim), sa2 = Math.sin(o.aim); emit({ k: 'mrkt', o: q.o, kd: 'bigparcel', x: r2(o.x - ca2 * 0.5 * q.s2 - sa2 * sd * 0.3), y: r2(o.y - sa2 * 0.5 * q.s2 + ca2 * sd * 0.3), z: r2(pZ(o) + 2.4 * q.s2), e: [r2(q.x), r2(q.y), r2(q.zz)], t: r2(ft) }); W.dly.push({ t: ft, box: 1, big: 1, x: q.x, y: q.y, zz: q.zz, R: 1.5, dmg: BAL.rainDmg * mechMul(), o: q.o }); } continue; } /* (round 36n) one parcel of the 快递雨 torrent leaves the rack */
     if (q.rfist) { rocketFistHit(q); continue; } /* (round 43) */
     if (q.aa) { aaHit(q); continue; } /* (round 44) */
+    if (q.fasm) { fuseAsmBurst(q); continue; } /* (round 47) */
     if (q.sslam) { shieldSlamHit(q); continue; }
     if (q.fsweep) { fuseSweepHit(q); continue; }
     if (q.fistZ != null) { const z = W.zs.find(z => z.id === q.fistZ); if (z && z.hp > 0) { const big = ZT[z.k].boss || ZT[z.k].kaiju; hurtZombie(z, 140 * mechMul(), o, q.dx * (big ? 2 : 9), q.dy * (big ? 2 : 9)); z.stun = Math.max(z.stun || 0, big ? 0.2 : 1); emit({ k: 'mhit', o: q.o, h: 1, x: r2(z.x), y: r2(z.y), z: r2(z.z + 0.8), r: 1 }); } continue; }
@@ -622,13 +623,25 @@ function useTarget(p) {
   if (!best && !p.ride && ownsVeh(p, 5) && (p.fuel || 0) < VEH[5].fuel - 1 && skyTop(p.x, p.y) > p.L) best = { k: 'fuel', i: -1, t: BAL.refuelT, name: '给旋翼机加油（' + Math.floor(p.fuel || 0) + '/' + VEH[5].fuel + ' 秒）' }; // (round 29) any roofed room refuels the gyrocopter
   return best;
 }
+// (round 47) guns and vehicles are no longer sold: a blueprint builds one for every player at once (a vehicle with its starting rounds / shells,
+// a gun with a full magazine and some spare ammo). Run every second, so loading, a teammate joining or an unlock anywhere all end the same way.
+const GUN_BP = () => CRAFT.filter(c => c.wpn).map(c => c.wpn);
+function syncBP() { if (!W || !W.p) return; const vk = []; for (let v = 1; v < VEH.length; v++) if (VEH[v] && hasBP(VEH[v].k)) vk.push(v);
+  for (const p of W.p) { if (!p || p.gone) continue;
+    for (const v of vk) if (!ownsVeh(p, v)) { p.vehs = (p.vehs || 0) | 1 << v; if (!p.veh) p.veh = v; if (VEH[v].fly) p.gam = Math.max(p.gam || 0, BAL.gyroStart); if (VEH[v].gun === 'cannon') p.shl = Math.max(p.shl || 0, BAL.tankStart); }
+    for (const k of W.gbp || []) if (!p.owned[k]) { p.owned[k] = 1; p.mag[k] = magCap(k); p.ammo[k] += WPN[k].loot * 2 || 10; } } }
+// a search may turn up a gun blueprint (its own odds and pity, cheaper guns sooner) while someone still lacks a gun
+function gunBpRoll(p) { const gl = GUN_BP().filter(k => !(W.gbp || []).includes(k) && activeP().some(q => !q.owned[k])); if (!gl.length) return '';
+  W.gbN = (W.gbN || 0) + 1; if (!(rand() < BAL.gbpOdds || W.gbN >= BAL.gbpPity)) return ''; W.gbN = 0;
+  const wt = gl.map(k => 1 / Math.pow((CRAFT.find(c => c.wpn === k).cost.parts || 10), 1.5)), tot = wt.reduce((a, b) => a + b, 0); let r = rand() * tot, k = gl[gl.length - 1]; for (let i = 0; i < gl.length; i++) { r -= wt[i]; if (r <= 0) { k = gl[i]; break; } }
+  (W.gbp = W.gbp || []).push(k); syncBP(); emit({ k: 'bpget', t: 'w', v: k, p: p.i }); return '蓝图·' + WPN[k].name; }
 function bpRoll(p) { // (round 38j) which blueprint a lucky search turns up: a vehicle you don't have yet, an upgrade for one of your mechs, or for a gun (yours more likely)
   const sg = isSiege(), haveV = k => sg ? hasBP(k) : W.vbp.includes(k), pend = b => (W.bps || []).filter(x => x === b).length, lock = sg ? [] : VEH.filter(q => q && !W.vbp.includes(q.k)).map(q => q.k); W.bps = W.bps || [];
   const mechs = [1, 2, 3, 4, 5, 6].filter(v => haveV(VEH[v].k) && mlvOf(v) + pend('m' + v) < UPG_MAX), guns = WPN.map((w, k) => k).filter(k => wlvOf(k) + pend('g' + k) < UPG_MAX);
   const arms = ARM.map((a, k) => k).filter(k => !armHas(p, k) && !pend('a' + k)); /* (round 38k) armour pieces the finder doesn't wear yet */
   const opts = []; if (lock.length) opts.push(['v', 0.35]); if (mechs.length) opts.push(['m', 0.25]); if (guns.length) opts.push(['g', 0.2]); if (arms.length) opts.push(['a', 0.2]); if (!opts.length) return '';
   let r = rand() * opts.reduce((a, o) => a + o[1], 0), t = opts[0][0]; for (const o of opts) { if (r < o[1]) { t = o[0]; break; } r -= o[1]; }
-  if (t === 'v') { const k = lock[Math.floor(rand() * lock.length)]; W.vbp.push(k); emit({ k: 'bpget', t, v: k, p: p.i }); return '蓝图·' + bpName(k); }
+  if (t === 'v') { const k = lock[Math.floor(rand() * lock.length)]; W.vbp.push(k); syncBP(); emit({ k: 'bpget', t, v: k, p: p.i }); return '蓝图·' + bpName(k); } /* (round 47) built at once */
   if (t === 'a') { const k = arms[Math.floor(rand() * arms.length)]; W.bps.push('a' + k); emit({ k: 'bpget', t, v: k, p: p.i }); return '蓝图·' + ARM[k].n; }
   if (t === 'm') { const own = mechs.filter(v => ownsVeh(p, v)), L = own.length && rand() < 0.75 ? own : mechs, v = L[Math.floor(rand() * L.length)]; W.bps.push('m' + v); emit({ k: 'bpget', t, v, p: p.i }); return '蓝图·' + MECHS[v].name + '强化'; }
   const own = guns.filter(k => p.owned[k]), L = own.length && rand() < 0.75 ? own : guns, k = L[Math.floor(rand() * L.length)]; W.bps.push('g' + k); emit({ k: 'bpget', t, v: k, p: p.i }); return '蓝图·' + WPN[k].name + '改装';
@@ -655,6 +668,7 @@ function completeUse(p, tgt) {
   taskAdd('search'); if (!inZone(x, y)) taskAdd('far');
   const got = [];
   /* (round 46) fusion capsules no longer turn up in searches: they're made in the shop (商店 → 载具, 'capmake') */
+  { const g = gunBpRoll(p); if (g) got.push(g); } /* (round 47) */
   if (upgOn() && (W.vbp || isSiege())) { W.bpN = (W.bpN || 0) + 1; if (rand() < BAL.bpOdds || W.bpN >= BAL.bpPity) { const b = bpRoll(p); if (b) { W.bpN = 0; got.push(b); } } } /* (round 38j) now and then a blueprint */
   for (const k in S.loot) { const [a, b] = S.loot[k]; const n = Math.round(rand(a, b) * m); if (n > 0) { W.res[k] += n; got.push('+' + n + ' ' + RES.find(r => r.k === k).name); } }
   if (S.ammo) { for (const q of activeP()) for (let wi = 1; wi < NW; wi++) if (q.owned[wi] || S.allAmmo) q.ammo[wi] += Math.round(WPN[wi].loot * S.ammo * m * (q.owned[wi] ? 1 : 0.5)); got.push(S.allAmmo ? '各种子弹' : '全队弹药'); }
@@ -1007,7 +1021,7 @@ function doAct(p, a, v) {
     case 'demo': doDemolish(p, v.x, v.y, v.l); break;
     case 'crush': if (inMech(p) && typeof v === 'number' && v >= 0 && v < NC && MECH_CRUSH.has(W.blk[v]) && !(W.mine && W.mine.has(v)) && Math.hypot(cx_(v) + 0.5 - p.x, cy_(v) + 0.5 - p.y) < 2.6) { const r = B[W.blk[v]].res, g = GATHER[W.blk[v]]; if (p.veh === 3 && g) { mechScar(v, null, null, BAL.workerRegrow); const n = Math.max(1, Math.round(rand(g.n[0], g.n[1]) * BAL.workerGather)); W.res[g.res] += n; taskAdd('gather'); emit({ k: 'loot', p: p.i, x: cx_(v) + 0.5, y: cy_(v) + 0.5, z: cl_(v) * FH + 1, text: '+' + n + ' ' + RES.find(q => q.k === g.res).name }); setCell(v, 0, W.slab[v], null, 'mine'); } /* (round 36) 工蜂's passive: what it flattens is gathered (and so doesn't grow back) */ else { mechScar(v); setCell(v, 0, W.slab[v], null, 'brk'); if (r && rand() < 0.5) W.res[r] = (W.res[r] || 0) + 1; } emit({ k: 'sfx', n: 'bash', x: cx_(v) + 0.5, y: cy_(v) + 0.5 }); } break; // (round 34d) a mech flattens what is in its way
     case 'capmake': { const k = v | 0; /* (round 46) make a fusion capsule of a mech you own (solo only) */
-      const why = !capSolo() ? '双人时直接按 J 和队友合体，不用胶囊' : !(k >= 1 && k <= 6) || !ownsVeh(p, k) ? '先造出这台机甲，才能合成它的胶囊' : capN() >= BAL.capMax ? '最多带 ' + BAL.capMax + ' 个胶囊' : !affordable(W.res, BAL.capCost) ? '材料不足' : '';
+      const why = !(k >= 1 && k <= 6) || !ownsVeh(p, k) ? '先造出这台机甲，才能合成它的胶囊' : capCount(k) >= BAL.capMax ? MECHS[k].name + '胶囊最多带 ' + BAL.capMax + ' 个' : !affordable(W.res, BAL.capCost) ? '材料不足' : '';
       if (why) { emit({ k: 'deny', p: p.i, why }); break; } for (const r in BAL.capCost) W.res[r] -= BAL.capCost[r]; (W.bps = W.bps || []).push('c' + k); emit({ k: 'bpget', t: 'c', v: k, p: p.i, made: 1 }); break; }
     case 'bpinst': { const b = (W.bps || [])[v | 0]; if (!b) break; const t = b[0], k = +b.slice(1); if (t === 'c') { W.bps.splice(v | 0, 1); W.bps.unshift(b); break; } /* (round 40d) a capsule: use this one next */ if (t === 'a') { if (armHas(p, k)) { emit({ k: 'deny', p: p.i, why: '你已经穿着' + ARM[k].n + '了：让队友来装' }); break; } const c = armCost(); if (!affordable(W.res, c)) { emit({ k: 'deny', p: p.i, why: '材料不足' }); break; } for (const r in c) W.res[r] -= c[r]; W.bps.splice(v | 0, 1); p.arm = (p.arm || 0) | 1 << k; if (k === 5) { p.maxHp = pMaxHpOf(p); p.hp = Math.min(p.maxHp, p.hp + 40); } emit({ k: 'bpuse', p: p.i, t, v: k, full: armFull(p) ? 1 : 0 }); break; } /* (round 38k) armour: worn by whoever installs it */
       const lv = t === 'm' ? mlvOf(k) : wlvOf(k), c = t === 'm' ? mlvCost(lv) : gunCost(lv); /* (round 38j) install a found upgrade blueprint with materials */
@@ -1366,7 +1380,7 @@ function barrelBoom(i, p) {
 function simStep(dt) {
   W.t += dt;
   for (const p of W.p) { if (p.gone) continue; if (p.i === ME) stepMove(p, dt); stepActions(p, dt); }
-  fuseStep(dt); /* (round 40) */ gooStep(dt); /* (round 41) */ sboomStep(dt); whirlStep(dt); /* (round 43) */
+  fuseStep(dt); /* (round 40) */ gooStep(dt); /* (round 41) */ sboomStep(dt); whirlStep(dt); /* (round 43) */ W.sbT = (W.sbT || 0) - dt; if (W.sbT <= 0) { W.sbT = 1; syncBP(); } /* (round 47) blueprints → everyone's guns and vehicles */
   if (!W.over) {
     stepPhase(dt);
     updateFields(dt);

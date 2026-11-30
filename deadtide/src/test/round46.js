@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
     let ramps = 0; for (let i = 0; i < NC; i++) if (W.blk[i] === 28) ramps++; out.ramps = ramps;
     // capsules: made in the shop, solo only, only for mechs you own, up to the max; not from searches; 30 s fusions
     place(me, 4, 1); me.vehs = (1 << 1) | (1 << 4); W.bps = (W.bps || []).filter(b => b[0] !== 'c'); Object.assign(W.res, { steel: 100, parts: 100 }); const deny = []; const e0 = window.fxEvent; window.fxEvent = e => { if (e.k === 'deny') deny.push(e.why); return e0(e); };
-    doAct(me, 'capmake', 4); const c1 = W.bps.filter(b => b[0] === 'c').join(), r1 = [W.res.steel, W.res.parts]; doAct(me, 'capmake', 5); doAct(me, 'capmake', 1); doAct(me, 'capmake', 4); doAct(me, 'capmake', 1); doAct(me, 'capmake', 4);
+    doAct(me, 'capmake', 4); const c1 = W.bps.filter(b => b[0] === 'c').join(), r1 = [W.res.steel, W.res.parts]; doAct(me, 'capmake', 5); Object.assign(W.res, { steel: 999, parts: 999 }); doAct(me, 'capmake', 1); for (let i = 0; i < 10; i++) doAct(me, 'capmake', 4); /* (round 47) 10 of a kind */
     out.cap = { first: c1, res: r1, n: W.bps.filter(b => b[0] === 'c').length, deny: [...new Set(deny)] }; window.fxEvent = e0;
     out.noSearch = !/'c' \+ v/.test(completeUse.toString()) && !/capOdds/.test(completeUse.toString());
     const F = fuseCapsule(me); out.capT = W.fus ? W.fus.left : null; if (W.fus) fuseSplit(W.fus, 'test');
@@ -39,13 +39,13 @@ const { chromium } = require('playwright');
   check('stuck inside the hillside → moved to the nearest place to stand within a moment, with a toast', r.unstuck.ok && r.unstuck.d < 2 && /挪出来/.test(r.unstuck.toast), JSON.stringify(r.unstuck));
   check('more ramps on the town map (was 6)', r.ramps >= 20, String(r.ramps));
   check('capsule made in the shop: 铁卫 capsule, costs 15 steel + 12 parts', r.cap.first === 'c4' && r.cap.res.join() === '85,88', JSON.stringify(r.cap));
-  check('capsules: not for a mech you do not own, at most 4 carried', r.cap.n === 4 && r.cap.deny.some(d => /先造出/.test(d)) && r.cap.deny.some(d => /最多带 4/.test(d)), JSON.stringify(r.cap));
+  check('capsules: not for a mech you do not own, at most 10 of a kind (round 47)', r.cap.n === 11 && r.cap.deny.some(d => /先造出/.test(d)) && r.cap.deny.some(d => /最多带 10/.test(d)), JSON.stringify(r.cap));
   check('searching no longer drops capsules', r.noSearch);
   check('a capsule fusion lasts 30 s (was 45)', r.capT === 30, String(r.capT));
   // the shop: vehicle tab shows the 合成胶囊 row with a button per owned mech; clicking makes one
-  const u = await p.evaluate(() => { const me = W.p[ME]; W.bps = W.bps.filter(b => b[0] !== 'c'); Object.assign(W.res, { steel: 100, parts: 100 }); me.ride = false; me.mform = 0; SET.shopTab = 'veh'; renderCraft(); $('craft').classList.remove('hidden'); const row = document.querySelector('[data-k="rcap"]'), btns = [...document.querySelectorAll('button[data-cap]')].map(b => b.dataset.cap + ':' + b.textContent);
+  const u = await p.evaluate(() => { const me = W.p[ME]; W.bps = W.bps.filter(b => b[0] !== 'c'); Object.assign(W.res, { steel: 100, parts: 100 }); me.ride = false; me.mform = 0; SET.shopTab = 'shop'; renderCraft(); $('craft').classList.remove('hidden'); const row = document.querySelector('#sx-cap'), btns = [...document.querySelectorAll('button[data-cap]')].map(b => b.dataset.cap + ':' + b.textContent);
     document.querySelector('button[data-cap="1"]').click(); return { row: row && row.textContent, btns, n: W.bps.filter(b => b[0] === 'c').join(), book: (renderCraft(), true) }; });
-  check('shop → 载具: a 合成胶囊 row with a button for each mech you own (疾风, 铁卫); clicking 疾风 makes one', !!u.row && u.btns.length === 2 && /疾风/.test(u.btns[0]) && u.n === 'c1', JSON.stringify(u));
+  check('shop → 合体胶囊: a row with a 合成 button for each mech you own (疾风, 铁卫); clicking 疾风 makes one', !!u.row && u.btns.length === 2 && u.btns[0].startsWith('1:') && u.n === 'c1', JSON.stringify(u));
   check('no errors', errs.length === 0, JSON.stringify(errs.slice(0, 3)));
   console.log(ok ? 'ALL PASS' : 'SOME FAILED'); await b.close();
 })();

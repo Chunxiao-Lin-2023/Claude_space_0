@@ -41,7 +41,7 @@ function fuseStart(A, B) {
   for (const q of [A, B]) { if (q.ccLat) shakeOff(q, 99); ccClear(q); q.mfly = false; q.invT = Math.max(q.invT || 0, 1.2); }
   const bx = r2(B.x), by = r2(B.y), bz = r2(B.z); /* (round 40c) where the partner leaps from, for the cut-in */
   B.x = A.x; B.y = A.y; B.z = A.z; B.L = A.L; B.zv = A.zv;
-  emit({ k: 'fuse', a: A.i, b: B.i, kb, kp, x: r2(A.x), y: r2(A.y), z: r2(A.z), bx, by, bz });
+  fuseAsmHold(F, [A, B]); emit({ k: 'fuse', a: A.i, b: B.i, kb, kp, x: r2(A.x), y: r2(A.y), z: r2(A.z), bx, by, bz });
   return F;
 }
 // split: each mech gets its share of what's left of the pooled hull; broken = both hulls at 0 (they fall back to vehicles)
@@ -68,7 +68,7 @@ function fuseStep(dt) {
   const F = W.fus; if (!F) { if (W.fuq || W.ftmp || W.fblades || W.fhive || W.ffire) fuseUltStep(null, dt); return; }
   if (F.v) { const D = W.p[F.a]; /* (round 40d) a capsule fusion: one pilot, a timer */
     if (!D || D.gone || D.dead || D.down || !inMech(D)) { fuseSplit(F, '合体解除了'); return; }
-    if (!capSolo()) { fuseSplit(F, '队友来了：胶囊合体解除（双人直接按 J 合体）'); return; } /* (round 43) */
+    /* (round 47) a teammate joining no longer ends a capsule fusion */
     if (F.cd > 0) { F.cd = Math.max(0, F.cd - dt); D.mcd = F.cd; }
     fuseFlyStep(F, dt); fuseUltStep(F, dt); /* (round 43) */ F.left -= dt; if ((D.bat || 0) < 1) { fuseSplit(F, '机甲没电了，合体解除'); return; } if (F.left <= 0) fuseSplit(F, '胶囊能量用完了，合体解除'); return; } const D = W.p[F.d], G = W.p[F.g];
   if (!D || !G || D.gone || G.gone || D.dead || G.dead || D.down || G.down || !inMech(D) || !inMech(G)) { fuseSplit(F, '合体解除了'); return; }
@@ -104,21 +104,30 @@ function shieldSlamHit(q) { const p = W.p[q.o], F = fusOf(p), D = F ? W.p[F.d] |
   emit({ k: 'mhit', o: q.o, h: n ? 1 : 0, x: r2(cx), y: r2(cy), z: r2(D.z + 0.15), g: 1, r: R }); emit({ k: 'sslam', o: F ? F.a : q.o, x: r2(cx), y: r2(cy), z: r2(D.z), r: R }); noiseAt(cx, cy, 7, D.z); }
 function fuseSnap(G) { const F = fusOf(G), D = F && W.p[F.d]; if (!D || D === G) return; G.x = D.x; G.y = D.y; G.z = D.z; G.L = D.L; G.zv = D.zv; G.vx = D.vx || 0; G.vy = D.vy || 0; }
 
+/* (round 47) the assembly cut-in takes BAL.fusAsm seconds: the fused mech is held still, can't attack and takes no damage meanwhile;
+   when the last piece locks on it lets out a shock wave that throws the crowd back */
+function fuseAsmHold(F, who) { if (typeof window !== 'undefined' && window.__dbg && window.__dbg.noAsm) return; /* tests of how fusions fight skip the cut-in hold */ const T = BAL.fusAsm; F.lockT = Math.max(F.lockT || 0, W.t + T); F.ultT = Math.max(F.ultT || 0, W.t + T); for (const q of who) if (q) q.invT = Math.max(q.invT || 0, T + 0.2); (W.dly = W.dly || []).push({ t: T, fasm: 1, o: F.a }); }
+function fuseAsmBurst(q) { const F = W.fus, D = F && W.p[F.a]; if (!D || F.a !== q.o) return; const R = BAL.fusAsmR;
+  for (const z of W.zs) { if (z.hp <= 0 || z.hidden || Math.abs(z.z - D.z) > 3) continue; const dx = z.x - D.x, dy = z.y - D.y, d = Math.hypot(dx, dy); if (d > R + z.r) continue; const big = ZT[z.k].boss || ZT[z.k].kaiju, k = (big ? 1.5 : 16) * (1 - d / (R + 1) * 0.5);
+    hurtZombie(z, BAL.fusAsmDmg * (1 - d / (R + 1) * 0.5), D, dx / (d || 1) * k, dy / (d || 1) * k); z.stun = Math.max(z.stun || 0, big ? 0.3 : 1.0); if (!big && !ZT[z.k].fly && !z.air) z.air = { t: 0, T: 0.55, h: 1.1, vx: dx / (d || 1) * k * 0.4, vy: dy / (d || 1) * k * 0.4 }; } /* thrown back and off their feet */
+  noiseAt(D.x, D.y, 14, D.z); }
 /* ================= (round 40d) fusion capsules: fuse on your own ================= */
 // Found while searching ('c' + mech kind in W.bps). With no partner close by, J in mech form uses the first one: that mech drops out of the
 // sky into yours as the module (same pooled hull / ×1.2 damage / names as a co-op fusion) for BAL.capT seconds. You control all of it: fire
 // swings the body's attack and the module's together (fuseAI, each on its own cooldown) at what you aim at; G is the combined skill.
 const capNext = () => { const b = (W && W.bps || []).find(b => b[0] === 'c'); return b ? +b.slice(1) : 0; };
 const capSolo = () => !!(W && W.p && W.p.filter(q => !q.gone).length === 1); /* (round 43) capsules are a solo thing: with two players none drop and the ones you carry stay hidden until you play alone again */
-const capN = () => capSolo() ? (W && W.bps || []).filter(b => b[0] === 'c').length : 0;
+const capN = () => (W && W.bps || []).filter(b => b[0] === 'c').length; /* (round 47) capsules work with two players too (15 s) */
+const capCount = v => (W && W.bps || []).filter(b => b === 'c' + v).length; /* (round 47) up to BAL.capMax of each kind */
+const capTime = () => activeP().length > 1 ? BAL.capT2 : BAL.capT;
 function fuseCapsule(p) {
-  const why = !inMech(p) || p.mtr > 0 ? '先变成机甲才能用合体胶囊' : p.evoOn ? '神兽形态不能合体' : p.mfly ? '先落地再合体' : W.fus ? '现在不能合体' : mhpOf(p) < MECHS[p.veh].hp * 0.15 ? '装甲太破了，修一修再合体' : '';
+  const why = !inMech(p) || p.mtr > 0 ? '先变成机甲才能用合体胶囊' : p.evoOn ? '神兽形态不能合体' : p.mfly ? '先落地再合体' : W.fus ? (W.fus.a !== p.i && W.fus.b !== p.i ? '队友正在合体：同一时间只能有一台合体机甲，等他结束' : '现在不能合体') : mhpOf(p) < MECHS[p.veh].hp * 0.15 ? '装甲太破了，修一修再合体' : '';
   if (why) { emit({ k: 'deny', p: p.i, why }); return null; }
   const ix = W.bps.findIndex(b => b[0] === 'c'), kp = +W.bps[ix].slice(1), kb = p.veh, same = kb === kp, m = FUS.hpMul * (same ? FUS.sameHp : 1), mx = (MECHS[kb].hp + MECHS[kp].hp) * m; W.bps.splice(ix, 1);
-  const F = W.fus = { a: p.i, b: -1, kb, kp, d: p.i, g: -1, same: same ? 1 : 0, max: Math.round(mx), hp: Math.round(Math.min(mx, (mhpOf(p) + MECHS[kp].hp) * m)), cd: 0, t: W.t, v: 1, left: BAL.capT, vg: 0.9, ga: p.aim };
+  const F = W.fus = { a: p.i, b: -1, kb, kp, d: p.i, g: -1, same: same ? 1 : 0, max: Math.round(mx), hp: Math.round(Math.min(mx, (mhpOf(p) + MECHS[kp].hp) * m)), cd: 0, t: W.t, v: 1, left: capTime(), vg: 0.9, ga: p.aim };
   if (p.ccLat) shakeOff(p, 99); ccClear(p); p.invT = Math.max(p.invT || 0, 1.2);
   const a = p.aim + 2.2; /* it comes down behind you, from high up */
-  emit({ k: 'fuse', a: p.i, b: -1, kb, kp, v: 1, x: r2(p.x), y: r2(p.y), z: r2(p.z), bx: r2(p.x + Math.cos(a) * 3.5), by: r2(p.y + Math.sin(a) * 3.5), bz: r2(p.z + 9) });
+  fuseAsmHold(F, [p]); emit({ k: 'fuse', a: p.i, b: -1, kb, kp, v: 1, x: r2(p.x), y: r2(p.y), z: r2(p.z), bx: r2(p.x + Math.cos(a) * 3.5), by: r2(p.y + Math.sin(a) * 3.5), bz: r2(p.z + 9) });
   return F;
 }
 // the module's attack, on its own cooldown, only while you hold fire, at what you aim at (round 40e: no AI — you control it): the driver's

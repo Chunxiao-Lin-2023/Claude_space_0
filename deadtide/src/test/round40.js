@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   let ok = true; const check = (n, c, v) => { console.log((c ? 'PASS ' : 'FAIL ') + n, v || ''); if (!c) ok = false; };
   const c = await b.newContext({ viewport: { width: 500, height: 360 } }); await c.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const p = await c.newPage(); p.setDefaultTimeout(240000); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready);
+  await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready); await p.evaluate(() => { window.__dbg.noAsm = true; });
   await p.evaluate(() => (SET.mode = 'classic', SET.map = 'town', SET.bconf = 0, $('soloBtn').click())); await p.waitForFunction(() => W && W.t > 0.5);
   await p.evaluate(() => { window.requestAnimationFrame = () => 0; window.__dbg.skipDraw = true;
     // helpers: an open spot under the sky and a spot indoors, both walkable
@@ -50,7 +50,7 @@ const { chromium } = require('playwright');
   check('same kind: 4000 × 0.9 × 1.15, its own name, ×1.35', s.same === '1,4140,攻城重炮' && s.sameDmg === 203, s.same + ' ' + s.sameDmg);
   // drawing: the body grows and wears the module, the other pilot's model is hidden; the snapshot carries it to a guest
   s = await S(() => { window.__dbg.skipDraw = false; const me = W.p[ME], q = W.p[1], F = W.fus, out = {}; for (const pp of [me, q]) { pp.veh = pp === me ? 5 : 1; } F.kb = 5; F.kp = 1; F.same = 0;
-    let T = performance.now(); for (let k = 0; k < 110; k++) { T += 16.7; frame(T); } /* (round 40c) past the 1.4 s cut-in */ const m = OBJ.pl[0], m2 = OBJ.pl[1]; out.scale = Math.round((m.mech.userData.fsc || 0) * 100) / 100; out.mod = !!(m.mech.userData.fmods && m.mech.userData.fmods[1] && m.mech.userData.fmods[1].visible); out.dbg = [m.mech.userData.J.k, F.kb, F.a, Object.keys(m.mech.userData.fmods || {}).join('|'), m.mech.children.length].join(';'); out.hide = !m2.g.visible;
+    let T = performance.now(); for (let k = 0; k < 210; k++) { T += 16.7; frame(T); } /* (round 47) past the 3 s cut-in */ const m = OBJ.pl[0], m2 = OBJ.pl[1]; out.scale = Math.round((m.mech.userData.fsc || 0) * 100) / 100; out.mod = !!(m.mech.userData.fmods && m.mech.userData.fmods[1] && m.mech.userData.fmods[1].visible); out.dbg = [m.mech.userData.J.k, F.kb, F.a, Object.keys(m.mech.userData.fmods || {}).join('|'), m.mech.children.length].join(';'); out.hide = !m2.g.visible;
     for (const k of [2, 3, 4, 5, 6]) { F.kp = k; for (let i = 0; i < 3; i++) { T += 16.7; frame(T); } out['m' + k] = !!(m.mech.userData.fmods[k] && m.mech.userData.fmods[k].visible); }
     const sn = makeSnap(); out.snap = JSON.stringify(sn.fu); const keep = W.fus; W.fus = null; applySnap(JSON.parse(JSON.stringify(sn))); out.guest = W.fus ? [W.fus.a, W.fus.b, W.fus.kb, W.fus.kp, W.fus.d, W.fus.g].join(',') : 'none'; W.fus = keep;
     return out; });
@@ -61,8 +61,8 @@ const { chromium } = require('playwright');
   s = await S(() => { const me = W.p[ME], q = W.p[1], out = {}; fuseSplit(W.fus, 'x'); let T = performance.now(); const st = n => { for (let k = 0; k < n; k++) { T += 16.7; frame(T); } };
     st(40); q.x = me.x - 2.5; q.y = me.y + 1; q.rx = q.x; q.ry = q.y; me.mh = []; q.mh = []; st(2); fuseStart(me, q); const m = OBJ.pl[0], m2 = OBJ.pl[1];
     st(24); out.fly = [m2.g.visible, Math.round(m2.g.scale.x * 100) / 100, Math.round(d2(m2.g.position.x, m2.g.position.z, m.g.position.x, m.g.position.z) * 10) / 10].join(',');
-    st(30); const md = m.mech.userData.fmods[W.fus.kp], pl = md.userData.parts || []; out.hit = [m2.g.scale.x < 0.05, pl.some(q => q.o.scale.x > 0.5), pl.some(q => q.o.scale.x < 0.05)].join(','); /* (round 43) 0.9 s: it came apart, some pieces are on, some still flying */
-    st(30); out.ban = !!document.querySelector('.fusban');
+    st(96); const md = m.mech.userData.fmods[W.fus.kp], pl = md.userData.parts || []; out.hit = [m2.g.scale.x < 0.05, pl.some(q => q.o.position.distanceTo(q.p0) < 0.01 && q.o.scale.x > 0.9), pl.some(q => q.o.position.distanceTo(q.p0) > 0.3)].join(','); /* (round 47) 2.0 s: it came apart, some pieces are on, some still out there */
+    st(72); out.ban = !!document.querySelector('.fusban');
     st(30); out.done = [Math.round(m.mech.userData.fsc * 100) / 100, md.scale.x, RND.fusA === null].join(',');
     fuseSplit(W.fus, 'x'); st(14); out.split = [RND.fusU ? 1 : 0, md.visible, Math.round(md.scale.x * 100) / 100].join(','); st(40); out.after = [md.visible, RND.fusU === null, m2.g.scale.x].join(',');
     return out; });
