@@ -69,7 +69,7 @@ const { chromium } = require('playwright');
   // 尸城求生: searching also turns up mech / gun / armour blueprints (no vehicle ones: it has its own)
   s = await S(() => { const me = W.p[ME], out = {}; const md0 = W.mode; W.mode = 'siege'; try { W.bps = []; const kinds = {}; for (let i = 0; i < 300; i++) { const r = bpRoll(me); if (r) kinds[r[3] === '·' ? 'x' : r] = 1; }
       out.kinds = W.bps.map(b => b[0]).filter((v, i, a) => a.indexOf(v) === i).sort().join(''); out.veh = W.bps.some(b => b[0] === 'v'); out.upg = upgOn(); W.bps = ['a1']; const a0 = me.arm; me.arm = 0; W.res = { wood: 99, stone: 99, steel: 99, parts: 99 }; doAct(me, 'bpinst', 0); out.arm = me.arm; me.arm = a0; } finally { W.mode = md0; } return out; });
-  check('尸城求生 drops armour / mech / gun blueprints and they install', /a/.test(s.kinds) && /g/.test(s.kinds) && !s.veh && s.upg && s.arm === 2, JSON.stringify(s));
+  check('尸城求生 drops mech / gun blueprints (armour now goes straight to the finder, round 54) and they install', /m/.test(s.kinds) && /g/.test(s.kinds) && !s.veh && s.upg && s.arm === 2, JSON.stringify(s));
   check('no page errors', !errs.length, errs.join(' | '));
   console.log(ok ? 'ALL PASS' : 'SOME FAILED'); await b.close(); process.exit(ok ? 0 : 1);
 })();

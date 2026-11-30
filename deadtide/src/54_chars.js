@@ -298,11 +298,14 @@ function laserTick(p, m, wi, gl, grip) { // (round 39) Lv2+ guns throw a laser-s
   if (ap) d = Math.min(R, Math.hypot(ap.x - _lzV.x, ap.z - _lzV.y, ap.y - _lzV.z)); d = Math.max(0.3, d);
   const ws = _lzS.x || 1; bm.scale.x = d / ws; bm.userData.dot.scale.set(1 / bm.scale.x, 1, 1); bm.material.opacity = 0.42 + 0.12 * Math.sin(W.t * 23 + p.i);
 }
-// (round 53) armour animation: the spider legs walk / reach; 疾光's full set leaves light after-images
-function armAnim(p, m, wb, fs) { const sp = Math.hypot(p.vx || 0, p.vy || 0), t = (p.anim || 0) + W.t * 0.5;
-  if (m.sLegs && wb >> 4 & 1) for (const L of m.sLegs) { const ph = t * 1.2 + (L.f ? Math.PI : 0) + (L.s > 0 ? Math.PI / 2 : 0), w = Math.min(1, sp / 4);
-    L.a1.rotation.set(L.s * (1.05 + Math.sin(ph) * 0.18 * w), 0, (L.f ? -0.55 : 0.45) + Math.cos(ph) * 0.25 * w); L.a2.rotation.set(L.s * -(1.9 + Math.sin(ph + 1) * 0.2 * w), 0, 0); }
-  if (fs & 4 && sp > 3 && FXR() < 0.5) { const a = FXR() * 6.28; addP({ x: (p.rx != null ? p.rx : p.x) - (p.vx || 0) * 0.04 + Math.cos(a) * 0.15, y: (p.ry != null ? p.ry : p.y) - (p.vy || 0) * 0.04 + Math.sin(a) * 0.15, z: (p.rz != null ? p.rz : p.z) + 0.3 + FXR() * 1.0, vx: -(p.vx || 0) * 0.15, vy: -(p.vy || 0) * 0.15, vz: 0, g: 0, col: FXR() < 0.6 ? '#ffe066' : '#ff6a3a', s: 0.09, life: 0.3 }); } }
+// (round 53 / 54) armour animation: the spider legs walk / reach (six with the full set); the full 蜘蛛 set trails silk threads,
+// the full 疾光 set crackles with sparks and leaves light after-images when running
+function armAnim(p, m, wb, fs) { const sp = Math.hypot(p.vx || 0, p.vy || 0), t = (p.anim || 0) + W.t * 0.5, px = p.rx != null ? p.rx : p.x, py = p.ry != null ? p.ry : p.y, pz = p.rz != null ? p.rz : p.z;
+  if (m.sLegs && wb >> 1 & 1) for (const L of m.sLegs) { if (L.f > 1 && !(fs & 1)) continue; const ph = t * 1.2 + L.f * 2.1 + (L.s > 0 ? Math.PI / 2 : 0), w = Math.min(1, sp / 4);
+    L.a1.rotation.set(L.s * (1.05 + Math.sin(ph) * 0.18 * w), 0, [0.45, -0.55, -1.05][L.f] + Math.cos(ph) * 0.25 * w); L.a2.rotation.set(L.s * -(1.9 + Math.sin(ph + 1) * 0.2 * w), 0, 0); }
+  if (fs & 1 && sp > 2 && FXR() < 0.1) addP({ x: px - (p.vx || 0) * 0.05, y: py - (p.vy || 0) * 0.05, z: pz + 0.5 + FXR() * 0.4, vx: 0, vy: 0, vz: -0.3, g: 0, col: '#ece8f4', s: 0.045, life: 0.9 });
+  if (fs & 2 && FXR() < (sp > 3 ? 0.25 : 0.06)) { const a = FXR() * 6.28, r = 0.18 + FXR() * 0.1; addP({ x: px + Math.cos(a) * r, y: py + Math.sin(a) * r, z: pz + 0.15 + FXR() * 1.1, vx: (FXR() - 0.5) * 3, vy: (FXR() - 0.5) * 3, vz: (FXR() - 0.5) * 3, g: 0, col: FXR() < 0.5 ? '#fff6b0' : '#ffd040', s: 0.04, life: 0.12 }); }
+  if (fs & 2 && sp > 3 && FXR() < 0.5) { const a = FXR() * 6.28; addP({ x: px - (p.vx || 0) * 0.04 + Math.cos(a) * 0.15, y: py - (p.vy || 0) * 0.04 + Math.sin(a) * 0.15, z: pz + 0.3 + FXR() * 1.0, vx: -(p.vx || 0) * 0.15, vy: -(p.vy || 0) * 0.15, vz: 0, g: 0, col: FXR() < 0.6 ? '#ffe066' : '#ff6a3a', s: 0.09, life: 0.3 }); } }
 function mkPlayerModel(i) {
   const C = PCOL[i % 2], g = new THREE.Group(), mats = [];
   const M = col => { const m = new THREE.MeshLambertMaterial({ color: col, flatShading: true }); mats.push(m); return m; };
@@ -430,76 +433,100 @@ function mkPlayerModel(i) {
   const hammer = mk([[boxG(0.03, 0.32, 0.03, 0, 0.1, 0), '#8a6a44'], [boxG(0.12, 0.06, 0.06, 0.02, 0.26, 0), '#5a5f66']]);
   const medkit = mk([[boxG(0.14, 0.1, 0.2, 0, 0, 0), '#e8e2d6'], [boxG(0.145, 0.03, 0.08, 0, 0, 0), '#c83a32'], [boxG(0.145, 0.08, 0.03, 0, 0, 0), '#c83a32']]);
   const nade = mk([[new THREE.IcosahedronGeometry(0.05, 0), '#3c4a32']]);
-  // (round 38k) 等身战甲: six pieces (helmet, breastplate, pauldrons, gauntlets, leg armour, power pack), each its own group so a partial set shows exactly what you wear;
-  // gunmetal plates with lighter panels and trim, and glowing seams in the player's colour (cyan / amber) that all light up with the full set
-  const ARMG = [[], [], [], [], [], [], [], [], [], [], [], []], ASET = [], AFULL = [[], [], [], []], OM = [0, 1, 1, 1, 2, 1]; /* (round 53) 12 pieces (set * 3 + slot); the six old 战甲 groups fold into its head / body / legs */
-  { const B = '#444d5a', P = C.j, E = '#c3ccd6', GL = new THREE.MeshBasicMaterial({ color: i % 2 ? '#ffb547' : '#5fe3ff' }), DK = '#12161c';
-    const am = (k, geo, col, par, x, y, z) => { const m = mesh(geo, col, par, x, y, z); m.visible = false; ARMG[OM[k]].push(m); return m; };
-    const ag = (k, geo, par, x, y, z, set) => { const m = new THREE.Mesh(geo, GL); m.position.set(x || 0, y || 0, z || 0); par.add(m); m.visible = false; (set ? ASET : ARMG[OM[k]]).push(m); return m; };
-    const cyl = (r1, r2, h, n) => new THREE.CylinderGeometry(r1, r2, h, n || 10);
-    // helmet: closed shell, dark visor with a glowing slit, cheek plates, ear pods, crest
-    am(0, boxG(0.25, 0.2, 0.235, -0.005, 0.13, 0), B, head); am(0, boxG(0.22, 0.06, 0.215, -0.015, 0.245, 0), B, head); am(0, boxG(0.16, 0.012, 0.14, -0.02, 0.278, 0), P, head);
-    am(0, boxG(0.16, 0.035, 0.022, -0.03, 0.29, 0), E, head); am(0, boxG(0.03, 0.075, 0.215, 0.115, 0.125, 0), DK, head); ag(0, boxG(0.008, 0.022, 0.19, 0.132, 0.128, 0), head);
-    for (const s of [-1, 1]) { am(0, boxG(0.07, 0.07, 0.025, 0.08, 0.075, s * 0.116), P, head); am(0, cyl(0.045, 0.045, 0.03).rotateX(Math.PI / 2), P, head, -0.01, 0.13, s * 0.123); ag(0, cyl(0.016, 0.016, 0.034, 8).rotateX(Math.PI / 2), head, -0.01, 0.13, s * 0.124); }
-    am(0, boxG(0.012, 0.05, 0.13, 0.124, 0.19, 0), P, head); for (const s of [-1, 1]) am(0, boxG(0.16, 0.02, 0.012, -0.01, 0.2, s * 0.119), P, head); /* forehead plate + side stripes in the player's colour */
-    am(0, boxG(0.05, 0.06, 0.16, 0.11, 0.055, 0), B, head); am(0, boxG(0.006, 0.008, 0.1, 0.136, 0.048, 0), E, head); am(0, boxG(0.006, 0.008, 0.1, 0.136, 0.064, 0), E, head); am(0, boxG(0.05, 0.08, 0.2, -0.12, 0.06, 0), B, head);
-    ag(0, boxG(0.12, 0.008, 0.026, -0.03, 0.309, 0), head, 0, 0, 0, 1);
-    // breastplate: front plate, segmented abdomen, pectoral panels, a glowing core, side and back plates, raised collar
-    am(1, boxG(0.05, 0.19, 0.25, 0.122, 0.27, 0), B, torso); am(1, boxG(0.04, 0.05, 0.2, 0.112, 0.145, 0), B, torso); am(1, boxG(0.04, 0.045, 0.18, 0.106, 0.09, 0), B, torso);
-    for (const s of [-1, 1]) { am(1, boxG(0.012, 0.11, 0.09, 0.15, 0.285, s * 0.062), P, torso); am(1, boxG(0.13, 0.15, 0.03, 0.01, 0.25, s * 0.15), B, torso); ag(1, boxG(0.008, 0.16, 0.01, 0.15, 0.27, s * 0.125), torso, 0, 0, 0, 1); }
-    am(1, cyl(0.042, 0.042, 0.01, 12).rotateZ(Math.PI / 2), E, torso, 0.152, 0.255, 0); ag(1, cyl(0.03, 0.03, 0.014, 12).rotateZ(Math.PI / 2), torso, 0.156, 0.255, 0);
-    am(1, boxG(0.04, 0.24, 0.22, -0.115, 0.24, 0), B, torso); am(1, cyl(0.145, 0.138, 0.075, 10).translate(0, 0.065, 0).scale(0.83, 1, 1), B, torso); am(1, boxG(0.02, 0.05, 0.07, 0.118, 0.065, 0), E, torso); ag(1, boxG(0.008, 0.02, 0.04, 0.13, 0.066, 0), torso); /* waist plates + buckle */ am(1, cyl(0.135, 0.16, 0.055, 10).translate(0, 0.39, 0).scale(0.85, 1, 1), E, torso);
-    // pauldrons: three overlapping curved shells over each shoulder (like plate armour), the top one trimmed, a glow line along its edge
-    const shell = (r, len) => new THREE.CylinderGeometry(r, r * 0.92, len, 14, 1, false, 0, Math.PI).rotateZ(Math.PI / 2);
-    arms.forEach((A, k) => { const s = k ? 1 : -1, q = new THREE.Group(); q.rotation.x = s * 0.42; q.position.y = 0.01; A.sh.add(q);
-      am(2, cyl(0.064, 0.057, 0.15, 10).translate(0, -0.1, 0), B, A.sh); am(2, boxG(0.02, 0.1, 0.05, 0.058, -0.1, 0), P, A.sh); /* rerebrace over the upper arm */
-      am(2, shell(0.088, 0.16), B, q, 0, 0.02, s * 0.012); am(2, shell(0.079, 0.14), P, q, 0, -0.022, s * 0.036); am(2, shell(0.07, 0.12), B, q, 0, -0.06, s * 0.055);
-      am(2, boxG(0.165, 0.014, 0.02, 0, 0.106, s * 0.012), E, q); ag(2, boxG(0.13, 0.01, 0.01, 0, 0.082, s * 0.062), q); ag(2, boxG(0.1, 0.009, 0.009, 0, 0.045, s * 0.088), q, 0, 0, 0, 1);
-      // gauntlets: bracer, outer plate, cuff, knuckle guard, glow strip
-      am(3, boxG(0.08, 0.13, 0.08, 0, -0.1, 0), B, A.el); am(3, boxG(0.07, 0.1, 0.018, 0.005, -0.1, s * 0.045), P, A.el); am(3, boxG(0.09, 0.025, 0.09, 0, -0.035, 0), E, A.el); am(3, boxG(0.07, 0.03, 0.072, 0.012, -0.168, 0), E, A.el);
-      ag(3, boxG(0.008, 0.08, 0.008, 0.042, -0.1, s * 0.022), A.el); });
-    // leg armour: thigh plates, knee caps, shin guards with glow strips, armoured boots with toe caps
-    legs.forEach((Lg, k) => { const s = k ? 1 : -1;
-      am(4, boxG(0.05, 0.15, 0.1, 0.05, -0.11, 0), B, Lg.th); am(4, boxG(0.09, 0.12, 0.02, 0, -0.11, s * 0.062), P, Lg.th); am(4, boxG(0.075, 0.08, 0.1, 0.056, -0.012, 0), E, Lg.kn);
-      am(4, boxG(0.045, 0.16, 0.085, 0.046, -0.12, 0), B, Lg.kn); ag(4, boxG(0.008, 0.1, 0.01, 0.071, -0.12, 0), Lg.kn); am(4, boxG(0.19, 0.06, 0.12, 0.045, -0.02, 0), B, Lg.ft); am(4, boxG(0.05, 0.05, 0.11, 0.122, -0.03, 0), P, Lg.ft); });
-    // power pack (replaces the backpack): armoured body, twin coils with glowing strips, vent and nozzles
-    const pk = grp(torso, -0.15, 0.2, 0); pk.visible = false; ARMG[1].push(pk); pk.userData.pack = pack;
-    mesh(boxG(0.13, 0.27, 0.24, 0, 0, 0), B, pk); mesh(boxG(0.02, 0.18, 0.12, -0.072, 0, 0), P, pk); mesh(boxG(0.1, 0.03, 0.2, 0, 0.15, 0), E, pk);
-    for (const s of [-1, 1]) { mesh(cyl(0.035, 0.035, 0.24), P, pk, -0.06, 0, s * 0.085); const gm = new THREE.Mesh(boxG(0.01, 0.18, 0.012, -0.097, 0, s * 0.085), GL); pk.add(gm); mesh(cyl(0.025, 0.035, 0.05, 8), E, pk, -0.03, -0.155, s * 0.07); } }
-  // (round 53) the other three sets — 蜘蛛 / 疾光 / 千臂 — head, body, legs each; AFULL[set] = what only the full set adds
-  const sLegs = [];
-  { const pc = (k, geo, col, par, x, y, z) => { const m = mesh(geo, col, par, x, y, z); m.visible = false; (k < 0 ? AFULL[-k - 1] : ARMG[k]).push(m); return m; };
+  // (round 54) 等身装甲: three sets (蜘蛛 / 疾光 / 千臂) × head / body / legs. ARMG[k] (k = set * 3 + slot) = that piece on its own;
+  // AFULL[set] = what only the full set adds, so a complete set reads as one suit from head to toe (arms, shoulders, emblem, extra limbs, effects)
+  const ARMG = [[], [], [], [], [], [], [], [], []], ASET = [], AFULL = [[], [], []], sLegs = [];
+  { const reg = (k, o) => { o.visible = false; (k < 0 ? AFULL[-k - 1] : ARMG[k]).push(o); return o; };
+    const pc = (k, geo, col, par, x, y, z) => reg(k, mesh(geo, col, par, x, y, z));
     const pr = (k, geo, col, par, x, y, z, rx, ry, rz) => { const m = pc(k, geo, col, par, x, y, z); m.rotation.set(rx || 0, ry || 0, rz || 0); return m; };
-    const gl = (k, geo, color, par, x, y, z) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color })); m.position.set(x || 0, y || 0, z || 0); par.add(m); m.visible = false; (k < 0 ? AFULL[-k - 1] : ARMG[k]).push(m); return m; };
-    const cyl = (r1, r2, h, n) => new THREE.CylinderGeometry(r1, r2, h, n || 10), grpK = (k, par, x, y, z) => { const q = grp(par, x, y, z); q.visible = false; (k < 0 ? AFULL[-k - 1] : ARMG[k]).push(q); return q; };
-    // 蜘蛛 · 八眼护目: a black mask over the face with eight red eyes
-    pc(3, boxG(0.05, 0.13, 0.21, 0.11, 0.12, 0), '#1a1418', head); for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) gl(3, new THREE.SphereGeometry(r ? 0.015 : 0.021, 8, 6), '#ff2a3a', head, 0.138, 0.155 - r * 0.048, (c - 1.5) * (r ? 0.042 : 0.052));
-    // 蜘蛛 · 蛛腿背甲: a dark-red carapace and four jointed legs from the back (they walk)
-    pc(4, boxG(0.06, 0.2, 0.26, 0.11, 0.26, 0), '#3a1420', torso); pc(4, boxG(0.13, 0.26, 0.27, -0.1, 0.26, 0), '#2a1018', torso); gl(4, boxG(0.008, 0.16, 0.02, 0.143, 0.26, 0), '#ff2a3a', torso);
-    for (const s of [-1, 1]) for (const f of [0, 1]) { const root = grpK(4, torso, -0.16, 0.34 - f * 0.1, s * 0.1); const a1 = new THREE.Group(); root.add(a1);
-      mesh(cyl(0.034, 0.028, 0.4).translate(0, 0.2, 0), '#2a1018', a1); mesh(new THREE.SphereGeometry(0.042, 8, 6), '#c03a5a', a1); const a2 = new THREE.Group(); a2.position.y = 0.4; a1.add(a2);
-      mesh(new THREE.SphereGeometry(0.038, 8, 6), '#c03a5a', a2); mesh(cyl(0.028, 0.008, 0.56).translate(0, 0.28, 0), '#3a1420', a2); mesh(boxG(0.03, 0.12, 0.05, 0, 0.18, 0), '#c03a5a', a2); sLegs.push({ a1, a2, s, f }); }
-    // 蜘蛛 · 抓地腿甲: segmented greaves with red bands, claws on the boots
-    legs.forEach(Lg => { pc(5, boxG(0.07, 0.15, 0.1, 0.03, -0.11, 0), '#2a1018', Lg.th); pc(5, boxG(0.06, 0.16, 0.09, 0.044, -0.12, 0), '#2a1018', Lg.kn); pc(5, boxG(0.066, 0.025, 0.096, 0.044, -0.06, 0), '#c03a5a', Lg.kn); pc(5, boxG(0.066, 0.025, 0.096, 0.044, -0.16, 0), '#c03a5a', Lg.kn);
-      for (let q = 0; q < 3; q++) pr(5, new THREE.ConeGeometry(0.013, 0.07, 5), '#d8d0c8', Lg.ft, 0.16, -0.045, (q - 1) * 0.036, 0, 0, -Math.PI / 2); });
-    // 疾光 · 头盔: a gold streamlined helmet, red visor, lightning fins over the ears
-    pc(6, boxG(0.255, 0.2, 0.24, -0.005, 0.13, 0), '#d8a020', head); pc(6, boxG(0.03, 0.065, 0.21, 0.12, 0.125, 0), '#c0201a', head); pc(6, boxG(0.2, 0.03, 0.06, -0.02, 0.24, 0), '#ffe066', head);
-    for (const s of [-1, 1]) { pr(6, boxG(0.12, 0.022, 0.014, 0, 0, 0), '#ffe066', head, -0.02, 0.2, s * 0.126, 0, 0, 0.55); pr(6, boxG(0.09, 0.02, 0.014, 0, 0, 0), '#ffe066', head, 0.04, 0.165, s * 0.126, 0, 0, -0.55); }
-    // 疾光 · 护甲: a red chest plate with a gold lightning bolt
-    pc(7, boxG(0.05, 0.2, 0.255, 0.12, 0.26, 0), '#b0201a', torso); pc(7, boxG(0.11, 0.24, 0.27, -0.1, 0.25, 0), '#8a1810', torso);
-    pr(7, boxG(0.01, 0.1, 0.03, 0, 0, 0), '#ffe066', torso, 0.148, 0.3, 0.012, 0.45, 0, 0); pr(7, boxG(0.01, 0.1, 0.03, 0, 0, 0), '#ffe066', torso, 0.148, 0.22, -0.012, 0.45, 0, 0); pr(7, boxG(0.01, 0.03, 0.06, 0, 0, 0), '#ffe066', torso, 0.148, 0.26, 0, 0, 0, 0);
-    // 疾光 · 长靴: gold boots with a red shin guard and glowing soles
-    legs.forEach(Lg => { pc(8, boxG(0.05, 0.16, 0.09, 0.046, -0.12, 0), '#b0201a', Lg.kn); pc(8, boxG(0.21, 0.07, 0.13, 0.05, -0.02, 0), '#d8a020', Lg.ft); gl(8, boxG(0.19, 0.012, 0.11, 0.05, -0.058, 0), '#ffe066', Lg.ft); pr(8, boxG(0.08, 0.02, 0.012, 0, 0, 0), '#ffe066', Lg.ft, -0.04, 0.02, 0.07, 0, 0, 0.6); });
-    // 千臂 · 战术目镜: a dark band with two orange lenses and a side sensor
-    pc(9, boxG(0.04, 0.055, 0.245, 0.112, 0.15, 0), '#2a2a2a', head); for (const s of [-1, 1]) gl(9, boxG(0.012, 0.038, 0.065, 0.134, 0.15, s * 0.05), '#ff9a3a', head); pr(9, cyl(0.022, 0.022, 0.05), '#555555', head, 0, 0.16, 0.135, Math.PI / 2, 0, 0);
-    // 千臂 · 机械臂背架: a backpack frame with two arms holding guns over the shoulders (the full set adds two more, lower)
-    pc(10, boxG(0.11, 0.28, 0.26, -0.155, 0.22, 0), '#5a5a5a', torso); pc(10, boxG(0.115, 0.03, 0.265, -0.155, 0.3, 0), '#ff8a3a', torso);
-    const mArm = (k, s, low) => { const g0 = grpK(k, torso, -0.16, low ? 0.2 : 0.36, s * 0.12), mat = lam('#7a7a7a'), j = lam('#ff8a3a'), y1 = low ? 0.02 : 0.16, z1 = s * (low ? 0.24 : 0.17);
-      vRod(g0, mat, [0, 0, 0], [0.04, y1, z1], 0.02); mesh(new THREE.SphereGeometry(0.03, 8, 6), '#ff8a3a', g0, 0.04, y1, z1); vRod(g0, mat, [0.04, y1, z1], [0.2, y1 + 0.03, z1 + s * 0.04], 0.017);
-      mesh(boxG(0.24, 0.06, 0.05, 0.3, y1 + 0.03, z1 + s * 0.04), low ? '#3a3a3a' : '#2a2a2a', g0); mesh(cyl(0.014, 0.014, 0.18).rotateZ(-Math.PI / 2).translate(0.5, y1 + 0.04, z1 + s * 0.04), '#1a1a1a', g0); gl(k, new THREE.SphereGeometry(0.016, 6, 4), '#ff9a3a', g0, 0.6, y1 + 0.04, z1 + s * 0.04); };
-    for (const s of [-1, 1]) { mArm(10, s, 0); mArm(-4, s, 1); }
-    // 千臂 · 稳定腿甲: heavy grey greaves with orange knee struts
-    legs.forEach(Lg => { pc(11, boxG(0.08, 0.16, 0.11, 0.04, -0.11, 0), '#6a6a6a', Lg.th); pc(11, boxG(0.07, 0.17, 0.1, 0.046, -0.12, 0), '#6a6a6a', Lg.kn); pc(11, boxG(0.02, 0.2, 0.02, -0.05, -0.12, 0), '#ff8a3a', Lg.kn); pc(11, boxG(0.21, 0.065, 0.14, 0.05, -0.02, 0), '#4a4a4a', Lg.ft); }); }
+    const gl = (k, geo, color, par, x, y, z, rx, ry, rz) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color })); m.position.set(x || 0, y || 0, z || 0); m.rotation.set(rx || 0, ry || 0, rz || 0); par.add(m); return reg(k, m); };
+    const cyl = (r1, r2, h, n) => new THREE.CylinderGeometry(r1, r2, h, n || 10), cone = (r, h, n) => new THREE.ConeGeometry(r, h, n || 6), sph = r => new THREE.SphereGeometry(r, 8, 6);
+    const grpK = (k, par, x, y, z) => reg(k, grp(par, x, y, z)), HP = Math.PI / 2;
+    // ===== 蜘蛛: black chitin, dark-red plates, crimson joints, red eyes, bone-white claws and spines =====
+    const CH = '#1a1418', DR = '#3a1420', CR = '#c03a5a', EY = '#ff2a3a', BN = '#d8d0c8';
+    // head · 八眼护目: a closed chitin hood, a dark-red face plate with eight red eyes, two fangs under it, a red hourglass on the back
+    pc(0, boxG(0.25, 0.21, 0.24, -0.005, 0.125, 0), CH, head); pc(0, boxG(0.2, 0.03, 0.05, -0.02, 0.245, 0), DR, head); pc(0, boxG(0.03, 0.15, 0.22, 0.12, 0.12, 0), DR, head);
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) gl(0, sph(r ? 0.015 : 0.021), EY, head, 0.138, 0.155 - r * 0.048, (c - 1.5) * (r ? 0.042 : 0.052));
+    for (const s of [-1, 1]) { pc(0, sph(0.024), CR, head, 0.128, 0.06, s * 0.036); pr(0, cone(0.016, 0.07, 5), BN, head, 0.132, 0.02, s * 0.036, Math.PI, 0, 0); }
+    pr(0, cone(0.028, 0.04, 3).scale(0.4, 1, 1), CR, head, -0.13, 0.155, 0, 0, 0, Math.PI); pc(0, cone(0.028, 0.04, 3).scale(0.4, 1, 1), CR, head, -0.13, 0.115, 0);
+    // body · 蛛腿背甲: a segmented chest plate with a red hourglass, a round abdomen on the back with a spinneret, four jointed legs that walk
+    pc(1, boxG(0.05, 0.2, 0.25, 0.115, 0.26, 0), DR, torso); for (let q = 0; q < 3; q++) pc(1, boxG(0.054, 0.012, 0.24, 0.118, 0.2 + q * 0.055, 0), CH, torso);
+    gl(1, cone(0.034, 0.05, 3).scale(0.3, 1, 1), EY, torso, 0.147, 0.29, 0, 0, 0, Math.PI); gl(1, cone(0.034, 0.05, 3).scale(0.3, 1, 1), EY, torso, 0.147, 0.24, 0);
+    pc(1, new THREE.SphereGeometry(0.16, 10, 8).scale(0.75, 1.05, 1), CH, torso, -0.17, 0.25, 0); pc(1, new THREE.SphereGeometry(0.15, 10, 8).scale(0.6, 0.35, 0.92), DR, torso, -0.2, 0.36, 0);
+    pr(1, cone(0.032, 0.06, 6), CR, torso, -0.27, 0.12, 0, 0, 0, 2.4);
+    const sLeg = (k, s, f, x, y) => { const root = grpK(k, torso, x, y, s * 0.1); const a1 = new THREE.Group(); root.add(a1);
+      mesh(cyl(0.034, 0.028, 0.4).translate(0, 0.2, 0), CH, a1); mesh(sph(0.042), CR, a1); mesh(cone(0.012, 0.06, 5), BN, a1, 0.03, 0.26, 0).rotation.z = -1.1; const a2 = new THREE.Group(); a2.position.y = 0.4; a1.add(a2);
+      mesh(sph(0.038), CR, a2); mesh(cyl(0.028, 0.008, 0.56).translate(0, 0.28, 0), DR, a2); mesh(boxG(0.03, 0.12, 0.05, 0, 0.18, 0), CR, a2); mesh(boxG(0.032, 0.03, 0.052, 0, 0.36, 0), CH, a2); sLegs.push({ a1, a2, s, f }); };
+    for (const s of [-1, 1]) for (const f of [0, 1]) sLeg(1, s, f, -0.2, 0.34 - f * 0.1);
+    // legs · 抓地腿甲 (round 54 redesign): chitin thigh plates with an outward spine, a crimson knee joint and a forward knee spike,
+    // a shin of three chitin segments with crimson bands and a row of spines down the back, the boot replaced by a clawed chitin foot (three claws forward, one back)
+    legs.forEach((Lg, j) => { const s = j ? 1 : -1;
+      pc(2, boxG(0.15, 0.17, 0.15, 0.005, -0.115, 0), CH, Lg.th); for (const y of [-0.04, -0.18]) pc(2, boxG(0.156, 0.016, 0.156, 0.005, y, 0), CR, Lg.th);
+      pr(2, cone(0.02, 0.1, 5), BN, Lg.th, 0.0, -0.1, s * 0.1, s * 1.25, 0, 0); gl(2, boxG(0.004, 0.03, 0.03, 0, 0, 0), EY, Lg.th, 0.0, -0.12, s * 0.079, HP, 0, Math.PI / 4);
+      pc(2, sph(0.055), CR, Lg.kn, 0.03, 0, 0); pr(2, cone(0.022, 0.1, 5), CH, Lg.kn, 0.09, 0.02, 0, 0, 0, -1.2);
+      for (let q = 0; q < 3; q++) { pc(2, boxG(0.13 - q * 0.008, 0.05, 0.13 - q * 0.008, 0.008, -0.05 - q * 0.06, 0), CH, Lg.kn); pc(2, boxG(0.12 - q * 0.008, 0.012, 0.12 - q * 0.008, 0.008, -0.08 - q * 0.06, 0), CR, Lg.kn);
+        pr(2, cone(0.014, 0.07, 4), BN, Lg.kn, -0.07, -0.05 - q * 0.06, 0, 0, 0, 1.35); }
+      pc(2, boxG(0.17, 0.07, 0.13, 0.04, -0.03, 0), CH, Lg.ft); pc(2, boxG(0.11, 0.014, 0.1, 0.045, 0.008, 0), DR, Lg.ft); gl(2, sph(0.013), EY, Lg.ft, 0.06, 0.0, s * 0.066);
+      for (let q = 0; q < 3; q++) pr(2, cone(0.02, 0.11, 5), BN, Lg.ft, 0.17, -0.05, (q - 1) * 0.045, 0, (q - 1) * 0.35, -HP);
+      pr(2, cone(0.016, 0.07, 5), BN, Lg.ft, -0.08, -0.05, 0, 0, 0, HP); });
+    // full set: two more legs (six), chitin vambraces and spiked shoulder shells in the same colours, a glowing red web on the abdomen
+    for (const s of [-1, 1]) sLeg(-1, s, 2, -0.22, 0.16);
+    arms.forEach((A, j) => { const s = j ? 1 : -1;
+      pc(-1, new THREE.SphereGeometry(0.078, 10, 6, 0, Math.PI * 2, 0, HP), CH, A.sh, 0, 0.0, s * 0.01); pc(-1, boxG(0.1, 0.012, 0.03, 0, 0.03, s * 0.05), CR, A.sh);
+      pr(-1, cone(0.012, 0.07, 5), BN, A.sh, 0.02, 0.07, s * 0.03, s * 0.5, 0, 0); pr(-1, cone(0.01, 0.055, 5), BN, A.sh, -0.03, 0.06, s * 0.04, s * 0.7, 0, 0);
+      pc(-1, boxG(0.075, 0.12, 0.075, 0, -0.1, 0), CH, A.el); pc(-1, boxG(0.08, 0.016, 0.08, 0, -0.05, 0), CR, A.el); pc(-1, boxG(0.08, 0.016, 0.08, 0, -0.15, 0), CR, A.el);
+      pr(-1, cone(0.012, 0.07, 5), BN, A.el, -0.02, -0.1, s * 0.04, s * 1.3, 0, 0); });
+    for (let a = 0; a < 6; a++) gl(-1, boxG(0.004, 0.2, 0.006, 0, 0, 0), EY, torso, -0.295, 0.25, 0, a * Math.PI / 6, 0, 0);
+    for (const r of [0.04, 0.075]) gl(-1, new THREE.TorusGeometry(r, 0.0035, 4, 6).rotateY(HP), EY, torso, -0.293, 0.25, 0);
+    // ===== 疾光: red racing suit, gold trim, amber glow =====
+    const RD = '#b0201a', RD2 = '#8a1810', GD = '#d8a020', YL = '#ffe066';
+    // head · 疾光头盔: a closed red racing helmet, a glowing amber visor, a gold crest that sweeps back into an aero tail, speed-line vents on the sides
+    pc(3, boxG(0.255, 0.2, 0.24, -0.005, 0.13, 0), RD, head); pc(3, boxG(0.032, 0.07, 0.222, 0.115, 0.135, 0), '#2a1410', head); gl(3, boxG(0.01, 0.034, 0.2, 0.132, 0.137, 0), YL, head);
+    pc(3, boxG(0.05, 0.05, 0.17, 0.105, 0.05, 0), GD, head); pc(3, boxG(0.22, 0.026, 0.032, -0.02, 0.242, 0), GD, head); pr(3, boxG(0.13, 0.03, 0.02, 0, 0, 0), GD, head, -0.16, 0.235, 0, 0, 0, 0.32);
+    for (const s of [-1, 1]) for (let q = 0; q < 3; q++) pc(3, boxG(0.1 - q * 0.02, 0.012, 0.01, -0.02 - q * 0.01, 0.17 - q * 0.028, s * 0.123), GD, head);
+    // body · 疾光护甲: a red chest plate with two gold chevrons pointing up, gold belt, amber side seams
+    pc(4, boxG(0.05, 0.2, 0.255, 0.12, 0.26, 0), RD, torso); pc(4, boxG(0.07, 0.23, 0.25, -0.095, 0.25, 0), RD2, torso); for (const s of [-1, 1]) pc(4, boxG(0.02, 0.18, 0.04, -0.13, 0.26, s * 0.07), GD, torso); pc(4, cyl(0.13, 0.13, 0.04, 10).translate(0, 0.04, 0).scale(0.84, 1, 1), GD, torso);
+    for (let c = 0; c < 2; c++) for (const s of [-1, 1]) pr(4, boxG(0.01, 0.09, 0.024, 0, 0, 0), GD, torso, 0.148, 0.31 - c * 0.06, s * 0.03, -s * 0.85, 0, 0);
+    for (const s of [-1, 1]) gl(4, boxG(0.008, 0.22, 0.008, 0.06, 0.25, s * 0.128), YL, torso);
+    // legs · 疾光长靴 (round 54 redesign): racing greaves — red thigh guards with a gold side stripe, pointed gold knee caps,
+    // tapered red shins with a gold front blade, streamlined gold boots with a wedge toe, backswept ankle fins, a heel thruster and a glowing sole
+    legs.forEach((Lg, j) => { const s = j ? 1 : -1;
+      pc(5, boxG(0.145, 0.16, 0.145, 0.005, -0.11, 0), RD, Lg.th); pc(5, boxG(0.07, 0.16, 0.012, 0.0, -0.11, s * 0.075), GD, Lg.th);
+      pc(5, boxG(0.08, 0.07, 0.11, 0.055, -0.005, 0), GD, Lg.kn); pr(5, cone(0.035, 0.06, 4), GD, Lg.kn, 0.1, -0.005, 0, 0, 0, -HP);
+      pc(5, cyl(0.07, 0.056, 0.2, 8), RD, Lg.kn, 0.005, -0.115, 0); pc(5, boxG(0.022, 0.18, 0.04, 0.07, -0.11, 0), GD, Lg.kn);
+      pc(5, boxG(0.18, 0.08, 0.135, 0.035, -0.025, 0), GD, Lg.ft); pr(5, cone(0.065, 0.09, 4), GD, Lg.ft, 0.16, -0.03, 0, Math.PI / 4, 0, -HP); gl(5, boxG(0.2, 0.012, 0.125, 0.05, -0.066, 0), YL, Lg.ft);
+      gl(5, boxG(0.17, 0.03, 0.012, 0, 0, 0), YL, Lg.ft, -0.045, 0.06, s * 0.074, 0, 0, 0.55); pr(5, boxG(0.12, 0.024, 0.012, 0, 0, 0), GD, Lg.ft, -0.035, 0.02, s * 0.074, 0, 0, 0.45);
+      pc(5, cyl(0.03, 0.036, 0.05, 8).rotateZ(HP), '#3a3a3a', Lg.ft, -0.07, -0.025, 0); gl(5, cyl(0.024, 0.024, 0.01, 8).rotateZ(HP), YL, Lg.ft, -0.097, -0.025, 0); });
+    // full set: gold bracers with amber lines, backswept shoulder fins, glowing chevrons and amber lines down the legs (it crackles and leaves after-images)
+    arms.forEach((A, j) => { const s = j ? 1 : -1;
+      pc(-2, boxG(0.11, 0.035, 0.1, 0, 0.03, 0), RD, A.sh); pr(-2, boxG(0.12, 0.022, 0.012, 0, 0, 0), GD, A.sh, -0.05, 0.06, s * 0.03, 0, 0, 0.4);
+      pc(-2, boxG(0.075, 0.12, 0.075, 0, -0.1, 0), GD, A.el); pc(-2, boxG(0.078, 0.02, 0.078, 0, -0.045, 0), RD, A.el); gl(-2, boxG(0.006, 0.1, 0.006, 0.039, -0.1, 0), YL, A.el);
+      pr(-2, boxG(0.07, 0.016, 0.008, 0, 0, 0), YL, A.el, -0.04, -0.07, s * 0.04, 0, 0, 0.5); });
+    for (let c = 0; c < 2; c++) for (const s of [-1, 1]) gl(-2, boxG(0.006, 0.07, 0.01, 0, 0, 0), YL, torso, 0.155, 0.31 - c * 0.06, s * 0.03, -s * 0.85, 0, 0);
+    legs.forEach((Lg, j) => { const s = j ? 1 : -1; gl(-2, boxG(0.006, 0.13, 0.006, 0.0, -0.11, s * 0.054), YL, Lg.th); gl(-2, boxG(0.006, 0.14, 0.006, 0.0, -0.11, s * 0.05), YL, Lg.kn); });
+    // ===== 千臂: gunmetal grey, dark steel, orange markings, orange lights =====
+    const GR = '#5a5a5a', DG = '#2a2a2a', MG = '#7a7a7a', OR = '#ff8a3a', OL = '#ff9a3a';
+    // head · 战术目镜: a dark band with two orange lenses, a side sensor and a whip antenna
+    pc(6, boxG(0.04, 0.055, 0.245, 0.112, 0.15, 0), DG, head); for (const s of [-1, 1]) gl(6, boxG(0.012, 0.038, 0.065, 0.134, 0.15, s * 0.05), OL, head); pr(6, cyl(0.022, 0.022, 0.05), '#555555', head, 0, 0.16, 0.135, HP, 0, 0);
+    pc(6, cyl(0.005, 0.005, 0.14, 5), MG, head, -0.03, 0.28, 0.135); gl(6, sph(0.01), OL, head, -0.03, 0.35, 0.135);
+    // body · 机械臂背架: a chest rig and a backpack frame with two arms holding guns over the shoulders
+    pc(7, boxG(0.04, 0.17, 0.23, 0.112, 0.25, 0), GR, torso); for (const s of [-1, 1]) pc(7, boxG(0.045, 0.05, 0.06, 0.13, 0.19, s * 0.065), DG, torso);
+    pc(7, boxG(0.11, 0.28, 0.26, -0.155, 0.22, 0), GR, torso); pc(7, boxG(0.115, 0.03, 0.265, -0.155, 0.3, 0), OR, torso);
+    const mArm = (k, s, low) => { const g0 = grpK(k, torso, -0.16, low ? 0.2 : 0.36, s * 0.12), mat = lam(MG), y1 = low ? 0.02 : 0.16, z1 = s * (low ? 0.24 : 0.17);
+      vRod(g0, mat, [0, 0, 0], [0.04, y1, z1], 0.02); mesh(sph(0.03), OR, g0, 0.04, y1, z1); vRod(g0, mat, [0.04, y1, z1], [0.2, y1 + 0.03, z1 + s * 0.04], 0.017);
+      mesh(boxG(0.24, 0.06, 0.05, 0.3, y1 + 0.03, z1 + s * 0.04), low ? '#3a3a3a' : DG, g0); mesh(cyl(0.014, 0.014, 0.18).rotateZ(-HP).translate(0.5, y1 + 0.04, z1 + s * 0.04), '#1a1a1a', g0); gl(k, sph(0.016), OL, g0, 0.6, y1 + 0.04, z1 + s * 0.04); };
+    for (const s of [-1, 1]) mArm(7, s, 0);
+    // legs · 稳定腿甲: heavy grey greaves with orange knee struts
+    legs.forEach(Lg => { pc(8, boxG(0.08, 0.16, 0.11, 0.04, -0.11, 0), '#6a6a6a', Lg.th); pc(8, boxG(0.07, 0.17, 0.1, 0.046, -0.12, 0), '#6a6a6a', Lg.kn); pc(8, boxG(0.02, 0.2, 0.02, -0.05, -0.12, 0), OR, Lg.kn); pc(8, boxG(0.21, 0.065, 0.14, 0.05, -0.02, 0), '#4a4a4a', Lg.ft); });
+    // full set: two more arms (four), striped shoulder plates, forearm ammo feeders, a bandolier across the chest, a glowing reactor on the back, a targeting reticle
+    for (const s of [-1, 1]) mArm(-3, s, 1);
+    arms.forEach((A, j) => { const s = j ? 1 : -1;
+      pc(-3, boxG(0.12, 0.045, 0.11, 0, 0.03, s * 0.01), GR, A.sh); pc(-3, boxG(0.122, 0.012, 0.112, 0, 0.058, s * 0.01), OR, A.sh); pc(-3, boxG(0.09, 0.06, 0.02, 0, -0.01, s * 0.062), DG, A.sh);
+      pc(-3, boxG(0.075, 0.11, 0.075, 0, -0.1, 0), '#6a6a6a', A.el); pc(-3, boxG(0.06, 0.08, 0.03, -0.01, -0.09, s * 0.05), DG, A.el); gl(-3, boxG(0.008, 0.05, 0.032, 0.03, -0.09, s * 0.05), OL, A.el); });
+    pr(-3, boxG(0.012, 0.44, 0.04, 0, 0, 0), '#4a3a22', torso, 0.135, 0.23, 0, 0.78, 0, 0);
+    for (let q = -3; q <= 3; q++) pr(-3, boxG(0.022, 0.028, 0.012, 0, 0, 0), '#c8a040', torso, 0.145, 0.23 + Math.cos(0.78) * q * 0.055, -Math.sin(0.78) * q * 0.055, 0.78, 0, 0);
+    gl(-3, cyl(0.045, 0.045, 0.012, 12).rotateZ(HP), OL, torso, -0.213, 0.2, 0); pc(-3, cyl(0.06, 0.06, 0.02, 12).rotateZ(HP), DG, torso, -0.205, 0.2, 0);
+    gl(-3, new THREE.TorusGeometry(0.028, 0.004, 4, 14).rotateY(HP), OL, head, 0.17, 0.15, 0.05); gl(-3, boxG(0.002, 0.004, 0.04), OL, head, 0.17, 0.15, 0.05); }
   SCN.add(g);
   // (round 22) riot shield strapped to the left forearm side, facing the aim
   const shield = grp(torso, 0.17, 0.16, -0.19); mesh(boxG(0.035, 0.5, 0.3, 0, 0, 0), '#2e3a44', shield); mesh(boxG(0.04, 0.12, 0.22, 0.005, 0.12, 0), '#8fb4c8', shield); mesh(boxG(0.04, 0.03, 0.3, 0.004, -0.06, 0), '#e8d26a', shield); shield.visible = false;
@@ -633,8 +660,8 @@ function drawPlayers(vl, dt) {
     const fired0 = W.t - (p._lastShot || -9) < 1.4, busy = reload || med || thr || build || kn >= 0 || fired0 || !!(p.inp && p.inp.fire);
     p._grip = lerp(p._grip || 0, RP && !busy ? 1 : 0, Math.min(1, dt * 7)); const grip = RP ? p._grip : 0; // (round 27) riding and not shooting: hands on the bars
     m.guns.forEach((gm, k) => gm.visible = !build && !med && !thr && kn < 0 && k === wi && grip < 0.5); { const ug = m.guns[wi] && m.guns[wi].userData.up, gl = wlvOf(wi); if (ug && m._gl !== wi * 10 + gl) { m._gl = wi * 10 + gl; ug.forEach((u, k) => u.visible = gl > k); gunTint(m.guns[wi], gl); } laserTick(p, m, wi, gl, grip); } /* (round 38j) the gun's upgrade parts */ { const wb = ARM.reduce((a2, q, k) => a2 | (armOn(p, q.set, q.slot) ? 1 << k : 0), 0), fs = ASETS.reduce((a2, S, s2) => a2 | (armFullS(p, s2) ? 1 << s2 : 0), 0), key = wb * 16 + fs; /* (round 53) what is worn, not what is owned */
-      if (m._arm !== key && m.ARMG) { m._arm = key; m.ARMG.forEach((L, k) => { const on = !!(wb >> k & 1); for (const o of L) o.visible = on; }); m.ASET.forEach(o => { o.visible = !!(fs & 1); }); if (m.AFULL) m.AFULL.forEach((L, s2) => { for (const o of L) o.visible = !!(fs >> s2 & 1); });
-        if (m.packRef) m.packRef.visible = !(wb & (1 << 1 | 1 << 4 | 1 << 7 | 1 << 10)); const closed = !!(wb & (1 | 1 << 6)), helm = new Set([...m.ARMG[0], ...m.ARMG[3], ...m.ARMG[6], ...m.ARMG[9], ...m.ASET]); if (m.head.userData.tail) m.head.userData.tail.visible = !closed;
+      if (m._arm !== key && m.ARMG) { m._arm = key; m.ARMG.forEach((L, k) => { const on = !!(wb >> k & 1); for (const o of L) o.visible = on; }); if (m.AFULL) m.AFULL.forEach((L, s2) => { for (const o of L) o.visible = !!(fs >> s2 & 1); });
+        if (m.packRef) m.packRef.visible = !(wb & (1 << 1 | 1 << 4 | 1 << 7)); const closed = !!(wb & (1 | 1 << 3)), helm = m._armAll || (m._armAll = new Set([...m.ARMG.flat(), ...m.AFULL.flat()])); if (m.head.userData.tail) m.head.userData.tail.visible = !closed;
         for (const o of m.head.children) if (!helm.has(o) && o !== m.head.userData.tail) o.visible = !closed; } /* a closed helmet hides the face and hair inside it */
       armAnim(p, m, wb, fs); } /* (round 38k / 53) armour pieces */ m.knife.visible = kn >= 0 && !bashing; m.hammer.visible = build; m.medkit.visible = med; m.nade.visible = thr;
     // stance: shouldered up when shooting or standing, low ready (muzzle down, butt still in the shoulder) when on the move

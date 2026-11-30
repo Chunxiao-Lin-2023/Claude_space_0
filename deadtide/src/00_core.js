@@ -179,27 +179,32 @@ const GEVO_D = ['两台无人机跟着你飞，你开枪它们一起打，你停
 const gunUpName = (wi, lv) => lv >= 3 ? GEVO[wi] : GUP[lv].n;
 const MUP = [{ n: '原厂', d: 1, t: 1 }, { n: '强化装甲', d: 1, t: 1.15 }, { n: '动力背包', d: 1.15, t: 1.15 }, { n: '王牌涂装', d: 1.25, t: 1.25 }]; /* mech upgrade levels: damage × d, toughness × t */
 /* (round 38k) 等身战甲: six pieces each found as a blueprint and worn by whoever installs it; modest bonuses, and each piece shows on the model */
-/* (round 53) 等身装甲: four sets of three pieces (head / body / legs). Each piece works on its own; wearing all three of one set adds its signature.
-   Piece index k = set * 3 + slot. p.arm = bit mask of the pieces you own; p.armW[slot] = which set you wear in that slot (-1 = none). */
+/* (round 53 / 54) 等身装甲: three sets of three pieces (head / body / legs) — 蜘蛛, 疾光, 千臂 (the old 战甲 set is gone). Each piece works on its own;
+   all three of one set add its signature and a matching full-body look. Piece index k = set * 3 + slot. p.arm = bit mask of owned pieces; p.armW[slot] = worn set (-1 = none). */
+const AS_SP = 0, AS_FL = 1, AS_MU = 2;
 const ASETS = [
-  { k: 'guard', n: '战甲', col: '#5fe3ff', parts: [{ n: '战甲头盔', d: '视野 +3 格、受到伤害 −5%' }, { n: '战甲胸甲', d: '受到伤害 −20%、生命上限 +40、4 秒没挨打每秒回 3 血' }, { n: '战甲腿甲', d: '被击退减半、步行快 8%' }], set: '受到伤害再 −10%，怪兽 / 能力者打你再 −15%，战甲纹路全亮' },
-  { k: 'spider', n: '蜘蛛装甲', col: '#c03a5a', parts: [{ n: '八眼护目', d: '视野 +2 格，夜里视野不缩小' }, { n: '蛛腿背甲', d: '背后 4 条蜘蛛腿：一格高的墙、箱子、车、土台边直接爬上去，不用停' }, { n: '抓地腿甲', d: '泥地、粘液里不减速' }], set: '一次爬两层：直接爬上墙头和楼顶；步行快 10%' },
-  { k: 'flash', n: '疾光装甲', col: '#ffcc33', parts: [{ n: '疾光头盔', d: '闪避 12%（挨打时有 12% 完全躲开）' }, { n: '疾光护甲', d: '换弹快 30%' }, { n: '疾光长靴', d: '步子迈得更大：步行快 25%' }], set: '步幅再大：步行总共快 60%，身后拖着光影残像，闪避 25%' },
+  { k: 'spider', n: '蜘蛛装甲', col: '#c03a5a', parts: [{ n: '八眼护目', d: '视野 +2 格，夜里视野不缩小' }, { n: '蛛腿背甲', d: '背后 4 条蜘蛛腿：一格高的墙、土台边直接爬上去，不用停' }, { n: '抓地腿甲', d: '泥地、粘液里不减速' }], set: '一次爬两层：直接爬上墙头和楼顶；步行快 10%；背后再多 2 条腿' },
+  { k: 'flash', n: '疾光装甲', col: '#ffcc33', parts: [{ n: '疾光头盔', d: '闪避 12%（挨打时有 12% 完全躲开）' }, { n: '疾光护甲', d: '换弹快 30%' }, { n: '疾光长靴', d: '步子迈得更大：步行快 25%' }], set: '步幅再大：步行总共快 60%，闪避 25%，全身电光、身后拖着光影残像' },
   { k: 'multi', n: '千臂装甲', col: '#ff8a3a', parts: [{ n: '战术目镜', d: '射速 +10%' }, { n: '机械臂背架', d: '背后 2 条机械臂，各拿一把你有的其它枪跟你一起开火（用那把枪的子弹，射速 ×0.5）' }, { n: '稳定腿甲', d: '开枪散布 −35%' }], set: '机械臂变成 4 条：同时用 3 把副枪，射速 ×0.7' },
 ];
 const ASLOT = ['头', '身', '腿'];
-const ARM = ASETS.flatMap((S, s) => S.parts.map((q, i) => ({ k: S.k + i, n: q.n, d: q.d, set: s, slot: i }))); /* flat list of the 12 pieces (names for blueprints / toasts) */
-const ARM_SET = ASETS[0].set;
-const armHas = (p, k) => !!(((p && p.arm) || 0) >> k & 1); /* own piece k */
-const armOn = (p, s, slot) => !!(p && p.armW && p.armW[slot] === s && armHas(p, s * 3 + slot)); /* wearing set s's piece in that slot */
+const ARM = ASETS.flatMap((S, s) => S.parts.map((q, i) => ({ k: S.k + i, n: q.n, d: q.d, set: s, slot: i }))); /* the 9 pieces */
+const ARM_SET = '';
+const armHas = (p, k) => !!(((p && p.arm) || 0) >> k & 1);
+const armOn = (p, s, slot) => !!(p && p.armW && p.armW[slot] === s && armHas(p, s * 3 + slot));
 const armFullS = (p, s) => armOn(p, s, 0) && armOn(p, s, 1) && armOn(p, s, 2), armFull = p => ASETS.some((S, s) => armFullS(p, s));
-const armDmgMul = p => (armOn(p, 0, 0) ? 0.95 : 1) * (armOn(p, 0, 1) ? 0.8 : 1) * (armFullS(p, 0) ? 0.9 : 1);
-const pMaxHpOf = p => BAL.pMaxHp + (armOn(p, 0, 1) ? 40 : 0);
-const armSpd = p => (armOn(p, 0, 2) ? 1.08 : 1) * (armFullS(p, 1) ? 1.1 : 1) * (armFullS(p, 2) ? 1.6 : armOn(p, 2, 2) ? 1.25 : 1); /* walking only */
-const armDodge = p => armFullS(p, 2) ? 0.25 : armOn(p, 2, 0) ? 0.12 : 0;
-const armAux = p => armFullS(p, 3) ? 3 : armOn(p, 3, 1) ? 2 : 0; /* 千臂: how many extra guns fire with you */
-// a save from before round 53 had six 战甲 pieces (bits 0..5): helmet → head; breastplate / power pack → body; pauldrons / gauntlets / leg armour → legs
-function armMigrate(p) { if (!p || p.armV === 2) return; const o = p.arm || 0; let n = 0; if (o & 1) n |= 1; if (o & (2 | 32)) n |= 2; if (o & (4 | 8 | 16)) n |= 4; p.arm = n; p.armW = [n & 1 ? 0 : -1, n & 2 ? 0 : -1, n & 4 ? 0 : -1]; p.armV = 2; }
+const armDmgMul = p => 1, pMaxHpOf = p => BAL.pMaxHp; /* (round 54) no damage / HP armour any more */
+const armSpd = p => (armFullS(p, AS_SP) ? 1.1 : 1) * (armFullS(p, AS_FL) ? 1.6 : armOn(p, AS_FL, 2) ? 1.25 : 1);
+const armDodge = p => armFullS(p, AS_FL) ? 0.25 : armOn(p, AS_FL, 0) ? 0.12 : 0;
+const armAux = p => armFullS(p, AS_MU) ? 3 : armOn(p, AS_MU, 1) ? 2 : 0;
+// saves: before round 53 six 战甲 pieces (dropped); round 53 had four sets with 战甲 first (its pieces dropped, the rest move down one set)
+function armMigrate(p) { if (!p || p.armV === 3) return; if (p.armV === 2) { p.arm = ((p.arm || 0) >> 3) & 511; const w = p.armW || [-1, -1, -1]; p.armW = w.map(s => s >= 1 && s <= 3 ? s - 1 : -1); } else { p.arm = 0; p.armW = [-1, -1, -1]; } p.armV = 3; }
+/* (round 54) a found armour piece is yours at once (no shop): it goes on if that slot is free, and completing a set puts the whole set on
+   (unless you are wearing another full set) */
+function armGive(p, k) { if (!p || !ARM[k]) return 0; p.arm = (p.arm || 0) | 1 << k; const A = ARM[k], w = p.armW = p.armW || [-1, -1, -1], wFull = ASETS.some((S, s) => armFullS(p, s));
+  if (!wFull && [0, 1, 2].every(sl => armHas(p, A.set * 3 + sl))) p.armW = [A.set, A.set, A.set]; else if (!wFull && w[A.slot] < 0) w[A.slot] = A.set; return armFullS(p, A.set) ? 2 : armOn(p, A.set, A.slot) ? 1 : 0; }
+const jetRide = p => !!(p && p.ride && VEH[p.veh] && VEH[p.veh].jet && p.mform !== 1); /* (round 54) flying the fighter as a plane */
+const armBpMigrate = (bps, v) => v === 3 ? (bps || []).slice() : (bps || []).map(b => b && b[0] === 'a' ? (v === 2 && +b.slice(1) >= 3 ? 'a' + (+b.slice(1) - 3) : null) : b).filter(b => b != null);
 const armCost = () => ({ steel: 18, parts: 14 });
 const wlvOf = wi => ((W && W.wlv) || [])[wi] || 0;
 const magCap = wi => Math.max(1, Math.round(WPN[wi].mag * GUP[wlvOf(wi)].m)); /* (round 38j) per gun */
@@ -288,7 +293,7 @@ const ZT = {
   shade: { name: '隐身者', hp: 420, spd: 1.5, r: 0.35, h: 1.6, dmg: 12, bdmg: 10, cd: 0.9, sc: 1.55, look: 'walker', skin: '#50505e', elite: { k: 'cloak', cd: 6, col: '#c0c0e0', tip: '隐身摸到你身边偷袭，留意空气里的扭曲，附近炸一下就现形' } },
 };
 const ELITES = ['blinker', 'caller', 'warden', 'shade'];
-const BUILD_TAG = '第 53 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
+const BUILD_TAG = '第 54 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
 // aim assist (SET.assist): fire-button lock range (x weapon range), lock-on time before it fires, spread while auto-aimed, mouse/finger magnet
 const PORT = 1.25; // firing port: your own shots pass a wall / door you built if it is this close to you
 const ASSIST = [{ name: '关', range: 0, acq: 0, spread: 1, mag: 0 }, { name: '标准', range: 0.75, acq: 0.3, spread: 1.5, mag: 1 }, { name: '强', range: 1, acq: 0, spread: 1, mag: 1 }];

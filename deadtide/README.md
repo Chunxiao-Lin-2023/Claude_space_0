@@ -658,3 +658,44 @@
 - **Fixes.** Loading a save no longer drops vehicle bit 7, now the fighter. Only pre-round-52 saves, which have no `jfuel`, are masked as before. The same applies to the guest's kit from a host's save.
 - **Snapshot.** `armW` is packed into one number at the end of the player array.
 - Test: `test/round53.js`.
+
+## Round 54 — three armour sets only (战甲 removed); new spider / flash legs; full-set looks
+
+- **战甲 removed.** The armour sets are now 蜘蛛 / 疾光 / 千臂 (3 sets × 3 pieces = 9). `AS_SP = 0, AS_FL = 1, AS_MU = 2` replace the literal set numbers in the sim.
+  - Gone with it: helmet vision +3, damage −5% / −20% / −10%, +40 HP, regen, half knockback, walking +8%, −15% against big enemies.
+  - `armDmgMul` → 1 and `pMaxHpOf` → `BAL.pMaxHp`.
+- **Save migration.** `armV` goes 2 → 3.
+  - Round-53 saves drop the 战甲 bits; the other sets move down one (`arm >> 3`, worn set − 1).
+  - Pre-53 saves (six old 战甲 pieces) end up with no armour.
+  - Found-but-unused armour blueprints are remapped by `armBpMigrate`: `a3..a11` → `a0..a8`; 战甲 ones are dropped.
+- **Spider legs (抓地腿甲), redesigned.**
+  - Chitin plates wrap the whole leg, with crimson bands, an outward bone spine and a red mark.
+  - Crimson knee joint with a forward spike.
+  - Shin of three tapering segments with a row of spines down the back.
+  - The boot becomes a clawed chitin foot: three claws fanned forward, one back.
+- **Flash legs (疾光长靴), redesigned.**
+  - Red thigh guards with a gold side stripe; pointed gold knee caps.
+  - Tapered red shins with a gold front blade.
+  - Gold boots with a wedge toe, backswept amber ankle fins, a heel thruster and a glowing sole.
+- **Heads.**
+  - 蜘蛛 is now a closed chitin hood: eight eyes, two fangs, a red hourglass on the back.
+  - 疾光 is a closed red racing helmet: amber visor, gold crest sweeping into an aero tail, speed-line vents.
+- **Full-set looks** (`AFULL[set]`, shown only with all three pieces):
+  - 蜘蛛: 6 legs instead of 4; chitin vambraces with spines; spiked shoulder shells; a glowing red web on the abdomen; silk threads trail when walking.
+  - 疾光: gold bracers and shoulder fins; glowing chevrons on the chest; amber lines down the legs; crackling sparks (more when running) as well as the after-images.
+  - 千臂: 4 arms instead of 2; striped shoulder plates; forearm ammo feeders; a bandolier; a glowing reactor on the back; a targeting reticle.
+- **Test.** `test/round54.js` replaces round53.js; round53.js is outdated.
+- **Armour blueprints no longer go to the shop.** A found piece belongs to the finder at once (`armGive`).
+  - It goes on if that slot is free.
+  - Completing a set puts the whole set on, unless another full set is being worn.
+  - Pending `a*` entries in old saves are handed to the first player missing that piece.
+- **装备 panel.**
+  - Each complete set is a single 「整套」 button (new action `armset`), plus 全部卸下.
+  - Only pieces of unfinished sets are picked per slot.
+  - The rows are CSS grids, so nothing wraps onto a second line on desktop.
+- **Fighter steering fix.** `angDiff(target, heading)` → `angDiff(heading, target)`. The jet used to turn *away* from the direction you steered.
+- **Fighter missiles without grenades.** Keyboard G and the touch grenade key now fire the missiles even with no grenades; before, they said "没有手雷了".
+- **Touch, on the fighter.**
+  - The grenade key reads 导弹 and shows the reload time.
+  - The weapon key reads 机炮 and shows the heat.
+  - The vehicle and context keys read 降落 in the air.

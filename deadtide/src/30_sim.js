@@ -2,7 +2,7 @@
 function mkPlayer(i, name) {
   return {
     i, name, x: RADIO_XY[0] - 0.5 + i * 2, y: RADIO_XY[1] + 0.5 + i, L: 0, z: 0, r: 0.28, h: 1.0, vx: 0, vy: 0, kbx: 0, kby: 0, aim: -Math.PI / 2, aimPt: null,
-    hp: BAL.pMaxHp, maxHp: BAL.pMaxHp, arm: 0, armW: [-1, -1, -1], armV: 2, down: false, downT: 0, dead: false, gone: false,
+    hp: BAL.pMaxHp, maxHp: BAL.pMaxHp, arm: 0, armW: [-1, -1, -1], armV: 3, down: false, downT: 0, dead: false, gone: false,
     wpn: 1, owned: WPN.map((w, k) => START_GUNS.includes(k) ? 1 : 0), mag: WPN.map((w, k) => k === 0 ? 12 : k === 1 ? 6 : k === 4 ? w.mag : 0), ammo: WPN.map((w, k) => k === 1 ? w.start : k === 4 ? w.loot * 2 : 0), /* (round 48) + the crossbow */ bloom: 0, reloadT: 0, reloadW: 0, fireCD: 0, shoveCD: 0, shoveT: 0,
     nades: 2, meds: 2, gn: [1, 1, 1], gt: 0, lives: 3, fuel: 150, jfuel: 45, land: false, gam: 0, gcd: 0, shl: 0, mform: 0, mtr: 0, mto: 0, mh: [], bat: 120, mcd: 0, medT: 0, selfRev: false, useT: 0, useK: '', build: false, sel: 1, demo: false, sdir: 3, veh: 0, vehs: 0, shield: 0, melee: 0,
     inp: { mx: 0, my: 0, fire: 0, use: 0 }, kills: 0, hurtT: 0, anim: 0, emptyT: 0, ready: false, recoilT: 0,
@@ -120,8 +120,8 @@ function gyroFire(p) {
 // Higher floors see further; each vehicle / mech has its own reach (the armoured car's slits least, flying most); nights are shorter-sighted.
 function visR(p) { if (!p || p.gone || p.dead) return 0; const V = BAL.vis; let r = V.foot + Math.max(0, (p.L || 0) - gAt(Math.floor(p.x), Math.floor(p.y))) * V.floor;
   if (p.ride && VEH[p.veh]) r = inMech(p) ? (airborne(p) ? V.fly : V.mech) : airborne(p) ? VEH[p.veh].vis : (VEH[p.veh].vis || V.foot) + (r - V.foot);
-  if (!p.ride && armOn(p, 0, 0)) r += 3; /* (round 38k/l) helmet */ if (!p.ride && armOn(p, 1, 0)) r += 2; /* (round 53) 八眼护目: sees in the dark too */
-  return r * (W.phase === 'night' && !(!p.ride && armOn(p, 1, 0)) ? V.night : 1); }
+  if (!p.ride && armOn(p, AS_SP, 0)) r += 2; /* (round 53) 八眼护目: sees in the dark too */
+  return r * (W.phase === 'night' && !(!p.ride && armOn(p, AS_SP, 0)) ? V.night : 1); }
 let VIS = [];
 function visTick() { VIS = W.p.filter(p => !p.gone && !p.dead).map(p => ({ x: p.rx != null ? p.rx : p.x, y: p.ry != null ? p.ry : p.y, r2: visR(p) ** 2 })); }
 const zSeen = z => { if (W.demo) return true; if (z.ck || z.ckF) { for (const v of VIS) if ((z.x - v.x) ** 2 + (z.y - v.y) ** 2 < 25) return true; return false; } /* (round 36) the shimmer shows from 5 tiles (was 3.5) */ // (round 35) a cloaked 隐身者: only a shimmer, and only up close
@@ -438,7 +438,7 @@ function flyStep(p, dt) {
   let lx = I.mx * k, ly = I.my * k, hold = false;
   if (V.jet && p.mform !== 1) { p.spool = 2; /* (round 52) the fighter: no hovering — it turns at a limited rate toward where you steer and keeps flying when you let go */
     if (p._jh == null) p._jh = Math.hypot(p.vx, p.vy) > 0.3 ? Math.atan2(p.vy, p.vx) : p.aim;
-    if (m > 0.2) { const d = angDiff(Math.atan2(ly, lx), p._jh); p._jh += clamp(d, -BAL.jetTurn * dt, BAL.jetTurn * dt); }
+    if (m > 0.2) { const d = angDiff(p._jh, Math.atan2(ly, lx)); p._jh += clamp(d, -BAL.jetTurn * dt, BAL.jetTurn * dt); } /* (round 54) was angDiff(target, heading): it turned away from where you steered */
     const thr = p.land ? 0.5 : m > 0.2 ? 1 : BAL.jetMin; lx = Math.cos(p._jh) * thr; ly = Math.sin(p._jh) * thr; }
   else p._jh = null;
   if (p.land && !landOK(p.x, p.y)) { const t = landSpot(p.x, p.y); if (t) { const dx = t[0] - p.x, dy = t[1] - p.y, d = Math.hypot(dx, dy) || 1; lx = dx / d; ly = dy / d; } hold = p.alt < 0.35; } // (round 31) never set down on a car, a crate or a fence: slide to the nearest spot you can stand on
@@ -481,7 +481,7 @@ function stepMove(p, dt) {
   if (p.dash) { const D = p.dash, f = Math.min(dt, D.T - D.t) / D.T; moveEnt(p, D.dx * f, D.dy * f, 'p', true); D.t += dt; if (D.t >= D.T) p.dash = null; p.z = pZ(p); p.anim += dt * 8; return; }
   if (p.L > 0 && p.L > skyTop(p.x, p.y)) { p.L = skyTop(p.x, p.y); p.z = pZ(p); } // (round 31) knocked down mid-air, or a save made in flight: fall to what is below
   if (unstick(p, dt)) return; /* (round 46) inside a solid block (e.g. pushed into a hillside from a room): out to the nearest place you can stand */
-  const spd = BAL.pSpeed * (p.bumpT > 0 && groundVeh(p) ? BAL.vehBumpSlow : 1) * (p.down ? 0.22 : 1) * (p.medT > 0 && !p.ride ? 0.45 : 1) * (p.build ? 0.9 : 1) * (inMud(p.x, p.y, p.L) && !(p.ride && VEH[p.veh] && VEH[p.veh].mud) && !(!p.ride && armOn(p, 1, 2)) ? MUD_SLOW : 1) * (p.ride && VEH[p.veh] ? (inMech(p) ? mechOf(p).spd * (p.spinT > 0 ? 1.7 : 1) * (W.fus && fusOf(p) ? fusSpd(W.fus) : 1) : VEH[p.veh].spd) : 1) * (p.mtr > 0 ? 0 : 1) * ccSpeed(p) * (!p.ride ? armSpd(p) : 1) * ((p.gooT > 0 || inGoo(p)) && !inMech(p) && !(!p.ride && armOn(p, 1, 2)) ? BAL.gooSlow : 1); /* (round 53) armour sets: legs / 疾光 stride; 抓地腿甲 ignores mud and goo */ /* (round 41) goo (a guest checks the puddles itself) */ /* (round 38k/l) leg armour */ // (round 34b) standing still while it transforms; (round 38g) staggered / slowed / climbers on it
+  const spd = BAL.pSpeed * (p.bumpT > 0 && groundVeh(p) ? BAL.vehBumpSlow : 1) * (p.down ? 0.22 : 1) * (p.medT > 0 && !p.ride ? 0.45 : 1) * (p.build ? 0.9 : 1) * (inMud(p.x, p.y, p.L) && !(p.ride && VEH[p.veh] && VEH[p.veh].mud) && !(!p.ride && armOn(p, AS_SP, 2)) ? MUD_SLOW : 1) * (p.ride && VEH[p.veh] ? (inMech(p) ? mechOf(p).spd * (p.spinT > 0 ? 1.7 : 1) * (W.fus && fusOf(p) ? fusSpd(W.fus) : 1) : VEH[p.veh].spd) : 1) * (p.mtr > 0 ? 0 : 1) * ccSpeed(p) * (!p.ride ? armSpd(p) : 1) * ((p.gooT > 0 || inGoo(p)) && !inMech(p) && !(!p.ride && armOn(p, AS_SP, 2)) ? BAL.gooSlow : 1); /* (round 53) armour sets: legs / 疾光 stride; 抓地腿甲 ignores mud and goo */ /* (round 41) goo (a guest checks the puddles itself) */ /* (round 38k/l) leg armour */ // (round 34b) standing still while it transforms; (round 38g) staggered / slowed / climbers on it
   const tx = I.mx * k * spd, ty = I.my * k * spd, a = Math.min(1, dt * 14);
   p.vx = lerp(p.vx, tx, a); p.vy = lerp(p.vy, ty, a);
   p.kbx *= Math.max(0, 1 - dt * 6); p.kby *= Math.max(0, 1 - dt * 6);
@@ -499,7 +499,7 @@ function stepMove(p, dt) {
   if (p.bump >= 0 && m > 0.5 && !p.down) {
     const bx = cx_(p.bump) - Math.floor(p.x), by = cy_(p.bump) - Math.floor(p.y);
     const jt = Math.abs(bx) + Math.abs(by) === 1 && (bx * I.mx + by * I.my) / m > 0.7 ? jumpTarget(p, bx, by) : null; /* (round 46) k 5: climb up a terrace edge */
-    if (jt) { vk = jt.k === 5 ? 5 : vaultKind(W.blk[p.bump]); p.vaultT = (p.vaultT || 0) + dt; if (p.vaultT >= (vk === 2 ? 0.2 : vk === 5 ? (!p.ride && armOn(p, 1, 1) ? 0.03 : 0.15) : 0.06)) { p.vaultT = 0; startJump(p, bx, by); } }
+    if (jt) { vk = jt.k === 5 ? 5 : vaultKind(W.blk[p.bump]); p.vaultT = (p.vaultT || 0) + dt; if (p.vaultT >= (vk === 2 ? 0.2 : vk === 5 ? (!p.ride && armOn(p, AS_SP, 1) ? 0.03 : 0.15) : 0.06)) { p.vaultT = 0; startJump(p, bx, by); } }
   }
   if (!vk) p.vaultT = 0; else p.edgeK = 3;
   // (round 23, no jump button any more) running at a one-tile gap leaps it; walking up to the edge and pushing still drops you down it
@@ -552,7 +552,7 @@ function freeSpot(x, y, L) { const x0 = Math.floor(x), y0 = Math.floor(y); let b
     for (const l of [L, L + 1, L - 1, L + 2, L - 2]) { if (l < 0 || l >= ML || !standable(xx, yy, l, 'p')) continue; const sc = Math.hypot(xx + 0.5 - x, yy + 0.5 - y) + Math.abs(l - L) * 0.7; if (sc < bs) { bs = sc; best = { x: xx + 0.5, y: yy + 0.5, L: l }; } } }
   return best; }
 function climbTarget(p, cx, cy, ax, ay, L) { /* (round 46) terrace edges; (round 53) 蜘蛛装甲 climbs anything — checked before vaulting, so a spider goes up onto a crate instead of over it */
-  const bb = W.blk[ci(ax, ay, L)], spB = !p.ride && armOn(p, 1, 1), spF = !p.ride && armFullS(p, 1); /* (round 53) 蜘蛛装甲: legs climb any one-high block; the full set two at once */
+  const bb = W.blk[ci(ax, ay, L)], spB = !p.ride && armOn(p, AS_SP, 1), spF = !p.ride && armFullS(p, AS_SP); /* (round 53) 蜘蛛装甲: legs climb any one-high block; the full set two at once */
     if (spF && bb && B[bb].P && L + 2 < ML && W.blk[ci(ax, ay, L + 1)] && B[W.blk[ci(ax, ay, L + 1)]].P && standable(ax, ay, L + 2, 'p') && enterable(cx, cy, L + 1, 'p') && enterable(cx, cy, L + 2, 'p') && !W.slab[ci(cx, cy, L + 1)] && !W.slab[ci(cx, cy, L + 2)]) return { x: ax + 0.5, y: ay + 0.5, L: L + 2, T: 0.5, h: 0.5, k: 5, up: 2 };
     if (((bb === 20 || bb === 24) || (spB && bb && B[bb].P)) && L + 1 < ML && !(p.ride && !inMech(p)) && standable(ax, ay, L + 1, 'p') && enterable(cx, cy, L + 1, 'p') && !W.slab[ci(cx, cy, L + 1)]) return { x: ax + 0.5, y: ay + 0.5, L: L + 1, T: inMech(p) ? 0.5 : 0.42, h: 0.4, k: 5, up: 1 };
   return null; }
@@ -561,7 +561,7 @@ function jumpTarget(p, dx, dy) {
   if (!inMap(ax, ay)) return null;
   const vk = vaultKind(W.blk[ci(ax, ay, L)]);
   const land = (x, y) => { if (!inMap(x, y)) return -1; for (let l = L; l >= Math.max(0, L - 2); l--) { if (standable(x, y, l, 'p')) return l; if (!enterable(x, y, l, 'p')) return -1; } return -1; };
-  if (!p.ride && armOn(p, 1, 1)) { const c = climbTarget(p, cx, cy, ax, ay, L); if (c) return c; }
+  if (!p.ride && armOn(p, AS_SP, 1)) { const c = climbTarget(p, cx, cy, ax, ay, L); if (c) return c; }
   if (vk) {
     if (vk === 2 && L + 1 < ML && (W.blk[ci(ax, ay, L + 1)] || W.slab[ci(ax, ay, L + 1)])) return null; // that wall goes up to the ceiling
     const l2 = land(bx, by); if (l2 >= 0) return { x: bx + 0.5, y: by + 0.5, L: l2, T: vk === 2 ? 0.55 : 0.36, h: vk === 2 ? 0.95 : 0.55, k: vk };
@@ -642,7 +642,7 @@ function stepActions(p, dt) {
     const dx = z.x - p.x, dy = z.y - p.y, d = Math.hypot(dx, dy) || 0.01;
     if (d < p.r + z.r + 0.3 && dx * p.vx + dy * p.vy > 0) { z.ramT = W.t + BAL.ramCD; const k = ZT[z.k].boss || z.k === 'brute' ? 1 : 5; hurtZombie(z, BAL.ramDmg, p, dx / d * k, dy / d * k); if (k > 1) z.stun = Math.max(z.stun || 0, 0.8); emit({ k: 'sfx', n: 'bash', x: z.x, y: z.y }); }
   }
-  if (armOn(p, 0, 1) && !p.down && !p.dead && p.hp < p.maxHp && W.t - (p.hitAt || -9) > 4) p.hp = Math.min(p.maxHp, p.hp + 3 * dt); /* (round 38l) power pack: heals when you get a breather */
+  if (false && !p.down && !p.dead && p.hp < p.maxHp && W.t - (p.hitAt || -9) > 4) /* (round 54) 战甲 removed */ p.hp = Math.min(p.maxHp, p.hp + 3 * dt); /* (round 38l) power pack: heals when you get a breather */
   { const hv = rideVeh(p) || paxVeh(p); if (hv && hv.heal && !p.down && !p.dead && p.hp < p.maxHp && W.t - (p.hitAt || -9) > 3) p.hp = Math.min(p.maxHp, p.hp + hv.heal * dt); } /* (round 36n) the armoured car is a mobile first-aid post */
   if (p.invT > 0) p.invT -= dt;
   for (let k = 0; k < NW; k++) { if (p.cdW[k] > 0) p.cdW[k] -= dt; if (p.rlBg[k] > 0) { p.rlBg[k] -= dt; if (p.rlBg[k] <= 0) { p.rlBg[k] = 0; reloadInto(p, k); } } }
@@ -715,7 +715,7 @@ function bpRoll(p) { // (round 38j) which blueprint a lucky search turns up: a v
   const opts = [], first = lock.length || arms.length; if (lock.length) opts.push(['v', 0.4]); if (arms.length) opts.push(['a', 0.4]); if (mechs.length) opts.push(['m', first ? 0.1 : 0.5]); if (guns.length) opts.push(['g', first ? 0.1 : 0.5]); if (!opts.length) return ''; /* (round 53) vehicles + armour first; upgrades mostly once those are done (guns have their own, earlier roll) */
   let r = rand() * opts.reduce((a, o) => a + o[1], 0), t = opts[0][0]; for (const o of opts) { if (r < o[1]) { t = o[0]; break; } r -= o[1]; }
   if (t === 'v') { const k = lock[Math.floor(rand() * lock.length)]; W.vbp.push(k); syncBP(); emit({ k: 'bpget', t, v: k, p: p.i }); return '蓝图·' + bpName(k); } /* (round 47) built at once */
-  if (t === 'a') { const k = arms[Math.floor(rand() * arms.length)]; W.bps.push('a' + k); /* (round 53) one of the 12 pieces */ emit({ k: 'bpget', t, v: k, p: p.i }); return '蓝图·' + ARM[k].n; }
+  if (t === 'a') { const k = arms[Math.floor(rand() * arms.length)], on = armGive(p, k); /* (round 54) one of the 9 pieces: the finder owns it straight away */ emit({ k: 'bpget', t, v: k, p: p.i, on }); return '装甲·' + ARM[k].n; }
   if (t === 'm') { const own = mechs.filter(v => ownsVeh(p, v)), L = own.length && rand() < 0.75 ? own : mechs, v = L[Math.floor(rand() * L.length)]; W.bps.push('m' + v); emit({ k: 'bpget', t, v, p: p.i }); return '蓝图·' + MECHS[v].name + '强化'; }
   const own = guns.filter(k => p.owned[k]), L = own.length && rand() < 0.75 ? own : guns, k = L[Math.floor(rand() * L.length)]; W.bps.push('g' + k); emit({ k: 'bpget', t, v: k, p: p.i }); return '蓝图·' + WPN[k].name + '改装';
 }
@@ -854,7 +854,7 @@ function restockSpots(initial) {
 function startReload(p) {
   const wi = p.down ? 0 : p.wpn, w = WPN[wi];
   if (p.reloadT > 0 || p.mag[wi] >= magCap(wi) || (!w.inf && p.ammo[wi] <= 0)) return;
-  p.reloadT = w.reload * (armOn(p, 2, 1) ? 0.7 : 1); /* (round 53) 疾光护甲 */ p.reloadW = wi; /* (round 38k) gauntlets */ emit({ k: 'sfx', n: 'reload', x: p.x, y: p.y, o: p.i });
+  p.reloadT = w.reload * (armOn(p, AS_FL, 1) ? 0.7 : 1); /* (round 53) 疾光护甲 */ p.reloadW = wi; /* (round 38k) gauntlets */ emit({ k: 'sfx', n: 'reload', x: p.x, y: p.y, o: p.i });
 }
 function finishReload(p) { reloadInto(p, p.reloadW); }
 function reloadInto(p, wi) { const w = WPN[wi], need = magCap(wi) - p.mag[wi], take = w.inf ? need : Math.min(need, p.ammo[wi]); p.mag[wi] += take; if (!w.inf) p.ammo[wi] -= take; }
@@ -876,7 +876,7 @@ function auxFire(p, wi) { const n = armAux(p), r = n >= 3 ? 0.7 : 0.5; p.auxRl =
     if (p.mag[k] <= 0) { if (p.auxRl[k] == null) { p.auxRl[k] = W.t + w.reload; continue; } if (W.t < p.auxRl[k]) continue; const need = magCap(k) - p.mag[k], take = w.inf ? need : Math.min(need, p.ammo[k]); p.mag[k] += take; if (!w.inf) p.ammo[k] -= take; delete p.auxRl[k]; continue; }
     fireWeapon(p, k, 1); p.cdW[k] /= r; } }
 function fireWeapon(p, wi, aux) {
-  const w = WPN[wi], rk = rideK(p); if (p.cdW) p.cdW[wi] = w.rate * rk.rate * rofMul(wi) * (armOn(p, 3, 0) ? 0.91 : 1); else p.fireCD = w.rate * rk.rate * rofMul(wi) * (armOn(p, 3, 0) ? 0.91 : 1); /* (round 53) 战术目镜 */ /* (round 38l) gauntlets steady the aim */ /* (round 38i) 快速击发 */ p.mag[wi]--;
+  const w = WPN[wi], rk = rideK(p); if (p.cdW) p.cdW[wi] = w.rate * rk.rate * rofMul(wi) * (armOn(p, AS_MU, 0) ? 0.91 : 1); else p.fireCD = w.rate * rk.rate * rofMul(wi) * (armOn(p, AS_MU, 0) ? 0.91 : 1); /* (round 53) 战术目镜 */ /* (round 38l) gauntlets steady the aim */ /* (round 38i) 快速击发 */ p.mag[wi]--;
   noiseAt(p.x, p.y, SIEGE.gunNoise[w.k] || SIEGE.noiseR, p.z); p._fT = W.t;
   const [sx, sy, sz] = shoulder(p), [ax, ay, az] = aimDir(p);
   const yaw = Math.atan2(ay, ax), pitch = Math.asin(clamp(az, -1, 1)), GL = wlvOf(wi);
@@ -918,7 +918,7 @@ function fireWeapon(p, wi, aux) {
     emit({ k: 'shot', o: p.i, w: wi, e: [] }); return;
   }
   if (w.bloom) p.bloom = Math.min(2.2, (p.bloom || 0) + w.bloom);
-  const sp0 = w.spread * rk.spread * (armOn(p, 3, 2) && !p.ride ? 0.65 : 1) /* (round 53) 稳定腿甲 */ * (p.down ? 1.6 : 1) * (1 + (w.bloom ? p.bloom : 0)) * (p.inp.auto ? p.inp.auto : 1); // auto-aim fires looser
+  const sp0 = w.spread * rk.spread * (armOn(p, AS_MU, 2) && !p.ride ? 0.65 : 1) /* (round 53) 稳定腿甲 */ * (p.down ? 1.6 : 1) * (1 + (w.bloom ? p.bloom : 0)) * (p.inp.auto ? p.inp.auto : 1); // auto-aim fires looser
   const rail = GL >= 3 && wi === 3;
   for (let h = 0; h < hands; h++) { const [hx, hy] = handAt(h);
     for (let k = 0; k < w.pellets; k++) {
@@ -1013,7 +1013,7 @@ function hurtPlayer(p, dmg, src) {
     if (p.mh[p.veh] <= 0) mechEject(p, M.name + '的装甲被打穿了，变回载具：装甲会慢慢恢复，商店里能马上修好');
     dmg *= p.evoOn ? BAL.evoPass : BAL.mechPass; if (dmg < 0.5) return;
   }
-  dmg *= armDmgMul(p) * (armFullS(p, 0) && src && src.k && ZT[src.k] && (ZT[src.k].kaiju || ZT[src.k].elite) ? 0.85 : 1); /* (round 38k/l) body armour; the full set shrugs off big hitters a bit more */
+  dmg *= armDmgMul(p) * (false && src && src.k && ZT[src.k] && (ZT[src.k].kaiju || ZT[src.k].elite) ? 0.85 : 1); /* (round 38k/l) body armour; the full set shrugs off big hitters a bit more */
   if (p.ride && VEH[p.veh] && VEH[p.veh].armor) dmg *= VEH[p.veh].armor;                                   // (round 22) inside the armoured car
   else if (paxVeh(p) && paxVeh(p).armor && paxVeh(p).port) dmg *= paxVeh(p).armor; /* (round 36n) the armoured car's back seat is inside the armour too */
   { const bv = rideVeh(p); if (bv && bv.dodge && Math.hypot(p.vx || 0, p.vy || 0) > 1.5 && rand() < bv.dodge) { emit({ k: 'dodge', p: p.i, x: r2(p.x), y: r2(p.y), z: r2(p.z) }); return; } } /* (round 36n) 自行车 闪避 */
@@ -1024,7 +1024,7 @@ function hurtPlayer(p, dmg, src) {
   p.hp -= dmg; p.hurtT = 0.3; p.hitAt = W.t; emit({ k: 'phurt', p: p.i, d: Math.round(dmg), a: sa, m: sm });
   if (p.hp <= 0) { p.hp = 0; p.down = true; p.ride = false; p.pass = -1; for (const q of W.p) if (q.pass === p.i) q.pass = -1; if (W.phase === 'night') W.clean = false; p.downT = activeP().length > 1 ? BAL.downTime : BAL.soloDownTime; p.reloadT = 0; p.medT = 0; p.build = false; emit({ k: 'down', p: p.i }); checkLose(); }
 }
-function knock(p, kx, ky) { if (armOn(p, 0, 2) && !inMech(p)) { kx *= 0.5; ky *= 0.5; } /* (round 38k) pauldrons */ if (p.i === ME && NETROLE !== 'guest') { p.kbx += kx; p.kby += ky; } else emit({ k: 'kb', p: p.i, x: r2(kx), y: r2(ky) }); }
+function knock(p, kx, ky) { if (false && !inMech(p)) { kx *= 0.5; ky *= 0.5; } /* (round 38k) pauldrons */ if (p.i === ME && NETROLE !== 'guest') { p.kbx += kx; p.kby += ky; } else emit({ k: 'kb', p: p.i, x: r2(kx), y: r2(ky) }); }
 // a teammate on a motorbike with the back seat free, close enough to climb on
 const vehSeats = d => !!(VEH[d.veh] && VEH[d.veh].seats);
 const ownsVeh = (p, v) => !!((p.vehs || 0) >> v & 1) || (!p.vehs && v >= 1 && p.veh === v); // vehs = owned bitmask; a bare veh (older state) counts as owned
@@ -1099,6 +1099,8 @@ function doAct(p, a, v) {
       break;
     case 'ready': p.ready = !!v; checkReady(); break;
     case 'craft': doCraft(p, v); break;
+    case 'armset': { const st = v == null ? -1 : v | 0; if (st >= 0 && !(st < ASETS.length && [0, 1, 2].every(sl => armHas(p, st * 3 + sl)))) break; p.armW = [st, st, st]; /* (round 54) a complete set is worn as one */
+      emit({ k: 'armw', p: p.i, s: -1, set: st, full: st >= 0 ? 1 : 0 }); break; }
     case 'armw': { const sl = v && v.s | 0, st = v && v.set != null ? v.set | 0 : -1; if (!(sl >= 0 && sl < 3)) break; if (st >= 0 && !armHas(p, st * 3 + sl)) break; p.armW = p.armW || [-1, -1, -1]; p.armW[sl] = st; /* (round 53) pick which set you wear in a slot */
       { const hp0 = p.maxHp; p.maxHp = pMaxHpOf(p); p.hp = p.maxHp > hp0 ? Math.min(p.maxHp, p.hp) : Math.min(p.hp, p.maxHp); } emit({ k: 'armw', p: p.i, s: sl, set: st, full: st >= 0 && armFullS(p, st) ? 1 : 0 }); break; }
     case 'buymax': { if (!canCraft(p)) { emit({ k: 'deny', p: p.i, why: '进到任何建筑里（或回营地）才能逛商店' }); break; } const id = String(v || ''); if (!(id.startsWith('cap') || BUY_ALL.includes(id))) break; /* (round 50) one row's 买满 */
