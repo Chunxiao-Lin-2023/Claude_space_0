@@ -562,3 +562,23 @@
 - **Still blocking (by design).** House walls, two-high walls, terrace edges (use the ramps, as in round 46), water, cars and crates. On foot, a rock is still something to vault.
 - **Measured.** 160 random 4 s drives per vehicle per map on town, forest, desert and snow. Stuck episodes caused by rocks and trees went from ~40 to 1. The remaining stops are walls, water and terrace edges.
 - Test: `test/round49.js`.
+
+## Round 50 — a shop that fits on one screen: icons, bigger type, 买满 per row, hit warning
+
+- **Layout.** On screens at least 1000 px wide the shop card is up to 1240 px wide; below that it is up to 800 px. `shopCols()` lays the sections out in columns: 3 when the list is at least 940 px wide, 2 at 660 px or more, otherwise 1.
+  - Each section goes to the shortest column. The sections are measured while the modal is invisible if it is still hidden.
+  - Supplies are split into 医疗 · 手雷 and 弹药 so the columns even out.
+  - With 2 or 3 columns, the jump bar is hidden when the screen is at least 600 px tall. Columns under 380 px get compact buttons (`.tight`).
+  - On wide screens the bottom 关闭 is replaced by an ✕ in the header.
+  - The blueprint book uses two CSS columns.
+  - Measured: no scrolling at 1280×720, 1366×768, 1440×900, 1920×1080, iPad 1180×820, 1133×744 and 1024×768 landscape, and 820×1180 and 768×1024 portrait. Phones still scroll.
+- **Type.** Names 15.5 px bold, counts 13 px, buttons 14 px with the price on a second line, section titles 17 px. Text colours are brighter.
+  - The name and the count are stacked so the buttons have room.
+  - Vehicle-row buttons that can't do anything (full tank, armour whole, battery full) are left out.
+- **Icons.** `SICO(key)` draws 22 small SVGs: medkit, the four grenades, ammo for each gun, gyro, tank, mech, blueprint, armour, and the six capsules (one per mech, in that mech's colour).
+- **买满 per row.** `maxBtn(id)` shows the cost of filling just that row, from a dry run of `buyAll(p, true, [id])`. For capsules it shows how many it makes; their shared price moved to the section heading.
+  - The button triggers the new action `buymax`. `buyAll` now takes an `ids` list, including `'cap<k>'` for capsules.
+  - It reports through the same summary `buyall` event (with `one: 1`).
+- **Hit while shopping.** The header shows an HP chip (armour % in a mech). Each `phurt` adds to a 1.5 s running total shown on the chip as "−N".
+  - The chip, the card edge and the screen rim flash red for up to 0.9 s, at most 4 times a second. Nothing is drawn over the rows.
+- Test: `test/round50.js`.

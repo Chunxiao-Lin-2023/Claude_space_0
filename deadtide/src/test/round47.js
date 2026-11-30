@@ -47,7 +47,7 @@ const { chromium } = require('playwright');
   check('a vehicle blueprint builds it for both players at once (and makes it the default when you had none)', s.vehStart.join() === '1,1,1', JSON.stringify(s.vehStart));
   check('a gun blueprint from a search: both players get the gun with ammo, with a 蓝图 toast', s.gun.got && s.gun.both.join() === '1,1' && s.gun.ammo && s.gun.ev[0] === 'w' + s.gun.k, JSON.stringify(s.gun));
   check('a newly found vehicle blueprint (tank) is built for everyone within a second, with its starting shells', s.tank.every(Boolean), JSON.stringify(s.tank));
-  check('the shop: sections 补给 / 载具 / 合体胶囊 / 改装图纸 with a jump bar; no gun or vehicle to build', s.secs === 'sx-sup,sx-veh,sx-cap,sx-upg' && s.builds.length === 0 && s.jump === '补给/载具/合体胶囊/改装图纸', JSON.stringify(s));
+  check('the shop: sections 补给 / 载具 / 合体胶囊 / 改装图纸 with a jump bar; no gun or vehicle to build', s.secs.split(',').sort().join() === 'sx-ammo,sx-cap,sx-sup,sx-upg,sx-veh' && s.builds.length === 0 && s.jump === '医疗 · 手雷/弹药/载具/合体胶囊/改装图纸' /* (round 50) supplies split; sections spread over columns */, JSON.stringify(s));
   check('saves keep the gun blueprints', s.saved === String(s.gun.k), s.saved);
   // capsules: co-op too (15 s), only one fusion at a time, up to 10 of each kind; a teammate joining doesn't end a capsule fusion
   const c = await p.evaluate(() => { const me = W.p[ME], q = W.p[1], out = {}; W.fus = null; for (const P of [me, q]) Object.assign(P, { vehs: 126, veh: P === me ? 4 : 5, ride: true, mform: 1, mtr: 0, mh: [], bat: 120, gone: false, evoOn: false, mfly: false });

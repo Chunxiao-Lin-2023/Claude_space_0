@@ -1033,6 +1033,8 @@ function doAct(p, a, v) {
       break;
     case 'ready': p.ready = !!v; checkReady(); break;
     case 'craft': doCraft(p, v); break;
+    case 'buymax': { if (!canCraft(p)) { emit({ k: 'deny', p: p.i, why: '进到任何建筑里（或回营地）才能逛商店' }); break; } const id = String(v || ''); if (!(id.startsWith('cap') || BUY_ALL.includes(id))) break; /* (round 50) one row's 买满 */
+      const r = buyAll(p, false, [id]); emit({ k: 'buyall', p: p.i, got: r.got, sp: r.spent, short: r.short ? 1 : 0, one: 1 }); break; }
     case 'buyall': { if (!canCraft(p)) { emit({ k: 'deny', p: p.i, why: '进到任何建筑里（或回营地）才能逛商店' }); break; } const r = buyAll(p); emit({ k: 'buyall', p: p.i, got: r.got, sp: r.spent, short: r.short ? 1 : 0 }); break; } /* (round 48) */
     case 'build': if (!RETIRED.includes(+v.b)) doBuild(p, v.x, v.y, v.l, v.b, v.d); break; /* (round 39) retired kinds can't be built */
     case 'demo': doDemolish(p, v.x, v.y, v.l); break;
@@ -1157,11 +1159,15 @@ function doCraft(p, id) {
 // (round 48) 一键买满: every consumable you can use, one of each per pass (so short materials are spread around), until all are full or nothing is affordable.
 // dry = a plan on copies (the button shows what it would cost); otherwise it buys and reports once
 const BUY_ALL = ['med', 'nade', 'gslow', 'gsmoke', 'gblast', 'shells', 'rounds', 'slugs', 'bolts', 'fuel', 'shells40', 'gfuel', 'gammo', 'tshell', 'mfix', 'mbat'];
-function buyAll(p, dry) { const res0 = W.res; let q = p; if (dry) { W.res = Object.assign({}, W.res); q = Object.assign({}, p, { ammo: p.ammo.slice(), mag: p.mag.slice(), owned: p.owned.slice(), gn: (p.gn || [0, 0, 0]).slice(), mh: (p.mh || []).slice() }); }
+// (round 50) ids: just these (a row's 买满); 'cap<k>' = fusion capsules of mech k
+function buyAll(p, dry, ids) { const res0 = W.res, bps0 = W.bps; let q = p; if (dry) { W.res = Object.assign({}, W.res); W.bps = (W.bps || []).slice(); q = Object.assign({}, p, { ammo: p.ammo.slice(), mag: p.mag.slice(), owned: p.owned.slice(), gn: (p.gn || [0, 0, 0]).slice(), mh: (p.mh || []).slice() }); }
   const got = {}, spent = {}; let short = false, more = true, guard = 0;
-  try { while (more && guard++ < 300) { more = false; for (const id of BUY_ALL) { const c = CRAFT.find(x => x.id === id); if (!c) continue; const why = craftBlocked(q, c); if (why === '材料不足') { short = true; continue; } if (why) continue;
+  try { while (more && guard++ < 300) { more = false; for (const id of ids || BUY_ALL) {
+      if (id.startsWith('cap')) { const k = +id.slice(3); if (!ownsVeh(q, k) || capCount(k) >= BAL.capMax) continue; if (!affordable(W.res, BAL.capCost)) { short = true; continue; }
+        for (const r in BAL.capCost) { W.res[r] -= BAL.capCost[r]; spent[r] = (spent[r] || 0) + BAL.capCost[r]; } (W.bps = W.bps || []).push('c' + k); got[id] = (got[id] || 0) + 1; more = true; continue; }
+      const c = CRAFT.find(x => x.id === id); if (!c) continue; const why = craftBlocked(q, c); if (why === '材料不足') { short = true; continue; } if (why) continue;
       applyCraft(q, c); got[id] = (got[id] || 0) + 1; for (const k in c.cost) spent[k] = (spent[k] || 0) + c.cost[k]; more = true; } } }
-  finally { if (dry) W.res = res0; }
+  finally { if (dry) { W.res = res0; W.bps = bps0; } }
   return { got, spent, short }; }
 function applyCraft(p, c) {
   for (const k in c.cost) W.res[k] -= c.cost[k];

@@ -164,8 +164,15 @@ function fusAskTick() {
   if (el.classList.contains('hidden') === on) { el.classList.toggle('hidden', !on); if (on) { $('fusAskT').innerHTML = '<b>' + w.n + '</b> 想和你合体'; $('fusAskS').textContent = '「' + w.f + '」 · ' + MECHS[w.kb].name + '（本体）× ' + MECHS[w.kp].name + '（你）'; } }
   if (on) $('fusAskP').style.transform = 'scaleX(' + Math.max(0, 1 - age / 8000).toFixed(3) + ')';
 }
+// (round 50) while the shop is open: your HP in its header; a hit flashes it (with the damage) and makes the card's edge glow
+function shopHurt(d) { const m = $('craft'); if (!m || m.classList.contains('hidden')) return; const now = performance.now();
+  UI.shD = (now - (UI.shAt || 0) < 1500 ? UI.shD || 0 : 0) + (d || 0); UI.shAt = now; shopHpTick(); if (now - (UI.shFx || 0) < 250) return; UI.shFx = now; /* every hit counts, the flash at most 4 times a second */
+  m.classList.remove('hurt'); void m.offsetWidth; m.classList.add('hurt'); const c = $('shopHp'); if (c) { c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); } shopHpTick(); }
+function shopHpTick() { const c = $('shopHp'), me = W && W.p[ME]; if (!c || !me) return; const mech = inMech(me), hp = mech ? Math.round(mhpOf(me) / MECHS[me.veh].hp * 100) : Math.ceil(Math.max(0, me.hp)), mx = mech ? 100 : me.maxHp || 100;
+  const recent = performance.now() - (UI.shAt || 0) < 1500 && UI.shD > 0, txt = (me.down ? '倒地！' : (mech ? '装甲 ' + hp + '%' : '血 ' + hp + ' / ' + mx)) + (recent ? '  −' + Math.round(UI.shD) : '');
+  if (c.textContent !== txt) c.textContent = txt; c.classList.toggle('lo', me.down || hp < mx * 0.35); }
 function hudTick(dt) {
-  fusAskTick();
+  fusAskTick(); if (!$('craft').classList.contains('hidden')) shopHpTick();
   { const me = W && W.p[ME], lw = !!me && !me.dead && !me.gone && !W.over && (me.down || me.hp < (me.maxHp || 100) * 0.3) && !inMech(me), el = document.getElementById('lowhp'); if (el && el.classList.contains('on') !== lw) el.classList.toggle('on', lw); // (round 34d) low health: red pulsing edges and a heartbeat
     if (lw) { UI.hbT = (UI.hbT || 0) - dt; if (UI.hbT <= 0) { UI.hbT = me.down ? 0.7 : 0.85; sfx('heart'); } } else UI.hbT = 0; }
   uiPlanPos();
@@ -318,6 +325,41 @@ function shopTipWire() {
     el.addEventListener('click', e => { if (performance.now() - (UI.stipEat || 0) < 600) { e.stopPropagation(); e.preventDefault(); } }, true); // the long press must not also buy
   }
 }
+/* (round 50) shop icons: small hand-drawn SVGs (32×32) so every row reads at a glance */
+const SICO = (() => {
+  const S = b => `<svg viewBox="0 0 32 32" aria-hidden="true">${b}</svg>`;
+  const gren = (body, mark) => `<ellipse cx="16" cy="19.5" rx="9" ry="9.5" fill="${body}" stroke="rgba(0,0,0,.45)" stroke-width="1"/>${mark}<rect x="12.5" y="6.5" width="7" height="5" rx="1.2" fill="#9aa1a8" stroke="#5c636a" stroke-width=".8"/><path d="M19 8 Q25 9 24.5 17" fill="none" stroke="#c9ced3" stroke-width="2.2" stroke-linecap="round"/><circle cx="10.5" cy="7.5" r="2.8" fill="none" stroke="#e2e5e8" stroke-width="1.6"/>`;
+  const shell = (x, y) => `<rect x="${x}" y="${y}" width="7" height="15" rx="1.6" fill="#d23b33" stroke="#7d1b16" stroke-width=".8"/><rect x="${x}" y="${y + 3}" width="7" height="1.4" fill="rgba(0,0,0,.18)"/><rect x="${x - .6}" y="${y + 13}" width="8.2" height="5" rx="1" fill="#e2b04a" stroke="#8a6418" stroke-width=".8"/>`;
+  const round = (x, y, h) => `<path d="M${x} ${y + 6} Q${x} ${y} ${x + 2.5} ${y - 1} Q${x + 5} ${y} ${x + 5} ${y + 6} Z" fill="#c8733c" stroke="#6d3a15" stroke-width=".7"/><rect x="${x}" y="${y + 6}" width="5" height="${h}" rx=".8" fill="#e6b54a" stroke="#8a6418" stroke-width=".7"/>`;
+  const capsule = c => `<g transform="rotate(-35 16 16)"><rect x="5" y="10" width="22" height="12" rx="6" fill="#f1f3f5" stroke="rgba(0,0,0,.5)" stroke-width="1"/><path d="M11 10 H16 V22 H11 A6 6 0 0 1 11 10 Z" fill="${c}"/><rect x="7.5" y="12" width="9" height="2.4" rx="1.2" fill="rgba(255,255,255,.55)"/></g><circle cx="25" cy="7" r="2" fill="${c}" opacity=".85"/><circle cx="6.5" cy="26" r="1.4" fill="${c}" opacity=".7"/>`;
+  const I = {
+    med: S(`<rect x="4" y="9" width="24" height="18" rx="3" fill="#f3f3ef" stroke="#a9a99f" stroke-width="1"/><rect x="12" y="5" width="8" height="5" rx="1.5" fill="none" stroke="#c9c9c0" stroke-width="2"/><rect x="14" y="11.5" width="4" height="13" rx=".6" fill="#e0333a"/><rect x="9.5" y="16" width="13" height="4" rx=".6" fill="#e0333a"/>`),
+    nade: S(gren('#5f7d3b', `<path d="M8 17 H24 M7.5 21.5 H24.5 M9 26 H23" stroke="rgba(0,0,0,.35)" stroke-width="1.3"/><path d="M16 10.5 V28.5" stroke="rgba(0,0,0,.3)" stroke-width="1.2"/>`)),
+    gslow: S(gren('#2f86d6', `<g stroke="#e9f6ff" stroke-width="1.6" stroke-linecap="round"><path d="M16 14 V25"/><path d="M11.3 16.8 L20.7 22.2"/><path d="M20.7 16.8 L11.3 22.2"/></g>`)),
+    gsmoke: S(`<rect x="9.5" y="11" width="13" height="17" rx="2.5" fill="#8b949c" stroke="#4d555c" stroke-width="1"/><rect x="9.5" y="15" width="13" height="2" fill="#d9dde0"/><rect x="13" y="7.5" width="6" height="4" rx="1" fill="#6b737a"/><circle cx="9" cy="7" r="3.4" fill="#dfe3e6" opacity=".9"/><circle cx="14" cy="4.6" r="3" fill="#eef0f2" opacity=".9"/><circle cx="21" cy="6" r="3.6" fill="#d3d8dc" opacity=".9"/>`),
+    gblast: S(gren('#d4502a', `<path d="M16 13.5 L17.6 17.6 L21.8 17.8 L18.5 20.4 L19.7 24.6 L16 22.2 L12.3 24.6 L13.5 20.4 L10.2 17.8 L14.4 17.6 Z" fill="#ffd34a" stroke="#8a3a10" stroke-width=".6"/>`)),
+    w1: S(shell(7, 5) + shell(17.5, 9)),
+    w2: S(round(5, 8, 15) + round(13.5, 6, 17) + round(22, 8, 15)),
+    w3: S(`<path d="M13.5 13 L14.2 6 Q16 1.5 17.8 6 L18.5 13 Z" fill="#c8733c" stroke="#6d3a15" stroke-width=".8"/><path d="M13 13 H19 L20 16 H12 Z" fill="#d9a640"/><rect x="12" y="16" width="8" height="13" rx="1" fill="#e6b54a" stroke="#8a6418" stroke-width=".8"/><rect x="12" y="25.5" width="8" height="1.3" fill="rgba(0,0,0,.25)"/>`),
+    w4: S(`<path d="M7 25 L23.5 8.5" stroke="#8a5a2b" stroke-width="2.6" stroke-linecap="round"/><path d="M27.5 4.5 L20.2 7.6 L24.4 11.8 Z" fill="#cfd6dc" stroke="#5c646b" stroke-width=".8"/><path d="M8.5 23.5 L3.5 22.2 L6 19 Z M8.5 23.5 L9.8 28.5 L13 26 Z" fill="#5fbf6a" stroke="#2c6a33" stroke-width=".7"/>`),
+    w5: S(`<rect x="6" y="9" width="20" height="19" rx="2.5" fill="#c9352d" stroke="#6e1612" stroke-width="1"/><path d="M10 9 V6 H19 V9" fill="none" stroke="#6e1612" stroke-width="2"/><rect x="21" y="5" width="4" height="5" rx="1" fill="#8b949c"/><path d="M16 13 C20 17 20.5 20.5 18.5 23.5 C17.8 21.5 16.6 20.8 16 20.2 C15.4 21.6 14.2 22.4 13.5 23.6 C11.5 20.5 12.6 16.5 16 13 Z" fill="#ffcf3a" stroke="#ff8a1e" stroke-width="1"/>`),
+    w6: S(`<path d="M9 17 Q9 6 16 5 Q23 6 23 17 Z" fill="#6f7f3a" stroke="#38401b" stroke-width=".9"/><rect x="9" y="13.5" width="14" height="2.4" fill="#f0d23a"/><rect x="8.5" y="17" width="15" height="11" rx="1.5" fill="#e0b04a" stroke="#8a6418" stroke-width=".9"/><rect x="8.5" y="25" width="15" height="1.4" fill="rgba(0,0,0,.25)"/>`),
+    rgyro: S(`<path d="M3 8 H29" stroke="#c9d0d6" stroke-width="2" stroke-linecap="round"/><rect x="15" y="8" width="2" height="4" fill="#7a838b"/><path d="M8 17 Q8 11.5 15 11.5 H18 Q23 11.5 23 17 Q23 21 18 21 H12 Q8 21 8 17 Z" fill="#4f8a4a" stroke="#22421f" stroke-width="1"/><path d="M17.5 13 Q21.5 13 21.5 17 H17.5 Z" fill="#a9e3ff" opacity=".85"/><path d="M8.5 16 L2.5 14.5 V18.5 Z" fill="#4f8a4a" stroke="#22421f" stroke-width=".8"/><path d="M10 24.5 H23 M12 21 V24.5 M20 21 V24.5" stroke="#555d63" stroke-width="1.6" fill="none" stroke-linecap="round"/>`),
+    rtank: S(`<rect x="3.5" y="19" width="25" height="8" rx="4" fill="#3a4030" stroke="#1d2018" stroke-width="1"/><g fill="#7a8466"><circle cx="8" cy="23" r="2"/><circle cx="13.3" cy="23" r="2"/><circle cx="18.7" cy="23" r="2"/><circle cx="24" cy="23" r="2"/></g><rect x="5" y="15" width="22" height="5" rx="1.5" fill="#6d7a45" stroke="#333a20" stroke-width=".9"/><path d="M10 15 Q10 10 16 10 Q21 10 21 15 Z" fill="#7f8d52" stroke="#333a20" stroke-width=".9"/><rect x="20" y="11.3" width="10" height="2.4" rx="1" fill="#59633a" stroke="#333a20" stroke-width=".7"/>`),
+    rmech: S(`<rect x="15" y="2.5" width="2" height="5" fill="#8b949c"/><circle cx="16" cy="2.6" r="1.6" fill="#ff5a4a"/><rect x="6" y="7" width="20" height="17" rx="4" fill="#9aa5b1" stroke="#4a525a" stroke-width="1"/><rect x="9" y="11.5" width="14" height="5.5" rx="2.5" fill="#1d2630"/><rect x="10.5" y="13" width="11" height="2.5" rx="1.2" fill="#5ee0ff"/><rect x="11" y="19.5" width="10" height="2" rx="1" fill="#5c656e"/><rect x="3" y="12" width="3" height="7" rx="1" fill="#6f7a85"/><rect x="26" y="12" width="3" height="7" rx="1" fill="#6f7a85"/><path d="M10 24 L8 29 H24 L22 24 Z" fill="#7a8591" stroke="#4a525a" stroke-width=".8"/>`),
+    bp: S(`<rect x="7" y="5" width="21" height="22" rx="1.5" fill="#2f6fb5" stroke="#173e6a" stroke-width="1"/><g stroke="rgba(255,255,255,.35)" stroke-width=".7"><path d="M7 10.5 H28 M7 16 H28 M7 21.5 H28 M12.5 5 V27 M18 5 V27 M23.5 5 V27"/></g><path d="M11 22 L15 12 L19 18 L22 14 L25 22 Z" fill="none" stroke="#e8f3ff" stroke-width="1.4" stroke-linejoin="round"/><rect x="3.5" y="4" width="5" height="24" rx="2.5" fill="#5d93d1" stroke="#173e6a" stroke-width="1"/>`),
+    arm: S(`<path d="M6 7 L12 4.5 Q16 7 20 4.5 L26 7 L25 17 Q24 24.5 16 28.5 Q8 24.5 7 17 Z" fill="#9aa5b1" stroke="#454d55" stroke-width="1.1"/><path d="M16 7.5 V26" stroke="#5c656e" stroke-width="1.2"/><path d="M10 12 H22 M10.5 17 H21.5" stroke="#d7dde2" stroke-width="1.2"/>`),
+  };
+  [null, '#4fc3f7', '#ef4b4b', '#f5c542', '#a7b3bf', '#6fdc8c', '#e08a3a'].forEach((c, k) => { if (c) I['cap' + k] = S(capsule(c)); });
+  return k => I[k] ? `<i class="sico">${I[k]}</i>` : '';
+})();
+// (round 50) a row's 买满: the cost of filling just this one (hidden once it's full)
+function maxBtn(id, cnt) { const me = W.p[ME]; if (!me) return ''; /* cnt: show how many it makes, not the cost (capsules: all the same price, shown in the heading) */
+  if (id.startsWith('cap')) { if (capCount(+id.slice(3)) >= BAL.capMax) return ''; } else { const c = CRAFT.find(x => x.id === id), why = c && craftBlocked(me, c); if (!c || (why && why !== '材料不足')) return ''; }
+  const plan = buyAll(me, true, [id]), n = Object.keys(plan.got).length;
+  return `<button class="sbtn smax${n ? '' : ' no'}" data-max="${id}"><b>买满</b><span>${!n ? '不够' : cnt ? '做 ' + Object.values(plan.got).reduce((a, b) => a + b, 0) + ' 个' : costText(plan.spent)}</span></button>`; }
+// a vehicle row's button: left out when it can't do anything (full tank, armour whole, battery full)
+function shopBtnV(c, label) { const why = craftBlocked(W.p[ME], c); return why && why !== '材料不足' ? '' : shopBtn(c, label); }
 function shopBtn(c, label) {
   const me = W.p[ME], why = craftBlocked(me, c), hard = why && why !== '材料不足';
   return `<button class="sbtn${why ? ' no' : ''}" data-c="${c.id}" ${hard ? 'disabled' : ''}><b>${label || c.name}</b><span>${hard ? why : (Object.keys(c.cost).length ? costText(c.cost) : '免费') + (why ? ' · 不够' : '')}</span></button>`;
@@ -360,10 +402,10 @@ function capMake() { const me = W.p[ME]; if (!me || !(me.vehs & 126)) return '';
   return `<div class="sres bpr" data-k="rcap"><b>合成胶囊</b><span>${n} / ${BAL.capMax}${full ? ' · 满了' : ''}</span>${bt}</div>`; }
 function bpList(t) { // (round 38j) found upgrade blueprints of one kind ('m' mech / 'g' gun), each with an install button
   if (t === 'a') { const me = W.p[ME]; return (W.bps || []).map((b, k) => [b, k]).filter(([b]) => b[0] === 'a').map(([b, k]) => { const n = +b.slice(1), c = armCost(), has = armHas(me, n), ok = !has && affordable(W.res, c); /* (round 38k) armour: worn by whoever installs it */
-    return `<div class="sres bpr"><b>图纸</b><span>${ARM[n].n}（${ARM[n].d}）${has ? ' · 你已穿着，留给队友' : ''}</span><button class="sbtn${ok ? '' : ' no'}" data-bi="${k}" ${has ? 'disabled' : ''}><b>${has ? '已有' : '穿上'}</b><span>${has ? '' : costText(c)}</span></button></div>`; }).join(''); }
+    return `<div class="sres bpr">${SICO('arm')}<span>${ARM[n].n}（${ARM[n].d}）${has ? ' · 你已穿着，留给队友' : ''}</span><button class="sbtn${ok ? '' : ' no'}" data-bi="${k}" ${has ? 'disabled' : ''}><b>${has ? '已有' : '穿上'}</b><span>${has ? '' : costText(c)}</span></button></div>`; }).join(''); }
   return (W.bps || []).map((b, k) => [b, k]).filter(([b]) => b[0] === t).map(([b, k]) => { const n = +b.slice(1), lv = t === 'm' ? mlvOf(n) : wlvOf(n), c = t === 'm' ? mlvCost(lv) : gunCost(lv), ok = affordable(W.res, c), U = t === 'm' ? MUP[lv + 1] : GUP[lv + 1];
     const eff = t === 'm' ? (U.t > MUP[lv].t ? '更耐打 ×' + U.t : '') + (U.d > MUP[lv].d ? (U.t > MUP[lv].t ? '、' : '') + '伤害 ×' + U.d : '') : lv + 1 >= 3 ? GEVO_D[n] + (U.m > GUP[lv].m ? '，弹匣 ×' + U.m : '') : [U.m > GUP[lv].m ? '弹匣 ×' + U.m : '', U.d > GUP[lv].d ? '左手再拿一把（一次 2 发，每发 ×' + U.f + '）' : ''].filter(Boolean).join('、'); /* (round 39c) */
-    return `<div class="sres bpr"><b>图纸</b><span>${t === 'm' ? MECHS[n].name : WPN[n].name} · ${t === 'm' ? U.n : gunUpName(n, lv + 1)}（Lv${lv + 1}，${eff}）</span><button class="sbtn${ok ? '' : ' no'}" data-bi="${k}"><b>安装</b><span>${costText(c)}</span></button></div>`; }).join(''); }
+    return `<div class="sres bpr">${SICO('bp')}<span>${t === 'm' ? MECHS[n].name : WPN[n].name} · ${t === 'm' ? U.n : gunUpName(n, lv + 1)}（Lv${lv + 1}，${eff}）</span><button class="sbtn${ok ? '' : ' no'}" data-bi="${k}"><b>安装</b><span>${costText(c)}</span></button></div>`; }).join(''); }
 function renderCraft() { /* (round 47) one compact page in sections (补给 · 载具 · 合体胶囊 · 改装图纸) + the blueprint book; guns and vehicles
    are no longer sold: their blueprints build them for everyone the moment they are found */
   const me = W.p[ME], tab = SET.shopTab === 'bp' ? 'bp' : 'shop';
@@ -373,32 +415,36 @@ function renderCraft() { /* (round 47) one compact page in sections (补给 · �
   { const ba = $('buyAll'), plan = buyAll(me, true), n = Object.keys(plan.got).length; ba.classList.toggle('hidden', tab !== 'shop'); ba.classList.toggle('no', !n); /* (round 48) 一键买满, with what it would cost */
     $('buyAllC').textContent = n ? costText(plan.spent) + (plan.short ? ' · 材料只够一部分' : '') : plan.short ? '材料不够' : '都是满的';
     ba.onclick = () => { if (!n) { toast(plan.short ? '材料不够，买不了' : '都是满的，不用买', '#ffd27a'); sfx('deny'); return; } act('buyall'); sfx('click'); setTimeout(() => { if (!$('craft').classList.contains('hidden')) renderCraft(); }, NETROLE === 'guest' ? 300 : 0); }; }
-  const T = UI.stips = {}, row = (k, name, em, btns, tip, cls) => { if (tip) T[k] = tip; return `<div class="si${cls ? ' ' + cls : ''}" data-k="${k}"><b>${name}</b><em>${em}</em>${btns}</div>`; };
+  const T = UI.stips = {}, row = (k, name, em, btns, tip, cls) => { if (tip) T[k] = tip; return `<div class="si${cls ? ' ' + cls : ''}" data-k="${k}">${SICO(k)}<span class="sn"><b>${name}</b><em>${em}</em></span>${btns}</div>`; };
   let h = '';
   if (tab === 'bp') h = bpProgress();
   else { const sec = [];
     // 补给: what you use up — medkits, the four grenades, ammo for the guns you have
-    { let a = ''; const c = CRAFT.find(x => x.med); a += row('med', c.name, me.meds + ' / ' + BAL.medCap, shopBtn(c, '买'), { t: c.name, d: c.desc }, me.meds ? 'own' : 'lo');
-      for (const c2 of CRAFT.filter(x => x.nade)) { const n = c2.gt ? gCount(me, c2.gt) : me.nades, cap = c2.gt ? BAL.gnCap : BAL.nadeCap; a += row(c2.id, c2.name.replace(' ×2', ''), n + ' / ' + cap, shopBtn(c2, '×2'), { t: c2.name, d: c2.desc }, n ? 'own' : ''); }
+    { let a = ''; const c = CRAFT.find(x => x.med); a += row('med', c.name, me.meds + ' / ' + BAL.medCap, shopBtn(c, '买') + maxBtn(c.id), { t: c.name, d: c.desc }, me.meds ? 'own' : 'lo');
+      for (const c2 of CRAFT.filter(x => x.nade)) { const n = c2.gt ? gCount(me, c2.gt) : me.nades, cap = c2.gt ? BAL.gnCap : BAL.nadeCap; a += row(c2.id, c2.name.replace(' ×2', ''), n + ' / ' + cap, shopBtn(c2, '×2') + maxBtn(c2.id), { t: c2.name, d: c2.desc }, n ? 'own' : ''); }
+      sec.push(['sup', '医疗 · 手雷', '用掉了就补', `<div class="sgrid">${a}</div>`]); a = ''; /* (round 50) split so the columns balance */
       WPN.forEach((w, k) => { if (!me.owned[k] || w.inf) return; const am = CRAFT.find(x => x.ammo && x.ammo[0] === k); if (!am) return; const lo = me.ammo[k] + me.mag[k] < magCap(k);
-        a += row('w' + k, w.name + (wlvOf(k) ? ' <small class="mlv">' + gunUpName(k, wlvOf(k)) + '</small>' : ''), me.mag[k] + ' / ' + me.ammo[k], shopBtn(am, am.name.replace(/^.*?(×\s*\d+)$/, '$1')), { t: w.name + ' · ' + am.name, d: (w.tag || '') }, lo ? 'lo' : 'own'); });
-      sec.push(['sup', '补给', '医疗包 · 手雷 · 弹药', `<div class="sgrid">${a}</div>`]); }
+        a += row('w' + k, w.name + (wlvOf(k) ? ' <small class="mlv">' + gunUpName(k, wlvOf(k)) + '</small>' : ''), me.mag[k] + ' / ' + me.ammo[k], shopBtn(am, am.name.replace(/^.*?(×\s*\d+)$/, '$1')) + maxBtn(am.id), { t: w.name + ' · ' + am.name, d: (w.tag || '') }, lo ? 'lo' : 'own'); });
+      sec.push(['ammo', '弹药', '你有的枪', `<div class="sgrid">${a}</div>`]); }
     // 载具: what your vehicles burn — gyro fuel + gun rounds, tank shells, mech armour + battery
     { let v = '';
-      if (ownsVeh(me, 5)) { const f = CRAFT.find(c => c.fuel), g = CRAFT.find(c => c.gam), fu = Math.floor(me.fuel || 0), fm = VEH[5].fuel; v += row('rgyro', '旋翼机', `油 ${fu}/${fm} · 弹 ${me.gam || 0}/${BAL.gyroCap}`, shopBtn(f, '加满油') + shopBtn(g, '弹 ×150'), { t: '旋翼机：油和机枪弹', d: `油：飞的时候一直烧，最多 ${fm} 秒；这里加满免费，也能在有屋顶的房间里按 F 加。<br>机枪：飞的时候按开火，一发 ${BAL.gyroDmg}，打你瞄的地方；最多 ${BAL.gyroCap} 发。` }, fu < fm * 0.3 || (me.gam || 0) < 60 ? 'lo' : 'own'); }
-      if (ownsVeh(me, 6)) { const g = CRAFT.find(c => c.shl); v += row('rtank', '坦克', `炮弹 ${me.shl || 0}/${BAL.tankCap}`, shopBtn(g, '炮弹 ×25'), { t: '坦克炮弹', d: `开坦克时按开火：打到哪炸到哪（${BAL.tankDmg}，半径 ${BAL.tankR}），${BAL.tankRate} 秒一发。车里最多 ${BAL.tankCap} 发。` }, (me.shl || 0) < 15 ? 'lo' : 'own'); }
+      if (ownsVeh(me, 5)) { const f = CRAFT.find(c => c.fuel), g = CRAFT.find(c => c.gam), fu = Math.floor(me.fuel || 0), fm = VEH[5].fuel; v += row('rgyro', '旋翼机', `油 ${fu}/${fm} · 弹 ${me.gam || 0}/${BAL.gyroCap}`, shopBtnV(f, '加满油') + shopBtnV(g, '弹 ×150') + maxBtn(g.id), { t: '旋翼机：油和机枪弹', d: `油：飞的时候一直烧，最多 ${fm} 秒；这里加满免费，也能在有屋顶的房间里按 F 加。<br>机枪：飞的时候按开火，一发 ${BAL.gyroDmg}，打你瞄的地方；最多 ${BAL.gyroCap} 发。` }, fu < fm * 0.3 || (me.gam || 0) < 60 ? 'lo' : 'own'); }
+      if (ownsVeh(me, 6)) { const g = CRAFT.find(c => c.shl); v += row('rtank', '坦克', `炮弹 ${me.shl || 0}/${BAL.tankCap}`, shopBtn(g, '炮弹 ×25') + maxBtn(g.id), { t: '坦克炮弹', d: `开坦克时按开火：打到哪炸到哪（${BAL.tankDmg}，半径 ${BAL.tankR}），${BAL.tankRate} 秒一发。车里最多 ${BAL.tankCap} 发。` }, (me.shl || 0) < 15 ? 'lo' : 'own'); }
       if (me.vehs & 126) { const fx = CRAFT.find(c => c.mfix), bt = CRAFT.find(c => c.mbat), hs = [1, 2, 3, 4, 5, 6].filter(v2 => ownsVeh(me, v2)), arm = Math.round(Math.min(...hs.map(v2 => mhpOf(me, v2) / MECHS[v2].hp)) * 100), bat = Math.floor(me.bat != null ? me.bat : BAL.mechBat);
-        v += row('rmech', '机甲', `装甲 ${arm}% · 电 ${bat}/${BAL.mechBat}`, shopBtn(fx, '修装甲') + shopBtn(bt, '充电'), { t: '机甲维护', d: '装甲：' + hs.map(v2 => MECHS[v2].name + ' ' + Math.round(mhpOf(me, v2)) + '/' + MECHS[v2].hp).join('，') + '。<br>不是机甲形态时装甲和电会慢慢恢复；这里马上修好 / 充满（要先变回载具）。' }, arm < 50 || bat < BAL.mechBat * 0.3 ? 'lo' : 'own'); }
+        v += row('rmech', '机甲', `装甲 ${arm}% · 电 ${bat}/${BAL.mechBat}`, (shopBtnV(fx, '修装甲') + shopBtnV(bt, '充电') || '<span class="sok">都好着</span>'), { t: '机甲维护', d: '装甲：' + hs.map(v2 => MECHS[v2].name + ' ' + Math.round(mhpOf(me, v2)) + '/' + MECHS[v2].hp).join('，') + '。<br>不是机甲形态时装甲和电会慢慢恢复；这里马上修好 / 充满（要先变回载具）。' }, arm < 50 || bat < BAL.mechBat * 0.3 ? 'lo' : 'own'); }
       if (v) sec.push(['veh', '载具', '油 · 弹 · 装甲 · 电', `<div class="sgrid one">${v}</div>`]); }
     // 合体胶囊: one row per mech you own — how many you carry, make one, use this kind next
-    if (me.vehs & 126) sec.push(['cap', '合体胶囊', `单人合体 ${BAL.capT} 秒 · 双人 ${BAL.capT2} 秒 · 每种最多带 ${BAL.capMax} 个 · 在机甲里按 J 用`, `<div class="sgrid">${capRows()}</div>`]);
+    if (me.vehs & 126) sec.push(['cap', '合体胶囊', `每个 ${costText(BAL.capCost)} · 单人 ${BAL.capT} 秒 · 双人 ${BAL.capT2} 秒 · 每种最多 ${BAL.capMax} 个 · 机甲里按 J`, `<div class="sgrid">${capRows()}</div>`]);
     // 改装图纸: blueprints you found, waiting for materials
     if (upgOn()) { const na = ARM.filter((a, k) => armHas(me, k)).length; let u = bpList('a') + bpList('g') + bpList('m');
-      if (na) { u += `<div class="sres" data-k="arm"><b>战甲 ${na}/6</b><span>${ARM.map((a, k) => armHas(me, k) ? a.n.replace('战甲', '') : '').filter(Boolean).join(' · ')}${na === 6 ? ' · 全套' : ''}</span></div>`; T.arm = { t: '等身战甲', d: ARM.map((a, k) => (armHas(me, k) ? '✓ ' : '· ') + a.n + '：' + a.d).join('<br>') + '<br>' + ARM_SET }; }
+      if (na) { u += `<div class="sres" data-k="arm">${SICO('arm')}<b>战甲 ${na}/6</b><span>${ARM.map((a, k) => armHas(me, k) ? a.n.replace('战甲', '') : '').filter(Boolean).join(' · ')}${na === 6 ? ' · 全套' : ''}</span></div>`; T.arm = { t: '等身战甲', d: ARM.map((a, k) => (armHas(me, k) ? '✓ ' : '· ') + a.n + '：' + a.d).join('<br>') + '<br>' + ARM_SET }; }
       sec.push(['upg', '改装图纸', u ? '找到的图纸在这里用材料装上' : '还没有待装的图纸 · 搜东西时会找到', u ? `<div class="sgrid one">${u}</div>` : '']); }
-    h = `<div class="sjump">${sec.map(([k, n]) => `<button data-j="${k}">${n}</button>`).join('')}<span>枪和载具：找到蓝图就自动造好</span></div>` + sec.map(([k, n, sub, body]) => `<section class="ssec" id="sx-${k}"><h4>${n}<em>${sub}</em></h4>${body}</section>`).join('');
+    h = `<div class="sjump">${sec.map(([k, n]) => `<button data-j="${k}">${n}</button>`).join('')}<span>枪和载具：找到蓝图就自动造好</span></div>` + (() => { const S = ([k, n, sub, body]) => `<section class="ssec" id="sx-${k}"><h4>${n}<em>${sub}</em></h4>${body}</section>`; /* (round 50) two columns on a wide screen: supplies left, the rest right */
+      return `<div class="scols">${sec.map(S).join('')}</div>`; })();
   }
   $('clist').innerHTML = h;
+  shopCols();
+  $('clist').querySelectorAll('button[data-max]').forEach(b => b.addEventListener('click', () => { if (b.classList.contains('no')) { toast('材料不够', '#ffd27a'); sfx('deny'); return; } act('buymax', b.dataset.max); sfx('click'); setTimeout(() => { if (!$('craft').classList.contains('hidden')) renderCraft(); }, NETROLE === 'guest' ? 300 : 0); }));
   $('clist').querySelectorAll('button[data-j]').forEach(b => b.addEventListener('click', () => { const t = $('sx-' + b.dataset.j); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); sfx('click'); }));
   $('clist').querySelectorAll('button[data-c]').forEach(b => b.addEventListener('click', () => shopBuy(CRAFT.find(c => c.id === b.dataset.c))));
   $('clist').querySelectorAll('button[data-cap]').forEach(b => b.addEventListener('click', () => { act('capmake', +b.dataset.cap); sfx('click'); setTimeout(() => { if (!$('craft').classList.contains('hidden')) renderCraft(); }, NETROLE === 'guest' ? 250 : 0); })); /* (round 46) */
@@ -407,10 +453,19 @@ function renderCraft() { /* (round 47) one compact page in sections (补给 · �
   shopTipWire();
 }
 // (round 47) the capsule rows: per mech you own — carried / max, make one, put this kind first
+// (round 50) lay the shop sections out in 1–3 columns by width (≥1080 px: 3, ≥800: 2), each section going to the shortest column
+function shopCols() { const m = $('craft'), hid = m.classList.contains('hidden'); if (hid) { m.style.visibility = 'hidden'; m.classList.remove('hidden'); } /* measured while invisible */
+  try { shopCols0(); } finally { if (hid) { m.classList.add('hidden'); m.style.visibility = ''; } } }
+function shopCols0() { const box = $('clist').querySelector('.scols'); if (!box) return; const secs = [...box.querySelectorAll(':scope > .ssec')], w = box.clientWidth, n = w >= 940 ? 3 : w >= 660 ? 2 : 1;
+  box.className = 'scols c' + n + (n > 1 && (w - 14 * (n - 1)) / n < 380 ? ' tight' : ''); $('clist').classList.toggle('wide', n > 1); if (n === 1) return;
+  const cols = []; for (let i = 0; i < n; i++) { const c = document.createElement('div'); c.className = 'scol'; box.appendChild(c); cols.push(c); }
+  secs.forEach(s => cols[0].appendChild(s)); const hs = secs.map(s => s.offsetHeight + 8), tot = Array(n).fill(0);
+  secs.forEach((s, i) => { let j = 0; for (let k = 1; k < n; k++) if (tot[k] < tot[j] - 1) j = k; cols[j].appendChild(s); tot[j] += hs[i]; }); }
+addEventListener('resize', () => { if ($('craft') && !$('craft').classList.contains('hidden') && W && !W.over) renderCraft(); });
 function capRows() { const me = W.p[ME]; if (!me) return ''; const ok = affordable(W.res, BAL.capCost), first = capNext();
   return [1, 2, 3, 4, 5, 6].filter(v => ownsVeh(me, v)).map(v => { const n = capCount(v), full = n >= BAL.capMax;
     UI.stips['cap' + v] = { t: MECHS[v].name + '合体胶囊', d: `在机甲里按 J（触屏点武器键）：${MECHS[v].name}从天而降变成${FUS_MOD[v]}，和你合体（单人 ${BAL.capT} 秒，双人 ${BAL.capT2} 秒）。整台归你控制，G 放合体技。每种最多带 ${BAL.capMax} 个。` };
-    return `<div class="si${n ? ' own' : ''}${first === v ? ' nx' : ''}" data-k="cap${v}"><b>${MECHS[v].name}</b><em>×${n}${first === v ? ' · 下一个' : ''}</em>${n && first !== v ? `<button class="sbtn go" data-cn="${v}"><b>先用</b></button>` : ''}<button class="sbtn${ok && !full ? '' : ' no'}" data-cap="${v}"><b>${full ? '满了' : '合成'}</b><span>${costText(BAL.capCost)}</span></button></div>`; }).join(''); }
+    return `<div class="si${n ? ' own' : ''}${first === v ? ' nx' : ''}" data-k="cap${v}">${SICO('cap' + v)}<span class="sn"><b>${MECHS[v].name}</b><em>×${n}${first === v ? ' · 下一个' : ''}</em></span>${n && first !== v ? `<button class="sbtn go" data-cn="${v}"><b>先用</b></button>` : ''}<button class="sbtn${ok && !full ? '' : ' no'}" data-cap="${v}"><b>${full ? '满了' : '合成'}</b></button>${maxBtn('cap' + v, 1)}</div>`; }).join(''); }
 /* (round 22) 装备: pick the 4 quick weapons and the default vehicle; works anywhere */
 function openKit() { if (!W || W.over) return; UI.kitSlot = UI.kitSlot || 0; renderKit(); $('kit').classList.remove('hidden'); toggleWpick(false); sfx('click'); }
 function closeKit() { $('kit').classList.add('hidden'); }
@@ -554,7 +609,7 @@ function initUI() {
   $('lReady').onclick = () => { NET.ready = !NET.ready; netSendCtl({ t: 'ready', v: NET.ready }); lobbyUI(); sfx('ready'); };
   $('lStart').onclick = () => hostStart();
   $('lLeave').onclick = () => { netLeave(); showScreen('title'); };
-  $('craftClose').onclick = closeCraft; $('kitClose').onclick = closeKit;
+  $('craftClose').onclick = closeCraft; $('craftX').onclick = closeCraft; $('kitClose').onclick = closeKit;
   $('resumeBtn').onclick = () => togglePause(false);
   confirmBtn($('pTitle'), () => { saveGame(true, true); netLeave(); W = null; STATE.paused = false; showScreen('title'); renderBest(); });
   $('pSave').onclick = () => { if (NETROLE === 'guest') { toast('联机时由房主存档，每天早上会给你也存一份'); return; } saveGame(false, true); sfx('click'); };
