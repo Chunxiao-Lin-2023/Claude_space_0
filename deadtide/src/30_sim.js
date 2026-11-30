@@ -4,7 +4,7 @@ function mkPlayer(i, name) {
     i, name, x: RADIO_XY[0] - 0.5 + i * 2, y: RADIO_XY[1] + 0.5 + i, L: 0, z: 0, r: 0.28, h: 1.0, vx: 0, vy: 0, kbx: 0, kby: 0, aim: -Math.PI / 2, aimPt: null,
     hp: BAL.pMaxHp, maxHp: BAL.pMaxHp, arm: 0, down: false, downT: 0, dead: false, gone: false,
     wpn: 1, owned: WPN.map((w, k) => START_GUNS.includes(k) ? 1 : 0), mag: WPN.map((w, k) => k === 0 ? 12 : k === 1 ? 6 : k === 4 ? w.mag : 0), ammo: WPN.map((w, k) => k === 1 ? w.start : k === 4 ? w.loot * 2 : 0), /* (round 48) + the crossbow */ bloom: 0, reloadT: 0, reloadW: 0, fireCD: 0, shoveCD: 0, shoveT: 0,
-    nades: 2, meds: 2, gn: [1, 1, 1], gt: 0, lives: 3, fuel: 60, land: false, gam: 0, gcd: 0, shl: 0, mform: 0, mtr: 0, mto: 0, mh: [], bat: 120, mcd: 0, medT: 0, selfRev: false, useT: 0, useK: '', build: false, sel: 1, demo: false, sdir: 3, veh: 0, vehs: 0, shield: 0, melee: 0,
+    nades: 2, meds: 2, gn: [1, 1, 1], gt: 0, lives: 3, fuel: 150, land: false, gam: 0, gcd: 0, shl: 0, mform: 0, mtr: 0, mto: 0, mh: [], bat: 120, mcd: 0, medT: 0, selfRev: false, useT: 0, useK: '', build: false, sel: 1, demo: false, sdir: 3, veh: 0, vehs: 0, shield: 0, melee: 0,
     inp: { mx: 0, my: 0, fire: 0, use: 0 }, kills: 0, hurtT: 0, anim: 0, emptyT: 0, ready: false, recoilT: 0,
   };
 }
@@ -15,7 +15,7 @@ function newWorld(seed, names, diff, mode) {
     seed, t: 0, G: m.G, tt: m.tt, blk: m.blk, bhp: m.bhp, slab: m.slab, shp: m.shp, bdir: m.bdir, stab: new Int8Array(NC), srch: new Set(),
     radio: { x: m.radio.x, y: m.radio.y }, bench: m.bench, tasks: [], tkv: 0, clean: true,
     p: names.map((n, i) => mkPlayer(i, n)), zs: [], proj: [], zid: 1, gid: 0,
-    phase: 'day', clock: BAL.dayLen[0], dayLen: BAL.dayLen[0], night: 0, res: Object.assign({}, BAL.startRes), upg: BAL.upgStart, kills: 0, vbp: (typeof SET !== 'undefined' && Array.isArray(SET.vstart) && SET.vstart.length === 2 && SET.vstart.every(k => VKEY(k) > 0) ? SET.vstart : VSTART).slice(), bpN: 0, bps: [], mlv: [0, 0, 0, 0, 0, 0, 0], wlv: WPN.map(() => 0), /* (round 38i/j) */
+    phase: 'day', clock: BAL.dayLen[0], dayLen: BAL.dayLen[0], night: 0, res: Object.assign({}, BAL.startRes), upg: BAL.upgStart, kills: 0, vbp: (typeof SET !== 'undefined' && Array.isArray(SET.vstart) && SET.vstart.length === VSTART_N && SET.vstart.every(k => VKEY(k) > 0) ? SET.vstart : VSTART).slice(), bpN: 0, bps: [], mlv: [0, 0, 0, 0, 0, 0, 0], wlv: WPN.map(() => 0), /* (round 38i/j) */
     spawnQ: [], nightT: 0, strayT: 8, diff, D: BAL.diff[diff] || BAL.diff.normal, rng: mulberry(seed ^ 0x9e3779b9), seq: 0,
     dirty: new Set(), endless: false, over: null, stats: { built: 0, lost: 0 }, navDirty: true, ver: 1,
     ff: { rw: new Float32Array(NC), rc: new Float32Array(NC), pw: new Float32Array(NC), pc: new Float32Array(NC), rT: 0, pT: 0 },
@@ -993,7 +993,7 @@ function endGame(kind, why) {
   if (W.over || W.demo) return;
   W.over = kind; W.phase = kind;
   lsSet('best', Math.max(lsGet('best', 0), kind === 'win' ? W.night : W.night - 1));
-  if (NETROLE !== 'guest') clearSave(); // the run is over
+  if (NETROLE !== 'guest' && kind === 'win') clearSave(); // (round 51) won: the run is over; lost: the last save stays so you can go back to it
   emit({ k: 'over', v: kind, why, n: W.night, kills: W.kills, pk: W.p.map(p => p.kills), built: W.stats.built });
 }
 

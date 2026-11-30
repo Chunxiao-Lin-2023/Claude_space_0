@@ -124,7 +124,7 @@ const VEH = [null,
   { k: 'moto', name: '摩托车', vis: 18,  spd: 1.9, seats: 2, noise: 6, tag: '最快：走得快 90%，后座能带一个队友；发动机响，攻楼时会吵醒附近楼里的丧尸' },
   { k: 'cargo', name: '货运三轮', vis: 17,  spd: 1.45, search: 1, noise: 5, tag: '搜刮用：坐在车上就能搜（够得更远、时间减半），搜到的材料 +50%' },
   { k: 'armor', name: '装甲车', vis: 13,  spd: 1.3, seats: 2, armor: 0.3, ram: 1, heal: 4, port: 1, noise: 8, /* (round 36n) armour 0.35 → 0.3, heals, protects the back seat too, rams hard */ tag: '保护用：车里的人（含后座）受到的伤害只剩 30%；3 秒没挨打就每秒回 4 血（移动医疗站）；撞击 70 伤害并撞倒丧尸；后座能带一个队友，从射击孔开枪射速不降' },
-  { k: 'gyro', name: '旋翼机', vis: 26,  spd: 1.9, fly: 1, fuel: 60, seats: 2, gun: 'chin', noise: 9, tag: '会飞：越过屋顶和尸群。只能从地面或楼顶起飞（头顶不能有屋顶）；一箱油飞 60 秒，没满就能加：商店「载具」栏一键加满，或在有屋顶的房间里按 F；飞着用机头下的机枪打（机上自己的子弹，商店里买），手里的枪不能用；后座能带一个队友，队友能开枪' }, // (round 29)
+  { k: 'gyro', name: '旋翼机', vis: 26,  spd: 1.9, fly: 1, fuel: 150, /* (round 51) 60 → 150: the long-range one (the fighter jet is the fast one) */ seats: 2, gun: 'chin', noise: 9, tag: '会飞：越过屋顶和尸群。只能从地面或楼顶起飞（头顶不能有屋顶）；一箱油飞 150 秒，没满就能加：商店「载具」栏一键加满，或在有屋顶的房间里按 F；飞着用机头下的机枪打（机上自己的子弹，商店里买），手里的枪不能用；后座能带一个队友，队友能开枪' }, // (round 29)
   { k: 'tank', name: '坦克', vis: 16,  spd: 1.0, armor: 0.2, ram: 1, gun: 'cannon', outdoor: 1, noise: 10, tag: '自带炮塔：开火打炮弹（落点爆炸 120，半径 2.3），炮弹商店里买；受到的伤害只剩 20%，撞开丧尸；慢，太大进不了楼' }, // (round 31)
 ];
 const NVEH = VEH.length - 1;
@@ -162,7 +162,8 @@ const EVO = [null,
 ];
 /* (round 38i/j) blueprints outside 尸城求生: a new run starts with two vehicles of your choice; searching now and then turns up a blueprint (about one in 20, no counter shown): a vehicle (unlocked at once), a mech upgrade or a gun upgrade (installed in the shop with materials; each level visibly changes the model) */
 const VKEY = k => VEH.findIndex(v => v && v.k === k);
-const VSTART = ['bike', 'cargo'];
+const VSTART = ['cargo', 'moto', 'gyro']; /* (round 51) every run starts with these three (was a pick of 2: bike + cargo); 尸城求生 too */
+const VSTART_N = 3;
 const bpOn = () => !!(W && W.vbp) && !(typeof isSiege === 'function' && isSiege());
 const upgOn = () => !!W && (bpOn() || (typeof isSiege === 'function' && isSiege())); /* (round 39) mech / gun / armour blueprints drop in every mode (尸城求生 keeps its own vehicle blueprints) */
 const vbpMask = () => W && W.vbp ? W.vbp.reduce((m, k) => m | 1 << VKEY(k), 0) : 126;
@@ -203,7 +204,7 @@ const gCap = t => t ? BAL.gnCap : BAL.nadeCap;
 // blueprints (尸城求生): what you can build / make from the start, and what has to be found first
 const START_GUNS = [0, 1, 4]; /* (round 48) everyone starts with the pistol, the shotgun and the crossbow */
 const BP_BASE = [1, 2, 3, 4, 5, 6, 7, 53, 56]; /* (round 39) sandbags retired; (round 40e) every wall / floor / door is free: brick + steel walls and steel floor moved here */
-const BP_LIST = [8, 9, 51, 52, 57, 59, 'bike', 'moto', 'cargo', 'armor', 'gyro', 'tank'];
+const BP_LIST = [8, 9, 51, 52, 57, 59, 'bike', 'armor', 'tank']; /* (round 51) moto / cargo / gyro are start vehicles now */
 const bpName = k => typeof k === 'number' ? B[k].name : (VEH.find(v => v && v.k === k) || { name: k }).name;
 const SLAB_BRIDGE = 11; // slab id for the pre-built bridges (not buildable)
 defB(11, { key: 'bridge', slab: 1, nat: 1, col: '#7e5a36' });
@@ -266,7 +267,7 @@ const ZT = {
   shade: { name: '隐身者', hp: 420, spd: 1.5, r: 0.35, h: 1.6, dmg: 12, bdmg: 10, cd: 0.9, sc: 1.55, look: 'walker', skin: '#50505e', elite: { k: 'cloak', cd: 6, col: '#c0c0e0', tip: '隐身摸到你身边偷袭，留意空气里的扭曲，附近炸一下就现形' } },
 };
 const ELITES = ['blinker', 'caller', 'warden', 'shade'];
-const BUILD_TAG = '第 50 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
+const BUILD_TAG = '第 51 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
 // aim assist (SET.assist): fire-button lock range (x weapon range), lock-on time before it fires, spread while auto-aimed, mouse/finger magnet
 const PORT = 1.25; // firing port: your own shots pass a wall / door you built if it is this close to you
 const ASSIST = [{ name: '关', range: 0, acq: 0, spread: 1, mag: 0 }, { name: '标准', range: 0.75, acq: 0.3, spread: 1.5, mag: 1 }, { name: '强', range: 1, acq: 0, spread: 1, mag: 1 }];

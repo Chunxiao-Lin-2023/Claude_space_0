@@ -1,4 +1,5 @@
 // Round 29: the gyrocopter — takes off only from open ground / a roof, hovers over buildings, burns fuel, can't shoot, lands on T, comes down when empty, refuels indoors
+const VEHFUEL = 150;
 const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp/dt';
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -24,12 +25,12 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   check('inside a building (roof overhead) the gyrocopter will not take off', !s.ride && s.top > s.L, JSON.stringify(s));
   // refuel indoors
   s = await p.evaluate(() => { const me = W.p[0]; me.fuel = 20; const t = useTarget(me); if (t && t.k === 'fuel') completeUse(me, t); return { k: t && t.k, name: t && t.name, fuel: me.fuel }; });
-  check('in a roofed room F refuels it (to 60 s)', s.k === 'fuel' && s.fuel === 60, JSON.stringify(s));
+  check('in a roofed room F refuels it (to a full tank, 150 s since round 51)', s.k === 'fuel' && s.fuel === VEHFUEL, JSON.stringify(s));
   // (round 30) chin-gun ammo is bought in the shop like gun ammo
   s = await p.evaluate(() => { const me = W.p[0]; me.gam = 0; for (const k in W.res) W.res[k] = 99; const can = canCraft(me), blk = craftBlocked(me, CRAFT.find(c => c.gam)); doCraft(me, 'gammo'); return { can, blk, gam: me.gam }; });
   check('in a building you can buy 150 chin-gun rounds for the gyrocopter', s.can && !s.blk && s.gam === 150, JSON.stringify(s));
-  s = await p.evaluate(() => { const me = W.p[0]; me.fuel = 12; const blk = craftBlocked(me, CRAFT.find(c => c.fuel)); doCraft(me, 'gfuel'); SET.shopTab = 'veh'; openCraft(); const card = /旋翼机油 \d+\/60/.test($('clist').textContent); /* (round 36f) the fuel line heads the 载具 tab */ closeCraft(); return { blk, fuel: me.fuel, card, full: craftBlocked(me, CRAFT.find(c => c.fuel)) }; });
-  check('the shop refuels it too (any time it is not full; free and instant), with its own card in the 载具 tab', !s.blk && s.fuel === 60 && s.card && s.full === '油是满的', JSON.stringify(s));
+  s = await p.evaluate(() => { const me = W.p[0]; me.fuel = 12; const blk = craftBlocked(me, CRAFT.find(c => c.fuel)); doCraft(me, 'gfuel'); SET.shopTab = 'shop'; openCraft(); const card = /旋翼机油 \d+\/150/.test($('clist').textContent); /* (round 51) one shop page; 150 s */ /* (round 36f) the fuel line heads the 载具 tab */ closeCraft(); return { blk, fuel: me.fuel, card, full: craftBlocked(me, CRAFT.find(c => c.fuel)) }; });
+  check('the shop refuels it too (any time it is not full; free and instant), with its own card in the 载具 tab', !s.blk && s.fuel === VEHFUEL && s.card && s.full === '油是满的', JSON.stringify(s));
   // from a roof: allowed
   await tp(spots.roof); s = await p.evaluate(() => { doAct(W.p[0], 'ride', 5); const r = W.p[0].ride; doAct(W.p[0], 'ride'); return r; });
   check('on a roof it can take off', s, JSON.stringify(spots.roof));

@@ -372,9 +372,9 @@ function bpProgress() {
   // buildings + vehicles: 尸城求生 has its own list; elsewhere only vehicles need one
   if (sg) { const got = W.obj && W.obj.bp || [];
     add('建造', '开局自带 ' + BP_BASE.length + ' 种；其余在图纸箱必掉，其它箱子偶尔掉', BP_BASE.map(k => chip(bpName(k), 'ok', '自带')).join('') + BP_LIST.filter(k => typeof k === 'number').map(k => chip(bpName(k), got.includes(k) ? 'ok' : 'no')).join(''), BP_LIST.filter(k => typeof k === 'number' && got.includes(k)).length, BP_LIST.filter(k => typeof k === 'number').length);
-    add('载具（能变机甲）', '同上；找到就自动造好，人人都有', BP_LIST.filter(k => typeof k === 'string').map(k => chip(bpName(k), got.includes(k) ? 'ok' : 'no')).join(''), BP_LIST.filter(k => typeof k === 'string' && got.includes(k)).length, BP_LIST.filter(k => typeof k === 'string').length); }
+    add('载具（能变机甲）', '同上；找到就自动造好，人人都有', VSTART.map(k => chip(bpName(k), 'ok', '自带')).join('') + BP_LIST.filter(k => typeof k === 'string').map(k => chip(bpName(k), got.includes(k) ? 'ok' : 'no')).join(''), VSTART.length + BP_LIST.filter(k => typeof k === 'string' && got.includes(k)).length, VSTART.length + BP_LIST.filter(k => typeof k === 'string').length); }
   else { const ks = VEH.filter(v => v).map(v => v.k), has = k => !W.vbp || W.vbp.includes(k);
-    add('载具（能变机甲）', '开局选 2 种；其余搜东西时偶尔掉。找到就自动造好，人人都有（这个模式造建筑不要蓝图）', ks.map(k => chip(bpName(k), has(k) ? 'ok' : 'no')).join(''), ks.filter(has).length, ks.length); }
+    add('载具（能变机甲）', '开局有 3 种（默认三轮 + 摩托 + 旋翼机，可在模式里换）；其余搜东西时偶尔掉。找到就自动造好，人人都有（这个模式造建筑不要蓝图）', ks.map(k => chip(bpName(k), has(k) ? 'ok' : 'no')).join(''), ks.filter(has).length, ks.length); }
   { const gl = GUN_BP(), hasG = k => (W.gbp || []).includes(k) || me.owned[k]; /* (round 47) guns come from blueprints now */
     add('枪械', '手枪、霰弹枪、弩开局就有；其余搜东西时找蓝图（约 7%，最多 16 次必出，便宜的先出），找到就自动造好，人人一把', gl.map(k => chip(WPN[k].name, hasG(k) ? 'ok' : 'no')).join(''), gl.filter(hasG).length, gl.length); }
   if (up) {
@@ -473,9 +473,9 @@ function renderKit() {
   const me = W.p[ME], q = quickList(me), sl = clamp(UI.kitSlot || 0, 0, 3);
   $('kslots').innerHTML = [0, 1, 2, 3].map(j => `<button data-s="${j}" class="${j === sl ? 'sel' : ''}"><kbd>${j + 1}</kbd><b>${q[j] != null ? WPN[q[j]].name : '空'}</b></button>`).join('');
   $('kwpn').innerHTML = WPN.map((w, k) => { const own = me.owned[k], j = q.indexOf(k);
-    return `<button data-w="${k}" class="kw${own ? '' : ' no'}${k === me.wpn ? ' cur' : ''}" ${own ? '' : 'disabled'}><b>${w.name}${j >= 0 ? ' <i>' + (j + 1) + '</i>' : ''}</b><small>${own ? (w.inf ? '∞' : me.mag[k] + ' / ' + me.ammo[k]) : '商店里造'}</small><span>${w.tag || ''}</span></button>`; }).join('');
+    return `<button data-w="${k}" class="kw${own ? '' : ' no'}${k === me.wpn ? ' cur' : ''}" ${own ? '' : 'disabled'}><b>${w.name}${j >= 0 ? ' <i>' + (j + 1) + '</i>' : ''}</b><small>${own ? (w.inf ? '∞' : me.mag[k] + ' / ' + me.ammo[k]) : '找蓝图'}</small><span>${w.tag || ''}</span></button>`; }).join('');
   $('kveh').innerHTML = [1, 2, 3, 4, 5, 6].map(v => { const own = (me.vehs || 0) >> v & 1;
-    return `<button data-v="${v}" class="${own ? '' : 'no'}${own && me.veh === v ? ' sel' : ''}" ${own ? '' : 'disabled'}><b>${VEH[v].name}</b><small>${own ? (me.veh === v ? '默认 ✓' : '设为默认') : '商店里造'}</small></button>`; }).join('');
+    return `<button data-v="${v}" class="${own ? '' : 'no'}${own && me.veh === v ? ' sel' : ''}" ${own ? '' : 'disabled'}><b>${VEH[v].name}</b><small>${own ? (me.veh === v ? '默认 ✓' : '设为默认') : '找蓝图'}</small></button>`; }).join('');
   $('kslots').querySelectorAll('button').forEach(b => b.onclick = () => { UI.kitSlot = +b.dataset.s; renderKit(); sfx('click'); });
   $('kwpn').querySelectorAll('button[data-w]').forEach(b => b.onclick = () => {
     const k = +b.dataset.w, cur = quickList(me), j = cur.indexOf(k), s0 = clamp(UI.kitSlot || 0, 0, 3);
@@ -488,6 +488,7 @@ function renderKit() {
 function togglePause(force) {
   if (STATE.mode !== 'play') return;
   const el = $('pause'), open = force != null ? force : el.classList.contains('hidden');
+  if (open) { const S = NETROLE === 'solo' && SLOT && loadSlot(SLOT), b = $('pLoad'); b.classList.toggle('hidden', !S); if (S && b.dataset.arm !== '1') b.textContent = '读取存档（' + saveLabel(S) + '）'; } /* (round 51) back to the last save, any time in solo */
   if (!$('help').classList.contains('hidden')) { closeHelp(); return; }
   if (!$('craft').classList.contains('hidden')) { closeCraft(); return; }
   if (!$('kit').classList.contains('hidden')) { closeKit(); return; }
@@ -555,7 +556,7 @@ function mapThumb(id, cv) { // a little rendered overview of the map (generated 
     setMap(keep); MAPTHUMB[id] = c; paint();
   }, 30);
 }
-const vStart = () => Array.isArray(SET.vstart) && SET.vstart.length === 2 && SET.vstart.every(k => VKEY(k) > 0) ? SET.vstart : VSTART;
+const vStart = () => Array.isArray(SET.vstart) && SET.vstart.length === VSTART_N && SET.vstart.every(k => VKEY(k) > 0) ? SET.vstart : VSTART;
 function openModeSel() {
   if (NETROLE === 'guest') return;
   const draw = () => {
@@ -564,7 +565,7 @@ function openModeSel() {
     $('mapHint').textContent = '每种模式在哪张图上都能玩';
     { const vs = vStart(), siege = curMode() === 'siege'; $('vsHead').classList.toggle('hidden', siege); $('vsGrid').classList.toggle('hidden', siege); /* (round 38i) pick the two vehicles a run starts with */
       $('vsGrid').innerHTML = VEH.map((q, i) => q ? `<button class="ghost${vs.includes(q.k) ? ' sel' : ''}" data-vk="${q.k}">${q.name}<small>${MECHS[i] ? MECHS[i].name : ''}${EVO[i] ? ' · ' + EVO[i].name : ''}</small></button>` : '').join('');
-      $('vsGrid').querySelectorAll('button').forEach(b => b.onclick = () => { let s = vStart().slice(); const k = b.dataset.vk; if (s.includes(k)) return; s = [s[1], k]; SET.vstart = s; saveSet(); sfx('click'); draw(); }); }
+      $('vsGrid').querySelectorAll('button').forEach(b => b.onclick = () => { let s = vStart().slice(); const k = b.dataset.vk; if (s.includes(k)) return; s = [...s.slice(1), k]; /* (round 51) pick 3: the oldest pick drops out */ SET.vstart = s; saveSet(); sfx('click'); draw(); }); }
     $('mGrid').querySelectorAll('.mcard').forEach(b => b.onclick = () => { SET.mode = b.dataset.m; SET.map = MODES[SET.mode].map; saveSet(); sfx('click'); draw(); });
     $('mapGrid').querySelectorAll('.mapcard').forEach(b => { mapThumb(b.dataset.p, b.querySelector('canvas')); b.onclick = () => { SET.map = b.dataset.p; saveSet(); sfx('click'); draw(); }; });
   };
@@ -588,6 +589,8 @@ function showOver(e) {
   $('oAgain').classList.toggle('hidden', !(solo || host)); $('oLobby').classList.toggle('hidden', !host);
   $('oEndless').classList.toggle('hidden', !(e.v === 'win' && (solo || host)));
   $('oHub').classList.toggle('hidden', !HUB);
+  { const S = e.v === 'lose' && SLOT && loadSlot(SLOT), ld = $('oLoad'); ld.classList.toggle('hidden', !(S && solo)); if (S) ld.innerHTML = '读取存档<small>' + saveLabel(S) + '</small>'; /* (round 51) back to the last save */
+    if (S && host) $('oWhy').textContent += '。存档还在：回到房间，在「从哪开始」选它就能接着打'; }
   closeCraft(); closeKit(); $('pause').classList.add('hidden');
   if (W.p[ME] && W.p[ME].build) toggleBuild(false);
 }
@@ -634,6 +637,8 @@ function initUI() {
   $('tasks').addEventListener('pointerdown', e => { e.stopPropagation(); if (UI.tkPin && !e.target.closest('.tksum,.tkhide')) return; /* (round 36f) touching the open list (to scroll it) keeps it open */ UI.tkPin = !UI.tkPin; UI.tkOpenT = 0; sfx('click'); });
   $('oAgain').onclick = () => { $('over').classList.add('hidden'); SLOT = freeSlot() || SLOT; /* (round 27) the run that just ended keeps its slot unless there's a free one */ if (NETROLE === 'host') { if (!NET.gctl || !NET.gctl.open) { NETROLE = 'solo'; startGame((Math.random() * 1e9) | 0, [SET.name || '幸存者'], SET.diff, 0, W ? W.mode : SET.mode, W ? W.map : SET.map); } else hostStart(); } else startGame((Math.random() * 1e9) | 0, [SET.name || '幸存者'], SET.diff, 0, W ? W.mode : SET.mode, W ? W.map : SET.map); };
   $('oLobby').onclick = () => { netSendCtl({ t: 'toLobby' }); backToLobby(); };
+  $('oLoad').onclick = () => { const n = SLOT; if (!loadSlot(n)) { toast('存档没了', '#ff8a7a'); return; } $('over').classList.add('hidden'); continueGame(n); }; /* (round 51) */
+  confirmBtn($('pLoad'), () => { const n = SLOT; if (!n || !loadSlot(n)) return; $('pause').classList.add('hidden'); STATE.paused = false; continueGame(n); });
   $('oEndless').onclick = () => { $('over').classList.add('hidden'); W.endless = true; W.over = null; W.phase = 'night'; dawn(); };
   $('oTitle').onclick = () => { netLeave(); W = null; showScreen('title'); };
   $('oHub').onclick = () => { netLeave(); location.href = '../'; };

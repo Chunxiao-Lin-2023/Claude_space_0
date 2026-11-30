@@ -784,12 +784,13 @@ body:not(.touch) #hTL .items{flex-wrap:wrap;gap:1px 10px}body:not(.touch):not([d
     <div class="lbl">默认载具（T / 「载具」就上这辆）</div><div class="kveh" id="kveh"></div>
     <button id="kitClose" class="ghost">关闭 <span class="kbd">(I)</span></button></div>
 </div>
-<div id="modesel" class="modal hidden"><div class="card mscard"><h3>选择模式</h3><div class="mgrid" id="mGrid"></div><h3>选择地图 <small id="mapHint" class="lbl"></small></h3><div class="mapgrid" id="mapGrid"></div><h3 id="vsHead">开局载具 <small class="lbl">选 2 个，其余每搜 20 个箱子给 1 张蓝图来解锁</small></h3><div class="vsgrid" id="vsGrid"></div><button id="msOk" class="primary">确定</button></div></div>
+<div id="modesel" class="modal hidden"><div class="card mscard"><h3>选择模式</h3><div class="mgrid" id="mGrid"></div><h3>选择地图 <small id="mapHint" class="lbl"></small></h3><div class="mapgrid" id="mapGrid"></div><h3 id="vsHead">开局载具 <small class="lbl">选 3 个（默认三轮 + 摩托 + 旋翼机），其余搜箱子找蓝图解锁</small></h3><div class="vsgrid" id="vsGrid"></div><button id="msOk" class="primary">确定</button></div></div>
 <div id="bigmap" class="modal hidden"><div class="card bmcard"><div class="bmhead"><h3>地图</h3><span class="bmhint">点任意处关闭 · 电脑按 M / Tab / Esc</span></div><canvas id="bigmapC" width="640" height="640"></canvas><div class="bmleg" id="bmLeg"></div></div></div>
 <div id="pause" class="modal hidden">
   <div class="card"><h3 id="pauseT">暂停</h3>
     <button id="resumeBtn" class="primary">继续</button>
     <button id="pSave">存档</button>
+    <button id="pLoad" class="ghost hidden">读取存档</button>
     <button id="pHelp" class="ghost">玩法和操作</button>
     <button id="pMute" class="ghost">声音：开</button>
     <button id="pQual" class="ghost">画质：自动</button>
@@ -803,15 +804,15 @@ body:not(.touch) #hTL .items{flex-wrap:wrap;gap:1px 10px}body:not(.touch):not([d
   <div class="card"><h3>玩法和操作</h3>
     <div class="help">
       <p class="hsub">点标题展开 · 触屏随时点右上角「?」看按键说明</p>
-      <details open><summary>目标</summary>标题页点「模式」选玩法和地图：<b>尸城求生</b>（默认）丧尸占了半座城——红色标记的楼里睡着尸群（头上「z」）：你在它视线里待久了它会察觉（「?」越变越大，背对你的察觉得慢），开枪会把附近的吵醒（隔着墙听得小一半，弩几乎没声），<b>用刀能悄悄一刀解决睡着的丧尸</b>；清掉一栋楼拿图纸箱和奖励，任何地方都能就地建造临时据点；箱子里能搜到<b>蓝图</b>，解锁砖墙、钢墙、拒马、铁丝网、捕兽夹、探照灯、地雷、机枪塔和四种载具（见「载具」）；搜刮收获翻倍，地上到处有弹药盒；每夜到点就天亮，撑过 10 夜获胜。<b>经典守夜</b>撑过 15 夜；<b>修车逃离</b>找齐 6 个零件修好卡车；<b>摧毁尸巢</b>炸掉 5 个尸巢和母巢；<b>信号塔</b>守住 4 座塔的校准再等直升机；<b>抢空投</b>集齐 6 个空投信标后守住撤离点；<b>尸王狩猎</b>击杀 4 只尸王。当前目标显示在屏幕上方，屏幕边的箭头和大地图（点小地图 / 按 M）指路。所有人同时倒下就失败。丧尸会一路追着离它最近的人，挡路的墙会被砸开。</details>
+      <details open><summary>目标</summary>标题页点「模式」选玩法和地图：<b>尸城求生</b>（默认）丧尸占了半座城——红色标记的楼里睡着尸群（头上「z」）：你在它视线里待久了它会察觉（「?」越变越大，背对你的察觉得慢），开枪会把附近的吵醒（隔着墙听得小一半，弩几乎没声），<b>用刀能悄悄一刀解决睡着的丧尸</b>；清掉一栋楼拿图纸箱和奖励，任何地方都能就地建造临时据点；箱子里能搜到<b>蓝图</b>，解锁砖墙、钢墙、拒马、铁丝网、捕兽夹、探照灯、地雷、机枪塔和其它载具（载具找到就自动造好，见「载具」）；搜刮收获翻倍，地上到处有弹药盒；每夜到点就天亮，撑过 10 夜获胜。<b>经典守夜</b>撑过 15 夜；<b>修车逃离</b>找齐 6 个零件修好卡车；<b>摧毁尸巢</b>炸掉 5 个尸巢和母巢；<b>信号塔</b>守住 4 座塔的校准再等直升机；<b>抢空投</b>集齐 6 个空投信标后守住撤离点；<b>尸王狩猎</b>击杀 4 只尸王。当前目标显示在屏幕上方，屏幕边的箭头和大地图（点小地图 / 按 M）指路。所有人同时倒下就失败。丧尸会一路追着离它最近的人，挡路的墙会被砸开。</details>
       <details><summary>丧尸</summary>游荡者、疾跑者、攀爬者（翻墙）、喷吐者（吐酸）、重锤（拆墙）、巨尸（血月），还有成群的尸犬、贴地的爬行尸、死了会炸开（连墙一起炸）的爆尸、会尖叫让周围丧尸发狂并引来更多丧尸的尖叫者、正面打不动的防暴尸（绕到侧面后面，或者用狙击枪、弩、火、炸药）。</details>
       <details><summary>武器和装备</summary>每把枪有自己的用处（切枪时会提示一句）：<b>手枪</b>子弹无限、准，伤害最低；<b>霰弹枪</b>近身清群；<b>步枪</b>持续火力；<b>狙击枪</b>打精英，穿 5 只；<b>弩</b>几乎没声音、钉住丧尸；<b>喷火器</b>堵门，火会传；<b>榴弹发射器</b>炸一片。<br><b>快捷武器</b>：在「装备」（电脑按 <kbd>I</kbd>，触屏拖武器键选「装备…」）里选 4 把放进快捷栏，电脑 <kbd>1</kbd>–<kbd>4</kbd> 切换、<kbd>Z</kbd> 切回上一把。<br><b>近战</b>：刀（右键 / <kbd>V</kbd>）。<br><b>枪怎么来</b>：手枪、霰弹枪、弩开局就有；其余的搜东西时找<b>蓝图</b>（大约 7%，最多 16 次必出，便宜的先出），找到就自动造好，人人一把、带一些弹药。载具也一样：找到蓝图就自动造好。商店只卖弹药、医疗包、手雷、载具维护、合体胶囊和装改装图纸；右上角「一键买满」把能补的都补满（材料不够时每样轮着买）；每样商品旁的绿色「买满」只把这一样补满（胶囊是做满 10 个）。逛商店时被打，标题旁的血量会闪红、显示掉了多少血。<br><b>手雷</b>：电脑按住 <kbd>G</kbd> 会在光标处显示落点圈（爆炸范围），松开扔；触屏点一下自动扔向射程内最大的尸堆，拖动手雷键放落点圈，松手扔。</details>
       <details><summary>商店</summary>在任何建筑里（或营地）按 <kbd>C</kbd> / 点「商店」。分四栏：<b>武器 · 弹药</b>（一把枪和它的子弹在同一张卡上）、<b>道具</b>（四种手雷、医疗包）；放置类道具不在商店，见下面「道具」、<b>载具</b>、<b>强化</b>。材料全队共用，买到的东西归你。</details>
       <details><summary>道具（建造）</summary>按 <kbd>B</kbd> / 点「道具」拿出道具栏：<b>墙、地板、梯子、门、掩体（木板路障 / 射击栅栏）、陷阱（铁丝网 / 地雷）、炮塔（机枪 / 霰弹 / 狙击）、跳板</b>，同类的合在一格——<b>再点一次同一格（或点上面的小条）换材料</b>，比如木墙 → 砖墙 → 钢墙。放下去不分朝向：梯子会自己贴到能爬上去的那面墙。指哪放哪，按住拖动放一排；放一个扣一份材料，右键 / 「拆除」拆掉退一半。墙、地板、梯子、门只能在营地周围的黄框里放（尸城求生哪都能放）；<b>掩体、陷阱、地雷、机枪塔、探照灯、跳板哪都能放</b>（尸城求生里掩体、陷阱、炮塔要先找到蓝图；墙、地板、门、梯子都不用）。方块要有支撑，断了会连锁坍塌。楼上最外圈的墙是半人高的矮墙，能探身往下打。<br><b>跳板</b>：踩上去把你朝走的方向弹出约 5 格，前面有矮楼顶（最多高 2 层）就弹上去，用一次就没——被围住时的逃生道具。</details>
-      <details><summary>载具</summary><b>自行车</b>快 70%，没有发动机（攻楼时不会吵醒楼里的丧尸，别的车会），泥地不减速；骑着开枪射速不降、伤害 +15%，骑起来时 40% 的攻击能闪开；<b>摩托车</b>快 90%，后座带一个队友；<b>货运三轮</b>坐在车上就能搜东西（够得更远、时间减半、材料 +50%）；<b>装甲车</b>车里的人（含后座）受到的伤害只剩 30%，3 秒没挨打每秒回 4 血，撞丧尸 70 伤害并撞倒，后座带一个队友、从射击孔开枪射速不降；<b>旋翼机</b>会飞，越过屋顶和尸群（丧尸咬不到，喷吐者还能打到），只能在地面或楼顶起飞（头顶不能有屋顶），一箱油飞 60 秒，没满随时能加（商店「载具」栏一键加满，或在有屋顶的房间里按 <kbd>F</kbd>），飞着用机头下的机枪打（机上自己的子弹，商店「武器 · 弹药」里买，最多存 500 发），手里的枪不能用，手雷能扔；后座能带一个队友（上去后旋翼空转约 1 秒，队友这时按 <kbd>T</kbd> 上来），后座的人能开枪；再按 <kbd>T</kbd> 降落，没油会自己降落；<b>坦克</b>自带炮塔，开火打炮弹（打到哪炸到哪，120 伤害、半径 2.3，1.6 秒一发；炮弹在商店「武器 · 弹药」栏买，车里最多 200 发），受到的伤害只剩 20%，撞开丧尸，但慢、太大进不了楼（有屋顶的地方开不进去）。所有载具都能直接压过石头、栅栏、碎石、废铁、木头堆和垃圾（车身颠一下、在上面时速度 80%），撞到树干会顺着滑过去，不会被卡住；房屋墙、两格高的墙、土台边和水还是过不去（土台要走坡道）。<b>变形成机甲</b>：骑车时按 <kbd>X</kbd>（触屏：骑车时「刀」键变成「变形」），1 秒后载具站起来变成机甲，再按变回。每种载具一台：自行车→疾风（最快，机枪不用换弹、浮游炮放 10 台悬浮机枪）、摩托→赤刃（臂刃下劈、冲斩）、三轮→工蜂（一次扔 3 个快递、快递雨倾泻 36 个，能搜刮）、装甲车→铁卫（矮壮长臂：左拳、右拳捶地，第三下射出火箭拳炸一片，掀地把周围 7 格的丧尸掀飞，最耐打）、旋翼机→苍隼（火箭弹，技能键起飞 / 降落一直飞，飞着一次齐射 3 发）、坦克→重炮（手臂炮、齐射用炮弹）。机甲会把路上的石头、灌木、栅栏踩平。开火 = 出拳，手雷键 = 技能；装甲打光或电用完会变回载具，装甲和电下车后慢慢恢复，商店「载具」栏能马上修好 / 充满；屋顶下站不起来。在商店「载具」栏或「装备」里选一辆当默认：<kbd>T</kbd> / 点「载具」就上这辆，再按下车；<kbd>Shift</kbd>+<kbd>T</kbd> / 长按「载具」换车。车上也能开枪，只是射速慢（司机 40%、后座 70%；自行车 80%），准度不变。<br><b>怪兽</b>：第 5 夜起隔夜出现（第 11 夜起两只），血很厚，每种有自己的大招，放之前地上会有红色范围提示、身上发光——<b>裂颚兽</b>喷酸（扇形）、<b>钢尾兽</b>甩尾（一圈）或低头冲锋（一条线）、<b>掘地兽</b>钻地从你脚下冒出来还带爬行尸。蓄力时用震地、爆破手雷等把它震晕能打断。</details>
+      <details><summary>载具</summary><b>自行车</b>快 70%，没有发动机（攻楼时不会吵醒楼里的丧尸，别的车会），泥地不减速；骑着开枪射速不降、伤害 +15%，骑起来时 40% 的攻击能闪开；<b>摩托车</b>快 90%，后座带一个队友；<b>货运三轮</b>坐在车上就能搜东西（够得更远、时间减半、材料 +50%）；<b>装甲车</b>车里的人（含后座）受到的伤害只剩 30%，3 秒没挨打每秒回 4 血，撞丧尸 70 伤害并撞倒，后座带一个队友、从射击孔开枪射速不降；<b>旋翼机</b>会飞，越过屋顶和尸群（丧尸咬不到，喷吐者还能打到），只能在地面或楼顶起飞（头顶不能有屋顶），一箱油飞 150 秒，没满随时能加（商店「载具」栏一键加满，或在有屋顶的房间里按 <kbd>F</kbd>），飞着用机头下的机枪打（机上自己的子弹，商店「武器 · 弹药」里买，最多存 500 发），手里的枪不能用，手雷能扔；后座能带一个队友（上去后旋翼空转约 1 秒，队友这时按 <kbd>T</kbd> 上来），后座的人能开枪；再按 <kbd>T</kbd> 降落，没油会自己降落；<b>坦克</b>自带炮塔，开火打炮弹（打到哪炸到哪，120 伤害、半径 2.3，1.6 秒一发；炮弹在商店「武器 · 弹药」栏买，车里最多 200 发），受到的伤害只剩 20%，撞开丧尸，但慢、太大进不了楼（有屋顶的地方开不进去）。所有载具都能直接压过石头、栅栏、碎石、废铁、木头堆和垃圾（车身颠一下、在上面时速度 80%），撞到树干会顺着滑过去，不会被卡住；房屋墙、两格高的墙、土台边和水还是过不去（土台要走坡道）。<b>变形成机甲</b>：骑车时按 <kbd>X</kbd>（触屏：骑车时「刀」键变成「变形」），1 秒后载具站起来变成机甲，再按变回。每种载具一台：自行车→疾风（最快，机枪不用换弹、浮游炮放 10 台悬浮机枪）、摩托→赤刃（臂刃下劈、冲斩）、三轮→工蜂（一次扔 3 个快递、快递雨倾泻 36 个，能搜刮）、装甲车→铁卫（矮壮长臂：左拳、右拳捶地，第三下射出火箭拳炸一片，掀地把周围 7 格的丧尸掀飞，最耐打）、旋翼机→苍隼（火箭弹，技能键起飞 / 降落一直飞，飞着一次齐射 3 发）、坦克→重炮（手臂炮、齐射用炮弹）。机甲会把路上的石头、灌木、栅栏踩平。开火 = 出拳，手雷键 = 技能；装甲打光或电用完会变回载具，装甲和电下车后慢慢恢复，商店「载具」栏能马上修好 / 充满；屋顶下站不起来。在商店「载具」栏或「装备」里选一辆当默认：<kbd>T</kbd> / 点「载具」就上这辆，再按下车；<kbd>Shift</kbd>+<kbd>T</kbd> / 长按「载具」换车。车上也能开枪，只是射速慢（司机 40%、后座 70%；自行车 80%），准度不变。<br><b>怪兽</b>：第 5 夜起隔夜出现（第 11 夜起两只），血很厚，每种有自己的大招，放之前地上会有红色范围提示、身上发光——<b>裂颚兽</b>喷酸（扇形）、<b>钢尾兽</b>甩尾（一圈）或低头冲锋（一条线）、<b>掘地兽</b>钻地从你脚下冒出来还带爬行尸。蓄力时用震地、爆破手雷等把它震晕能打断。</details>
       <details><summary>白天和永久任务</summary>出门砍树（木材）、采石（砖石），搜汽车、补给箱和废墟瓦砾（钢材、零件、弹药），离家越远收获越多；回来盖楼；在任何建筑里（或营地工作台）都能造枪、买弹药（按 C / 点「商店」）。河上只有两座桥，丧尸也只能从桥上过河。每 5 夜一次血月。<br>右上角「任务」小条点开是永久任务（击杀、搜索、建造、砍树采石、手雷击杀、整夜无人倒下……），每完成一档拿一个永久提升：生命上限、背包（弹药上限）、医疗包上限、手雷上限、复活次数。</details>
       <details><summary>飞行丧尸和能力者</summary>第 2 夜起有<b>尸鸦</b>群：飞过墙和屋顶在头顶盘旋，尖叫一声后朝地上红圈俯冲（走开就扑空），有时会沿一条红线低空扫过来（往旁边躲）；第 3 夜起混着大个的<b>尸鹫</b>，在高处往你要走到的地方丢酸液（红圈，别停在里面）；第 4 夜起有<b>尸蝠</b>，咬到可能扒在你身上吸血，用刀把它打下来。<b>尸翼弓手</b>（第 3 夜起）站得远远地拉弓：一条红线瞄着你，锁定后闪一下就放箭——锁定后侧移躲开、躲到墙后、举着防暴盾正面挡，或者趁它瞄的时候打它一下就打断了。<b>腐液水母</b>（第 4 夜起）慢慢飘过来，鼓起来后往紫圈里吐一团粘液，地上留一滩紫色粘液，走进去会变慢、机甲会被拖住——走出紫圈，或者趁它鼓着打它，它会炸在自己下面。<b>石像鬼</b>（第 5 夜起）平时是石头（只吃三成伤害），飞高后朝红圈俯冲砸地（击退、机甲会硬直）——躲开红圈，它砸完会卡在地上将近 2 秒，裂缝发光，这时打它伤害 ×1.5。躲进有屋顶的楼里它们就够不着。第 3 夜起每晚有<b>能力者</b>（头顶有名字），每个都有破解办法，破解后它会露出<b>破绽</b>（黄色标签，几秒内受到双倍伤害）：<b>闪影者</b>瞬移到你身后（紫光），出现后有一拍才砍——这时打它就能反击，或者马上走开让它砍空；<b>唤尸者</b>会躲着你、从地下叫丧尸，追上去打，叫的时候打够伤害就打断，它死了叫出来的也跟着倒；<b>护盾者</b>给周围丧尸套护盾，站进护盾里打才打得动，但它会把里面的人震出去（红圈），震之前狠打它能连护盾一起打碎，爆破弹也能；<b>隐身者</b>摸过来时地上有淡淡的红点，偷袭前会闪一下——转身面对它（或打它）就能反击，背对就挨刀。打死能力者掉零件、钢材和特殊手雷。</details>
-      <details><summary>蓝图与改装</summary>商店里的<b>「蓝图」</b>页列出这个模式的全部蓝图：绿色 ✓ 是已经有了，黄色 ◆ 是找到了还没装，灰色是还没找到；最上面是总进度。新开一局时在「模式 / 地图」里选 <b>2 种开局载具</b>（默认自行车 + 货运三轮），其它载具要找到它的<b>蓝图</b>才能造（尸城求生照旧用它自己的载具 / 建筑蓝图，但机甲、枪械、战甲图纸一样会搜到）。搜箱子 / 车 / 柜子时偶尔会翻出蓝图（大约二十个里有一张）：<b>载具蓝图</b>找到就解锁；<b>机甲强化图纸</b>和<b>枪械改装图纸</b>要在商店里花钢材和零件装上，每种最多 3 级，每一级都能在模型上看到变化，每台机甲各有一套：疾风 护甲套件 → 双联机枪 + 推进器 → 极速尾翼；赤刃 大铠 → 燃烧的妖刀 + 旗指物 → 新月前立 + 鬼火；工蜂 安全帽 → 快递无人机 → 蜂后翅膀；铁卫 塔盾 → 液压重拳 → 金角；苍隼 流线座舱 → 腰挂导弹 → 光翼 + 尾羽；重炮 反应装甲 → 主炮 → 雷达。第 1 级更耐打，第 2 级更痛，第 3 级两样都再加。枪：1 级扩容弹匣（弹匣 ×1.4，枪身变橄榄绿）→ 2 级双持（左手再拿一把，一次 2 发、每发 ×0.6，枪身变蓝、青色弹道）→ 3 级进化成终极形态（金色，弹匣 ×1.7，双持每发 ×0.55）：手枪 = 两台悬浮无人机跟着你打，你停手时它们自己打附近的丧尸；霰弹枪 = 右肩霰弹炮；步枪 = 肩扛重机枪；狙击枪 = 电磁轨道炮（一条线全打穿、无视防暴盾）；弩 = 分裂弩箭（飞出 3.5 格后散成 5 支）；喷火器 = 长龙火鞭（13 格长的火线，甩动瞄准就能横扫，扫过的地面烧一会儿）；榴弹发射器 = 背部火箭巢（每次再打 2 枚火箭）。<br><b>等身战甲</b>：图纸里还有六件战甲（头盔、胸甲、肩甲、护臂、腿甲、动力背包），谁在商店里「穿上」就归谁（自己已有的留给队友），每件花钢材 18、零件 14：头盔视野 +3 格、受伤 −5%，胸甲受伤 −20%，肩甲被击退减半、受伤 −8%，护臂换弹快 25%、射速 +10%，腿甲步行快 12%，动力背包生命上限 +40、4 秒没挨打就每秒回 3 血；穿齐六件受伤再 −10%、怪兽和能力者打你再 −15%（全套合计约少挨 37% 的伤害，打怪兽约少 47%），战甲上的光纹全亮。穿了哪件，人物身上就多哪件。另外，弹匣打空会自动换弹。</details>
+      <details><summary>蓝图与改装</summary>商店里的<b>「蓝图图鉴」</b>页列出这个模式的全部蓝图：绿色 ✓ 是已经有了，黄色 ◆ 是找到了还没装，灰色是还没找到；最上面是总进度。新开一局时在「模式 / 地图」里选 <b>3 种开局载具</b>（默认货运三轮 + 摩托 + 旋翼机），其它载具要找到它的<b>蓝图</b>（找到就自动造好，人人都有，不用去商店）（尸城求生开局也有三轮、摩托、旋翼机，其它照旧用它自己的载具 / 建筑蓝图，但机甲、枪械、战甲图纸一样会搜到）。搜箱子 / 车 / 柜子时偶尔会翻出蓝图（大约二十个里有一张）：<b>载具蓝图</b>找到就自动造好；<b>机甲强化图纸</b>和<b>枪械改装图纸</b>要在商店里花钢材和零件装上，每种最多 3 级，每一级都能在模型上看到变化，每台机甲各有一套：疾风 护甲套件 → 双联机枪 + 推进器 → 极速尾翼；赤刃 大铠 → 燃烧的妖刀 + 旗指物 → 新月前立 + 鬼火；工蜂 安全帽 → 快递无人机 → 蜂后翅膀；铁卫 塔盾 → 液压重拳 → 金角；苍隼 流线座舱 → 腰挂导弹 → 光翼 + 尾羽；重炮 反应装甲 → 主炮 → 雷达。第 1 级更耐打，第 2 级更痛，第 3 级两样都再加。枪：1 级扩容弹匣（弹匣 ×1.4，枪身变橄榄绿）→ 2 级双持（左手再拿一把，一次 2 发、每发 ×0.6，枪身变蓝、青色弹道）→ 3 级进化成终极形态（金色，弹匣 ×1.7，双持每发 ×0.55）：手枪 = 两台悬浮无人机跟着你打，你停手时它们自己打附近的丧尸；霰弹枪 = 右肩霰弹炮；步枪 = 肩扛重机枪；狙击枪 = 电磁轨道炮（一条线全打穿、无视防暴盾）；弩 = 分裂弩箭（飞出 3.5 格后散成 5 支）；喷火器 = 长龙火鞭（13 格长的火线，甩动瞄准就能横扫，扫过的地面烧一会儿）；榴弹发射器 = 背部火箭巢（每次再打 2 枚火箭）。<br><b>等身战甲</b>：图纸里还有六件战甲（头盔、胸甲、肩甲、护臂、腿甲、动力背包），谁在商店里「穿上」就归谁（自己已有的留给队友），每件花钢材 18、零件 14：头盔视野 +3 格、受伤 −5%，胸甲受伤 −20%，肩甲被击退减半、受伤 −8%，护臂换弹快 25%、射速 +10%，腿甲步行快 12%，动力背包生命上限 +40、4 秒没挨打就每秒回 3 血；穿齐六件受伤再 −10%、怪兽和能力者打你再 −15%（全套合计约少挨 37% 的伤害，打怪兽约少 47%），战甲上的光纹全亮。穿了哪件，人物身上就多哪件。另外，弹匣打空会自动换弹。</details>
       <details><summary>机甲被控制</summary>机甲打得更狠、更扛打，但大块头和特殊丧尸会想办法困住它（只对机甲 / 神兽有效，步行不受影响），每种都有预警、也都有办法：<b>硬直</b>（重锤震地 / 冲撞、怪兽甩尾 / 冲锋 / 扑击 / 巨石 / 钻出、翼龙俯冲；0.6–1 秒不能动也不能出招）——看到地上的红圈和冲撞预警就走开；<b>减速</b>（喷吐者酸液、裂颚兽酸息、毒液尸王的毒池）——离开酸液；<b>破甲</b>（防暴尸、钢尾兽甩尾；6 秒内机甲挨打 +25%）——先打掉它；<b>扒住</b>（攀爬者跳到机甲上，最多 3 只，每只慢 15% 还一直挠装甲）——普攻甩掉一只，放技能 / 变形 / 进化全部甩掉。同一种控制 5 秒内再中只有一半时间；进化成神兽的瞬间解除所有控制。被控制时机甲头顶会写出来。<br>步行和开车：丧尸要贴着你一小会儿（约 0.45 秒）才咬得到，从旁边擦过、开着车冲过去都不会挨咬。</details>
       <details><summary>双人合体</summary>所有模式规则一样。两个人都在机甲形态、离得够近（4.5 格内）时，一个人按 <b>J</b>（触屏点「合体」）请求，另一个人 8 秒内也按 J，或点屏幕中间弹出的「同意合体」（触屏右下角的武器键这时也会发金光、写「同意」；不想合就点「不了」，对方会收到）就合体：先请求的那台做本体（×1.15，同种 ×1.25），另一台跳到空中拆开，零件一件件扣到本体身上（分离式盔甲）——<b>疾风</b>：加特林装到本体空着的那只手上（换掉拳头），车轮变成小腿上的轮滑（合体不减速），红围巾、天线；<b>赤刃</b>：太刀从护臂里伸出来变成臂刃，大袖、新月前立、草摺；<b>工蜂</b>：唯一整台缩小，坐在本体空手那边的肩膀上扔快递（两台工蜂合体时不坐肩：一双腿上两个上半身，背后再伸出一对手臂举着快递，脚踩风火轮）；<b>铁卫</b>：竖着的大塔盾（近处举起来砸，远处像回旋镖扔出去再飞回来；盾在手上时正面挨打 ×0.6），重肩甲、胸甲、护膝；<b>苍隼</b>：背后的翅膀、尾翼、小腿喷口；<b>重炮</b>：两门肩炮、反应装甲（挨打再 ×0.9）、测距镜。<br><b>驾驶</b>：移动 + 本体主手的普攻；<b>炮手</b>：零件那只手 / 肩炮 / 翅膀的普攻（自己瞄，副手在本侧能转 ±120°，打身后会变成反手招）+ <b>合体技</b>：每种组合一个专属融合技（比如疾风 + 赤刃「浮游刃阵」、铁卫 + 重炮「地震炮」），两台同种合体时大招变异（「满天星」「修罗六连斩」「蜂王巢」「不动明王」「流星雨」「攻城炮」），冷却 18 秒（变异 22 秒），放的时候两人普攻暂停。<br><b>带苍隼</b>：和疾风 / 赤刃 / 工蜂（或两台苍隼）合体，两人打中丧尸会攒「翼能」，满了自动起飞 4 秒（赤刃挥出刀光波、疾风低空扫射、工蜂从天上砸快递），然后俯冲到驾驶瞄准的地方放落地技；和铁卫 / 重炮合体太重飞不起来，翅膀改成滑行（×1.05），苍隼那边每第 4 下扇出一道旋风把丧尸吸成一团。<br>按 <b>K</b>（触屏点「换手」）两人交换驾驶和炮手。两台的装甲合成一条（总量 ×0.9，同种 ×1.035），挨打再 ×0.8，打丧尸伤害 ×1.2（同种 ×1.35），驾驶员和炮手都不会受伤；按 <b>X</b> 或再按 J 解除，各自按剩下的比例分回装甲；合体装甲被打穿就散开，两台都要修。任何一台没电也会解除。合体胶囊只在单人时掉落和使用。</details>
       <details><summary>合体胶囊（不用队友也能合体）</summary>在 <b>商店 → 合体胶囊</b> 里用材料合成<b>合体胶囊</b>（每个 15 钢材 + 12 零件，只能合成你已经有的机甲，每种最多带 10 个；双人时也能用，但只合体 15 秒，而且同一时间只能有一台合体机甲），每个装着一台机甲。在机甲形态、旁边没有能合体的队友时按 <b>J</b>（触屏点武器键「合体 · 胶囊」）：那台机甲装在胶囊里从天而降，砸进你的机体变成模块，合体 30 秒（双人 15 秒）。合体装甲 = (你现在的装甲 + 胶囊机甲满装甲) × 0.9，伤害 ×1.2，名字、模块外观和双人合体一样。整台都归你控制：<b>开火</b>时本体和模块两种普攻一起打你瞄的地方（各有各的冷却），<b>G</b> 放合体技（两台的技能一起）。时间到、没电、装甲打穿或按 X / J 就解除。商店 → 合体胶囊 里能看到每种带了几个，点「先用」换下一个要用的。</details>
@@ -829,7 +830,7 @@ body:not(.touch) #hTL .items{flex-wrap:wrap;gap:1px 10px}body:not(.touch):not([d
 </div>
 <div id="over" class="modal hidden">
   <div class="card"><h2 id="oT">失败</h2><div id="oWhy" style="font-size:16px"></div><div class="stats" id="oStats"></div>
-    <div class="btns"><button id="oAgain" class="primary">再来一局</button><button id="oLobby" class="hidden">回到房间</button><button id="oEndless" class="hidden">继续无尽守夜</button></div>
+    <div class="btns"><button id="oLoad" class="primary hidden">读取存档</button><button id="oAgain" class="primary">再来一局</button><button id="oLobby" class="hidden">回到房间</button><button id="oEndless" class="hidden">继续无尽守夜</button></div>
     <div class="btns"><button id="oTitle" class="ghost">返回标题</button><button id="oHub" class="ghost hidden">返回游戏厅</button></div>
   </div>
 </div>
@@ -5098,7 +5099,7 @@ const VEH = [null,
   { k: 'moto', name: '摩托车', vis: 18,  spd: 1.9, seats: 2, noise: 6, tag: '最快：走得快 90%，后座能带一个队友；发动机响，攻楼时会吵醒附近楼里的丧尸' },
   { k: 'cargo', name: '货运三轮', vis: 17,  spd: 1.45, search: 1, noise: 5, tag: '搜刮用：坐在车上就能搜（够得更远、时间减半），搜到的材料 +50%' },
   { k: 'armor', name: '装甲车', vis: 13,  spd: 1.3, seats: 2, armor: 0.3, ram: 1, heal: 4, port: 1, noise: 8, /* (round 36n) armour 0.35 → 0.3, heals, protects the back seat too, rams hard */ tag: '保护用：车里的人（含后座）受到的伤害只剩 30%；3 秒没挨打就每秒回 4 血（移动医疗站）；撞击 70 伤害并撞倒丧尸；后座能带一个队友，从射击孔开枪射速不降' },
-  { k: 'gyro', name: '旋翼机', vis: 26,  spd: 1.9, fly: 1, fuel: 60, seats: 2, gun: 'chin', noise: 9, tag: '会飞：越过屋顶和尸群。只能从地面或楼顶起飞（头顶不能有屋顶）；一箱油飞 60 秒，没满就能加：商店「载具」栏一键加满，或在有屋顶的房间里按 F；飞着用机头下的机枪打（机上自己的子弹，商店里买），手里的枪不能用；后座能带一个队友，队友能开枪' }, // (round 29)
+  { k: 'gyro', name: '旋翼机', vis: 26,  spd: 1.9, fly: 1, fuel: 150, /* (round 51) 60 → 150: the long-range one (the fighter jet is the fast one) */ seats: 2, gun: 'chin', noise: 9, tag: '会飞：越过屋顶和尸群。只能从地面或楼顶起飞（头顶不能有屋顶）；一箱油飞 150 秒，没满就能加：商店「载具」栏一键加满，或在有屋顶的房间里按 F；飞着用机头下的机枪打（机上自己的子弹，商店里买），手里的枪不能用；后座能带一个队友，队友能开枪' }, // (round 29)
   { k: 'tank', name: '坦克', vis: 16,  spd: 1.0, armor: 0.2, ram: 1, gun: 'cannon', outdoor: 1, noise: 10, tag: '自带炮塔：开火打炮弹（落点爆炸 120，半径 2.3），炮弹商店里买；受到的伤害只剩 20%，撞开丧尸；慢，太大进不了楼' }, // (round 31)
 ];
 const NVEH = VEH.length - 1;
@@ -5136,7 +5137,8 @@ const EVO = [null,
 ];
 /* (round 38i/j) blueprints outside 尸城求生: a new run starts with two vehicles of your choice; searching now and then turns up a blueprint (about one in 20, no counter shown): a vehicle (unlocked at once), a mech upgrade or a gun upgrade (installed in the shop with materials; each level visibly changes the model) */
 const VKEY = k => VEH.findIndex(v => v && v.k === k);
-const VSTART = ['bike', 'cargo'];
+const VSTART = ['cargo', 'moto', 'gyro']; /* (round 51) every run starts with these three (was a pick of 2: bike + cargo); 尸城求生 too */
+const VSTART_N = 3;
 const bpOn = () => !!(W && W.vbp) && !(typeof isSiege === 'function' && isSiege());
 const upgOn = () => !!W && (bpOn() || (typeof isSiege === 'function' && isSiege())); /* (round 39) mech / gun / armour blueprints drop in every mode (尸城求生 keeps its own vehicle blueprints) */
 const vbpMask = () => W && W.vbp ? W.vbp.reduce((m, k) => m | 1 << VKEY(k), 0) : 126;
@@ -5177,7 +5179,7 @@ const gCap = t => t ? BAL.gnCap : BAL.nadeCap;
 // blueprints (尸城求生): what you can build / make from the start, and what has to be found first
 const START_GUNS = [0, 1, 4]; /* (round 48) everyone starts with the pistol, the shotgun and the crossbow */
 const BP_BASE = [1, 2, 3, 4, 5, 6, 7, 53, 56]; /* (round 39) sandbags retired; (round 40e) every wall / floor / door is free: brick + steel walls and steel floor moved here */
-const BP_LIST = [8, 9, 51, 52, 57, 59, 'bike', 'moto', 'cargo', 'armor', 'gyro', 'tank'];
+const BP_LIST = [8, 9, 51, 52, 57, 59, 'bike', 'armor', 'tank']; /* (round 51) moto / cargo / gyro are start vehicles now */
 const bpName = k => typeof k === 'number' ? B[k].name : (VEH.find(v => v && v.k === k) || { name: k }).name;
 const SLAB_BRIDGE = 11; // slab id for the pre-built bridges (not buildable)
 defB(11, { key: 'bridge', slab: 1, nat: 1, col: '#7e5a36' });
@@ -5240,7 +5242,7 @@ const ZT = {
   shade: { name: '隐身者', hp: 420, spd: 1.5, r: 0.35, h: 1.6, dmg: 12, bdmg: 10, cd: 0.9, sc: 1.55, look: 'walker', skin: '#50505e', elite: { k: 'cloak', cd: 6, col: '#c0c0e0', tip: '隐身摸到你身边偷袭，留意空气里的扭曲，附近炸一下就现形' } },
 };
 const ELITES = ['blinker', 'caller', 'warden', 'shade'];
-const BUILD_TAG = '第 50 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
+const BUILD_TAG = '第 51 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
 // aim assist (SET.assist): fire-button lock range (x weapon range), lock-on time before it fires, spread while auto-aimed, mouse/finger magnet
 const PORT = 1.25; // firing port: your own shots pass a wall / door you built if it is this close to you
 const ASSIST = [{ name: '关', range: 0, acq: 0, spread: 1, mag: 0 }, { name: '标准', range: 0.75, acq: 0.3, spread: 1.5, mag: 1 }, { name: '强', range: 1, acq: 0, spread: 1, mag: 1 }];
@@ -6388,7 +6390,7 @@ function mkPlayer(i, name) {
     i, name, x: RADIO_XY[0] - 0.5 + i * 2, y: RADIO_XY[1] + 0.5 + i, L: 0, z: 0, r: 0.28, h: 1.0, vx: 0, vy: 0, kbx: 0, kby: 0, aim: -Math.PI / 2, aimPt: null,
     hp: BAL.pMaxHp, maxHp: BAL.pMaxHp, arm: 0, down: false, downT: 0, dead: false, gone: false,
     wpn: 1, owned: WPN.map((w, k) => START_GUNS.includes(k) ? 1 : 0), mag: WPN.map((w, k) => k === 0 ? 12 : k === 1 ? 6 : k === 4 ? w.mag : 0), ammo: WPN.map((w, k) => k === 1 ? w.start : k === 4 ? w.loot * 2 : 0), /* (round 48) + the crossbow */ bloom: 0, reloadT: 0, reloadW: 0, fireCD: 0, shoveCD: 0, shoveT: 0,
-    nades: 2, meds: 2, gn: [1, 1, 1], gt: 0, lives: 3, fuel: 60, land: false, gam: 0, gcd: 0, shl: 0, mform: 0, mtr: 0, mto: 0, mh: [], bat: 120, mcd: 0, medT: 0, selfRev: false, useT: 0, useK: '', build: false, sel: 1, demo: false, sdir: 3, veh: 0, vehs: 0, shield: 0, melee: 0,
+    nades: 2, meds: 2, gn: [1, 1, 1], gt: 0, lives: 3, fuel: 150, land: false, gam: 0, gcd: 0, shl: 0, mform: 0, mtr: 0, mto: 0, mh: [], bat: 120, mcd: 0, medT: 0, selfRev: false, useT: 0, useK: '', build: false, sel: 1, demo: false, sdir: 3, veh: 0, vehs: 0, shield: 0, melee: 0,
     inp: { mx: 0, my: 0, fire: 0, use: 0 }, kills: 0, hurtT: 0, anim: 0, emptyT: 0, ready: false, recoilT: 0,
   };
 }
@@ -6399,7 +6401,7 @@ function newWorld(seed, names, diff, mode) {
     seed, t: 0, G: m.G, tt: m.tt, blk: m.blk, bhp: m.bhp, slab: m.slab, shp: m.shp, bdir: m.bdir, stab: new Int8Array(NC), srch: new Set(),
     radio: { x: m.radio.x, y: m.radio.y }, bench: m.bench, tasks: [], tkv: 0, clean: true,
     p: names.map((n, i) => mkPlayer(i, n)), zs: [], proj: [], zid: 1, gid: 0,
-    phase: 'day', clock: BAL.dayLen[0], dayLen: BAL.dayLen[0], night: 0, res: Object.assign({}, BAL.startRes), upg: BAL.upgStart, kills: 0, vbp: (typeof SET !== 'undefined' && Array.isArray(SET.vstart) && SET.vstart.length === 2 && SET.vstart.every(k => VKEY(k) > 0) ? SET.vstart : VSTART).slice(), bpN: 0, bps: [], mlv: [0, 0, 0, 0, 0, 0, 0], wlv: WPN.map(() => 0), /* (round 38i/j) */
+    phase: 'day', clock: BAL.dayLen[0], dayLen: BAL.dayLen[0], night: 0, res: Object.assign({}, BAL.startRes), upg: BAL.upgStart, kills: 0, vbp: (typeof SET !== 'undefined' && Array.isArray(SET.vstart) && SET.vstart.length === VSTART_N && SET.vstart.every(k => VKEY(k) > 0) ? SET.vstart : VSTART).slice(), bpN: 0, bps: [], mlv: [0, 0, 0, 0, 0, 0, 0], wlv: WPN.map(() => 0), /* (round 38i/j) */
     spawnQ: [], nightT: 0, strayT: 8, diff, D: BAL.diff[diff] || BAL.diff.normal, rng: mulberry(seed ^ 0x9e3779b9), seq: 0,
     dirty: new Set(), endless: false, over: null, stats: { built: 0, lost: 0 }, navDirty: true, ver: 1,
     ff: { rw: new Float32Array(NC), rc: new Float32Array(NC), pw: new Float32Array(NC), pc: new Float32Array(NC), rT: 0, pT: 0 },
@@ -7377,7 +7379,7 @@ function endGame(kind, why) {
   if (W.over || W.demo) return;
   W.over = kind; W.phase = kind;
   lsSet('best', Math.max(lsGet('best', 0), kind === 'win' ? W.night : W.night - 1));
-  if (NETROLE !== 'guest') clearSave(); // the run is over
+  if (NETROLE !== 'guest' && kind === 'win') clearSave(); // (round 51) won: the run is over; lost: the last save stays so you can go back to it
   emit({ k: 'over', v: kind, why, n: W.night, kills: W.kills, pk: W.p.map(p => p.kills), built: W.stats.built });
 }
 
@@ -9338,7 +9340,7 @@ MODES.siege = { name: '尸城求生', icon: '🏚', map: 'town', timed: 1, anyBu
 // round 19: the new mode becomes everyone's default once (a later pick on the title screen sticks)
 if (!SET.m19) { SET.mode = 'siege'; SET.map = 'town'; SET.m19 = 1; saveSet(); }
 const isSiege = () => !!(W && W.mode === 'siege');
-const hasBP = k => isSiege() ? BP_BASE.includes(k) || !!(W.obj && W.obj.bp && W.obj.bp.includes(k)) : typeof k !== 'string' || !W.vbp || W.vbp.includes(k); /* (round 38i) outside 尸城求生 only vehicles need one (an old save without W.vbp has them all) */
+const hasBP = k => isSiege() ? BP_BASE.includes(k) || VSTART.includes(k) || !!(W.obj && W.obj.bp && W.obj.bp.includes(k)) : typeof k !== 'string' || !W.vbp || W.vbp.includes(k); /* (round 38i) outside 尸城求生 only vehicles need one (an old save without W.vbp has them all) */
 // a zombie put straight onto a cell (during world setup the edge spawn lists don't exist yet)
 function putZombie(k, x, y, L) { const keep = W.edges; W.edges = { 0: [[x, y, L]] }; const z = spawnZombie(k, 0); W.edges = keep; z.x = x + 0.3 + rand() * 0.4; z.y = y + 0.3 + rand() * 0.4; z.L = L; z.z = surfZ(z.x, z.y, L); return z; }
 const sleeperKind = () => { const r = rand(); return r < 0.12 ? 'crawler' : r < 0.2 ? 'runner' : r < 0.26 ? 'bloater' : r < 0.31 ? 'spitter' : r < 0.35 ? 'armored' : r < 0.38 ? 'screamer' : r < 0.4 ? 'brute' : r < 0.44 ? 'climber' : 'walker'; };
@@ -9406,7 +9408,7 @@ Object.assign(MODES.siege, {
   hud() {
     const O = W.obj, c = O.occ.filter(q => q.c).length;
     if (W.phase === 'night') { const L = BAL.nightMin(W.night); return { t: '第 ' + W.night + ' 夜 · 天亮还有 ' + fmtT(L - W.nightT), s: '躲进清理过的楼，封门封窗、埋雷、架机枪塔，撑到天亮', p: W.nightT / L }; }
-    return { t: '尸占区 已清 ' + c + '/' + O.occ.length + ' · 蓝图 ' + BP_LIST.filter(k => O.bp.includes(k)).length + '/' + BP_LIST.length + '（商店 → 蓝图 看全部）' + ' · 第 ' + (W.night + 1) + '/' + SIEGE.nights + ' 夜', s: c < O.occ.length ? '红色是丧尸占着的楼：清掉里面的尸群，拿图纸箱，就地搭据点' : '全城都清过了：搜物资、加固据点', p: c / Math.max(1, O.occ.length) };
+    return { t: '尸占区 已清 ' + c + '/' + O.occ.length + ' · 蓝图 ' + BP_LIST.filter(k => O.bp.includes(k)).length + '/' + BP_LIST.length + '（商店 → 蓝图图鉴 看全部）' + ' · 第 ' + (W.night + 1) + '/' + SIEGE.nights + ' 夜', s: c < O.occ.length ? '红色是丧尸占着的楼：清掉里面的尸群，拿图纸箱，就地搭据点' : '全城都清过了：搜物资、加固据点', p: c / Math.max(1, O.occ.length) };
   },
   marks() {
     const me = W.p[ME], O = W.obj; let near = -1, nd = 1e9;
@@ -9426,7 +9428,7 @@ function siegeBlueprint(kind, sure) {
   const O = W.obj, left = BP_LIST.filter(k => !O.bp.includes(k));
   if (!left.length || (!sure && !(rand() < (SIEGE.bpOdds[kind] || 0)))) return '';
   const k = left[Math.floor(rand() * left.length)]; O.bp.push(k); objChanged(); syncBP(); /* (round 47) a vehicle blueprint builds it at once */
-  modeSay('找到蓝图：' + bpName(k) + (typeof k === 'number' ? '（道具栏里解锁了）' : '（商店 → 载具 里能造了）'), '#7fd0ff', true);
+  modeSay('找到蓝图：' + bpName(k) + (typeof k === 'number' ? '（道具栏里解锁了）' : ' —— 已经造好，人人都有（I 装备里能设成默认载具）') /* (round 51) */, '#7fd0ff', true);
   return '蓝图·' + bpName(k);
 }
 // gunfire and blasts wake sleepers
@@ -14287,7 +14289,7 @@ function rideKey(pick) {
     if (near && !vehSeats(near)) toast(near.name + ' 骑的' + VEH[near.veh].name + '没有后座（摩托车、装甲车才能带人）');
   }
   if (pick && own.length) { const j = own.indexOf(me.veh), v = own[(j + 1) % own.length]; act('ride', v); toast('载具：' + VEH[v].name + ' · ' + VEH[v].tag); return; }
-  if (own.length || me.pass >= 0 || pillionFor(me)) act('ride'); else toast('还没有载具：在「商店 → 载具」里造（没解锁的要先用蓝图解锁），或者走到队友的摩托 / 装甲车边按 T 坐后座');
+  if (own.length || me.pass >= 0 || pillionFor(me)) act('ride'); else toast('还没有载具：搜东西时找载具蓝图（找到就自动造好），或者走到队友的摩托 / 装甲车边按 T 坐后座'); /* (round 51) */
 }
 function cycleWpn(d) { const me = W.p[ME]; let w = me.wpn; for (let k = 0; k < NW; k++) { w = (w + d + NW) % NW; if (me.owned[w]) break; } if (w !== me.wpn) act('wpn', w); }
 // (round 24) pick the grenade type (touch: the ring over the grenade key; PC: 5–8, Shift+G, or the wheel while holding G)
@@ -15472,9 +15474,9 @@ function bpProgress() {
   // buildings + vehicles: 尸城求生 has its own list; elsewhere only vehicles need one
   if (sg) { const got = W.obj && W.obj.bp || [];
     add('建造', '开局自带 ' + BP_BASE.length + ' 种；其余在图纸箱必掉，其它箱子偶尔掉', BP_BASE.map(k => chip(bpName(k), 'ok', '自带')).join('') + BP_LIST.filter(k => typeof k === 'number').map(k => chip(bpName(k), got.includes(k) ? 'ok' : 'no')).join(''), BP_LIST.filter(k => typeof k === 'number' && got.includes(k)).length, BP_LIST.filter(k => typeof k === 'number').length);
-    add('载具（能变机甲）', '同上；找到就自动造好，人人都有', BP_LIST.filter(k => typeof k === 'string').map(k => chip(bpName(k), got.includes(k) ? 'ok' : 'no')).join(''), BP_LIST.filter(k => typeof k === 'string' && got.includes(k)).length, BP_LIST.filter(k => typeof k === 'string').length); }
+    add('载具（能变机甲）', '同上；找到就自动造好，人人都有', VSTART.map(k => chip(bpName(k), 'ok', '自带')).join('') + BP_LIST.filter(k => typeof k === 'string').map(k => chip(bpName(k), got.includes(k) ? 'ok' : 'no')).join(''), VSTART.length + BP_LIST.filter(k => typeof k === 'string' && got.includes(k)).length, VSTART.length + BP_LIST.filter(k => typeof k === 'string').length); }
   else { const ks = VEH.filter(v => v).map(v => v.k), has = k => !W.vbp || W.vbp.includes(k);
-    add('载具（能变机甲）', '开局选 2 种；其余搜东西时偶尔掉。找到就自动造好，人人都有（这个模式造建筑不要蓝图）', ks.map(k => chip(bpName(k), has(k) ? 'ok' : 'no')).join(''), ks.filter(has).length, ks.length); }
+    add('载具（能变机甲）', '开局有 3 种（默认三轮 + 摩托 + 旋翼机，可在模式里换）；其余搜东西时偶尔掉。找到就自动造好，人人都有（这个模式造建筑不要蓝图）', ks.map(k => chip(bpName(k), has(k) ? 'ok' : 'no')).join(''), ks.filter(has).length, ks.length); }
   { const gl = GUN_BP(), hasG = k => (W.gbp || []).includes(k) || me.owned[k]; /* (round 47) guns come from blueprints now */
     add('枪械', '手枪、霰弹枪、弩开局就有；其余搜东西时找蓝图（约 7%，最多 16 次必出，便宜的先出），找到就自动造好，人人一把', gl.map(k => chip(WPN[k].name, hasG(k) ? 'ok' : 'no')).join(''), gl.filter(hasG).length, gl.length); }
   if (up) {
@@ -15573,9 +15575,9 @@ function renderKit() {
   const me = W.p[ME], q = quickList(me), sl = clamp(UI.kitSlot || 0, 0, 3);
   $('kslots').innerHTML = [0, 1, 2, 3].map(j => `<button data-s="${j}" class="${j === sl ? 'sel' : ''}"><kbd>${j + 1}</kbd><b>${q[j] != null ? WPN[q[j]].name : '空'}</b></button>`).join('');
   $('kwpn').innerHTML = WPN.map((w, k) => { const own = me.owned[k], j = q.indexOf(k);
-    return `<button data-w="${k}" class="kw${own ? '' : ' no'}${k === me.wpn ? ' cur' : ''}" ${own ? '' : 'disabled'}><b>${w.name}${j >= 0 ? ' <i>' + (j + 1) + '</i>' : ''}</b><small>${own ? (w.inf ? '∞' : me.mag[k] + ' / ' + me.ammo[k]) : '商店里造'}</small><span>${w.tag || ''}</span></button>`; }).join('');
+    return `<button data-w="${k}" class="kw${own ? '' : ' no'}${k === me.wpn ? ' cur' : ''}" ${own ? '' : 'disabled'}><b>${w.name}${j >= 0 ? ' <i>' + (j + 1) + '</i>' : ''}</b><small>${own ? (w.inf ? '∞' : me.mag[k] + ' / ' + me.ammo[k]) : '找蓝图'}</small><span>${w.tag || ''}</span></button>`; }).join('');
   $('kveh').innerHTML = [1, 2, 3, 4, 5, 6].map(v => { const own = (me.vehs || 0) >> v & 1;
-    return `<button data-v="${v}" class="${own ? '' : 'no'}${own && me.veh === v ? ' sel' : ''}" ${own ? '' : 'disabled'}><b>${VEH[v].name}</b><small>${own ? (me.veh === v ? '默认 ✓' : '设为默认') : '商店里造'}</small></button>`; }).join('');
+    return `<button data-v="${v}" class="${own ? '' : 'no'}${own && me.veh === v ? ' sel' : ''}" ${own ? '' : 'disabled'}><b>${VEH[v].name}</b><small>${own ? (me.veh === v ? '默认 ✓' : '设为默认') : '找蓝图'}</small></button>`; }).join('');
   $('kslots').querySelectorAll('button').forEach(b => b.onclick = () => { UI.kitSlot = +b.dataset.s; renderKit(); sfx('click'); });
   $('kwpn').querySelectorAll('button[data-w]').forEach(b => b.onclick = () => {
     const k = +b.dataset.w, cur = quickList(me), j = cur.indexOf(k), s0 = clamp(UI.kitSlot || 0, 0, 3);
@@ -15588,6 +15590,7 @@ function renderKit() {
 function togglePause(force) {
   if (STATE.mode !== 'play') return;
   const el = $('pause'), open = force != null ? force : el.classList.contains('hidden');
+  if (open) { const S = NETROLE === 'solo' && SLOT && loadSlot(SLOT), b = $('pLoad'); b.classList.toggle('hidden', !S); if (S && b.dataset.arm !== '1') b.textContent = '读取存档（' + saveLabel(S) + '）'; } /* (round 51) back to the last save, any time in solo */
   if (!$('help').classList.contains('hidden')) { closeHelp(); return; }
   if (!$('craft').classList.contains('hidden')) { closeCraft(); return; }
   if (!$('kit').classList.contains('hidden')) { closeKit(); return; }
@@ -15655,7 +15658,7 @@ function mapThumb(id, cv) { // a little rendered overview of the map (generated 
     setMap(keep); MAPTHUMB[id] = c; paint();
   }, 30);
 }
-const vStart = () => Array.isArray(SET.vstart) && SET.vstart.length === 2 && SET.vstart.every(k => VKEY(k) > 0) ? SET.vstart : VSTART;
+const vStart = () => Array.isArray(SET.vstart) && SET.vstart.length === VSTART_N && SET.vstart.every(k => VKEY(k) > 0) ? SET.vstart : VSTART;
 function openModeSel() {
   if (NETROLE === 'guest') return;
   const draw = () => {
@@ -15664,7 +15667,7 @@ function openModeSel() {
     $('mapHint').textContent = '每种模式在哪张图上都能玩';
     { const vs = vStart(), siege = curMode() === 'siege'; $('vsHead').classList.toggle('hidden', siege); $('vsGrid').classList.toggle('hidden', siege); /* (round 38i) pick the two vehicles a run starts with */
       $('vsGrid').innerHTML = VEH.map((q, i) => q ? `<button class="ghost${vs.includes(q.k) ? ' sel' : ''}" data-vk="${q.k}">${q.name}<small>${MECHS[i] ? MECHS[i].name : ''}${EVO[i] ? ' · ' + EVO[i].name : ''}</small></button>` : '').join('');
-      $('vsGrid').querySelectorAll('button').forEach(b => b.onclick = () => { let s = vStart().slice(); const k = b.dataset.vk; if (s.includes(k)) return; s = [s[1], k]; SET.vstart = s; saveSet(); sfx('click'); draw(); }); }
+      $('vsGrid').querySelectorAll('button').forEach(b => b.onclick = () => { let s = vStart().slice(); const k = b.dataset.vk; if (s.includes(k)) return; s = [...s.slice(1), k]; /* (round 51) pick 3: the oldest pick drops out */ SET.vstart = s; saveSet(); sfx('click'); draw(); }); }
     $('mGrid').querySelectorAll('.mcard').forEach(b => b.onclick = () => { SET.mode = b.dataset.m; SET.map = MODES[SET.mode].map; saveSet(); sfx('click'); draw(); });
     $('mapGrid').querySelectorAll('.mapcard').forEach(b => { mapThumb(b.dataset.p, b.querySelector('canvas')); b.onclick = () => { SET.map = b.dataset.p; saveSet(); sfx('click'); draw(); }; });
   };
@@ -15688,6 +15691,8 @@ function showOver(e) {
   $('oAgain').classList.toggle('hidden', !(solo || host)); $('oLobby').classList.toggle('hidden', !host);
   $('oEndless').classList.toggle('hidden', !(e.v === 'win' && (solo || host)));
   $('oHub').classList.toggle('hidden', !HUB);
+  { const S = e.v === 'lose' && SLOT && loadSlot(SLOT), ld = $('oLoad'); ld.classList.toggle('hidden', !(S && solo)); if (S) ld.innerHTML = '读取存档<small>' + saveLabel(S) + '</small>'; /* (round 51) back to the last save */
+    if (S && host) $('oWhy').textContent += '。存档还在：回到房间，在「从哪开始」选它就能接着打'; }
   closeCraft(); closeKit(); $('pause').classList.add('hidden');
   if (W.p[ME] && W.p[ME].build) toggleBuild(false);
 }
@@ -15734,6 +15739,8 @@ function initUI() {
   $('tasks').addEventListener('pointerdown', e => { e.stopPropagation(); if (UI.tkPin && !e.target.closest('.tksum,.tkhide')) return; /* (round 36f) touching the open list (to scroll it) keeps it open */ UI.tkPin = !UI.tkPin; UI.tkOpenT = 0; sfx('click'); });
   $('oAgain').onclick = () => { $('over').classList.add('hidden'); SLOT = freeSlot() || SLOT; /* (round 27) the run that just ended keeps its slot unless there's a free one */ if (NETROLE === 'host') { if (!NET.gctl || !NET.gctl.open) { NETROLE = 'solo'; startGame((Math.random() * 1e9) | 0, [SET.name || '幸存者'], SET.diff, 0, W ? W.mode : SET.mode, W ? W.map : SET.map); } else hostStart(); } else startGame((Math.random() * 1e9) | 0, [SET.name || '幸存者'], SET.diff, 0, W ? W.mode : SET.mode, W ? W.map : SET.map); };
   $('oLobby').onclick = () => { netSendCtl({ t: 'toLobby' }); backToLobby(); };
+  $('oLoad').onclick = () => { const n = SLOT; if (!loadSlot(n)) { toast('存档没了', '#ff8a7a'); return; } $('over').classList.add('hidden'); continueGame(n); }; /* (round 51) */
+  confirmBtn($('pLoad'), () => { const n = SLOT; if (!n || !loadSlot(n)) return; $('pause').classList.add('hidden'); STATE.paused = false; continueGame(n); });
   $('oEndless').onclick = () => { $('over').classList.add('hidden'); W.endless = true; W.over = null; W.phase = 'night'; dawn(); };
   $('oTitle').onclick = () => { netLeave(); W = null; showScreen('title'); };
   $('oHub').onclick = () => { netLeave(); location.href = '../'; };
@@ -15956,7 +15963,8 @@ const hpPack = f => { const u = new Uint16Array(f.length); for (let i = 0; i < f
 const hpUnpack = (u8, f) => { const u = new Uint16Array(u8.buffer, u8.byteOffset, f.length); for (let i = 0; i < f.length; i++) f[i] = u[i]; };
 function canSave() { return W && !W.demo && !W.over && STATE.mode === 'play' && NETROLE !== 'guest'; }
 function saveGame(quiet, share) {
-  if (!canSave()) return false; if (!W.rid) W.rid = ((Math.random() * 2 ** 31) >>> 0).toString(36) + Date.now().toString(36); /* (round 45) a run id: the teammate's copy of this run goes back into the same slot */
+  if (!canSave()) return false;
+  { const me = W.p[ME]; if (me && (me.down || me.dead) && !W.p.some(q => q && !q.gone && !q.down && !q.dead && q !== me && NETROLE !== 'solo')) { if (!quiet) toast('倒地 / 阵亡时不存档：上一次的存档留着，可以读回去', '#ffd27a'); return false; } } /* (round 51) */ if (!W.rid) W.rid = ((Math.random() * 2 ** 31) >>> 0).toString(36) + Date.now().toString(36); /* (round 45) a run id: the teammate's copy of this run goes back into the same slot */
   const S = {
     v: SAVE_V, rid: W.rid, mw: MW, at: Date.now(), name: W.saveName || '', mode: W.mode, map: W.map, obj: W.obj, seed: W.seed, diff: W.diff, night: W.night, phase: W.phase, clock: W.clock, dayLen: W.dayLen, nightT: W.nightT,
     res: W.res, upg: W.upg, bp: { vbp: W.vbp || null, gbp: W.gbp || [], gn: W.gbN || 0, n: W.bpN || 0, mlv: W.mlv || null, wlv: W.wlv || null, bps: W.bps || [] }, /* (round 38i/j) */ kills: W.kills, stats: W.stats, endless: W.endless, clean: W.clean, tasks: W.tasks, srch: [...W.srch], spotN: W.spotN, t: W.t,

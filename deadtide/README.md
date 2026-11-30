@@ -582,3 +582,17 @@
 - **Hit while shopping.** The header shows an HP chip (armour % in a mech). Each `phurt` adds to a 1.5 s running total shown on the chip as "−N".
   - The chip, the card edge and the screen rim flash red for up to 0.9 s, at most 4 times a second. Nothing is drawn over the rows.
 - Test: `test/round50.js`.
+
+## Round 51 — start with cargo + moto + gyro; go back to the last save after dying; gyro 150 s
+
+- **Start vehicles.** `VSTART = ['cargo', 'moto', 'gyro']`, and the mode picker now takes 3 (`VSTART_N`). Picking a fourth drops the oldest pick.
+  - 尸城求生 also starts with these three (`hasBP`), and `BP_LIST` no longer drops their blueprints.
+  - The default vehicle to ride is the moto (the lowest index owned).
+- **Back to the last save.**
+  - Losing no longer clears the save; only a win does.
+  - The solo result screen has 读取存档 (with the save's label), and the solo pause menu has 读取存档（…）, which asks for a second click.
+  - For a host, the result screen says the save is still there to pick in the room.
+  - `saveGame` refuses while you are down or dead, unless you're in co-op with a teammate still standing. So quitting, a hidden tab or a closed page doesn't overwrite the last good save with a dying one. A manual save shows a message explaining why.
+- **Blueprint wording.** Texts no longer send you to the shop to build a vehicle; they say it is built for everyone the moment it is found. This covers the 尸城求生 blueprint message, the no-vehicle hint on T, the kit panel ("找蓝图") and the help.
+- **Gyro range** 60 → 150 s, setting it apart from the fighter jet coming next.
+- Test: `test/round51.js`; `flight.js` updated for 150 s and the single shop page.

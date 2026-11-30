@@ -24,7 +24,8 @@ const hpPack = f => { const u = new Uint16Array(f.length); for (let i = 0; i < f
 const hpUnpack = (u8, f) => { const u = new Uint16Array(u8.buffer, u8.byteOffset, f.length); for (let i = 0; i < f.length; i++) f[i] = u[i]; };
 function canSave() { return W && !W.demo && !W.over && STATE.mode === 'play' && NETROLE !== 'guest'; }
 function saveGame(quiet, share) {
-  if (!canSave()) return false; if (!W.rid) W.rid = ((Math.random() * 2 ** 31) >>> 0).toString(36) + Date.now().toString(36); /* (round 45) a run id: the teammate's copy of this run goes back into the same slot */
+  if (!canSave()) return false;
+  { const me = W.p[ME]; if (me && (me.down || me.dead) && !W.p.some(q => q && !q.gone && !q.down && !q.dead && q !== me && NETROLE !== 'solo')) { if (!quiet) toast('倒地 / 阵亡时不存档：上一次的存档留着，可以读回去', '#ffd27a'); return false; } } /* (round 51) */ if (!W.rid) W.rid = ((Math.random() * 2 ** 31) >>> 0).toString(36) + Date.now().toString(36); /* (round 45) a run id: the teammate's copy of this run goes back into the same slot */
   const S = {
     v: SAVE_V, rid: W.rid, mw: MW, at: Date.now(), name: W.saveName || '', mode: W.mode, map: W.map, obj: W.obj, seed: W.seed, diff: W.diff, night: W.night, phase: W.phase, clock: W.clock, dayLen: W.dayLen, nightT: W.nightT,
     res: W.res, upg: W.upg, bp: { vbp: W.vbp || null, gbp: W.gbp || [], gn: W.gbN || 0, n: W.bpN || 0, mlv: W.mlv || null, wlv: W.wlv || null, bps: W.bps || [] }, /* (round 38i/j) */ kills: W.kills, stats: W.stats, endless: W.endless, clean: W.clean, tasks: W.tasks, srch: [...W.srch], spotN: W.spotN, t: W.t,

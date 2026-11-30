@@ -18,7 +18,7 @@ MODES.siege = { name: '尸城求生', icon: '🏚', map: 'town', timed: 1, anyBu
 // round 19: the new mode becomes everyone's default once (a later pick on the title screen sticks)
 if (!SET.m19) { SET.mode = 'siege'; SET.map = 'town'; SET.m19 = 1; saveSet(); }
 const isSiege = () => !!(W && W.mode === 'siege');
-const hasBP = k => isSiege() ? BP_BASE.includes(k) || !!(W.obj && W.obj.bp && W.obj.bp.includes(k)) : typeof k !== 'string' || !W.vbp || W.vbp.includes(k); /* (round 38i) outside 尸城求生 only vehicles need one (an old save without W.vbp has them all) */
+const hasBP = k => isSiege() ? BP_BASE.includes(k) || VSTART.includes(k) || !!(W.obj && W.obj.bp && W.obj.bp.includes(k)) : typeof k !== 'string' || !W.vbp || W.vbp.includes(k); /* (round 38i) outside 尸城求生 only vehicles need one (an old save without W.vbp has them all) */
 // a zombie put straight onto a cell (during world setup the edge spawn lists don't exist yet)
 function putZombie(k, x, y, L) { const keep = W.edges; W.edges = { 0: [[x, y, L]] }; const z = spawnZombie(k, 0); W.edges = keep; z.x = x + 0.3 + rand() * 0.4; z.y = y + 0.3 + rand() * 0.4; z.L = L; z.z = surfZ(z.x, z.y, L); return z; }
 const sleeperKind = () => { const r = rand(); return r < 0.12 ? 'crawler' : r < 0.2 ? 'runner' : r < 0.26 ? 'bloater' : r < 0.31 ? 'spitter' : r < 0.35 ? 'armored' : r < 0.38 ? 'screamer' : r < 0.4 ? 'brute' : r < 0.44 ? 'climber' : 'walker'; };
@@ -86,7 +86,7 @@ Object.assign(MODES.siege, {
   hud() {
     const O = W.obj, c = O.occ.filter(q => q.c).length;
     if (W.phase === 'night') { const L = BAL.nightMin(W.night); return { t: '第 ' + W.night + ' 夜 · 天亮还有 ' + fmtT(L - W.nightT), s: '躲进清理过的楼，封门封窗、埋雷、架机枪塔，撑到天亮', p: W.nightT / L }; }
-    return { t: '尸占区 已清 ' + c + '/' + O.occ.length + ' · 蓝图 ' + BP_LIST.filter(k => O.bp.includes(k)).length + '/' + BP_LIST.length + '（商店 → 蓝图 看全部）' + ' · 第 ' + (W.night + 1) + '/' + SIEGE.nights + ' 夜', s: c < O.occ.length ? '红色是丧尸占着的楼：清掉里面的尸群，拿图纸箱，就地搭据点' : '全城都清过了：搜物资、加固据点', p: c / Math.max(1, O.occ.length) };
+    return { t: '尸占区 已清 ' + c + '/' + O.occ.length + ' · 蓝图 ' + BP_LIST.filter(k => O.bp.includes(k)).length + '/' + BP_LIST.length + '（商店 → 蓝图图鉴 看全部）' + ' · 第 ' + (W.night + 1) + '/' + SIEGE.nights + ' 夜', s: c < O.occ.length ? '红色是丧尸占着的楼：清掉里面的尸群，拿图纸箱，就地搭据点' : '全城都清过了：搜物资、加固据点', p: c / Math.max(1, O.occ.length) };
   },
   marks() {
     const me = W.p[ME], O = W.obj; let near = -1, nd = 1e9;
@@ -106,7 +106,7 @@ function siegeBlueprint(kind, sure) {
   const O = W.obj, left = BP_LIST.filter(k => !O.bp.includes(k));
   if (!left.length || (!sure && !(rand() < (SIEGE.bpOdds[kind] || 0)))) return '';
   const k = left[Math.floor(rand() * left.length)]; O.bp.push(k); objChanged(); syncBP(); /* (round 47) a vehicle blueprint builds it at once */
-  modeSay('找到蓝图：' + bpName(k) + (typeof k === 'number' ? '（道具栏里解锁了）' : '（商店 → 载具 里能造了）'), '#7fd0ff', true);
+  modeSay('找到蓝图：' + bpName(k) + (typeof k === 'number' ? '（道具栏里解锁了）' : ' —— 已经造好，人人都有（I 装备里能设成默认载具）') /* (round 51) */, '#7fd0ff', true);
   return '蓝图·' + bpName(k);
 }
 // gunfire and blasts wake sleepers

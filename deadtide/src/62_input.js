@@ -50,7 +50,7 @@ function rideKey(pick) {
     if (near && !vehSeats(near)) toast(near.name + ' 骑的' + VEH[near.veh].name + '没有后座（摩托车、装甲车才能带人）');
   }
   if (pick && own.length) { const j = own.indexOf(me.veh), v = own[(j + 1) % own.length]; act('ride', v); toast('载具：' + VEH[v].name + ' · ' + VEH[v].tag); return; }
-  if (own.length || me.pass >= 0 || pillionFor(me)) act('ride'); else toast('还没有载具：在「商店 → 载具」里造（没解锁的要先用蓝图解锁），或者走到队友的摩托 / 装甲车边按 T 坐后座');
+  if (own.length || me.pass >= 0 || pillionFor(me)) act('ride'); else toast('还没有载具：搜东西时找载具蓝图（找到就自动造好），或者走到队友的摩托 / 装甲车边按 T 坐后座'); /* (round 51) */
 }
 function cycleWpn(d) { const me = W.p[ME]; let w = me.wpn; for (let k = 0; k < NW; k++) { w = (w + d + NW) % NW; if (me.owned[w]) break; } if (w !== me.wpn) act('wpn', w); }
 // (round 24) pick the grenade type (touch: the ring over the grenade key; PC: 5–8, Shift+G, or the wheel while holding G)
