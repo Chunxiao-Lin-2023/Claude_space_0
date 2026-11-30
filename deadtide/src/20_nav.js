@@ -7,7 +7,7 @@ function transition(cx, cy, nx, ny, L, who, canDrop) {
   if (standable(nx, ny, L, who)) return L;
   if (L > 0 && enterable(nx, ny, L, who) && !support(nx, ny, L)) {
     const b = blkAt(nx, ny, L - 1);
-    if (B[b].stairs) { const d = DIRS[W.bdir[ci(nx, ny, L - 1)]]; if (nx + d[0] === cx && ny + d[1] === cy) return L - 1; if (who === 'p') return -1; } // railings around the stairwell
+    if (B[b].stairs) { const d = DIRS[W.bdir[ci(nx, ny, L - 1)]]; if (nx + d[0] === cx && ny + d[1] === cy) return L - 1; if (who === 'p' || who === 'v') return -1; } // railings around the stairwell
     if (canDrop) { for (let l = L - 1; l >= 0; l--) { if (standable(nx, ny, l, who)) return l; if (!enterable(nx, ny, l, who)) return -1; } }
   }
   return -1;
@@ -26,7 +26,7 @@ function surfZ(x, y, L) {
 }
 // move entity e by (dx,dy) tiles; sets e.bump (cell index of a solid block it ran into) and e.dropped
 function moveEnt(e, dx, dy, who, canDrop) {
-  e.bump = -1;
+  e.bump = -1; const mvx = dx, mvy = dy;
   const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 0.2));
   for (let s = 0; s < n; s++) {
     for (let ax = 0; ax < 2; ax++) {
@@ -38,7 +38,7 @@ function moveEnt(e, dx, dy, who, canDrop) {
         const nx = ax ? cx : nc, ny = ax ? nc : cy;
         const L2 = transition(cx, cy, nx, ny, e.L, who, canDrop);
         // players only go down (stairs or off a ledge) if they keep pushing for a moment: no accidental falls
-        const st = L2 >= 0 && L2 < e.L && who === 'p' ? (B[blkAt(nx, ny, L2)].stairs ? 1 : 2) : 0;
+        const st = L2 >= 0 && L2 < e.L && (who === 'p' || who === 'v') ? (B[blkAt(nx, ny, L2)].stairs ? 1 : 2) : 0;
         const hold = st && (e.edgeT || 0) < (st === 1 ? BAL.stairHold : BAL.ledgeHold);
         if (hold) e.edgeWant = st;
         if (L2 < 0 || hold) { v = d > 0 ? nc - 0.001 : cur + 0.001; if (L2 < 0) noteBump(e, nx, ny); }
@@ -58,9 +58,11 @@ function moveEnt(e, dx, dy, who, canDrop) {
   const fx = Math.floor(e.x), fy = Math.floor(e.y);
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
     const xx = fx + dx, yy = fy + dy; if (e.squeeze > 0 || !inMap(xx, yy) || e.L < 0 || e.L >= ML) continue; const b = W.blk[ci(xx, yy, e.L)]; if (!b || !B[b].trunk) continue;
-    let ex = e.x - xx - 0.5, ey = e.y - yy - 0.5; const sd = (xx * 7 + yy * 13) % 2 ? 1 : -1; if (Math.abs(ey) < 0.12) ey += 0.12 * sd; if (Math.abs(ex) < 0.12) ex += 0.12 * sd; // head-on: slip past to one side
+    let ex = e.x - xx - 0.5, ey = e.y - yy - 0.5; const sd = (xx * 7 + yy * 13) % 2 ? 1 : -1; if (who !== 'v') { if (Math.abs(ey) < 0.12) ey += 0.12 * sd; if (Math.abs(ex) < 0.12) ex += 0.12 * sd; } // head-on: slip past to one side (a vehicle slides by its own way, below)
     const d = Math.hypot(ex, ey), m = B[b].trunk + e.r * 0.7;
-    if (d < m) { const ux = d > 1e-3 ? ex / d : 1, uy = d > 1e-3 ? ey / d : 0, nx = xx + 0.5 + ux * m, ny = yy + 0.5 + uy * m; if (standable(Math.floor(nx), Math.floor(ny), e.L, who) || (Math.floor(nx) === Math.floor(e.x) && Math.floor(ny) === Math.floor(e.y))) { e.x = nx; e.y = ny; } }
+    if (d < m) { const ux = d > 1e-3 ? ex / d : 1, uy = d > 1e-3 ? ey / d : 0, nx = xx + 0.5 + ux * m, ny = yy + 0.5 + uy * m; if (standable(Math.floor(nx), Math.floor(ny), e.L, who) || (Math.floor(nx) === Math.floor(e.x) && Math.floor(ny) === Math.floor(e.y))) { e.x = nx; e.y = ny;
+      if (who === 'v') { const st = Math.hypot(mvx, mvy), tn = mvx * -uy + mvy * ux, sg = Math.abs(tn) > st * 0.05 ? Math.sign(tn) : sd, sl = st * BAL.vehTrunkSlide, sx = e.x - uy * sg * sl, sy = e.y + ux * sg * sl; /* (round 49) a vehicle glances off a trunk: slide round it at speed instead of nosing into it */
+        if (standable(Math.floor(sx), Math.floor(sy), e.L, who)) { e.x = sx; e.y = sy; } } } }
   }
   e.x = clamp(e.x, 0.3, MW - 0.3); e.y = clamp(e.y, 0.3, MH - 0.3);
 }

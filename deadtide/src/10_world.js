@@ -12,7 +12,7 @@ function blkAt(x, y, L) {
   return W.blk[ci(x, y, L)];
 }
 const slabAt = (x, y, L) => (inMap(x, y) && L >= 0 && L < ML) ? W.slab[ci(x, y, L)] : 0;
-const solidFor = (b, who) => b !== 0 && !!(who === 'p' ? B[b].P : who === 'z' ? B[b].Z : B[b].B);
+const solidFor = (b, who) => b !== 0 && !!(who === 'p' ? B[b].P : who === 'v' ? B[b].P && !VEH_OVER.has(b) : who === 'z' ? B[b].Z : B[b].B); /* (round 49) 'v' = a player on a ground vehicle */
 // a player wall (wood / brick / steel) above ground level with nothing on top: waist-high parapet you can shoot over
 // town walls come in four shapes: 0 window wall, 1 broken stepped top, 2 full, 3 low stub. A wall carrying a floor is
 // a window wall or full. The renderer draws these and bullets go through the same openings (rayWorld).

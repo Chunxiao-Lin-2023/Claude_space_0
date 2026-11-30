@@ -432,13 +432,15 @@ function stepMove(p, dt) {
   if (p.dash) { const D = p.dash, f = Math.min(dt, D.T - D.t) / D.T; moveEnt(p, D.dx * f, D.dy * f, 'p', true); D.t += dt; if (D.t >= D.T) p.dash = null; p.z = pZ(p); p.anim += dt * 8; return; }
   if (p.L > 0 && p.L > skyTop(p.x, p.y)) { p.L = skyTop(p.x, p.y); p.z = pZ(p); } // (round 31) knocked down mid-air, or a save made in flight: fall to what is below
   if (unstick(p, dt)) return; /* (round 46) inside a solid block (e.g. pushed into a hillside from a room): out to the nearest place you can stand */
-  const spd = BAL.pSpeed * (p.down ? 0.22 : 1) * (p.medT > 0 && !p.ride ? 0.45 : 1) * (p.build ? 0.9 : 1) * (inMud(p.x, p.y, p.L) && !(p.ride && VEH[p.veh] && VEH[p.veh].mud) ? MUD_SLOW : 1) * (p.ride && VEH[p.veh] ? (inMech(p) ? mechOf(p).spd * (p.spinT > 0 ? 1.7 : 1) * (W.fus && fusOf(p) ? fusSpd(W.fus) : 1) : VEH[p.veh].spd) : 1) * (p.mtr > 0 ? 0 : 1) * ccSpeed(p) * (!p.ride && armHas(p, 4) ? 1.12 : 1) * ((p.gooT > 0 || inGoo(p)) && !inMech(p) ? BAL.gooSlow : 1); /* (round 41) goo (a guest checks the puddles itself) */ /* (round 38k/l) leg armour */ // (round 34b) standing still while it transforms; (round 38g) staggered / slowed / climbers on it
+  const spd = BAL.pSpeed * (p.bumpT > 0 && groundVeh(p) ? BAL.vehBumpSlow : 1) * (p.down ? 0.22 : 1) * (p.medT > 0 && !p.ride ? 0.45 : 1) * (p.build ? 0.9 : 1) * (inMud(p.x, p.y, p.L) && !(p.ride && VEH[p.veh] && VEH[p.veh].mud) ? MUD_SLOW : 1) * (p.ride && VEH[p.veh] ? (inMech(p) ? mechOf(p).spd * (p.spinT > 0 ? 1.7 : 1) * (W.fus && fusOf(p) ? fusSpd(W.fus) : 1) : VEH[p.veh].spd) : 1) * (p.mtr > 0 ? 0 : 1) * ccSpeed(p) * (!p.ride && armHas(p, 4) ? 1.12 : 1) * ((p.gooT > 0 || inGoo(p)) && !inMech(p) ? BAL.gooSlow : 1); /* (round 41) goo (a guest checks the puddles itself) */ /* (round 38k/l) leg armour */ // (round 34b) standing still while it transforms; (round 38g) staggered / slowed / climbers on it
   const tx = I.mx * k * spd, ty = I.my * k * spd, a = Math.min(1, dt * 14);
   p.vx = lerp(p.vx, tx, a); p.vy = lerp(p.vy, ty, a);
   p.kbx *= Math.max(0, 1 - dt * 6); p.kby *= Math.max(0, 1 - dt * 6);
   p.dropped = 0; p.edgeWant = 0;
-  const ox = p.x, oy = p.y, oL = p.L; moveEnt(p, (p.vx + p.kbx) * dt, (p.vy + p.kby) * dt, 'p', true);
-  if (p.ride && VEH[p.veh] && (VEH[p.veh].outdoor || p.mform === 1) && skyTop(p.x, p.y) > p.L) { p.x = ox; p.y = oy; p.L = oL; p.vx *= 0.2; p.vy *= 0.2; } // (round 31) the tank doesn't fit under a roof
+  const wv = groundVeh(p) ? 'v' : 'p'; /* (round 49) */
+  const ox = p.x, oy = p.y, oL = p.L; moveEnt(p, (p.vx + p.kbx) * dt, (p.vy + p.kby) * dt, wv, true);
+  vehJolt(p, dt, wv);
+  if (p.ride && VEH[p.veh] && (VEH[p.veh].outdoor || p.mform === 1) && skyTop(p.x, p.y) > p.L + (wv === 'v' && VEH_OVER.has(blkAt(Math.floor(p.x), Math.floor(p.y), p.L)) ? 1 : 0)) { /* (round 49) a rock under the tank isn't a roof */ p.x = ox; p.y = oy; p.L = oL; p.vx *= 0.2; p.vy *= 0.2; } // (round 31) the tank doesn't fit under a roof
   if (inMech(p) && !p.jmp && !airborne(p)) { const r = 0.8 * ((MECH_DIM[mechOf(p).style] || {}).s || 1); // (round 34d) rocks, bushes, fences, trees in the way get flattened, not in the way
     for (const [ox2, oy2] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r], [r * 0.7, r * 0.7], [-r * 0.7, r * 0.7], [r * 0.7, -r * 0.7], [-r * 0.7, -r * 0.7]]) { const cx = Math.floor(p.x + ox2 + p.vx * 0.12), cy = Math.floor(p.y + oy2 + p.vy * 0.12); if (!inMap(cx, cy)) continue;
       const i = ci(cx, cy, p.L), b = W.blk[i]; if (b && MECH_CRUSH.has(b)) { p._crT = p._crT || {}; if (!(p._crT[i] > W.t)) { p._crT[i] = W.t + 0.6; act('crush', i); } } } }
@@ -474,14 +476,28 @@ function nadeStop(blk, hz) { if (!blk) return false; if (solidFor(blk, 'b') && !
 function vaultKind(b) { if (!b) return 0; const Bb = B[b]; if (Bb.vault || b === 27 || b === 29 || b === 26 || b === 32 || b === 37 || b === 21 || b === 39 || b === 40) return 1; /* (round 34d) you hop over rocks, scrap and logs */ if (b === 1 || b === 2 || b === 3 || b === 8 || b === 24 || b === 31 || b === 40) return 2; return 0; }
 // (round 46) a player whose feet are inside something solid (terrain, a wall) for a quarter second is moved to the nearest cell they can stand in —
 // same floor first, then one up (the hill top) or down; a mech pushing through something it crushes is left alone
+// (round 49) on a ground vehicle (not a mech, not flying): rocks, fences, rubble, bins, scrap and logs are rolled over
+function groundVeh(p) { return !!(p.ride && VEH[p.veh] && !inMech(p) && !airborne(p) && !p.mfly); }
+// rolling over clutter: the body rides up onto it (with a little shake) and you go at 80 % until you're off it
+function vehJolt(p, dt, wv) {
+  if (wv !== 'v') { if (p.bumpT > 0) { p.bumpT = 0; if (!p.jmp) p.jz = 0; } return; }
+  const cx = Math.floor(p.x), cy = Math.floor(p.y), on = inMap(cx, cy) && VEH_OVER.has(W.blk[ci(cx, cy, p.L)]), u0 = p.bumpT || 0;
+  if (on && u0 <= 0) emitLocal('land');
+  const u = p.bumpT = on ? Math.min(1, u0 + dt / 0.1) : Math.max(0, u0 - dt / BAL.vehBumpT);
+  p.jz = u > 0 ? u * (BAL.vehBumpZ + (on ? 0.035 * Math.sin(W.t * 38) : 0)) : 0;
+}
+// the same jolt drawn for a teammate (their own machine moves them; it isn't in the snapshot)
+function vehJoltVis(p, dt) { const cx = Math.floor(p.x), cy = Math.floor(p.y), on = groundVeh(p) && inMap(cx, cy) && VEH_OVER.has(W.blk[ci(cx, cy, p.L)]);
+  p._vj = on ? Math.min(1, (p._vj || 0) + dt / 0.1) : Math.max(0, (p._vj || 0) - dt / BAL.vehBumpT); if (p._vj > 0) p.rjz = Math.max(p.rjz || 0, p._vj * (BAL.vehBumpZ + (on ? 0.035 * Math.sin(W.t * 38) : 0))); }
 function unstick(p, dt) {
   if (p.jmp || p.dead || airborne(p) || p.mfly) { p.stuckT = 0; return false; }
   const cx = Math.floor(p.x), cy = Math.floor(p.y); if (!inMap(cx, cy)) return false; const b = W.blk[ci(cx, cy, p.L)];
-  if (!b || enterable(cx, cy, p.L, 'p') || (inMech(p) && MECH_CRUSH.has(b))) { p.stuckT = 0; return false; }
-  p.stuckT = (p.stuckT || 0) + dt; if (p.stuckT < 0.25) return false;
+  if (!b || enterable(cx, cy, p.L, groundVeh(p) ? 'v' : 'p') || (inMech(p) && MECH_CRUSH.has(b))) { p.stuckT = 0; return false; }
+  const over = VEH_OVER.has(b); /* (round 49) got off a vehicle on top of a rock / fence: just step off it, no message */
+  p.stuckT = (p.stuckT || 0) + dt; if (p.stuckT < (over ? 0 : 0.25)) return false;
   const s = freeSpot(p.x, p.y, p.L); p.stuckT = 0; if (!s) return false;
   p.x = s.x; p.y = s.y; p.L = s.L; p.z = pZ(p); p.vx = p.vy = 0; p.kbx = p.kby = 0; p.dash = null; if (p.ride && W.fus && fusOf(p)) for (const q of W.p) if (q && q !== p && fusOf(q)) { q.x = p.x; q.y = p.y; q.L = p.L; q.z = p.z; }
-  if (p.i === ME) toast('卡进墙里了，已经把你挪出来', '#ffd27a'); return true; }
+  if (p.i === ME && !over) toast('卡进墙里了，已经把你挪出来', '#ffd27a'); return true; }
 function freeSpot(x, y, L) { const x0 = Math.floor(x), y0 = Math.floor(y); let best = null, bs = 1e9;
   for (let r = 0; r <= 6 && !best; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const xx = x0 + dx, yy = y0 + dy; if (!inMap(xx, yy)) continue;
     for (const l of [L, L + 1, L - 1, L + 2, L - 2]) { if (l < 0 || l >= ML || !standable(xx, yy, l, 'p')) continue; const sc = Math.hypot(xx + 0.5 - x, yy + 0.5 - y) + Math.abs(l - L) * 0.7; if (sc < bs) { bs = sc; best = { x: xx + 0.5, y: yy + 0.5, L: l }; } } }

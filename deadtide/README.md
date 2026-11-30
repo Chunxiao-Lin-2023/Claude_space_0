@@ -547,3 +547,18 @@
   - It reports once through `{k:'buyall', got, sp, short}`, giving a single toast with counts and cost, instead of one toast per item.
 - `doCraft` was split into `doCraft` (checks + event) and `applyCraft` (the effect), so buy-all reuses the same rules as single purchases (`craftBlocked`).
 - Test: `test/round48.js`.
+
+## Round 49 — vehicles no longer get stuck on rocks and trees
+
+- **Rolling over clutter.** A ground vehicle (riding, not a mech, not flying) treats rocks, fences, rubble, bins, scrap and log piles (`VEH_OVER = {21, 27, 29, 32, 39, 40}`) as passable, through the new `who = 'v'` in `solidFor`.
+  - While on one, the body rides up by `BAL.vehBumpZ` 0.22 with a small shake, and speed is ×`vehBumpSlow` 0.8. The body settles over `vehBumpT` 0.32 s after you leave the cell.
+  - Driving onto one plays the landing thud (`vehJolt`). The blocks themselves stay as they are.
+  - Teammates see the same lift on their own screens (`vehJoltVis`, drawn locally because `jz` is not in the snapshot).
+- **Tree trunks.** A vehicle that touches a trunk is pushed out and then slides along the trunk's tangent by 0.9 × its step (`vehTrunkSlide`), in the direction it was going. A dead-centre hit picks a side.
+  - The old "slip past a head-on trunk" nudge is skipped for vehicles: at a slant it pushed them back against their motion, which is why a tank could sit shaking beside a trunk.
+- **Fixes that come with it.**
+  - The tank's "doesn't fit under a roof" check no longer mistakes a rock under it for a roof.
+  - Getting off a vehicle on top of a rock steps you off it at once, without the "卡进墙里" message.
+- **Still blocking (by design).** House walls, two-high walls, terrace edges (use the ramps, as in round 46), water, cars and crates. On foot, a rock is still something to vault.
+- **Measured.** 160 random 4 s drives per vehicle per map on town, forest, desert and snow. Stuck episodes caused by rocks and trees went from ~40 to 1. The remaining stops are walls, water and terrace edges.
+- Test: `test/round49.js`.

@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
     const q = mkPlayer(1, '小青'); q.x = me.x + 1; q.y = me.y; q.L = me.L; q.z = me.z; q.owned[1] = 1; W.p.push(q); window.__qi = setInterval(() => { if (W && W.p[1]) stepMove(W.p[1], 1 / 60); }, 16);
     window.__bad = []; window.__chk = tag => { for (const P of W.p) { if (P.gone) continue; const flying = airborne(P) || inAirZ(P) != null;
       const bad = !isFinite(P.x) || !isFinite(P.y) || !isFinite(P.z) || P.L < 0 || P.L >= ML || P.x < 0 || P.y < 0 || P.x >= MW || P.y >= MH
-        || (!flying && !P.jmp && P.L > skyTop(P.x, P.y)) || (!flying && !P.jmp && solidFor(W.blk[ci(Math.floor(P.x), Math.floor(P.y), P.L)], 'p') && !(B[W.blk[ci(Math.floor(P.x), Math.floor(P.y), P.L)]] || {}).stairs);
+        || (!flying && !P.jmp && P.L > skyTop(P.x, P.y)) || (!flying && !P.jmp && solidFor(W.blk[ci(Math.floor(P.x), Math.floor(P.y), P.L)], groundVeh(P) || P.pass >= 0 ? 'v' : 'p') /* (round 49) on a vehicle, rocks etc. are rolled over */ && !(B[W.blk[ci(Math.floor(P.x), Math.floor(P.y), P.L)]] || {}).stairs);
       if (bad) window.__bad.push(tag + ' p' + P.i + ' ' + JSON.stringify({ x: +P.x.toFixed(2), y: +P.y.toFixed(2), z: +(P.z || 0).toFixed(2), L: P.L, top: skyTop(P.x, P.y), ride: P.ride, veh: P.veh, pass: P.pass, b: W.blk[ci(Math.floor(P.x), Math.floor(P.y), P.L)] })); } }; });
   const simWait = s => p.evaluate(s => new Promise(r => { const t0 = W.t; const f = () => { window.__chk('w'); W.t - t0 >= s ? r() : setTimeout(f, 50); }; f(); }), s);
   const keys = ['w', 'a', 's', 'd']; let R = 12345; const rnd = () => (R = (R * 16807) % 2147483647) / 2147483647;
