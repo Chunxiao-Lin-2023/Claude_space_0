@@ -516,3 +516,8 @@
 - Ultimates (all 21 reviewed with screenshots): 浮游刃阵 8 big blades on a 3.2 ring (was 0.42-size on 1.8) flying out to cut 3 zombies within 10 every 0.35 s + a ring sweep r 6 every 2.5 s, 10 s; 蜂群空投 drop every 0.2 s (was 0.4); 空中炮阵 shells the crowd from the air; 炮台模式 30 shells (was 18); 快递斩 12 × 2.4 cut + a fan of 18 boxes; 居合·断地 three fissures (16 / 13 long, 2 wide) + cut r 5; 隼刃回旋 5 s, r 4.2 (was 3 s, 2.4) + ring of 8 blade waves each second; 炮进斩 6 shells + 14 × 2.4 charge; 快递堡垒 r 7.5, 160; 空投轰炸 44 boxes over 17 × 10; 集束炸弹 5 bombs × 10; 地震炮 6 shells; 满天星 dome r 7; 修罗六连斩 8 dashes + X cut r 5.5; 蜂王巢 1.8× hive, 12 s, two boxes / 0.3 s within 11; 不动明王 stomps r 8 + gold aura r 3; 流星雨 5 dives r 4.5.
 - Whirlwinds have a visible streaked funnel (day and night). A fusion's lasting ult visuals end with that fusion (blades used to linger after a split).
 - test/round45b.js.
+
+## Round 45c — visual touch-ups found while filming the fusion showcase
+- 隼刃回旋: four darker single-frame blades + a thin edge ring at the reach (six bright overlapping crescents and a filled shock added up to a white disc in daylight).
+- 空中炮阵: the big ring drawn at flight height is gone.
+- `window.__camLock` (tests / recordings only) holds the camera on a point.

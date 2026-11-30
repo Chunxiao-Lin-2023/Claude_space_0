@@ -413,6 +413,7 @@ function updateCamera(dt) {
   CAM.tx = lerp(CAM.tx, fx + (CAM.lookX || 0), k); CAM.ty = lerp(CAM.ty, fy + (CAM.lookY || 0), k); CAM.tz = lerp(CAM.tz, fz, k);
   // own shots nudge the view back along the aim and it springs back
   CAM.kx = (CAM.kx || 0) * Math.max(0, 1 - dt * 10); CAM.ky = (CAM.ky || 0) * Math.max(0, 1 - dt * 10); CAM.tx += CAM.kx * dt * 12; CAM.ty += CAM.ky * dt * 12;
+  if (window.__camLock) { CAM.tx = __camLock.x; CAM.ty = __camLock.y; CAM.tz = __camLock.z; } /* (round 45c) tests / recordings only: hold the camera on one spot */
   const tgtYaw = camYawTarget(); CAM.yaw += angDiff(CAM.yaw, tgtYaw) * Math.min(1, dt * 9);
   const zoom = clamp(CAM.zoom, 4, 22), asp = VW / VH, half = VH > VW ? zoom * 1.25 : zoom;
   CAMO.left = -half * asp; CAMO.right = half * asp; CAMO.top = half; CAMO.bottom = -half; CAMO.updateProjectionMatrix();
