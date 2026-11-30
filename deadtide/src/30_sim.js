@@ -3,7 +3,7 @@ function mkPlayer(i, name) {
   return {
     i, name, x: RADIO_XY[0] - 0.5 + i * 2, y: RADIO_XY[1] + 0.5 + i, L: 0, z: 0, r: 0.28, h: 1.0, vx: 0, vy: 0, kbx: 0, kby: 0, aim: -Math.PI / 2, aimPt: null,
     hp: BAL.pMaxHp, maxHp: BAL.pMaxHp, arm: 0, down: false, downT: 0, dead: false, gone: false,
-    wpn: 1, owned: WPN.map((w, k) => k < 2 ? 1 : 0), mag: WPN.map((w, k) => k === 0 ? 12 : k === 1 ? 6 : 0), ammo: WPN.map((w, k) => k === 1 ? w.start : 0), bloom: 0, reloadT: 0, reloadW: 0, fireCD: 0, shoveCD: 0, shoveT: 0,
+    wpn: 1, owned: WPN.map((w, k) => START_GUNS.includes(k) ? 1 : 0), mag: WPN.map((w, k) => k === 0 ? 12 : k === 1 ? 6 : k === 4 ? w.mag : 0), ammo: WPN.map((w, k) => k === 1 ? w.start : k === 4 ? w.loot * 2 : 0), /* (round 48) + the crossbow */ bloom: 0, reloadT: 0, reloadW: 0, fireCD: 0, shoveCD: 0, shoveT: 0,
     nades: 2, meds: 2, gn: [1, 1, 1], gt: 0, lives: 3, fuel: 60, land: false, gam: 0, gcd: 0, shl: 0, mform: 0, mtr: 0, mto: 0, mh: [], bat: 120, mcd: 0, medT: 0, selfRev: false, useT: 0, useK: '', build: false, sel: 1, demo: false, sdir: 3, veh: 0, vehs: 0, shield: 0, melee: 0,
     inp: { mx: 0, my: 0, fire: 0, use: 0 }, kills: 0, hurtT: 0, anim: 0, emptyT: 0, ready: false, recoilT: 0,
   };
@@ -625,11 +625,11 @@ function useTarget(p) {
 }
 // (round 47) guns and vehicles are no longer sold: a blueprint builds one for every player at once (a vehicle with its starting rounds / shells,
 // a gun with a full magazine and some spare ammo). Run every second, so loading, a teammate joining or an unlock anywhere all end the same way.
-const GUN_BP = () => CRAFT.filter(c => c.wpn).map(c => c.wpn);
+const GUN_BP = () => CRAFT.filter(c => c.wpn && !START_GUNS.includes(c.wpn)).map(c => c.wpn); /* (round 48) not the starting guns */
 function syncBP() { if (!W || !W.p) return; const vk = []; for (let v = 1; v < VEH.length; v++) if (VEH[v] && hasBP(VEH[v].k)) vk.push(v);
   for (const p of W.p) { if (!p || p.gone) continue;
     for (const v of vk) if (!ownsVeh(p, v)) { p.vehs = (p.vehs || 0) | 1 << v; if (!p.veh) p.veh = v; if (VEH[v].fly) p.gam = Math.max(p.gam || 0, BAL.gyroStart); if (VEH[v].gun === 'cannon') p.shl = Math.max(p.shl || 0, BAL.tankStart); }
-    for (const k of W.gbp || []) if (!p.owned[k]) { p.owned[k] = 1; p.mag[k] = magCap(k); p.ammo[k] += WPN[k].loot * 2 || 10; } } }
+    for (const k of [...START_GUNS, ...(W.gbp || [])]) if (!p.owned[k]) { /* (round 48) older saves get the crossbow too */ p.owned[k] = 1; p.mag[k] = magCap(k); p.ammo[k] += WPN[k].loot * 2 || 10; } } }
 // a search may turn up a gun blueprint (its own odds and pity, cheaper guns sooner) while someone still lacks a gun
 function gunBpRoll(p) { const gl = GUN_BP().filter(k => !(W.gbp || []).includes(k) && activeP().some(q => !q.owned[k])); if (!gl.length) return '';
   W.gbN = (W.gbN || 0) + 1; if (!(rand() < BAL.gbpOdds || W.gbN >= BAL.gbpPity)) return ''; W.gbN = 0;
@@ -1017,6 +1017,7 @@ function doAct(p, a, v) {
       break;
     case 'ready': p.ready = !!v; checkReady(); break;
     case 'craft': doCraft(p, v); break;
+    case 'buyall': { if (!canCraft(p)) { emit({ k: 'deny', p: p.i, why: '进到任何建筑里（或回营地）才能逛商店' }); break; } const r = buyAll(p); emit({ k: 'buyall', p: p.i, got: r.got, sp: r.spent, short: r.short ? 1 : 0 }); break; } /* (round 48) */
     case 'build': if (!RETIRED.includes(+v.b)) doBuild(p, v.x, v.y, v.l, v.b, v.d); break; /* (round 39) retired kinds can't be built */
     case 'demo': doDemolish(p, v.x, v.y, v.l); break;
     case 'crush': if (inMech(p) && typeof v === 'number' && v >= 0 && v < NC && MECH_CRUSH.has(W.blk[v]) && !(W.mine && W.mine.has(v)) && Math.hypot(cx_(v) + 0.5 - p.x, cy_(v) + 0.5 - p.y) < 2.6) { const r = B[W.blk[v]].res, g = GATHER[W.blk[v]]; if (p.veh === 3 && g) { mechScar(v, null, null, BAL.workerRegrow); const n = Math.max(1, Math.round(rand(g.n[0], g.n[1]) * BAL.workerGather)); W.res[g.res] += n; taskAdd('gather'); emit({ k: 'loot', p: p.i, x: cx_(v) + 0.5, y: cy_(v) + 0.5, z: cl_(v) * FH + 1, text: '+' + n + ' ' + RES.find(q => q.k === g.res).name }); setCell(v, 0, W.slab[v], null, 'mine'); } /* (round 36) 工蜂's passive: what it flattens is gathered (and so doesn't grow back) */ else { mechScar(v); setCell(v, 0, W.slab[v], null, 'brk'); if (r && rand() < 0.5) W.res[r] = (W.res[r] || 0) + 1; } emit({ k: 'sfx', n: 'bash', x: cx_(v) + 0.5, y: cy_(v) + 0.5 }); } break; // (round 34d) a mech flattens what is in its way
@@ -1135,6 +1136,18 @@ function craftBlocked(p, c) {
 }
 function doCraft(p, id) {
   const c = CRAFT.find(c => c.id === id); if (!c || !canCraft(p) || craftBlocked(p, c)) return;
+  applyCraft(p, c); emit({ k: 'craft', p: p.i, id, name: c.name });
+}
+// (round 48) 一键买满: every consumable you can use, one of each per pass (so short materials are spread around), until all are full or nothing is affordable.
+// dry = a plan on copies (the button shows what it would cost); otherwise it buys and reports once
+const BUY_ALL = ['med', 'nade', 'gslow', 'gsmoke', 'gblast', 'shells', 'rounds', 'slugs', 'bolts', 'fuel', 'shells40', 'gfuel', 'gammo', 'tshell', 'mfix', 'mbat'];
+function buyAll(p, dry) { const res0 = W.res; let q = p; if (dry) { W.res = Object.assign({}, W.res); q = Object.assign({}, p, { ammo: p.ammo.slice(), mag: p.mag.slice(), owned: p.owned.slice(), gn: (p.gn || [0, 0, 0]).slice(), mh: (p.mh || []).slice() }); }
+  const got = {}, spent = {}; let short = false, more = true, guard = 0;
+  try { while (more && guard++ < 300) { more = false; for (const id of BUY_ALL) { const c = CRAFT.find(x => x.id === id); if (!c) continue; const why = craftBlocked(q, c); if (why === '材料不足') { short = true; continue; } if (why) continue;
+      applyCraft(q, c); got[id] = (got[id] || 0) + 1; for (const k in c.cost) spent[k] = (spent[k] || 0) + c.cost[k]; more = true; } } }
+  finally { if (dry) W.res = res0; }
+  return { got, spent, short }; }
+function applyCraft(p, c) {
   for (const k in c.cost) W.res[k] -= c.cost[k];
   if (c.wpn) { p.owned[c.wpn] = 1; p.mag[c.wpn] = magCap(c.wpn); p.ammo[c.wpn] += WPN[c.wpn].loot * 2 || 10; p.wpn = c.wpn; }
   if (c.ammo) p.ammo[c.ammo[0]] += c.ammo[1];
@@ -1148,7 +1161,6 @@ function doCraft(p, id) {
   if (c.mbat) p.bat = BAL.mechBat;
   if (c.veh) { p.vehs = (p.vehs || 0) | 1 << c.veh; p.veh = c.veh; if (VEH[c.veh].fly) p.gam = Math.max(p.gam || 0, BAL.gyroStart); if (VEH[c.veh].gun === 'cannon') p.shl = Math.max(p.shl || 0, BAL.tankStart); }                  // (round 22) it becomes your default: T gets on
   if (c.shield) { p.shield = 1; p.melee = 1; }
-  emit({ k: 'craft', p: p.i, id, name: c.name });
 }
 function inReach(p, x, y, L) { return !p.down && Math.hypot(p.x - x - 0.5, p.y - y - 0.5, (pZ(p) - L * FH) * 0.8) <= BAL.pReach; }
 function repairCost(Bb, frac) { const c = {}; for (const k in Bb.cost) c[k] = Math.max(1, Math.ceil(Bb.cost[k] * frac)); return c; }

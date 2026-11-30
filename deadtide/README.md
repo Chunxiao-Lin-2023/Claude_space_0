@@ -537,3 +537,13 @@
 - Capsules: work with two players too (15 s; one fusion at a time — the other is told to wait); up to 10 of each kind (was 4 in all); a teammate joining no longer ends one.
 - Help: guns / vehicles from blueprints, capsule rules; the stale riot-shield line removed.
 - test/round47.js; tests of fusion fighting set `__dbg.noAsm`; round40 / 43a / 46 updated for the new timeline and capsule rules.
+
+## Round 48 — the crossbow is a starting gun; 一键买满 in the shop
+
+- **Starting guns** are now the pistol, the shotgun and the crossbow (`START_GUNS = [0, 1, 4]`). The crossbow starts with a full magazine (6) and 12 bolts. It is no longer a gun blueprint (`GUN_BP` skips starting guns), and `syncBP` gives the starting guns to anyone missing them, so older saves get the crossbow too.
+- **一键买满** sits at the top right of the shop tab (hidden on the blueprint book). It shows what it will cost (a dry run of `buyAll(p, true)` on copies of the player and the materials).
+  - On click it runs `act('buyall')`. Each pass buys one of every consumable that is not full: medkits, the three grenade kinds, ammo for every gun you own, gyro fuel and rounds, tank shells, mech armour and battery. Passes repeat until everything is full or nothing is affordable.
+  - Because it buys round-robin, short materials are spread over several items instead of going all into the first one.
+  - It reports once through `{k:'buyall', got, sp, short}`, giving a single toast with counts and cost, instead of one toast per item.
+- `doCraft` was split into `doCraft` (checks + event) and `applyCraft` (the effect), so buy-all reuses the same rules as single purchases (`craftBlocked`).
+- Test: `test/round48.js`.

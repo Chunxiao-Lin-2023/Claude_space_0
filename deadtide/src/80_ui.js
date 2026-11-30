@@ -334,7 +334,7 @@ function bpProgress() {
   else { const ks = VEH.filter(v => v).map(v => v.k), has = k => !W.vbp || W.vbp.includes(k);
     add('载具（能变机甲）', '开局选 2 种；其余搜东西时偶尔掉。找到就自动造好，人人都有（这个模式造建筑不要蓝图）', ks.map(k => chip(bpName(k), has(k) ? 'ok' : 'no')).join(''), ks.filter(has).length, ks.length); }
   { const gl = GUN_BP(), hasG = k => (W.gbp || []).includes(k) || me.owned[k]; /* (round 47) guns come from blueprints now */
-    add('枪械', '手枪、霰弹枪开局就有；其余搜东西时找蓝图（约 7%，最多 16 次必出，便宜的先出），找到就自动造好，人人一把', gl.map(k => chip(WPN[k].name, hasG(k) ? 'ok' : 'no')).join(''), gl.filter(hasG).length, gl.length); }
+    add('枪械', '手枪、霰弹枪、弩开局就有；其余搜东西时找蓝图（约 7%，最多 16 次必出，便宜的先出），找到就自动造好，人人一把', gl.map(k => chip(WPN[k].name, hasG(k) ? 'ok' : 'no')).join(''), gl.filter(hasG).length, gl.length); }
   if (up) {
     const lvChips = (n, cur, pk, nm) => [1, 2, 3].map(lv => chip('Lv' + lv + ' ' + nm(lv), lv <= cur ? 'ok' : lv <= cur + pend(pk) ? 'pd' : 'no')).join('');
     const mk = [1, 2, 3, 4, 5, 6], mg = mk.map(v => `<div class="bprow"><b>${MECHS[v].name}</b>${lvChips(v, mlvOf(v), 'm' + v, lv => mupName(v, lv))}</div>`).join('');
@@ -370,6 +370,9 @@ function renderCraft() { /* (round 47) one compact page in sections (补给 · �
   $('ctabs').innerHTML = SHOP_TABS.map(([k, n]) => `<button data-t="${k}" class="${k === tab ? 'sel' : ''}">${n}</button>`).join('');
   $('ctabs').querySelectorAll('button').forEach(b => b.onclick = () => { $('stip').classList.add('hidden'); SET.shopTab = b.dataset.t; saveSet(); renderCraft(); sfx('click'); });
   $('cres').textContent = '材料：' + RES.map(r => r.name + ' ' + W.res[r.k]).join(' · ') + ' · 弹头 Lv' + W.upg;
+  { const ba = $('buyAll'), plan = buyAll(me, true), n = Object.keys(plan.got).length; ba.classList.toggle('hidden', tab !== 'shop'); ba.classList.toggle('no', !n); /* (round 48) 一键买满, with what it would cost */
+    $('buyAllC').textContent = n ? costText(plan.spent) + (plan.short ? ' · 材料只够一部分' : '') : plan.short ? '材料不够' : '都是满的';
+    ba.onclick = () => { if (!n) { toast(plan.short ? '材料不够，买不了' : '都是满的，不用买', '#ffd27a'); sfx('deny'); return; } act('buyall'); sfx('click'); setTimeout(() => { if (!$('craft').classList.contains('hidden')) renderCraft(); }, NETROLE === 'guest' ? 300 : 0); }; }
   const T = UI.stips = {}, row = (k, name, em, btns, tip, cls) => { if (tip) T[k] = tip; return `<div class="si${cls ? ' ' + cls : ''}" data-k="${k}"><b>${name}</b><em>${em}</em>${btns}</div>`; };
   let h = '';
   if (tab === 'bp') h = bpProgress();
