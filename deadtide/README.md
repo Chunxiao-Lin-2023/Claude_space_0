@@ -699,3 +699,29 @@
   - The grenade key reads 导弹 and shows the reload time.
   - The weapon key reads 机炮 and shows the heat.
   - The vehicle and context keys read 降落 in the air.
+
+## Round 55 — 疾光 blinks; 蜘蛛 four legs + wall crawl; 千臂 guns mounted on the armour; full sets on a vehicle
+
+- **疾光 blinks instead of walking faster.**
+  - The boots no longer add speed. While walking, you blink forward every 0.55 s by 1.1 tiles; the full set blinks every 0.42 s by 1.3 tiles and walks ×1.15.
+  - Each blink moves in 0.2-tile slices through `moveEnt`, so walls stop it and it never drops you off a ledge.
+  - Measured distance: boots ≈1.3–1.45×, full set ≈1.8×.
+  - On screen: a light streak from where you were, a red/gold fading silhouette, and a short `pblink` swish.
+  - Tuning: `BAL.blinkT/blinkD/blinkTF/blinkDF`.
+- **蜘蛛 wall crawl** (new jump kind `k: 6`).
+  - The body piece climbs any wall up to 2 high; the full set climbs up to 8 levels (`BAL.spClimbF`), stopping at the top or at the first opening.
+  - You go up the face of the wall (`jz` rises over 0.25 + 0.22 s per level), then step over the top.
+  - While climbing, the back legs reach up and cycle fast, and silk drifts down.
+- **蜘蛛 legs piece:** two jointed chitin legs grow from the hips, so four legs reach the ground; they walk with a gait.
+  - The full set no longer adds two more back legs.
+- **千臂 frame carries the actual guns** (`auxList(p, wi)`, `m.auxM[k]`; the model shows exactly the guns that fire):
+  - rifle → right back arm; sniper → left back arm (long barrel + scope);
+  - launcher → shoulder rocket pod; shotgun → left forearm double barrel;
+  - flamer → right forearm nozzle + fuel tanks on the back;
+  - crossbow → right hip; pistol → left hip.
+  - The two generic mech arms are gone.
+- **Full sets on a vehicle** (`armRide`; not in a mech):
+  - 蜘蛛: the legs hug the vehicle. Every 2.5 s it webs the nearest zombie ahead within 8 tiles (stuck 1.6 s, 0.4 s for bosses, 20 damage; `web` fx).
+  - 疾光: every 1.2 s, chain lightning hits up to 3 zombies (30 damage each, scaled by upgrades; `zap` fx).
+  - 千臂: the mounted guns keep firing while you drive.
+- **Tests.** New `test/round55.js`; `round54.js` updated (flash speed, the 2-high climb with the body piece, 4 back legs).

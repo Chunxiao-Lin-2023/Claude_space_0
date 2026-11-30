@@ -301,8 +301,18 @@ function laserTick(p, m, wi, gl, grip) { // (round 39) Lv2+ guns throw a laser-s
 // (round 53 / 54) armour animation: the spider legs walk / reach (six with the full set); the full 蜘蛛 set trails silk threads,
 // the full 疾光 set crackles with sparks and leaves light after-images when running
 function armAnim(p, m, wb, fs) { const sp = Math.hypot(p.vx || 0, p.vy || 0), t = (p.anim || 0) + W.t * 0.5, px = p.rx != null ? p.rx : p.x, py = p.ry != null ? p.ry : p.y, pz = p.rz != null ? p.rz : p.z;
-  if (m.sLegs && wb >> 1 & 1) for (const L of m.sLegs) { if (L.f > 1 && !(fs & 1)) continue; const ph = t * 1.2 + L.f * 2.1 + (L.s > 0 ? Math.PI / 2 : 0), w = Math.min(1, sp / 4);
-    L.a1.rotation.set(L.s * (1.05 + Math.sin(ph) * 0.18 * w), 0, [0.45, -0.55, -1.05][L.f] + Math.cos(ph) * 0.25 * w); L.a2.rotation.set(L.s * -(1.9 + Math.sin(ph + 1) * 0.2 * w), 0, 0); }
+  const climb = !!(p.jmp && p.jmp.k === 6), ride = !!(p.ride && !inMech(p));
+  if (m.sLegs && wb >> 1 & 1) for (const L of m.sLegs) { const ph = t * (climb ? 5 : 1.2) + L.f * 2.1 + (L.s > 0 ? Math.PI / 2 : 0), w = Math.min(1, sp / 4);
+    if (climb) { L.a1.rotation.set(L.s * (0.75 + Math.sin(ph) * 0.25), 0, (L.f ? 1.0 : 1.55) + Math.cos(ph) * 0.3); L.a2.rotation.set(L.s * -(1.25 + Math.sin(ph + 1) * 0.35), 0, 0); } /* (round 55) climbing: the legs reach up the wall */
+    else if (ride && fs & 1) { L.a1.rotation.set(L.s * 1.45, 0, L.f ? -0.55 : 0.5); L.a2.rotation.set(L.s * 1.35, 0, 0); } /* (round 55) full set on a vehicle: the legs hug it */
+    else { L.a1.rotation.set(L.s * (1.05 + Math.sin(ph) * 0.18 * w), 0, (L.f ? -0.55 : 0.45) + Math.cos(ph) * 0.25 * w); L.a2.rotation.set(L.s * -(1.9 + Math.sin(ph + 1) * 0.2 * w), 0, 0); } }
+  if (m.hLegs && wb >> 2 & 1) for (const L of m.hLegs) { const ph = t * (climb ? 5 : 2.2) + (L.s > 0 ? Math.PI : 0), w = climb ? 1 : Math.min(1, sp / 3);
+    if (ride) { L.a1.rotation.set(L.s * 1.3, 0, 0.2); L.a2.rotation.set(L.s * 1.5, 0, 0); } else { L.a1.rotation.set(L.s * (1.0 + Math.max(0, Math.cos(ph)) * 0.28 * w), 0, Math.sin(ph) * 0.42 * w); L.a2.rotation.set(L.s * 1.85, 0, 0); } }
+  if (climb && FXR() < 0.3) addP({ x: px + frnd(-0.15, 0.15), y: py + frnd(-0.15, 0.15), z: pz + (p.jz || 0) + FXR() * 0.6, vx: 0, vy: 0, vz: -0.4, g: 0, col: '#ece8f4', s: 0.04, life: 0.8 });
+  if (wb >> 5 & 1) { if (m._bx != null && !p.ride) { const d = Math.hypot(px - m._bx, py - m._by); if (d > 0.55 && d < 4) { /* (round 55) a blink: a streak of light from where you were and a fading silhouette */
+      for (let k = 0; k < 12; k++) { const u = k / 12; addP({ x: lerp(m._bx, px, u), y: lerp(m._by, py, u), z: pz + 0.35 + FXR() * 0.8, vx: 0, vy: 0, vz: 0, g: 0, col: k % 3 ? '#ffe066' : '#fff6c0', s: 0.07, life: 0.22 }); }
+      for (let k = 0; k < 7; k++) addP({ x: m._bx + frnd(-0.08, 0.08), y: m._by + frnd(-0.08, 0.08), z: pz + 0.1 + k * 0.2, vx: 0, vy: 0, vz: 0.3, g: 0, col: k < 4 ? '#b0201a' : '#ffcc33', s: 0.15, life: 0.3 }); } }
+    m._bx = px; m._by = py; } else m._bx = null;
   if (fs & 1 && sp > 2 && FXR() < 0.1) addP({ x: px - (p.vx || 0) * 0.05, y: py - (p.vy || 0) * 0.05, z: pz + 0.5 + FXR() * 0.4, vx: 0, vy: 0, vz: -0.3, g: 0, col: '#ece8f4', s: 0.045, life: 0.9 });
   if (fs & 2 && FXR() < (sp > 3 ? 0.25 : 0.06)) { const a = FXR() * 6.28, r = 0.18 + FXR() * 0.1; addP({ x: px + Math.cos(a) * r, y: py + Math.sin(a) * r, z: pz + 0.15 + FXR() * 1.1, vx: (FXR() - 0.5) * 3, vy: (FXR() - 0.5) * 3, vz: (FXR() - 0.5) * 3, g: 0, col: FXR() < 0.5 ? '#fff6b0' : '#ffd040', s: 0.04, life: 0.12 }); }
   if (fs & 2 && sp > 3 && FXR() < 0.5) { const a = FXR() * 6.28; addP({ x: px - (p.vx || 0) * 0.04 + Math.cos(a) * 0.15, y: py - (p.vy || 0) * 0.04 + Math.sin(a) * 0.15, z: pz + 0.3 + FXR() * 1.0, vx: -(p.vx || 0) * 0.15, vy: -(p.vy || 0) * 0.15, vz: 0, g: 0, col: FXR() < 0.6 ? '#ffe066' : '#ff6a3a', s: 0.09, life: 0.3 }); } }
@@ -435,7 +445,7 @@ function mkPlayerModel(i) {
   const nade = mk([[new THREE.IcosahedronGeometry(0.05, 0), '#3c4a32']]);
   // (round 54) 等身装甲: three sets (蜘蛛 / 疾光 / 千臂) × head / body / legs. ARMG[k] (k = set * 3 + slot) = that piece on its own;
   // AFULL[set] = what only the full set adds, so a complete set reads as one suit from head to toe (arms, shoulders, emblem, extra limbs, effects)
-  const ARMG = [[], [], [], [], [], [], [], [], []], ASET = [], AFULL = [[], [], []], sLegs = [];
+  const ARMG = [[], [], [], [], [], [], [], [], []], ASET = [], AFULL = [[], [], []], sLegs = [], hLegs = [], auxM = {};
   { const reg = (k, o) => { o.visible = false; (k < 0 ? AFULL[-k - 1] : ARMG[k]).push(o); return o; };
     const pc = (k, geo, col, par, x, y, z) => reg(k, mesh(geo, col, par, x, y, z));
     const pr = (k, geo, col, par, x, y, z, rx, ry, rz) => { const m = pc(k, geo, col, par, x, y, z); m.rotation.set(rx || 0, ry || 0, rz || 0); return m; };
@@ -469,8 +479,11 @@ function mkPlayerModel(i) {
       pc(2, boxG(0.17, 0.07, 0.13, 0.04, -0.03, 0), CH, Lg.ft); pc(2, boxG(0.11, 0.014, 0.1, 0.045, 0.008, 0), DR, Lg.ft); gl(2, sph(0.013), EY, Lg.ft, 0.06, 0.0, s * 0.066);
       for (let q = 0; q < 3; q++) pr(2, cone(0.02, 0.11, 5), BN, Lg.ft, 0.17, -0.05, (q - 1) * 0.045, 0, (q - 1) * 0.35, -HP);
       pr(2, cone(0.016, 0.07, 5), BN, Lg.ft, -0.08, -0.05, 0, 0, 0, HP); });
+    // (round 55) and two more chitin legs from the hips: four legs on the ground
+    for (const s of [-1, 1]) { const root = grpK(2, hips, -0.07, -0.01, s * 0.12), a1 = new THREE.Group(); root.add(a1); mesh(sph(0.05), CR, a1); mesh(cyl(0.04, 0.032, 0.32).translate(0, 0.16, 0), CH, a1); mesh(cone(0.014, 0.07, 5), BN, a1, 0.03, 0.2, 0).rotation.z = -1.1;
+      const a2 = new THREE.Group(); a2.position.y = 0.32; a1.add(a2); mesh(sph(0.044), CR, a2); mesh(cyl(0.034, 0.01, 0.7).translate(0, 0.35, 0), CH, a2); mesh(boxG(0.042, 0.14, 0.062, 0, 0.2, 0), CR, a2); mesh(boxG(0.044, 0.03, 0.064, 0, 0.42, 0), DR, a2);
+      a1.rotation.x = s * 1.0; a2.rotation.x = s * 1.85; hLegs.push({ a1, a2, s }); }
     // full set: two more legs (six), chitin vambraces and spiked shoulder shells in the same colours, a glowing red web on the abdomen
-    for (const s of [-1, 1]) sLeg(-1, s, 2, -0.22, 0.16);
     arms.forEach((A, j) => { const s = j ? 1 : -1;
       pc(-1, new THREE.SphereGeometry(0.078, 10, 6, 0, Math.PI * 2, 0, HP), CH, A.sh, 0, 0.0, s * 0.01); pc(-1, boxG(0.1, 0.012, 0.03, 0, 0.03, s * 0.05), CR, A.sh);
       pr(-1, cone(0.012, 0.07, 5), BN, A.sh, 0.02, 0.07, s * 0.03, s * 0.5, 0, 0); pr(-1, cone(0.01, 0.055, 5), BN, A.sh, -0.03, 0.06, s * 0.04, s * 0.7, 0, 0);
@@ -512,14 +525,24 @@ function mkPlayerModel(i) {
     // body · 机械臂背架: a chest rig and a backpack frame with two arms holding guns over the shoulders
     pc(7, boxG(0.04, 0.17, 0.23, 0.112, 0.25, 0), GR, torso); for (const s of [-1, 1]) pc(7, boxG(0.045, 0.05, 0.06, 0.13, 0.19, s * 0.065), DG, torso);
     pc(7, boxG(0.11, 0.28, 0.26, -0.155, 0.22, 0), GR, torso); pc(7, boxG(0.115, 0.03, 0.265, -0.155, 0.3, 0), OR, torso);
-    const mArm = (k, s, low) => { const g0 = grpK(k, torso, -0.16, low ? 0.2 : 0.36, s * 0.12), mat = lam(MG), y1 = low ? 0.02 : 0.16, z1 = s * (low ? 0.24 : 0.17);
-      vRod(g0, mat, [0, 0, 0], [0.04, y1, z1], 0.02); mesh(sph(0.03), OR, g0, 0.04, y1, z1); vRod(g0, mat, [0.04, y1, z1], [0.2, y1 + 0.03, z1 + s * 0.04], 0.017);
-      mesh(boxG(0.24, 0.06, 0.05, 0.3, y1 + 0.03, z1 + s * 0.04), low ? '#3a3a3a' : DG, g0); mesh(cyl(0.014, 0.014, 0.18).rotateZ(-HP).translate(0.5, y1 + 0.04, z1 + s * 0.04), '#1a1a1a', g0); gl(k, sph(0.016), OL, g0, 0.6, y1 + 0.04, z1 + s * 0.04); };
-    for (const s of [-1, 1]) mArm(7, s, 0);
+    // (round 55) the guns the frame carries sit where they make sense: rifle / sniper on two back arms, launcher as a shoulder pod, shotgun / flamer on the forearms, crossbow / pistol on the hips
+    const bm = (geo, color, par, x, y, z) => { const q = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color })); q.position.set(x || 0, y || 0, z || 0); par.add(q); return q; };
+    const mount = (k, par, x, y, z) => { const q = grp(par, x, y, z); q.visible = false; (auxM[k] = auxM[k] || []).push(q); return q; };
+    const gArm = (k, s, long) => { const g0 = mount(k, torso, -0.16, 0.36, s * 0.12), mat = lam(MG), y1 = 0.16, z1 = s * 0.17, gx = 0.18, gy = y1 + 0.03, gz = z1 + s * 0.04;
+      vRod(g0, mat, [0, 0, 0], [0.04, y1, z1], 0.02); mesh(sph(0.03), OR, g0, 0.04, y1, z1); vRod(g0, mat, [0.04, y1, z1], [gx, gy, gz], 0.017);
+      if (long) { mesh(boxG(0.34, 0.05, 0.045, gx + 0.14, gy, gz), DG, g0); mesh(cyl(0.012, 0.012, 0.34).rotateZ(-HP), '#1a1a1a', g0, gx + 0.48, gy + 0.005, gz); mesh(cyl(0.022, 0.022, 0.13, 8).rotateZ(-HP), '#3a3a3a', g0, gx + 0.12, gy + 0.05, gz); bm(cyl(0.018, 0.018, 0.005, 8).rotateZ(-HP), '#7fd8ff', g0, gx + 0.19, gy + 0.05, gz); bm(sph(0.014), OL, g0, gx + 0.66, gy + 0.005, gz); }
+      else { mesh(boxG(0.26, 0.06, 0.05, gx + 0.11, gy, gz), DG, g0); mesh(boxG(0.04, 0.09, 0.035, gx + 0.13, gy - 0.07, gz), '#3a3a3a', g0); mesh(boxG(0.08, 0.05, 0.04, gx - 0.04, gy - 0.01, gz), '#3a3a3a', g0); mesh(cyl(0.014, 0.014, 0.16).rotateZ(-HP), '#1a1a1a', g0, gx + 0.32, gy + 0.01, gz); bm(sph(0.015), OL, g0, gx + 0.41, gy + 0.01, gz); } };
+    gArm(2, 1, 0); gArm(3, -1, 1);
+    { const q = mount(6, torso, -0.1, 0.48, -0.17); mesh(boxG(0.24, 0.14, 0.15, 0, 0, 0), GR, q); mesh(boxG(0.245, 0.02, 0.155, 0, 0.075, 0), OR, q); mesh(boxG(0.05, 0.1, 0.05, -0.02, -0.1, 0.03), MG, q);
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) { mesh(cyl(0.03, 0.03, 0.02, 8).rotateZ(HP), '#1a1a1a', q, 0.121, -0.035 + r * 0.07, -0.035 + c * 0.07); bm(cyl(0.02, 0.02, 0.012, 8).rotateZ(HP), OL, q, 0.128, -0.035 + r * 0.07, -0.035 + c * 0.07); } }
+    { const q = mount(1, arms[0].el, 0, 0, 0); mesh(boxG(0.05, 0.12, 0.06, 0.04, -0.08, -0.048), DG, q); for (const dz of [-0.017, 0.017]) mesh(cyl(0.016, 0.016, 0.26), '#1a1a1a', q, 0.045, -0.17, -0.048 + dz); mesh(boxG(0.054, 0.02, 0.064, 0.04, -0.03, -0.048), OR, q); }
+    { const q = mount(5, arms[1].el, 0, 0, 0); mesh(boxG(0.05, 0.1, 0.05, 0.04, -0.07, 0.048), DG, q); mesh(cyl(0.022, 0.012, 0.18), '#3a3a3a', q, 0.045, -0.2, 0.048); bm(sph(0.017), '#ff6a2a', q, 0.045, -0.3, 0.048);
+      const t2 = mount(5, torso, -0.225, 0.12, 0); for (const dz of [-0.05, 0.05]) { mesh(cyl(0.035, 0.035, 0.16, 10), '#b04a1a', t2, 0, 0, dz); mesh(cyl(0.02, 0.02, 0.03, 8), '#3a3a3a', t2, 0, 0.095, dz); } }
+    { const q = mount(4, torso, 0.03, 0.07, 0.18); mesh(boxG(0.2, 0.03, 0.035, 0.05, 0, 0), '#4a3a22', q); mesh(boxG(0.015, 0.025, 0.24, 0.13, 0, 0), DG, q); mesh(boxG(0.004, 0.004, 0.22, 0.105, 0, 0), '#d8d0c8', q); mesh(boxG(0.16, 0.008, 0.008, 0.09, 0.02, 0), '#c8a040', q); }
+    { const q = mount(0, torso, 0.03, 0.07, -0.18); mesh(boxG(0.13, 0.045, 0.03, 0.04, 0, 0), DG, q); mesh(boxG(0.035, 0.07, 0.028, -0.005, -0.04, 0), '#3a3a3a', q); mesh(boxG(0.04, 0.03, 0.04, -0.04, 0.02, 0.02), MG, q); }
     // legs · 稳定腿甲: heavy grey greaves with orange knee struts
     legs.forEach(Lg => { pc(8, boxG(0.08, 0.16, 0.11, 0.04, -0.11, 0), '#6a6a6a', Lg.th); pc(8, boxG(0.07, 0.17, 0.1, 0.046, -0.12, 0), '#6a6a6a', Lg.kn); pc(8, boxG(0.02, 0.2, 0.02, -0.05, -0.12, 0), OR, Lg.kn); pc(8, boxG(0.21, 0.065, 0.14, 0.05, -0.02, 0), '#4a4a4a', Lg.ft); });
     // full set: two more arms (four), striped shoulder plates, forearm ammo feeders, a bandolier across the chest, a glowing reactor on the back, a targeting reticle
-    for (const s of [-1, 1]) mArm(-3, s, 1);
     arms.forEach((A, j) => { const s = j ? 1 : -1;
       pc(-3, boxG(0.12, 0.045, 0.11, 0, 0.03, s * 0.01), GR, A.sh); pc(-3, boxG(0.122, 0.012, 0.112, 0, 0.058, s * 0.01), OR, A.sh); pc(-3, boxG(0.09, 0.06, 0.02, 0, -0.01, s * 0.062), DG, A.sh);
       pc(-3, boxG(0.075, 0.11, 0.075, 0, -0.1, 0), '#6a6a6a', A.el); pc(-3, boxG(0.06, 0.08, 0.03, -0.01, -0.09, s * 0.05), DG, A.el); gl(-3, boxG(0.008, 0.05, 0.032, 0.03, -0.09, s * 0.05), OL, A.el); });
@@ -530,7 +553,7 @@ function mkPlayerModel(i) {
   SCN.add(g);
   // (round 22) riot shield strapped to the left forearm side, facing the aim
   const shield = grp(torso, 0.17, 0.16, -0.19); mesh(boxG(0.035, 0.5, 0.3, 0, 0, 0), '#2e3a44', shield); mesh(boxG(0.04, 0.12, 0.22, 0.005, 0.12, 0), '#8fb4c8', shield); mesh(boxG(0.04, 0.03, 0.3, 0.004, -0.06, 0), '#e8d26a', shield); shield.visible = false;
-  return { g, lower, hips, legs, upper, torso, head, aim, arms, gunG, guns, offG, X3, knife, hammer, medkit, nade, mats, i, shield, ARMG, ASET, AFULL, sLegs, packRef: pack };
+  return { g, lower, hips, legs, upper, torso, head, aim, arms, gunG, guns, offG, X3, knife, hammer, medkit, nade, mats, i, shield, ARMG, ASET, AFULL, sLegs, hLegs, auxM, packRef: pack };
 }
 // two-bone IK inside the aim rig: put the hand of arm A at target T (aim-rig coordinates)
 const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _q1 = new THREE.Quaternion(), _down = new THREE.Vector3(0, -1, 0), _pole = new THREE.Vector3();
@@ -659,9 +682,9 @@ function drawPlayers(vl, dt) {
     const bashing = p.melee === 1 && p.shield, kn = p.knT > 0 && !build && !med && !p.down ? clamp(1 - p.knT / (bashing ? 0.3 : 0.28), 0, 1) : -1;
     const fired0 = W.t - (p._lastShot || -9) < 1.4, busy = reload || med || thr || build || kn >= 0 || fired0 || !!(p.inp && p.inp.fire);
     p._grip = lerp(p._grip || 0, RP && !busy ? 1 : 0, Math.min(1, dt * 7)); const grip = RP ? p._grip : 0; // (round 27) riding and not shooting: hands on the bars
-    m.guns.forEach((gm, k) => gm.visible = !build && !med && !thr && kn < 0 && k === wi && grip < 0.5); { const ug = m.guns[wi] && m.guns[wi].userData.up, gl = wlvOf(wi); if (ug && m._gl !== wi * 10 + gl) { m._gl = wi * 10 + gl; ug.forEach((u, k) => u.visible = gl > k); gunTint(m.guns[wi], gl); } laserTick(p, m, wi, gl, grip); } /* (round 38j) the gun's upgrade parts */ { const wb = ARM.reduce((a2, q, k) => a2 | (armOn(p, q.set, q.slot) ? 1 << k : 0), 0), fs = ASETS.reduce((a2, S, s2) => a2 | (armFullS(p, s2) ? 1 << s2 : 0), 0), key = wb * 16 + fs; /* (round 53) what is worn, not what is owned */
+    m.guns.forEach((gm, k) => gm.visible = !build && !med && !thr && kn < 0 && k === wi && grip < 0.5); { const ug = m.guns[wi] && m.guns[wi].userData.up, gl = wlvOf(wi); if (ug && m._gl !== wi * 10 + gl) { m._gl = wi * 10 + gl; ug.forEach((u, k) => u.visible = gl > k); gunTint(m.guns[wi], gl); } laserTick(p, m, wi, gl, grip); } /* (round 38j) the gun's upgrade parts */ { const wb = ARM.reduce((a2, q, k) => a2 | (armOn(p, q.set, q.slot) ? 1 << k : 0), 0), fs = ASETS.reduce((a2, S, s2) => a2 | (armFullS(p, s2) ? 1 << s2 : 0), 0), al = wb >> 7 & 1 ? auxList(p, wi) : [], key = wb * 16 + fs + '|' + al.join(); /* (round 53) what is worn, not what is owned (55: and which guns the 千臂 frame carries) */
       if (m._arm !== key && m.ARMG) { m._arm = key; m.ARMG.forEach((L, k) => { const on = !!(wb >> k & 1); for (const o of L) o.visible = on; }); if (m.AFULL) m.AFULL.forEach((L, s2) => { for (const o of L) o.visible = !!(fs >> s2 & 1); });
-        if (m.packRef) m.packRef.visible = !(wb & (1 << 1 | 1 << 4 | 1 << 7)); const closed = !!(wb & (1 | 1 << 3)), helm = m._armAll || (m._armAll = new Set([...m.ARMG.flat(), ...m.AFULL.flat()])); if (m.head.userData.tail) m.head.userData.tail.visible = !closed;
+        if (m.auxM) for (const k in m.auxM) for (const q of m.auxM[k]) q.visible = al.includes(+k); if (m.packRef) m.packRef.visible = !(wb & (1 << 1 | 1 << 4 | 1 << 7)); const closed = !!(wb & (1 | 1 << 3)), helm = m._armAll || (m._armAll = new Set([...m.ARMG.flat(), ...m.AFULL.flat()])); if (m.head.userData.tail) m.head.userData.tail.visible = !closed;
         for (const o of m.head.children) if (!helm.has(o) && o !== m.head.userData.tail) o.visible = !closed; } /* a closed helmet hides the face and hair inside it */
       armAnim(p, m, wb, fs); } /* (round 38k / 53) armour pieces */ m.knife.visible = kn >= 0 && !bashing; m.hammer.visible = build; m.medkit.visible = med; m.nade.visible = thr;
     // stance: shouldered up when shooting or standing, low ready (muzzle down, butt still in the shoulder) when on the move

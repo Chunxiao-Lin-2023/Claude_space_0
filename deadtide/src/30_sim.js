@@ -473,7 +473,9 @@ function stepMove(p, dt) {
   const I = p.inp, m = Math.hypot(I.mx, I.my), k = m > 1 ? 1 / m : 1;
   if (p.jmp) { // mid-vault / mid-jump: a scripted arc
     const J = p.jmp; J.t += dt; const f = Math.min(1, J.t / J.T);
-    p.x = lerp(J.x0, J.x1, f); p.y = lerp(J.y0, J.y1, f); p.jz = Math.sin(f * Math.PI) * J.h + (J.up ? J.up * FH * f : 0); // J.up: floors gained (jump pad), eased in so the landing doesn't pop
+    if (J.k === 6) { const fu = Math.min(1, f / 0.8), fo = Math.max(0, (f - 0.8) / 0.2), wx = lerp(J.x0, J.x1, 0.32), wy = lerp(J.y0, J.y1, 0.32); /* (round 55) spider: up the wall face, then over the top */
+      p.x = fo > 0 ? lerp(wx, J.x1, fo) : lerp(J.x0, wx, Math.min(1, fu * 5)); p.y = fo > 0 ? lerp(wy, J.y1, fo) : lerp(J.y0, wy, Math.min(1, fu * 5)); p.jz = J.up * FH * fu + Math.sin(fo * Math.PI) * 0.15; }
+    else { p.x = lerp(J.x0, J.x1, f); p.y = lerp(J.y0, J.y1, f); p.jz = Math.sin(f * Math.PI) * J.h + (J.up ? J.up * FH * f : 0); } // J.up: floors gained (jump pad), eased in so the landing doesn't pop
     p.vx = (J.x1 - J.x0) / J.T; p.vy = (J.y1 - J.y0) / J.T; p.anim += dt * 6;
     if (f >= 1) { const drop = p.L - J.L; p.L = J.L; p.jmp = null; p.jz = 0; p.vx *= 0.3; p.vy *= 0.3; if (drop > 0 || J.k) emitLocal('land'); }
     p.z = pZ(p); return;
@@ -489,6 +491,7 @@ function stepMove(p, dt) {
   const wv = groundVeh(p) ? 'v' : 'p'; /* (round 49) */
   const ox = p.x, oy = p.y, oL = p.L; moveEnt(p, (p.vx + p.kbx) * dt, (p.vy + p.kby) * dt, wv, true);
   vehJolt(p, dt, wv);
+  if (!p.ride && !p.down && !p.jmp && !p.build && p.medT <= 0 && armOn(p, AS_FL, 2) && m > 0.5) { const fF = armFullS(p, AS_FL); p.blT = (p.blT || 0) + dt; if (p.blT >= (fF ? BAL.blinkTF : BAL.blinkT)) { p.blT = 0; blink(p, I.mx / m, I.my / m, fF ? BAL.blinkDF : BAL.blinkD); } } else p.blT = Math.min(p.blT || 0, 0.15); /* (round 55) 疾光: blink forward */
   if (p.ride && VEH[p.veh] && (VEH[p.veh].outdoor || p.mform === 1) && skyTop(p.x, p.y) > p.L + (wv === 'v' && VEH_OVER.has(blkAt(Math.floor(p.x), Math.floor(p.y), p.L)) ? 1 : 0)) { /* (round 49) a rock under the tank isn't a roof */ p.x = ox; p.y = oy; p.L = oL; p.vx *= 0.2; p.vy *= 0.2; } // (round 31) the tank doesn't fit under a roof
   if (inMech(p) && !p.jmp && !airborne(p)) { const r = 0.8 * ((MECH_DIM[mechOf(p).style] || {}).s || 1); // (round 34d) rocks, bushes, fences, trees in the way get flattened, not in the way
     for (const [ox2, oy2] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r], [r * 0.7, r * 0.7], [-r * 0.7, r * 0.7], [r * 0.7, -r * 0.7], [-r * 0.7, -r * 0.7]]) { const cx = Math.floor(p.x + ox2 + p.vx * 0.12), cy = Math.floor(p.y + oy2 + p.vy * 0.12); if (!inMap(cx, cy)) continue;
@@ -499,7 +502,7 @@ function stepMove(p, dt) {
   if (p.bump >= 0 && m > 0.5 && !p.down) {
     const bx = cx_(p.bump) - Math.floor(p.x), by = cy_(p.bump) - Math.floor(p.y);
     const jt = Math.abs(bx) + Math.abs(by) === 1 && (bx * I.mx + by * I.my) / m > 0.7 ? jumpTarget(p, bx, by) : null; /* (round 46) k 5: climb up a terrace edge */
-    if (jt) { vk = jt.k === 5 ? 5 : vaultKind(W.blk[p.bump]); p.vaultT = (p.vaultT || 0) + dt; if (p.vaultT >= (vk === 2 ? 0.2 : vk === 5 ? (!p.ride && armOn(p, AS_SP, 1) ? 0.03 : 0.15) : 0.06)) { p.vaultT = 0; startJump(p, bx, by); } }
+    if (jt) { vk = jt.k === 5 || jt.k === 6 ? 5 : vaultKind(W.blk[p.bump]); p.vaultT = (p.vaultT || 0) + dt; if (p.vaultT >= (vk === 2 ? 0.2 : vk === 5 ? (!p.ride && armOn(p, AS_SP, 1) ? 0.03 : 0.15) : 0.06)) { p.vaultT = 0; startJump(p, bx, by); } }
   }
   if (!vk) p.vaultT = 0; else p.edgeK = 3;
   // (round 23, no jump button any more) running at a one-tile gap leaps it; walking up to the edge and pushing still drops you down it
@@ -553,9 +556,14 @@ function freeSpot(x, y, L) { const x0 = Math.floor(x), y0 = Math.floor(y); let b
   return best; }
 function climbTarget(p, cx, cy, ax, ay, L) { /* (round 46) terrace edges; (round 53) 蜘蛛装甲 climbs anything — checked before vaulting, so a spider goes up onto a crate instead of over it */
   const bb = W.blk[ci(ax, ay, L)], spB = !p.ride && armOn(p, AS_SP, 1), spF = !p.ride && armFullS(p, AS_SP); /* (round 53) 蜘蛛装甲: legs climb any one-high block; the full set two at once */
-    if (spF && bb && B[bb].P && L + 2 < ML && W.blk[ci(ax, ay, L + 1)] && B[W.blk[ci(ax, ay, L + 1)]].P && standable(ax, ay, L + 2, 'p') && enterable(cx, cy, L + 1, 'p') && enterable(cx, cy, L + 2, 'p') && !W.slab[ci(cx, cy, L + 1)] && !W.slab[ci(cx, cy, L + 2)]) return { x: ax + 0.5, y: ay + 0.5, L: L + 2, T: 0.5, h: 0.5, k: 5, up: 2 };
-    if (((bb === 20 || bb === 24) || (spB && bb && B[bb].P)) && L + 1 < ML && !(p.ride && !inMech(p)) && standable(ax, ay, L + 1, 'p') && enterable(cx, cy, L + 1, 'p') && !W.slab[ci(cx, cy, L + 1)]) return { x: ax + 0.5, y: ay + 0.5, L: L + 1, T: inMech(p) ? 0.5 : 0.42, h: 0.4, k: 5, up: 1 };
+    if (spB && bb && B[bb].P) { const mh = spF ? BAL.spClimbF : 2; let h = 0; while (h < mh && L + h < ML && W.blk[ci(ax, ay, L + h)] && B[W.blk[ci(ax, ay, L + h)]].P) h++; /* (round 55) wall crawl: up the face of the wall to its top (or the first opening) */
+      let ok = h >= 1 && L + h < ML && standable(ax, ay, L + h, 'p'); for (let l = 1; ok && l <= h; l++) if (!enterable(cx, cy, L + l, 'p') || W.slab[ci(cx, cy, L + l)]) ok = false;
+      if (ok) return { x: ax + 0.5, y: ay + 0.5, L: L + h, T: 0.25 + 0.22 * h, h: 0.15, k: 6, up: h }; }
+    if ((bb === 20 || bb === 24) && L + 1 < ML && !(p.ride && !inMech(p)) && standable(ax, ay, L + 1, 'p') && enterable(cx, cy, L + 1, 'p') && !W.slab[ci(cx, cy, L + 1)]) return { x: ax + 0.5, y: ay + 0.5, L: L + 1, T: inMech(p) ? 0.5 : 0.42, h: 0.4, k: 5, up: 1 };
   return null; }
+// (round 55) 疾光 blink: a short instant step forward, in small slices so walls and drops still stop it
+function blink(p, ux, uy, D) { const x0 = p.x, y0 = p.y; for (let d = 0; d < D - 1e-6; d += 0.2) { const L0 = p.L, qx = p.x, qy = p.y; moveEnt(p, ux * Math.min(0.2, D - d), uy * Math.min(0.2, D - d), 'p', false); if (p.L !== L0) { p.x = qx; p.y = qy; p.L = L0; break; } if (Math.hypot(p.x - qx, p.y - qy) < 0.06) break; }
+  if (Math.hypot(p.x - x0, p.y - y0) > 0.3) { p.z = pZ(p); p.blN = (p.blN || 0) + 1; emitLocal('pblink'); } }
 function jumpTarget(p, dx, dy) {
   const cx = Math.floor(p.x), cy = Math.floor(p.y), L = p.L, ax = cx + dx, ay = cy + dy, bx = cx + 2 * dx, by = cy + 2 * dy;
   if (!inMap(ax, ay)) return null;
@@ -658,7 +666,8 @@ function stepActions(p, dt) {
   if (p.down) { p.downT -= dt; if (p.downT <= 0) { p.down = false; p.dead = true; p.reloadT = 0; p.medT = 0; p.ride = false; p.downT = W.phase === 'night' ? BAL.respawnNight : BAL.respawnDay; emit({ k: 'dead', p: p.i, t: p.lives > 0 ? Math.round(p.downT) : -1, n: p.lives || 0 }); checkLose(); return; } }
   const wi = p.down ? 0 : p.wpn, w = WPN[wi];
   p.gcd = (p.gcd || 0) - dt; if (I.fire && vehGun(p) && vehGun(p) !== 'busy') (vehGun(p) === 'cannon' ? tankFire(p) : vehGun(p) === 'mech' ? mechPunch(p) : vehGun(p) === 'jet' ? jetFire(p) : gyroFire(p)); if (W.fus && W.fus.v && W.fus.a === p.i) fuseAI(p, dt, !!I.fire && vehGun(p) === 'mech'); /* (round 40d) the capsule module fires with you */ // (round 30 / 31) the aircraft's chin gun or the tank's cannon fires instead of your gun
-  if (I.fire && !p.build && !p.ride && !p.down && p.medT <= 0 && armAux(p)) auxFire(p, wi); /* (round 53) 千臂: the extra arms fire your other guns */
+  if (p.ride && !inMech(p) && !p.dead && !p.down) armRide(p, dt); /* (round 55) full armour sets on a vehicle */
+  if (I.fire && !p.build && (!p.ride || (armFullS(p, AS_MU) && !inMech(p))) && !p.down && p.medT <= 0 && armAux(p)) auxFire(p, wi); /* (round 53) 千臂: the extra arms fire your other guns */
   if (I.fire && !p.build && !vehGun(p) && p.fireCD <= 0 && p.cdW[wi] <= 0 && p.reloadT <= 0 && p.medT <= 0) {
     if (p.mag[wi] > 0) fireWeapon(p, wi);
     else if (w.inf || p.ammo[wi] > 0) startReload(p);
@@ -870,6 +879,14 @@ function aimDir(p) {
 // (round 53) 千臂装甲: 2 (full set: 3) mechanical arms each hold one of your other guns (best first) and fire it along with you, slower;
 // each uses that gun's own magazine and reloads it from your ammo by itself
 const AUX_ORDER = [2, 6, 3, 1, 5, 4, 0];
+// (round 55) a full set while driving: 蜘蛛 webs the nearest zombie ahead (stuck in place), 疾光 throws chain lightning (3 zombies); 千臂 keeps firing (see auxFire)
+function armRide(p, dt) { const live = z => z.hp > 0 && !z.hidden && !z.sleep && Math.abs((z.L || 0) - p.L) <= 2;
+  if (armFullS(p, AS_SP)) { p.webCD = (p.webCD || 0) - dt; if (p.webCD <= 0) { const h = Math.hypot(p.vx, p.vy) > 0.5 ? Math.atan2(p.vy, p.vx) : p.aim; let best = null, bd = BAL.spWebR;
+      for (const z of W.zs) { if (!live(z)) continue; const d = Math.hypot(z.x - p.x, z.y - p.y); if (d < bd && Math.cos(angDiff(h, Math.atan2(z.y - p.y, z.x - p.x))) > 0.3) { bd = d; best = z; } }
+      if (best) { p.webCD = BAL.spWebCd; const big = ZT[best.k].boss || ZT[best.k].kaiju; best.stun = Math.max(best.stun || 0, big ? 0.4 : BAL.spWebStun); hurtZombie(best, 20, p, 0, 0); emit({ k: 'web', o: p.i, e: [r2(p.x), r2(p.y), r2(p.z + 0.8), r2(best.x), r2(best.y), r2(best.z + best.h * 0.5)] }); } else p.webCD = 0.3; } }
+  if (armFullS(p, AS_FL)) { p.zapCD = (p.zapCD || 0) - dt; if (p.zapCD <= 0) { const hit = [], pts = [r2(p.x), r2(p.y), r2(p.z + 0.6)]; let cx = p.x, cy = p.y, R = BAL.flZapR;
+      for (let n = 0; n < 3; n++) { let best = null, bd = R; for (const z of W.zs) { if (!live(z) || hit.includes(z)) continue; const d = Math.hypot(z.x - cx, z.y - cy); if (d < bd) { bd = d; best = z; } } if (!best) break; hit.push(best); cx = best.x; cy = best.y; R = 3.5; pts.push(r2(best.x), r2(best.y), r2(best.z + best.h * 0.6)); }
+      if (hit.length) { p.zapCD = BAL.flZapCd; for (const z of hit) { hurtZombie(z, BAL.flZapDmg * (1 + 0.12 * W.upg), p, 0, 0); z.stun = Math.max(z.stun || 0, 0.25); } emit({ k: 'zap', o: p.i, e: pts }); } else p.zapCD = 0.3; } } }
 function auxFire(p, wi) { const n = armAux(p), r = n >= 3 ? 0.7 : 0.5; p.auxRl = p.auxRl || {};
   const L = AUX_ORDER.filter(k => k !== wi && p.owned[k] && (WPN[k].inf || p.mag[k] > 0 || p.ammo[k] > 0)).slice(0, n); p.auxK = L;
   for (const k of L) { const w = WPN[k]; if (p.cdW[k] > 0) continue;

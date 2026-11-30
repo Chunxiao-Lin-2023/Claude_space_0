@@ -50,6 +50,7 @@ function sfx(n, x, y) {
     case 'caw': tone('sawtooth', 620 * r, 420 * r, 0.18, 0.12 * v, 0, 1400); tone('sawtooth', 560 * r, 380 * r, 0.16, 0.1 * v, 0.2, 1300); break; // (round 35) crows
     case 'screech': tone('square', 2200 * r, 3200 * r, 0.22, 0.06 * v, 0, 4000); noise(0.2, 0.08 * v, 'highpass', 3500, 3500, 2); break; // bats
     case 'peck': noise(0.06, 0.25 * v, 'bandpass', 1800, 1200, 2); tone('triangle', 900, 400, 0.05, 0.1 * v); break;
+    case 'pblink': tone('sine', 700, 1700, 0.07, 0.05, 0, 4000); noise(0.06, 0.04, 'bandpass', 2500, 6000, 2); break; // (round 55) 疾光 blink step
     case 'blink': tone('sine', 300 * r, 1400 * r, 0.25, 0.14 * v, 0, 3000); noise(0.25, 0.08 * v, 'bandpass', 1500, 4000, 3); break; // (round 35) elites
     case 'summon': tone('sawtooth', 60 * r, 40, 0.8, 0.16 * v, 0, 300); noise(0.7, 0.2 * v, 'lowpass', 400, 200, 1); break;
     case 'shield': tone('sine', 520 * r, 880 * r, 0.35, 0.12 * v); tone('sine', 780 * r, 1320 * r, 0.3, 0.06 * v, 0.05); break;
