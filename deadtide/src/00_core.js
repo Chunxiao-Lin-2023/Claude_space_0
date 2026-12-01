@@ -185,7 +185,7 @@ const AS_SP = 0, AS_FL = 1, AS_MU = 2;
 const ASETS = [
   { k: 'spider', n: '蜘蛛装甲', col: '#c03a5a', parts: [{ n: '八眼护目', d: '视野 +2 格，夜里视野不缩小' }, { n: '蛛腿背甲', d: '背后 4 条蜘蛛腿：两层以内的墙、土台贴着墙直接爬上去' }, { n: '抓地腿甲', d: '两条腿变四条：泥地、粘液里不减速' }], set: '贴着墙一路爬上去：任意高的墙、楼顶都能爬（最多 8 层）；步行快 10%；开车时蛛腿抱住车，每 2.5 秒吐蛛网把前面的丧尸粘住' },
   { k: 'flash', n: '疾光装甲', col: '#ffcc33', parts: [{ n: '疾光头盔', d: '闪避 12%（挨打时有 12% 完全躲开）' }, { n: '疾光护甲', d: '换弹快 30%' }, { n: '疾光长靴', d: '走路时一闪一闪地往前瞬移（每 0.55 秒闪 1.1 格）' }], set: '闪得更快更远（每 0.42 秒闪 1.3 格），闪避 25%，全身电光；开车时每 1.2 秒放连锁闪电打附近 3 只丧尸' },
-  { k: 'multi', n: '千臂装甲', col: '#ff8a3a', parts: [{ n: '战术目镜', d: '射速 +10%' }, { n: '武器背架', d: '把你另外 2 把枪装到身上（步枪 / 狙击上背后机械臂，榴弹上肩扛炮巢，霰弹 / 喷火装在前臂，弩 / 手枪挂腰上），跟你一起开火（用那把枪的子弹，射速 ×0.5）' }, { n: '稳定腿甲', d: '开枪散布 −35%' }], set: '身上装 3 把副枪，射速 ×0.7；开车时也一起开火' },
+  { k: 'multi', n: '千臂装甲', col: '#ff8a3a', parts: [{ n: '战术目镜', d: '射速 +10%' }, { n: '武器背架', d: '另外 2 把枪装到身上跟你一起开火（用那把枪的子弹，射速 ×0.5）' }, { n: '稳定腿甲', d: '开枪散布 −35%' }], set: '身上装 3 把副枪，射速 ×0.7；开车时也一起开火' },
 ];
 const ASLOT = ['头', '身', '腿'];
 const ARM = ASETS.flatMap((S, s) => S.parts.map((q, i) => ({ k: S.k + i, n: q.n, d: q.d, set: s, slot: i }))); /* the 9 pieces */
@@ -294,7 +294,7 @@ const ZT = {
   shade: { name: '隐身者', hp: 420, spd: 1.5, r: 0.35, h: 1.6, dmg: 12, bdmg: 10, cd: 0.9, sc: 1.55, look: 'walker', skin: '#50505e', elite: { k: 'cloak', cd: 6, col: '#c0c0e0', tip: '隐身摸到你身边偷袭，留意空气里的扭曲，附近炸一下就现形' } },
 };
 const ELITES = ['blinker', 'caller', 'warden', 'shade'];
-const BUILD_TAG = '第 57 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
+const BUILD_TAG = '第 57b 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
 // aim assist (SET.assist): fire-button lock range (x weapon range), lock-on time before it fires, spread while auto-aimed, mouse/finger magnet
 const PORT = 1.25; // firing port: your own shots pass a wall / door you built if it is this close to you
 const ASSIST = [{ name: '关', range: 0, acq: 0, spread: 1, mag: 0 }, { name: '标准', range: 0.75, acq: 0.3, spread: 1.5, mag: 1 }, { name: '强', range: 1, acq: 0, spread: 1, mag: 1 }];

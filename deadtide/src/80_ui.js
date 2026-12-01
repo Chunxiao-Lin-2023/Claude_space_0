@@ -474,7 +474,7 @@ function openKit() { if (!W || W.over) return; UI.kitSlot = UI.kitSlot || 0; ren
 function closeKit() { $('kit').classList.add('hidden'); }
 function renderKit() {
   const me = W.p[ME], q = quickList(me), sl = clamp(UI.kitSlot || 0, 0, 3);
-  $('kslots').innerHTML = [0, 1, 2, 3].map(j => `<button data-s="${j}" class="${j === sl ? 'sel' : ''}"><kbd>${j + 1}</kbd><b>${q[j] != null ? WPN[q[j]].name : '空'}</b></button>`).join('');
+  $('kslots').innerHTML = [0, 1, 2, 3].map(j => `<button data-s="${j}" class="${j === sl ? 'sel' : ''}"><kbd>${j + 1}</kbd><b>${q[j] != null ? (WPN[q[j]].name.length > 4 ? WPN[q[j]].sn || WPN[q[j]].name : WPN[q[j]].name) : '空'}</b></button>`).join('');
   $('kwpn').innerHTML = WPN.map((w, k) => { const own = me.owned[k], j = q.indexOf(k);
     return `<button data-w="${k}" class="kw${own ? '' : ' no'}${k === me.wpn ? ' cur' : ''}" ${own ? '' : 'disabled'}><b>${w.name}${j >= 0 ? ' <i>' + (j + 1) + '</i>' : ''}</b><small>${own ? (w.inf ? '∞' : me.mag[k] + ' / ' + me.ammo[k]) : '找蓝图'}</small><span>${w.tag || ''}</span></button>`; }).join('');
   $('kveh').innerHTML = MIDS.map(v => { const own = (me.vehs || 0) >> v & 1;

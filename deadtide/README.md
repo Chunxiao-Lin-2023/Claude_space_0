@@ -760,3 +760,8 @@
   - Each player's blink count (`blN`), jump height (`jz`) and a wall-crawl flag (`c6`) are now sent: in the snapshot (host → guest) and in the guest's input message (guest → host).
   - The guest's copy of the host snaps on a blink instead of smoothing it into a slide, so the light streak and silhouette show.
   - Both sides draw the teammate's spider wall-crawl: the height rises up the wall and the legs reach.
+- **57b — 装备 panel on iPad.**
+  - At ≥1000 px wide the panel is two columns (weapons | vehicles + armour, up to 1180 px wide), so 1024×768 and 1133×744 iPads no longer scroll past the close button.
+  - Quick slots never wrap: names over 4 characters use the short name (榴弹发射器 → 榴弹), and the slots have `nowrap`.
+  - The 千臂 body description is shorter; the gun mount positions are in the help text.
+  - Checked: tapping 4 quick guns in on iPad, and the weapon key then cycles them in order.
