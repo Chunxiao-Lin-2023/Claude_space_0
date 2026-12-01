@@ -301,7 +301,7 @@ function laserTick(p, m, wi, gl, grip) { // (round 39) Lv2+ guns throw a laser-s
 // (round 53 / 54) armour animation: the spider legs walk / reach (six with the full set); the full 蜘蛛 set trails silk threads,
 // the full 疾光 set crackles with sparks and leaves light after-images when running
 function armAnim(p, m, wb, fs) { const sp = Math.hypot(p.vx || 0, p.vy || 0), t = (p.anim || 0) + W.t * 0.5, px = p.rx != null ? p.rx : p.x, py = p.ry != null ? p.ry : p.y, pz = p.rz != null ? p.rz : p.z;
-  const climb = !!(p.jmp && p.jmp.k === 6), ride = !!(p.ride && !inMech(p));
+  const climb = !!(p.jmp && p.jmp.k === 6) || !!p.c6, ride = !!(p.ride && !inMech(p));
   if (m.sLegs && wb >> 1 & 1) for (const L of m.sLegs) { const ph = t * (climb ? 5 : 1.2) + L.f * 2.1 + (L.s > 0 ? Math.PI / 2 : 0), w = Math.min(1, sp / 4);
     if (climb) { L.a1.rotation.set(L.s * (0.75 + Math.sin(ph) * 0.25), 0, (L.f ? 1.0 : 1.55) + Math.cos(ph) * 0.3); L.a2.rotation.set(L.s * -(1.25 + Math.sin(ph + 1) * 0.35), 0, 0); } /* (round 55) climbing: the legs reach up the wall */
     else if (ride && fs & 1) { L.a1.rotation.set(L.s * 1.45, 0, L.f ? -0.55 : 0.5); L.a2.rotation.set(L.s * 1.35, 0, 0); } /* (round 55) full set on a vehicle: the legs hug it */

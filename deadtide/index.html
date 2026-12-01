@@ -709,7 +709,7 @@ body:not(.touch) #hTL .items{flex-wrap:wrap;gap:1px 10px}body:not(.touch):not([d
   </div>
   <div id="hTR">
     <div class="res hcard" id="resBox"></div>
-    <div class="tbtn"><button id="tCraft" class="ghost tch hidden" >商店</button><button id="tRide" class="ghost tch hidden" >载具</button><button id="tBuild" class="ghost tch item">🧱 道具</button><button id="vToggle" class="ghost tch" >视角</button><button id="tHelp" class="ghost tch">?</button><div id="gcard" class="tch"><b>右上角</b>商店：枪、弹药、盾、车 · 载具：点=上下车，长按=换车 · 道具：墙、陷阱、跳板… · 视角：缩放、转镜头<br><b>射击键</b>点=一发 · 按住=连射（按住再拖=边打边转）· 先拖再松手=只选目标<br><b>武器键</b>点=下一把 · 往上拖=一小圈武器，滑过去松手<br><b>刀 / 盾</b>点=近战 · 在键上滑一下=换刀 / 盾<br><b>手雷</b>点=自动扔向最大的尸堆 · 拖=放落点圈，松手扔（拖回中间取消）· 按住不动=一小圈手雷种类，滑过去松手<br><b>交互键</b>能搜 / 砍 / 扶时变亮 · 它左边的绿键=医疗包<br><b>走路</b>碰到矮障碍会自己翻过去，一格宽的空隙会自己跳过去<br><small>点任意处关闭 · 随时点「?」再看</small></div><button id="muteBtn" class="ghost ptr" title="静音">🔊</button><button id="pauseBtn" class="ghost" title="菜单 (Esc)">❚❚</button></div>
+    <div class="tbtn"><button id="tCraft" class="ghost tch hidden" >商店</button><button id="tRide" class="ghost tch hidden" >载具</button><button id="tBuild" class="ghost tch item">🧱 道具</button><button id="tKit" class="ghost tch">装备</button><button id="vToggle" class="ghost tch" >视角</button><button id="tHelp" class="ghost tch">?</button><div id="gcard" class="tch"><b>右上角</b>商店：弹药、道具、胶囊 · 载具：点=上下车，长按=换车 · 道具：墙、陷阱、跳板… · 装备：快捷武器、默认载具、等身装甲 · 视角：缩放、转镜头<br><b>射击键</b>点=一发 · 按住=连射（按住再拖=边打边转）· 先拖再松手=只选目标<br><b>武器键</b>点=下一把 · 往上拖=一小圈武器，滑过去松手<br><b>刀 / 盾</b>点=近战 · 在键上滑一下=换刀 / 盾<br><b>手雷</b>点=自动扔向最大的尸堆 · 拖=放落点圈，松手扔（拖回中间取消）· 按住不动=一小圈手雷种类，滑过去松手<br><b>交互键</b>能搜 / 砍 / 扶时变亮 · 它左边的绿键=医疗包<br><b>走路</b>碰到矮障碍会自己翻过去，一格宽的空隙会自己跳过去<br><small>点任意处关闭 · 随时点「?」再看</small></div><button id="muteBtn" class="ghost ptr" title="静音">🔊</button><button id="pauseBtn" class="ghost" title="菜单 (Esc)">❚❚</button></div>
     <canvas id="mini" width="128" height="128" class="hcard"></canvas>
     <div id="viewBox" class="hcard">
       <div class="vrow"><button id="vZin" title="放大 (滚轮 / +)">＋</button><button id="vZout" title="缩小 (滚轮 / −)">－</button><button id="vRl" title="向左转 (Q)">⟲</button><button id="vRr" title="向右转 (E)">⟳</button></div>
@@ -5276,7 +5276,7 @@ const ZT = {
   shade: { name: '隐身者', hp: 420, spd: 1.5, r: 0.35, h: 1.6, dmg: 12, bdmg: 10, cd: 0.9, sc: 1.55, look: 'walker', skin: '#50505e', elite: { k: 'cloak', cd: 6, col: '#c0c0e0', tip: '隐身摸到你身边偷袭，留意空气里的扭曲，附近炸一下就现形' } },
 };
 const ELITES = ['blinker', 'caller', 'warden', 'shade'];
-const BUILD_TAG = '第 56 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
+const BUILD_TAG = '第 57 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
 // aim assist (SET.assist): fire-button lock range (x weapon range), lock-on time before it fires, spread while auto-aimed, mouse/finger magnet
 const PORT = 1.25; // firing port: your own shots pass a wall / door you built if it is this close to you
 const ASSIST = [{ name: '关', range: 0, acq: 0, spread: 1, mag: 0 }, { name: '标准', range: 0.75, acq: 0.3, spread: 1.5, mag: 1 }, { name: '强', range: 1, acq: 0, spread: 1, mag: 1 }];
@@ -11296,7 +11296,7 @@ function laserTick(p, m, wi, gl, grip) { // (round 39) Lv2+ guns throw a laser-s
 // (round 53 / 54) armour animation: the spider legs walk / reach (six with the full set); the full 蜘蛛 set trails silk threads,
 // the full 疾光 set crackles with sparks and leaves light after-images when running
 function armAnim(p, m, wb, fs) { const sp = Math.hypot(p.vx || 0, p.vy || 0), t = (p.anim || 0) + W.t * 0.5, px = p.rx != null ? p.rx : p.x, py = p.ry != null ? p.ry : p.y, pz = p.rz != null ? p.rz : p.z;
-  const climb = !!(p.jmp && p.jmp.k === 6), ride = !!(p.ride && !inMech(p));
+  const climb = !!(p.jmp && p.jmp.k === 6) || !!p.c6, ride = !!(p.ride && !inMech(p));
   if (m.sLegs && wb >> 1 & 1) for (const L of m.sLegs) { const ph = t * (climb ? 5 : 1.2) + L.f * 2.1 + (L.s > 0 ? Math.PI / 2 : 0), w = Math.min(1, sp / 4);
     if (climb) { L.a1.rotation.set(L.s * (0.75 + Math.sin(ph) * 0.25), 0, (L.f ? 1.0 : 1.55) + Math.cos(ph) * 0.3); L.a2.rotation.set(L.s * -(1.25 + Math.sin(ph + 1) * 0.35), 0, 0); } /* (round 55) climbing: the legs reach up the wall */
     else if (ride && fs & 1) { L.a1.rotation.set(L.s * 1.45, 0, L.f ? -0.55 : 0.5); L.a2.rotation.set(L.s * 1.35, 0, 0); } /* (round 55) full set on a vehicle: the legs hug it */
@@ -15170,6 +15170,7 @@ bindBtn('tBuild', () => inGame() && toggleBuild());
 bindBtn('tHelp', () => { document.body.classList.toggle('guide'); sfx('click'); });
 document.addEventListener('pointerdown', e => { if (document.body.classList.contains('guide') && e.target.id !== 'tHelp') document.body.classList.remove('guide'); }, true);
 bindBtn('tCraft', () => inGame() && openCraft());
+bindBtn('tKit', () => inGame() && openKit()); /* (round 57) its own key on touch (it was only in the weapon wheel) */
 bindBtn('vZin', () => camZoom(0.8)); bindBtn('vZout', () => camZoom(1.25));
 bindBtn('vRl', () => camRot(-1)); bindBtn('vRr', () => camRot(1));
 bindBtn('vUp', () => viewStep(1)); bindBtn('vDn', () => viewStep(-1)); bindBtn('vAuto', () => viewAuto());
@@ -15354,6 +15355,7 @@ function hostRecv(m) {
   const p = W.p[1];
   if (m.t === 'i') {
     if (m.n < (p.inSeq || 0)) return; p.inSeq = m.n;
+    p.jz = m.jz || 0; p.c6 = !!m.c6; if (m.bn != null) p.blN = m.bn; /* (round 57) the guest's jump / wall-crawl height and blinks */
     if (!p.dead) { p.x = m.x; p.y = m.y; p.L = m.l; p.vx = m.vx; p.vy = m.vy; p.z = airborne(p) && m.fz ? m.fz : inAirZ(p) != null ? inAirZ(p) : surfZ(p.x, p.y, p.L); }
     p.aim = m.a; p.anim = m.an; p.sel = m.sel || 1; p.aimPt = m.ap ? { x: m.ap[0], y: m.ap[1], z: m.ap[2], auto: m.ap[3] ? 1 : 0 } : null; /* (round 36k) auto = the guest's touch auto-aim picked it */
     p.inp.fire = m.f; p.inp.use = m.u; p.build = !!m.b; p.inp.auto = m.au || 0;
@@ -15394,7 +15396,7 @@ function verWarn() { const t = typeof verMismatch === 'function' ? verMismatch()
 const ZI = ZKEYS;
 function pFlags(p) { return (p.down ? 1 : 0) | (p.dead ? 2 : 0) | (p.gone ? 4 : 0) | (p.build ? 32 : 0) | (p.ready ? 64 : 0) | (p.selfRev ? 128 : 0) | (p.ride ? 256 : 0) | ((p.veh || 0) << 9) | ((p.pass != null && p.pass >= 0 ? p.pass + 1 : 0) << 12) | (p.land ? 1 << 15 : 0); } // (round 29) bit 15: the gyrocopter is coming down // veh: 3 bits (round 22: four vehicles)
 function makeSnap() {
-  const P = p => [r2(p.x), r2(p.y), p.L, r2(p.vx), r2(p.vy), r2(p.aim), Math.ceil(p.hp), pFlags(p), Math.round(p.downT * 10) / 10, p.wpn, p.mag.join(','), p.ammo.join(','), p.owned.join(''), p.nades, p.meds, Math.round(p.useT * 100), Math.round(p.medT * 10) / 10, Math.round(p.reloadT * 10) / 10, p.kills, Math.round(p.anim * 10) / 10, p.sel, p.aimPt ? [r2(p.aimPt.x), r2(p.aimPt.y), r2(p.aimPt.z)] : 0, p.vehs || 0, p.shield ? 1 : 0, p.melee || 0, p.gn || [0, 0, 0], p.lives || 0, Math.round((p.fuel || 0) * 10) / 10, airborne(p) ? r2(p.z) : 0, p.gam || 0, p.shl || 0, p.vehs & VMASK ? [p.mform || 0, Math.round((p.mtr || 0) * 10) / 10, MIDS.map(v => p.mh && p.mh[v] != null ? Math.round(p.mh[v]) : -1), Math.round((p.bat || 0) * 10) / 10, Math.round((p.mcd || 0) * 10) / 10, Math.round(p.evo || 0), (p.evoOn ? 1 : 0) | (p.spinT > 0 ? 2 : 0) | (p.rageT > 0 ? 4 : 0) | (p.rebT > 0 ? 8 : 0), (p.ccStg > 0 ? 1 : 0) | (p.ccSlw > 0 ? 2 : 0) | (p.ccBrk > 0 ? 4 : 0) | (Math.min(3, p.ccLat || 0) << 3)] : 0, p.arm || 0, Math.round((p.jfuel || 0) * 10) / 10, (p.jhot ? 1 : 0) | (p.jmcd > 0 ? Math.ceil(p.jmcd) << 1 : 0), p.armW ? (p.armW[0] + 1) | (p.armW[1] + 1) << 3 | (p.armW[2] + 1) << 6 : 0]; /* (round 53) worn armour sets */ /* (round 52) fighter: fuel, cannon hot, missile reload; (round 38k) armour bits; (round 37) 进化 meter + beast flags; (round 38g) control on the mech */
+  const P = p => [r2(p.x), r2(p.y), p.L, r2(p.vx), r2(p.vy), r2(p.aim), Math.ceil(p.hp), pFlags(p), Math.round(p.downT * 10) / 10, p.wpn, p.mag.join(','), p.ammo.join(','), p.owned.join(''), p.nades, p.meds, Math.round(p.useT * 100), Math.round(p.medT * 10) / 10, Math.round(p.reloadT * 10) / 10, p.kills, Math.round(p.anim * 10) / 10, p.sel, p.aimPt ? [r2(p.aimPt.x), r2(p.aimPt.y), r2(p.aimPt.z)] : 0, p.vehs || 0, p.shield ? 1 : 0, p.melee || 0, p.gn || [0, 0, 0], p.lives || 0, Math.round((p.fuel || 0) * 10) / 10, airborne(p) ? r2(p.z) : 0, p.gam || 0, p.shl || 0, p.vehs & VMASK ? [p.mform || 0, Math.round((p.mtr || 0) * 10) / 10, MIDS.map(v => p.mh && p.mh[v] != null ? Math.round(p.mh[v]) : -1), Math.round((p.bat || 0) * 10) / 10, Math.round((p.mcd || 0) * 10) / 10, Math.round(p.evo || 0), (p.evoOn ? 1 : 0) | (p.spinT > 0 ? 2 : 0) | (p.rageT > 0 ? 4 : 0) | (p.rebT > 0 ? 8 : 0), (p.ccStg > 0 ? 1 : 0) | (p.ccSlw > 0 ? 2 : 0) | (p.ccBrk > 0 ? 4 : 0) | (Math.min(3, p.ccLat || 0) << 3)] : 0, p.arm || 0, Math.round((p.jfuel || 0) * 10) / 10, (p.jhot ? 1 : 0) | (p.jmcd > 0 ? Math.ceil(p.jmcd) << 1 : 0), p.armW ? (p.armW[0] + 1) | (p.armW[1] + 1) << 3 | (p.armW[2] + 1) << 6 : 0, p.blN || 0, r2(p.jz || 0), (p.jmp && p.jmp.k === 6) || p.c6 ? 1 : 0]; /* (round 53) worn armour sets; (round 57) blink count, jump height, wall-crawling */ /* (round 52) fighter: fuel, cannon hot, missile reload; (round 38k) armour bits; (round 37) 进化 meter + beast flags; (round 38g) control on the mech */
   const z = []; for (const q of W.zs) z.push(q.id, ZI.indexOf(q.k), Math.round(q.x * 100), Math.round(q.y * 100), q.L, Math.round(q.z * 100), Math.round(q.face * 100), Math.ceil(q.hp / q.max * 100), (q.climbing ? 1 : 0) | (q.atk > 0 ? 2 : 0) | (q.hitT > 0 ? 4 : 0) | (q.moving ? 8 : 0) | (q.burn > 0 ? 16 : 0) | (q.scr > 0 ? 32 : 0) | (q.rage > 0 ? 64 : 0) | (q.hidden ? 128 : 0) | (q.sleep ? 256 : 0) | ((q.aw || 0) > 0.15 ? 512 : 0) | ((q.tl || 0) << 10) | ((q.kt || 0) << 12) | (q.kc ? 16384 : 0) | (q.sh > 0 ? 32768 : 0) | (q.ck ? 65536 : 0)); // (round 35) bit 15: a 护盾者's bubble is up, bit 16: cloaked; kt also carries a flyer's dive / an elite's skill // tl (round 23): brute tells, 2 bits; kt / kc (round 34): kaiju skill state
   const pr = []; for (const b of W.proj) pr.push(b.k === 'nade' ? (b.gt ? 2 + b.gt : 0) : b.k === 'gl' ? (b.rk ? 9 : 2) : b.k === 'arrow' ? 10 : b.k === 'goo' ? 11 : 1, /* (round 41) arrows 10, goo 11 */ r2(b.x), r2(b.y), r2(b.z), r2(b.vx), r2(b.vy), r2(b.vz));
   const d = []; for (const i of W.dirty) d.push(i, Math.round(W.bhp[i]), Math.round(W.shp[i])); W.dirty.clear();
@@ -15455,11 +15457,12 @@ function applySnap(s) {
   if (s.bp) { W.vbp = s.bp[0] < 0 ? null : VEH.filter((q, i) => q && s.bp[0] >> i & 1).map(q => q.k); W.mlv = String(s.bp[1] || '').split('').map(Number); W.wlv = String(s.bp[2] || '').split('').map(Number); W.bps = s.bp[3] ? s.bp[3].split(',') : []; W.gbp = String(s.bp[4] || '').split('').filter(Boolean).map(Number); } /* (round 38i/j); (round 47) */
   s.p.forEach((a, i) => {
     const p = W.p[i]; if (!p) return;
-    const [x, y, L, vx, vy, aim, hp, fl, downT, wpn, mag, ammo, owned, nades, meds, useT, medT, reloadT, kills, anim, sel, ap, vehs, shield, melee, gn, lives, fuel, fz, gam, shl, mc, arm, jf, jh, aw] = a; if (W.p[i] && aw != null) W.p[i].armW = [(aw & 7) - 1, (aw >> 3 & 7) - 1, (aw >> 6 & 7) - 1]; if (W.p[i] && jf != null) { W.p[i].jfuel = jf; W.p[i].jhot = !!(jh & 1); W.p[i].jmcd = jh >> 1; } /* (round 52) */ if (arm != null && W.p[i]) { W.p[i].arm = arm; W.p[i].maxHp = pMaxHpOf(W.p[i]); } /* (round 38k) */
+    const [x, y, L, vx, vy, aim, hp, fl, downT, wpn, mag, ammo, owned, nades, meds, useT, medT, reloadT, kills, anim, sel, ap, vehs, shield, melee, gn, lives, fuel, fz, gam, shl, mc, arm, jf, jh, aw, bn, jzv, c6] = a; if (W.p[i] && aw != null) W.p[i].armW = [(aw & 7) - 1, (aw >> 3 & 7) - 1, (aw >> 6 & 7) - 1]; if (W.p[i] && jf != null) { W.p[i].jfuel = jf; W.p[i].jhot = !!(jh & 1); W.p[i].jmcd = jh >> 1; } /* (round 52) */ if (arm != null && W.p[i]) { W.p[i].arm = arm; W.p[i].maxHp = pMaxHpOf(W.p[i]); } /* (round 38k) */
     const mine = i === ME;
     p.hp = hp; p.down = !!(fl & 1); p.dead = !!(fl & 2); p.gone = !!(fl & 4); p.downT = downT; p.selfRev = !!(fl & 128); p.ride = !!(fl & 256); p.veh = (fl >> 9) & 7; p.pass = ((fl >> 12) & 7) - 1; p.land = !!(fl & 32768); p.fuel = fuel || 0; p.fz = fz || 0; p.gam = gam || 0; p.shl = shl || 0; if (mc) { p.mform = mc[0]; p.mtr = mc[1]; p.mh = [null].concat(mc[2].map(h => h < 0 ? null : h)); p.bat = mc[3]; p.mcd = mc[4]; p.evo = mc[5] || 0; p.evoOn = !!(mc[6] & 1); p.spinT = mc[6] & 2 ? 1 : 0; p.rageT = mc[6] & 4 ? 1 : 0; p.rebT = mc[6] & 8 ? 1 : 0; const cc = mc[7] || 0; p.ccStg = cc & 1 ? 1 : 0; p.ccSlw = cc & 2 ? 1 : 0; p.ccBrk = cc & 4 ? 1 : 0; p.ccLat = (cc >> 3) & 3; } // (round 34b) mech form, transform timer, hulls, energy, skill cooldown
     p.mag = mag.split(',').map(Number); p.ammo = ammo.split(',').map(Number); p.owned = owned.split('').map(Number);
     p.nades = nades; p.meds = meds; p.vehs = vehs || 0; p.shield = shield ? 1 : 0; p.gn = gn || [0, 0, 0]; p.lives = lives || 0; if (p.i !== ME || !(UI.meleeT > performance.now())) p.melee = melee || 0; p.useT = useT / 100; p.medT = medT; p.reloadT = reloadT; p.kills = kills; p.ready = !!(fl & 64);
+    if (!mine && bn != null) { if (p._bn != null && bn !== p._bn) { p.x = x; p.y = y; } p._bn = bn; p.jz = p.rjz = jzv || 0; p.c6 = !!c6; } /* (round 57) a teammate's blink jumps on this screen too (not smoothed into a slide), and their wall-crawl height */
     if (!mine) { p.tx = x; p.ty = y; p.L = L; p.vx = vx; p.vy = vy; p.aim = aim; p.build = !!(fl & 32); p.wpn = wpn; p.anim = anim; p.sel = sel; p.aimPt = ap ? { x: ap[0], y: ap[1], z: ap[2] } : null; if (p.x == null || d2(p.x, p.y, x, y) > 4) { p.x = x; p.y = y; } }
     else if (performance.now() > (p.wpnLock || 0)) p.wpn = wpn;
   });
@@ -15488,7 +15491,7 @@ function guestNetTick(dt) {
   NET.iT -= dt;
   if (NET.iT <= 0) {
     NET.iT = 1 / 30; const p = W.p[ME], i = p.inp;
-    netSendFast({ t: 'i', n: ++NET.inN, x: r3(p.x), y: r3(p.y), l: p.L, vx: r2(p.vx), vy: r2(p.vy), a: r2(p.aim), ap: p.aimPt ? (p.aimPt.auto ? [r2(p.aimPt.x), r2(p.aimPt.y), r2(p.aimPt.z), 1] : [r2(p.aimPt.x), r2(p.aimPt.y), r2(p.aimPt.z)]) : 0, an: Math.round(p.anim * 10) / 10, f: i.fire, u: i.use, b: p.build ? 1 : 0, sel: p.sel, au: i.auto || 0, fz: airborne(p) ? r2(p.z) : 0 });
+    netSendFast({ t: 'i', n: ++NET.inN, x: r3(p.x), y: r3(p.y), l: p.L, vx: r2(p.vx), vy: r2(p.vy), a: r2(p.aim), ap: p.aimPt ? (p.aimPt.auto ? [r2(p.aimPt.x), r2(p.aimPt.y), r2(p.aimPt.z), 1] : [r2(p.aimPt.x), r2(p.aimPt.y), r2(p.aimPt.z)]) : 0, an: Math.round(p.anim * 10) / 10, f: i.fire, u: i.use, b: p.build ? 1 : 0, sel: p.sel, au: i.auto || 0, fz: airborne(p) ? r2(p.z) : 0, jz: r2(p.jz || 0), c6: p.jmp && p.jmp.k === 6 ? 1 : 0, bn: p.blN || 0 }); /* (round 57) */
   }
 }
 function guestPredictFire(dt) {
@@ -15772,7 +15775,7 @@ function hudTick(dt) {
     sh.classList.toggle('on', on);
     if (on) { const R = STICK_R(), x = Math.max(R + 22, Math.min(VW * 0.16, 170)), y = VH - Math.max(R + 40, Math.min(VH * 0.24, 190)); sh.style.left = x + 'px'; sh.style.top = y + 'px'; sh.style.width = sh.style.height = R * 2 + 'px'; }
     const tgt = !me.dead && !me.build && !me.down ? useTarget(me) : null, bench = !tgt && !me.build && canCraft(me);
-    $('tCraft').classList.toggle('hidden', !canCraft(me) || !!me.build); const pil = !me.ride && !(me.pass >= 0) && pillionFor(me), tr = $('tRide');
+    $('tCraft').classList.toggle('hidden', !canCraft(me) || !!me.build); $('tKit').classList.toggle('hidden', !!me.build || !!me.dead); const pil = !me.ride && !(me.pass >= 0) && pillionFor(me), tr = $('tRide');
     tr.classList.toggle('hidden', !(me.vehs || me.pass >= 0 || pil) || !!me.build); tr.classList.toggle('on', !!me.ride || me.pass >= 0);
     tr.textContent = me.ride && airborne(me) ? '降落' : me.ride || me.pass >= 0 ? '下车' : pil ? '坐后座' : (VEH[me.veh] ? VEH[me.veh].name : '载具');
     // (round 22) the context key on the ring: what F would do, else get off / jump

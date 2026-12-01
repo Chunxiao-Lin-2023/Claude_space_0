@@ -750,3 +750,13 @@
   - Picking a ground vehicle or mech brings you down (`p.swV`), and you are in it on touchdown.
   - Not while fused or in beast form.
 - **Test.** New `test/round56.js`.
+
+## Round 57 — a touch 装备 key; teammates see blinks and wall-crawls
+
+- **Touch 装备 key.** `#tKit` sits in the top-right row (商店 / 载具 / 道具 / **装备** / 视角), hidden while building or dead. Before, the 装备 panel on touch was only reachable from the weapon-key wheel. The touch guide text mentions it.
+- **Two-client check.** New `test/coop57.js` runs a real host and guest over the local peer server; it skips coop.js's outdated difficulty click and turns drawing back on (`__dbg.skipDraw`).
+  - Worn armour, full-set parts and the 千臂 gun mounts already showed on both screens.
+- **Sync added:**
+  - Each player's blink count (`blN`), jump height (`jz`) and a wall-crawl flag (`c6`) are now sent: in the snapshot (host → guest) and in the guest's input message (guest → host).
+  - The guest's copy of the host snaps on a blink instead of smoothing it into a slide, so the light streak and silhouette show.
+  - Both sides draw the teammate's spider wall-crawl: the height rises up the wall and the legs reach.
