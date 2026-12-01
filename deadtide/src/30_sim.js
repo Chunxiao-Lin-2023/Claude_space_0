@@ -564,6 +564,12 @@ function climbTarget(p, cx, cy, ax, ay, L) { /* (round 46) terrace edges; (round
 // (round 55) 疾光 blink: a short instant step forward, in small slices so walls and drops still stop it
 function blink(p, ux, uy, D) { const x0 = p.x, y0 = p.y; for (let d = 0; d < D - 1e-6; d += 0.2) { const L0 = p.L, qx = p.x, qy = p.y; moveEnt(p, ux * Math.min(0.2, D - d), uy * Math.min(0.2, D - d), 'p', false); if (p.L !== L0) { p.x = qx; p.y = qy; p.L = L0; break; } if (Math.hypot(p.x - qx, p.y - qy) < 0.06) break; }
   if (Math.hypot(p.x - x0, p.y - y0) > 0.3) { p.z = pZ(p); p.blN = (p.blN || 0) + 1; emitLocal('pblink'); } }
+// (round 56) switching in the air: another plane takes over at once (still flying, its own fuel); a ground vehicle / mech: it comes down and you are in that one on touchdown
+function airSwitch(p, v) { if (fusOf(p) || p.evoOn) { emit({ k: 'deny', p: p.i, why: fusOf(p) ? '合体中不能换车' : '神兽形态不能换车' }); return; }
+  if (VEH[v].fly) { const fk = fuelK(v); if (!((p[fk] != null ? p[fk] : VEH[v].fuel) > 0.5)) { emit({ k: 'deny', p: p.i, why: VEH[v].name + '没油了：进楼里按 F 加油' }); return; }
+    p.veh = v; p.mform = 0; p.mtr = 0; p.mfly = false; p.land = false; p.swV = 0; p._jh = null; p.spool = 2; p.alt = Math.max(p.alt || 0, 0.6); if (!vehSeats(p)) for (const q of W.p) if (q.pass === p.i) q.pass = -1;
+    emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); emit({ k: 'vswap', p: p.i, v, air: 1 }); return; }
+  p.land = true; p.swV = v; emit({ k: 'vswap', p: p.i, v, air: 0 }); }
 function jumpTarget(p, dx, dy) {
   const cx = Math.floor(p.x), cy = Math.floor(p.y), L = p.L, ax = cx + dx, ay = cy + dy, bx = cx + 2 * dx, by = cy + 2 * dy;
   if (!inMap(ax, ay)) return null;
@@ -624,12 +630,12 @@ function stepActions(p, dt) {
   if (airborne(p) && p.mform === 1 && !p.evoOn) { // (round 34d) 苍隼 in flight: twice the energy (the other half is the usual mech drain below); low → it comes down; touching down it stands again
     if (!fusOf(p)) p.bat = Math.max(0, (p.bat || 0) - dt); /* (round 43) a fusion's short flight costs nothing extra */
     if (p.bat < 10 && !p.land && !fusOf(p)) { p.land = true; emit({ k: 'deny', p: p.i, why: '苍隼电量低，正在降落' }); }
-    const g = skyTop(p.x, p.y); if (p.land && p.z - surfZ(p.x, p.y, g) < 0.08 && landOK(p.x, p.y)) { p.mfly = false; p.land = false; p.L = g; p.z = surfZ(p.x, p.y, g); p.alt = 0; emit({ k: 'sfx', n: 'land', x: p.x, y: p.y, o: p.i }); }
+    const g = skyTop(p.x, p.y); if (p.land && p.z - surfZ(p.x, p.y, g) < 0.08 && landOK(p.x, p.y)) { p.mfly = false; p.land = false; p.L = g; p.z = surfZ(p.x, p.y, g); p.alt = 0; emit({ k: 'sfx', n: 'land', x: p.x, y: p.y, o: p.i }); if (p.swV) { const v = p.swV; p.swV = 0; p.mform = 0; p.mtr = 0; doAct(p, 'ride', v); } }
   } else if (airborne(p)) {
     const fk = fuelK(p.veh), nm = VEH[p.veh].name; p[fk] = Math.max(0, (p[fk] != null ? p[fk] : VEH[p.veh].fuel) - dt); /* (round 52) each plane burns its own tank */
     if (p[fk] < BAL.fuelLow && !p._lowF) { p._lowF = 1; emit({ k: 'deny', p: p.i, why: nm + '油快没了（还剩 ' + Math.ceil(p[fk]) + ' 秒），没油会自己降落' }); }
     if (p[fk] <= 0 && !p.land) { p.land = true; emit({ k: 'deny', p: p.i, why: nm + '没油了，正在降落：进楼里按 F 加油' }); }
-    const g = skyTop(p.x, p.y); if (p.land && p.z - surfZ(p.x, p.y, g) < 0.08 && landOK(p.x, p.y)) { p.ride = false; p.land = false; p.L = g; p.z = surfZ(p.x, p.y, g); p.alt = 0; emit({ k: 'sfx', n: 'land', x: p.x, y: p.y, o: p.i }); }
+    const g = skyTop(p.x, p.y); if (p.land && p.z - surfZ(p.x, p.y, g) < 0.08 && landOK(p.x, p.y)) { p.ride = false; p.land = false; p.L = g; p.z = surfZ(p.x, p.y, g); p.alt = 0; emit({ k: 'sfx', n: 'land', x: p.x, y: p.y, o: p.i }); if (p.swV) { const v = p.swV; p.swV = 0; doAct(p, 'ride', v); } }
   } else { p._lowF = p[fuelK(p.veh)] < BAL.fuelLow ? p._lowF : 0; if (p.land) p.land = false; }
   if (p.jheat > 0 && !(p.inp && p.inp.fire && vehGun(p) === 'jet')) { p.jheat = Math.max(0, p.jheat - dt * BAL.jetHeat / BAL.jetCool); if (p.jheat <= 0) p.jhot = false; } /* (round 52) the cannon cools */ if (p.jmcd > 0) p.jmcd = Math.max(0, p.jmcd - dt);
   if (p.mcd > 0) p.mcd = Math.max(0, p.mcd - dt);
@@ -1086,7 +1092,8 @@ function doAct(p, a, v) {
   switch (a) {
     case 'ride': if (!p.down && !p.dead) {
       if (p.pass != null && p.pass >= 0) { const d = W.p[p.pass]; if (airborne(d) && d.z - surfZ(d.x, d.y, skyTop(d.x, d.y)) > 0.5) { emit({ k: 'deny', p: p.i, why: '在天上不能跳下去：等驾驶员降落（落地后自动下来）' }); break; } p.pass = -1; offSeat(p, d); emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); break; }     // hop off the back
-      if (airborne(p)) { if (!p.land) { p.land = true; emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); } break; } // (round 29) in the air: T / F brings it down, you get out on touchdown
+      if (airborne(p) && v >= 1 && v !== p.veh && ownsVeh(p, v)) { airSwitch(p, v); break; } /* (round 56) picking another vehicle / mech in the air */
+      if (airborne(p)) { if (!p.land) { p.land = true; p.swV = 0; emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); } break; } // (round 29) in the air: T / F brings it down, you get out on touchdown
       if (v >= 1 && ownsVeh(p, v)) { if (VEH[v].fly && !flyOK(p, v)) break; if (VEH[v].outdoor && skyTop(p.x, p.y) > p.L) { emit({ k: 'deny', p: p.i, why: VEH[v].name + '太大，只能在室外开' }); break; } p.land = false; p.veh = v; p.ride = true; p.build = false; if (!vehSeats(p)) for (const q of W.p) if (q.pass === p.i) q.pass = -1; emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); break; }
       const d = pillionFor(p);
       if (d && !p.ride) { p.pass = d.i; p.build = false; emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); emit({ k: 'pillion', p: p.i, d: d.i }); break; } // get on behind a teammate
@@ -1137,7 +1144,7 @@ function doAct(p, a, v) {
       if (v === 'evo' || v === 'veh') { if (p.evoOn) { devolve(p); startXform(p, 0); } else if (p.mform === 1 && v === 'evo') { if ((p.evo || 0) >= 100 && EVO[p.veh]) evolve(p); else emit({ k: 'deny', p: p.i, why: '进化槽还没满（' + Math.floor(p.evo || 0) + '%）：杀丧尸攒满 100% 后长按 X 进化' }); } else if (p.mform === 1) { startXform(p, 0); } break; }
       if (p.evoOn) { devolve(p); break; }
       const to = p.mform === 1 ? 0 : 1, why = xformDeny(p, to); if (why) emit({ k: 'deny', p: p.i, why }); else startXform(p, to); } break; // (round 34b)
-    case 'vdef': if (v >= 1 && ownsVeh(p, v) && p.ride && v !== p.veh && (p.mform === 1 || p.mtr > 0)) { emit({ k: 'deny', p: p.i, why: '先变回载具再换车' }); break; } if (v >= 1 && ownsVeh(p, v) && p.ride && VEH[v].outdoor && v !== p.veh && skyTop(p.x, p.y) > p.L) { emit({ k: 'deny', p: p.i, why: VEH[v].name + '太大，只能在室外开' }); break; } if (v >= 1 && ownsVeh(p, v) && p.ride && (airborne(p) || VEH[v].fly) && v !== p.veh) { emit({ k: 'deny', p: p.i, why: airborne(p) ? '先落地再换车' : '先下车，再坐旋翼机起飞' }); break; } if (v >= 1 && ownsVeh(p, v)) { p.veh = v; if (p.ride && !vehSeats(p)) for (const q of W.p) if (q.pass === p.i) q.pass = -1; } break; // pick the default vehicle (switches the one you're on too)
+    case 'vdef': if (v >= 1 && ownsVeh(p, v) && p.ride && v !== p.veh && (p.mform === 1 || p.mtr > 0)) { emit({ k: 'deny', p: p.i, why: '先变回载具再换车' }); break; } if (v >= 1 && ownsVeh(p, v) && p.ride && VEH[v].outdoor && v !== p.veh && skyTop(p.x, p.y) > p.L) { emit({ k: 'deny', p: p.i, why: VEH[v].name + '太大，只能在室外开' }); break; } if (v >= 1 && ownsVeh(p, v) && p.ride && airborne(p) && v !== p.veh) { airSwitch(p, v); break; } /* (round 56) */ if (v >= 1 && ownsVeh(p, v) && p.ride && VEH[v].fly && v !== p.veh) { emit({ k: 'deny', p: p.i, why: '先下车，再坐' + VEH[v].name + '起飞' }); break; } if (v >= 1 && ownsVeh(p, v)) { p.veh = v; if (p.ride && !vehSeats(p)) for (const q of W.p) if (q.pass === p.i) q.pass = -1; } break; // pick the default vehicle (switches the one you're on too)
     case 'pad': if (v && inMap(v.x, v.y) && v.l >= 0 && v.l < ML) { const i = ci(v.x, v.y, v.l); if (W.blk[i] === 56) { setCell(i, 0, W.slab[i], null, 'demo'); emit({ k: 'sfx', n: 'jump', x: v.x + 0.5, y: v.y + 0.5 }); } } break;
     case 'mode': p.build = !!v; break;
   }

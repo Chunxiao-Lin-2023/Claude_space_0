@@ -166,7 +166,7 @@ const EVO = [null,
 ];
 /* (round 38i/j) blueprints outside 尸城求生: a new run starts with two vehicles of your choice; searching now and then turns up a blueprint (about one in 20, no counter shown): a vehicle (unlocked at once), a mech upgrade or a gun upgrade (installed in the shop with materials; each level visibly changes the model) */
 const VKEY = k => VEH.findIndex(v => v && v.k === k);
-const MIDS = [1, 2, 3, 4, 5, 6, 7], VMASK = 254, CAPIDS = [1, 2, 3, 4, 5, 6]; /* (round 52) every vehicle / mech (bit mask); capsules + fusion: the first six until round 53 */
+const MIDS = [1, 2, 3, 4, 5, 6, 7], VMASK = 254, CAPIDS = [1, 2, 3, 4, 5, 6, 7]; /* (round 52) every vehicle / mech (bit mask); (round 56) capsules + fusion: all seven */
 const VSTART = ['cargo', 'moto', 'gyro']; /* (round 51) every run starts with these three (was a pick of 2: bike + cargo); 尸城求生 too */
 const VSTART_N = 3;
 const bpOn = () => !!(W && W.vbp) && !(typeof isSiege === 'function' && isSiege());
@@ -294,7 +294,7 @@ const ZT = {
   shade: { name: '隐身者', hp: 420, spd: 1.5, r: 0.35, h: 1.6, dmg: 12, bdmg: 10, cd: 0.9, sc: 1.55, look: 'walker', skin: '#50505e', elite: { k: 'cloak', cd: 6, col: '#c0c0e0', tip: '隐身摸到你身边偷袭，留意空气里的扭曲，附近炸一下就现形' } },
 };
 const ELITES = ['blinker', 'caller', 'warden', 'shade'];
-const BUILD_TAG = '第 55 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
+const BUILD_TAG = '第 56 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
 // aim assist (SET.assist): fire-button lock range (x weapon range), lock-on time before it fires, spread while auto-aimed, mouse/finger magnet
 const PORT = 1.25; // firing port: your own shots pass a wall / door you built if it is this close to you
 const ASSIST = [{ name: '关', range: 0, acq: 0, spread: 1, mag: 0 }, { name: '标准', range: 0.75, acq: 0.3, spread: 1.5, mag: 1 }, { name: '强', range: 1, acq: 0, spread: 1, mag: 1 }];

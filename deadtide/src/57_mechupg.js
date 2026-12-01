@@ -311,6 +311,23 @@ function fuseModBuild(mm, kp, same) {
     for (const Lg of J.legs) { const sp = att(Lg.kn, 5, 0.12 * A, -(J.LEG ? J.LEG.sh : 0.6) * 0.42, 0); P(sp, B(0.09, (J.LEG ? J.LEG.sh : 0.6) * 0.6, 0.26 * A), ol, 0, 0, 0, 0, 0, 0.07); P(sp, B(0.095, 0.03, 0.27 * A), tan, 0.003, 0.08, 0, 0, 0, 0.07); }
     const rf = helm(4); for (const [yy, zz, rr] of [[0.0, 0, 0.045], [-0.06, 0.08, 0.028], [-0.06, -0.08, 0.028]]) { P(rf, Cy(rr + 0.015, rr + 0.015, 0.05, 12).rotateZ(Math.PI / 2), Lm('#17181a'), hb.max.x + 0.01 / hs, (hb.min.y + hb.max.y) / 2 + yy / hs + 0.04 / hs, zz / hs); P(rf, new THREE.CircleGeometry(rr, 12), glow('#ff9a3a'), hb.max.x + 0.04 / hs, (hb.min.y + hb.max.y) / 2 + yy / hs + 0.04 / hs, zz / hs, 0, Math.PI / 2); }
     tick = (F, p, dt, gA, gT) => { const y = yawTo(F, p, gA); for (const { b, gn, s } of guns) { b.rotation.y = clamp(y, -1.2, 1.2); gn.position.x = 0.1 - (gT < 0.25 ? 0.22 * (1 - gT / 0.25) * (s > 0 ? 1 : (gT > 0.08 ? 1 : 0)) : 0); } };
+  } else if (kp === 7) { // (round 56) 雷霆 → its rail cannon replaces the free hand; the folded V wings and twin engines go on the back, a nose fin and visor on the helmet, lightning jets on the calves
+    const wh = Lm('#d8dee8'), dk = Lm('#26303c'), rd = Lm('#c0302a'), bl = add2('#7fd8ff', 0.75), gl2 = glow('#9fe8ff');
+    const R = att(AO.el, 0, wr.x * 0.4, wr.y + 0.22, 0); R.scale.setScalar(1.2 * A); /* the rail cannon along the forearm, pointing past the fist */
+    P(R, B(0.18, 0.5, 0.17), dk, 0.02, -0.1, 0); P(R, B(0.19, 0.06, 0.18), rd, 0.02, 0.12, 0); for (const z of [-0.055, 0.055]) P(R, B(0.045, 0.95, 0.04), Lm('#b8c4d0'), 0.03, -0.52, z);
+    const coils = []; for (let q = 0; q < 3; q++) coils.push(P(R, new THREE.TorusGeometry(0.09, 0.022, 6, 14), add2('#7fd8ff', 0.75), 0.03, -0.3 - q * 0.2, 0, Math.PI / 2)); const tip = P(R, new THREE.SphereGeometry(0.05, 10, 8), gl2, 0.03, -1.0, 0);
+    const wings = [], mkW = (s, sc, low) => { const w = G2(g, BACK - 0.04, SY + (low ? -0.25 : 0.02), s * 0.16); w.scale.setScalar(sc); w.rotation.set(s * (low ? 0.9 : 0.55), 0, 0.35); /* folded up and out into a V */
+      P(w, B(0.5, 0.05, 0.85), wh, 0, 0, s * 0.42); P(w, B(0.5, 0.055, 0.07), rd, 0.02, 0.005, s * 0.82); P(w, B(0.06, 0.06, 0.8), dk, -0.22, 0, s * 0.42); P(w, B(0.02, 0.02, 0.7), bl, 0.26, 0.03, s * 0.42); wings.push({ w, s, low }); };
+    for (const s of [-1, 1]) { mkW(s, 1, false); if (same) mkW(s, 0.75, true); } /* (双子雷霆) a second, lower pair */
+    const jets = []; for (const s of [-1, 1]) { P(g, Cy(0.1, 0.12, 0.42, 12), dk, BACK - 0.12, SY - 0.38, s * 0.16); P(g, Cy(0.125, 0.125, 0.04, 12), rd, BACK - 0.12, SY - 0.2, s * 0.16); jets.push(P(g, new THREE.ConeGeometry(0.1, 0.4, 10).rotateX(Math.PI).translate(0, -0.2, 0), add2('#7fd8ff'), BACK - 0.12, SY - 0.6, s * 0.16)); }
+    const hd = helm(4); P(hd, new THREE.ConeGeometry(0.05 / hs, 0.34 / hs, 6).rotateZ(-Math.PI / 2), wh, (hb.min.x + hb.max.x) / 2 + 0.06 / hs, hb.max.y + 0.01 / hs, 0); P(hd, B(0.22 / hs, 0.03 / hs, 0.025 / hs), rd, (hb.min.x + hb.max.x) / 2, hb.max.y + 0.005 / hs, 0);
+    P(hd, B(0.03 / hs, 0.05 / hs, (hb.max.z - hb.min.z) * 0.85), gl2, hb.max.x + 0.01 / hs, (hb.min.y + hb.max.y) * 0.55, 0);
+    const cj = []; for (const L of J.legs) { const jt = att(L.kn, 5, -0.17, -(J.LEG ? J.LEG.sh : 0.7) * 0.45, 0); P(jt, Cy(0.055, 0.075, 0.16, 10), dk, 0, 0, 0); cj.push(P(jt, new THREE.ConeGeometry(0.055, 0.26, 10).rotateX(Math.PI).translate(0, -0.2, 0), add2('#bfe6ff'), 0, 0, 0)); }
+    let halo = null; if (same) { halo = P(g, new THREE.TorusGeometry(0.55, 0.035, 8, 32), add2('#7fd8ff', 0.8), BACK - 0.28, SY + 0.1, 0, 0, Math.PI / 2); }
+    tick = (F, p, dt, gA, gT) => { const sp = clamp((p._spd || 0) / 3, 0, 1), fl = 0.6 + 0.4 * Math.sin(W.t * 30); for (const { w, s, low } of wings) w.rotation.x = s * ((low ? 0.9 : 0.55) + 0.04 * Math.sin(W.t * 2.4) - sp * 0.12);
+      for (const j of jets) { j.scale.y = 0.7 + sp * 0.9 + 0.1 * fl; j.material.opacity = 0.5 + 0.3 * fl; } for (const j of cj) j.scale.y = 0.6 + sp * 0.8;
+      const f = gT < 0.25 ? 1 - gT / 0.25 : 0; R.position.y = wr.y + 0.22 + f * 0.08; coils.forEach((c2, q) => { c2.material.opacity = 0.45 + 0.5 * Math.max(f, 0.5 + 0.5 * Math.sin(W.t * 8 - q)); }); tip.scale.setScalar(1 + f * 1.5);
+      if (halo) { halo.rotation.x = W.t * 1.2; halo.material.opacity = 0.5 + 0.3 * fl; } };
   }
   const ring = P(mm, new THREE.RingGeometry(HW + 0.1, HW + 0.22, 40), add2('#ffd040'), 0, 0.05, 0, -Math.PI / 2); ring.userData.ord = 9; ex.push(ring); // the fusion halo at its feet
   g.userData.tick = (F, p, dt, gA, gT) => { tick(F, p, dt, gA, gT); for (const f of ticks) f(); ring.material.opacity = 0.3 + 0.18 * Math.sin(W.t * 4); ring.rotation.z = W.t * 0.6; };

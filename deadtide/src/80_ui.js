@@ -352,7 +352,7 @@ const SICO = (() => {
     bp: S(`<rect x="7" y="5" width="21" height="22" rx="1.5" fill="#2f6fb5" stroke="#173e6a" stroke-width="1"/><g stroke="rgba(255,255,255,.35)" stroke-width=".7"><path d="M7 10.5 H28 M7 16 H28 M7 21.5 H28 M12.5 5 V27 M18 5 V27 M23.5 5 V27"/></g><path d="M11 22 L15 12 L19 18 L22 14 L25 22 Z" fill="none" stroke="#e8f3ff" stroke-width="1.4" stroke-linejoin="round"/><rect x="3.5" y="4" width="5" height="24" rx="2.5" fill="#5d93d1" stroke="#173e6a" stroke-width="1"/>`),
     arm: S(`<path d="M6 7 L12 4.5 Q16 7 20 4.5 L26 7 L25 17 Q24 24.5 16 28.5 Q8 24.5 7 17 Z" fill="#9aa5b1" stroke="#454d55" stroke-width="1.1"/><path d="M16 7.5 V26" stroke="#5c656e" stroke-width="1.2"/><path d="M10 12 H22 M10.5 17 H21.5" stroke="#d7dde2" stroke-width="1.2"/>`),
   };
-  [null, '#4fc3f7', '#ef4b4b', '#f5c542', '#a7b3bf', '#6fdc8c', '#e08a3a'].forEach((c, k) => { if (c) I['cap' + k] = S(capsule(c)); });
+  [null, '#4fc3f7', '#ef4b4b', '#f5c542', '#a7b3bf', '#6fdc8c', '#e08a3a', '#7fd8ff'].forEach((c, k) => { if (c) I['cap' + k] = S(capsule(c)); });
   return k => I[k] ? `<i class="sico">${I[k]}</i>` : '';
 })();
 // (round 50) a row's 买满: the cost of filling just this one (hidden once it's full)
@@ -437,7 +437,7 @@ function renderCraft() { /* (round 47) one compact page in sections (补给 · �
         v += row('rmech', '机甲', `装甲 ${arm}% · 电 ${bat}/${BAL.mechBat}`, (shopBtnV(fx, '修装甲') + shopBtnV(bt, '充电') || '<span class="sok">都好着</span>'), { t: '机甲维护', d: '装甲：' + hs.map(v2 => MECHS[v2].name + ' ' + Math.round(mhpOf(me, v2)) + '/' + MECHS[v2].hp).join('，') + '。<br>不是机甲形态时装甲和电会慢慢恢复；这里马上修好 / 充满（要先变回载具）。' }, arm < 50 || bat < BAL.mechBat * 0.3 ? 'lo' : 'own'); }
       if (v) sec.push(['veh', '载具', '油 · 弹 · 装甲 · 电', `<div class="sgrid one">${v}</div>`]); }
     // 合体胶囊: one row per mech you own — how many you carry, make one, use this kind next
-    if (me.vehs & (VMASK & 126)) sec.push(['cap', '合体胶囊', `每个 ${costText(BAL.capCost)} · 单人 ${BAL.capT} 秒 · 双人 ${BAL.capT2} 秒 · 每种最多 ${BAL.capMax} 个 · 机甲里按 J`, `<div class="sgrid">${capRows()}</div>`]);
+    if (me.vehs & VMASK) sec.push(['cap', '合体胶囊', `每个 ${costText(BAL.capCost)} · 单人 ${BAL.capT} 秒 · 双人 ${BAL.capT2} 秒 · 每种最多 ${BAL.capMax} 个 · 机甲里按 J`, `<div class="sgrid">${capRows()}</div>`]);
     // 改装图纸: blueprints you found, waiting for materials
     if (upgOn()) { const na = ARM.filter((a, k) => armHas(me, k)).length; let u = bpList('g') + bpList('m');
       if (na) { const W3 = me.armW || [-1, -1, -1], full = ASETS.findIndex((S, s) => armFullS(me, s)); u += `<div class="sres" data-k="arm">${SICO('arm')}<b>装甲 ${na}/${ARM.length}</b><span>穿着：${[0, 1, 2].map(sl => ASLOT[sl] + ' ' + (W3[sl] >= 0 ? ASETS[W3[sl]].parts[sl].n : '—')).join(' · ')}${full >= 0 ? ' · ' + ASETS[full].n + '套装' : ''}（在「装备」里换）</span></div>`; T.arm = { t: '等身装甲', d: ASETS.map((S, s) => '<b>' + S.n + '</b>：' + S.parts.map((q, sl) => (armHas(me, s * 3 + sl) ? '✓ ' : '· ') + q.n + '（' + q.d + '）').join('；') + '<br>套装：' + S.set).join('<br>') }; /* (round 53) */ }

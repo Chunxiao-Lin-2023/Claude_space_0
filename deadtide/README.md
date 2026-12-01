@@ -725,3 +725,28 @@
   - 疾光: every 1.2 s, chain lightning hits up to 3 zombies (30 damage each, scaled by upgrades; `zap` fx).
   - 千臂: the mounted guns keep firing while you drive.
 - **Tests.** New `test/round55.js`; `round54.js` updated (flash speed, the 2-high climb with the body piece, 4 back legs).
+
+## Round 56 — 雷霆 fusions (module + 7 ultimates); switching vehicles in the air
+
+- **雷霆 joins fusions and capsules.** `CAPIDS` is now `[1..7]`; the "next version" refusals are gone; there is a 雷霆 capsule icon.
+  - The capsule section also shows when 雷霆 is the only mech you own (`me.vehs & VMASK`).
+- **Fusion names:** 疾雷 (1-7), 雷切武士 (2-7), 闪电快递 (3-7), 雷神堡垒 (4-7), 音爆双翼 (5-7), 电磁炮台 (6-7), 双子雷霆 (7-7).
+- **雷霆 as the module** (`fuseModBuild` kp 7, `FUS_MOD[7]` 磁轨炮臂 + V 翼):
+  - The rail cannon replaces the free hand: dark housing, twin silver rails, three glowing coils and a tip. It recoils and the coils flare when the gunner fires.
+  - Folded V wings and twin engines go on the back; the engine flames grow with speed.
+  - A nose fin and a cyan visor go on the helmet; lightning jets go on the calves.
+  - 双子雷霆 adds a second, lower pair of wings and a spinning electric halo.
+  - A fusion with 雷霆 as the module moves ×1.1.
+- **Seven ultimates** (helpers `FU.bolt` = a sky bolt, `FU.beam` = a rail beam, `FU.boomFx`):
+  - 1-7 电磁弹幕: gatling drones for 7 s, plus a 16-long rail beam into the densest crowd every 0.45 s (`W.frail`).
+  - 2-7 雷切: a 14-tile sonic rush with the blade (2.4 wide, 230); a bolt then falls on each zombie it cut (up to 12).
+  - 3-7 闪电快递: a 12-tile rush that drops 14 parcels along its trail, then chain lightning through 6 zombies.
+  - 4-7 雷神之锤: leap up to 10 tiles, a slam (r 6, 260) that throws the crowd up, then a ring of 8 bolts.
+  - 5-7 音爆空袭: up into the air, three sonic passes through the densest crowds, each ending in a boom.
+  - 6-7 电磁巨炮: 1.2 s of charge (rooted), a 24-long rail shot (1.6 wide, 420), then 6 shells walk up the line.
+  - 7-7 九天雷域 (mutated): a sonic boom (r 5), then for 10 s a bolt every 0.3 s on a zombie within 10 (`W.fsto`), shown by a ring and sparks.
+- **Switching vehicles in the air** (`airSwitch`; the 装备 default does the same):
+  - Shift+T or long-pressing 「载具」 to another plane switches at once and keeps flying, on that plane's own fuel; an empty tank is refused.
+  - Picking a ground vehicle or mech brings you down (`p.swV`), and you are in it on touchdown.
+  - Not while fused or in beast form.
+- **Test.** New `test/round56.js`.

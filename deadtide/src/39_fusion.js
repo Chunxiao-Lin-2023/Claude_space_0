@@ -5,8 +5,9 @@
 // K swaps the roles. X (or J again) splits them. Both hulls pool into one; the hull breaking splits them with both mechs knocked out.
 const FUS_NAME = { '1-1': '双子疾风', '2-2': '修罗赤刃', '3-3': '蜂王工蜂', '4-4': '不动铁卫', '5-5': '天穹苍隼', '6-6': '攻城重炮',
   '1-2': '疾风斩', '1-3': '蜂群风暴', '1-4': '铁壁游骑', '1-5': '疾隼', '1-6': '速射炮台', '2-3': '刀锋快递', '2-4': '镇魂武士', '2-5': '天刃',
-  '2-6': '炮刃', '3-4': '工程堡垒', '3-5': '空投蜂巢', '3-6': '爆破工厂', '4-5': '飞天要塞', '4-6': '移动要塞', '5-6': '空中炮艇' };
-const FUS_MOD = [null, '加特林臂 + 轮滑', '臂刃 + 大袖', '肩上工蜂', '塔盾 + 重甲', '机翼', '双肩炮 + 反应装甲']; // (round 43) what the second mech comes apart into
+  '2-6': '炮刃', '3-4': '工程堡垒', '3-5': '空投蜂巢', '3-6': '爆破工厂', '4-5': '飞天要塞', '4-6': '移动要塞', '5-6': '空中炮艇',
+  '1-7': '疾雷', '2-7': '雷切武士', '3-7': '闪电快递', '4-7': '雷神堡垒', '5-7': '音爆双翼', '6-7': '电磁炮台', '7-7': '双子雷霆' }; /* (round 56) 雷霆 */
+const FUS_MOD = [null, '加特林臂 + 轮滑', '臂刃 + 大袖', '肩上工蜂', '塔盾 + 重甲', '机翼', '双肩炮 + 反应装甲', '磁轨炮臂 + V 翼']; // (round 43) what the second mech comes apart into
 const fusKey = (a, b) => (a < b ? a + '-' + b : b + '-' + a);
 const fusName = F => FUS_NAME[fusKey(F.kb, F.kp)] || '合体机甲';
 const fusOf = p => { const F = W && W.fus; return F && p && (F.a === p.i || F.b === p.i) ? F : null; };
@@ -18,7 +19,6 @@ function fuseDeny(p, q) {
   if (!q) return '附近没有在机甲里的队友（要在 ' + FUS.range + ' 格内）';
   if (!inMech(p) || p.mtr > 0) return '先变成机甲才能合体';
   if (!inMech(q) || q.mtr > 0) return '队友要先变成机甲';
-  if (!CAPIDS.includes(p.veh) || !CAPIDS.includes(q.veh)) return '雷霆的合体（零件 + 合体技）下一版就来，现在先用别的机甲合体'; /* (round 52) until round 53 */
   if (p.evoOn || q.evoOn) return '神兽形态不能合体';
   if (p.mfly || q.mfly) return '先落地再合体';
   if (mhpOf(p) < MECHS[p.veh].hp * 0.15 || mhpOf(q) < MECHS[q.veh].hp * 0.15) return '装甲太破了，修一修再合体';
@@ -37,7 +37,7 @@ function fuseAct(p) {
 }
 function fuseStart(A, B) {
   const kb = A.veh, kp = B.veh, same = kb === kp, mx = (MECHS[kb].hp + MECHS[kp].hp) * FUS.hpMul * (same ? FUS.sameHp : 1);
-  W.fblades = W.fdrop = W.fturret = W.fspin = W.fhive = W.fking = W.ffire = W.fsky = null; /* (round 45) nothing of a previous fusion's ultimate carries over */
+  W.fblades = W.fdrop = W.fturret = W.fspin = W.fhive = W.fking = W.ffire = W.fsky = W.frail = W.fsto = null; /* (round 45) nothing of a previous fusion's ultimate carries over */
   const F = W.fus = { a: A.i, b: B.i, kb, kp, d: A.i, g: B.i, same: same ? 1 : 0, max: Math.round(mx), hp: Math.round(Math.min(mx, (mhpOf(A) + mhpOf(B)) * FUS.hpMul * (same ? FUS.sameHp : 1))), cd: 0, t: W.t };
   for (const q of [A, B]) { if (q.ccLat) shakeOff(q, 99); ccClear(q); q.mfly = false; q.invT = Math.max(q.invT || 0, 1.2); }
   const bx = r2(B.x), by = r2(B.y), bz = r2(B.z); /* (round 40c) where the partner leaps from, for the cut-in */
@@ -122,7 +122,7 @@ const capN = () => (W && W.bps || []).filter(b => b[0] === 'c').length; /* (roun
 const capCount = v => (W && W.bps || []).filter(b => b === 'c' + v).length; /* (round 47) up to BAL.capMax of each kind */
 const capTime = () => activeP().length > 1 ? BAL.capT2 : BAL.capT;
 function fuseCapsule(p) {
-  const why = !inMech(p) || p.mtr > 0 ? '先变成机甲才能用合体胶囊' : !CAPIDS.includes(p.veh) ? '雷霆的合体下一版就来，现在先换别的机甲用胶囊' : /* (round 52) */ p.evoOn ? '神兽形态不能合体' : p.mfly ? '先落地再合体' : W.fus ? (W.fus.a !== p.i && W.fus.b !== p.i ? '队友正在合体：同一时间只能有一台合体机甲，等他结束' : '现在不能合体') : mhpOf(p) < MECHS[p.veh].hp * 0.15 ? '装甲太破了，修一修再合体' : '';
+  const why = !inMech(p) || p.mtr > 0 ? '先变成机甲才能用合体胶囊' : p.evoOn ? '神兽形态不能合体' : p.mfly ? '先落地再合体' : W.fus ? (W.fus.a !== p.i && W.fus.b !== p.i ? '队友正在合体：同一时间只能有一台合体机甲，等他结束' : '现在不能合体') : mhpOf(p) < MECHS[p.veh].hp * 0.15 ? '装甲太破了，修一修再合体' : '';
   if (why) { emit({ k: 'deny', p: p.i, why }); return null; }
   const ix = W.bps.findIndex(b => b[0] === 'c'), kp = +W.bps[ix].slice(1), kb = p.veh, same = kb === kp, m = FUS.hpMul * (same ? FUS.sameHp : 1), mx = (MECHS[kb].hp + MECHS[kp].hp) * m; W.bps.splice(ix, 1);
   const F = W.fus = { a: p.i, b: -1, kb, kp, d: p.i, g: -1, same: same ? 1 : 0, max: Math.round(mx), hp: Math.round(Math.min(mx, (mhpOf(p) + MECHS[kp].hp) * m)), cd: 0, t: W.t, v: 1, left: capTime(), vg: 0.9, ga: p.aim };
@@ -148,7 +148,7 @@ function fuseAI(p, dt, fire) {
 // it never takes off — the wings make it glide (×1.05) and every 4th 苍隼 blow fans out a whirlwind that pulls zombies together.
 const fusFlyKind = F => { if (!F || (F.kb !== 5 && F.kp !== 5)) return 0; const o = F.kb === 5 ? F.kp : F.kb; return o === 4 || o === 6 ? 2 : 1; };
 const fusFlyNow = p => { const F = fusOf(p); return !!(F && (F.fly || F.flyL > 0 || F.uFly)); };
-const fusSpd = F => F.lockT > W.t ? 0 : F.kp === 1 && !F.same ? 1 : fusFlyKind(F) === 2 ? BAL.fGlide : F.same ? FUS.sameSpd : FUS.spd;
+const fusSpd = F => F.lockT > W.t ? 0 : F.kp === 1 && !F.same ? 1 : F.kp === 7 ? 1.1 /* (round 56) 雷霆's engines */ : fusFlyKind(F) === 2 ? BAL.fGlide : F.same ? FUS.sameSpd : FUS.spd;
 const FUS_WN = [0, 25, 4, 6, 0, 5, 0]; // hits to fill the wing meter, by the mech that lands them
 function fuseWingHit(p) { const F = fusOf(p); if (!F || fusFlyKind(F) !== 1 || F.fly || F.dive) return; const k = MECHS.indexOf(mechOf(p)), n = FUS_WN[k]; if (!n) return;
   F.wgT = F.wgT || {}; if (W.t - (F.wgT[p.i] || -9) < 0.08) return; F.wgT[p.i] = W.t; F.wg = Math.min(1, (F.wg || 0) + 1 / n); }
