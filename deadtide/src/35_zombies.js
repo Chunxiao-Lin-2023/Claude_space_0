@@ -210,7 +210,7 @@ function stepZombies(dt) {
 // Returns true while a pounce is in progress (it moves the zombie itself).
 function zSkill(z, Z, dt) {
   if (z.sleep || z.climbing || z.hidden) return false;
-  z.lgCD = (z.lgCD == null ? 1 + rand() * 2 : z.lgCD) - dt; z.spCD = (z.spCD == null ? rand() * 3 : z.spCD) - dt; z.rgCD = (z.rgCD == null ? 2 + rand() * 2 : z.rgCD) - dt; if (z.spr > 0) z.spr -= dt;
+  const dk = dt * (1 + BAL.gear.sk * gearG()); /* (round 58) armour pressure: skills come round faster */ z.lgCD = (z.lgCD == null ? 1 + rand() * 2 : z.lgCD) - dk; z.spCD = (z.spCD == null ? rand() * 3 : z.spCD) - dk; z.rgCD = (z.rgCD == null ? 2 + rand() * 2 : z.rgCD) - dk; if (z.spr > 0) z.spr -= dt;
   const P = z.lg;
   if (P) { // pounce: a 0.3 s crouch, then a low leap toward where you were
     P.t += dt;

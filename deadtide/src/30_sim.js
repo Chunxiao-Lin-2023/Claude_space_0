@@ -1024,6 +1024,7 @@ function killZombie(z, p) {
 function hurtPlayer(p, dmg, src) {
   const sa = src && src.x != null ? r2(Math.atan2(src.y - p.y, src.x - p.x)) : undefined, sm = src && src.k && ZT[src.k] ? 1 : 0; /* (round 42) where the hit came from, and whether it was a zombie's claws — for the claw marks */
   if (p.gone || p.dead || (p.invT || 0) > 0) return; // invT: just respawned
+  if (sm && !inMech(p)) dmg *= 1 + BAL.gear.dmg * gearG(); /* (round 58) armour pressure: zombies hit people harder (mechs have their own control system) */
   if (!inMech(p) && !p.ride && !p.down && armDodge(p) && rand() < armDodge(p)) { emit({ k: 'dodge', x: r2(p.x), y: r2(p.y), z: r2(p.z) }); return; } /* (round 53) 疾光: dodged */
   if (src && src.k && ZT[src.k] && (ZT[src.k].kaiju || ZT[src.k].elite) && !inMech(p)) dmg *= BAL.bigFoot; // (round 36) kaiju / 能力者 hit people on foot softer (they're tuned against mechs)
   if (W.phase === 'day' && src && src.k && ZT[src.k]) dmg *= BAL.day.dmg; // (round 36b) softer bites by day
@@ -1328,11 +1329,13 @@ function startNight() {
   if (modeDef().ring) { updateFields(0, true); W.edges = siegeEdges(); }
   W.p.forEach(p => p.ready = false);
   const n = W.night, blood = isBlood(n), D = W.D;
-  const count = Math.round(BAL.nightSpawn(BAL.lvN(n)) * D.n * (blood ? BAL.bloodMul : 1)); // (round 34b) climbs every night
+  const gp = gearG(), GX = BAL.gear, ext = gp >= GX.extra ? 1 : 0; /* (round 58) armour pressure */
+  const count = Math.round(BAL.nightSpawn(BAL.lvN(n)) * D.n * (blood ? BAL.bloodMul : 1) * (1 + GX.n * gp)); // (round 34b) climbs every night
   // (round 18: every kind arrives 1-2 nights earlier; night 1 already has runners)
   // (round 21) every kind can turn up from night 1-2, rarely at first and more each night
   const wts = { walker: 10, crawler: 1.4, runner: 1 + n * 0.4, dog: 0.35 + n * 0.1, bloater: 0.4 + n * 0.08, climber: 0.35 + n * 0.18,
     spitter: n >= 2 ? 0.3 + n * 0.14 : 0, screamer: n >= 2 ? 0.2 + n * 0.05 : 0, brute: n >= 2 ? (0.15 + n * 0.07) * (blood ? 2 : 1) : 0, armored: n >= 3 ? 0.3 + n * 0.09 : 0 };
+  for (const k2 in wts) if (k2 !== 'walker' && k2 !== 'crawler') wts[k2] *= 1 + GX.sp * gp; /* (round 58) more of the special ones */
   const tot = Object.values(wts).reduce((a, b) => a + b, 0), dur = BAL.spawnDur(n), q = [];
   const sides = [0, 1, 2, 3].filter(s => W.edges[s].length);
   for (let k = sides.length - 1; k > 0; k--) { const j = Math.floor(rand() * (k + 1)); [sides[k], sides[j]] = [sides[j], sides[k]]; }
@@ -1356,19 +1359,19 @@ function startNight() {
   }
   if (blood) q.push({ t: dur * 0.55, k: 'boss', side: front[0] });
   // (round 35) flocks of crows from night 2 (bats too from night 4), one 能力者 elite from night 3 (one more every 3 nights, at most 4)
-  if (n >= 2) for (let f = 0, nf = Math.min(5, 1 + Math.floor((n - 2) / 2)); f < nf; f++) { const bat = n >= 4 && rand() < 0.45, k = bat ? 'bat' : 'crow', sz = bat ? 3 + Math.floor(rand() * 3) : 4 + Math.floor(rand() * 4), side = front[Math.floor(rand() * front.length)], E = W.edges[side] || [], at = E.length ? Math.floor(rand() * E.length) : -1, t0 = dur * (0.15 + rand() * 0.7), fk = W.gid = (W.gid || 0) + 1; for (let j = 0; j < sz; j++) q.push({ t: t0 + j * 0.25, k, side, at, f: 0, fk }); if (n >= 3 && !bat && rand() < 0.6) for (let j = 0, nv = n >= 7 ? 2 : 1; j < nv; j++) q.push({ t: t0 + 0.4 + j * 0.5, k: 'vult', side, at, f: 0, fk }); }
+  if (n >= 2) for (let f = 0, nf = Math.min(5, 1 + Math.floor((n - 2) / 2)) + ext; f < nf; f++) { const bat = n >= 4 && rand() < 0.45, k = bat ? 'bat' : 'crow', sz = bat ? 3 + Math.floor(rand() * 3) : 4 + Math.floor(rand() * 4), side = front[Math.floor(rand() * front.length)], E = W.edges[side] || [], at = E.length ? Math.floor(rand() * E.length) : -1, t0 = dur * (0.15 + rand() * 0.7), fk = W.gid = (W.gid || 0) + 1; for (let j = 0; j < sz; j++) q.push({ t: t0 + j * 0.25, k, side, at, f: 0, fk }); if (n >= 3 && !bat && rand() < 0.6) for (let j = 0, nv = n >= 7 ? 2 : 1; j < nv; j++) q.push({ t: t0 + 0.4 + j * 0.5, k: 'vult', side, at, f: 0, fk }); }
   /* (round 41) the ranged flyers: archers ride with the flocks from night 3, jellies drift in from night 4, a gargoyle from night 5 (two from night 10) */
-  if (n >= 3) for (let f = 0, nf = Math.min(3, 1 + Math.floor((n - 3) / 3)); f < nf; f++) { const side = front[Math.floor(rand() * front.length)], E = W.edges[side] || [], at = E.length ? Math.floor(rand() * E.length) : -1, t0 = dur * (0.15 + rand() * 0.7), fk = W.gid = (W.gid || 0) + 1, na = n >= 6 ? 2 : 1; for (let j = 0; j < na; j++) q.push({ t: t0 + j * 0.6, k: 'archer', side, at, f: 0, fk }); }
+  if (n >= 3) for (let f = 0, nf = Math.min(3, 1 + Math.floor((n - 3) / 3)) + ext; f < nf; f++) { const side = front[Math.floor(rand() * front.length)], E = W.edges[side] || [], at = E.length ? Math.floor(rand() * E.length) : -1, t0 = dur * (0.15 + rand() * 0.7), fk = W.gid = (W.gid || 0) + 1, na = n >= 6 ? 2 : 1; for (let j = 0; j < na; j++) q.push({ t: t0 + j * 0.6, k: 'archer', side, at, f: 0, fk }); }
   if (n >= 4) for (let f = 0, nf = n >= 8 ? 2 : 1; f < nf; f++) { const side = front[Math.floor(rand() * front.length)], E = W.edges[side] || [], at = E.length ? Math.floor(rand() * E.length) : -1, t0 = dur * (0.2 + rand() * 0.65), fk = W.gid = (W.gid || 0) + 1; for (let j = 0; j < 2; j++) q.push({ t: t0 + j * 0.8, k: 'jelly', side, at, f: 0, fk }); }
   if (n >= 5) for (let f = 0, nf = n >= 10 ? 2 : 1; f < nf; f++) q.push({ t: dur * (0.3 + rand() * 0.5), k: 'garg', side: front[f % front.length], f: 0, fk: W.gid = (W.gid || 0) + 1 }); /* (round 36l) 尸鹫 bombers ride with crow flocks from night 3 */
   const mx = W.p.some(q => !q.gone && q.vehs) ? 1 : 0; /* (round 38g) once someone has a vehicle (so a mech), one more 能力者 from night 6 */
-  if (n >= 3) for (let e = 0, ne = Math.min(4 + mx, 1 + Math.floor((n - 3) / 3) + (n >= 6 ? mx : 0)); e < ne; e++) q.push({ t: dur * (0.25 + rand() * 0.55), k: ELITES[Math.floor(rand() * ELITES.length)], side: front[e % front.length] });
+  if (n >= 3) for (let e = 0, ne = Math.min(4 + mx, 1 + Math.floor((n - 3) / 3) + (n >= 6 ? mx : 0)); e < ne + ext; e++) q.push({ t: dur * (0.25 + rand() * 0.55), k: ELITES[Math.floor(rand() * ELITES.length)], side: front[e % front.length] });
   if (KAIJU_ON && n >= 5 && n % 2 === 1) for (let k = 0; k < (n >= 11 ? 2 : 1); k++) q.push({ t: dur * (0.35 + k * 0.3), k: (n >= 7 ? ['kjaw', 'ktail', 'kdig', 'kwing'] : ['kjaw', 'ktail', 'kdig'])[Math.floor(rand() * (n >= 7 ? 4 : 3))], side: front[k % front.length], km: n >= 11 ? BAL.kaijuPair : 1 }); // (round 34) a kaiju every other night from night 5 (two from night 11)
   q.sort((a, b) => a.t - b.t);
   W.spawnQ = q;
   const names = ['东', '南', '西', '北'];
   modeNight(n);
-  emit({ k: 'night', n, lv: BAL.nightLv(n), up: n > 1 && BAL.nightLv(n) > BAL.nightLv(n - 1) ? 1 : 0, blood: blood ? 1 : 0, count: q.length, from: front.map(s => names[s]).join('、') });
+  emit({ k: 'night', n, gp: Math.round(gp * 100), lv: BAL.nightLv(n), up: n > 1 && BAL.nightLv(n) > BAL.nightLv(n - 1) ? 1 : 0, blood: blood ? 1 : 0, count: q.length, from: front.map(s => names[s]).join('、') });
 }
 // (round 35) what a mech flattened (rocks, bushes, fences, trees…) grows / gets put back at dawn, unless something now stands there
 function mechScar(i, b, d, ch) { (W.scar = W.scar || []).push([i, b != null ? b : W.blk[i], d != null ? d : W.bdir[i], ch == null ? 1 : ch]); if (W.scar.length > 3000) W.scar.shift(); }
@@ -1400,8 +1403,8 @@ function spawnZombie(k, side, at, f, g) {
   const list = W.edges[side] && W.edges[side].length ? W.edges[side] : W.edges[0];
   let [x, y, L] = list[at != null && at >= 0 && at < list.length ? at : Math.floor(rand() * list.length)];
   if (g) { const o = Math.round(rand() * 4 - 2), nx = x + Math.sign(W.radio.x - x) * o, ny = y + Math.sign(W.radio.y - y) * o, nL = inMap(nx, ny) ? gAt(nx, ny) : -1; if (nL >= 0 && standable(nx, ny, nL, 'z') && W.ff.rw[ci(nx, ny, nL)] < Infinity) { x = nx; y = ny; L = nL; } } // a herd is a crowd, not a queue
-  const hpM = (Z.kaiju ? 1 + BAL.kaijuHpPer * (BAL.lvN(n) - 1) : BAL.hpMul(BAL.lvN(n))) * D.hp * (k === 'boss' ? 1 + n / 10 : 1) * (activeP().length > 1 ? 1.15 : 1) * (isBig({ k }) ? BAL.bigHp : 1); /* (round 36l) kaiju grow half as fast; (round 38g/h) 怪兽 ×BAL.bigHp */
-  const z = { id: W.zid++, k, x: x + 0.5, y: y + 0.5, L, z: L * FH, r: Z.r, h: Z.h, hp: Z.hp * hpM, max: Z.hp * hpM, spd: Z.spd * BAL.spdMul(BAL.lvN(n)) * (f || (0.85 + rand() * 0.3)), face: 0, cd: rand(), st: 'walk', stun: 0, kbx: 0, kby: 0, hitT: 0, atk: 0, anim: rand() * 6, seed: (rand() * 1e6) | 0, spitT: 1 + rand() * 2, climbT: 0 };
+  const hpM = (Z.kaiju ? 1 + BAL.kaijuHpPer * (BAL.lvN(n) - 1) : BAL.hpMul(BAL.lvN(n))) * D.hp * (k === 'boss' ? 1 + n / 10 : 1) * (activeP().length > 1 ? 1.15 : 1) * (isBig({ k }) ? BAL.bigHp : 1) * (Z.kaiju ? 1 : 1 + BAL.gear.hp * gearG()); /* (round 58) armour pressure: tougher (not the kaiju); (round 36l) kaiju grow half as fast; (round 38g/h) 怪兽 ×BAL.bigHp */
+  const z = { id: W.zid++, k, x: x + 0.5, y: y + 0.5, L, z: L * FH, r: Z.r, h: Z.h, hp: Z.hp * hpM, max: Z.hp * hpM, spd: Z.spd * BAL.spdMul(BAL.lvN(n)) * (f || (0.85 + rand() * 0.3)) * (1 + BAL.gear.spd * gearG()), face: 0, cd: rand(), st: 'walk', stun: 0, kbx: 0, kby: 0, hitT: 0, atk: 0, anim: rand() * 6, seed: (rand() * 1e6) | 0, spitT: 1 + rand() * 2, climbT: 0 };
   if (Z.fly) z.z += Z.fly.alt; // (round 35) a flyer comes in already up in the air
   if (Z.elite) { z.eCD = 2 + rand() * 2; if (Z.elite.k === 'shield') z.sh = z.shMax = z.max * 0.6; if (Z.elite.k === 'cloak') z.ck = 1; }
   W.zs.push(z);

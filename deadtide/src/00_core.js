@@ -205,6 +205,11 @@ function armMigrate(p) { if (!p || p.armV === 3) return; if (p.armV === 2) { p.a
 function armGive(p, k) { if (!p || !ARM[k]) return 0; p.arm = (p.arm || 0) | 1 << k; const A = ARM[k], w = p.armW = p.armW || [-1, -1, -1], wFull = ASETS.some((S, s) => armFullS(p, s));
   if (!wFull && [0, 1, 2].every(sl => armHas(p, A.set * 3 + sl))) p.armW = [A.set, A.set, A.set]; else if (!wFull && w[A.slot] < 0) w[A.slot] = A.set; return armFullS(p, A.set) ? 2 : armOn(p, A.set, A.slot) ? 1 : 0; }
 const jetRide = p => !!(p && p.ride && VEH[p.veh] && VEH[p.veh].jet && p.mform !== 1); /* (round 54) flying the fighter as a plane */
+/* (round 58) armour pressure 0–1, from the armour the players OWN (taking it off for the night doesn't dodge it): 3 pieces 0.35, one full set 0.8, all three sets 1.0; the team average */
+function gearG() { if (typeof W === 'undefined' || !W || !W.p) return 0; if (W._gGt === W.t && W._gG != null) return W._gG; W._gGt = W.t; return (W._gG = gearG0()); } /* once per step */
+function gearG0() { const ps = W.p.filter(q => !q.gone); if (!ps.length) return 0; let s = 0;
+  for (const q of ps) { let n = 0, f = 0; for (let k = 0; k < ARM.length; k++) if (armHas(q, k)) n++; for (let s2 = 0; s2 < ASETS.length; s2++) if ([0, 1, 2].every(sl => armHas(q, s2 * 3 + sl))) f++; s += 0.35 * Math.min(1, n / 3) + (f ? 0.45 : 0) + 0.2 * Math.min(1, Math.max(0, f - 1) / 2); }
+  return Math.min(1, s / ps.length); }
 const armBpMigrate = (bps, v) => v === 3 ? (bps || []).slice() : (bps || []).map(b => b && b[0] === 'a' ? (v === 2 && +b.slice(1) >= 3 ? 'a' + (+b.slice(1) - 3) : null) : b).filter(b => b != null);
 const armCost = () => ({ steel: 18, parts: 14 });
 const wlvOf = wi => ((W && W.wlv) || [])[wi] || 0;
@@ -294,7 +299,7 @@ const ZT = {
   shade: { name: '隐身者', hp: 420, spd: 1.5, r: 0.35, h: 1.6, dmg: 12, bdmg: 10, cd: 0.9, sc: 1.55, look: 'walker', skin: '#50505e', elite: { k: 'cloak', cd: 6, col: '#c0c0e0', tip: '隐身摸到你身边偷袭，留意空气里的扭曲，附近炸一下就现形' } },
 };
 const ELITES = ['blinker', 'caller', 'warden', 'shade'];
-const BUILD_TAG = '第 57b 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
+const BUILD_TAG = '第 58 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
 // aim assist (SET.assist): fire-button lock range (x weapon range), lock-on time before it fires, spread while auto-aimed, mouse/finger magnet
 const PORT = 1.25; // firing port: your own shots pass a wall / door you built if it is this close to you
 const ASSIST = [{ name: '关', range: 0, acq: 0, spread: 1, mag: 0 }, { name: '标准', range: 0.75, acq: 0.3, spread: 1.5, mag: 1 }, { name: '强', range: 1, acq: 0, spread: 1, mag: 1 }];
@@ -457,7 +462,8 @@ const BAL = {
   lvN: n => Math.max(1, n),                     // the night number the numbers are worked out from (round 31–34a: in steps of two)
   spdMul: n => Math.min(1.6, 1 + 0.035 * (n - 1)), // (round 34b: 0.03 → 0.035 per night, capped at ×1.6)
   spawnDur: n => 35 + n * 6,      // the horde trickles in over this long (round 34b: 35 + 4n → 35 + 6n)
-  zCap: () => TOUCHY ? 95 : 140,  // most zombies alive at once; the rest of the horde waits its turn
+  zCap: () => Math.round((TOUCHY ? 95 : 140) * (1 + BAL.gear.cap * gearG())), /* (round 58) more at once once you have armour */
+  gear: { n: 1.0, cap: 0.28, sp: 0.8, hp: 0.3, dmg: 0.6, sk: 0.5, spd: 0.1, extra: 0.5 }, /* (round 58) armour pressure: at full pressure ×(1 + value) */  // most zombies alive at once; the rest of the horde waits its turn
   nightMin: n => Math.min(330, 150 + Math.max(0, n - 1) * 15), // a night lasts at least this long; small groups keep coming until then (round 34b: 150 + 6n → from night 2 +15 s a night, up to 330)
   nightTrickleCD: 7, nightTrickleMax: 8,
   dayStragglers: 6, dayStragglerCD: 14, // (round 36b) quieter days: 8 / 10 s → 6 / 14 s

@@ -765,3 +765,21 @@
   - Quick slots never wrap: names over 4 characters use the short name (榴弹发射器 → 榴弹), and the slots have `nowrap`.
   - The 千臂 body description is shorter; the gun mount positions are in the help text.
   - Checked: tapping 4 quick guns in on iPad, and the weapon key then cycles them in order.
+
+## Round 58 — armour pressure: owning armour makes the nights harder
+
+- **`gearG()`** (0–1), from the armour the players **own**, so taking it off for the night doesn't dodge it:
+  - Per player: 0.35 × min(1, pieces / 3), plus 0.45 with at least one full set, plus 0.2 × min(1, (sets − 1) / 2). So 3 loose pieces = 0.35, one full set = 0.8, all three = 1.
+  - Team value = the average over active players. Computed once per sim step and cached (`W._gG`).
+- **`BAL.gear`** gives the effect at full pressure, ×(1 + value), scaled by the pressure:
+  - `n` 1.0: the night's zombie count, so ×2 at full.
+  - `cap` 0.28: `zCap` rises from PC 140 / touch 95 to 179 / 122.
+  - `sp` 0.8: weights of every kind except walkers and crawlers.
+  - `hp` 0.3: spawned HP (not kaiju).
+  - `spd` 0.1: speed.
+  - `dmg` 0.6: zombie hits on people. Mechs are unaffected; they keep their own control system.
+  - `sk` 0.5: pounce / sprint / ranged cooldowns tick faster in `zSkill`.
+  - `extra` 0.5: from this pressure on, one more crow flock, one more archer group and one more 能力者.
+- The night banner shows 「装甲加压 n%」. The help text explains the system.
+- Test: `test/round58.js`. A night at full pressure has ~1.86× the zombies and ~2.5× the specials, +1 能力者, more flyers. Also checked: cap 179, HP ×1.3, speed ×1.1, hits ×1.6 on foot, mechs the same, skill cooldowns ×1.5.
+- `siege.js` has two stale checks: locked builds (everything is unlocked since round 53) and the ride cooldown (it already failed before this round).
