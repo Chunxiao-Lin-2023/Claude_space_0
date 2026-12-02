@@ -123,7 +123,7 @@ function visR(p) { if (!p || p.gone || p.dead) return 0; const V = BAL.vis; let 
   if (!p.ride && armOn(p, AS_SP, 0)) r += 2; /* (round 53) 八眼护目: sees in the dark too */
   return r * (W.phase === 'night' && !(!p.ride && armOn(p, AS_SP, 0)) ? V.night : 1); }
 let VIS = [];
-function visTick() { VIS = W.p.filter(p => !p.gone && !p.dead).map(p => ({ x: p.rx != null ? p.rx : p.x, y: p.ry != null ? p.ry : p.y, r2: visR(p) ** 2 })); if (W.vs === 'zk' && W.p[W.kp] && W.kp === ME) { const k = W.p[W.kp]; VIS.push({ x: k.x, y: k.y, r2: 15 * 15 }); } } /* (round 59) the king sees round itself (its own screen) */
+function visTick() { VIS = W.p.filter(p => !p.gone && !p.dead).map(p => ({ x: p.rx != null ? p.rx : p.x, y: p.ry != null ? p.ry : p.y, r2: visR(p) ** 2 })); if (W.vs === 'zk' && W.p[W.kp] && W.kp === ME) { const k = W.p[W.kp]; VIS.push({ x: k.x, y: k.y, r2: (W.phase === 'night' ? VS.zk.visNight : VS.zk.visDay) ** 2 }); } } /* (round 59) the king sees round itself (its own screen) */
 const zSeen = z => { if (W.demo) return true; if (z.ck || z.ckF) { for (const v of VIS) if ((z.x - v.x) ** 2 + (z.y - v.y) ** 2 < 25) return true; return false; } /* (round 36) the shimmer shows from 5 tiles (was 3.5) */ // (round 35) a cloaked 隐身者: only a shimmer, and only up close
   for (const v of VIS) { const dx = z.x - v.x, dy = z.y - v.y; if (dx * dx + dy * dy < v.r2) return true; } return !VIS.length; };
 const vehGun = p => p && p.ride ? (inMech(p) ? 'mech' : p.mtr > 0 ? 'busy' : VEH[p.veh] && VEH[p.veh].gun || null) : null; // (round 34b) mid-transform nothing fires
@@ -197,11 +197,11 @@ function dronePos(o, k, t, ro) { const N = BAL.droneN, a = t * (ro ? -0.9 : 1.1)
 function stepDrones(dt) {
   if (!W.drones || !W.drones.length) return;
   for (const D of W.drones) { const o = W.p[D.o]; D.t -= dt; if (!o || o.dead || o.gone || !inMech(o) || !(mechOf(o).skill === 'drones' || D.fu && fusOf(o))) D.t = Math.min(D.t, 0); if (D.nofire) continue; /* (round 43) a fusion's drones (some only carry parcels / point the guns) */ if (D.t <= 0) { emit({ k: 'drones', o: D.o, t: 0 }); continue; }
-    for (let k = 0; k < BAL.droneN; k++) { D.cd[k] -= dt; if (D.cd[k] > 0) continue; D.cd[k] += BAL.droneRate; const q = dronePos(o, k, W.t, D.ro);
+    pvpWrap(D.o, () => { for (let k = 0; k < BAL.droneN; k++) { D.cd[k] -= dt; /* (round 60) a duel: the drones shoot the other player too */ if (D.cd[k] > 0) continue; D.cd[k] += BAL.droneRate; const q = dronePos(o, k, W.t, D.ro);
       let best = null, bd = BAL.droneRange; for (const z of W.zs) { if (!(z.hp > 0) || z.hidden || z.sleep || z.ck || z.ckF || !zSeen(z)) continue; const d = Math.hypot(z.x - q.x, z.y - q.y); if (d < bd && los(q.x, q.y, q.z, z.x, z.y, z.z + z.h * 0.5)) { bd = d; best = z; } }
       if (!best) continue; const tz = best.z + best.h * 0.5; let dx = best.x - q.x, dy = best.y - q.y, dz = tz - q.z; const n = Math.hypot(dx, dy, dz) || 1; dx /= n; dy /= n; dz /= n;
       const r = mgunRay(q.x, q.y, q.z, dx, dy, dz, BAL.droneRange + 1); if (r.z) hurtZombie(r.z, BAL.droneDmg * (1 + 0.12 * W.upg), o, dx * 0.15, dy * 0.15, true);
-      D.buf.push(k, r2(q.x + dx * r.d), r2(q.y + dy * r.d), r2(q.z + dz * r.d)); }
+      D.buf.push(k, r2(q.x + dx * r.d), r2(q.y + dy * r.d), r2(q.z + dz * r.d)); } });
     if (D.buf.length && W.t - D.eT > 0.1) { emit({ k: 'dsh', o: D.o, s: D.buf }); D.buf = []; D.eT = W.t; } }
   W.drones = W.drones.filter(D => D.t > 0);
 }
@@ -633,7 +633,7 @@ function stepActions(p, dt) {
     if (p.bat < 10 && !p.land && !fusOf(p)) { p.land = true; emit({ k: 'deny', p: p.i, why: '苍隼电量低，正在降落' }); }
     const g = skyTop(p.x, p.y); if (p.land && p.z - surfZ(p.x, p.y, g) < 0.08 && landOK(p.x, p.y)) { p.mfly = false; p.land = false; p.L = g; p.z = surfZ(p.x, p.y, g); p.alt = 0; emit({ k: 'sfx', n: 'land', x: p.x, y: p.y, o: p.i }); if (p.swV) { const v = p.swV; p.swV = 0; p.mform = 0; p.mtr = 0; doAct(p, 'ride', v); } }
   } else if (airborne(p)) {
-    const fk = fuelK(p.veh), nm = VEH[p.veh].name; p[fk] = Math.max(0, (p[fk] != null ? p[fk] : VEH[p.veh].fuel) - dt); /* (round 52) each plane burns its own tank */
+    const fk = fuelK(p.veh), nm = VEH[p.veh].name; p[fk] = Math.max(0, (p[fk] != null ? p[fk] : VEH[p.veh].fuel) - dt * (W.vs === 'duel' ? VS.fuelK : 1)); /* (round 60) planes burn faster in a duel */ /* (round 52) each plane burns its own tank */
     if (p[fk] < BAL.fuelLow && !p._lowF) { p._lowF = 1; emit({ k: 'deny', p: p.i, why: nm + '油快没了（还剩 ' + Math.ceil(p[fk]) + ' 秒），没油会自己降落' }); }
     if (p[fk] <= 0 && !p.land) { p.land = true; emit({ k: 'deny', p: p.i, why: nm + '没油了，正在降落：进楼里按 F 加油' }); }
     const g = skyTop(p.x, p.y); if (p.land && p.z - surfZ(p.x, p.y, g) < 0.08 && landOK(p.x, p.y)) { p.ride = false; p.land = false; p.L = g; p.z = surfZ(p.x, p.y, g); p.alt = 0; emit({ k: 'sfx', n: 'land', x: p.x, y: p.y, o: p.i }); if (p.swV) { const v = p.swV; p.swV = 0; doAct(p, 'ride', v); } }
@@ -645,10 +645,10 @@ function stepActions(p, dt) {
   if (p.bat == null) p.bat = BAL.mechBat;
   evoStep(p, dt); /* (round 37) */ stepCC(p, dt); /* (round 38g) */
   if (inMech(p)) { // the energy runs down while you're a mech; out of it you fold back into the vehicle
-    if (!p.evoOn) p.bat = Math.max(0, p.bat - dt); /* (round 37) a beast runs on its 进化 meter instead */
+    if (!p.evoOn) p.bat = Math.max(0, p.bat - dt * (W.vs === 'duel' ? VS.batK : 1)); /* (round 60) a duel mech is a burst */ /* (round 37) a beast runs on its 进化 meter instead */
     if (p.bat < BAL.mechLow && !p._lowB) { p._lowB = 1; emit({ k: 'deny', p: p.i, why: '机甲电量低（还剩 ' + Math.ceil(p.bat) + ' 秒），没电会变回载具' }); }
     if (p.bat <= 0) mechEject(p, '机甲没电了，变回载具：电会慢慢充回来，商店里能马上充满');
-  } else { if (p.bat >= BAL.mechLow) p._lowB = 0; p.bat = Math.min(BAL.mechBat, p.bat + BAL.batRegen * dt); if (p.mh) for (let v = 1; v < p.mh.length; v++) if (p.mh[v] != null && MECHS[v] && p.mh[v] < MECHS[v].hp) p.mh[v] = Math.min(MECHS[v].hp, p.mh[v] + MECHS[v].hp * BAL.mechRegen * dt); }
+  } else { if (p.bat >= BAL.mechLow) p._lowB = 0; p.bat = Math.min(BAL.mechBat, p.bat + BAL.batRegen * dt); if (p.mh) for (let v = 1; v < p.mh.length; v++) if (p.mh[v] != null && MECHS[v] && p.mh[v] < MECHS[v].hp) p.mh[v] = Math.min(MECHS[v].hp, p.mh[v] + MECHS[v].hp * BAL.mechRegen * dt * (W.vs === 'duel' ? VS.regenK : 1)); }
   // each gun has its own fire cooldown, and a reload keeps going in the holster (round 18: was one shared timer, swapping cancelled the reload)
   if (!p.cdW) p.cdW = WPN.map(() => 0); if (!p.rlBg) p.rlBg = WPN.map(() => 0);
   if (p.ride && VEH[p.veh] && (inMech(p) ? mechOf(p).noise : VEH[p.veh].noise) && Math.hypot(p.vx, p.vy) > 0.5 && (p.engT = (p.engT || 0) - dt) <= 0) { p.engT = 0.5; noiseAt(p.x, p.y, inMech(p) ? mechOf(p).noise : VEH[p.veh].noise, p.z); } // (round 33) engines are loud in 攻楼 (the bike isn't)
@@ -899,7 +899,12 @@ function auxFire(p, wi) { const n = armAux(p), r = n >= 3 ? 0.7 : 0.5; p.auxRl =
   for (const k of L) { const w = WPN[k]; if (p.cdW[k] > 0) continue;
     if (p.mag[k] <= 0) { if (p.auxRl[k] == null) { p.auxRl[k] = W.t + w.reload; continue; } if (W.t < p.auxRl[k]) continue; const need = magCap(k) - p.mag[k], take = w.inf ? need : Math.min(need, p.ammo[k]); p.mag[k] += take; if (!w.inf) p.ammo[k] -= take; delete p.auxRl[k]; continue; }
     fireWeapon(p, k, 1); p.cdW[k] /= r; } }
-function fireWeapon(p, wi, aux) {
+function fireWeapon(p, wi, aux) { /* (round 60) a duel: which gun hit the other player (its own multiplier); firing ends your respawn cover */
+  if (W.vs !== 'duel') return fireWeapon0(p, wi, aux);
+  if (p.invT > 0) p.invT = 0;
+  PVP_WPN = wi; PVP_AUX = !!aux; try { return fireWeapon0(p, wi, aux); } finally { PVP_WPN = -1; PVP_AUX = false; }
+}
+function fireWeapon0(p, wi, aux) {
   const w = WPN[wi], rk = rideK(p); if (p.cdW) p.cdW[wi] = w.rate * rk.rate * rofMul(wi) * (armOn(p, AS_MU, 0) ? 0.91 : 1); else p.fireCD = w.rate * rk.rate * rofMul(wi) * (armOn(p, AS_MU, 0) ? 0.91 : 1); /* (round 53) 战术目镜 */ /* (round 38l) gauntlets steady the aim */ /* (round 38i) 快速击发 */ p.mag[wi]--;
   noiseAt(p.x, p.y, SIEGE.gunNoise[w.k] || SIEGE.noiseR, p.z); p._fT = W.t;
   const [sx, sy, sz] = shoulder(p), [ax, ay, az] = aimDir(p);
@@ -1000,6 +1005,7 @@ function hurtZombie(z, dmg, p, kx, ky, quiet) {
   if (z.hp <= 0 || z.hidden) return;
   if (dmg > 0 && p && p.i != null && W.fus) fuseWingHit(p); /* (round 43) */
   if (dmg > 0) { if (p && p.i != null && inMech(p)) dmg *= BAL.mechDmg * MUP[mlvOf(p.veh)].d * (W.fus && fusOf(p) ? (W.fus.same ? FUS.sameDm : FUS.dm) : 1); /* (round 40) fused ×1.2 / same kind ×1.35 */ else if (isBig(z)) dmg *= BAL.bigHp; } /* (round 38g) */
+  if (dmg > 0 && z.ctl != null) dmg *= zkTaken(z, p); /* (round 60) the 尸王: mechs hurt it less, daylight more */
   if (dmg > 0 && z.k === 'garg') { if (z.gst > 0) dmg *= BAL.gargOpen; else if (!z.at) { dmg *= BAL.gargStone; if (W.t - (z.clkT || 0) > 0.3) { z.clkT = W.t; emit({ k: 'zstone', x: r2(z.x), y: r2(z.y), z: r2(z.z + 0.5) }); } } } /* (round 41) a gargoyle is stone while it circles, soft while it is stuck after a slam */
   if (dmg > 0 && z.xpT > 0) dmg *= BAL.xposeMul; /* (round 36l) 破绽: an opening doubles the damage */ if (dmg > 0 && z.ks && z.kt === 1) z.ks.dm = (z.ks.dm || 0) + dmg; if (dmg > 0 && z.es) z.es.dm = (z.es.dm || 0) + dmg;
   if (dmg > 0 && W.wardens && W.wardens.length) { const w = shieldFor(z, p); if (w) { // (round 35) inside a 护盾者's bubble: the bubble takes it first
@@ -1027,7 +1033,7 @@ function hurtPlayer(p, dmg, src) {
   const sa = src && src.x != null ? r2(Math.atan2(src.y - p.y, src.x - p.x)) : undefined, sm = src && src.k && ZT[src.k] ? 1 : 0; /* (round 42) where the hit came from, and whether it was a zombie's claws — for the claw marks */
   if (p.gone || p.dead || (p.invT || 0) > 0) return; // invT: just respawned
   if (sm && !inMech(p)) dmg *= 1 + BAL.gear.dmg * gearG(); /* (round 58) armour pressure: zombies hit people harder (mechs have their own control system) */
-  if (!inMech(p) && !p.ride && !p.down && armDodge(p) && rand() < armDodge(p)) { emit({ k: 'dodge', x: r2(p.x), y: r2(p.y), z: r2(p.z) }); return; } /* (round 53) 疾光: dodged */
+  if (!inMech(p) && !p.ride && !p.down && armDodge(p) && rand() < armDodge(p) * (PVP_HULL ? VS.dodgeK : 1)) { /* (round 60) halved against a player */ emit({ k: 'dodge', x: r2(p.x), y: r2(p.y), z: r2(p.z) }); return; } /* (round 53) 疾光: dodged */
   if (src && src.k && ZT[src.k] && (ZT[src.k].kaiju || ZT[src.k].elite) && !inMech(p)) dmg *= BAL.bigFoot; // (round 36) kaiju / 能力者 hit people on foot softer (they're tuned against mechs)
   if (W.phase === 'day' && src && src.k && ZT[src.k]) dmg *= BAL.day.dmg; // (round 36b) softer bites by day
   if (DBG && DBG.god) return;
@@ -1042,7 +1048,7 @@ function hurtPlayer(p, dmg, src) {
   dmg *= armDmgMul(p) * (false && src && src.k && ZT[src.k] && (ZT[src.k].kaiju || ZT[src.k].elite) ? 0.85 : 1); /* (round 38k/l) body armour; the full set shrugs off big hitters a bit more */
   if (p.ride && VEH[p.veh] && VEH[p.veh].armor) dmg *= VEH[p.veh].armor;                                   // (round 22) inside the armoured car
   else if (paxVeh(p) && paxVeh(p).armor && paxVeh(p).port) dmg *= paxVeh(p).armor; /* (round 36n) the armoured car's back seat is inside the armour too */
-  { const bv = rideVeh(p); if (bv && bv.dodge && Math.hypot(p.vx || 0, p.vy || 0) > 1.5 && rand() < bv.dodge) { emit({ k: 'dodge', p: p.i, x: r2(p.x), y: r2(p.y), z: r2(p.z) }); return; } } /* (round 36n) 自行车 闪避 */
+  { const bv = rideVeh(p); if (bv && bv.dodge && Math.hypot(p.vx || 0, p.vy || 0) > 1.5 && rand() < bv.dodge * (PVP_HULL ? VS.bikeDodgeK : 1)) { emit({ k: 'dodge', p: p.i, x: r2(p.x), y: r2(p.y), z: r2(p.z) }); return; } } /* (round 36n) 自行车 闪避 */
   if (src && p.shield && p.melee === 1 && !p.down && !p.ride && Math.cos(angDiff(p.aim, Math.atan2(src.y - p.y, src.x - p.x))) > BAL.shieldCos) { // riot shield out: hits from the front lose half
     dmg *= 1 - BAL.shieldBlock; emit({ k: 'sfx', n: 'clank', x: p.x, y: p.y });
   }
@@ -1087,14 +1093,14 @@ function endGame(kind, why, w) {
   W.over = kind; W.phase = kind;
   lsSet('best', Math.max(lsGet('best', 0), kind === 'win' ? W.night : W.night - 1));
   if (NETROLE !== 'guest' && kind === 'win') clearSave(); // (round 51) won: the run is over; lost: the last save stays so you can go back to it
-  emit({ k: 'over', v: kind, why, w: w == null ? -1 : w, vs: W.vs || '', kp: W.kp, sc: W.vs === 'duel' ? W.obj.sc : undefined, dn: W.vs === 'zk' ? W.obj.downs : undefined, kk: W.vs === 'zk' ? W.obj.kills : undefined, n: W.night, kills: W.kills, pk: W.p.map(p => p.kills), built: W.stats.built });
+  emit({ k: 'over', v: kind, why, w: w == null ? -1 : w, vs: W.vs || '', kp: W.kp, sc: W.vs === 'duel' ? W.obj.sc : undefined, dm: W.vs === 'duel' ? W.obj.dm.map(Math.round) : undefined, st: W.vs === 'zk' ? W.obj.st : undefined, dn: W.vs === 'zk' ? W.obj.downs : undefined, kk: W.vs === 'zk' ? W.obj.kills : undefined, n: W.night, kills: W.kills, pk: W.p.map(p => p.kills), built: W.stats.built });
 }
 
 /* ---------- discrete actions ---------- */
 function doAct(p, a, v) { /* (round 59) versus: the king's skills; no fusing, building or shopping in a duel; a duel player's action can hit the other player */
   if (a === 'zk') return zkAct(p, v);
   if (W && W.vs === 'duel' && ['fuse', 'fswap', 'build', 'demo', 'craft', 'buymax', 'buyall'].includes(a)) { emit({ k: 'deny', p: p.i, why: a === 'fuse' || a === 'fswap' ? '对战模式不能合体' : a === 'build' || a === 'demo' ? '对战模式不能建造' : '对战模式没有商店：倒下复活时枪和弹药会补满' }); return; }
-  if (W && W.vs === 'duel' && PVP_CTX === -1) return pvpWrap(p.i, () => doAct0(p, a, v));
+  if (W && W.vs === 'duel' && PVP_CTX === -1) return pvpWrap(p.i, () => { PVP_KNIFE = a === 'knife'; try { return doAct0(p, a, v); } finally { PVP_KNIFE = false; } });
   return doAct0(p, a, v);
 }
 function doAct0(p, a, v) {

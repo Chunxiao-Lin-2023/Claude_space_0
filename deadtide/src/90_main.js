@@ -1,7 +1,7 @@
 /* ================= game start, main loop, title-screen attract mode ================= */
 let ACC = 0, LAST = 0, LASTF = 0, HUD_BUILT = false, TIPS = [];
-function startGame(seed, names, diff, me, mode, map, kp) {
-  VS_KP = kp == null ? 1 : +kp; /* (round 59) 尸王对战: who plays the king */
+function startGame(seed, names, diff, me, mode, map, kp, goal) {
+  VS_KP = kp == null ? 1 : +kp; VS_GOAL = goal == null ? 5 : +goal; /* (round 59) 尸王对战: who plays the king; (round 60) a duel's kill goal */
   TIPS.forEach(clearTimeout); TIPS = [];
   mode = MODES[mode] ? mode : (MODES[SET.mode] ? SET.mode : 'siege'); setMap(map || SET.map || MODES[mode].map);
   ME = me; newWorld(seed, names, diff, mode); buildTerrain(); archTown();

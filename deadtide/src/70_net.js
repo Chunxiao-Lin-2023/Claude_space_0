@@ -69,7 +69,7 @@ function guestGone() {
   lobbyUI();
 }
 function sendLobby() { const n = SET.hostFrom || 0, S = n ? loadSlot(n) : null; /* (round 45) a room from a save: the teammate sees the save's settings */
-  netSendCtl({ t: 'lobby', v: BUILD_TAG, ready: NET.ready, host: SET.name || '房主', code: NET.code, diff: S ? S.diff : SET.diff, kp: SET.kp == null ? 1 : +SET.kp, mode: S ? S.mode || 'classic' : SET.mode || 'classic', map: S ? S.map || 'town' : SET.map || '', fromLbl: S ? '房主用存档开的房间：' + saveLabel(S) + (S.p && S.p.some(q => q && q.name === NET.guestName) ? '。你在这个存档里的装备会还给你' : '') : '' }); }
+  netSendCtl({ t: 'lobby', v: BUILD_TAG, ready: NET.ready, host: SET.name || '房主', code: NET.code, diff: S ? S.diff : SET.diff, kp: SET.kp == null ? 1 : +SET.kp, goal: SET.goal || 5, mode: S ? S.mode || 'classic' : SET.mode || 'classic', map: S ? S.map || 'town' : SET.map || '', fromLbl: S ? '房主用存档开的房间：' + saveLabel(S) + (S.p && S.p.some(q => q && q.name === NET.guestName) ? '。你在这个存档里的装备会还给你' : '') : '' }); }
 function hostStart() {
   if (!NET.gctl || !NET.gctl.open) return;
   const S = SET.hostFrom ? loadSlot(SET.hostFrom) : null; // (round 32) open the room from a save
@@ -77,8 +77,8 @@ function hostStart() {
   if (!(MODES[SET.mode] && MODES[SET.mode].vs)) { const n = newRunSlot(t => (typeof TK !== 'undefined' ? TK.toast(t, 4500) : titleStatus(t))); if (!n) return; SLOT = n; } // (round 27) the host saves into an empty slot; (round 59) a versus match isn't saved
   const seed = (Math.random() * 1e9) | 0, names = [SET.name || '房主', NET.guestName || '队友'];
   const mode = MODES[SET.mode] ? SET.mode : 'classic', map = MAPS[SET.map] ? SET.map : MODES[mode].map;
-  const kp = SET.kp == null ? 1 : +SET.kp; netSendCtl({ t: 'start', seed, names, diff: SET.diff, mode, map, kp }); NET.obv = NET.tkv = -1; /* (round 45) leftovers from the last game could match and hold back the objective / tasks */
-  startGame(seed, names, SET.diff, 0, mode, map, kp); verWarn();
+  const kp = SET.kp == null ? 1 : +SET.kp, goal = SET.goal || 5; netSendCtl({ t: 'start', seed, names, diff: SET.diff, mode, map, kp, goal }); NET.obv = NET.tkv = -1; /* (round 45) leftovers from the last game could match and hold back the objective / tasks */
+  startGame(seed, names, SET.diff, 0, mode, map, kp, goal); verWarn();
 }
 // (round 32) co-op from a save: same seed / mode / map / difficulty, the host loads it, the teammate gets the built world and their saved gear back (or starts fresh next to the host)
 function hostFromSave(S, n) {
@@ -137,8 +137,8 @@ function guestRecv(m) {
   switch (m.t) {
     case 'busy': titleStatus('房间已满或已经开始'); netLeave(); showScreen('title'); return;
     case 'bye': hostGone(); return;
-    case 'lobby': NET.peerV = m.v || '旧版本'; NET.fromLbl = m.fromLbl || ''; NET.ready = m.ready; NET.hostName = m.host; NET.diff = m.diff; NET.mode = m.mode; NET.map = m.map; NET.kp = m.kp == null ? 1 : m.kp; lobbyUI(); return;
-    case 'start': startGame(m.seed, m.names, m.diff, 1, m.mode, m.map, m.kp); verWarn(); return;
+    case 'lobby': NET.peerV = m.v || '旧版本'; NET.fromLbl = m.fromLbl || ''; NET.ready = m.ready; NET.hostName = m.host; NET.diff = m.diff; NET.mode = m.mode; NET.map = m.map; NET.kp = m.kp == null ? 1 : m.kp; NET.goal = m.goal || 5; lobbyUI(); return;
+    case 'start': startGame(m.seed, m.names, m.diff, 1, m.mode, m.map, m.kp, m.goal); verWarn(); return;
     case 'wsync': if (W) { applyWorld(m.g, !!m.leg); W.srch = new Set(m.srch || []); const me = W.p[ME]; if (me && m.me) { me.x = m.me[0]; me.y = m.me[1]; me.L = m.me[2]; me.z = surfZ(me.x, me.y, me.L); me.zv = me.z; CAM.tx = me.x; CAM.ty = me.y; } banner('继续存档', m.label || '', '#ffe7b0'); } return; // (round 32) the host opened the room from a save
     case 'toLobby': backToLobby(); return;
     case 'savecopy': keepSaveCopy(m.S); return; /* (round 45) */

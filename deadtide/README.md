@@ -808,3 +808,86 @@ New file `src/42_versus.js`; both modes are only offered in a room (the solo set
   - Not covered: the drones and the 神兽 world effects don't hit players.
 - The over screen shows 胜利 / 落败 from each screen's side, with the score / knock-downs (sent in the `over` event).
 - Tests: `test/round59.js` (guest king: walk, all four skills, claw, the rifle on the king, knock-downs, the king falling and coming back, the end; duel: guns both ways, blasts, mech hulls, a kill and respawn, the win) and `test/round59b.js` (host king, both screens, the iPad king layout).
+
+## Round 60 — versus balance + playability (30 points each)
+
+All tuning lives in `VS` / `VS.zk` (`src/42_versus.js`). Test: `test/round60.js` (two clients; checks the numbers below on both modes).
+
+**尸王对战**
+- Z1. King HP = (3500 + 400 × night) × (1 + 0.5 × `gearG()`). It used to be 3500 + 400 × night.
+- Z2. Mechs hurt the king ×0.65 (`zkTaken`, applied in `hurtZombie`).
+- Z3. Day / night rhythm:
+  - By day the king takes ×1.2 damage and claws ×0.8.
+  - At night it claws ×1.15 and moves ×1.15.
+- Z4. Respawn 12 s → 15 s by day, 9 s at night.
+- Z5. 尸气 lost on death 30% → 20%.
+- Z6. Claw 26 → 26 + 3 × night.
+- Z7. Day 1 (night 0): claw ×0.6, summon cap 8.
+- Z8. Summon cap:
+  - By day 16 → 12.
+  - At night 40 → 30 + 4 × night.
+- Z9. 尸气 regen grows +12% per night.
+- Z10. The king regenerates 2%/s after 6 s untouched.
+- Z11. Mines and traps work on the king. A trap does 3 × trap damage and stops the claw for 1 s.
+- Z12. A survivor coming back throws the king off with a shockwave if it is within 7. The king's claw is stopped for 1.5 s (`W.obj.kst`); the shove reaches its screen via `knock` → `p.kbx` in `kingMove`.
+- Z13. A knocked-down survivor comes back with full HP (was 50%) and +1 medkit.
+- Z14. The leap's landing spot is marked for everyone (`ktell` disc).
+- Z15. Leap range 10 → 9; slam 34 → 30 + 3 × night.
+- Z16. 号令: rage range 16 → 18; it wakes sleepers within 22.
+- Z17. 召唤精锐: cost 45 → 40; brutes from night 1 → night 2.
+- Z18. A king kill also gives the survivor +1 medkit and a blueprint roll (`bpRoll`).
+- Z19. Natural hordes ×0.6 → ×0.5.
+- Z20. The king starts 40–60 tiles from the survivor (was 32–60).
+- Z21. New skill 5 **尸遁** (25 尸气, 20 s):
+  - The king sinks (`z.hidden`, can't be shot) and comes up 1.1 s later next to the zombie nearest its aim, within 40 tiles.
+  - On the king's screen this is `p.kDig`; on the host it is `W.obj.dg`.
+- Z22. 跃击 aims while held (a landing ring on the king's screen, `zkLocal`) and goes on release: key 4 keyup or touch button up.
+- Z23. King's sight: 15 by day, 20 at night.
+- Z24–25. **Map visibility** (`vsReveal`, `W.obj.rv` / `lk`, `vsShowP` on the minimap and big map):
+  - The king is exact at night, for 6 s after a roar or leap, or within 25 tiles. Otherwise the map shows a fuzzy last-known spot (±6, updated every 8 s).
+  - The survivor is exact while firing (4 s), driving a loud vehicle, or within 25 tiles.
+  - The survivor gets a "尸王就在附近" warning within 18 tiles (at most every 20 s).
+- Z26. The claw swing plays at once on the king's screen.
+- Z27. A centre banner counts down while the king is dead (the same banner counts down for a duel player).
+- Z28. Dusk / dawn messages say what changes.
+- Z29. The end screen adds summons and claw hits (`W.obj.st`).
+- Z30. The survivor's objective bar is the king's health bar.
+
+**角色对战**
+- D1. Per-gun multipliers, from `PVP_WPN` set in the `fireWeapon` wrapper:
+  - Pistol 0.45, shotgun 0.25, rifle 0.25, sniper 0.3, crossbow 0.35, flamer 0.2, launcher 0.3.
+  - Anything else (blasts, mechs, vehicles, drones) 0.3. Previously everything was 0.3.
+- D2. One hit on foot is capped at 55. Previously a sniper headshot did 165.
+- D3. 疾光 dodge is halved against a player.
+- D4. 千臂's extra guns ×0.5 against a player.
+- D5. Bicycle dodge against a player 40% → 15%.
+- D6. A duel mech drains its battery ×1.5.
+- D7. Hull multiplier ×8 → ×7; hull regen ×0.5.
+- D8. Firing ends respawn cover.
+- D9. Out of a fight for 5 s: +4 hp/s.
+- D10. +8% damage per point behind (max +24%).
+- D11. Knife ×0.3 → ×0.6.
+- D12. Planes burn fuel ×1.67.
+- D13. Burning on a player lasts at most 2 s (was 3).
+- D14. Player damage from a mech fills the 进化 meter (10 damage = 1%), so beasts happen in duels.
+- D15. 疾风's drones shoot the other player (`pvpWrap` around each drone owner).
+- D16. **Safe ring** (`W.obj.zone`, `vsZone()`):
+  - Centred between the spawns, r 46.
+  - From 60 s it shrinks over 3 min to 16.
+  - Outside: 8/s (hull first). Drawn on the minimap and big map.
+- D17. **8-minute limit**: the higher score wins; a draw → sudden death, the next kill wins.
+- D18. The room picks the kill goal: 3 / 5 / 10 (`SET.goal` → `start.goal` → `VS_GOAL`).
+- D19. **Supply drops** (block 46, mode `use` / `done`), every 45 s inside the ring, at most 2 waiting. Each gives:
+  - +1 medkit, +1 frag, +1 of each special grenade, 2 mags per gun.
+  - Mech repaired and recharged, planes refuelled.
+- D20. The other player is exact on the map only while firing (3 s) or within 30 tiles. Otherwise the map shows the last-seen spot.
+- D21. Hit numbers + a tick for the shooter (`pvphit` event).
+- D22. The kill feed names the weapon.
+- D23. Respawn is inside the ring.
+- D24. On spawn and respawn you face the other player.
+- D25. The objective line shows the time left.
+- D26. A centre countdown while you wait to come back.
+- D27. A 4 s countdown at the start: no damage before it.
+- D28. The end screen shows each player's damage.
+- D29. Streak calls (二连杀 …).
+- D30. Touch auto-aim prefers the other player.

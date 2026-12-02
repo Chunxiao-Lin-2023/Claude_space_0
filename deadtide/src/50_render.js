@@ -646,9 +646,10 @@ function drawMinimap(dt) {
   if (!modeDef().anyBuild) g.strokeStyle = 'rgba(255,207,107,.6)', g.lineWidth = 1, g.strokeRect((W.radio.x - BUILD_R) * S, (W.radio.y - BUILD_R) * S, (BUILD_R * 2 + 1) * S, (BUILD_R * 2 + 1) * S);
   g.fillStyle = '#a8261f'; for (const z of W.zs) if (zSeen(z)) g.fillRect(z.x * S - 1, z.y * S - 1, 2, 2); /* (round 34d) only what someone can see */ // (round 31) zombies smaller and darker, so the players stand out
   g.fillStyle = '#7fd36b'; g.fillRect(W.radio.x * S - 1, W.radio.y * S - 1, S + 2, S + 2);
+  if (W.vs === 'duel' && W.obj && W.obj.zone) { const Z = vsZone(); g.strokeStyle = '#4aa8ff'; g.lineWidth = 2; g.beginPath(); g.arc(Z.x * S, Z.y * S, Z.r * S, 0, 7); g.stroke(); } /* (round 60) the duel's ring */
   g.restore();
   const R = CAM.yaw, cx = cv.width / 2, cy = cv.height / 2, rot = (x, y) => { const dx = x * S - cx, dy = y * S - cy; return [cx + dx * Math.cos(R) - dy * Math.sin(R), cy + dx * Math.sin(R) + dy * Math.cos(R)]; };
-  for (const p of W.p) if (p.i !== ME && !p.gone) { const [px, py] = rot(p.x, p.y); playerMark(g, px, py, p.aim + R, p, false, 0.75); }
+  for (const p of W.p) if (p.i !== ME && !p.gone && vsShowP(p)) { const [px, py] = rot(p.x, p.y); playerMark(g, px, py, p.aim + R, p, false, 0.75); } /* (round 60) versus: the other side only while revealed */
   const me = W.p[ME]; if (me && (!me.gone || me.zk)) { const [px, py] = rot(me.x, me.y); playerMark(g, px, py, me.aim + R, me, true, 0.75); }
 }
 
@@ -747,6 +748,7 @@ function fxEvent(e) {
     case 'bpuse': { const who = e.p === ME ? '' : (W.p[e.p] ? W.p[e.p].name + ' ' : ''); toast(who + (e.t === 'a' ? '穿上了' + ARM[e.v].n + '（' + ARM[e.v].d + '）' + (e.full ? ' —— 凑齐' + ASETS[ARM[e.v].set].n + '！' + ASETS[ARM[e.v].set].set : '') : e.t === 'm' ? MECHS[e.v].name + ' 装上了「' + mupName(e.v, e.lv) + '」' : WPN[e.v].name + (e.lv >= 3 ? ' 进化成了「' + GEVO[e.v] + '」—— ' + GEVO_D[e.v] : e.lv === 2 ? ' 升级「双持」：左手再拿一把' : ' 装上了「' + GUP[e.lv].n + '」')), '#7fd0ff'); sfx('thunk'); } break;
     case 'mcc': { const q = W.p[e.p], L = { stg: ['硬直！', '#ffb04a', '机甲被震住了：看到地上的红圈 / 冲撞预警就提前走开'], slw: ['减速', '#a6e06a', '酸液让机甲变慢了：离开酸液，或者等它过去'], brk: ['破甲', '#ff6a5a', '防暴尸撬开了装甲：6 秒内机甲挨打 +25%，先把它打掉'], lat: ['被扒住', '#e0a0ff', '攀爬者扒在机甲上（越多越慢）：普攻甩掉一只，放技能 / 变形 / 进化全部甩掉'], off: ['甩掉了' + (e.n > 1 ? ' ×' + e.n : ''), '#d8fff0'] }[e.c]; /* (round 38g) */
       if (L) { RND.floats.push({ x: e.x, y: e.y, z: e.z + 3.2, text: L[0], col: L[1], t: 0 }); if (e.p === ME && L[2]) { UI.ccTip = UI.ccTip || {}; if (!UI.ccTip[e.c]) { UI.ccTip[e.c] = 1; toast(L[2], L[1]); } } if (e.c === 'stg' && q) { sfx('mclang', e.x, e.y); if (e.p === ME) shake(e.x, e.y, 0.35); } } } break;
+    case 'pvphit': if (e.o === ME || e.p === ME) { RND.floats.push({ x: e.x + frnd(-0.3, 0.3), y: e.y + frnd(-0.3, 0.3), z: e.z, text: '-' + e.d + (e.m ? ' 装甲' : ''), col: e.o === ME ? '#ffd24a' : '#ff6a5a', t: 0 }); if (e.o === ME && thr('pvphit', 0.07)) sfx('rhit', e.x, e.y); } break; /* (round 60) a hit on the other player: the number, and a tick for the shooter */
     case 'dodge': RND.floats.push({ x: e.x, y: e.y, z: e.z + 1.6, text: '闪避', col: '#9ff0ff', t: 0 }); if (thr('dodge', 0.2)) sfx('mdash', e.x, e.y); break; /* (round 36n) */
     case 'zland': fxShock(e.x, e.y, e.z, 1.1, '#e8dcc0', '#8a7a60'); /* (round 42) */ for (let k = 0; k < 6; k++) addP({ x: e.x, y: e.y, z: e.z + 0.05, vx: frnd(-1.5, 1.5), vy: frnd(-1.5, 1.5), vz: 0.3, g: -0.2, col: '#9a8a70', s: 0.1, life: 0.45, smoke: 1 }); break;
     case 'vswap': if (e.p === ME) { toast(e.air ? '空中换成' + VEH[e.v].name + (MECHS[e.v] ? '（' + MECHS[e.v].name + '）' : '') : '正在降落，落地就换成' + VEH[e.v].name, '#9fe8ff'); sfx('swap'); } break; /* (round 56) */

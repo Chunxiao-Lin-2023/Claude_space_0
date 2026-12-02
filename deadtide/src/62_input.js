@@ -116,7 +116,7 @@ addEventListener('keydown', e => {
   INP.keys[k] = true;
   if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'PageUp', 'PageDown', 'Home'].includes(k)) e.preventDefault();
 });
-addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; INP.keys[k] = false; if (k === 'g' && INP.nadeAim && INP.nadeAim.pc) nadeRelease(); if (k === 'x') xRelease(); });
+addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; INP.keys[k] = false; if (k === '4' && typeof zkMe === 'function' && zkMe()) zkSkill(3, 'up'); /* (round 60) the leap goes on release */ if (k === 'g' && INP.nadeAim && INP.nadeAim.pc) nadeRelease(); if (k === 'x') xRelease(); });
 addEventListener('blur', () => { INP.keys = {}; INP.mL = INP.mR = false; });
 function onKeyPress(k) {
   if (STATE.mode !== 'play' || !W) { if (k === 'Enter' && STATE.mode === 'title') $('soloBtn').click(); return; }
@@ -131,7 +131,7 @@ function onKeyPress(k) {
   if (panelOpen()) { if (k === 'f' || k === 'c') closeCraft(); if (k === 'i') closeKit(); return; }
   if (W.over) return;
   const me = W.p[ME];
-  if (me.zk) { const n = '1234'.indexOf(k); if (n >= 0) return zkSkill(n); if (k === 'r') return zkSkill(0); return; } /* (round 59) the king: four skills, nothing else */
+  if (me.zk) { const n = '12345'.indexOf(k); if (n >= 0) return zkSkill(n, 'down'); if (k === 'r') return zkSkill(0); return; } /* (round 59) the king: its skills, nothing else; (round 60) 4 aims while held */
   if (k === 'b') return toggleBuild();
   if (me.build) {
     const n = '123456789'.indexOf(k); if (n >= 0 && ITEMS[n]) return selItem(n);
@@ -521,7 +521,7 @@ bindBtn('tBuild', () => inGame() && toggleBuild());
 bindBtn('tHelp', () => { document.body.classList.toggle('guide'); sfx('click'); });
 document.addEventListener('pointerdown', e => { if (document.body.classList.contains('guide') && e.target.id !== 'tHelp') document.body.classList.remove('guide'); }, true);
 bindBtn('tCraft', () => inGame() && openCraft());
-bindBtn('tKit', () => inGame() && openKit()); for (let n = 0; n < 4; n++) bindBtn('zk' + n, () => inGame() && zkSkill(n)); /* (round 59) the king's skill keys */ /* (round 57) its own key on touch (it was only in the weapon wheel) */
+bindBtn('tKit', () => inGame() && openKit()); for (let n = 0; n < 5; n++) bindBtn('zk' + n, () => inGame() && zkSkill(n, 'down'), () => n === 3 && inGame() && zkSkill(3, 'up')); /* (round 59/60) the king's skill keys; 跃击 aims while held */ /* (round 59) the king's skill keys */ /* (round 57) its own key on touch (it was only in the weapon wheel) */
 bindBtn('vZin', () => camZoom(0.8)); bindBtn('vZout', () => camZoom(1.25));
 bindBtn('vRl', () => camRot(-1)); bindBtn('vRr', () => camRot(1));
 bindBtn('vUp', () => viewStep(1)); bindBtn('vDn', () => viewStep(-1)); bindBtn('vAuto', () => viewAuto());
@@ -538,7 +538,7 @@ function touchAutoAim(me, dirx, diry, any, cur) {
     if (z.hp <= 0 || z.hidden || z.L > vl || lcHide(Math.floor(z.x), Math.floor(z.y), z.L) || !zSeen(z)) continue; /* (round 39) never lock on to a zombie you can't see (at night it turned you toward the dark) */
     const dx = z.x - sx, dy = z.y - sy, d = Math.hypot(dx, dy); if (d > range || d < 0.2) continue;
     const da = Math.abs(angDiff(a0, Math.atan2(dy, dx))); if (!any && da > 0.38) continue;
-    const score = (any ? d + da * 1.5 : d + da * 12) - (d < 2.5 ? 2.5 : 0);
+    const score = (any ? d + da * 1.5 : d + da * 12) - (d < 2.5 ? 2.5 : 0) - (z.pv != null ? 3 : 0); /* (round 60) the other player first */
     if ((score < bs || z === cur) && los(sx, sy, sz, z.x, z.y, z.z + z.h * 0.6, LEAN)) { if (z === cur) cs = score; if (score < bs) { bs = score; best = z; } }
   }
   if (cur && cs < 1e9 && (cs <= bs * 1.35 + 0.6 || performance.now() - (INP.swT || 0) < 700)) best = cur; /* (round 39) and don't flick between targets: a switch at most every 0.7 s */
@@ -566,7 +566,7 @@ function drawReticle(me, pt, show, px0, py0) {
   $('rtTag').textContent = rl > 0 ? '换弹' : me.mag[wi] === 0 ? '没子弹 R' : head ? '爆头' : (INP.touch && px0 != null ? '按射击开火' : '');
 }
 function readInput(dt) {
-  vsAimTick(); /* (round 59) */
+  vsAimTick(dt); /* (round 59) */
   const me = W.p[ME], I = me.inp, blocked = panelOpen() || W.over || STATE.paused;
   const [fx, fy] = camFwd(), [rx, ry] = camRight();
   INP.nadePt = INP.nadeAim && !blocked ? nadeAimPt(me) : null;                              // (round 23) grenade landing ring

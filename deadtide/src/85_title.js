@@ -21,6 +21,7 @@ const tkFields = (vals, host) => [
   { key: 'mode', label: '模式', type: 'cards', solo: 1, options: () => tkModes(false), when: (m, v) => m !== 'host', def: () => MODES[curMode()].vs ? 'siege' : curMode(), change: (v, o) => { SET.mode = v; SET.map = o.map = MODES[v].map; saveSet(); uiModeLbl(); tkDemo(); } },
   { key: 'mode', label: '模式', hint: '最后两个是双人对战：尸王对战（一人当尸王）、角色对战（两人互打）', type: 'cards', options: () => tkModes(true), when: (m, v) => m === 'host' && !fromOn(v), def: () => curMode(), change: (v, o) => { SET.mode = v; SET.map = o.map = MODES[v].map; saveSet(); uiModeLbl(); tkDemo(); } }, /* (round 59) the versus modes only in a room */
   { key: 'kp', label: '谁当尸王', hint: '尸王对战：另一个人当幸存者', type: 'seg', options: [{ v: 1, label: '队友' }, { v: 0, label: '房主' }], when: (m, v) => m === 'host' && !fromOn(v) && (v && v.mode || curMode()) === 'zk', def: () => SET.kp == null ? 1 : +SET.kp, change: v => { SET.kp = +v; saveSet(); } },
+  { key: 'goal', label: '击杀目标', hint: '角色对战：先击倒对方几次赢（8 分钟到了比分高的赢）', type: 'seg', options: [{ v: 3, label: '3 杀' }, { v: 5, label: '5 杀' }, { v: 10, label: '10 杀' }], when: (m, v) => m === 'host' && !fromOn(v) && (v && v.mode || curMode()) === 'duel', def: () => SET.goal || 5, change: v => { SET.goal = +v; saveSet(); } }, /* (round 60) */
   { key: 'map', label: '地图', hint: '每种模式在哪张图上都能玩', type: 'cards', options: () => tkMaps((vals || TK.setup).mode || curMode()), when: (m, v) => !(m === 'host' && fromOn(v)), def: () => curMap(), change: v => { SET.map = v; saveSet(); uiModeLbl(); tkDemo(); } }
 ];
 const tkDemo = () => { if (STATE.mode === 'title' && (!W || W.demo) && MAP_ID !== curMap()) startDemo(); };
@@ -83,13 +84,14 @@ const TK = TitleKit.create({
     if (k === 'mode') { SET.mode = v; SET.map = MODES[v].map; }
     if (k === 'map') SET.map = v;
     if (k === 'kp') SET.kp = +v; /* (round 59) */
+    if (k === 'goal') SET.goal = +v; /* (round 60) */
     saveSet(); uiModeLbl(); sendLobby(); tkRoom();
   }
 });
 function tkRoom() {
   if (STATE.mode !== 'lobby') return;
   const host = NETROLE === 'host', hostName = host ? (SET.name || '房主') : (NET.hostName || '房主'), guest = host ? NET.guestName : (SET.name || '你');
-  const HS = host ? hostSave() : null, vals = HS ? { from: HS.n, diff: HS.S.diff, mode: HS.S.mode || 'classic', map: HS.S.map || 'town' } : host ? { from: 0, diff: SET.diff, mode: curMode(), map: curMap(), kp: SET.kp == null ? 1 : +SET.kp } : { diff: NET.diff, mode: NET.mode || 'classic', map: NET.map || MODES[NET.mode || 'classic'].map, kp: NET.kp == null ? 1 : NET.kp }; /* (round 45) a room from a save shows the save's settings */
+  const HS = host ? hostSave() : null, vals = HS ? { from: HS.n, diff: HS.S.diff, mode: HS.S.mode || 'classic', map: HS.S.map || 'town' } : host ? { from: 0, diff: SET.diff, mode: curMode(), map: curMap(), kp: SET.kp == null ? 1 : +SET.kp, goal: SET.goal || 5 } : { diff: NET.diff, mode: NET.mode || 'classic', map: NET.map || MODES[NET.mode || 'classic'].map, kp: NET.kp == null ? 1 : NET.kp, goal: NET.goal || 5 }; /* (round 45) a room from a save shows the save's settings */
   const fromSave = HS || (!host && NET.fromLbl);
   TK.room({
     host, code: NET.code || '',
@@ -98,7 +100,7 @@ function tkRoom() {
       { name: hostName, sub: '房主 · 橙色', me: host, color: '#ff9a3c' },
       guest ? { name: guest, sub: '队友 · 青色', me: !host, tag: NET.ready ? '已准备' : '未准备', ok: NET.ready, color: '#4fd1c5' } : { empty: true, name: '等待队友加入', sub: '队友 · 青色' }
     ],
-    fields: tkFields(vals, host).filter(f => f.key !== 'fromNote' && (host || f.key !== 'from') && !f.solo && (f.key !== 'kp' || vals.mode === 'zk')).map(f => Object.assign({}, f, { label: (f.label || '') + (host ? (fromSave && f.key !== 'from' ? '（跟着存档）' : '') : '（房主决定）'), ro: f.key === 'from' ? !host : (!host || !!fromSave), when: undefined }))
+    fields: tkFields(vals, host).filter(f => f.key !== 'fromNote' && (host || f.key !== 'from') && !f.solo && (f.key !== 'kp' || vals.mode === 'zk') && (f.key !== 'goal' || vals.mode === 'duel')).map(f => Object.assign({}, f, { label: (f.label || '') + (host ? (fromSave && f.key !== 'from' ? '（跟着存档）' : '') : '（房主决定）'), ro: f.key === 'from' ? !host : (!host || !!fromSave), when: undefined }))
       .concat(fromSave ? [{ key: 'fromNote', type: 'note', html: HS ? saveSummary(HS.n, HS.S) : tkEsc(NET.fromLbl) }] : []).sort((a, b) => (a.key === 'fromNote' ? 0.5 : a.key === 'from' ? 0 : 1) - (b.key === 'fromNote' ? 0.5 : b.key === 'from' ? 0 : 1)), values: vals,
     readyBtn: !host, ready: NET.ready, startBtn: host, canStart: !!(host && NET.guestName && NET.ready), startLabel: '开始守夜'
   });

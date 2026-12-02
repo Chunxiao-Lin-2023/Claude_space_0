@@ -69,9 +69,9 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   const gp0 = await G.evaluate(() => [W.p[ME].x, W.p[ME].y]);
   await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1); hurtZombie(z, 1e6, W.p[0]); }); await simWait(H, 1);
   const kd = await H.evaluate(() => ({ kd: W.obj.kd, king: !!W.zs.find(z => z.ctl === 1 && z.hp > 0), kills: W.obj.kills })), gkd = await G.evaluate(() => ({ king: !!zkKing(), hud: modeHud().s }));
-  await simWait(H, 12.5);
+  await simWait(H, 15.5);
   const kb = await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1 && z.hp > 0); return z ? { x: z.x, y: z.y, d: Math.hypot(z.x - W.p[0].x, z.y - W.p[0].y) } : null; }), gp1 = await G.evaluate(() => [W.p[ME].x, W.p[ME].y]);
-  check('the king falls (12 s to come back; its screen says so) and comes back far from the survivor; its screen moves there', kd.kd > 5 && !kd.king && kd.kills === 1 && !gkd.king && /复活/.test(gkd.hud) && kb && kb.d > 25 && Math.hypot(gp1[0] - kb.x, gp1[1] - kb.y) < 1.5, JSON.stringify({ kd, gkd, kb, gp0, gp1 }));
+  check('the king falls (15 s by day to come back; its screen says so) and comes back far from the survivor; its screen moves there', kd.kd > 5 && !kd.king && kd.kills === 1 && !gkd.king && /复活/.test(gkd.hud) && kb && kb.d > 25 && Math.hypot(gp1[0] - kb.x, gp1[1] - kb.y) < 1.5, JSON.stringify({ kd, gkd, kb, gp0, gp1 }));
   // the third knock-down ends it: the king wins (its screen 胜利, the survivor's 落败)
   await H.evaluate(() => { W.obj.downs = 2; const s = W.p[0]; s.dead = false; s.invT = 0; s.hp = 10; hurtPlayer(s, 500, W.zs.find(z => z.ctl === 1)); }); await simWait(H, 0.1); await G.waitForTimeout(600);
   const o1 = await H.evaluate(() => ({ over: W.over, t: $('oT').textContent })), o2 = await G.evaluate(() => ({ t: $('oT').textContent, vis: !$('over').classList.contains('hidden') }));
@@ -83,7 +83,7 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   await H.evaluate(() => sendLobby()); await G.waitForFunction(() => NET.mode === 'duel', null, { timeout: 10000 });
   await G.evaluate(i => document.querySelector(i).click(), '#lReady'); await H.waitForFunction(() => NET.ready, null, { timeout: 10000 });
   await H.evaluate(i => document.querySelector(i).click(), '#lStart');
-  await G.waitForFunction(() => STATE.mode === 'play' && W && W.vs === 'duel', null, { timeout: 30000 }); await H.waitForFunction(() => W && W.vs === 'duel' && W.t > 1, null, { timeout: 60000 }); await simWait(H, 1);
+  await G.waitForFunction(() => STATE.mode === 'play' && W && W.vs === 'duel', null, { timeout: 30000 }); await H.waitForFunction(() => W && W.vs === 'duel' && W.t > W.obj.go + 0.5, null, { timeout: 60000 });
   const u0 = await H.evaluate(() => ({ d: Math.hypot(W.p[0].x - W.p[1].x, W.p[0].y - W.p[1].y), own: W.p.map(p => p.owned.every(Boolean) && p.vehs === VMASK && p.arm === 511), zs: W.zs.length, gone: W.p.map(p => !!p.gone) }));
   check('角色对战 starts: both far apart, every gun / vehicle / mech / armour piece, no zombies', u0.d > 28 && u0.own.every(Boolean) && u0.zs === 0 && !u0.gone.some(Boolean), JSON.stringify(u0));
   // the guest walks up next to the host; the host shoots it
