@@ -121,7 +121,7 @@ function aiPickGun(p, A, d) {
 // T: { x, y, z, vx, vy, d } what it's shooting at
 function aiShoot(p, A, T, dt) {
   const K = aiK(), I = p.inp;
-  if ((A.eT = (A.eT || 0) - dt) <= 0) { A.eT = 0.3 + AIR() * 0.3; const g = (AIR() + AIR() + AIR() - 1.5) / 0.5; A.err = g * K.err * (1 + Math.min(1.5, Math.hypot(T.vx || 0, T.vy || 0) * 0.15)) * (p.ride && !vehGun(p) ? 1.4 : 1); }
+  if ((A.eT = (A.eT || 0) - dt) <= 0) { A.eT = 0.3 + AIR() * 0.3; const g = (AIR() + AIR() + AIR() - 1.5) / 0.5; A.err = g * K.err * (1 + Math.min(1.5, Math.hypot(T.vx || 0, T.vy || 0) * 0.15)) * (p.ride && !vehGun(p) ? 1.4 : 1) * (WPN[p.wpn] && WPN[p.wpn].rate > 0.5 && !vehGun(p) ? 0.45 : 1); } /* (round 71) a slow, heavy shot (crossbow, sniper, launcher) is aimed with more care */
   const lead = Math.min(0.3, T.d / 70) * (K.err < 0.1 ? 1 : 0.5), x = T.x + (T.vx || 0) * lead, y = T.y + (T.vy || 0) * lead, a = Math.atan2(y - p.y, x - p.x) + A.err, dd = Math.hypot(x - p.x, y - p.y);
   p.aim = a; p.aimPt = { x: p.x + Math.cos(a) * dd, y: p.y + Math.sin(a) * dd, z: T.z };
   const w = WPN[p.wpn], rng = vehGun(p) ? 22 : (AI_GUN[p.wpn] || [0, 15])[1] + 2;
@@ -167,7 +167,8 @@ function aiFighter(p, A, dt) {
   // what to shoot at
   let T = null;
   if (duel) { const q = duelFoe(p); if (q && !q.dead) { const see = aiSeeP(p, q, K.vis); if (see) { T = { x: q.x, y: q.y, z: aiZ(q) + (inMech(q) ? 1.6 : 1), vx: q.vx || 0, vy: q.vy || 0, d: Math.hypot(q.x - p.x, q.y - p.y), q }; A.mem = { x: q.x, y: q.y, L: q.L, t: W.t }; }
-      else if (W.t - (q._fT || -99) < 1 && Math.hypot(q.x - p.x, q.y - p.y) < K.hear) A.mem = { x: q.x + (AIR() - 0.5) * 6, y: q.y + (AIR() - 0.5) * 6, L: null, t: W.t }; } }
+      else if (W.t - (q._fT || -99) < 1 && Math.hypot(q.x - p.x, q.y - p.y) < K.hear) A.mem = { x: q.x + (AIR() - 0.5) * 6, y: q.y + (AIR() - 0.5) * 6, L: null, t: W.t };
+      else { const d = Math.hypot(q.x - p.x, q.y - p.y), sp = Math.hypot(q.vx || 0, q.vy || 0); if ((!q.ride && sp > VS.see.stepV && d < VS.see.step) || (q.ride && sp > 0.5 && d < VS.see.eng)) A.mem = { x: q.x + (AIR() - 0.5) * 4, y: q.y + (AIR() - 0.5) * 4, L: null, t: W.t }; } } } /* (round 71) it hears running and engines too, like you do */
   else {
     const k = zkKing(); if (k && !k.hidden && !(k.ck && Math.hypot(k.x - p.x, k.y - p.y) > 5)) { const d = Math.hypot(k.x - p.x, k.y - p.y); if (d < K.vis && los(p.x, p.y, aiZ(p) + 1.35, k.x, k.y, k.z + 1.4)) { T = { x: k.x, y: k.y, z: k.z + 1.4, vx: W.p[W.kp].vx || 0, vy: W.p[W.kp].vy || 0, d, king: 1 }; A.mem = { x: k.x, y: k.y, L: k.L, t: W.t }; } }
     if (!T || T.d > 14) { let bz = null, bd = 13; for (const z of W.zs) { if (z.hp <= 0 || z.sleep || z.ctl != null || z.hidden || ZT[z.k].fly && !(z.z - aiZ(p) < 4)) continue; const d = Math.hypot(z.x - p.x, z.y - p.y) - (z.kmin ? 2 : 0); if (d < bd && los(p.x, p.y, aiZ(p) + 1.35, z.x, z.y, z.z + 0.9)) { bd = d; bz = z; } }
@@ -288,7 +289,7 @@ function aiKingSkills(p, A, z, s, d, sees, night) {
     if (rdy(1) && d < VS.zk.sk[1].R) { aiZk(p, 1, { x: s.x + (s.vx || 0) * 0.6, y: s.y + (s.vy || 0) * 0.6 }); return; }
   }
   if (rdy(5) && !sees && !(O.ck > W.t) && d > 18 && d < 55) { aiZk(p, 5); return; }
-  if (rdy(4) && d > 45 && night) { p.aimPt = { x: s.x, y: s.y, z: 0 }; aiZk(p, 4); }
+  if (rdy(4) && d > 45 && night) { p.aimPt = { x: s.x, y: s.y, z: 0 }; const sp = kingDigSpot(p); if (sp && Math.hypot(sp[0] - s.x, sp[1] - s.y) < d - 15) aiZk(p, 4); } /* only if it comes up much nearer */
 }
 
 // every sim step, before the players move

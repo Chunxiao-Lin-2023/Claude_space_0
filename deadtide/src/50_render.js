@@ -486,6 +486,20 @@ function drawNadeMark() {
   const pt = INP.nadePt; M.visible = !!pt && STATE.mode === 'play'; if (!pt) return;
   const z = pt.z != null ? pt.z : surfZ(pt.x, pt.y, gAt(Math.floor(pt.x), Math.floor(pt.y))); M.position.set(pt.x, z + 0.06, pt.y);
 }
+// (round 71) 废城决斗: the safe ring as a glowing blue wall standing in the world (and the ground line where it meets the terrain)
+function drawZoneWall() {
+  const on = W && W.vs === 'duel' && W.obj && W.obj.zone && !W.demo && STATE.mode === 'play'; let M = OBJ.zoneWall;
+  if (!on) { if (M) M.visible = false; return; }
+  if (!M) {
+    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 128; const g = cv.getContext('2d'), gr = g.createLinearGradient(0, 128, 0, 0); gr.addColorStop(0, 'rgba(150,215,255,1)'); gr.addColorStop(0.1, 'rgba(70,160,255,0.85)'); gr.addColorStop(0.45, 'rgba(50,130,255,0.45)'); gr.addColorStop(1, 'rgba(50,120,255,0.08)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 128);
+    g.fillStyle = 'rgba(200,235,255,0.8)'; g.fillRect(29, 0, 6, 128); g.fillRect(0, 116, 64, 6); /* seams, and a bright line near the ground */ /* a vertical seam every few cells so you can tell it moves */
+    const tx = new THREE.CanvasTexture(cv); tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.ClampToEdgeWrapping;
+    const mat = new THREE.MeshBasicMaterial({ map: tx, transparent: true, side: THREE.DoubleSide, depthWrite: false, opacity: 0.85 });
+    M = OBJ.zoneWall = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 180, 1, true), mat); M.renderOrder = 5; SCN.add(M);
+  }
+  const Z = vsZone(), H = 10; M.visible = true; M.position.set(Z.x, H / 2 - 0.6, Z.y); M.scale.set(Z.r, H, Z.r);
+  const t = M.material.map; t.repeat.set(Math.max(8, Math.round(Z.r * Math.PI * 2 / 3)), 1); t.offset.x = (W.t * 0.02) % 1; M.material.opacity = 0.8 + 0.15 * Math.sin(W.t * 2.2);
+}
 // (round 24) grenade clouds: a bluish sticky puddle (slow) or a grey smoke ball (smoke)
 // (round 28) the patch each trap covers, tinted on the floor (wire grey, bear traps amber, mines red)
 const TRAPCOL = { 9: '#c8ced4', 15: '#e09a4a', 51: '#e0583a' };
@@ -547,7 +561,7 @@ function draw(dt) {
   if (key !== CUT_KEY) { CUT_KEY = key; rebuildCells(); }
   if (STATE.mode === 'play' && !W.demo) qualTick(dt);
   applyTime(darkness()); archFrame();
-  drawZombies(vl, dt); drawPlayers(vl, dt); fuseAnimPost(dt); sboomDraw(dt); fusFxTick(dt); fusUltTick(dt); /* (round 43) */ aaFxTick(dt); /* (round 44) */ zTellTick(dt); /* (round 41) */ drawFx(); drawGhost(me); drawPlan(); drawNadeMark(); drawTells(); drawMechLock(me, dt); fxTick(dt); drawDrones(dt); evoZoneTick(dt); drawClouds(); drawTrapAreas(vl);
+  drawZombies(vl, dt); drawPlayers(vl, dt); fuseAnimPost(dt); sboomDraw(dt); fusFxTick(dt); fusUltTick(dt); /* (round 43) */ aaFxTick(dt); /* (round 44) */ zTellTick(dt); /* (round 41) */ drawFx(); drawGhost(me); drawPlan(); drawNadeMark(); drawZoneWall(); drawTells(); drawMechLock(me, dt); fxTick(dt); drawDrones(dt); evoZoneTick(dt); drawClouds(); drawTrapAreas(vl);
   OBJ.zone.visible = (!W.demo && W.phase === 'day' || !!(me && me.build)) && !modeDef().anyBuild;
   RENDER.render(SCN, CAMO);
   drawOverlay();
@@ -619,6 +633,7 @@ function drawOverlay() {
       used.push([ax, ay]); arrows++;
       html += `<div class="oa" style="left:${ax | 0}px;top:${ay | 0}px;color:${m.c}"><i style="transform:rotate(${an}rad)">➤</i>${m.n} ${Math.round(m.d)} 米</div>`;
     } }
+  if (W.vs === 'duel' && me && !W.demo) html += vsCueHtml(me); /* (round 71) shots / engines / footsteps you can't see */
   if (OV._h !== html) { OV._h = html; OV.innerHTML = html; } /* (round 34d perf) only rebuild when something changed */
 }
 

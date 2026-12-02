@@ -1162,3 +1162,27 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
 - A notice appears on each new whole level. The HUDs show `Lv x.x`.
 - `W.zkLvF` overrides the level in tests.
 - Tests: new `round70.js`. Updated: `round60` (HP, caps), `round67` (level 2), `round68` (equal base speeds in the speed check).
+
+## Round 71 — 废城决斗: a ring you can see, cover and high ground, hiding on any map, hearing
+- (The user: the safe ring is too easy to miss; terrain and buildings don't matter enough in a fight; and how do you hide on maps without woods?)
+- **Ring**:
+  - `drawZoneWall`: a translucent blue wall, 10 high, standing on the ring with moving seams and a bright line near the ground.
+  - Outside the ring: `#zoneTint` (`body.outzone`) gives blue pulsing screen edges, and an edge arrow `回安全圈 N 米` points at the nearest point of the ring rather than its centre. The HUD says how far out you are.
+  - The HUD line counts down to the shrink and its end (`vsZoneTxt`). Once shrinking starts, the big map shows the final circle in white.
+- **Hiding anywhere** (`vsCover` now returns 0 open / 1 woods / 2 indoors / 3 against cover / 4 smoke):
+  - Against cover: on foot and still for 1.2 s (`p._mvT`, set by `vsMoveTick` on every screen and in the duel tick) with a wall, rock, car, fence, crate, tree or bush in one of the 8 cells round you → unseen beyond 9.
+  - In smoke: unseen beyond 3.
+  - Firing still shows you for 1.5 s (疾光 aside).
+  - From a floor or more above (`vsHigh`) you see 5 cells further into bushes and behind cover.
+- **Terrain in the fight** (`pvpHurt`):
+  - Half cover: a low obstacle within 1.6 cells in front of you, towards the shooter (`vsLowB`: something you can't walk through that a bullet passes over — rocks, fences, rubble, scrap, logs, crates, barrels) → ×0.6. The HUD says so.
+  - Shooting down from a floor up → ×1.15.
+  - Knives are exempt from both.
+- **Hearing** (`vsCueHtml`, drawn in the overlay): when you can't see the other player, an arrow round you points roughly their way.
+  - Their shot within 50 (also while they're in sight).
+  - An engine or a mech within 32.
+  - Running (speed > 2.6) within 13.
+  - The direction wobbles more with distance.
+  - The computer hears footsteps and engines the same way.
+- Computer opponent: aims slow heavy shots (crossbow, sniper, launcher) with half the error. 尸遁 only when it surfaces much nearer.
+- Tests: new `round71.js`. `round69` setups now revive whoever the computer knocked down while it hunted. `round60` Z21 (尸遁 on the guest) failed 2 of 5 runs on this build and passed 3 of 3 on the previous one. The cause wasn't found; the rest of `round60` passes.

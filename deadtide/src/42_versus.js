@@ -21,7 +21,8 @@ const VS = {
   dodgeK: 1, bikeDodgeK: 0.375, /* (round 65) 疾光's dodge works fully against a player again (12% / 25%) */ batK: 1.5, fuelK: 1.67, regenK: 0.5, // dodges halved (bike 40% → 15%), mech battery ×1.5 drain, planes' fuel ×1.67 drain, hull regen ×0.5
   heal: 6, healAfter: 6, evoPer: 10,                   // out of a fight 6 s: +6 hp/s; 10 player damage from a mech = 1% 进化
   zone: { r0: 120, r1: 22, wait: 240, T: 420, dps: 12 }, time: 900, start: 4, spawnD: [70, 110], respawnD: [40, 70], dropEvery: 50, dropMax: 2,
-  see: { close: 4, bush: 7, shot: 1.5 },               // (round 64) hidden in woods / tall grass unless within 7, indoors unless within 4 or in the same building; firing shows you for 1.5 s
+  terr: { cover: 0.6, high: 1.15, highZ: 1.15 }, /* (round 71) low cover between you and the shooter: ×0.6; shooting down from a floor up: ×1.15 */
+  see: { lurk: 9, still: 1.2, smoke: 3, high: 5, step: 13, stepV: 2.6, eng: 32, gun: 50, close: 4, bush: 7, shot: 1.5 },               // (round 64) hidden in woods / tall grass unless within 7, indoors unless within 4 or in the same building; firing shows you for 1.5 s
   loot: { t: 0.5, t2: 150, t3: 240, gear: 0.42, pace0: 4, pace: 2, ahead: 0.15, aheadMin: 0.3, behind: 0.12, behindMax: 1.6, capAhead: 4, dropBest: 2, medCap: 4, nadeCap: 4 },
   zk: {
     nights: 5, downs: 3, back: 5, hp: 3500, hpN: 500, spd: 5.6, mechClaw: 2.5, vehMin: 0.6, kq: 3, /* (round 64) faster than you on foot (4.4); tears mech armour ×2.5; vehicle armour stops at most 40% of it */ hpGear: 0.5, respawnDay: 15, respawnNight: 9,
@@ -417,7 +418,7 @@ MODES.duel = {
     W.obj.zone = { x: r2(clamp(cx, VS.zone.r0 * 0.5, MW - VS.zone.r0 * 0.5)), y: r2(clamp(cy, VS.zone.r0 * 0.5, MH - VS.zone.r0 * 0.5)), r0: VS.zone.r0, r1: VS.zone.r1, t0: VS.start + VS.zone.wait, T: VS.zone.T };
   },
   tick(dt) {
-    const O = W.obj, Z = vsZone();
+    const O = W.obj, Z = vsZone(); vsMoveTick();
     if (O.go > 0 && W.t >= O.go && !O.goSaid) { O.goSaid = 1; modeSay('开始！先去搜装备——对手也在找你', '#ffb35a', true); emit({ k: 'sfx', n: 'night' }); }
     if (O.zone && W.t >= O.zone.t0 && !O.zSaid) { O.zSaid = 1; modeSay('安全圈开始缩小了（大地图上的蓝圈）', '#9ad0ff', true); }
     for (const p of W.p) {
@@ -449,10 +450,12 @@ MODES.duel = {
   hud() {
     const O = W.obj, me = W.p[ME], fo = W.p.find(q => q !== me), a = O.sc[ME] || 0, b = fo ? O.sc[fo.i] || 0 : 0, Z = vsZone(), out = me && Math.hypot(me.x - Z.x, me.y - Z.y) > Z.r, tm = W.t - (O.go || 0);
     const tl = O.sd ? '决胜局：下一杀赢' : '剩 ' + fmtT(Math.max(0, O.end - W.t)), pre = W.t < O.go, cv = me ? vsCover(me) : 0;
-    return { t: '你 ' + a + ' : ' + b + ' ' + (fo ? fo.name : '对手') + ' · 先到 ' + O.goal + ' 杀 · ' + tl, s: pre ? Math.ceil(O.go - W.t) + ' 秒后开始' : me && me.dead ? '倒下了，' + Math.max(0, Math.ceil(me.downT)) + ' 秒后在圈里远处复活' : out ? '⚠ 你在安全圈外，正在掉血——回到蓝圈里' : (cv === 2 ? '🏠 你在屋里：对手在外面看不见你' : cv === 1 ? '🌲 你在树林 / 草丛里：对手 7 格外看不见你' : '你在明处') + (W.t - (me && me._fT || -99) < VS.see.shot ? '（刚开过枪，暴露了）' : '') + (me && duelCore(me) ? ' · 有机甲核心（上车按 X 变机甲）' : '') + ' · ' + (tm < VS.loot.t2 ? '好枪 ' + fmtT(VS.loot.t2 - tm) + ' 后搜得到' : tm < VS.loot.t3 ? '空投 ' + fmtT(VS.loot.t3 - tm) + ' 后可能有重装备' : b > a ? '落后时伤害更高，补给落在你附近' : '搜东西、找空投、伏击对手'), p: Math.max(a, b) / O.goal, boss: !!out };
+    return { t: '你 ' + a + ' : ' + b + ' ' + (fo ? fo.name : '对手') + ' · 先到 ' + O.goal + ' 杀 · ' + tl, s: pre ? Math.ceil(O.go - W.t) + ' 秒后开始' : me && me.dead ? '倒下了，' + Math.max(0, Math.ceil(me.downT)) + ' 秒后在圈里远处复活' : out ? '⚠ 你在安全圈外，正在掉血——离圈 ' + Math.ceil(Math.hypot(me.x - Z.x, me.y - Z.y) - Z.r) + ' 格，跟着蓝色箭头回去' : (cv === 2 ? '🏠 你在屋里：对手在外面看不见你' : cv === 1 ? '🌲 你在树林 / 草丛里：对手 7 格外看不见你' : cv === 4 ? '💨 你在烟里：对手 3 格外看不见你' : cv === 3 ? '🪨 贴着掩体不动：对手 9 格外看不见你' : me && !me.ride && vsNextToCover(me) ? '贴着掩体停 1 秒就能藏住' : '你在明处') + (me && W.t - (me._cvT || -99) < 1.5 ? ' · 🛡 掩体挡了一部分伤害' : '') + vsZoneTxt() + (W.t - (me && me._fT || -99) < VS.see.shot ? '（刚开过枪，暴露了）' : '') + (me && duelCore(me) ? ' · 有机甲核心（上车按 X 变机甲）' : '') + ' · ' + (tm < VS.loot.t2 ? '好枪 ' + fmtT(VS.loot.t2 - tm) + ' 后搜得到' : tm < VS.loot.t3 ? '空投 ' + fmtT(VS.loot.t3 - tm) + ' 后可能有重装备' : b > a ? '落后时伤害更高，补给落在你附近' : '搜东西、找空投、伏击对手'), p: Math.max(a, b) / O.goal, boss: !!out };
   },
   marks() {
-    const O = W.obj, me = W.p[ME], Z = vsZone(), m = [{ x: Z.x, y: Z.y, n: '安全圈', c: '#4aa8ff', a: me && Math.hypot(me.x - Z.x, me.y - Z.y) > Z.r * 0.85 ? 1 : 0, ring: Z.r }];
+    const O = W.obj, me = W.p[ME], Z = vsZone(), dz = me ? Math.hypot(me.x - Z.x, me.y - Z.y) : 0, m = [{ x: Z.x, y: Z.y, n: '安全圈', c: '#4aa8ff', a: 0, ring: Z.r }];
+    if (me && !me.dead && dz > Z.r * 0.8 && W.t >= (O.go || 0)) { const e = Math.max(0, Z.r - 2) / (dz || 1); m.push({ x: Z.x + (me.x - Z.x) * e, y: Z.y + (me.y - Z.y) * e, n: dz > Z.r ? '回安全圈' : '圈边', c: '#4aa8ff', a: 1 }); } /* (round 71) the arrow points at the nearest bit of the ring, not its far-off middle */
+    if (O.zone && W.t >= O.zone.t0) m.push({ x: O.zone.x, y: O.zone.y, n: '最终圈', c: '#ffffff', a: 0, ring: O.zone.r1 }); /* (round 71) where it ends up */
     for (const q of O.drops || []) if (!q.got && !q.die) m.push({ x: q.x + 0.5, y: q.y + 0.5, n: '空投', c: '#9ad0ff', a: 1 }); /* (round 64) never the other player */
     return m;
   },
@@ -494,14 +497,27 @@ function vsCover(q) {
   if (!q || q.dead || inMech(q)) return 0; const x = Math.floor(q.x), y = Math.floor(q.y);
   if (!q.ride && inAirZ(q) == null && (houseInterior(x, y) || skyTop(q.x, q.y) > q.L)) return 2;
   const t = ttAt(x, y); if (!q.ride && (t === TT.forest || t === TT.meadow) && !armFullS(q, AS_MU)) return 1; /* (round 65) 千臂's guns stick out of the bushes */
+  if (W.cz && W.cz.length && cloudAt(q.x, q.y, (q.z || 0) + 0.8) & 2) return 4; /* (round 71) in smoke */
+  if (!q.ride && inAirZ(q) == null && W.t - (q._mvT || -99) >= VS.see.still && vsNextToCover(q)) return 3; /* (round 71) keeping still against cover: rocks, walls, cars, fences, trees — every map has some */
   return 0;
 }
+// (round 71) something to crouch against in the eight cells round you (a wall, a rock, a car, a fence, crates, a tree or a bush)
+function vsNextToCover(q) { const x0 = Math.floor(q.x), y0 = Math.floor(q.y); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy || !inMap(x0 + dx, y0 + dy)) continue; const b = W.blk[ci(x0 + dx, y0 + dy, q.L)]; if (b && (B[b].P || B[b].trunk || b === 41)) return true; } return false; }
+const vsZ = q => inAirZ(q) != null ? inAirZ(q) : q.z != null ? q.z : pZ(q);
+const vsLowB = b => !!b && !!B[b].P && (!B[b].B || !!B[b].low); /* a body can't walk through it but a bullet can go over / through: half cover */
+// (round 71) hit from (fx, fy): is there low cover between you and them, right in front of you?
+function vsLowCover(q, fx, fy) { if (!q || q.ride || inMech(q) || inAirZ(q) != null) return false; const dx = fx - q.x, dy = fy - q.y, d = Math.hypot(dx, dy); if (d < 2) return false;
+  for (const s of [0.6, 1.1, 1.6]) { const x = Math.floor(q.x + dx / d * s), y = Math.floor(q.y + dy / d * s); if (inMap(x, y) && vsLowB(W.blk[ci(x, y, q.L)])) return true; } return false; }
+const vsHigh = (a, b) => !!a && !!b && vsZ(a) - vsZ(b) >= VS.terr.highZ && inAirZ(a) == null; /* a on a floor or more above b (not flying) */
+// (round 71) every frame on every screen: when each player last moved (keeping still is part of hiding)
+function vsMoveTick() { for (const p of W.p) if (Math.hypot(p.vx || 0, p.vy || 0) > 0.6 || p.dead || p.ride) p._mvT = W.t; }
 function vsHidden(q, v) {
   if (!W || W.vs !== 'duel' || !q || !v || q === v || q.dead) return false;
   const c = vsCover(q); if (!c || (W.t - (q._fT || -99) < VS.see.shot && !armFullS(q, AS_FL))) return false; /* (round 65) 疾光 fires from cover unseen */
   const d = Math.hypot(q.x - v.x, q.y - v.y); if (armFullS(v, AS_SP) && d < VS.spiderSense) return false; /* (round 65) 蜘蛛 feels them */
   if (c === 2) { const k = HOUSE_ID[Math.floor(q.y) * MW + Math.floor(q.x)]; if (d < VS.see.close || (k >= 0 && k === HOUSE_ID[Math.floor(v.y) * MW + Math.floor(v.x)] && vsCover(v) === 2)) return false; return true; }
-  return d >= VS.see.bush;
+  if (c === 4) return d >= VS.see.smoke; /* (round 71) smoke hides you even while you shoot (that's checked above, so: shot → seen) */
+  return d >= (c === 3 ? VS.see.lurk : VS.see.bush) + (vsHigh(v, q) ? VS.see.high : 0); /* (round 71) from a roof / upper floor you see further into the bushes and behind cover */
 }
 const vsSeeP = q => !W || W.vs !== 'duel' || !q || q.i === ME || !vsHidden(q, W.p[ME]);
 
@@ -531,6 +547,7 @@ function pvpHurt(z, dmg, src, kx, ky) {
   let m = PVP_KNIFE ? VS.knife : PVP_DRONE ? VS.drone : PVP_WPN >= 0 && VS.pvpW[PVP_WPN] != null ? VS.pvpW[PVP_WPN] : inMech(src) ? VS.mechGun : src.ride && VS.vehGun[src.veh] ? VS.vehGun[src.veh] : VS.pvp; if (PVP_AUX) m *= VS.aux; if (src.evoOn) m *= VS.evoK; /* (round 64) 千臂's extra guns 0.2 → 0.15 (their launcher shells count now); a beast's blows ×0.6 */
   const a = O.sc ? O.sc[src.i] || 0 : 0, b = O.sc ? O.sc[q.i] || 0 : 0; if (a < b) m *= 1 + Math.min(VS.trailMax, b - a) * VS.trail;
   dmg *= m; /* (round 64) no cap / damage budget any more: health and damage reduction (vsArmK, VS.vehArm, vsHullK) carry it */
+  if (!PVP_KNIFE) { if (vsHigh(src, q)) dmg *= VS.terr.high; if (vsLowCover(q, src.x, src.y)) { dmg *= VS.terr.cover; q._cvT = W.t; } } /* (round 71) terrain: high ground, half cover */
   if (kx || ky) knock(q, kx * 0.35, ky * 0.35);
   q._hitBy = src.i; q._hitW = PVP_KNIFE ? '刀' : PVP_WPN >= 0 ? WPN[PVP_WPN].name : inMech(src) ? mechOf(src).name : src.ride && VEH[src.veh] ? VEH[src.veh].name : '爆炸';
   const hp0 = q.hp, mh0 = inMech(q) ? mhpOf(q) : 0;
@@ -550,6 +567,7 @@ function pvpTouch(o, x, y, z) { if (W.vs !== 'duel') return false; for (const q 
 let AIMZ = null;
 function vsAimTick(dt) {
   if (!W || !W.vs) { AIMZ = null; return; }
+  if (W.vs === 'duel') vsMoveTick();
   zkLocal(dt || 1 / 60);
   const me = W.p[ME];
   if (W.vs === 'zk' && !zkMe()) { AIMZ = null; return; }
@@ -559,10 +577,22 @@ function vsAimTick(dt) {
 const aimZs = () => AIMZ || W.zs;
 const tgtZs = () => PVP_CTX !== -1 || !W.vs ? W.zs : aimZs(); // inside the host's sim the stand-ins are already in W.zs
 // the HUD bits only versus has
+// (round 71) the safe ring's state for the HUD line
+function vsZoneTxt() { const Zn = W.obj && W.obj.zone; if (!Zn || W.t < (W.obj.go || 0)) return ''; const t1 = Zn.t0 + Zn.T; return W.t < Zn.t0 ? ' · 🔵 安全圈 ' + fmtT(Zn.t0 - W.t) + ' 后开始缩' : W.t < t1 ? ' · 🔵 安全圈在缩，' + fmtT(t1 - W.t) + ' 后缩到最小（大地图白圈）' : ' · 🔵 安全圈已经最小'; }
+// (round 71) what you hear of the other player when you can't see them: a shot (50), an engine (32), running footsteps (13) — an arrow round you, roughly that way
+function vsCueHtml(me) {
+  const q = duelFoe(me); if (!q || q.dead || !me || me.dead) return ''; const d = Math.hypot(q.x - me.x, q.y - me.y), sp = Math.hypot(q.vx || 0, q.vy || 0), S = VS.see; let ic = '';
+  if (W.t - (q._fT || -99) < 1.2 && d < S.gun) ic = '💥 枪声'; else if (vsSeeP(q)) return ''; else if (q.ride && sp > 0.5 && d < S.eng) ic = inMech(q) ? '🤖 机甲' : '🚗 引擎'; else if (!q.ride && sp > S.stepV && d < S.step) ic = '👣 脚步';
+  if (!ic) return '';
+  const k = Math.floor(W.t * 0.7), j = (((k * 9301 + 49297) % 233280) / 233280 - 0.5) * (0.35 + d / 120), a = Math.atan2(q.y - me.y, q.x - me.x) + j, mz = (me.z || 0) + 1;
+  const [mx, my] = w2s(me.x, me.y, mz), [tx, ty] = w2s(me.x + Math.cos(a) * 6, me.y + Math.sin(a) * 6, mz), an = Math.atan2(ty - my, tx - mx), R = 120, f = d < 15 ? '#ff6a4a' : d < 30 ? '#ffa45a' : '#ffd08a';
+  return `<div class="oa snd" style="left:${(mx + Math.cos(an) * R) | 0}px;top:${(my + Math.sin(an) * R) | 0}px;color:${f}"><i style="transform:rotate(${an}rad)">➤</i>${ic}</div>`;
+}
 function vsHud(me) {
   const zk = zkMe(), duel = !!(W && W.vs === 'duel'), B2 = document.body;
   if (B2.classList.contains('zkme') !== zk) B2.classList.toggle('zkme', zk);
   if (B2.classList.contains('vsduel') !== duel) B2.classList.toggle('vsduel', duel);
+  { const Z = duel && me && !me.dead && W.t >= (W.obj.go || 0) ? vsZone() : null, out = !!Z && Math.hypot(me.x - Z.x, me.y - Z.y) > Z.r; if (B2.classList.contains('outzone') !== out) B2.classList.toggle('outzone', out); } /* (round 71) blue edges outside the ring */
   { const li = $('iLife'), v = W && W.vs ? 'none' : ''; if (li && li.parentElement.style.display !== v) li.parentElement.style.display = v; } /* lives don't count in versus */
   // a big line in the middle while you wait to come back
   if (W && W.vs && !W.over) { const k = zk ? zkKing() : null, wait = zk ? (!k ? Math.ceil(W.obj.kd || 0) : 0) : me && me.dead ? Math.ceil(me.downT || 0) : 0;

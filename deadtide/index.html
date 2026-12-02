@@ -424,6 +424,8 @@ body.aiming canvas#cv{cursor:none}body.touch #reticle b{left:-34px;top:-38px}
 #ov .om{position:absolute;transform:translate(-50%,-100%);font-size:11px;font-weight:700;text-shadow:0 1px 3px #000;white-space:nowrap;text-align:center}
 #ov .oa{position:absolute;transform:translate(-50%,-50%);font-size:11px;font-weight:700;text-shadow:0 1px 3px #000;white-space:nowrap;text-align:center}
 #ov .oa i{display:block;font-style:normal;font-size:20px;line-height:1}
+#ov .snd{font-size:12px;opacity:.92;animation:sndp .6s ease-in-out infinite alternate}@keyframes sndp{from{opacity:.55}to{opacity:1}}
+#zoneTint{position:fixed;inset:0;pointer-events:none;z-index:6;display:none;box-shadow:inset 0 0 120px 40px rgba(40,140,255,.7);animation:sndp .8s ease-in-out infinite alternate}body.outzone #zoneTint{display:block}
 @media (max-height:520px){.mapgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.mgrid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.mcard p{font-size:11px}.mapcard p{display:none}}
 #iMechW.low{color:#ff8a6a}
 .hpb{position:absolute;left:0;top:0;will-change:transform;width:46px;height:7px;margin:-3px 0 0 -23px;background:rgba(0,0,0,.6);border:1px solid rgba(0,0,0,.85);border-radius:4px;overflow:hidden;pointer-events:none}
@@ -702,7 +704,7 @@ body.vsduel #tasks,body.vsduel #readyBtn,body.vsduel #phase,body.vsduel #tBuild,
 <div id="lowhp"></div>
 <div id="loading">尸潮堡垒</div>
 <canvas id="cv"></canvas>
-<div id="ov"></div><div id="hpov"></div>
+<div id="ov"></div><div id="hpov"></div><div id="zoneTint"></div>
 <div id="stickL" class="stick hidden"><i></i></div>
 <div id="stickR" class="stick hidden"><i></i></div>
 
@@ -832,7 +834,7 @@ body.vsduel #tasks,body.vsduel #readyBtn,body.vsduel #phase,body.vsduel #tBuild,
     <div class="help">
       <p class="hsub">点标题展开 · 触屏随时点右上角「?」看按键说明</p>
       <details open><summary>目标</summary>标题页点「模式」选玩法和地图：<b>尸城求生</b>（默认）丧尸占了半座城——红色标记的楼里睡着尸群（头上「z」）：你在它视线里待久了它会察觉（「?」越变越大，背对你的察觉得慢），开枪会把附近的吵醒（隔着墙听得小一半，弩几乎没声），<b>用刀能悄悄一刀解决睡着的丧尸</b>；清掉一栋楼拿图纸箱和奖励，任何地方都能就地建造临时据点；墙、门、拒马、铁丝网、捕兽夹、探照灯、地雷、机枪塔开局就都能造；箱子里能搜到载具<b>蓝图</b>（找到就自动造好，见「载具」）；搜刮收获翻倍，地上到处有弹药盒；每夜到点就天亮，撑过 10 夜获胜。<b>经典守夜</b>撑过 15 夜；<b>修车逃离</b>找齐 6 个零件修好卡车；<b>摧毁尸巢</b>炸掉 5 个尸巢和母巢；<b>信号塔</b>守住 4 座塔的校准再等直升机；<b>抢空投</b>集齐 6 个空投信标后守住撤离点；<b>尸王狩猎</b>击杀 4 只尸王。当前目标显示在屏幕上方，屏幕边的箭头和大地图（点小地图 / 按 M）指路。所有人同时倒下就失败。丧尸会一路追着离它最近的人，挡路的墙会被砸开。</details>
-      <details><summary>双人对战（也能单人对电脑）</summary>房主建房间时，模式里最后两个是对战。<b>单人开始</b>时也能选这两个模式，另一边由电脑操控：难度决定电脑的枪法、反应和技能用得多勤；尸王夜袭可以选你当幸存者还是尸王。电脑尸王白天在远处骚扰，等你受伤或者入夜才扑上来；电脑幸存者白天在据点附近搜东西，夜里回据点守，有蓝图和材料会在据点周围放炮塔；废城决斗的电脑先搜装备，过一阵就会来找你。<b>尸王夜袭</b>——一个人当幸存者，照尸城求生的玩法搜刮、建据点，撑过 5 夜就赢；另一个人当<b>尸王</b>（房间里选谁当），戴金冠的紫色巨尸：<kbd>WASD</kbd> / 摇杆移动（比人跑得快）。左键 / 「爪击」：近身重击、拆墙、撕机甲装甲（×2.5），每第 3 下把骑自行车、摩托、三轮的人掀下车；每挥一下还甩出一道<b>尸气刃</b>（远程 11 格，夜里 14 格，2.4 秒一道）。技能没有消耗，只看冷却（异能丧尸的本事，尸王用得更狠；电脑上数字 1–8 也行，尸王的镜头转向改成 Z / C；iPad 上是右下角 8 个键）：<kbd>Q</kbd> 召唤——<b>瞄准的地方</b>（16 格内）钻出一队一直狂暴的精壮丧尸（白天 4 + 等级只，夜里 6 + 2×等级只，血量 ×2 起、跑得快 15%、咬人 ×2），咬中的人中<b>尸毒</b>（每层走慢 10%，最多 4 层，4 秒），还会<b>扒住车</b>让车变慢；同时身边围上几只<b>尸卫</b>（白天 3 只起，夜里 4 只起，血量 ×3），一直绕着你转，只要有尸卫在 5 格内，打你的伤害一半（夜里六成）由它们替你挡；再放一只追猎尸犬（最多 2 只）；等级 2 起带 1 只精锐；<kbd>E</kbd> 腐沼——瞄准处（20 格内）化出 5 格的腐沼 8 秒，里面的人连车带机甲都走不动（×0.45），还持续掉血；<kbd>右键</kbd> 尸链——22 格，瞄得差不多就自动勾向那个人，勾中的人被拽到你面前、掀下车，勾中机甲让它踉跄减速；<kbd>空格</kbd> 狂奔冲锋——2.6 秒比摩托快得多，不拐弯就自动追向前方最近的人，撞开木墙，撞上人重击并掀下车；<kbd>R</kbd> 尸遁——钻到瞄准处附近那只丧尸身边（60 格内），破土时掀翻身边的人；<kbd>F</kbd> 隐身——8 秒（夜里 11 秒），5 格外看不见、地图上也没有，跑得快 30%，出手第一爪 ×1.6，挨打会现形；<kbd>Shift</kbd> 尸王护盾——5 秒（夜里 7 秒）只受 20% 伤害；<kbd>G</kbd> <b>尸潮狂化</b>——屏幕里（26 格内）所有丧尸 8 秒（夜里 10 秒）狂暴、跑得快 30%、伤害 ×1.5、只受 60% 伤害（眼睛发紫光；睡着的丧尸不算）。<b>白天骚扰、夜里进攻</b>：白天尸王较弱，但幸存者搜东西时会在尸王地图上暴露 4 秒；夜里尸王更快（×1.3）、爪击 ×1.4、所有技能冷却 ×0.6。装甲车、坦克挡尸王的伤害最多挡 40%。机甲打它只有 65%；6 秒没挨打它会回血；地雷和陷阱对它有用。<b>尸王等级</b>不看第几夜，看幸存者攒下的家底：多出来的载具、枪械蓝图、装甲件和整套、机甲和枪的改装、还没装的图纸，大约每 3 分升 1 级，最多 8 级；尸王的血量、爪击和技能伤害、召唤的数量和强度都跟着等级涨，屏幕上方能看到等级。尸王把幸存者击倒 3 次就赢；幸存者被击倒 5 秒后满血回据点，回来时的冲击波会把附近的尸王震开。尸王倒下后白天 15 秒、夜里 9 秒在远处复活，幸存者拿零件、钢材、医疗包和一张蓝图。<b>废城决斗</b>——没有丧尸，在大地图上两个人对打。开局只有手枪、小刀、自行车、1 个医疗包和 1 颗手雷，别的都要自己<b>搜</b>：箱子、柜子、背包、车……搜一下只要半秒（尸城求生的三分之一）。搜到的有霰弹枪、弩、喷火器、装甲、摩托、三轮。<b>三套装甲各有用处</b>：蜘蛛最耐打（每件 −10%，整套 −40%），整套能感觉到 12 格内躲着的人，还能爬墙上楼顶；疾光最灵活（每件 −8%，整套闪避 25%），整套躲在屋里 / 树丛里开枪也不暴露；千臂火力最猛（副枪一起开火、更准），但最不扛打（每件 −5%），整套藏不进树丛。开打 2 分半后还能搜到步枪、榴弹、装甲车、旋翼机。狙击枪、坦克、战斗机和<b>机甲核心</b>（有它才能按 X 把载具变成机甲，机甲被打爆核心就碎了）只在<b>空投</b>里（开打 4 分钟后才有），空投优先落在落后一方附近，大地图上看得到。<b>躲藏</b>：在屋里（头上有屋顶）对手离你 4 格外、或者不在同一栋楼里就看不见你；步行在树林、草丛里 7 格外看不见；开枪会暴露 1.5 秒；坐车、开机甲藏不住。地图上永远不显示对手，也不提示他搜到了什么。<b>没有自动锁定</b>：电脑上鼠标指哪打哪；触屏拖右边才锁得上，范围小、锁得慢、打得散。血量是平时的三倍，载具、装甲、机甲都减伤（装甲车 ×0.5、坦克 ×0.4），没有伤害上限。<b>防一边倒</b>：装备领先越多，搜到新装备的机会越少（领先 4 件以上只能搜到基础装备），而且装备总量有个随时间增长的上限；领先 2 件以上被击倒时，最好的那件掉在原地，谁都能捡；落后每差 1 分伤害 +10%（最多 +30%），落后 2 分复活时多 1.5 秒无敌和 1 个医疗包。蓝色安全圈 4 分钟后开始缩，圈外掉血。先击倒对方够数（3 / 5 / 10，房间里选）的人赢；15 分钟到了比分高的赢，平分就进决胜局。对战模式不存档，没有商店和建造，也不能合体。</details>
+      <details><summary>双人对战（也能单人对电脑）</summary>房主建房间时，模式里最后两个是对战。<b>单人开始</b>时也能选这两个模式，另一边由电脑操控：难度决定电脑的枪法、反应和技能用得多勤；尸王夜袭可以选你当幸存者还是尸王。电脑尸王白天在远处骚扰，等你受伤或者入夜才扑上来；电脑幸存者白天在据点附近搜东西，夜里回据点守，有蓝图和材料会在据点周围放炮塔；废城决斗的电脑先搜装备，过一阵就会来找你。<b>尸王夜袭</b>——一个人当幸存者，照尸城求生的玩法搜刮、建据点，撑过 5 夜就赢；另一个人当<b>尸王</b>（房间里选谁当），戴金冠的紫色巨尸：<kbd>WASD</kbd> / 摇杆移动（比人跑得快）。左键 / 「爪击」：近身重击、拆墙、撕机甲装甲（×2.5），每第 3 下把骑自行车、摩托、三轮的人掀下车；每挥一下还甩出一道<b>尸气刃</b>（远程 11 格，夜里 14 格，2.4 秒一道）。技能没有消耗，只看冷却（异能丧尸的本事，尸王用得更狠；电脑上数字 1–8 也行，尸王的镜头转向改成 Z / C；iPad 上是右下角 8 个键）：<kbd>Q</kbd> 召唤——<b>瞄准的地方</b>（16 格内）钻出一队一直狂暴的精壮丧尸（白天 4 + 等级只，夜里 6 + 2×等级只，血量 ×2 起、跑得快 15%、咬人 ×2），咬中的人中<b>尸毒</b>（每层走慢 10%，最多 4 层，4 秒），还会<b>扒住车</b>让车变慢；同时身边围上几只<b>尸卫</b>（白天 3 只起，夜里 4 只起，血量 ×3），一直绕着你转，只要有尸卫在 5 格内，打你的伤害一半（夜里六成）由它们替你挡；再放一只追猎尸犬（最多 2 只）；等级 2 起带 1 只精锐；<kbd>E</kbd> 腐沼——瞄准处（20 格内）化出 5 格的腐沼 8 秒，里面的人连车带机甲都走不动（×0.45），还持续掉血；<kbd>右键</kbd> 尸链——22 格，瞄得差不多就自动勾向那个人，勾中的人被拽到你面前、掀下车，勾中机甲让它踉跄减速；<kbd>空格</kbd> 狂奔冲锋——2.6 秒比摩托快得多，不拐弯就自动追向前方最近的人，撞开木墙，撞上人重击并掀下车；<kbd>R</kbd> 尸遁——钻到瞄准处附近那只丧尸身边（60 格内），破土时掀翻身边的人；<kbd>F</kbd> 隐身——8 秒（夜里 11 秒），5 格外看不见、地图上也没有，跑得快 30%，出手第一爪 ×1.6，挨打会现形；<kbd>Shift</kbd> 尸王护盾——5 秒（夜里 7 秒）只受 20% 伤害；<kbd>G</kbd> <b>尸潮狂化</b>——屏幕里（26 格内）所有丧尸 8 秒（夜里 10 秒）狂暴、跑得快 30%、伤害 ×1.5、只受 60% 伤害（眼睛发紫光；睡着的丧尸不算）。<b>白天骚扰、夜里进攻</b>：白天尸王较弱，但幸存者搜东西时会在尸王地图上暴露 4 秒；夜里尸王更快（×1.3）、爪击 ×1.4、所有技能冷却 ×0.6。装甲车、坦克挡尸王的伤害最多挡 40%。机甲打它只有 65%；6 秒没挨打它会回血；地雷和陷阱对它有用。<b>尸王等级</b>不看第几夜，看幸存者攒下的家底：多出来的载具、枪械蓝图、装甲件和整套、机甲和枪的改装、还没装的图纸，大约每 3 分升 1 级，最多 8 级；尸王的血量、爪击和技能伤害、召唤的数量和强度都跟着等级涨，屏幕上方能看到等级。尸王把幸存者击倒 3 次就赢；幸存者被击倒 5 秒后满血回据点，回来时的冲击波会把附近的尸王震开。尸王倒下后白天 15 秒、夜里 9 秒在远处复活，幸存者拿零件、钢材、医疗包和一张蓝图。<b>废城决斗</b>——没有丧尸，在大地图上两个人对打。开局只有手枪、小刀、自行车、1 个医疗包和 1 颗手雷，别的都要自己<b>搜</b>：箱子、柜子、背包、车……搜一下只要半秒（尸城求生的三分之一）。搜到的有霰弹枪、弩、喷火器、装甲、摩托、三轮。<b>三套装甲各有用处</b>：蜘蛛最耐打（每件 −10%，整套 −40%），整套能感觉到 12 格内躲着的人，还能爬墙上楼顶；疾光最灵活（每件 −8%，整套闪避 25%），整套躲在屋里 / 树丛里开枪也不暴露；千臂火力最猛（副枪一起开火、更准），但最不扛打（每件 −5%），整套藏不进树丛。开打 2 分半后还能搜到步枪、榴弹、装甲车、旋翼机。狙击枪、坦克、战斗机和<b>机甲核心</b>（有它才能按 X 把载具变成机甲，机甲被打爆核心就碎了）只在<b>空投</b>里（开打 4 分钟后才有），空投优先落在落后一方附近，大地图上看得到。<b>躲藏</b>：在屋里（头上有屋顶）对手离你 4 格外、或者不在同一栋楼里就看不见你；步行在树林、草丛里 7 格外看不见；<b>贴着掩体不动</b>（墙、石头、车、栅栏、箱子、树都算）1 秒后 9 格外看不见——没有树林的地图也能藏；在<b>烟雾弹</b>的烟里 3 格外看不见；开枪会暴露 1.5 秒；坐车、开机甲藏不住。站在楼顶、楼上往下看，能多看穿 5 格。地图上永远不显示对手，也不提示他搜到了什么，但<b>听得见</b>：看不见他时，他开枪（50 格内）、开车（32 格内）、跑步（13 格内）会在你身边出现一个大概方向的箭头。<b>地形</b>：石头、栅栏、箱子、油桶这类矮掩体挡在你和对手之间（贴在你身前）时，打到你的伤害 ×0.6；从高一层往下打伤害 ×1.15。<b>没有自动锁定</b>：电脑上鼠标指哪打哪；触屏拖右边才锁得上，范围小、锁得慢、打得散。血量是平时的三倍，载具、装甲、机甲都减伤（装甲车 ×0.5、坦克 ×0.4），没有伤害上限。<b>防一边倒</b>：装备领先越多，搜到新装备的机会越少（领先 4 件以上只能搜到基础装备），而且装备总量有个随时间增长的上限；领先 2 件以上被击倒时，最好的那件掉在原地，谁都能捡；落后每差 1 分伤害 +10%（最多 +30%），落后 2 分复活时多 1.5 秒无敌和 1 个医疗包。蓝色安全圈 4 分钟后开始缩，地上立着一圈发光的蓝墙，大地图上白圈是最后缩到的位置；圈外掉血、屏幕四周发蓝，箭头指向最近的圈边。先击倒对方够数（3 / 5 / 10，房间里选）的人赢；15 分钟到了比分高的赢，平分就进决胜局。对战模式不存档，没有商店和建造，也不能合体。</details>
       <details><summary>丧尸</summary>游荡者、疾跑者、攀爬者（翻墙）、喷吐者（吐酸）、重锤（拆墙）、巨尸（血月），还有成群的尸犬、贴地的爬行尸、死了会炸开（连墙一起炸）的爆尸、会尖叫让周围丧尸发狂并引来更多丧尸的尖叫者、正面打不动的防暴尸（绕到侧面后面，或者用狙击枪、弩、火、炸药）。</details>
       <details><summary>武器和装备</summary>每把枪有自己的用处（切枪时会提示一句）：<b>手枪</b>子弹无限、准，伤害最低；<b>霰弹枪</b>近身清群；<b>步枪</b>持续火力；<b>狙击枪</b>打精英，穿 5 只；<b>弩</b>几乎没声音、钉住丧尸；<b>喷火器</b>堵门，火会传；<b>榴弹发射器</b>炸一片。<br><b>快捷武器</b>：在「装备」（电脑按 <kbd>I</kbd>，触屏拖武器键选「装备…」）里选 4 把放进快捷栏，电脑 <kbd>1</kbd>–<kbd>4</kbd> 切换、<kbd>Z</kbd> 切回上一把。<br><b>近战</b>：刀（右键 / <kbd>V</kbd>）。<br><b>枪怎么来</b>：手枪、霰弹枪、弩开局就有；其余的搜东西时找<b>蓝图</b>（大约 15%，最多 7 次必出，便宜的先出），找到就自动造好，人人一把、带一些弹药。载具也一样：找到蓝图就自动造好。商店只卖弹药、医疗包、手雷、载具维护、合体胶囊和装改装图纸；右上角「一键买满」把能补的都补满（材料不够时每样轮着买）；每样商品旁的绿色「买满」只把这一样补满（胶囊是做满 10 个）。逛商店时被打，标题旁的血量会闪红、显示掉了多少血。<br><b>手雷</b>：电脑按住 <kbd>G</kbd> 会在光标处显示落点圈（爆炸范围），松开扔；触屏点一下自动扔向射程内最大的尸堆，拖动手雷键放落点圈，松手扔。</details>
       <details><summary>商店</summary>在任何建筑里（或营地）按 <kbd>C</kbd> / 点「商店」。分四栏：<b>武器 · 弹药</b>（一把枪和它的子弹在同一张卡上）、<b>道具</b>（四种手雷、医疗包）；放置类道具不在商店，见下面「道具」、<b>载具</b>、<b>强化</b>。材料全队共用，买到的东西归你。</details>
@@ -5303,7 +5305,7 @@ const ZT = {
   shade: { name: '隐身者', hp: 420, spd: 1.5, r: 0.35, h: 1.6, dmg: 12, bdmg: 10, cd: 0.9, sc: 1.55, look: 'walker', skin: '#50505e', elite: { k: 'cloak', cd: 6, col: '#c0c0e0', tip: '隐身摸到你身边偷袭，留意空气里的扭曲，附近炸一下就现形' } },
 };
 const ELITES = ['blinker', 'caller', 'warden', 'shade'];
-const BUILD_TAG = '第 70 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
+const BUILD_TAG = '第 71 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
 // aim assist (SET.assist): fire-button lock range (x weapon range), lock-on time before it fires, spread while auto-aimed, mouse/finger magnet
 const PORT = 1.25; // firing port: your own shots pass a wall / door you built if it is this close to you
 const ASSIST = [{ name: '关', range: 0, acq: 0, spread: 1, mag: 0 }, { name: '标准', range: 0.75, acq: 0.3, spread: 1.5, mag: 1 }, { name: '强', range: 1, acq: 0, spread: 1, mag: 1 }];
@@ -9808,7 +9810,8 @@ const VS = {
   dodgeK: 1, bikeDodgeK: 0.375, /* (round 65) 疾光's dodge works fully against a player again (12% / 25%) */ batK: 1.5, fuelK: 1.67, regenK: 0.5, // dodges halved (bike 40% → 15%), mech battery ×1.5 drain, planes' fuel ×1.67 drain, hull regen ×0.5
   heal: 6, healAfter: 6, evoPer: 10,                   // out of a fight 6 s: +6 hp/s; 10 player damage from a mech = 1% 进化
   zone: { r0: 120, r1: 22, wait: 240, T: 420, dps: 12 }, time: 900, start: 4, spawnD: [70, 110], respawnD: [40, 70], dropEvery: 50, dropMax: 2,
-  see: { close: 4, bush: 7, shot: 1.5 },               // (round 64) hidden in woods / tall grass unless within 7, indoors unless within 4 or in the same building; firing shows you for 1.5 s
+  terr: { cover: 0.6, high: 1.15, highZ: 1.15 }, /* (round 71) low cover between you and the shooter: ×0.6; shooting down from a floor up: ×1.15 */
+  see: { lurk: 9, still: 1.2, smoke: 3, high: 5, step: 13, stepV: 2.6, eng: 32, gun: 50, close: 4, bush: 7, shot: 1.5 },               // (round 64) hidden in woods / tall grass unless within 7, indoors unless within 4 or in the same building; firing shows you for 1.5 s
   loot: { t: 0.5, t2: 150, t3: 240, gear: 0.42, pace0: 4, pace: 2, ahead: 0.15, aheadMin: 0.3, behind: 0.12, behindMax: 1.6, capAhead: 4, dropBest: 2, medCap: 4, nadeCap: 4 },
   zk: {
     nights: 5, downs: 3, back: 5, hp: 3500, hpN: 500, spd: 5.6, mechClaw: 2.5, vehMin: 0.6, kq: 3, /* (round 64) faster than you on foot (4.4); tears mech armour ×2.5; vehicle armour stops at most 40% of it */ hpGear: 0.5, respawnDay: 15, respawnNight: 9,
@@ -10204,7 +10207,7 @@ MODES.duel = {
     W.obj.zone = { x: r2(clamp(cx, VS.zone.r0 * 0.5, MW - VS.zone.r0 * 0.5)), y: r2(clamp(cy, VS.zone.r0 * 0.5, MH - VS.zone.r0 * 0.5)), r0: VS.zone.r0, r1: VS.zone.r1, t0: VS.start + VS.zone.wait, T: VS.zone.T };
   },
   tick(dt) {
-    const O = W.obj, Z = vsZone();
+    const O = W.obj, Z = vsZone(); vsMoveTick();
     if (O.go > 0 && W.t >= O.go && !O.goSaid) { O.goSaid = 1; modeSay('开始！先去搜装备——对手也在找你', '#ffb35a', true); emit({ k: 'sfx', n: 'night' }); }
     if (O.zone && W.t >= O.zone.t0 && !O.zSaid) { O.zSaid = 1; modeSay('安全圈开始缩小了（大地图上的蓝圈）', '#9ad0ff', true); }
     for (const p of W.p) {
@@ -10236,10 +10239,12 @@ MODES.duel = {
   hud() {
     const O = W.obj, me = W.p[ME], fo = W.p.find(q => q !== me), a = O.sc[ME] || 0, b = fo ? O.sc[fo.i] || 0 : 0, Z = vsZone(), out = me && Math.hypot(me.x - Z.x, me.y - Z.y) > Z.r, tm = W.t - (O.go || 0);
     const tl = O.sd ? '决胜局：下一杀赢' : '剩 ' + fmtT(Math.max(0, O.end - W.t)), pre = W.t < O.go, cv = me ? vsCover(me) : 0;
-    return { t: '你 ' + a + ' : ' + b + ' ' + (fo ? fo.name : '对手') + ' · 先到 ' + O.goal + ' 杀 · ' + tl, s: pre ? Math.ceil(O.go - W.t) + ' 秒后开始' : me && me.dead ? '倒下了，' + Math.max(0, Math.ceil(me.downT)) + ' 秒后在圈里远处复活' : out ? '⚠ 你在安全圈外，正在掉血——回到蓝圈里' : (cv === 2 ? '🏠 你在屋里：对手在外面看不见你' : cv === 1 ? '🌲 你在树林 / 草丛里：对手 7 格外看不见你' : '你在明处') + (W.t - (me && me._fT || -99) < VS.see.shot ? '（刚开过枪，暴露了）' : '') + (me && duelCore(me) ? ' · 有机甲核心（上车按 X 变机甲）' : '') + ' · ' + (tm < VS.loot.t2 ? '好枪 ' + fmtT(VS.loot.t2 - tm) + ' 后搜得到' : tm < VS.loot.t3 ? '空投 ' + fmtT(VS.loot.t3 - tm) + ' 后可能有重装备' : b > a ? '落后时伤害更高，补给落在你附近' : '搜东西、找空投、伏击对手'), p: Math.max(a, b) / O.goal, boss: !!out };
+    return { t: '你 ' + a + ' : ' + b + ' ' + (fo ? fo.name : '对手') + ' · 先到 ' + O.goal + ' 杀 · ' + tl, s: pre ? Math.ceil(O.go - W.t) + ' 秒后开始' : me && me.dead ? '倒下了，' + Math.max(0, Math.ceil(me.downT)) + ' 秒后在圈里远处复活' : out ? '⚠ 你在安全圈外，正在掉血——离圈 ' + Math.ceil(Math.hypot(me.x - Z.x, me.y - Z.y) - Z.r) + ' 格，跟着蓝色箭头回去' : (cv === 2 ? '🏠 你在屋里：对手在外面看不见你' : cv === 1 ? '🌲 你在树林 / 草丛里：对手 7 格外看不见你' : cv === 4 ? '💨 你在烟里：对手 3 格外看不见你' : cv === 3 ? '🪨 贴着掩体不动：对手 9 格外看不见你' : me && !me.ride && vsNextToCover(me) ? '贴着掩体停 1 秒就能藏住' : '你在明处') + (me && W.t - (me._cvT || -99) < 1.5 ? ' · 🛡 掩体挡了一部分伤害' : '') + vsZoneTxt() + (W.t - (me && me._fT || -99) < VS.see.shot ? '（刚开过枪，暴露了）' : '') + (me && duelCore(me) ? ' · 有机甲核心（上车按 X 变机甲）' : '') + ' · ' + (tm < VS.loot.t2 ? '好枪 ' + fmtT(VS.loot.t2 - tm) + ' 后搜得到' : tm < VS.loot.t3 ? '空投 ' + fmtT(VS.loot.t3 - tm) + ' 后可能有重装备' : b > a ? '落后时伤害更高，补给落在你附近' : '搜东西、找空投、伏击对手'), p: Math.max(a, b) / O.goal, boss: !!out };
   },
   marks() {
-    const O = W.obj, me = W.p[ME], Z = vsZone(), m = [{ x: Z.x, y: Z.y, n: '安全圈', c: '#4aa8ff', a: me && Math.hypot(me.x - Z.x, me.y - Z.y) > Z.r * 0.85 ? 1 : 0, ring: Z.r }];
+    const O = W.obj, me = W.p[ME], Z = vsZone(), dz = me ? Math.hypot(me.x - Z.x, me.y - Z.y) : 0, m = [{ x: Z.x, y: Z.y, n: '安全圈', c: '#4aa8ff', a: 0, ring: Z.r }];
+    if (me && !me.dead && dz > Z.r * 0.8 && W.t >= (O.go || 0)) { const e = Math.max(0, Z.r - 2) / (dz || 1); m.push({ x: Z.x + (me.x - Z.x) * e, y: Z.y + (me.y - Z.y) * e, n: dz > Z.r ? '回安全圈' : '圈边', c: '#4aa8ff', a: 1 }); } /* (round 71) the arrow points at the nearest bit of the ring, not its far-off middle */
+    if (O.zone && W.t >= O.zone.t0) m.push({ x: O.zone.x, y: O.zone.y, n: '最终圈', c: '#ffffff', a: 0, ring: O.zone.r1 }); /* (round 71) where it ends up */
     for (const q of O.drops || []) if (!q.got && !q.die) m.push({ x: q.x + 0.5, y: q.y + 0.5, n: '空投', c: '#9ad0ff', a: 1 }); /* (round 64) never the other player */
     return m;
   },
@@ -10281,14 +10286,27 @@ function vsCover(q) {
   if (!q || q.dead || inMech(q)) return 0; const x = Math.floor(q.x), y = Math.floor(q.y);
   if (!q.ride && inAirZ(q) == null && (houseInterior(x, y) || skyTop(q.x, q.y) > q.L)) return 2;
   const t = ttAt(x, y); if (!q.ride && (t === TT.forest || t === TT.meadow) && !armFullS(q, AS_MU)) return 1; /* (round 65) 千臂's guns stick out of the bushes */
+  if (W.cz && W.cz.length && cloudAt(q.x, q.y, (q.z || 0) + 0.8) & 2) return 4; /* (round 71) in smoke */
+  if (!q.ride && inAirZ(q) == null && W.t - (q._mvT || -99) >= VS.see.still && vsNextToCover(q)) return 3; /* (round 71) keeping still against cover: rocks, walls, cars, fences, trees — every map has some */
   return 0;
 }
+// (round 71) something to crouch against in the eight cells round you (a wall, a rock, a car, a fence, crates, a tree or a bush)
+function vsNextToCover(q) { const x0 = Math.floor(q.x), y0 = Math.floor(q.y); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy || !inMap(x0 + dx, y0 + dy)) continue; const b = W.blk[ci(x0 + dx, y0 + dy, q.L)]; if (b && (B[b].P || B[b].trunk || b === 41)) return true; } return false; }
+const vsZ = q => inAirZ(q) != null ? inAirZ(q) : q.z != null ? q.z : pZ(q);
+const vsLowB = b => !!b && !!B[b].P && (!B[b].B || !!B[b].low); /* a body can't walk through it but a bullet can go over / through: half cover */
+// (round 71) hit from (fx, fy): is there low cover between you and them, right in front of you?
+function vsLowCover(q, fx, fy) { if (!q || q.ride || inMech(q) || inAirZ(q) != null) return false; const dx = fx - q.x, dy = fy - q.y, d = Math.hypot(dx, dy); if (d < 2) return false;
+  for (const s of [0.6, 1.1, 1.6]) { const x = Math.floor(q.x + dx / d * s), y = Math.floor(q.y + dy / d * s); if (inMap(x, y) && vsLowB(W.blk[ci(x, y, q.L)])) return true; } return false; }
+const vsHigh = (a, b) => !!a && !!b && vsZ(a) - vsZ(b) >= VS.terr.highZ && inAirZ(a) == null; /* a on a floor or more above b (not flying) */
+// (round 71) every frame on every screen: when each player last moved (keeping still is part of hiding)
+function vsMoveTick() { for (const p of W.p) if (Math.hypot(p.vx || 0, p.vy || 0) > 0.6 || p.dead || p.ride) p._mvT = W.t; }
 function vsHidden(q, v) {
   if (!W || W.vs !== 'duel' || !q || !v || q === v || q.dead) return false;
   const c = vsCover(q); if (!c || (W.t - (q._fT || -99) < VS.see.shot && !armFullS(q, AS_FL))) return false; /* (round 65) 疾光 fires from cover unseen */
   const d = Math.hypot(q.x - v.x, q.y - v.y); if (armFullS(v, AS_SP) && d < VS.spiderSense) return false; /* (round 65) 蜘蛛 feels them */
   if (c === 2) { const k = HOUSE_ID[Math.floor(q.y) * MW + Math.floor(q.x)]; if (d < VS.see.close || (k >= 0 && k === HOUSE_ID[Math.floor(v.y) * MW + Math.floor(v.x)] && vsCover(v) === 2)) return false; return true; }
-  return d >= VS.see.bush;
+  if (c === 4) return d >= VS.see.smoke; /* (round 71) smoke hides you even while you shoot (that's checked above, so: shot → seen) */
+  return d >= (c === 3 ? VS.see.lurk : VS.see.bush) + (vsHigh(v, q) ? VS.see.high : 0); /* (round 71) from a roof / upper floor you see further into the bushes and behind cover */
 }
 const vsSeeP = q => !W || W.vs !== 'duel' || !q || q.i === ME || !vsHidden(q, W.p[ME]);
 
@@ -10318,6 +10336,7 @@ function pvpHurt(z, dmg, src, kx, ky) {
   let m = PVP_KNIFE ? VS.knife : PVP_DRONE ? VS.drone : PVP_WPN >= 0 && VS.pvpW[PVP_WPN] != null ? VS.pvpW[PVP_WPN] : inMech(src) ? VS.mechGun : src.ride && VS.vehGun[src.veh] ? VS.vehGun[src.veh] : VS.pvp; if (PVP_AUX) m *= VS.aux; if (src.evoOn) m *= VS.evoK; /* (round 64) 千臂's extra guns 0.2 → 0.15 (their launcher shells count now); a beast's blows ×0.6 */
   const a = O.sc ? O.sc[src.i] || 0 : 0, b = O.sc ? O.sc[q.i] || 0 : 0; if (a < b) m *= 1 + Math.min(VS.trailMax, b - a) * VS.trail;
   dmg *= m; /* (round 64) no cap / damage budget any more: health and damage reduction (vsArmK, VS.vehArm, vsHullK) carry it */
+  if (!PVP_KNIFE) { if (vsHigh(src, q)) dmg *= VS.terr.high; if (vsLowCover(q, src.x, src.y)) { dmg *= VS.terr.cover; q._cvT = W.t; } } /* (round 71) terrain: high ground, half cover */
   if (kx || ky) knock(q, kx * 0.35, ky * 0.35);
   q._hitBy = src.i; q._hitW = PVP_KNIFE ? '刀' : PVP_WPN >= 0 ? WPN[PVP_WPN].name : inMech(src) ? mechOf(src).name : src.ride && VEH[src.veh] ? VEH[src.veh].name : '爆炸';
   const hp0 = q.hp, mh0 = inMech(q) ? mhpOf(q) : 0;
@@ -10337,6 +10356,7 @@ function pvpTouch(o, x, y, z) { if (W.vs !== 'duel') return false; for (const q 
 let AIMZ = null;
 function vsAimTick(dt) {
   if (!W || !W.vs) { AIMZ = null; return; }
+  if (W.vs === 'duel') vsMoveTick();
   zkLocal(dt || 1 / 60);
   const me = W.p[ME];
   if (W.vs === 'zk' && !zkMe()) { AIMZ = null; return; }
@@ -10346,10 +10366,22 @@ function vsAimTick(dt) {
 const aimZs = () => AIMZ || W.zs;
 const tgtZs = () => PVP_CTX !== -1 || !W.vs ? W.zs : aimZs(); // inside the host's sim the stand-ins are already in W.zs
 // the HUD bits only versus has
+// (round 71) the safe ring's state for the HUD line
+function vsZoneTxt() { const Zn = W.obj && W.obj.zone; if (!Zn || W.t < (W.obj.go || 0)) return ''; const t1 = Zn.t0 + Zn.T; return W.t < Zn.t0 ? ' · 🔵 安全圈 ' + fmtT(Zn.t0 - W.t) + ' 后开始缩' : W.t < t1 ? ' · 🔵 安全圈在缩，' + fmtT(t1 - W.t) + ' 后缩到最小（大地图白圈）' : ' · 🔵 安全圈已经最小'; }
+// (round 71) what you hear of the other player when you can't see them: a shot (50), an engine (32), running footsteps (13) — an arrow round you, roughly that way
+function vsCueHtml(me) {
+  const q = duelFoe(me); if (!q || q.dead || !me || me.dead) return ''; const d = Math.hypot(q.x - me.x, q.y - me.y), sp = Math.hypot(q.vx || 0, q.vy || 0), S = VS.see; let ic = '';
+  if (W.t - (q._fT || -99) < 1.2 && d < S.gun) ic = '💥 枪声'; else if (vsSeeP(q)) return ''; else if (q.ride && sp > 0.5 && d < S.eng) ic = inMech(q) ? '🤖 机甲' : '🚗 引擎'; else if (!q.ride && sp > S.stepV && d < S.step) ic = '👣 脚步';
+  if (!ic) return '';
+  const k = Math.floor(W.t * 0.7), j = (((k * 9301 + 49297) % 233280) / 233280 - 0.5) * (0.35 + d / 120), a = Math.atan2(q.y - me.y, q.x - me.x) + j, mz = (me.z || 0) + 1;
+  const [mx, my] = w2s(me.x, me.y, mz), [tx, ty] = w2s(me.x + Math.cos(a) * 6, me.y + Math.sin(a) * 6, mz), an = Math.atan2(ty - my, tx - mx), R = 120, f = d < 15 ? '#ff6a4a' : d < 30 ? '#ffa45a' : '#ffd08a';
+  return `<div class="oa snd" style="left:${(mx + Math.cos(an) * R) | 0}px;top:${(my + Math.sin(an) * R) | 0}px;color:${f}"><i style="transform:rotate(${an}rad)">➤</i>${ic}</div>`;
+}
 function vsHud(me) {
   const zk = zkMe(), duel = !!(W && W.vs === 'duel'), B2 = document.body;
   if (B2.classList.contains('zkme') !== zk) B2.classList.toggle('zkme', zk);
   if (B2.classList.contains('vsduel') !== duel) B2.classList.toggle('vsduel', duel);
+  { const Z = duel && me && !me.dead && W.t >= (W.obj.go || 0) ? vsZone() : null, out = !!Z && Math.hypot(me.x - Z.x, me.y - Z.y) > Z.r; if (B2.classList.contains('outzone') !== out) B2.classList.toggle('outzone', out); } /* (round 71) blue edges outside the ring */
   { const li = $('iLife'), v = W && W.vs ? 'none' : ''; if (li && li.parentElement.style.display !== v) li.parentElement.style.display = v; } /* lives don't count in versus */
   // a big line in the middle while you wait to come back
   if (W && W.vs && !W.over) { const k = zk ? zkKing() : null, wait = zk ? (!k ? Math.ceil(W.obj.kd || 0) : 0) : me && me.dead ? Math.ceil(me.downT || 0) : 0;
@@ -10489,7 +10521,7 @@ function aiPickGun(p, A, d) {
 // T: { x, y, z, vx, vy, d } what it's shooting at
 function aiShoot(p, A, T, dt) {
   const K = aiK(), I = p.inp;
-  if ((A.eT = (A.eT || 0) - dt) <= 0) { A.eT = 0.3 + AIR() * 0.3; const g = (AIR() + AIR() + AIR() - 1.5) / 0.5; A.err = g * K.err * (1 + Math.min(1.5, Math.hypot(T.vx || 0, T.vy || 0) * 0.15)) * (p.ride && !vehGun(p) ? 1.4 : 1); }
+  if ((A.eT = (A.eT || 0) - dt) <= 0) { A.eT = 0.3 + AIR() * 0.3; const g = (AIR() + AIR() + AIR() - 1.5) / 0.5; A.err = g * K.err * (1 + Math.min(1.5, Math.hypot(T.vx || 0, T.vy || 0) * 0.15)) * (p.ride && !vehGun(p) ? 1.4 : 1) * (WPN[p.wpn] && WPN[p.wpn].rate > 0.5 && !vehGun(p) ? 0.45 : 1); } /* (round 71) a slow, heavy shot (crossbow, sniper, launcher) is aimed with more care */
   const lead = Math.min(0.3, T.d / 70) * (K.err < 0.1 ? 1 : 0.5), x = T.x + (T.vx || 0) * lead, y = T.y + (T.vy || 0) * lead, a = Math.atan2(y - p.y, x - p.x) + A.err, dd = Math.hypot(x - p.x, y - p.y);
   p.aim = a; p.aimPt = { x: p.x + Math.cos(a) * dd, y: p.y + Math.sin(a) * dd, z: T.z };
   const w = WPN[p.wpn], rng = vehGun(p) ? 22 : (AI_GUN[p.wpn] || [0, 15])[1] + 2;
@@ -10535,7 +10567,8 @@ function aiFighter(p, A, dt) {
   // what to shoot at
   let T = null;
   if (duel) { const q = duelFoe(p); if (q && !q.dead) { const see = aiSeeP(p, q, K.vis); if (see) { T = { x: q.x, y: q.y, z: aiZ(q) + (inMech(q) ? 1.6 : 1), vx: q.vx || 0, vy: q.vy || 0, d: Math.hypot(q.x - p.x, q.y - p.y), q }; A.mem = { x: q.x, y: q.y, L: q.L, t: W.t }; }
-      else if (W.t - (q._fT || -99) < 1 && Math.hypot(q.x - p.x, q.y - p.y) < K.hear) A.mem = { x: q.x + (AIR() - 0.5) * 6, y: q.y + (AIR() - 0.5) * 6, L: null, t: W.t }; } }
+      else if (W.t - (q._fT || -99) < 1 && Math.hypot(q.x - p.x, q.y - p.y) < K.hear) A.mem = { x: q.x + (AIR() - 0.5) * 6, y: q.y + (AIR() - 0.5) * 6, L: null, t: W.t };
+      else { const d = Math.hypot(q.x - p.x, q.y - p.y), sp = Math.hypot(q.vx || 0, q.vy || 0); if ((!q.ride && sp > VS.see.stepV && d < VS.see.step) || (q.ride && sp > 0.5 && d < VS.see.eng)) A.mem = { x: q.x + (AIR() - 0.5) * 4, y: q.y + (AIR() - 0.5) * 4, L: null, t: W.t }; } } } /* (round 71) it hears running and engines too, like you do */
   else {
     const k = zkKing(); if (k && !k.hidden && !(k.ck && Math.hypot(k.x - p.x, k.y - p.y) > 5)) { const d = Math.hypot(k.x - p.x, k.y - p.y); if (d < K.vis && los(p.x, p.y, aiZ(p) + 1.35, k.x, k.y, k.z + 1.4)) { T = { x: k.x, y: k.y, z: k.z + 1.4, vx: W.p[W.kp].vx || 0, vy: W.p[W.kp].vy || 0, d, king: 1 }; A.mem = { x: k.x, y: k.y, L: k.L, t: W.t }; } }
     if (!T || T.d > 14) { let bz = null, bd = 13; for (const z of W.zs) { if (z.hp <= 0 || z.sleep || z.ctl != null || z.hidden || ZT[z.k].fly && !(z.z - aiZ(p) < 4)) continue; const d = Math.hypot(z.x - p.x, z.y - p.y) - (z.kmin ? 2 : 0); if (d < bd && los(p.x, p.y, aiZ(p) + 1.35, z.x, z.y, z.z + 0.9)) { bd = d; bz = z; } }
@@ -10656,7 +10689,7 @@ function aiKingSkills(p, A, z, s, d, sees, night) {
     if (rdy(1) && d < VS.zk.sk[1].R) { aiZk(p, 1, { x: s.x + (s.vx || 0) * 0.6, y: s.y + (s.vy || 0) * 0.6 }); return; }
   }
   if (rdy(5) && !sees && !(O.ck > W.t) && d > 18 && d < 55) { aiZk(p, 5); return; }
-  if (rdy(4) && d > 45 && night) { p.aimPt = { x: s.x, y: s.y, z: 0 }; aiZk(p, 4); }
+  if (rdy(4) && d > 45 && night) { p.aimPt = { x: s.x, y: s.y, z: 0 }; const sp = kingDigSpot(p); if (sp && Math.hypot(sp[0] - s.x, sp[1] - s.y) < d - 15) aiZk(p, 4); } /* only if it comes up much nearer */
 }
 
 // every sim step, before the players move
@@ -11155,6 +11188,20 @@ function drawNadeMark() {
   const pt = INP.nadePt; M.visible = !!pt && STATE.mode === 'play'; if (!pt) return;
   const z = pt.z != null ? pt.z : surfZ(pt.x, pt.y, gAt(Math.floor(pt.x), Math.floor(pt.y))); M.position.set(pt.x, z + 0.06, pt.y);
 }
+// (round 71) 废城决斗: the safe ring as a glowing blue wall standing in the world (and the ground line where it meets the terrain)
+function drawZoneWall() {
+  const on = W && W.vs === 'duel' && W.obj && W.obj.zone && !W.demo && STATE.mode === 'play'; let M = OBJ.zoneWall;
+  if (!on) { if (M) M.visible = false; return; }
+  if (!M) {
+    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 128; const g = cv.getContext('2d'), gr = g.createLinearGradient(0, 128, 0, 0); gr.addColorStop(0, 'rgba(150,215,255,1)'); gr.addColorStop(0.1, 'rgba(70,160,255,0.85)'); gr.addColorStop(0.45, 'rgba(50,130,255,0.45)'); gr.addColorStop(1, 'rgba(50,120,255,0.08)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 128);
+    g.fillStyle = 'rgba(200,235,255,0.8)'; g.fillRect(29, 0, 6, 128); g.fillRect(0, 116, 64, 6); /* seams, and a bright line near the ground */ /* a vertical seam every few cells so you can tell it moves */
+    const tx = new THREE.CanvasTexture(cv); tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.ClampToEdgeWrapping;
+    const mat = new THREE.MeshBasicMaterial({ map: tx, transparent: true, side: THREE.DoubleSide, depthWrite: false, opacity: 0.85 });
+    M = OBJ.zoneWall = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 180, 1, true), mat); M.renderOrder = 5; SCN.add(M);
+  }
+  const Z = vsZone(), H = 10; M.visible = true; M.position.set(Z.x, H / 2 - 0.6, Z.y); M.scale.set(Z.r, H, Z.r);
+  const t = M.material.map; t.repeat.set(Math.max(8, Math.round(Z.r * Math.PI * 2 / 3)), 1); t.offset.x = (W.t * 0.02) % 1; M.material.opacity = 0.8 + 0.15 * Math.sin(W.t * 2.2);
+}
 // (round 24) grenade clouds: a bluish sticky puddle (slow) or a grey smoke ball (smoke)
 // (round 28) the patch each trap covers, tinted on the floor (wire grey, bear traps amber, mines red)
 const TRAPCOL = { 9: '#c8ced4', 15: '#e09a4a', 51: '#e0583a' };
@@ -11216,7 +11263,7 @@ function draw(dt) {
   if (key !== CUT_KEY) { CUT_KEY = key; rebuildCells(); }
   if (STATE.mode === 'play' && !W.demo) qualTick(dt);
   applyTime(darkness()); archFrame();
-  drawZombies(vl, dt); drawPlayers(vl, dt); fuseAnimPost(dt); sboomDraw(dt); fusFxTick(dt); fusUltTick(dt); /* (round 43) */ aaFxTick(dt); /* (round 44) */ zTellTick(dt); /* (round 41) */ drawFx(); drawGhost(me); drawPlan(); drawNadeMark(); drawTells(); drawMechLock(me, dt); fxTick(dt); drawDrones(dt); evoZoneTick(dt); drawClouds(); drawTrapAreas(vl);
+  drawZombies(vl, dt); drawPlayers(vl, dt); fuseAnimPost(dt); sboomDraw(dt); fusFxTick(dt); fusUltTick(dt); /* (round 43) */ aaFxTick(dt); /* (round 44) */ zTellTick(dt); /* (round 41) */ drawFx(); drawGhost(me); drawPlan(); drawNadeMark(); drawZoneWall(); drawTells(); drawMechLock(me, dt); fxTick(dt); drawDrones(dt); evoZoneTick(dt); drawClouds(); drawTrapAreas(vl);
   OBJ.zone.visible = (!W.demo && W.phase === 'day' || !!(me && me.build)) && !modeDef().anyBuild;
   RENDER.render(SCN, CAMO);
   drawOverlay();
@@ -11288,6 +11335,7 @@ function drawOverlay() {
       used.push([ax, ay]); arrows++;
       html += `<div class="oa" style="left:${ax | 0}px;top:${ay | 0}px;color:${m.c}"><i style="transform:rotate(${an}rad)">➤</i>${m.n} ${Math.round(m.d)} 米</div>`;
     } }
+  if (W.vs === 'duel' && me && !W.demo) html += vsCueHtml(me); /* (round 71) shots / engines / footsteps you can't see */
   if (OV._h !== html) { OV._h = html; OV.innerHTML = html; } /* (round 34d perf) only rebuild when something changed */
 }
 
