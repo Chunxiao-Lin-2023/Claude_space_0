@@ -74,7 +74,7 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   await simWait(H, 0.3); const pre = await H.evaluate(() => { const g = W.p[1]; if (W.t >= W.obj.go) return null; const h0 = g.hp; PVP_WPN = 2; pvpHurt(pvpProxy(g), 34, W.p[0]); PVP_WPN = -1; return h0 - g.hp; });
   check('D18 the room\'s goal (3) reaches both; D27 nothing hurts during the countdown', d0.goal === 3 && dg0 === 3 && (pre === null || pre === 0), JSON.stringify({ d0, dg0, pre }));
   await H.waitForFunction(() => W.t > W.obj.go + 0.2, null, { timeout: 60000 });
-  const hit = (w, d) => H.evaluate(([w, d]) => { const g = W.p[1]; g.hp = 100; g.invT = 0; g.ride = false; PVP_WPN = w; pvpHurt(pvpProxy(g), d, W.p[0]); PVP_WPN = -1; return +(100 - g.hp).toFixed(2); }, [w, d]);
+  const hit = (w, d) => H.evaluate(([w, d]) => { const g = W.p[1]; g.hp = 100; g.invT = 0; g.ride = false; g._pb = null; /* (round 63) a fresh damage budget */ PVP_WPN = w; pvpHurt(pvpProxy(g), d, W.p[0]); PVP_WPN = -1; return +(100 - g.hp).toFixed(2); }, [w, d]);
   const hp0 = await hit(0, 26), hr = await hit(2, 34), hs = await hit(3, 550);
   await H.evaluate(() => { W.obj.sc = [0, 2]; }); const hb = await hit(2, 34); await H.evaluate(() => { W.obj.sc = [0, 0]; });
   check('D1 per-gun: pistol 26 → 11.7, rifle 34 → 8.5; D2 one hit at most 55; D10 two points behind → +20% (round 62)', Math.abs(hp0 - 11.7) < 0.1 && Math.abs(hr - 8.5) < 0.1 && Math.abs(hs - 55) < 0.1 && Math.abs(hb - 10.2) < 0.1, JSON.stringify({ hp0, hr, hs, hb }));

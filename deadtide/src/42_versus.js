@@ -13,7 +13,8 @@ const VS = {
   // 废城决斗
   pvp: 0.3, mechHit: 7, goals: [3, 5, 10], respawn: 3, inv: 2, invBehind: 3.5, hpK: 2, burnDps: 9, burnMax: 2, // (round 62) health ×2; 2+ points behind: 3.5 s of cover on respawn
   pvpW: [0.45, 0.25, 0.25, 0.3, 0.35, 0.2, 0.3],      // per gun (pistol, shotgun, rifle, sniper, crossbow, flamer, launcher); anything else ×pvp
-  knife: 0.6, aux: 0.5, cap: 55, trail: 0.1, trailMax: 3, bounty: 2, // the knife; 千臂's extra guns; one hit on foot at most 55; +8% damage a point behind (up to 3)
+  knife: 0.6, aux: 0.2, drone: 0.15, cap: 55, rate: 60, burst: 60, vehArm: { 4: 0.65, 6: 0.6 }, mechGun: 0.4, vehGun: { 6: 0.5 }, // (round 63) the armoured car / tank take 65% / 60% from a player; mech weapons ×0.4, the tank's gun ×0.5 // (round 63) 千臂's extra guns 0.5 → 0.2, drones 0.15; a player loses at most 60 a second to the other one
+  trail: 0.1, trailMax: 3, bounty: 2, // the knife; 千臂's extra guns; one hit on foot at most 55; +8% damage a point behind (up to 3)
   dodgeK: 0.5, bikeDodgeK: 0.375, batK: 1.5, fuelK: 1.67, regenK: 0.5, // dodges halved (bike 40% → 15%), mech battery ×1.5 drain, planes' fuel ×1.67 drain, hull regen ×0.5
   heal: 6, healAfter: 6, evoPer: 10,                   // out of a fight 5 s: +4 hp/s; 10 player damage from a mech = 1% 进化
   zone: { r0: 46, r1: 18, wait: 120, T: 420, dps: 12 }, time: 720, start: 4, dropEvery: 45, dropMax: 2, reveal: 30, revealShot: 3,
@@ -39,7 +40,9 @@ const vsOn = () => !!(W && W.vs);
 const zkMe = () => !!(W && W.vs === 'zk' && ME === W.kp && W.p[ME]);
 const zkKing = () => W && W.zs.find(z => z.k === 'zking' && z.hp > 0) || null;
 const vsFoe = (a, b) => a !== b && !!W.vs && (W.vs === 'duel' || (a.zk ? 1 : 0) !== (b.zk ? 1 : 0));
-let PVP_WPN = -1, PVP_AUX = false, PVP_KNIFE = false;
+let PVP_WPN = -1, PVP_AUX = false, PVP_KNIFE = false, PVP_DRONE = false;
+// (round 63) a duel mech's hull, in player damage (eq = 350 + 0.12 × hull), so heavy ones can be beaten and light ones aren't paper
+const vsHullK = p => { if (!inMech(p)) return 1; const M = MECHS[p.veh]; if (!M) return VS.mechHit; return M.hp * BAL.mechTough / (M.armor * (350 + 0.12 * M.hp)); }; /* 疾风 ≈ 470, 铁卫 ≈ 640 player damage */
 
 /* ---------- placing people ---------- */
 // an open spot dmin..dmax from all of `from`; inside the ring (cx, cy, R) if given
@@ -299,11 +302,11 @@ MODES.duel = {
     for (const p of W.p) {
       if (p.gone) continue;
       if (p.dead) { p.downT -= dt; if (p.downT <= 0) duelRespawn(p); continue; }
-      if (p.burnT > 0) { p.burnT -= dt; p._brA = (p._brA || 0) + dt; const a = W.p[p.burnBy]; if (a && a !== p && (p._brA >= 0.25 || p.burnT <= 0)) { const d = VS.burnDps * p._brA; p._brA = 0; p._hitW = '火'; PVP_HULL = VS.mechHit; try { hurtPlayer(p, d, a); } finally { PVP_HULL = 0; } } } else p._brA = 0; /* (round 61) in 0.25 s chunks: one hurt event each, not 60 a second */
+      if (p.burnT > 0) { p.burnT -= dt; p._brA = (p._brA || 0) + dt; const a = W.p[p.burnBy]; if (a && a !== p && (p._brA >= 0.25 || p.burnT <= 0)) { const d = VS.burnDps * p._brA; p._brA = 0; p._hitW = '火'; PVP_HULL = vsHullK(p); try { hurtPlayer(p, d, a); } finally { PVP_HULL = 0; } } } else p._brA = 0; /* (round 61) in 0.25 s chunks: one hurt event each, not 60 a second */
       if (p.dead) continue;
       if (W.t - (p.hitAt || -99) > VS.healAfter && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + VS.heal * dt); /* out of the fight: heal */
       // outside the ring: it hurts (the hull first in a mech)
-      if (Math.hypot(p.x - Z.x, p.y - Z.y) > Z.r && W.t >= O.go) { p._zoT = (p._zoT || 0) - dt; if (p._zoT <= 0) { p._zoT = 0.5; PVP_HULL = VS.mechHit; try { hurtPlayer(p, VS.zone.dps * 0.5, null); } finally { PVP_HULL = 0; } if (!(p._zoW > W.t)) { p._zoW = W.t + 3; emit({ k: 'deny', p: p.i, why: '你在安全圈外，正在掉血——回到蓝圈里' }); } } }
+      if (Math.hypot(p.x - Z.x, p.y - Z.y) > Z.r && W.t >= O.go) { p._zoT = (p._zoT || 0) - dt; if (p._zoT <= 0) { p._zoT = 0.5; PVP_HULL = vsHullK(p); try { hurtPlayer(p, VS.zone.dps * 0.5, null); } finally { PVP_HULL = 0; } if (!(p._zoW > W.t)) { p._zoW = W.t + 3; emit({ k: 'deny', p: p.i, why: '你在安全圈外，正在掉血——回到蓝圈里' }); } } }
     }
     // supply drops inside the ring
     if (W.t >= O.go && (O.dropT -= dt) <= 0) { O.dropT = VS.dropEvery; if (O.drops.filter(q => !q.got).length < VS.dropMax) { const tr = W.p.filter(q => !q.gone).sort((a, b) => vsLead(a) - vsLead(b))[0]; let s = null; if (tr && vsLead(tr) < 0) { s = vsSpot(null, 0, 1e9, [tr.x, tr.y, 12]); if (s && Math.hypot(s[0] - Z.x, s[1] - Z.y) > Z.r * 0.85) s = null; } /* (round 62) near whoever is behind */ if (!s) s = vsSpot(null, 0, 1e9, [Z.x, Z.y, Z.r * 0.7]); if (s) { const i = placeObj(s[0], s[1], s[2], 46); emit({ k: 'cell', i, b: 46, s: W.slab[i], d: 0, c: 'spawn' }); O.drops.push({ x: s[0], y: s[1], L: s[2], ci: i, got: 0 }); emit({ k: 'boom', x: s[0] + 0.5, y: s[1] + 0.5, z: s[2] * FH + 0.3, s: 1 }); modeSay('补给箱落下了：医疗包、手雷、弹药、电和油（看大地图 / 屏幕边的箭头）', '#9ad0ff'); objChanged(); } } }
@@ -378,13 +381,14 @@ function pvpWrap(o, fn) {
 function pvpHurt(z, dmg, src, kx, ky) {
   const q = W.p[z.pv], O = W.obj; if (!q || q.gone || q.dead || !(dmg > 0) || !src || src.i == null || src === q || !vsFoe(src, q)) return;
   if (W.t < (O.go || 0)) return; /* the countdown */
-  let m = PVP_KNIFE ? VS.knife : PVP_WPN >= 0 && VS.pvpW[PVP_WPN] != null ? VS.pvpW[PVP_WPN] : VS.pvp; if (PVP_AUX) m *= VS.aux;
+  let m = PVP_KNIFE ? VS.knife : PVP_DRONE ? VS.drone : PVP_WPN >= 0 && VS.pvpW[PVP_WPN] != null ? VS.pvpW[PVP_WPN] : inMech(src) ? VS.mechGun : src.ride && VS.vehGun[src.veh] ? VS.vehGun[src.veh] : VS.pvp; if (PVP_AUX) m *= VS.aux;
   const a = O.sc ? O.sc[src.i] || 0 : 0, b = O.sc ? O.sc[q.i] || 0 : 0; if (a < b) m *= 1 + Math.min(VS.trailMax, b - a) * VS.trail;
   dmg *= m; if (!inMech(q)) dmg = Math.min(dmg, VS.cap);
+  { const now = W.t; q._pb = Math.min(VS.burst, (q._pb != null ? q._pb : VS.burst) + (now - (q._pbT != null ? q._pbT : now)) * VS.rate); q._pbT = now; dmg = Math.min(dmg, q._pb); if (dmg <= 0.01) return; q._pb -= dmg; } /* (round 63) no one-shots: at most VS.rate a second, VS.burst at once */
   if (kx || ky) knock(q, kx * 0.35, ky * 0.35);
   q._hitBy = src.i; q._hitW = PVP_KNIFE ? '刀' : PVP_WPN >= 0 ? WPN[PVP_WPN].name : inMech(src) ? mechOf(src).name : src.ride && VEH[src.veh] ? VEH[src.veh].name : '爆炸';
   const hp0 = q.hp, mh0 = inMech(q) ? mhpOf(q) : 0;
-  PVP_HULL = VS.mechHit;
+  PVP_HULL = vsHullK(q);
   try { hurtPlayer(q, dmg, src); } finally { PVP_HULL = 0; }
   const did = Math.max(0, hp0 - Math.max(0, q.hp)) + Math.max(0, mh0 - (inMech(q) ? mhpOf(q) : mh0));
   if (did > 0) {

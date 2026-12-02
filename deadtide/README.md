@@ -923,3 +923,30 @@ Test: `test/round61.js`.
   - 2+ points behind: respawn cover 2 → 3.5 s and +1 medkit.
   - The HUD line says which of these is on.
 - Tests: `round61.js` gained the round 62 checks; `round59` / `round60` follow the new numbers.
+
+## Round 63 — 废城决斗: no more one-shots
+
+Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gun + 千臂, vehicle gun, and mech attack / skill, against defenders on foot, in each armour set, in a gyro / armoured car / tank, and in 疾风 / 雷霆 / 铁卫. Health was already ×2 in round 62.
+
+- Before (round 62):
+  - With 千臂 worn, a player on foot died in 0.9–1.7 s. On round 61's 100 HP that was 0.4–0.8 s.
+  - 千臂's extra guns keep firing from vehicles.
+  - 疾风's drones killed in 1.2 s.
+  - Armoured cars, tanks and 铁卫 were close to unkillable (×0.3 / ×0.2 armour, 2400 hull).
+- Changes:
+  - 千臂's extra guns against a player: ×0.5 → ×0.2.
+  - 疾风's drones against a player: ×0.3 → ×0.15 (`PVP_DRONE`).
+  - **Damage budget per target** (`VS.rate` 60 / s, `VS.burst` 60, in `pvpHurt`): nothing can take more than 60 player-damage a second from the other player. On foot (200) that is ≥ 2.3 s; for a mech it applies to the hull in player-damage terms.
+  - **Mech hulls in player terms** (`vsHullK`): eq = 350 + 0.12 × hull, so 疾风 ≈ 470 and 铁卫 ≈ 640. Before, every mech used ×7: light mechs went down in 5 s and 铁卫 never did.
+  - Armoured car / tank armour against a player: 0.3 / 0.2 → 0.65 / 0.6 (`VS.vehArm`).
+  - Mech weapons against a player: 0.3 → 0.4 (`VS.mechGun`); the tank's gun 0.3 → 0.5 (`VS.vehGun`).
+- After:
+
+  | Fight | Time to kill |
+  |---|---|
+  | On foot, any armour, incl. 千臂 | 2.4–5 s |
+  | vs armoured car / tank | 5–10 s (tank vs tank ≈ 10 s) |
+  | Mech vs on foot | 2.4–4.8 s |
+  | Mech vs light mech | ≈ 10.5–15 s |
+  | vs 铁卫 | ≈ 15 s |
+- Test: `test/round63.js` (thresholds); `round60`'s single-hit checks reset the budget.
