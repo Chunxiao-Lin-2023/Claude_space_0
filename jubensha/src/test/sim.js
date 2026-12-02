@@ -3,11 +3,11 @@
            ③ 真人消极凶手（一直回避）④ 每个真人无辜者（如实回答）
    看：AI 投票 / 判决、AI 嫌疑分、侦探能不能把推论全部推出来（可解性）、有没有一句话都没说出来的推论 */
 const { chromium } = require('playwright');
-const want = process.argv.slice(2);
+const V = process.argv.includes('--v'), want = process.argv.slice(2).filter(a => a !== '--v');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8781/test.html');
-  const res = await p.evaluate(want => {
+  const res = await p.evaluate(([want, V]) => {
     const A = __dbg.apply, out = [];
     const sids = want.length ? want : Object.keys(__dbg.SCRIPTS);
     for (const sid of sids) {
@@ -44,7 +44,7 @@ const want = process.argv.slice(2);
         const votes = Object.entries(g.votes).filter(([r]) => r !== role).map(([r, v]) => v);
         const aiRight = votes.filter(v => v === K).length;
         return `${diff.padEnd(4)} ${mode === 'det' ? (smart ? '侦探·主动' : '侦探·旁听') : (role === K ? '凶手·消极' : '无辜·' + nm(role))}`.padEnd(22) +
-          ` AI 投中 ${aiRight}/${votes.length}  判决 ${g.verdict ? nm(g.verdict) : '平票'}  嫌疑 ${top.map(r => nm(r)[0] + s[r].toFixed(1)).join(' ')}  推论 ${got.length}/${ded.length}` + (smart && got.length < ded.length ? '  缺：' + ded.filter(f => !g.pub.includes(f)).join(',') : '');
+          ` AI 投中 ${aiRight}/${votes.length}  判决 ${g.verdict ? nm(g.verdict) : '平票'}  嫌疑 ${top.map(r => nm(r)[0] + s[r].toFixed(1)).join(' ')}  推论 ${got.length}/${ded.length}` + (smart && got.length < ded.length ? '  缺：' + ded.filter(f => !g.pub.includes(f)).join(',') : '') + (V && smart ? '\n      搜到：' + (g.own[role] || []).join(',') + '\n      没人搜：' + Object.keys(SC.clues).filter(c => SC.clues[c].r === 2 && !g.taken[c]).join(',') : '');
       };
       out.push('==== ' + SC.title + '（凶手 ' + nm(K) + '）');
       for (const d of ['easy', 'std', 'hard']) {
@@ -53,6 +53,6 @@ const want = process.argv.slice(2);
       }
     }
     return out;
-  }, want);
+  }, [want, V]);
   console.log(res.join('\n')); if (errs.length) console.log('errors', errs); await b.close();
 })();

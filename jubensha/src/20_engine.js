@@ -221,7 +221,10 @@ function aiSearch(g, one) {
     const s = suspicion(g, a), rank = Object.keys(s).sort((x, y) => s[y] - s[x]);
     const pool = Object.keys(sc.clues).filter(id => sc.clues[id].r === 2 && !g.taken[id] && sc.clues[id].owner !== a);
     if (!pool.length) return;
-    const pref = pool.filter(id => sc.clues[id].owner === rank[k % rank.length]), from = pref.length ? pref : pool;
+    /* 先搜被搜得最少的人（同样少的先搜更可疑的），让 AI 和真人一起把线索铺开，不会全挤在一两个人身上 */
+    const cnt = o => Object.keys(g.taken).filter(id => sc.clues[id].owner === o).length;
+    const owners = [...new Set(pool.map(id => sc.clues[id].owner || 'scene'))].sort((x, y) => cnt(x) - cnt(y) || rank.indexOf(x) - rank.indexOf(y));
+    const pref = pool.filter(id => (sc.clues[id].owner || 'scene') === owners[0]), from = pref.length ? pref : pool;
     const id = from[Math.floor(rng(g.seed + g.nid * 13 + k)() * from.length)];
     g.taken[id] = a; const c = sc.clues[id];
     logPush(g, { k: 'sys', who: a, text: roleName(a) + (c.scene ? '深入调查了现场，' : '搜查了' + roleName(c.owner) + '，') + '公开了' + itemTitle(sc, id) + '。', ref: id });
