@@ -454,7 +454,7 @@ function aimPick(sx, sy, mag) {
   // march the camera ray into the visible part of the map
   const top = (vl + 2) * FH; let t0 = 0; if (o[2] > top && d[2] < 0) t0 = (o[2] - top) / -d[2];
   const h = rayWorld(o[0] + d[0] * t0, o[1] + d[1] * t0, o[2] + d[2] * t0, d[0], d[1], d[2], 200, { maxL: vl, pick: true });
-  const t = t0 + h.d, px = o[0] + d[0] * t, py = o[1] + d[1] * t, pz = o[2] + d[2] * t;
+  const t = h.i < 0 && d[2] < 0 ? o[2] / -d[2] : t0 + h.d, px = o[0] + d[0] * t, py = o[1] + d[1] * t, pz = o[2] + d[2] * t; /* (round 73) nothing hit: the ground plane, never a point far under the map */
   return { x: px, y: py, z: pz + (h.face === 2 || h.slab ? 0.6 : 0) };
 }
 // build pick: the cell on the view layer under the cursor

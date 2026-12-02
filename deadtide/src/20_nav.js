@@ -192,7 +192,7 @@ function rayWorld(ox, oy, oz, dx, dy, dz, maxD, opt) {
       l += sz; face = 2;
       if (l >= ML + 2 && sz > 0) break;
     }
-    if (x < -2 || y < -2 || x > MW + 2 || y > MH + 2) break;
+    if ((x < -2 && sx < 0) || (y < -2 && sy < 0) || (x > MW + 2 && sx > 0) || (y > MH + 2 && sy > 0)) break; /* (round 73) off the map and heading away; a ray that starts outside (the camera near the edge) still comes in */
   }
   return { d: maxD, i: -1 };
 }

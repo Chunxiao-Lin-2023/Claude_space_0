@@ -1221,3 +1221,18 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
   - New `round72.js`: keys; each form's attack; the giant over rocks; the wolf through a door but not the giant; the bat over a wall but not the wolf; the terrace hop; the snake's cloak; damage taken by form.
   - `round66.js` (old keys) removed.
   - `round59`, `round59b` and `round60` cast through `zkSkill`; `round68` checks the new bar.
+
+## Round 73 — the forms as mythic beasts; aiming at the map edge
+- (The user: refine the form models, taking mythic beasts (神兽) as the reference. Also a bug: as the 尸蝠 near the map edge the dive always went "up" and never followed the mouse right or down.)
+- **Models** (`54b_king.js`, all low-poly primitives; 77–152 meshes a form). New helpers: `kfTube` (tapered tube along a curve: horns, necks, whiskers, plumes), `kfFl` (flickering flame, glow plus a hot core), `kfCurl` (a 祥云 spiral), `kfMask` (bronze taotie mask).
+  - 尸王 → 饕餮: ox horns, tusks, a bronze brow and crown, the taotie mask on its chest, bronze pauldrons, bracers and anklets with cloud curls, a flame mane down the back, a flame-tipped tail, digitigrade legs, curved talons. The claw swing now winds up overhead and slashes across, alternating arms; the roar flings the arms wide.
+  - 恶狼 → 天狗: a fire mane, a flame ridge, a flaming tail, red fire markings, small swept horns, cloud curls at the paws. The flames flare ×1.6 while charging.
+  - 毒蛇 → 相柳: three horned, whiskered heads on swaying necks (a bite snaps the middle head and one side head), a fin ridge, a pale belly, glowing spots, poison drops under the fangs.
+  - 毒蛙 → 金蟾: gold body, three legs (one hind leg), a bronze coin in its mouth (gone while the tongue is out), the Big Dipper glowing on its back, gold eye rings and cheek curls.
+  - 尸蝠 → 鬼车: three heads with hooked beaks and ghost-fire crests, bat wings with bony fingers, glowing veins and a ghost-fire trailing edge, three long tail plumes.
+  - Cloak: every material fades now, including the glow and fire (`kfSetAlpha`), so a hidden snake shows no eyes.
+  - Names, sizes (`z.r` / `z.h`), stats and controls are unchanged.
+- **Aim at the map edge.** `rayWorld` gave up as soon as the ray was outside the map (`x < -2` …), even when it was heading in. With the camera near the edge, the mouse ray starts off the map, so `aimPick` returned a point 200 along the ray, about 100 below the ground and far "up" the screen. Everything aimed there: the 尸蝠's dive (clamped to 5 toward it), and guns too.
+  - Fix 1: `rayWorld` only stops when the ray is off the map and heading away.
+  - Fix 2: `aimPick` falls back to the ground plane when nothing was hit.
+- Test: `round73.js`.
