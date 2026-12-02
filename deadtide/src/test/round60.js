@@ -44,12 +44,12 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   const v1 = await H.evaluate(() => [...W.obj.rv]); await H.evaluate(() => { W.p[0]._fT = W.t; }); await simWait(H, 0.8); const v2 = await H.evaluate(() => [...W.obj.rv]);
   const gv = await G.evaluate(() => ({ marks: modeMarks().map(m => m.n).join('|'), rv: W.obj.rv && [...W.obj.rv] }));
   check('Z24/Z25 by day and quiet: neither side is exact on the map; the survivor fires → the king sees exactly where', v1[0] === 0 && v1[1] === 0 && v2[0] === 1 && /阿橙/.test(gv.marks), JSON.stringify({ v1, v2, gv }));
-  // skill 4 held: aiming shows nothing on the host; release → the landing ring shows on the survivor's screen, then the king lands
-  await H.evaluate(() => { W.obj.zq = 150; objChanged(); window.__kt = 0; const f0 = fxEvent; window.fxEvent = e => { if (e.k === 'ktell') window.__kt++; return f0(e); }; const s = W.p[0], z = W.zs.find(z => z.ctl === 1); s.x = z.x + 30; });
-  await G.evaluate(() => { const me = W.p[ME]; let t = null; for (let a = 0; a < 16 && !t; a++) { const s = kingLeapSpot(me, me.x + Math.cos(a / 16 * 6.28) * 6, me.y + Math.sin(a / 16 * 6.28) * 6); if (s && Math.hypot(s[0] - me.x, s[1] - me.y) > 4) t = s; } window.__lt = t; window.__dbg.aimAt = () => ({ x: t[0], y: t[1], z: 1 }); });
-  await simWait(H, 0.4); await G.bringToFront(); await G.keyboard.down('4'); await simWait(H, 0.6); const held = await G.evaluate(() => ({ aim: INP.zkLeapAim, leap: !!W.p[ME].kLeap })); await G.keyboard.up('4'); await simWait(H, 1.6);
-  const lp = await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1); return { x: z.x, y: z.y, kt: window.__kt }; }), lt = await G.evaluate(() => window.__lt);
-  check('Z22 4 held aims (no jump yet), released jumps; Z14 the survivor\'s screen gets the landing ring', held.aim && !held.leap && lp.kt >= 1 && Math.hypot(lp.x - lt[0], lp.y - lt[1]) < 1.3, JSON.stringify({ held, lp, lt }));
+  // (round 65) skill 4 is 狂奔冲锋 now (the leap is gone): the guest king runs fast the way it aims, the host's king follows
+  await H.evaluate(() => { W.obj.zq = 150; W.obj.ce = [0, 0, 0, 0, 0]; objChanged(); const s = W.p[0], z = W.zs.find(z => z.ctl === 1); s.x = z.x + 30; });
+  await G.evaluate(() => { const me = W.p[ME]; let best = 0, ba = 0; for (let a = 0; a < 16; a++) { const an = a / 16 * 6.28; let k = 0; for (; k < 14; k++) { const x = Math.floor(me.x + Math.cos(an) * k), y = Math.floor(me.y + Math.sin(an) * k); if (!standable(x, y, me.L, 'z')) break; } if (k > best) { best = k; ba = an; } } window.__dbg.aimAt = () => ({ x: me.x + Math.cos(ba) * 8, y: me.y + Math.sin(ba) * 8, z: 1 }); window.__c0 = [me.x, me.y, best]; });
+  await simWait(H, 0.4); await G.bringToFront(); await G.keyboard.press('4'); await simWait(H, 0.3); const chg = await G.evaluate(() => ({ on: !!W.p[ME].kChg })); await simWait(H, 1.2);
+  const c1 = await G.evaluate(() => { const me = W.p[ME]; return { d: Math.hypot(me.x - window.__c0[0], me.y - window.__c0[1]), room: window.__c0[2] }; }), ce = await H.evaluate(() => W.obj.ce[3] - W.t);
+  check('Z22 (round 65) 4 = 狂奔冲锋: the king runs fast (way faster than walking), the host charges the cooldown', chg.on && c1.d > Math.min(8, c1.room - 1.5) && ce > 3, JSON.stringify({ chg, c1, ce }));
   // skill 5 尸遁: next to the zombie nearest the aim
   await H.evaluate(() => { W.obj.zq = 150; objChanged(); const z = W.zs.find(z => z.ctl === 1); let m = null; for (let r = 18; r < 30 && !m; r += 2) m = zAround('walker', z.x, z.y, r, r + 2); m.stun = 99; window.__dz = [m.x, m.y]; });
   await simWait(H, 0.5); const dz = await H.evaluate(() => window.__dz); await G.evaluate(dz => { window.__dbg.aimAt = () => ({ x: dz[0], y: dz[1], z: 1 }); }, dz);

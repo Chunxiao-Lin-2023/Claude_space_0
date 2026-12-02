@@ -163,7 +163,8 @@ function stepZombies(dt) {
       if (p.gone || p.dead || Math.abs(p.z - z.z) > 0.8 || z.conf > 0) continue;
       const d = d2(p.x, p.y, z.x, z.y);
       if (d < p.r + z.r + 0.28 + (inMech(p) ? 0.7 : 0)) { /* (round 34) a mech is big: they claw at its legs */
-        const mech = inMech(p), dv = paxVeh(p) ? W.p[p.pass] : p.ride ? p : null, fast = dv && Math.hypot(dv.vx || 0, dv.vy || 0) > BAL.biteDrive; if (fast && !mech) continue; /* a moving vehicle just goes through */
+        const mech = inMech(p), dv = paxVeh(p) ? W.p[p.pass] : p.ride ? p : null, fast = dv && Math.hypot(dv.vx || 0, dv.vy || 0) > BAL.biteDrive; if (fast && !mech && !z.kmin) continue; /* a moving vehicle just goes through (round 65: not the king's zombies) */
+        if (z.kmin && dv && !mech && !(dv._swT > W.t + 0.6)) { dv._swT = W.t + 1.2; emit({ k: 'kswarm', p: dv.i, t: 1.2 }); } /* (round 65) they grab on: the vehicle slows */
         touch = true; z.st = 'attack'; z.atk = 0.3; z.face = Math.atan2(p.y - z.y, p.x - z.x); tx = null; z.wu = (z.wu || 0) + dt;
         if (mech && z.k === 'climber' && z.mlat == null && (p.ccLat || 0) < 3 && !(p.spinT > 0) && !(p.mtr > 0)) { z.mlat = p.i; z.mlo = rand() * Math.PI * 2; z.cd = 0.5; p.ccLat = (p.ccLat || 0) + 1; emit({ k: 'mcc', p: p.i, c: 'lat', x: r2(p.x), y: r2(p.y), z: r2(p.z) }); break; } /* (round 38g) a climber jumps onto the mech */
         if (z.cd <= 0 && (mech || z.wu >= BAL.biteWU)) { z.cd = Z.cd; hurtPlayer(p, Z.dmg * W.D.dmg, z); if (mech && z.k === 'armored') mechCC(p, 'brk', 6); /* (round 38g) riot gear pries the plates open */ if (Z.kb) knock(p, (p.x - z.x) / (d || 1) * Z.kb, (p.y - z.y) / (d || 1) * Z.kb); }
@@ -175,7 +176,7 @@ function stepZombies(dt) {
     let mx = 0, my = 0;
     if (tx != null && z.stun <= 0) {
       const dx = tx - z.x, dy = ty - z.y, d = Math.hypot(dx, dy);
-      let rg = (z.rage > 0 ? BAL.rageMul : 1) * (z.hasteT > W.t ? 1.3 : 1) /* (round 64) the king's 号令 */ * (z.spr > 0 && Z.sprint ? Z.sprint.mul : 1) * (W.phase === 'day' ? BAL.day.spd : 1); // (round 36b) sluggish by day
+      let rg = (z.rage > 0 ? BAL.rageMul : 1) * (z.hasteT > W.t ? 1.3 : 1) * (z.hound ? 1.55 : 1) /* (round 64/65) the king's 号令; 追猎尸犬 */ * (z.spr > 0 && Z.sprint ? Z.sprint.mul : 1) * (W.phase === 'day' ? BAL.day.spd : 1); // (round 36b) sluggish by day
       { const bi = ci(cx, cy, z.L), bb = W.blk[bi]; if (bb && B[bb].stairs && B[bb].nat) { const D = DIRS[W.bdir[bi]]; if (dx * D[0] + dy * D[1] > 0.05 * d) rg *= climbT ? BAL.zSlopeC : BAL.zSlope; } } // (round 36) uphill on a slope is slow going for zombies (high ground is worth holding)
       const hd = z.g && herd.get(z.g); if (hd && hd.n >= 3 && field === pf) rg *= clamp(1 + (field[i] - hd.s / hd.n) * 0.06, 0.78, 1.22);
       if (d > 0.02) { mx = dx / d * z.spd * slow * rg; my = dy / d * z.spd * slow * rg; z.face = Math.atan2(dy, dx); }

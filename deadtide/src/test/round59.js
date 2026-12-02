@@ -34,15 +34,16 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   const q1 = await H.evaluate(() => W.obj.zq); await G.keyboard.press('1'); await simWait(H, 0.6);
   const h1 = await H.evaluate(() => ({ n: W.zs.filter(z => z.kmin && z.hp > 0).length, q: W.obj.zq, ce: W.obj.ce[0] - W.t }));
   check('1 召唤尸群: a horde comes up round the king and 20 尸气 is spent', h1.n >= 3 && h1.q < q1 - 15 && h1.ce > 0, JSON.stringify({ q1, h1 }));
-  // skill 2: specials
-  await H.evaluate(() => { W.obj.zq = 150; objChanged(); }); await simWait(H, 0.4); await G.keyboard.press('2'); await simWait(H, 0.6);
-  const h2 = await H.evaluate(() => W.zs.filter(z => z.kmin && z.hp > 0 && ['spitter', 'bloater', 'screamer', 'armored', 'brute'].includes(z.k)).length);
-  check('2 召唤精锐: a special zombie', h2 >= 1, h2);
-  // skill 3: rally — sleepers near the king wake, zombies rage
-  await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1); for (let k = 0; k < 3; k++) { const m = zAround('walker', z.x, z.y, 3, 6); if (m) { m.sleep = 1; m.tst = 1; } } }); await simWait(H, 0.2);
-  await G.keyboard.press('3'); await simWait(H, 0.5);
-  const h3 = await H.evaluate(() => { const t = W.zs.filter(z => z.tst); return { n: t.length, awake: t.filter(z => !z.sleep).length, rage: W.zs.filter(z => z.rage > 0 && z.ctl == null).length }; });
-  check('3 号令: sleepers near the king wake up, its zombies rage', h3.n > 0 && h3.awake === h3.n && h3.rage >= 3, JSON.stringify(h3));
+  // (round 65) skill 2: 腐沼 where the king aims; the survivor standing in it is slowed and hurt
+  await H.evaluate(() => { W.obj.zq = 150; objChanged(); const z = W.zs.find(z => z.ctl === 1), s = W.p[0]; s.x = z.x + 8; s.y = z.y; s.L = z.L; s.z = surfZ(s.x, s.y, s.L); s.hp = 100; s.invT = 0; }); await simWait(H, 0.4);
+  await G.evaluate(() => { window.__dbg.aimAt = () => { const s = W.p[0]; return { x: s.x, y: s.y, z: s.z + 1 }; }; }); await G.keyboard.press('2'); await simWait(H, 1.2);
+  const h2 = await H.evaluate(() => ({ sw: (W.cz || []).some(c => c.k === 6), in: zkSwampAt(W.p[0]), hp: W.p[0].hp })), g2 = await G.evaluate(() => (W.cz || []).some(c => c.k === 6));
+  check('2 腐沼: a swamp where the king aims (both screens); the survivor in it is slowed and hurt', h2.sw && g2 && h2.in && h2.hp < 100, JSON.stringify({ h2, g2 }));
+  // skill 3: 尸链 — the survivor 12 away is dragged to the king
+  await H.evaluate(() => { W.cz = []; const z = W.zs.find(z => z.ctl === 1), s = W.p[0]; W.obj.ce = []; W.obj.zq = 150; objChanged(); let ok = null; for (let a = 0; a < 16 && !ok; a++) { const an = a / 16 * 6.28, x = z.x + Math.cos(an) * 12, y = z.y + Math.sin(an) * 12; if (standable(Math.floor(x), Math.floor(y), z.L, 'p') && los(z.x, z.y, z.z + 1.4, x, y, z.z + 1, 0.5)) ok = [x, y]; } s.x = ok[0]; s.y = ok[1]; s.L = z.L; s.z = surfZ(s.x, s.y, s.L); s.hp = 100; s.invT = 0; }); await simWait(H, 0.4);
+  await G.keyboard.press('3'); await simWait(H, 0.8);
+  const h3 = await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1), s = W.p[0]; return { d: +Math.hypot(s.x - z.x, s.y - z.y).toFixed(1), hp: s.hp }; });
+  check('3 尸链: the survivor 12 away is dragged to the king and hurt', h3.d < 3.5 && h3.hp < 100, JSON.stringify(h3));
   // claw: the survivor stands in front of the king; the king aims at it and claws
   await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1), s = W.p[0]; for (const o of W.zs) if (o.kmin) o.hp = 0; s.x = z.x + 1.1; s.y = z.y; s.L = z.L; s.z = surfZ(s.x, s.y, s.L); s.invT = 0; s.hp = 100; });
   await G.evaluate(() => { window.__dbg.aimAt = () => { const s = W.p[0]; return { x: s.x, y: s.y, z: s.z + 1 }; }; INP.mL = true; }); await simWait(H, 1.2); await G.evaluate(() => { INP.mL = false; });
@@ -53,12 +54,12 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   await H.evaluate(() => { const s = W.p[0]; s.hp = 100; s.invT = 5; s.wpn = 2; s.owned[2] = 1; s.mag[2] = 30; s.ammo[2] = 300; window.__dbg.aimAt = () => { const z = W.zs.find(z => z.ctl === 1); return z ? { x: z.x, y: z.y, z: z.z + 1.2, zb: z } : { x: s.x + 1, y: s.y, z: 1 }; }; INP.mL = true; }); await simWait(H, 1.0); await H.evaluate(() => { INP.mL = false; window.__dbg.aimAt = null; });
   const kh1 = await H.evaluate(() => W.zs.find(z => z.ctl === 1).hp), gkh = await G.evaluate(() => { const z = zkKing(); return z && z.hp; });
   check('the survivor\'s rifle hurts the king (and the king\'s screen sees its health drop)', kh1 < kh0 - 100 && gkh < 100, JSON.stringify({ kh0, kh1, gkh }));
-  // leap: the king jumps 7 tiles; its own screen flies it there, the host's king lands and slams
-  await G.evaluate(() => { const me = W.p[ME]; let t = null; for (let a = 0; a < 16 && !t; a++) { const x = me.x + Math.cos(a / 16 * 6.28) * 7, y = me.y + Math.sin(a / 16 * 6.28) * 7, s = kingLeapSpot(me, x, y); if (s && Math.hypot(s[0] - me.x, s[1] - me.y) > 4) t = s; } window.__lt = t; window.__dbg.aimAt = () => ({ x: t[0], y: t[1], z: 1 }); });
-  await H.evaluate(() => { W.obj.zq = 150; objChanged(); W.p[0].x += 30; }); await simWait(H, 0.4);
-  const lt = await G.evaluate(() => window.__lt); await G.keyboard.press('4'); await simWait(H, 1.6);
-  const lp = await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1); return { x: z.x, y: z.y, ce: W.obj.ce[3] - W.t, lp: W.obj.lp }; });
-  check('4 跃击: the king lands where it aimed (its screen moved it, the host followed)', lt && Math.hypot(lp.x - lt[0], lp.y - lt[1]) < 1.2 && lp.ce > 0 && !lp.lp, JSON.stringify({ lt, lp }));
+  // (round 65) 4 = 狂奔冲锋 (the leap is gone): the king's screen runs it, the host's king follows, the cooldown is charged
+  await G.evaluate(() => { const me = W.p[ME]; let best = 0, ba = 0; for (let a = 0; a < 16; a++) { const an = a / 16 * 6.28; let k = 0; for (; k < 14; k++) { if (!standable(Math.floor(me.x + Math.cos(an) * k), Math.floor(me.y + Math.sin(an) * k), me.L, 'z')) break; } if (k > best) { best = k; ba = an; } } window.__dbg.aimAt = () => ({ x: me.x + Math.cos(ba) * 8, y: me.y + Math.sin(ba) * 8, z: 1 }); window.__c0 = [me.x, me.y, best]; });
+  await H.evaluate(() => { W.obj.zq = 150; W.obj.ce = []; objChanged(); W.p[0].x += 30; }); await simWait(H, 0.4);
+  const c0 = await G.evaluate(() => window.__c0); await G.keyboard.press('4'); await simWait(H, 1.4);
+  const lp = await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1); return { x: z.x, y: z.y, ce: (W.obj.ce[3] || 0) - W.t }; });
+  check('4 冲锋: the king runs (its screen moved it, the host followed) and the cooldown is charged', Math.hypot(lp.x - c0[0], lp.y - c0[1]) > Math.min(7, c0[2] - 1.5) && lp.ce > 0, JSON.stringify({ c0, lp }));
   await G.evaluate(() => { window.__dbg.aimAt = null; });
   // a knock-down: a point for the king, the survivor is back at the base in a few seconds
   await H.evaluate(() => { const s = W.p[0]; s.invT = 0; hurtPlayer(s, 500, W.zs.find(z => z.ctl === 1)); });

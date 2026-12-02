@@ -1,5 +1,5 @@
 // Round 64b: 尸王夜袭 — the king catches up: faster than a survivor on foot, a longer claw that tears mech armour and throws people off light
-// vehicles, summons where it aims (16 away), a 16-cell leap, a 60-cell 尸遁 that bursts out of the ground. Solo: this screen plays the king.
+// vehicles, summons where it aims (16 away). (round 65) 尸气刃, 尸链, 狂奔冲锋, 追猎尸犬, zombies that grab vehicles, night cooldowns. Solo: this screen plays the king.
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
@@ -28,17 +28,44 @@ const { chromium } = require('playwright');
     // a summon where it aims
     O.zq = 200; O.ce = [0, 0, 0, 0, 0]; K.aimPt = { x: P[0] + 14.5, y: P[1] + 0.5, z: P[2] * FH }; K.aim = 0; zkSkill(0, 'down'); for (let k = 0; k < 5; k++) simStep(1 / 60);
     const mine = W.zs.filter(z => z.kmin); out.summon = { n: mine.length, far: mine.filter(z => Math.hypot(z.x - (P[0] + 14.5), z.y - (P[1] + 0.5)) < 4).length };
-    // a 16-cell leap that throws a rider off
-    W.zs = W.zs.filter(z => z === zk); put(S, P[0] + 15.5, P[1] + 0.5); S.veh = 2; S.ride = true; S.hp = S.maxHp; O.ce = [0, 0, 0, 0, 0]; K.aimPt = { x: P[0] + 15.5, y: P[1] + 0.5, z: P[2] * FH }; zkSkill(3, 'down'); zkSkill(3, 'up');
-    for (let k = 0; k < 120; k++) { kingMove(K, 1 / 60); simStep(1 / 60); put(S, P[0] + 15.5, P[1] + 0.5); }
-    out.leap = { d: +Math.hypot(K.x - P[0] - 0.5, K.y - P[1] - 0.5).toFixed(1), hit: Math.round(S.maxHp - S.hp), off: !S.ride };
+    // (round 65) 尸气刃: a claw swing at someone 8 cells off still hurts them
+    W.zs = W.zs.filter(z => z === zk); put(K, P[0] + 0.5, P[1] + 0.5); put(S, P[0] + 8.5, P[1] + 0.5); S.ride = false; S.hp = S.maxHp; O.bc = 0; K.aim = 0; K.inp = { mx: 0, my: 0, fire: 1 }; O.kc = 0; simStep(1 / 60); K.inp.fire = 0;
+    for (let k = 0; k < 60; k++) { put(K, P[0] + 0.5, P[1] + 0.5); put(S, P[0] + 8.5, P[1] + 0.5); simStep(1 / 60); } out.blade = Math.round(S.maxHp - S.hp);
+    // 尸链: a motorbike rider 14 away is dragged to the king and off the bike
+    S.hp = S.maxHp; S.veh = 2; S.ride = true; put(S, P[0] + 14.5, P[1] + 0.5); O.ce = [0, 0, 0, 0, 0]; K.aimPt = { x: S.x, y: S.y, z: P[2] * FH }; zkSkill(2, 'down');
+    for (let k = 0; k < 40; k++) { put(K, P[0] + 0.5, P[1] + 0.5); simStep(1 / 60); } out.hook = { d: +Math.hypot(S.x - K.x, S.y - K.y).toFixed(1), off: !S.ride, hit: Math.round(S.maxHp - S.hp) };
+    // 狂奔冲锋: much faster than a motorbike; runs into a rider 12 away, throws them off
+    S.hp = S.maxHp; S.veh = 2; S.ride = true; put(S, P[0] + 12.5, P[1] + 0.5); O.ce = [0, 0, 0, 0, 0]; put(K, P[0] + 0.5, P[1] + 0.5); K.aimPt = { x: S.x, y: S.y, z: P[2] * FH }; K.inp = { mx: 0, my: 0, fire: 0 }; zkSkill(3, 'down'); const x0 = K.x; let tHit = -1;
+    for (let k = 0; k < 150; k++) { kingMove(K, 1 / 60); simStep(1 / 60); put(S, P[0] + 12.5, P[1] + 0.5); if (tHit < 0 && S.hp < S.maxHp) tHit = k / 60; }
+    out.chg = { tHit: +tHit.toFixed(2), off: !S.ride, hit: Math.round(S.maxHp - S.hp), spd: VS.zk.sk[3].spd, moto: +(BAL.pSpeed * VEH[2].spd).toFixed(1) };
+    // 追猎尸犬: runs down a survivor 15 away by itself
+    S.hp = S.maxHp; S.ride = false; put(K, P[0] + 0.5, P[1] + 0.5); put(S, P[0] + 15.5, P[1] + 0.5); O.ce = [0, 0, 0, 0, 0]; O.chg = null; W.zkb = []; W.cz = []; simStep(1 / 60); put(K, P[0] + 0.5, P[1] + 0.5); put(S, P[0] + 15.5, P[1] + 0.5); S.hp = S.maxHp; K.aimPt = { x: K.x, y: K.y, z: 0 }; zkSkill(0, 'down'); W.zs = W.zs.filter(z => z === zk || z.hound); { const h = W.zs.find(z => z.hound); window.__hd0 = h ? +Math.hypot(h.x - S.x, h.y - S.y).toFixed(1) : -1; } let hT = -1;
+    for (let k = 0; k < 600 && hT < 0; k++) { put(K, P[0] + 0.5, P[1] + 0.5); put(S, P[0] + 15.5, P[1] + 0.5); simStep(1 / 60); if (S.hp < S.maxHp) hT = k / 60; } out.hound = { t: +hT.toFixed(2), slow: (W.cz || []).length, d0: window.__hd0, chg: !!O.chg, zkb: (W.zkb || []).length };
+    // the king's zombies grab a moving vehicle (it slows), and bite harder
+    W.zs = W.zs.filter(z => z === zk); S.hp = S.maxHp; S.veh = 2; S.ride = true; put(S, P[0] + 6.5, P[1] + 0.5); S.vx = 6; const m = zAround('walker', S.x, S.y, 0.4, 0.6); m.kmin = 1; m.x = S.x + 0.5; m.y = S.y; m.cd = 0;
+    for (let k = 0; k < 90; k++) { put(S, P[0] + 6.5, P[1] + 0.5); S.vx = 6; m.x = S.x + 0.5; m.y = S.y; simStep(1 / 60); } out.grab = { sw: S._swT > W.t, bit: Math.round(S.maxHp - S.hp) };
+    // (round 65) 腐沼: a survivor in it is slowed and hurt
+    W.zs = W.zs.filter(z => z === zk); W.cz = []; S.ride = false; S.hp = S.maxHp; put(S, P[0] + 10.5, P[1] + 0.5); O.ce = []; O.zq = 200; K.aimPt = { x: S.x, y: S.y, z: 0 }; zkSkill(1, 'down'); simStep(1 / 60);
+    const inSw = zkSwampAt(S); for (let k = 0; k < 70; k++) { put(S, P[0] + 10.5, P[1] + 0.5); simStep(1 / 60); } out.swamp = { inSw, hurt: Math.round(S.maxHp - S.hp), slow: VS.zk.swampSlow };
+    // 隐身: off the survivor's sight beyond 5, off the map, a claw from it ×1.6; a hit shows it. 护盾: ×0.2
+    W.cz = []; S.hp = S.maxHp; O.ce = []; zkSkill(5, 'down'); simStep(1 / 60); const ckOn = zk.ck === 1 && O.ck > W.t; ME = 1; visTick(); const seenFar = zSeen(zk); ME = 0;
+    const hp0 = zk.hp; hurtZombie(zk, 100, S); simStep(1 / 60); const shown = !zk.ck && !(O.ck > W.t); const plain = hp0 - zk.hp;
+    O.ce = []; zkSkill(6, 'down'); simStep(1 / 60); const h1 = zk.hp; hurtZombie(zk, 100, S); out.cloak = { ckOn, seenFar, shown }; out.shield = +((h1 - zk.hp) / plain).toFixed(2);
+    W.phase = 'night'; O.zq = 200; O.ce = [0, 0, 0, 0, 0]; S.ride = false; put(S, P[0] + 14.5, P[1] + 0.5); K.aimPt = { x: S.x, y: S.y, z: 0 }; zkSkill(2, 'down'); simStep(1 / 60); out.cdNight = +(O.ce[2] - W.t).toFixed(2);
     return out;
   });
   check('the king outruns a survivor on foot (4.4)', r.spd > 4.6, JSON.stringify(r));
   check('the claw reaches 2 cells on foot and throws a motorbike rider off on the 3rd hit', r.footHit > 20 && r.offAt === 3, JSON.stringify(r));
   check('the claw gets 60% through an armoured car; tears a mech hull ×2.5', r.carHit >= 0.55 * r.footHit && r.mechHull >= 50, JSON.stringify(r));
   check('尸群 comes up where the king aims, 14 cells away', r.summon.n >= 6 && r.summon.far >= 4, JSON.stringify(r.summon));
-  check('跃击 covers 15 cells and throws the rider off', r.leap.d > 13 && r.leap.hit > 0 && r.leap.off, JSON.stringify(r.leap));
+  check('尸气刃: a claw swing hurts someone 8 cells away', r.blade > 10, JSON.stringify(r));
+  check('尸链: a rider 14 away is dragged to the king and off the bike', r.hook.d < 3 && r.hook.off && r.hook.hit > 0, JSON.stringify(r.hook));
+  check('狂奔冲锋 is faster than a motorbike, reaches a rider 12 away within a second and throws them off', r.chg.spd > r.chg.moto && r.chg.tHit > 0 && r.chg.tHit < 1.1 && r.chg.off, JSON.stringify(r.chg));
+  check('追猎尸犬 runs down a survivor 15 away by itself and leaves a slowing pool', r.hound.t > 0 && r.hound.t < 6 && r.hound.slow > 0, JSON.stringify(r.hound));
+  check('the king\'s zombies grab a moving motorbike (it slows) and bite', r.grab.sw && r.grab.bit > 0, JSON.stringify(r.grab));
+  check('at night cooldowns ×0.6 (尸链 5 → 3 s)', Math.abs(r.cdNight - 3) < 0.05, r.cdNight);
+  check('腐沼: the survivor in it is slowed and hurt', r.swamp.inSw && r.swamp.hurt > 0, JSON.stringify(r.swamp));
+  check('隐身: not seen beyond 5 cells; a hit shows it; 护盾 takes 80% off', r.cloak.ckOn && !r.cloak.seenFar && r.cloak.shown && Math.abs(r.shield - 0.2) < 0.03, JSON.stringify({ c: r.cloak, s: r.shield }));
   check('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(ok ? 'ALL PASS' : 'SOME FAIL'); await b.close();
 })();

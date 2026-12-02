@@ -89,9 +89,13 @@ const { chromium } = require('playwright');
     const r = {}; h._fT = -99; put(h, H0[0], H0[1]); put(g, H0[0] + 12, H0[1] + 12); r.inside = vsHidden(h, g); put(g, H0[0] + 2, H0[1] + 1); r.insideNear = vsHidden(h, g);
     put(h, F[0], F[1]); put(g, F[0] + 10, F[1]); r.woods = vsHidden(h, g); put(g, F[0] + 4, F[1]); r.woodsNear = vsHidden(h, g); put(g, F[0] + 10, F[1]); h._fT = W.t; r.shot = vsHidden(h, g); h._fT = -99;
     h.ride = true; r.riding = vsHidden(h, g); h.ride = false;
+    /* (round 65) the sets' roles: 千臂 (full) can't hide in the woods; 疾光 (full) fires from cover unseen; 蜘蛛 (full) feels anyone hidden within 12 */
+    const wear = (p, w) => { p.arm = 511; p.armW = w == null ? [-1, -1, -1] : [w, w, w]; };
+    wear(h, 2); r.multi = vsHidden(h, g); wear(h, 1); h._fT = W.t; r.flashShot = vsHidden(h, g); h._fT = -99; wear(h, null);
+    wear(g, 0); r.spider10 = vsHidden(h, g); put(g, F[0] + 14, F[1]); r.spider14 = vsHidden(h, g); wear(g, null); h.arm = 0; g.arm = 0;
     return { r, H0, F };
   });
-  check('hidden indoors (not up close) and in the woods (not within 7); firing or riding gives you away', hide.r.inside && !hide.r.insideNear && hide.r.woods && !hide.r.woodsNear && !hide.r.shot && !hide.r.riding, JSON.stringify(hide));
+  check('hidden indoors (not up close) and in the woods (not within 7); firing or riding gives you away; (round 65) 千臂 can\'t hide in the woods, 疾光 fires from cover unseen, 蜘蛛 feels them within 12', hide.r.inside && !hide.r.insideNear && hide.r.woods && !hide.r.woodsNear && !hide.r.shot && !hide.r.riding && !hide.r.multi && hide.r.flashShot && !hide.r.spider10 && hide.r.spider14, JSON.stringify(hide));
   // the guest's screen: a hidden host is not drawn, not lockable, not on the map; in the open it is drawn
   const F = hide.F; await H.evaluate(F => { const h = W.p[0]; h.x = F[0] + 0.5; h.y = F[1] + 0.5; h.L = gAt(F[0], F[1]); h.z = surfZ(h.x, h.y, h.L); h._fT = -99; h.ride = false; }, F);
   await G.evaluate(F => { const g = W.p[ME]; g.x = F[0] + 12.5; g.y = F[1] + 0.5; g.L = gAt(F[0] + 12, F[1]); g.z = surfZ(g.x, g.y, g.L); g.ride = false; }, F); await simWait(H, 0.6);
@@ -110,7 +114,7 @@ const { chromium } = require('playwright');
     W.obj.sc = [0, 0];
     return { big: hit(() => { }, 400), foot: hit(() => { }, 100), set: hit(p => { p.arm = 511; p.armW = [0, 0, 0]; }, 100), piece: hit(p => { p.arm = 511; p.armW = [0, -1, -1]; }, 100), car: hit(p => { p.vehs |= 1 << 4; p.veh = 4; p.ride = true; }, 100), tank: hit(p => { p.vehs |= 1 << 6; p.veh = 6; p.ride = true; }, 100), bike: hit(p => { p.veh = 1; p.ride = true; }, 100) };
   });
-  check('no per-hit cap; armour piece ×0.92, full set ×0.7, bike ×0.85, armoured car ×0.5, tank ×0.4', dm.big === 120 && dm.foot === 30 && dm.piece === 27.6 && dm.set === 21 && dm.bike === 25.5 && dm.car === 15 && dm.tank === 12, JSON.stringify(dm));
+  check('no per-hit cap; (round 65) a 蜘蛛 piece ×0.9, the full 蜘蛛 set ×0.6, bike ×0.85, armoured car ×0.5, tank ×0.4', dm.big === 120 && dm.foot === 30 && dm.piece === 27 && dm.set === 18 && dm.bike === 25.5 && dm.car === 15 && dm.tank === 12, JSON.stringify(dm));
   // ---------- the map / big map draw without errors ----------
   await G.evaluate(() => { MM.t = 0; drawMinimap(0.3); toggleBigMap(true); drawBigMap(); UI.bmAll = true; drawBigMap(); UI.bmAll = false; toggleBigMap(false); });
   check('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '));

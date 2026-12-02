@@ -1009,3 +1009,45 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
   - 尸遁: 40 → 60 cells, cooldown 20 → 14. It bursts out of the ground (45 + 5 a night, radius 2.6, throws riders off).
 - Sight 15 / 20 → 22 / 28, health per night 400 → 500.
 - Tests: `round64.js` (map, duel; two clients), `round64b.js` (the king), `ttk64.js`. `round60` / `round61` / `round63` follow the new rules.
+
+## Round 65 — 废城决斗 armour roles; 尸王 reworked after Identity V's hunters
+
+### 废城决斗: three sets, three jobs (no single best set)
+- Damage reduction against the other player is per set (`VS.armPiece`, `VS.armSet`, `vsArmK`):
+  - 蜘蛛 (tank): −10% a piece, full set ×0.6.
+  - 疾光: −8% a piece, full set ×0.76.
+  - 千臂 (firepower): −5% a piece, full set ×0.85.
+- 疾光's dodge works fully against a player again (`VS.dodgeK` 0.5 → 1): 12% for the helmet, 25% for the full set.
+- Utility (`vsCover`, `vsHidden`):
+  - 蜘蛛 full set feels anyone hidden within 12 (`VS.spiderSense`), and climbs.
+  - 疾光 full set fires from cover without showing itself.
+  - 千臂 full set can't hide in woods or grass (the guns stick out); indoors still works.
+- Measured (`test/ttk65.js`, rifle, set → set): 千臂→蜘蛛 ≈ 5.1 s vs 蜘蛛→千臂 ≈ 5.6; 千臂→疾光 ≈ 5.6 vs 疾光→千臂 ≈ 5.1; 千臂→千臂 ≈ 2.9.
+
+### 尸王夜袭: the king can reach people
+- Base: speed 5.2 → 5.6; night ×1.15 → ×1.3 (≈ 7.3); night claw ×1.15 → ×1.4; night cooldowns ×0.6 (`nightCd`); 尸气 2 / s by day (was 1.2), 3.2 / s at night (was 2.6).
+- **尸气刃** (Jack's fog blade): every claw swing also throws a blade down a line, 70% of the claw, 11 cells (14 at night), one every 2.4 s; walls stop it (`W.zkb`, event `kblade`).
+- Skills (keys / buttons 1–7, labels from `VS.zk.sk`; the touch bar is 4 × 2). After the user's second note: the summons merged into one skill, the chase skills stronger and easier, and the 能力者' tricks added (stronger):
+  1. **召唤** — 尸群 at the aim point (16). Permanently enraged. From night 2 one elite comes with them. At night they also rage / wake the zombies within 20–24 (the old 号令).
+     - Plus a **追猎尸犬** (the patroller, at most 2): a dog with 3× health and ×1.55 speed hunts the nearest survivor for 20 s.
+     - Its pounce: 30 (+4 a night), throws riders off, staggers mechs, leaves a 腐沼 patch.
+  2. **腐沼** (swamp) — at the aim point (20), radius 5 for 8 s (`W.cz` kind 6, `zkSwampAt`).
+     - Survivors in it move ×0.45, vehicles and mechs included (`stepMove`), and take 6 (+1 a night) / s.
+     - `cloudAt` ignores kind 6, so it doesn't slow zombies or the king.
+  3. **尸链** (the deer's chain) — cost 10, cooldown 5 s, 22 cells, 0.2 s wind-up, 1.2 wide, 30 (+3 a night).
+     - Aimed within 0.45 rad of a survivor, it snaps onto them.
+     - On foot or a ground vehicle: dragged to the king (`tp`) and off the vehicle. A mech: staggered 1.5 s and slowed 3 s (event `kchain`).
+  4. **狂奔冲锋** (the clown's rocket charge) — cost 12, cooldown 6 s, 2.6 s at speed 15 (a motorbike is 8.4).
+     - Steerable (2.8 rad / s). With no steering it homes on the nearest survivor ahead within 30 (3.5 rad / s). Breaks wooden walls.
+     - The first survivor within 2 takes 70 (+7 a night), is thrown off and staggered (`p.kChg` on the owner, `O.chg` on the host, event `kchg` ends it on a hit).
+  5. 尸遁 — unchanged.
+  6. **隐身** (cloak, like 隐身者) — 8 s (11 at night), `z.ck`: seen only within 5, off the survivor's map, no "nearby" warning, ×1.3 speed.
+     - The first claw out of it ×1.6 and ends it. Being hit shows it (`hurtZombie` clears `z.ck`; `zkTick` ends `O.ck`).
+  7. **尸王护盾** (like 护盾者) — 5 s (7 at night) taking ×0.2 (`zkTaken`, `O.shd`), shown as a ring.
+  - 精锐, 号令 and 跃击 are gone; `O.ce` has 7 slots.
+- The king's zombies (`kmin`):
+  - They bite ×1.5 (×1.95 at night).
+  - A moving vehicle no longer drives through them.
+  - Grabbing a ground vehicle slows it ×0.6 for 1.2 s (`_swT`, event `kswarm`, applied in `stepMove`).
+- Day harassment: a survivor searching shows on the king's map for 4 s (`_srT`, `VS.zk.srchRev`).
+- Tests: `round64b.js` (blade, hook, charge, hound, grabbing, night cooldowns). `round60` Z22 checks the charge instead of the leap. `round64` checks the armour roles.

@@ -487,7 +487,7 @@ function stepMove(p, dt) {
   if (p.dash) { const D = p.dash, f = Math.min(dt, D.T - D.t) / D.T; moveEnt(p, D.dx * f, D.dy * f, 'p', true); D.t += dt; if (D.t >= D.T) p.dash = null; p.z = pZ(p); p.anim += dt * 8; return; }
   if (p.L > 0 && p.L > skyTop(p.x, p.y)) { p.L = skyTop(p.x, p.y); p.z = pZ(p); } // (round 31) knocked down mid-air, or a save made in flight: fall to what is below
   if (unstick(p, dt)) return; /* (round 46) inside a solid block (e.g. pushed into a hillside from a room): out to the nearest place you can stand */
-  const spd = BAL.pSpeed * (p.bumpT > 0 && groundVeh(p) ? BAL.vehBumpSlow : 1) * (p.down ? 0.22 : 1) * (p.medT > 0 && !p.ride ? 0.45 : 1) * (p.build ? 0.9 : 1) * (inMud(p.x, p.y, p.L) && !(p.ride && VEH[p.veh] && VEH[p.veh].mud) && !(!p.ride && armOn(p, AS_SP, 2)) ? MUD_SLOW : 1) * (p.ride && VEH[p.veh] ? (inMech(p) ? mechOf(p).spd * (p.spinT > 0 ? 1.7 : 1) * (W.fus && fusOf(p) ? fusSpd(W.fus) : 1) : VEH[p.veh].spd) : 1) * (p.mtr > 0 ? 0 : 1) * ccSpeed(p) * (!p.ride ? armSpd(p) : 1) * ((p.gooT > 0 || inGoo(p)) && !inMech(p) && !(!p.ride && armOn(p, AS_SP, 2)) ? BAL.gooSlow : 1); /* (round 53) armour sets: legs / 疾光 stride; 抓地腿甲 ignores mud and goo */ /* (round 41) goo (a guest checks the puddles itself) */ /* (round 38k/l) leg armour */ // (round 34b) standing still while it transforms; (round 38g) staggered / slowed / climbers on it
+  const spd = BAL.pSpeed * (p.bumpT > 0 && groundVeh(p) ? BAL.vehBumpSlow : 1) * (p._swT > W.t && groundVeh(p) ? VS.zk.swarmSlow : 1) /* (round 65) the king's zombies hanging on */ * (W.vs === 'zk' && !p.zk && W.cz && W.cz.length && zkSwampAt(p) ? VS.zk.swampSlow : 1) /* (round 65) 腐沼 (k 6 only slows survivors) */ * (p.down ? 0.22 : 1) * (p.medT > 0 && !p.ride ? 0.45 : 1) * (p.build ? 0.9 : 1) * (inMud(p.x, p.y, p.L) && !(p.ride && VEH[p.veh] && VEH[p.veh].mud) && !(!p.ride && armOn(p, AS_SP, 2)) ? MUD_SLOW : 1) * (p.ride && VEH[p.veh] ? (inMech(p) ? mechOf(p).spd * (p.spinT > 0 ? 1.7 : 1) * (W.fus && fusOf(p) ? fusSpd(W.fus) : 1) : VEH[p.veh].spd) : 1) * (p.mtr > 0 ? 0 : 1) * ccSpeed(p) * (!p.ride ? armSpd(p) : 1) * ((p.gooT > 0 || inGoo(p)) && !inMech(p) && !(!p.ride && armOn(p, AS_SP, 2)) ? BAL.gooSlow : 1); /* (round 53) armour sets: legs / 疾光 stride; 抓地腿甲 ignores mud and goo */ /* (round 41) goo (a guest checks the puddles itself) */ /* (round 38k/l) leg armour */ // (round 34b) standing still while it transforms; (round 38g) staggered / slowed / climbers on it
   const tx = I.mx * k * spd, ty = I.my * k * spd, a = Math.min(1, dt * 14);
   p.vx = lerp(p.vx, tx, a); p.vy = lerp(p.vy, ty, a);
   p.kbx *= Math.max(0, 1 - dt * 6); p.kby *= Math.max(0, 1 - dt * 6);
@@ -757,6 +757,7 @@ function completeUse(p, tgt) {
   const S = SPOTS[B[W.blk[i]].spot]; if (!S || (!S.vanish && W.srch.has(i))) return;
   // containers are gone once searched (new ones turn up at dawn); cars and machines are marked searched
   if (S.vanish) setCell(i, 0, W.slab[i], null, 'loot'); else { W.srch.add(i); W.ver++; emit({ k: 'spot', i, v: 1 }); }
+  p._srT = W.t; /* (round 65) 尸王夜袭: the king hears it */
   if (W.vs === 'duel') { duelSearch(p, Object.keys(SPOTS).find(k => SPOTS[k] === S), wx, wy, wz); return; } /* (round 64) */
   taskAdd('search'); if (!inZone(x, y)) taskAdd('far');
   const got = [];
@@ -1036,6 +1037,7 @@ function killZombie(z, p) {
 function hurtPlayer(p, dmg, src) {
   const sa = src && src.x != null ? r2(Math.atan2(src.y - p.y, src.x - p.x)) : undefined, sm = src && src.k && ZT[src.k] ? 1 : 0; /* (round 42) where the hit came from, and whether it was a zombie's claws — for the claw marks */
   if (p.gone || p.dead || (p.invT || 0) > 0) return; // invT: just respawned
+  if (src && src.kmin && W.vs === 'zk') dmg *= VS.zk.minDmg * (W.phase === 'night' ? VS.zk.minDmgN : 1); /* (round 65) the king's own zombies bite hard */
   if (sm && !inMech(p)) dmg *= 1 + BAL.gear.dmg * gearG(); /* (round 58) armour pressure: zombies hit people harder (mechs have their own control system) */
   if (!inMech(p) && !p.ride && !p.down && armDodge(p) && (src || W.vs !== 'duel') && rand() < armDodge(p) * (PVP_HULL ? VS.dodgeK : 1)) { /* (round 61) the ring / burning can't be dodged */ /* (round 60) halved against a player */ emit({ k: 'dodge', x: r2(p.x), y: r2(p.y), z: r2(p.z) }); return; } /* (round 53) 疾光: dodged */
   if (src && src.k && ZT[src.k] && (ZT[src.k].kaiju || ZT[src.k].elite) && !inMech(p)) dmg *= BAL.bigFoot; // (round 36) kaiju / 能力者 hit people on foot softer (they're tuned against mechs)
@@ -1506,7 +1508,7 @@ function gSpecial(t, x, y, z, p) { if (W.vs === 'duel' && PVP_CTX === -1 && t ==
   emit({ k: 'sfx', n: t === 1 ? 'acid' : 'throw', x, y });
 }
 // which clouds a point is in: bit 1 = slow field, bit 2 = smoke
-function cloudAt(x, y, z) { let m = 0; for (const c of W.cz || []) if (Math.abs(z - c.z) < 1.6 && Math.hypot(x - c.x, y - c.y) < c.r) m |= c.k === 1 || c.k === 4 || c.k === 5 ? 1 : 2; return m; } /* (round 37) k 4 = 毒雾: slows like the slow field (its damage is in stepEvoWorld) */
+function cloudAt(x, y, z) { let m = 0; for (const c of W.cz || []) if (c.k !== 6 && Math.abs(z - c.z) < 1.6 && Math.hypot(x - c.x, y - c.y) < c.r) m |= c.k === 1 || c.k === 4 || c.k === 5 ? 1 : 2; return m; } /* (round 37) k 4 = 毒雾: slows like the slow field (its damage is in stepEvoWorld) */
 function explode(x, y, z, p, R, dmg) { if (W.vs === 'duel' && PVP_CTX === -1) return pvpWrap(p && p.i != null ? p.i : -2, () => explode0(x, y, z, p, R, dmg)); return explode0(x, y, z, p, R, dmg); } /* (round 59) a blast in a duel reaches the other player */
 function explode0(x, y, z, p, R = BAL.nadeR, dmg = BAL.nadeDmg) {
   KSRC = 'nade'; eliteCounter(x, y, R, false);
