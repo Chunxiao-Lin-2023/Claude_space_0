@@ -52,7 +52,7 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   check('Z22 (round 65) 4 = 狂奔冲锋: the king runs fast (way faster than walking), the host charges the cooldown', chg.on && c1.d > Math.min(8, c1.room - 1.5) && ce > 3, JSON.stringify({ chg, c1, ce }));
   // skill 5 尸遁: next to the zombie nearest the aim
   await H.evaluate(() => { W.obj.zq = 150; objChanged(); const z = W.zs.find(z => z.ctl === 1); let m = null; for (let r = 12; r < 24 && !m; r += 2) m = zAround('walker', z.x, z.y, r, r + 2); /* (round 72) 尸遁 reaches 30 now */ m.stun = 99; window.__dz = [m.x, m.y]; });
-  await simWait(H, 0.5); const dz = await H.evaluate(() => window.__dz); await G.evaluate(dz => { window.__dbg.aimAt = () => ({ x: dz[0], y: dz[1], z: 1 }); }, dz);
+  await simWait(H, 0.5); const dz = await H.evaluate(() => window.__dz); await G.evaluate(dz => { window.__dbg.aimAt = () => ({ x: dz[0], y: dz[1], z: 1 }); W.p[ME].aimPt = { x: dz[0], y: dz[1], z: 1 }; }, dz); /* (round 74) the guest page is in the background (no animation frames), so set its aim directly */
   await G.evaluate(() => zkSkill(4, 'down')); await simWait(H, 0.4); const hid = await H.evaluate(() => W.zs.find(z => z.ctl === 1).hidden); await simWait(H, 1.4);
   const dg = await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1); return { x: z.x, y: z.y, hid: z.hidden, ce: W.obj.ce[4] - W.t }; });
   check('Z21 5 尸遁: the king sinks (can\'t be shot) and comes up next to the zombie it aimed at', hid && !dg.hid && Math.hypot(dg.x - dz[0], dg.y - dz[1]) < 2 && dg.ce > 10, JSON.stringify({ hid, dg, dz }));

@@ -21,17 +21,7 @@ const { chromium } = require('playwright');
   }
   check('at the map edge the aim point sits under the cursor (no point far below the map)', res.every(r => r.scr < 40 && r.pz > -0.5), JSON.stringify(res));
   check('the dive ring goes toward the cursor (clamped to its reach)', res.every(r => r.ring && r.dir), JSON.stringify(res));
-  // the models: each form is built, the right one shows, and the signature parts are there
-  const m = []; for (let f = 0; f < 5; f++) { await p.evaluate(() => { W.obj.kfT = 0; }); await p.keyboard.press(String(f + 1)); await p.waitForTimeout(400);
-    m.push(await p.evaluate(f => { const J = KF.forms[f].userData.J; let n = 0; KF.forms[f].traverse(o => { if (o.isMesh) n++; });
-      return { f, vis: KF.forms.map(g => g.visible ? 1 : 0).join(''), meshes: n, heads: J.heads.length, flames: J.flames.length, coin: !!J.coin, horns: f === 0 ? !!J.mane && !!J.tail : null }; }, f)); }
-  check('five forms built, only the current one shown', m.every(r => r.vis === [0, 1, 2, 3, 4].map(i => i === r.f ? 1 : 0).join('')), JSON.stringify(m.map(r => r.vis)));
-  check('饕餮 has its mane and tail, 天狗 burns, 相柳 and 鬼车 have three heads, 金蟾 holds a coin', m[0].horns && m[1].flames >= 15 && m[2].heads === 3 && m[4].heads === 3 && m[3].coin, JSON.stringify(m));
-  check('meshes stay modest (< 400 a form)', m.every(r => r.meshes < 400), m.map(r => r.meshes).join(','));
-  // the snake's cloak fades its glow too
-  await p.evaluate(() => { W.obj.kfT = 0; }); await p.keyboard.press('3'); await p.waitForTimeout(400);
-  const ck = await p.evaluate(async () => { const z = zkKing(); z.ck = 1; await new Promise(r => setTimeout(r, 250)); const J = KF.forms[2].userData.J; const a = J.mats.glow.opacity, b2 = J.mats.skin.opacity; z.ck = 0; W.obj.ck = 0; return { a, b2 }; });
-  check('cloaked: the glow fades with the body', ck.a < 0.5 && ck.b2 < 0.5, JSON.stringify(ck));
+  /* (round 74) the model checks moved to round74.js (the forms were rebuilt) */
   check('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(ok ? 'ALL PASS' : 'SOME FAIL'); await b.close();
 })();

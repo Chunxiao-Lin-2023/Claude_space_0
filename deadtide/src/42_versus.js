@@ -35,6 +35,7 @@ const VS = {
     minDmg: 2, minDmgN: 1.3, /* (round 68) was 1.5 */ swarmSlow: 0.6, swampSlow: 0.45, srchRev: 4, /* (round 65) its own zombies bite ×1.5 (×1.95 at night), grab vehicles (×0.6 speed) and don't let a moving one through; a survivor searching is on the king's map for 4 s */
     blade: { k: 0.7, R: 11, RN: 14, spd: 20, cd: 2.4, w: 0.8 }, /* (round 65) every claw swing also throws a 尸气刃 (70% of the claw) down a line, one every 2.4 s (×0.6 at night) */
     regen: 0.02, regenAfter: 6, shockR: 7, shockStun: 1.5, visDay: 22, visNight: 28, warnR: 22, revealR: 32, fuzzy: 6, aimR: 16, /* (round 64) sees farther; summons land up to 16 away */
+    leap: { R: 8, cd: 3, T: 0.32, stop: 1.6, arc: 0.6 }, /* (round 74) 跃斩: 重爪 with nobody in reach but someone 3–8 cells ahead → it pounces first and claws on landing; every 3 s (×0.6 at night) */
     claw: { dmg: 36, dmgN: 4, cd: 0.6, reach: 3.0, arc: 1.5, bdmg: 140, kb: 6 }, /* (round 64) was 26 / 3 / 0.75 s / reach 1.75: it couldn't hit anyone; (round 72) reach 2.4 → 3.0, arc 1.2 → 1.5 */
     /* (round 72) five forms, each with its own attack (left button) and skill (right button / Space); 1–5 or Q / E switch, 1 s apart.
        who: how it moves ('k' the giant tramples rocks, fences, crates and cars but not walls or doors; 'q' a small beast also slips through doors into buildings; fly: over everything).
@@ -295,6 +296,26 @@ function zkAct(p, v) {
   O.ce[n] = W.t + S.cd * (night ? VS.zk.nightCd : 1); objChanged();
 }
 // host, every step: the king follows its player, claws, lands its leaps, digs; regen; mines; the survivor coming back; who sees whom
+// (round 74) the 尸王's claw swing (was inline in zkTick)
+function zkClawSwing(p, z, O, C, dmg, night) {
+    O.kc = C.cd; z.atk = 0.45; O.atkT = W.t; emit({ k: 'kswipe', x: r2(z.x), y: r2(z.y), z: r2(z.z + 1.4), a: r2(z.face), R: C.reach + 0.4, c: '#d27aff' }); /* (round 72) a big purple slash */ const ca = Math.cos(z.face), sa = Math.sin(z.face); let hit = 0; const amb = O.ck > W.t ? VS.zk.sk[5].amb : 1; if (amb > 1) { O.ck = 0; O.ckOn = 0; z.ck = 0; objChanged(); } /* (round 65) out of the cloak: the first claw ×1.6 */
+    if (W.t >= (O.bc || 0)) { const Bl = VS.zk.blade, R = night ? Bl.RN : Bl.R; O.bc = W.t + Bl.cd * (night ? VS.zk.nightCd : 1); (W.zkb = W.zkb || []).push({ x: z.x + ca * 0.6, y: z.y + sa * 0.6, z: z.z + 1.2, a: z.face, d: 0, R, dmg: dmg * Bl.k }); emit({ k: 'kblade', x: r2(z.x + ca * 0.6), y: r2(z.y + sa * 0.6), z: r2(z.z + 1.2), a: r2(z.face), R, T: r2(R / Bl.spd) }); } /* (round 65) 尸气刃 */
+    for (const s of W.p) { if (s.gone || s.dead || s.zk) continue; const dx = s.x - z.x, dy = s.y - z.y, d = Math.hypot(dx, dy) || 0.01, sz = s.z != null ? s.z : pZ(s);
+      if (d < C.reach + (inMech(s) ? 0.7 : 0) && Math.abs(sz - z.z) < 1.8 && Math.cos(angDiff(z.face, Math.atan2(dy, dx))) > Math.cos(C.arc)) { zkHit(s, dmg * amb, z, dx / d * C.kb, dy / d * C.kb, (O.kn = (O.kn || 0) + 1) % VS.zk.kq === 0); hit++; } } /* (round 64) every 3rd hit throws them off a light vehicle */
+    if (hit) { O.st.hits += hit; emit({ k: 'sfx', n: 'smash', x: z.x, y: z.y }); }
+    const fx = Math.floor(z.x + ca * 0.95), fy = Math.floor(z.y + sa * 0.95);
+    if (inMap(fx, fy)) for (const L of [z.L, z.L + 1]) { if (L >= ML) continue; const i = ci(fx, fy, L); if (W.blk[i] && B[W.blk[i]].brk) { damageCell(i, C.bdmg * (W.D.dmg || 1)); emit({ k: 'bash', i, z: 'brute' }); hit++; break; } }
+  }
+// (round 74) 跃斩: nobody in claw reach, but a survivor 3–8 cells ahead (within ±0.6 rad of where it faces): pounce at them; the claw comes on landing
+function zkPounce(p, z, O, night) {
+  const Lp = VS.zk.leap, C = VS.zk.claw; if ((O.lsC || 0) > W.t || O.ls) return false; let tg = null, td = 1e9;
+  for (const s of W.p) { if (s.gone || s.dead || s.zk) continue; const dx = s.x - z.x, dy = s.y - z.y, d = Math.hypot(dx, dy), sz = s.z != null ? s.z : pZ(s);
+    if (d < C.reach + (inMech(s) ? 0.7 : 0) && Math.abs(sz - z.z) < 1.8 && Math.cos(angDiff(z.face, Math.atan2(dy, dx))) > Math.cos(C.arc)) return false; /* someone's in reach: just claw */
+    if (d <= Lp.R && Math.abs(sz - z.z) < 2.6 && Math.abs(angDiff(z.face, Math.atan2(dy, dx))) < Lp.arc && d < td) { td = d; tg = s; } }
+  if (!tg) return false; const a = Math.atan2(tg.y - z.y, tg.x - z.x), go = Math.max(0, td - Lp.stop), v = go * 5 / (1 - Math.exp(-5 * Lp.T)); /* kingMove bleeds the shove off at 5 / s */
+  knock(p, Math.cos(a) * v, Math.sin(a) * v); p.aim = a; z.face = a; O.ls = W.t + Lp.T; O.lsC = W.t + Lp.cd * (night ? VS.zk.nightCd : 1); O.kc = Lp.T + 0.05; objChanged();
+  emit({ k: 'kleap', x: r2(z.x), y: r2(z.y), z: r2(z.z), x2: r2(z.x + Math.cos(a) * go), y2: r2(z.y + Math.sin(a) * go) }); emit({ k: 'sfx', n: 'mswing', x: z.x, y: z.y }); return true;
+}
 // (round 72) the form's left-button attack (not the 尸王's claw, which zkTick does itself)
 function zkLmb(p, z, O, dmg, night) {
   const f = O.kf | 0, F = VS.zk, ca = Math.cos(z.face), sa = Math.sin(z.face), live = q => !q.gone && !q.dead && !q.zk, sz = q => q.z != null ? q.z : pZ(q);
@@ -359,15 +380,8 @@ function zkTick(dt) {
   O.kc -= dt;
   const C = VS.zk.claw, D = (W.D.dmg || 1) * (night ? VS.zk.nightClaw : zkLv() < 1 ? VS.zk.day0Claw : VS.zk.dayClaw), dmg = (C.dmg + C.dmgN * zkLv()) * D;
   if (p.inp.fire && O.kc <= 0 && !O.dg && !(O.kst > W.t) && (O.kf | 0) !== 0) zkLmb(p, z, O, dmg, night); /* (round 72) the other forms' attacks */
-  else if (p.inp.fire && O.kc <= 0 && !(p.jz > 0.3) && !O.dg && !(O.kst > W.t)) {
-    O.kc = C.cd; z.atk = 0.45; O.atkT = W.t; emit({ k: 'kswipe', x: r2(z.x), y: r2(z.y), z: r2(z.z + 1.4), a: r2(z.face), R: C.reach + 0.4, c: '#d27aff' }); /* (round 72) a big purple slash */ const ca = Math.cos(z.face), sa = Math.sin(z.face); let hit = 0; const amb = O.ck > W.t ? VS.zk.sk[5].amb : 1; if (amb > 1) { O.ck = 0; O.ckOn = 0; z.ck = 0; objChanged(); } /* (round 65) out of the cloak: the first claw ×1.6 */
-    if (W.t >= (O.bc || 0)) { const Bl = VS.zk.blade, R = night ? Bl.RN : Bl.R; O.bc = W.t + Bl.cd * (night ? VS.zk.nightCd : 1); (W.zkb = W.zkb || []).push({ x: z.x + ca * 0.6, y: z.y + sa * 0.6, z: z.z + 1.2, a: z.face, d: 0, R, dmg: dmg * Bl.k }); emit({ k: 'kblade', x: r2(z.x + ca * 0.6), y: r2(z.y + sa * 0.6), z: r2(z.z + 1.2), a: r2(z.face), R, T: r2(R / Bl.spd) }); } /* (round 65) 尸气刃 */
-    for (const s of W.p) { if (s.gone || s.dead || s.zk) continue; const dx = s.x - z.x, dy = s.y - z.y, d = Math.hypot(dx, dy) || 0.01, sz = s.z != null ? s.z : pZ(s);
-      if (d < C.reach + (inMech(s) ? 0.7 : 0) && Math.abs(sz - z.z) < 1.8 && Math.cos(angDiff(z.face, Math.atan2(dy, dx))) > Math.cos(C.arc)) { zkHit(s, dmg * amb, z, dx / d * C.kb, dy / d * C.kb, (O.kn = (O.kn || 0) + 1) % VS.zk.kq === 0); hit++; } } /* (round 64) every 3rd hit throws them off a light vehicle */
-    if (hit) { O.st.hits += hit; emit({ k: 'sfx', n: 'smash', x: z.x, y: z.y }); }
-    const fx = Math.floor(z.x + ca * 0.95), fy = Math.floor(z.y + sa * 0.95);
-    if (inMap(fx, fy)) for (const L of [z.L, z.L + 1]) { if (L >= ML) continue; const i = ci(fx, fy, L); if (W.blk[i] && B[W.blk[i]].brk) { damageCell(i, C.bdmg * (W.D.dmg || 1)); emit({ k: 'bash', i, z: 'brute' }); hit++; break; } }
-  }
+  else if (p.inp.fire && O.kc <= 0 && !(p.jz > 0.3) && !O.dg && !(O.kst > W.t)) { if (!zkPounce(p, z, O, night)) zkClawSwing(p, z, O, C, dmg, night); }
+  if (O.ls && W.t >= O.ls) { O.ls = 0; objChanged(); if ((O.kf | 0) === 0 && !O.dg) zkClawSwing(p, z, O, C, dmg, night); } /* (round 74) 跃斩 lands: the claw */
   const live = q => !q.gone && !q.dead && !q.zk, sz = q => q.z != null ? q.z : pZ(q);
   // (round 65) 隐身: a hit shows it (hurtZombie clears z.ck) and ends it; 腐沼 hurts whoever stands in it
   if ((O.kf | 0) === 2 && !O.dg && W.t - (O.hitT || -99) > 1.5 && W.t - (O.atkT || -99) > 1.5) { if (!(O.ck > W.t)) objChanged(); O.ck = W.t + 0.4; O.ckOn = 1; z.ck = 1; } /* (round 72) 毒蛇: still for 1.5 s (no biting, not hit) → it melts into the ground */

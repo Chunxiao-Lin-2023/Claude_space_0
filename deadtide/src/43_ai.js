@@ -261,7 +261,7 @@ function aiKing(p, A, dt) {
   aiKingForm(p, A, s, d, sees, night); const f = O.kf | 0;
   if (sees && A.seen > K.react) { /* (round 72) this form's attack: claws (+ 尸气刃) / bites / fangs up close, the tongue at range, the dive from the air */
     const a = Math.atan2(s.y - z.y, s.x - z.x) + (AIR() - 0.5) * K.err, rng = f === 0 ? (night ? VS.zk.blade.RN : VS.zk.blade.R) - 0.5 : f === 1 ? VS.zk.bite.reach + 0.6 : f === 2 ? VS.zk.fang.reach + 0.4 : f === 3 ? VS.zk.sk[2].R - 2 : VS.zk.dive.R + 1;
-    if (d < rng && !(f === 3 && !night && s.hp > s.maxHp * 0.5)) { p.aim = a; p.aimPt = { x: s.x, y: s.y, z: aiZ(s) }; I.fire = f !== 0 || d < VS.zk.claw.reach + 0.8 || W.t >= (O.bc || 0) ? 1 : 0; } } /* by day it doesn't reel you in with the tongue until you're hurt */
+    if (d < rng && !(f === 3 && !night && s.hp > s.maxHp * 0.5)) { p.aim = a; p.aimPt = { x: s.x, y: s.y, z: aiZ(s) }; I.fire = f !== 0 || d < VS.zk.claw.reach + 0.8 || W.t >= (O.bc || 0) || (d < VS.zk.leap.R && W.t >= (O.lsC || 0)) ? 1 : 0; /* (round 74) 跃斩 */ } } /* by day it doesn't reel you in with the tongue until you're hurt */
   if (A.flee > W.t && !s.dead) { const ax = z.x - s.x, ay = z.y - s.y, dd = Math.hypot(ax, ay) || 1; aiStep(p, ax / dd, ay / dd); if (!I.fire) p.aim = Math.atan2(p.inp.my, p.inp.mx); return; }
   if (sees && d < 1.6) { if (!I.fire) p.aim = Math.atan2(s.y - z.y, s.x - z.x); return; }
   if (!night && sees && s.hp > s.maxHp * 0.5 && d < 9) { const ax = z.x - s.x, ay = z.y - s.y, dd = Math.hypot(ax, ay) || 1; aiStep(p, ax / dd, ay / dd); return; } /* by day: harass from blade range, close in once it's hurt */

@@ -1236,3 +1236,31 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
   - Fix 1: `rayWorld` only stops when the ray is off the map and heading away.
   - Fix 2: `aimPick` falls back to the ground plane when nothing was hit.
 - Test: `round73.js`.
+
+## Round 74 — the forms built like the 神兽; 跃斩; holding the 太刀 properly
+- (The user: the forms are better but built differently from the 神兽 at the root, so build them the same way. The slow 尸王 form with only a close-range claw can't hit anyone. The king's claws and 赤刃's sword look wrong: specifically where the talons point and how they sit, and how the sword is held and angled in the hand.)
+- **Models** (`54b_king.js`, rewritten on the 59_evo_draw toolkit):
+  - Each body is sculpted once from SDF primitives (`bxSculpt`, cached as `BX.geo.kf0…kf4`) and skinned (`bxSkin`) to a rig.
+  - Rigs: 饕餮 `KB0` (18 bones), 天狗 `KB1` (18), 金蟾 `KB3` (10), 鬼车 `KB4` (7: body, three necks, three heads).
+  - 相柳 is a `bxTube` body with a fin strip, plus three tube necks re-laid every frame and three sculpted heads.
+  - Look: PBR `bxStd` materials, vertex colours, and a pulsing `glow` attribute: purple cracks on the 饕餮, fire markings on the 天狗, runes on the 鬼车, the Big Dipper on the 金蟾.
+  - Strands (`bxStrand`): horns, tusks, talons, whiskers, flame manes, crests. 鬼车 wings are `bxFeather` fans; its tail plumes are ribbons.
+  - Attachments: a bronze taotie mask (its own sculpt) and pauldrons; an extruded coin with a square hole.
+  - Animation is driven through bones in `kfTick0…4`.
+  - Loading: the current form is built on first draw; the others are built 0.7 s later, 0.5 s apart.
+  - Sculpt time in headless Chromium: 饕餮 1.1 s, 天狗 0.4 s, 金蟾 0.37 s, 鬼车 0.16 s, 相柳 0.05 s.
+  - Cloak now fades every material of the form (`R.userData.mats`).
+- **Talons**: at rest the 饕餮's arms hang a little bent, wrists curled (talons down and forward). Before, the forearms were held out and the talons pointed up like a brush.
+  - Swing: the wrist cocks back (talons up) on the wind-up, then the talons lead down across on the slash.
+  - The arms alternate per swing; the roar flings them wide.
+- **跃斩** (`VS.zk.leap {R 8, cd 3, T 0.32, stop 1.6, arc 0.6}`, `zkPounce`): the 尸王's claw with nobody in reach, but a survivor 3–8 cells ahead (±0.6 rad), pounces first.
+  - The pounce is a host `knock` sized to stop 1.6 short; the claw (`zkClawSwing`, split out of zkTick) lands when `O.ls` expires.
+  - Cooldown 3 s (×0.6 at night). `kleap` fx: dust, a purple streak, a landing ring.
+  - The model hops (`C.leap`). The AI king fires when the pounce is ready within 8.
+- **赤刃's 太刀**: the katana's angles were fixed numbers in the forearm's frame, so with the arm raised the guard pointed the blade backwards. Each pose's `kz` / `kx` is now solved from that pose's arm angles (shoulder, elbow, abduction, chest twist) for a target blade direction:
+  - 中段 guard: tip forward and up; the chest turns −0.35 so the right hand comes to the middle and the left hand closes on the pommel. The left arm's abduction had been outward; it is now inward.
+  - 袈裟斩: up over the right shoulder → down across to the left. 横斩: level from back right → round to front left. 唐竹割: straight up → straight down.
+  - 血振り flick, then down behind the back into the scabbard.
+  - The scabbard is slung across the back (hilt up over the right shoulder, the end at the left hip); it used to run through the body.
+- Test fix: round60's Z21 set the guest's aim through `__dbg.aimAt`, but the guest page gets no animation frames in the background, so its `aimPt` never updated. It is now set directly.
+- Test: `round74.js`. round73 keeps the edge-aim checks.
