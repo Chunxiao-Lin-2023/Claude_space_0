@@ -68,7 +68,9 @@ function aiCheck(g, e, text, orig) {
   /* 认罪：剧本自己的说法（比如《病毒》是“帖子是我发的”）+ 通用的“人是我杀的”都拦 */
   if (e.who === sc.killer) for (const re of [sc.confess, CONFESS0]) if (re && re.test(text) && !re.test(orig)) return '认罪';
   if (e.k === 'ask' && !/[？?]/.test(text)) return '提问没有问号';
-  if (e.free) { if (times(text).size) return '编造时间'; if (/我(可|也|从来|根本|压根|又|都)?(没|没有|不|从没|从来没)(有|去|见|看|拿|碰|杀|动|进|出|在)|我(有|见过|看到|去过|拿过)/.test(text)) return '自由回答里不许承认或否认事实'; }
+  if (e.free) { if (times(text).size) return '编造时间';
+    /* 剧本外问题：不许借机讲别人（Claude 曾编出“小妹今早给老爷熬粥”这种事）。问题里提到的人可以 */
+    for (const r of sc.suspects.concat([sc.victimId])) { const R2 = sc.roles[r] || {}, ws = [R2.name, ...(R2.alias || [])].concat(r === sc.victimId ? [sc.victim, ...(sc.victimAlias || [])] : []).filter(w => w && w.length > 1); if (r !== e.who && ws.some(w => text.includes(w) && !(e.q || '').includes(w))) return '自由回答提到了别人'; } if (/我(可|也|从来|根本|压根|又|都)?(没|没有|不|从没|从来没)(有|去|见|看|拿|碰|杀|动|进|出|在)|我(有|见过|看到|去过|拿过)/.test(text)) return '自由回答里不许承认或否认事实'; }
   return null;
 }
 const CONFESS0 = /(是我|我)(杀|害死|毒死|下的手|下的毒|干的|捅|勒死|刺死|捂死)|人是我/;
@@ -80,7 +82,7 @@ async function voiceOne(g, e) {
     '别人问了你一个问题，这个问题你没有可以说的东西。你要用这个人物的口吻回一句话：回应这个问题本身（表态、反问、把话推回去、说这不关自己的事、让对方去问别人都行），听起来像真人在对话。',
     '【硬性规则】',
     '1. 不说任何事实：不承认也不否认任何事（不说“我没有…”“我有…”“我见过/没见过…”“我去过/没去过…”），不提时间、地点、物品、线索。',
-    '2. 不提没出现在“已公开信息”里的人名和东西。' + (e.who === sc.killer ? '你绝不承认自己是' + (sc.crimeWord || '凶手') + '。' : ''),
+    '2. 不提别的人物（除非对方问题里提到了），不讲任何人做过什么。' + (e.who === sc.killer ? '你绝不承认自己是' + (sc.crimeWord || '凶手') + '。' : ''),
     '3. 不提 AI、模型、游戏、剧本、玩家；只用中文；不写旁白。',
     '4. 最多 30 个字，一两句话。',
     `人物自我介绍（只用来把握语气）：${R.intro}`
