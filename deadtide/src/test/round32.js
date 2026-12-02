@@ -31,7 +31,7 @@ const { chromium } = require('playwright');
   // a room from a save: the start / world messages the guest gets
   s = await p.evaluate(() => { const sent = []; const keep = window.netSendCtl; window.netSendCtl = m => sent.push(m); saveGame(true); const n = SLOT, S = loadSlot(n);
     NET.guestName = '小青'; startGame(1, ['a', 'b'], 'normal', 0, 'siege', 'town'); W.p.push(W.p[1] || mkPlayer(1, '小青')); hostFromSave(S, n); window.netSendCtl = keep;
-    const st = sent.find(m => m.t === 'start'), ws = sent.find(m => m.t === 'wsync'); return { start: st && st.seed === S.seed && st.mode === S.mode, world: ws && ws.g && ws.g.length === 5, me: ws && ws.me, perk: W.perk && W.perk.hp, slot: SLOT === n }; });
+    const st = sent.find(m => m.t === 'start'), ws = sent.find(m => m.t === 'wsync'); return { start: st && st.seed === S.seed && st.mode === S.mode, world: ws && ws.g && (ws.g.length === 5 || Array.isArray(ws.g.d)), /* (round 64) a diff against the generated map */ me: ws && ws.me, perk: W.perk && W.perk.hp, slot: SLOT === n }; });
   check('opening a room from a save sends the saved seed / mode, then the built world and where the teammate stands; the host carries on the save', s.start && s.world && s.me && s.perk === 1 && s.slot, JSON.stringify(s));
   check('no page errors', !errs.length, errs.slice(0, 3).join(' | '));
   console.log(ok ? 'ALL PASS' : 'SOME FAIL'); await b.close();

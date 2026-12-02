@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
     // a flat open spot with room
     let S = null; for (let k = 0; k < 40000 && !S; k++) { const x = 20 + Math.floor(Math.random() * (MW - 40)), y = 20 + Math.floor(Math.random() * (MH - 40)), L = gAt(x, y); let okk = true; for (let dx = -2; dx <= 9 && okk; dx++) for (let dy = -1; dy <= 1 && okk; dy++) if (gAt(x + dx, y + dy) !== L || !openCell(x + dx, y + dy, 2) || skyTop(x + dx + 0.5, y + dy + 0.5) !== L) okk = false; if (okk) S = [x, y, L]; }
     const mechV = { gale: 1, edge: 2, worker: 3, bastion: 4, falcon: 5, howitzer: 6, thunder: 7 };
-    const setup = (p, c) => { p.dead = false; p.down = false; p.ride = false; p.mform = 0; p.mtr = 0; p.mfly = false; p.evoOn = false; p.armW = [-1, -1, -1]; p.jmp = null; p.dash = null; duelKit(p, false); p.invT = 0; p.hitAt = -99; p.burnT = 0; p.kbx = p.kby = 0; p.mh = []; p.bat = BAL.mechBat; p.reloadT = 0; p.alt = 0;
+    const setup = (p, c) => { p.dead = false; p.down = false; p.ride = false; p.mform = 0; p.mtr = 0; p.mfly = false; p.evoOn = false; p.armW = [-1, -1, -1]; p.jmp = null; p.dash = null; p.owned = WPN.map(() => 1); p.ammo = WPN.map((w) => w.mag * 20); p.vehs = VMASK; p.arm = 511; W.obj.mc = [1, 1]; /* (round 64) everything is looted now */ duelKit(p, false); p.invT = 0; p.hitAt = -99; p.burnT = 0; p.kbx = p.kby = 0; p.mh = []; p.bat = BAL.mechBat; p.reloadT = 0; p.alt = 0;
       if (c.arm != null) doAct(p, 'armset', c.arm);
       if (c.gun != null) { p.wpn = c.gun; p.mag[c.gun] = magCap(c.gun); }
       if (c.veh) { p.veh = c.veh; p.ride = true; if (VEH[c.veh].fly) { p.alt = 1; } }
@@ -41,9 +41,9 @@ const { chromium } = require('playwright');
   }, { T: 20 });
   let ok = true; const check = (n, c, v) => { console.log((c ? 'PASS ' : 'FAIL ') + n, v == null ? '' : v); if (!c) ok = false; };
   console.log(JSON.stringify(res));
-  check('no one-shots: 千臂 rifle on foot, 千臂 crossbow on a 千臂 player, 疾风 drones, a 千臂 gyro all take ≥ 2.2 s', ['步枪+千臂 → 步行', '弩+千臂 → 千臂整套', '疾风技能 → 步行', '旋翼机+千臂 → 步行'].every(k => res[k] != null && res[k] >= 2.2), '');
-  check('a tank can be beaten (by a 千臂 rifle within 8 s, by another tank within 14 s)', res['步枪+千臂 → 坦克'] != null && res['步枪+千臂 → 坦克'] <= 8 && res['坦克炮 → 坦克'] != null && res['坦克炮 → 坦克'] <= 14, '');
-  check('mech against mech takes 8–14 s; 铁卫 can be beaten within 20 s', res['疾风 → 疾风机甲'] >= 8 && res['疾风 → 疾风机甲'] <= 14 && res['步枪+千臂 → 铁卫机甲'] != null && res['步枪+千臂 → 铁卫机甲'] <= 20, '');
+  check('no one-shots: 千臂 rifle on foot, 千臂 crossbow on a 千臂 player, 疾风 drones, a 千臂 gyro all take ≥ 2 s (round 64: no cap, more health)', ['步枪+千臂 → 步行', '弩+千臂 → 千臂整套', '疾风技能 → 步行', '旋翼机+千臂 → 步行'].every(k => res[k] != null && res[k] >= 2), '');
+  check('a tank can be beaten (by a 千臂 rifle within 8 s, by another tank within 18 s)', res['步枪+千臂 → 坦克'] != null && res['步枪+千臂 → 坦克'] <= 8 && res['坦克炮 → 坦克'] != null && res['坦克炮 → 坦克'] <= 18, '');
+  check('mech against mech takes 10–16 s; 铁卫 can be beaten within 20 s', res['疾风 → 疾风机甲'] >= 10 && res['疾风 → 疾风机甲'] <= 16 && res['步枪+千臂 → 铁卫机甲'] != null && res['步枪+千臂 → 铁卫机甲'] <= 20, '');
   check('no page errors', !errs.length, errs.slice(0, 2).join(' | ')); console.log(ok ? 'ALL PASS' : 'SOME FAILED');
   await b.close();
 })();

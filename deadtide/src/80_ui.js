@@ -186,7 +186,7 @@ function hudTick(dt) {
   // players
   $('pcards').innerHTML = W.p.map(p => {
     const kz = p.zk ? zkKing() : null; if (p.zk) return `<div class="pbar zk${p.i === ME ? '' : ' small'}"><div class="nm"><span>👑 ${p.name}${p.i === ME ? '（你）' : ''}</span><i>${kz ? '尸王 ' + Math.ceil(kz.hp / kz.max * 100) + '%' : '复活中'}</i></div><div class="bar"><i style="width:${kz ? 100 * kz.hp / kz.max : 0}%;background:#a85ad8"></i></div></div>`; /* (round 59) */
-    const st = p.gone ? '已离开' : p.dead ? (W.vs === 'duel' ? '复活中 ' + Math.max(0, Math.ceil(p.downT)) + 's' : '阵亡') : p.down ? '倒地 ' + Math.ceil(p.downT) + 's' : Math.ceil(p.hp);
+    const st = p.gone ? '已离开' : p.dead ? (W.vs === 'duel' ? '复活中 ' + Math.max(0, Math.ceil(p.downT)) + 's' : '阵亡') : p.down ? '倒地 ' + Math.ceil(p.downT) + 's' : !vsSeeP(p) ? '看不见' : Math.ceil(p.hp); if (!vsSeeP(p) && !p.dead) return `<div class="pbar p${p.i % 2} small"><div class="nm"><span>${p.name}</span><i>${st}</i></div><div class="bar"><i style="width:0%"></i></div></div>`; /* (round 64) a hidden opponent: no health shown */
     return `<div class="pbar p${p.i % 2}${p.i === ME ? '' : ' small'}"><div class="nm"><span>${p.name}${p.i === ME && W.p.length > 1 ? '（你）' : ''}</span><i>${st}</i></div><div class="bar"><i style="width:${p.dead || p.gone ? 0 : p.down ? 100 * p.downT / BAL.downTime : 100 * p.hp / p.maxHp}%;${p.down ? 'background:#7a2a24' : ''}"></i></div></div>`;
   }).join('');
   const wi = me.down ? 0 : me.wpn, w = WPN[wi];
@@ -524,20 +524,21 @@ function toggleBigMap(force) {
   sfx('click');
 }
 function drawBigMap() {
-  const cv = $('bigmapC'); if (!cv || !MM.base) return; const g = cv.getContext('2d'), S = cv.width / MW, R = CAM.yaw;
-  const rot = (x, y) => { const cx = cv.width / 2, cy = cv.height / 2, dx = x * S - cx, dy = y * S - cy; return [cx + dx * Math.cos(R) - dy * Math.sin(R), cy + dx * Math.sin(R) + dy * Math.cos(R)]; };
+  const cv = $('bigmapC'); if (!cv || !MM.base) return; const me0 = W.p[ME], fc = me0 ? (me0.zk && zkKing() ? zkKing() : me0) : { x: CAM.tx, y: CAM.ty };
+  const V = mapWin(UI.bmAll ? MW : 280, fc.x, fc.y), g = cv.getContext('2d'), S = cv.width / V.n, R = CAM.yaw, X = x => (x - V.ox) * S, Y = y => (y - V.oy) * S, inV = (x, y, m = 0) => x >= V.ox - m && y >= V.oy - m && x <= V.ox + V.n + m && y <= V.oy + V.n + m; /* (round 64) 280 cells round you on the 480 maps; 全图 shows all of it */
+  const rot = (x, y) => { const cx = cv.width / 2, cy = cv.height / 2, dx = X(x) - cx, dy = Y(y) - cy; return [cx + dx * Math.cos(R) - dy * Math.sin(R), cy + dx * Math.sin(R) + dy * Math.cos(R)]; };
   g.save(); g.clearRect(0, 0, cv.width, cv.height);
   g.translate(cv.width / 2, cv.height / 2); g.rotate(R); g.translate(-cv.width / 2, -cv.height / 2);
-  g.imageSmoothingEnabled = false; g.globalAlpha = 0.85; g.drawImage(MM.base, 0, 0, cv.width, cv.height); g.globalAlpha = 1;
-  TOWN_HOUSES.forEach(([x0, y0, x1, y1, st, t]) => { const c = (BTYPE[t] || ['', '#888'])[1]; g.fillStyle = c; g.globalAlpha = 0.8; g.fillRect(x0 * S, y0 * S, (x1 - x0 + 1) * S, (y1 - y0 + 1) * S); g.globalAlpha = 1; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 1.5; g.strokeRect(x0 * S, y0 * S, (x1 - x0 + 1) * S, (y1 - y0 + 1) * S); });
-  if (!modeDef().anyBuild) g.strokeStyle = 'rgba(255,207,107,.8)', g.lineWidth = 2, g.strokeRect((W.radio.x - BUILD_R) * S, (W.radio.y - BUILD_R) * S, (BUILD_R * 2 + 1) * S, (BUILD_R * 2 + 1) * S);
-  g.fillStyle = 'rgba(127,211,107,.85)'; g.fillRect((W.radio.x - 6) * S, (W.radio.y - 5) * S, 13 * S, 11 * S);
-  for (let i = 0; i < NC; i++) { const b = W.blk[i]; if (b !== 25 && b !== 38) continue; g.fillStyle = W.srch.has(i) ? '#4a4a4a' : b === 38 ? '#e05a5a' : '#c8ccd0'; g.fillRect(cx_(i) * S - 2, cy_(i) * S - 2, 4, 4); }
-  g.fillStyle = '#ff3b2f'; for (const z of W.zs) if (zSeen(z)) g.fillRect(z.x * S - 2, z.y * S - 2, 4, 4); /* (round 34d) only what someone can see */
+  g.imageSmoothingEnabled = false; g.globalAlpha = 0.85; g.drawImage(MM.base, V.ox, V.oy, V.n, V.n, 0, 0, cv.width, cv.height); g.globalAlpha = 1;
+  TOWN_HOUSES.forEach(([x0, y0, x1, y1, st, t]) => { if (!inV(x0, y0, 30)) return; const c = (BTYPE[t] || ['', '#888'])[1]; g.fillStyle = c; g.globalAlpha = 0.8; g.fillRect(X(x0), Y(y0), (x1 - x0 + 1) * S, (y1 - y0 + 1) * S); g.globalAlpha = 1; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 1.5; g.strokeRect(X(x0), Y(y0), (x1 - x0 + 1) * S, (y1 - y0 + 1) * S); });
+  if (!modeDef().anyBuild) g.strokeStyle = 'rgba(255,207,107,.8)', g.lineWidth = 2, g.strokeRect(X(W.radio.x - BUILD_R), Y(W.radio.y - BUILD_R), (BUILD_R * 2 + 1) * S, (BUILD_R * 2 + 1) * S);
+  g.fillStyle = 'rgba(127,211,107,.85)'; g.fillRect(X(W.radio.x - 6), Y(W.radio.y - 5), 13 * S, 11 * S);
+  if (W.vs !== 'duel') for (let L = 0; L < 3; L++) for (let y = V.oy; y < V.oy + V.n; y++) for (let x = V.ox; x < V.ox + V.n; x++) { const i = ci(x, y, L), b = W.blk[i]; if (b !== 25 && b !== 38) continue; g.fillStyle = W.srch.has(i) ? '#4a4a4a' : b === 38 ? '#e05a5a' : '#c8ccd0'; g.fillRect(X(x) - 2, Y(y) - 2, 4, 4); } /* (round 64) duel: no loot hints on the map */
+  g.fillStyle = '#ff3b2f'; for (const z of W.zs) if (zSeen(z)) g.fillRect(X(z.x) - 2, Y(z.y) - 2, 4, 4); /* (round 34d) only what someone can see */
   g.restore();
   // labels and players upright on top
   g.font = '600 13px ' + getComputedStyle(document.body).fontFamily; g.textAlign = 'center'; g.textBaseline = 'middle';
-  TOWN_HOUSES.forEach(([x0, y0, x1, y1, st, t]) => { const [px, py] = rot((x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2), lab = (BTYPE[t] || [t])[0] + (st > 1 ? ' ' + st + '层' : ''); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(lab, px, py); g.fillStyle = '#fff'; g.fillText(lab, px, py); });
+  TOWN_HOUSES.forEach(([x0, y0, x1, y1, st, t]) => { if (!inV((x0 + x1) / 2, (y0 + y1) / 2) || (V.n > 300 && (x1 - x0) * (y1 - y0) < 200)) return; const [px, py] = rot((x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2), lab = (BTYPE[t] || [t])[0] + (st > 1 ? ' ' + st + '层' : ''); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(lab, px, py); g.fillStyle = '#fff'; g.fillText(lab, px, py); });
   for (const m of modeMarks()) { const [px, py] = rot(m.x, m.y); g.fillStyle = m.c; g.strokeStyle = 'rgba(0,0,0,.8)'; g.lineWidth = 2;
     if (m.r) { g.globalAlpha = 0.25; g.beginPath(); g.arc(px, py, m.r * S, 0, 7); g.fill(); g.globalAlpha = 1; g.beginPath(); g.arc(px, py, m.r * S, 0, 7); g.strokeStyle = m.c; g.stroke(); }
     else { g.beginPath(); g.arc(px, py, 7, 0, 7); g.fill(); g.stroke(); if (m.ring) { g.beginPath(); g.arc(px, py, m.ring * S, 0, 7); g.strokeStyle = m.c; g.stroke(); } }
@@ -563,9 +564,9 @@ function mapThumb(id, cv) { // a little rendered overview of the map (generated 
   const paint = () => { const img = MAPTHUMB[id]; if (img) { const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, cv.width, cv.height); } };
   if (MAPTHUMB[id]) return paint();
   setTimeout(() => {
-    const keep = MAP_ID; setMap(id); const m = genMap(31337); const c = document.createElement('canvas'); c.width = MW; c.height = MH; const g = c.getContext('2d');
-    const MC = Object.assign({ [TT.grass]: '#55733e', [TT.hill]: '#7a8a5a', [TT.dirt]: '#6e5a42', [TT.road]: '#3c3d40', [TT.sand]: '#8a7f5a', [TT.forest]: '#3c5530', [TT.water]: '#2a6a86', [TT.mud]: '#4a3b2a', [TT.meadow]: '#6a8440', [TT.rocky]: '#6e6c62' }, MAPDEF.mc || {});
-    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { g.fillStyle = MC[m.tt[y * MW + x]] || '#555'; if (m.G[y * MW + x] >= 1) g.fillStyle = MC[TT.hill]; g.fillRect(x, y, 1, 1); }
+    const keep = MAP_ID; setMap(id); const m = genMap(31337);
+    const MC = MM_COL(), P = {}; for (const k in MC) P[k] = hexRGBA(MC[k]); const hl = P[TT.hill], def = hexRGBA('#555555');
+    const c = pixCanvas(MW, MH, (x, y) => m.G[y * MW + x] >= 1 ? hl : P[m.tt[y * MW + x]] != null ? P[m.tt[y * MW + x]] : def), g = c.getContext('2d'); /* (round 64) */
     for (const [x0, y0, x1, y1, st, t] of TOWN_HOUSES) { g.fillStyle = (BTYPE[t] || ['', '#888'])[1]; g.fillRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1); }
     g.fillStyle = '#7fd36b'; g.fillRect(RADIO_XY[0] - 6, RADIO_XY[1] - 5, 13, 11);
     setMap(keep); MAPTHUMB[id] = c; paint();
@@ -641,6 +642,7 @@ function initUI() {
   $('modeBtn').onclick = () => { sfx('click'); openModeSel(); }; $('lModeBtn').onclick = () => { sfx('click'); openModeSel(); }; $('msOk').onclick = () => { sfx('click'); closeModeSel(); }; uiModeLbl();
   $('mini').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); toggleBigMap(true); });
   $('bigmap').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); toggleBigMap(false); });
+  $('bmAll').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); UI.bmAll = !UI.bmAll; $('bmAll').textContent = UI.bmAll ? '看附近' : '看全图'; drawBigMap(); }); /* (round 64) */
   // (round 36d) phones: the task pill moves to the left column under the health card; the top centre keeps one line (the night + the ready button)
   { const mq = window.matchMedia('(pointer:coarse) and (max-height:500px)'), place = () => { const t = $('tasks'); UI.phoneTop = mq.matches; if (!t) return; if (mq.matches) { if (t.parentNode !== $('hTL')) $('hTL').insertBefore(t, $('pcards').nextSibling); } else if (t.parentNode !== $('hTC')) $('hTC').insertBefore(t, $('readyBtn')); };
     place(); if (mq.addEventListener) mq.addEventListener('change', place); }

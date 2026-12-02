@@ -45,7 +45,7 @@ const TK = TitleKit.create({
       try {
         code = code.replace(/\s+/g, ''); if (!code.startsWith('DTS1')) return '存档码应以 DTS1 开头';
         const raw = decodeURIComponent(escape(atob(code.slice(4)))), S = JSON.parse(raw);
-        if (!S || S.v !== SAVE_V || S.mw !== MW || !S.g) return '这个存档码来自旧版本，读不了';
+        if (!S || S.v !== SAVE_V || !saveMwOk(S) || !S.g) return '这个存档码来自旧版本，读不了';
         const n = freeSlot(); if (!n) return '5 个存档位都满了，先删掉一个再导入';
         localStorage.setItem(SKEY + slotKey(n), raw); return { ok: true, msg: '已导入到存档 ' + n + '：' + saveLabel(S) };
       } catch (e) { return '存档码无法识别'; }

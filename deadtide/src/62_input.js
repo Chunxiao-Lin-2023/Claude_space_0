@@ -533,18 +533,19 @@ const zAlive = z => z && z.hp > 0 && aimZs().includes(z);
 function touchAutoAim(me, dirx, diry, any, cur) {
   const [sx, sy, sz] = shoulder(me); let best = null, bs = 1e9, cs = 1e9;
   const AS = assistLv(), wi = me.down ? 0 : me.wpn, range = WPN[wi].range * AS.range, a0 = Math.atan2(diry, dirx), vl = viewL();
-  if (!AS.range) return { x: sx + dirx * 6, y: sy + diry * 6, z: sz, auto: 1 };
+  const au = W.vs === 'duel' ? 0 : 1; /* (round 64) a duel: never 'auto' — a mech shoots where you point, no smart aim on the host */
+  if (!AS.range || (any && AS.noAny)) return { x: sx + dirx * 6, y: sy + diry * 6, z: sz, auto: au };
   for (const z of aimZs()) { /* (round 59) a duel: the other player; the king: the survivors */
     if (z.hp <= 0 || z.hidden || z.L > vl || lcHide(Math.floor(z.x), Math.floor(z.y), z.L) || !zSeen(z)) continue; /* (round 39) never lock on to a zombie you can't see (at night it turned you toward the dark) */
     const dx = z.x - sx, dy = z.y - sy, d = Math.hypot(dx, dy); if (d > range || d < 0.2) continue;
-    const da = Math.abs(angDiff(a0, Math.atan2(dy, dx))); if (!any && da > 0.38) continue;
+    const da = Math.abs(angDiff(a0, Math.atan2(dy, dx))); if (!any && da > (AS.cone || 0.38)) continue;
     const score = (any ? d + da * 1.5 : d + da * 12) - (d < 2.5 ? 2.5 : 0) - (z.pv != null ? 3 : 0); /* (round 60) the other player first */
     if ((score < bs || z === cur) && los(sx, sy, sz, z.x, z.y, z.z + z.h * 0.6, LEAN)) { if (z === cur) cs = score; if (score < bs) { bs = score; best = z; } }
   }
   if (cur && cs < 1e9 && (cs <= bs * 1.35 + 0.6 || performance.now() - (INP.swT || 0) < 700)) best = cur; /* (round 39) and don't flick between targets: a switch at most every 0.7 s */
   if (best && best !== cur) INP.swT = performance.now();
-  if (best) return { x: best.x, y: best.y, z: best.z + best.h * 0.6, zb: best, auto: 1 }; /* (round 36k) auto: picked by the touch auto-aim, not by hand — a mech's ranged shot then uses the smart aim */
-  return { x: sx + dirx * 6, y: sy + diry * 6, z: sz, auto: 1 };
+  if (best) return { x: best.x, y: best.y, z: best.z + best.h * 0.6, zb: best, auto: au }; /* (round 36k) auto: picked by the touch auto-aim, not by hand — a mech's ranged shot then uses the smart aim */
+  return { x: sx + dirx * 6, y: sy + diry * 6, z: sz, auto: au };
 }
 // keep the aim point glued to a locked zombie between re-picks
 function trackAim(me) { const z = me.aimPt && me.aimPt.zb; if (!z) return; if (!zAlive(z)) { INP.aimT = 0; return; } me.aimPt.x = z.x; me.aimPt.y = z.y; me.aimPt.z = z.z + z.h * 0.6; }

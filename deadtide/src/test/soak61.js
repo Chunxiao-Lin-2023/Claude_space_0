@@ -71,7 +71,12 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   await H.evaluate(() => { if (!W.over) endGame('win', 'soak'); }); await H.waitForTimeout(500);
   await room('duel', { goal: 10 });
   let zoneHop = false;
+  // (round 64) a duel starts bare and 90 apart: hand out everything and keep them in reach of each other, so the random play fights
+  await H.evaluate(() => { for (const p of W.p) { p.owned = WPN.map(() => 1); p.ammo = WPN.map(w => w.mag * 10); p.vehs = VMASK; p.arm = 511; } W.obj.mc = W.p.map(() => 1); objChanged(); });
+  const pull = async () => { const h = await H.evaluate(() => [W.p[0].x, W.p[0].y, W.p[0].L, Math.hypot(W.p[0].x - W.p[1].x, W.p[0].y - W.p[1].y), W.p[1].dead]); if (h[3] > 25 && !h[4]) await G.evaluate(h => { const me = W.p[ME]; me.x = h[0] + 6; me.y = h[1]; me.L = h[2]; me.z = surfZ(me.x, me.y, me.L); }, h); };
+  await pull();
   const dr = await run('duel', GT, async a => {
+    await pull();
     await H.evaluate(() => { const O = W.obj; if (Math.max(...O.sc) >= O.goal - 1) { O.sc = O.sc.map(() => 0); objChanged(); } O.end = W.t + 300; });
     if (!zoneHop && a.t > 70) { zoneHop = true; await H.evaluate(() => { W.obj.zone.t0 = W.t - W.obj.zone.T * 0.8; objChanged(); }); }
     const stuck = await H.evaluate(() => W.p.filter(p => p.dead && p.downT < -2).map(p => p.i)); if (stuck.length) issues.push('duel: dead and not coming back: ' + stuck.join());

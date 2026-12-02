@@ -1,7 +1,7 @@
 /* ================= (round 33) outskirts: themed scenes in the ring around the classic 160×160 map ================= */
-// Each map grew to 240×240 with the old layout in the middle (MOFF). The 40-tile ring around it gets about a dozen scenes picked from
-// ten scene types that fit the map's theme, each a small cluster of buildings (normal lots, so they get interiors, loot, sleepers)
-// and props, joined to the old roads by a short road (a bridge over water). Placement is fixed per map (seeded by the map id).
+// (round 64) Each map grew again, to 480×480 with the old layout in the middle (MOFF). The 160-tile ring around it is a grid of slots, most holding
+// a scene picked from the map's theme (a small cluster of buildings — normal lots, so they get interiors, loot, sleepers — and props), the rest
+// wilderness: woods, hills, ponds. Two ring roads and a road from each scene tie it together. Placement is fixed per map (seeded by the map id).
 const SC = {};
 // helpers each scene builder gets, in its own local coordinates: at(x, y, id, d), lot(x0, y0, x1, y1, tt), ring(x0, y0, x1, y1, id, gapEvery), scatter(id, n, x0, y0, x1, y1), r()
 SC.farm = { w: 30, h: 26, lots: [[2, 2, 15, 11, 1, 'barn'], [18, 2, 29, 11, 2, 'villa']], props(P) { P.lot(2, 14, 27, 24, TT.dirt); for (let y = 15; y <= 23; y += 2) for (let x = 3; x <= 26; x++) P.lot(x, y, x, y, TT.grass); P.ring(1, 13, 28, 25, 27, 7); P.scatter(26, 4, 3, 14, 26, 24); P.at(16, 13, 25, 0); P.scatter(22, 3, 0, 0, 29, 1); } };
@@ -25,53 +25,79 @@ SC.cabin = { w: 20, h: 18, lots: [[3, 3, 15, 12, 1, 'villa']], props(P) { P.lot(
 SC.harbor = { w: 30, h: 20, lots: [[2, 2, 17, 12, 1, 'ware']], props(P) { P.lot(0, 14, 29, 19, TT.road); for (let k = 0; k < 8; k++) P.at(19 + Math.floor(P.r() * 10), 1 + Math.floor(P.r() * 12), [26, 36, 37][k % 3]); P.at(6, 16, 25, 0); P.at(14, 16, 25, 2); } };
 SC.resort = { w: 30, h: 22, lots: [[2, 2, 14, 12, 2, 'villa'], [16, 2, 28, 12, 2, 'villa']], props(P) { P.lot(0, 14, 29, 21, TT.sand); for (const x of [4, 9, 20, 25]) P.at(x, 17, 31); P.scatter(22, 5, 0, 14, 29, 21); P.at(15, 18, 38); } };
 SC.lighthouse = { w: 20, h: 20, lots: [[4, 4, 15, 15, 4, 'apt']], props(P) { P.lot(0, 0, 19, 19, TT.sand); P.at(2, 17, 37); P.at(17, 2, 26); P.at(17, 17, 26); P.scatter(21, 4, 0, 0, 19, 19); } };
+// (round 64) a small village: five buildings round a crossroads
+SC.village = { w: 46, h: 40, lots: [[2, 2, 13, 11, 2, 'villa'], [17, 2, 30, 11, 1, 'shop'], [33, 2, 44, 12, 2, 'villa'], [2, 25, 15, 37, 2, 'clinic'], [29, 25, 44, 37, 1, 'garage']], props(P) { P.lot(0, 15, 45, 20, TT.road); P.lot(20, 21, 25, 39, TT.road); for (const x of [6, 14, 33, 40]) if (P.r() < 0.6) P.at(x, 17 + Math.floor(P.r() * 3), 25, P.r() < 0.5 ? 0 : 2); P.at(22, 30, 25, 1); P.scatter(22, 6, 0, 22, 18, 24); P.scatter(41, 6, 27, 21, 45, 24); P.at(16, 13, 38); P.at(27, 22, 32); P.at(17, 38, 37); P.scatter(26, 2, 0, 38, 45, 39); } };
 const SCENES = {
-  town: ['farm', 'gas', 'motel', 'yard', 'police', 'clinic', 'houses', 'junk', 'park', 'camp'],
-  forest: ['mill', 'camp', 'cabin', 'police', 'ruins', 'quarry', 'farm', 'checkpoint', 'houses', 'yard'],
-  desert: ['gas', 'motel', 'junk', 'quarry', 'ruins', 'checkpoint', 'base', 'camp', 'yard', 'police'],
-  islands: ['resort', 'harbor', 'lighthouse', 'houses', 'camp', 'gas', 'clinic', 'ruins', 'park', 'yard'],
-  snow: ['base', 'checkpoint', 'mill', 'cabin', 'ruins', 'yard', 'clinic', 'gas', 'camp', 'quarry'],
-  city: ['tower', 'houses', 'yard', 'police', 'clinic', 'shopblock', 'motel', 'junk', 'park', 'ruins'],
+  town: ['farm', 'gas', 'village', 'motel', 'yard', 'police', 'clinic', 'houses', 'junk', 'village', 'park', 'camp'],
+  forest: ['mill', 'camp', 'cabin', 'village', 'police', 'ruins', 'quarry', 'farm', 'checkpoint', 'houses', 'cabin', 'yard'],
+  desert: ['gas', 'motel', 'junk', 'quarry', 'village', 'ruins', 'checkpoint', 'base', 'camp', 'yard', 'police'],
+  islands: ['resort', 'harbor', 'lighthouse', 'houses', 'village', 'camp', 'gas', 'clinic', 'ruins', 'park', 'yard'],
+  snow: ['base', 'checkpoint', 'mill', 'cabin', 'village', 'ruins', 'yard', 'clinic', 'gas', 'camp', 'quarry'],
+  city: ['tower', 'houses', 'yard', 'police', 'village', 'clinic', 'shopblock', 'motel', 'junk', 'tower', 'park', 'ruins'],
 };
-const SCENE_NAME = { farm: '农场', gas: '加油站', motel: '汽车旅馆', yard: '货场', police: '警哨', clinic: '诊所', camp: '营地', junk: '废车场', mill: '伐木场', checkpoint: '检查站', ruins: '废墟', houses: '住宅区', tower: '高楼', park: '公园', quarry: '采石场', base: '军营', shopblock: '商业街', cabin: '小屋', harbor: '码头', resort: '度假屋', lighthouse: '灯塔' };
-// slots in the ring: four along the top and bottom, three down each side (the scene sits somewhere inside its slot)
+const SCENE_NAME = { farm: '农场', gas: '加油站', motel: '汽车旅馆', yard: '货场', police: '警哨', clinic: '诊所', camp: '营地', junk: '废车场', mill: '伐木场', checkpoint: '检查站', ruins: '废墟', houses: '住宅区', tower: '高楼', park: '公园', quarry: '采石场', base: '军营', shopblock: '商业街', cabin: '小屋', harbor: '码头', resort: '度假屋', lighthouse: '灯塔', village: '村子' };
+// (round 64) the ring is 160 wide now: a grid of 60×60 slots over everything outside the classic square (48 of them), each holding a scene
+// or wilderness (woods, a hill, a pond). Two square ring roads tie it together: one just outside the classic map (in the gap between it
+// and the slots), one between the outer two rows of slots. side = which way the scene's own road heads (towards the middle).
+const OSK = { G: 60, pad: 4, scenes: 0.72, ring1: MOFF - 21, ring2: 59 }; // ring roads: x/y = ring1 and MW-1-ring1 (inner), ring2 and MW-1-ring2 (outer)
 function outskirtsSlots() {
-  const O = MOFF, E = MOFF + MW0, S = [];
-  for (const x of [4, 64, 124, 184]) { S.push({ x0: x, y0: 3, x1: x + 52, y1: O - 3, side: 3 }); S.push({ x0: x, y0: E + 3, x1: x + 52, y1: MH - 3, side: 1 }); }
-  for (const y of [O + 4, O + 58, O + 112]) { S.push({ x0: 3, y0: y, x1: O - 3, y1: y + 46, side: 2 }); S.push({ x0: E + 3, y0: y, x1: MW - 3, y1: y + 46, side: 0 }); }
+  const S = [], G = OSK.G, n = Math.floor(MW / G), c0 = MOFF - 4, c1 = MOFF + MW0 + 4, hit = a => a * G < c1 && a * G + G > c0;
+  for (let gy = 0; gy < n; gy++) for (let gx = 0; gx < n; gx++) {
+    if (hit(gx) && hit(gy)) continue;
+    const x0 = gx * G + OSK.pad, y0 = gy * G + OSK.pad, x1 = gx * G + G - OSK.pad, y1 = gy * G + G - OSK.pad, mx = (x0 + x1) / 2 - MW / 2, my = (y0 + y1) / 2 - MH / 2;
+    const side = Math.abs(mx) > Math.abs(my) ? (mx > 0 ? 0 : 2) : (my > 0 ? 1 : 3);
+    S.push({ x0, y0, x1, y1, side });
+  }
   return S;
 }
 function outskirtsFor(id, ER) {
   const M = MAPS[id], list = SCENES[id] || SCENES.town; let h = 7; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const r = mulberry(h ^ 0x5eed), slots = outskirtsSlots(), river = M.river ? (y => M.river.c(y - MOFF) + MOFF) : null;
+  const r = mulberry(h ^ 0x5eed), slots = outskirtsSlots(), river = M.river ? (y => M.river.c(y - MOFF) + MOFF) : null, isl = id === 'islands';
   for (let k = slots.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [slots[k], slots[j]] = [slots[j], slots[k]]; }
   const order = list.slice(); for (let k = order.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [order[k], order[j]] = [order[j], order[k]]; }
-  const out = { lots: [], isles: [], hills: [], cars: [], crates: [], placed: [] };
-  let n = 0;
+  const out = { lots: [], isles: [], hills: [], cars: [], crates: [], placed: [], wild: [], ponds: [], ringRoads: !isl };
+  const nScenes = Math.round(slots.length * OSK.scenes); let n = 0;
   for (const sl of slots) {
-    if (out.placed.length >= 12) break; const key = order[n % order.length], T = SC[key]; n++;
-    const fw = sl.x1 - sl.x0 - T.w, fh = sl.y1 - sl.y0 - T.h; if (fw < 0 || fh < 0) continue;
+    if (out.placed.length >= nScenes) { out.wild.push(sl); continue; }
+    const key = order[n % order.length], T = SC[key]; n++;
+    const fw = sl.x1 - sl.x0 - T.w, fh = sl.y1 - sl.y0 - T.h; if (fw < 0 || fh < 0) { out.wild.push(sl); continue; }
     let x0 = sl.x0 + Math.floor(r() * (fw + 1)), y0 = sl.y0 + Math.floor(r() * (fh + 1));
-    if (ER) { // keep off the roads running out to the map edge (try a few spots in the slot)
-      const band = [ER.r, ER.b, ER.l, ER.t][sl.side], clash = (x, y) => [...band].some(c => sl.side % 2 ? c >= x - 3 && c <= x + T.w + 2 : c >= y - 3 && c <= y + T.h + 2);
+    if (ER) { // keep off the classic roads that run straight out to the map edge
+      const V = sl.y1 < MOFF ? ER.t : sl.y0 >= MOFF + MW0 ? ER.b : null, Hz = sl.x1 < MOFF ? ER.l : sl.x0 >= MOFF + MW0 ? ER.r : null;
+      const clash = (x, y) => (V && [...V].some(c => c >= x - 3 && c <= x + T.w + 2)) || (Hz && [...Hz].some(c => c >= y - 3 && c <= y + T.h + 2));
       let t = 0; while (clash(x0, y0) && t++ < 40) { x0 = sl.x0 + Math.floor(r() * (fw + 1)); y0 = sl.y0 + Math.floor(r() * (fh + 1)); }
-      /* (still clashing: place it anyway; the edge road stops at the scene, see widen) */
+      if (clash(x0, y0)) { out.wild.push(sl); n--; continue; } /* a road runs through this slot: leave it wild */
     }
-    if (river) { let hit = false; for (let y = y0 - 2; y <= y0 + T.h + 2; y++) { const c = river(y); if (c > x0 - 6 && c < x0 + T.w + 3) hit = true; } if (hit) { const alt = x0 + (river(y0) < x0 + T.w / 2 ? 8 : -8); if (alt >= sl.x0 && alt + T.w <= sl.x1) x0 = alt; else continue; } }
+    if (river) { let hit = false; for (let y = y0 - 2; y <= y0 + T.h + 2; y++) { const c = river(y); if (c > x0 - 6 && c < x0 + T.w + 3) hit = true; } if (hit) { const alt = x0 + (river(y0) < x0 + T.w / 2 ? 8 : -8); if (alt >= sl.x0 && alt + T.w <= sl.x1) x0 = alt; else { out.wild.push(sl); n--; continue; } } }
     const pl = { key, x0, y0, x1: x0 + T.w - 1, y1: y0 + T.h - 1, side: sl.side, seed: Math.floor(r() * 1e9) };
     out.placed.push(pl);
     for (const l of T.lots) out.lots.push([l[0] + x0, l[1] + y0, l[2] + x0, l[3] + y0, l[4], l[5]]);
     out.isles.push([x0 + T.w / 2, y0 + T.h / 2, Math.max(T.w, T.h) * 0.72]);
   }
-  // a few low hills out in the open, away from the scenes
-  for (let k = 0; k < 5; k++) { const x = Math.floor(r() * MW), y = Math.floor(r() * MH); if (x > MOFF - 4 && x < MOFF + MW0 + 4 && y > MOFF - 4 && y < MOFF + MW0 + 4) continue; if (out.placed.some(p => x > p.x0 - 10 && x < p.x1 + 10 && y > p.y0 - 10 && y < p.y1 + 10)) continue; out.hills.push([x, y, 4 + r() * 4, r() < 0.5]); }
-  for (let k = 0; k < 14; k++) { const x = Math.floor(r() * MW), y = Math.floor(r() * MH); if (x < MOFF || x >= MOFF + MW0 || y < MOFF || y >= MOFF + MW0) out.crates.push([x, y]); }
-  // a road from each scene in to the nearest road (a bridge where it crosses water)
+  // the wild slots: woods (good cover), a hill, or a pond; plus the odd low hill near a scene
+  for (const sl of out.wild) {
+    const cx = (sl.x0 + sl.x1) / 2 + (r() - 0.5) * 12, cy = (sl.y0 + sl.y1) / 2 + (r() - 0.5) * 12, q = r();
+    if (isl) { out.isles.push([cx, cy, 14 + r() * 8]); sl.woods = [cx, cy, 13 + r() * 6, 11 + r() * 6]; continue; } /* a wooded islet */
+    if (q < 0.55) sl.woods = [cx, cy, 16 + r() * 9, 13 + r() * 9];
+    else if (q < 0.85) { out.hills.push([Math.round(cx), Math.round(cy), 8 + r() * 6, r() < 0.6]); if (r() < 0.6) sl.woods = [cx + 10, cy - 6, 10 + r() * 5, 9 + r() * 5]; }
+    else if (id !== 'desert') { out.ponds.push([Math.round(cx), Math.round(cy), 5 + r() * 4, 4 + r() * 3]); sl.woods = [cx, cy, 15 + r() * 4, 13 + r() * 4]; }
+    else out.hills.push([Math.round(cx), Math.round(cy), 6 + r() * 5, false]);
+  }
+  for (let k = 0; k < 12; k++) { const x = Math.floor(r() * MW), y = Math.floor(r() * MH); if (x > MOFF - 8 && x < MOFF + MW0 + 8 && y > MOFF - 8 && y < MOFF + MW0 + 8) continue; if (out.placed.some(p => x > p.x0 - 12 && x < p.x1 + 12 && y > p.y0 - 12 && y < p.y1 + 12)) continue; out.hills.push([x, y, 4 + r() * 4, r() < 0.4]); }
+  for (let k = 0; k < Math.round(14 * AREA_K); k++) { const x = Math.floor(r() * MW), y = Math.floor(r() * MH); if (x < MOFF || x >= MOFF + MW0 || y < MOFF || y >= MOFF + MW0) out.crates.push([x, y]); }
+  // woods in the wild slots (painted after the base terrain: forest gets trees later)
+  out.fields = K => {
+    for (const sl of out.wild) { const w = sl.woods; if (!w) continue; const [cx, cy, rx, ry] = w;
+      for (let y = Math.floor(cy - ry - 4); y <= cy + ry + 4; y++) for (let x = Math.floor(cx - rx - 4); x <= cx + rx + 4; x++) { if (!inMap(x, y)) continue; const i = K.col(x, y), t = K.tt[i]; if (t !== TT.grass && t !== TT.meadow && t !== TT.dirt && t !== TT.hill && t !== TT.forest) continue;
+        const dx = (x - cx) / rx, dy = (y - cy) / ry; if (dx * dx + dy * dy + (K.noise(x, y, 4) - 0.5) * 0.6 < 1) K.tt[i] = TT.forest; } }
+  };
+  // ring roads, then a road from each scene in to the nearest road (a bridge where it crosses water)
   out.roads = K => {
+    if (out.ringRoads) for (const R of [OSK.ring1, OSK.ring2]) { const a = R, b = MW - 1 - R; for (let k = a; k <= b + 1; k++) { K.road(k, a); K.road(k, a + 1); K.road(k, b); K.road(k, b + 1); K.road(a, k); K.road(a + 1, k); K.road(b, k); K.road(b + 1, k); } }
     for (const p of out.placed) {
       const cx = Math.floor((p.x0 + p.x1) / 2), cy = Math.floor((p.y0 + p.y1) / 2), [dx, dy] = [[-1, 0], [0, -1], [1, 0], [0, 1]][p.side];
       let x = p.side === 0 ? p.x0 - 1 : p.side === 2 ? p.x1 + 1 : cx, y = p.side === 1 ? p.y0 - 1 : p.side === 3 ? p.y1 + 1 : cy;
-      for (let k = 0; k < 90 && inMap(x, y); k++) { if (k > 1 && TOWN_HOUSES.some(([a, b, c, d]) => x + Math.abs(dy) >= a - 1 && x <= c + 1 && y + Math.abs(dx) >= b - 1 && y <= d + 1)) break; /* never through a building */ const hit = K.roadCells.has(K.col(x, y)) || K.roadCells.has(K.col(x + Math.abs(dy), y + Math.abs(dx))); K.road(x, y); K.road(x + Math.abs(dy), y + Math.abs(dx)); if (hit && k > 1) break; x += dx; y += dy; }
+      for (let k = 0; k < 220 && inMap(x, y); k++) { if (k > 1 && TOWN_HOUSES.some(([a, b, c, d]) => x + Math.abs(dy) >= a - 1 && x <= c + 1 && y + Math.abs(dx) >= b - 1 && y <= d + 1)) break; /* never through a building */ const hit = K.roadCells.has(K.col(x, y)) || K.roadCells.has(K.col(x + Math.abs(dy), y + Math.abs(dx))); K.road(x, y); K.road(x + Math.abs(dy), y + Math.abs(dx)); if (hit && k > 1) break; x += dx; y += dy; }
     }
   };
   out.props = K => {

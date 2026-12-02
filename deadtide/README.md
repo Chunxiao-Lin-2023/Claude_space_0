@@ -950,3 +950,62 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
   | Mech vs light mech | ≈ 10.5–15 s |
   | vs 铁卫 | ≈ 15 s |
 - Test: `test/round63.js` (thresholds); `round60`'s single-hit checks reset the budget.
+
+## Round 64 — 480 maps; 废城决斗 looted, hidden, no lock-on; a stronger 尸王
+
+### Maps (every mode)
+- 240×240 → **480×480** (`MW`, `MOFF` 160; `AREA_K` = 4). The classic 160 map stays in the middle.
+- The ring (`13_outskirts.js`) is a grid of 60×60 slots (48 of them). About 72% hold a scene; the rest are wild: woods, hills, ponds.
+- New scene `village` (five buildings round a crossroads). Two square ring roads (inner at 139 / 340, outer at 59 / 420); each scene's road runs in until it meets a road (cap 220).
+- Loose loot, cars and crates scale with `AREA_K`. Siege occupies 55% of the middle buildings but only 22% of the far ones (`SIEGE.occFar`), so snapshots stay small. `farSites` (mode objectives) stays within 110 of the camp.
+- Performance:
+  - The terrain and the water are merged per 60×60 chunk (culled by the camera).
+  - The nav heap grows on demand (was NC × 6 up front, 110 MB).
+  - `HOUSE_ID` is Int16. `inTown` uses a distance grid; hills and ponds only loop over their box.
+  - The minimap, big map and title thumbnails paint through ImageData.
+- Minimap: a 150-cell window round you. Big map: 280 cells round you, with a **看全图** button for the whole map.
+- **Saves** store only the cells that differ from the freshly generated map (`W0G`, `worldDiff`). A town save is ~15–30 KB, was 190 KB. 160 and 240 saves still load (their classic middle lands in ours).
+
+### 废城决斗
+- **Start bare**: pistol, knife, bike, 1 medkit, 1 grenade. **Searching** takes 0.5 s (尸城求生 1.5); no gathering.
+- **Loot** (`DUEL_IT`, `duelSearch`):
+  - Tier 1 from the start: shotgun, crossbow, flamer, the 9 armour pieces, motorbike, trike.
+  - Tier 2 after 2:30 (`VS.loot.t2`): rifle, launcher, armoured car, gyrocopter, special grenades.
+  - Tier 3 only in **supply drops**, after 4:00: sniper rifle, tank, fighter, and the **机甲核心**. A core is needed to turn a vehicle into its mech, and it is lost when the hull breaks.
+  - Every search also tops up ammo for your guns, sometimes a medkit or a grenade. Containers differ in quality (`SPQ`).
+- **Anti-snowball**:
+  - Gear points (`duelGs`): the chance of a gear find is ×(1 − 0.15 per point ahead), at least 30%. Behind: up to ×1.6. 4+ ahead: tier 1 only, and no tier-3 piece from a drop.
+  - A pace cap: gear points ≤ 4 + 2 per minute.
+  - 2+ points ahead when knocked down: your best piece drops where you fell. Anyone can pick it up.
+  - Drops land near whoever is behind on kills or on gear. A respawn keeps your gear.
+- **Hiding** (`vsCover`, `vsHidden`):
+  - Indoors (a roof overhead): hidden unless within 4 or in the same building.
+  - On foot in woods or tall grass: hidden unless within 7.
+  - Firing shows you for 1.5 s (`_fT`, also set on every screen from shot events). Riding or a mech never hides.
+  - A hidden player is not drawn, has no health bar, name or off-screen arrow, is not in the aim list (`vsAimTick`), and 疾风's drones skip them.
+- **No map hints**: the other player is never on the mini / big map (`vsShowP`). No bounty reveal. Finds are only shown to the finder. Drop pickups are not announced. A hidden opponent's card shows 看不见.
+- **No lock-on** (`ASSIST_DUEL`):
+  - No magnet for the mouse or finger. The fire button alone doesn't lock.
+  - Touch auto-aim: range ×0.6, a 0.2-rad cone, 0.45 s to lock, spread ×2.2.
+  - Never `auto`, so mechs get no smart aim.
+- **No damage floor** (the round 63 cap and budget are gone). Instead:
+  - Health ×3 (300).
+  - Armour pieces −8% each, a full set −30% (`vsArmK`).
+  - Every vehicle cuts damage: bike 0.85, motorbike 0.8, trike / gyro / fighter 0.75, armoured car 0.5, tank 0.4.
+  - Mech hulls last 600 + 0.2 × hull (疾风 ≈ 800, 铁卫 ≈ 1080).
+  - Pistol 0.45 → 0.6; shotgun 0.25 → 0.7 (its pellets mostly miss); 千臂's extra guns 0.2 → 0.15; a beast's blows ×0.6.
+  - Bug: a 千臂 launcher's shells ignored the extra-gun factor (they exploded outside `fireWeapon`). They carry `wa` now.
+- Bigger fight: ring r0 120 (was 46), waits 4 min, closes to 22. 15 minutes. Spawns 70–110 apart; respawn 40–70 from the other player.
+- TTK (`test/ttk64.js`, always on target): on foot with plain guns 3.2–6.6 s; vs full armour 5–12 s; vehicles 6–18 s; mechs 10–20 s; best 千臂 combos ≈ 2 s on an unarmoured target. None under 2 s.
+
+### 尸王夜袭: the king can catch you
+- Speed 3.3 → 5.2 (night ×1.15 ≈ 6), faster than a survivor on foot (4.4).
+- Claw 26 → 36 (+4 a night), cooldown 0.75 → 0.6 s, reach 1.75 → 2.4, wider arc, walls 90 → 140.
+- Against mechs the claw tears the hull ×2.5. Armoured car / tank armour stops at most 40% of it (`VS.zk.vehMin`). Every 3rd claw hit throws a rider off a bike, motorbike or trike (`zkHit`).
+- Skills:
+  - 尸群 and 精锐 come up **where the king aims** (16 cells, `zkAt`). 尸群 6 + night zombies (was 5 + night/2); 精锐 2–3 (was 1–2).
+  - 号令: 18 → 30 range, wake 36, raged zombies ×1.3 speed for 8 s.
+  - 跃击: 9 → 16 cells, 30 → 60 (+6 a night), radius 3.2. It throws riders off and staggers mechs 1.2 s.
+  - 尸遁: 40 → 60 cells, cooldown 20 → 14. It bursts out of the ground (45 + 5 a night, radius 2.6, throws riders off).
+- Sight 15 / 20 → 22 / 28, health per night 400 → 500.
+- Tests: `round64.js` (map, duel; two clients), `round64b.js` (the king), `ttk64.js`. `round60` / `round61` / `round63` follow the new rules.

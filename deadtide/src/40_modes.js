@@ -23,11 +23,12 @@ function openCell(x, y, r = 1) { // dry, flat, empty ground with an empty ring a
   return true;
 }
 // n sites far from the camp and from each other; pref(x, y) scores candidates (higher is better)
+const FAR_MAX = 110;
 function farSites(n, minCamp, minSep, pref) {
   const out = [];
   for (let pass = 0; pass < 3 && out.length < n; pass++) {
     const cand = [];
-    for (let k = 0; k < 900; k++) { const x = 4 + Math.floor(rand() * (MW - 8)), y = 4 + Math.floor(rand() * (MH - 8)); if (radioDist(x, y) < minCamp * (1 - pass * 0.25) || inLot(x, y, 3) || !openCell(x, y, 1)) continue; cand.push([x, y, (pref ? pref(x, y) : 0) + rand()]); }
+    for (let k = 0; k < 900; k++) { const x = 4 + Math.floor(rand() * (MW - 8)), y = 4 + Math.floor(rand() * (MH - 8)); if (radioDist(x, y) < minCamp * (1 - pass * 0.25) || radioDist(x, y) > FAR_MAX + pass * 30 || inLot(x, y, 3) || !openCell(x, y, 1)) continue; /* (round 64) not out at the far edge of the 480 maps */ cand.push([x, y, (pref ? pref(x, y) : 0) + rand()]); }
     cand.sort((a, b) => b[2] - a[2]);
     for (const [x, y] of cand) { if (out.length >= n) break; if (out.every(([a, b]) => Math.hypot(a - x, b - y) >= minSep * (1 - pass * 0.25))) out.push([x, y, gAt(x, y)]); }
   }

@@ -65,14 +65,16 @@ function genMap(seed) {
   const col = (x, y) => y * MW + x;
   const noise = (x, y, s) => { const xi = Math.floor(x / s), yi = Math.floor(y / s), fx = x / s - xi, fy = y / s - yi; const v = (a, b) => hash2(a + seed % 997, b + 31); const sm = t => t * t * (3 - 2 * t); return lerp(lerp(v(xi, yi), v(xi + 1, yi), sm(fx)), lerp(v(xi, yi + 1), v(xi + 1, yi + 1), sm(fx)), sm(fy)); };
   const [RX, RY] = RADIO_XY, radioDist0 = (x, y) => Math.max(Math.abs(x - RX), Math.abs(y - RY));
-  const inTown = (x, y, pad) => TOWN_HOUSES.some(([x0, y0, x1, y1]) => x >= x0 - pad && x <= x1 + pad && y >= y0 - pad && y <= y1 + pad);
+  // (round 64) how close each column is to a building (Chebyshev, capped at 4): inTown was a scan of every lot per cell, too slow on the 480 maps
+  const TD = new Uint8Array(MW * MH).fill(9); for (const [x0, y0, x1, y1] of TOWN_HOUSES) for (let y = Math.max(0, y0 - 4); y <= Math.min(MH - 1, y1 + 4); y++) for (let x = Math.max(0, x0 - 4); x <= Math.min(MW - 1, x1 + 4); x++) { const d = Math.max(x0 - x, x - x1, y0 - y, y - y1, 0); if (d < TD[y * MW + x]) TD[y * MW + x] = d; }
+  const inTown = (x, y, pad) => pad <= 4 ? inMap(x, y) && TD[y * MW + x] <= pad : TOWN_HOUSES.some(([x0, y0, x1, y1]) => x >= x0 - pad && x <= x1 + pad && y >= y0 - pad && y <= y1 + pad);
   // hills (kept away from the base and the town)
-  const hill = (cx, cy, rad, top) => { for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (inTown(x, y, 2) || Math.max(Math.abs(x - RX), Math.abs(y - RY)) <= BUILD_R + 1) continue; const d = d2(x, y, cx, cy) / rad + (noise(x, y, 5) - 0.5) * 0.45; if (d < 1) { G[col(x, y)] = Math.max(G[col(x, y)], 1); tt[col(x, y)] = TT.hill; } if (top && d < 0.58) G[col(x, y)] = 2; } }; /* (round 36) a broader second tier on the tall hills (was 0.48) */
+  const hill = (cx, cy, rad, top) => { const R = Math.ceil(rad * 1.3) + 2; for (let y = Math.max(0, Math.floor(cy - R)); y < Math.min(MH, cy + R); y++) for (let x = Math.max(0, Math.floor(cx - R)); x < Math.min(MW, cx + R); x++) { /* (round 64) only the hill's box */ if (inTown(x, y, 2) || Math.max(Math.abs(x - RX), Math.abs(y - RY)) <= BUILD_R + 1) continue; const d = d2(x, y, cx, cy) / rad + (noise(x, y, 5) - 0.5) * 0.45; if (d < 1) { G[col(x, y)] = Math.max(G[col(x, y)], 1); tt[col(x, y)] = TT.hill; } if (top && d < 0.58) G[col(x, y)] = 2; } }; /* (round 36) a broader second tier on the tall hills (was 0.48) */
   for (const h of M.hills || []) hill(...h);
   // river (west), lake (south-west of town), farm pond (north)
   const riverC = M.river ? M.river.c : null;
   if (riverC) for (let y = 0; y < MH; y++) { const c = Math.round(riverC(y)), w = (M.river.w || 2) + (noise(0, y, 6) > 0.55 ? 1 : 0); for (let x = c; x < c + w; x++) { G[col(x, y)] = 0; tt[col(x, y)] = TT.water; } }
-  const pond = (cx, cy, rx, ry) => { for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const dx = (x - cx) / rx, dy = (y - cy) / ry; if (dx * dx + dy * dy + (noise(x, y, 3) - 0.5) * 0.5 < 1) { G[col(x, y)] = 0; tt[col(x, y)] = TT.water; } } };
+  const pond = (cx, cy, rx, ry) => { for (let y = Math.max(0, Math.floor(cy - ry * 1.5 - 2)); y < Math.min(MH, cy + ry * 1.5 + 2); y++) for (let x = Math.max(0, Math.floor(cx - rx * 1.5 - 2)); x < Math.min(MW, cx + rx * 1.5 + 2); x++) { const dx = (x - cx) / rx, dy = (y - cy) / ry; if (dx * dx + dy * dy + (noise(x, y, 3) - 0.5) * 0.5 < 1) { G[col(x, y)] = 0; tt[col(x, y)] = TT.water; } } };
   for (const p of M.ponds || []) pond(...p);
   if (M.ocean) for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (M.ocean(x, y, noise)) { G[col(x, y)] = 0; tt[col(x, y)] = TT.water; }
   // roads: main east-west road y 51-52, town road x 57-58 south of it, farm track x 44-45 north

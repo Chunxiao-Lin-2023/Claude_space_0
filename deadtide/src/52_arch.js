@@ -220,7 +220,7 @@ function archSlab(s, i, x, y, L, X, Y, Z) {
 
 /* ---------- ruined town: house colours, broken tiled roofs over one end of each house, fallen beams ---------- */
 // which town building covers each ground cell (-1: none); interior = strictly inside its outline
-const HOUSE_ID = new Int8Array(MW * MH).fill(-1);
+const HOUSE_ID = new Int16Array(MW * MH).fill(-1); /* (round 64) more than 127 buildings now */
 function houseInterior(x, y) { const k = HOUSE_ID[y * MW + x]; if (k < 0) return false; const H = TOWN_HOUSES[k]; return x > H[0] && x < H[2] && y > H[1] && y < H[3]; }
 function houseOf(x, y) { for (let k = 0; k < TOWN_HOUSES.length; k++) { const [x0, y0, x1, y1] = TOWN_HOUSES[k]; if (x >= x0 && x <= x1 && y >= y0 && y <= y1) return k; } return -1; }
 // roof spans must be known before map generation (walls under a roof stay full height, no gaps there)

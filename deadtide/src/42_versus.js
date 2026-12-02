@@ -10,30 +10,34 @@
    (round 60) balance + playability pass on both: see README "Round 60". */
 let VS_KP = 1, VS_GOAL = 5; // from the room (startGame sets them before newWorld): who plays the king; a duel's kill goal
 const VS = {
-  // 废城决斗
-  pvp: 0.3, mechHit: 7, goals: [3, 5, 10], respawn: 3, inv: 2, invBehind: 3.5, hpK: 2, burnDps: 9, burnMax: 2, // (round 62) health ×2; 2+ points behind: 3.5 s of cover on respawn
-  pvpW: [0.45, 0.25, 0.25, 0.3, 0.35, 0.2, 0.3],      // per gun (pistol, shotgun, rifle, sniper, crossbow, flamer, launcher); anything else ×pvp
-  knife: 0.6, aux: 0.2, drone: 0.15, cap: 55, rate: 60, burst: 60, vehArm: { 4: 0.65, 6: 0.6 }, mechGun: 0.4, vehGun: { 6: 0.5 }, // (round 63) the armoured car / tank take 65% / 60% from a player; mech weapons ×0.4, the tank's gun ×0.5 // (round 63) 千臂's extra guns 0.5 → 0.2, drones 0.15; a player loses at most 60 a second to the other one
-  trail: 0.1, trailMax: 3, bounty: 2, // the knife; 千臂's extra guns; one hit on foot at most 55; +8% damage a point behind (up to 3)
+  // 废城决斗 (round 64: you loot your own kit, hide in buildings and woods, no lock-on, and no damage floor — more health and damage reduction instead)
+  pvp: 0.3, mechHit: 7, goals: [3, 5, 10], respawn: 4, inv: 2, invBehind: 3.5, hpK: 3, burnDps: 9, burnMax: 2, // health ×3 (300)
+  pvpW: [0.6, 0.7, 0.25, 0.3, 0.35, 0.2, 0.3],       // (round 64) pistol 0.45 → 0.6 (you start with it); shotgun 0.25 → 0.7: its pellets mostly miss a thin target      // per gun (pistol, shotgun, rifle, sniper, crossbow, flamer, launcher); anything else ×pvp
+  knife: 0.6, aux: 0.15, evoK: 0.6, drone: 0.15, mechGun: 0.4, vehGun: { 6: 0.5 }, // the knife; 千臂's extra guns; 疾风's drones; mech weapons; the tank's gun
+  vehArm: { 1: 0.85, 2: 0.8, 3: 0.75, 4: 0.5, 5: 0.75, 6: 0.4, 7: 0.75 }, // (round 64) what a rider takes from the other player, by vehicle
+  armPiece: 0.08, armSet: 0.06, hullEq: [600, 0.2],  // each armour piece worn −8%, a full set another −6% (×0.7 in all); a mech hull lasts 600 + 0.2 × hull of player damage
+  trail: 0.1, trailMax: 3, bounty: 2, // +10% damage a point behind (up to 3); 2+ behind: longer cover on respawn
   dodgeK: 0.5, bikeDodgeK: 0.375, batK: 1.5, fuelK: 1.67, regenK: 0.5, // dodges halved (bike 40% → 15%), mech battery ×1.5 drain, planes' fuel ×1.67 drain, hull regen ×0.5
-  heal: 6, healAfter: 6, evoPer: 10,                   // out of a fight 5 s: +4 hp/s; 10 player damage from a mech = 1% 进化
-  zone: { r0: 46, r1: 18, wait: 120, T: 420, dps: 12 }, time: 720, start: 4, dropEvery: 45, dropMax: 2, reveal: 30, revealShot: 3,
+  heal: 6, healAfter: 6, evoPer: 10,                   // out of a fight 6 s: +6 hp/s; 10 player damage from a mech = 1% 进化
+  zone: { r0: 120, r1: 22, wait: 240, T: 420, dps: 12 }, time: 900, start: 4, spawnD: [70, 110], respawnD: [40, 70], dropEvery: 50, dropMax: 2,
+  see: { close: 4, bush: 7, shot: 1.5 },               // (round 64) hidden in woods / tall grass unless within 7, indoors unless within 4 or in the same building; firing shows you for 1.5 s
+  loot: { t: 0.5, t2: 150, t3: 240, gear: 0.42, pace0: 4, pace: 2, ahead: 0.15, aheadMin: 0.3, behind: 0.12, behindMax: 1.6, capAhead: 4, dropBest: 2, medCap: 4, nadeCap: 4 },
   zk: {
-    nights: 5, downs: 3, back: 5, hp: 3500, hpN: 400, hpGear: 0.5, respawnDay: 15, respawnNight: 9, qLoss: 0.2,
+    nights: 5, downs: 3, back: 5, hp: 3500, hpN: 500, spd: 5.2, mechClaw: 2.5, vehMin: 0.6, kq: 3, /* (round 64) faster than you on foot (4.4); tears mech armour ×2.5; vehicle armour stops at most 40% of it */ hpGear: 0.5, respawnDay: 15, respawnNight: 9, qLoss: 0.2,
     q0: 60, qMax: 200, qDay: 1.2, qNight: 2.6, qDusk: 25, qHit: 4, qNightUp: 0.12, nat: 0.5, cap: 30, capN: 4, capDay: 12, capDay0: 8,
     mechTaken: 0.65, dayTaken: 1.2, dayClaw: 0.8, nightClaw: 1.15, nightSpd: 1.15, day0Claw: 0.6,
-    regen: 0.02, regenAfter: 6, shockR: 7, shockStun: 1.5, visDay: 15, visNight: 20, warnR: 18, revealR: 25, fuzzy: 6,
-    claw: { dmg: 26, dmgN: 3, cd: 0.75, reach: 1.75, arc: 1.05, bdmg: 90, kb: 5 },
+    regen: 0.02, regenAfter: 6, shockR: 7, shockStun: 1.5, visDay: 22, visNight: 28, warnR: 22, revealR: 32, fuzzy: 6, aimR: 16, /* (round 64) sees farther; summons land up to 16 away */
+    claw: { dmg: 36, dmgN: 4, cd: 0.6, reach: 2.4, arc: 1.2, bdmg: 140, kb: 6 }, /* (round 64) was 26 / 3 / 0.75 s / reach 1.75: it couldn't hit anyone */
     sk: [
-      { n: '召唤尸群', s: '尸群', c: 20, cd: 2.5, tip: '身边钻出一群丧尸（越往后越多、越快）' },
-      { n: '召唤精锐', s: '精锐', c: 40, cd: 6, tip: '召出特殊丧尸：喷吐、爆尸、尖叫、防暴，第 2 夜起有重锤，第 3 夜起有能力者' },
-      { n: '尸王号令', s: '号令', c: 15, cd: 12, R: 18, wake: 22, tip: '18 格内的丧尸狂暴冲锋，22 格内睡着的全部叫醒' },
-      { n: '尸王跃击', s: '跃击', c: 10, cd: 7, R: 9, dmg: 30, dmgN: 3, r: 2.4, tip: '按住瞄准、松开起跳（最远 9 格），落地砸地，能越过墙；落点有红圈预警' },
-      { n: '尸遁', s: '尸遁', c: 25, cd: 20, T: 1.1, tip: '钻进地下，从离瞄准处最近的一只丧尸身边钻出来（40 格内）' },
+      { n: '召唤尸群', s: '尸群', c: 20, cd: 3, tip: '瞄准处（16 格内）钻出一群丧尸（越往后越多、越快），可以截住开车逃的人' },
+      { n: '召唤精锐', s: '精锐', c: 40, cd: 6, tip: '瞄准处（16 格内）钻出 2 只特殊丧尸：喷吐、爆尸、尖叫、防暴，第 2 夜起有重锤，第 3 夜起有能力者' },
+      { n: '尸王号令', s: '号令', c: 15, cd: 10, R: 30, wake: 36, tip: '30 格内的丧尸狂暴冲锋（更快），36 格内睡着的全部叫醒' },
+      { n: '尸王跃击', s: '跃击', c: 10, cd: 6, R: 16, dmg: 60, dmgN: 6, r: 3.2, tip: '按住瞄准、松开起跳（最远 16 格），落地砸地（把人掀下车、机甲踉跄），能越过墙；落点有红圈预警' },
+      { n: '尸遁', s: '尸遁', c: 25, cd: 14, T: 1.1, R: 60, dmg: 45, dmgN: 5, r: 2.6, tip: '钻进地下，从离瞄准处最近的一只丧尸身边钻出来（60 格内），破土时掀翻身边的人' },
     ],
   },
 };
-ZT.zking = { name: '尸王', hp: 3500, spd: 3.3, r: 0.48, h: 2.3, dmg: 26, bdmg: 90, cd: 0.75, sc: 2.1, kb: 7, boss: 1, look: 'boss', skin: '#5b3d6e' };
+ZT.zking = { name: '尸王', hp: 3500, spd: 5.2, r: 0.48, h: 2.3, dmg: 26, bdmg: 90, cd: 0.75, sc: 2.1, kb: 7, boss: 1, look: 'boss', skin: '#5b3d6e' };
 ZKEYS.push('zking'); // (the net id is the index: appended last)
 MODE_IDS.push('zk', 'duel');
 const vsOn = () => !!(W && W.vs);
@@ -42,7 +46,8 @@ const zkKing = () => W && W.zs.find(z => z.k === 'zking' && z.hp > 0) || null;
 const vsFoe = (a, b) => a !== b && !!W.vs && (W.vs === 'duel' || (a.zk ? 1 : 0) !== (b.zk ? 1 : 0));
 let PVP_WPN = -1, PVP_AUX = false, PVP_KNIFE = false, PVP_DRONE = false;
 // (round 63) a duel mech's hull, in player damage (eq = 350 + 0.12 × hull), so heavy ones can be beaten and light ones aren't paper
-const vsHullK = p => { if (!inMech(p)) return 1; const M = MECHS[p.veh]; if (!M) return VS.mechHit; return M.hp * BAL.mechTough / (M.armor * (350 + 0.12 * M.hp)); }; /* 疾风 ≈ 470, 铁卫 ≈ 640 player damage */
+const vsHullK = p => { if (!inMech(p)) return 1; const M = MECHS[p.veh]; if (!M) return VS.mechHit; return M.hp * BAL.mechTough / (M.armor * (VS.hullEq[0] + VS.hullEq[1] * M.hp)); }; /* (round 64) 疾风 ≈ 800, 铁卫 ≈ 1080 player damage */
+const vsArmK = p => { if (inMech(p)) return 1; let n = 0; for (let s = 0; s < 3; s++) if (p.armW && p.armW[s] >= 0 && armHas(p, p.armW[s] * 3 + s)) n++; return 1 - VS.armPiece * n - (armFull(p) ? VS.armSet : 0); }; /* (round 64) a duel: each armour piece worn takes 8% off, a full set 30% */
 
 /* ---------- placing people ---------- */
 // an open spot dmin..dmax from all of `from`; inside the ring (cx, cy, R) if given
@@ -68,7 +73,7 @@ function vsReveal(dt, rule) {
   }
   if (ch) objChanged();
 }
-const vsShowP = p => !W.vs || p.i === ME || !W.obj.rv || !!W.obj.rv[p.i];
+const vsShowP = p => !W.vs || p.i === ME || (W.vs !== 'duel' && (!W.obj.rv || !!W.obj.rv[p.i])); /* (round 64) a duel: the other player is never on the map */
 
 /* ================= 尸王夜袭 ================= */
 MODES.zk = Object.assign({}, MODES.siege, {
@@ -125,7 +130,7 @@ function kingMove(p, dt) {
     if (f >= 1) { p.kLeap = null; p.jz = 0; p.L = J.L1; p.vx *= 0.2; p.vy *= 0.2; emitLocal('land'); }
     return;
   }
-  const I = p.inp, m = Math.hypot(I.mx, I.my), k = m > 1 ? 1 / m : 1, spd = ZT.zking.spd * (W.phase === 'night' ? VS.zk.nightSpd : 1) * (inMud(p.x, p.y, p.L) ? MUD_SLOW : 1) * ((W.cz && W.cz.length && cloudAt(p.x, p.y, p.z) & 1) ? BAL.slowMul : 1), a = Math.min(1, dt * 10);
+  const I = p.inp, m = Math.hypot(I.mx, I.my), k = m > 1 ? 1 / m : 1, spd = VS.zk.spd * (W.phase === 'night' ? VS.zk.nightSpd : 1) * (inMud(p.x, p.y, p.L) ? MUD_SLOW : 1) * ((W.cz && W.cz.length && cloudAt(p.x, p.y, p.z) & 1) ? BAL.slowMul : 1), a = Math.min(1, dt * 10);
   p.vx = lerp(p.vx || 0, I.mx * k * spd, a); p.vy = lerp(p.vy || 0, I.my * k * spd, a);
   p.kbx = (p.kbx || 0) * Math.max(0, 1 - dt * 5); p.kby = (p.kby || 0) * Math.max(0, 1 - dt * 5); /* (round 60) a shove (the survivor's comeback blast) */
   moveEnt(p, (p.vx + p.kbx) * dt, (p.vy + p.kby) * dt, 'z', true); p.jz = 0; p.z = surfZ(p.x, p.y, p.L);
@@ -142,7 +147,7 @@ const kingAimPt = me => me.aimPt || { x: me.x + Math.cos(me.aim) * 7, y: me.y + 
 // 尸遁: the zombie (not the king) nearest the aim point, within 40 of the king, and a free cell beside it
 function kingDigSpot(me) {
   const pt = kingAimPt(me); let best = null, bd = 1e9;
-  for (const z of W.zs) { if (z.k === 'zking' || z.hp <= 0 || ZT[z.k].fly || Math.hypot(z.x - me.x, z.y - me.y) > 40) continue; const d = Math.hypot(z.x - pt.x, z.y - pt.y); if (d < bd) { bd = d; best = z; } }
+  for (const z of W.zs) { if (z.k === 'zking' || z.hp <= 0 || ZT[z.k].fly || Math.hypot(z.x - me.x, z.y - me.y) > VS.zk.sk[4].R) continue; const d = Math.hypot(z.x - pt.x, z.y - pt.y); if (d < bd) { bd = d; best = z; } }
   if (!best) return null;
   for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1], [0, 0]]) { const cx = Math.floor(best.x) + ox, cy = Math.floor(best.y) + oy, L = best.L; if (inMap(cx, cy) && standable(cx, cy, L, 'z')) return [cx + 0.5, cy + 0.5, L]; }
   return null;
@@ -164,10 +169,11 @@ function zkSkill(n, phase) {
     act('zk', { s: 3, x: r2(s[0]), y: r2(s[1]), l: s[2], T: r2(T) }); return;
   }
   if (n === 4) {
-    const s = kingDigSpot(me); if (!s) { toast('40 格内没有丧尸可以钻过去'); return; }
+    const s = kingDigSpot(me); if (!s) { toast(VS.zk.sk[4].R + ' 格内没有丧尸可以钻过去'); return; }
     me.kDig = { t: 0, T: S.T, x: s[0], y: s[1], L: s[2] }; emitLocal('jump');
     act('zk', { s: 4, x: r2(s[0]), y: r2(s[1]), l: s[2] }); return;
   }
+  if (n <= 1) { const pt = kingAimPt(me), dx = pt.x - me.x, dy = pt.y - me.y, d = Math.hypot(dx, dy), k = d > VS.zk.aimR ? VS.zk.aimR / d : 1; act('zk', { s: n, x: r2(me.x + dx * k), y: r2(me.y + dy * k) }); return; } /* (round 64) summons where you aim */
   act('zk', { s: n });
 }
 // this screen, every frame: the leap's landing ring while aiming, the claw's swing right away
@@ -178,6 +184,14 @@ function zkLocal(dt) {
   INP.zkClaw = (INP.zkClaw || 0) - dt;
   if (me.inp.fire && INP.zkClaw <= 0 && zkKing() && !me.kLeap && !me.kDig) { INP.zkClaw = VS.zk.claw.cd; const z = zkKing(); z.atk = 0.45; sfx('mswing', me.x, me.y); }
 }
+// (round 64) where a summon goes: the aim point the king sent (within VS.zk.aimR, on open ground), else round the king
+function zkAt(z, v) { const x = +v.x, y = +v.y; if (!isFinite(x) || !isFinite(y) || Math.hypot(x - z.x, y - z.y) > VS.zk.aimR + 2 || !inMap(Math.floor(x), Math.floor(y))) return { x: z.x, y: z.y, far: 0 }; return { x, y, far: Math.hypot(x - z.x, y - z.y) > 4 ? 1 : 0 }; }
+// (round 64) the king hits a survivor: a mech's armour is torn (×VS.zk.mechClaw); off = throw them off a light ground vehicle (bike, motorbike, trike)
+function zkHit(s, dmg, z, kx, ky, off) {
+  if (inMech(s)) dmg *= VS.zk.mechClaw;
+  hurtPlayer(s, dmg, z); if (kx || ky) knock(s, kx, ky);
+  if (off && !s.dead && groundVeh(s) && !VEH[s.veh].armor && VEH[s.veh].gun !== 'cannon') { s.ride = false; s.pass = -1; for (const q of W.p) if (q.pass === s.i) q.pass = -1; emit({ k: 'deny', p: s.i, why: '尸王把你掀下了车！' }); emit({ k: 'sfx', n: 'smash', x: s.x, y: s.y }); }
+}
 // host: a skill from the king's player
 function zkAct(p, v) {
   if (W.vs !== 'zk' || p.i !== W.kp || W.over || !v) return;
@@ -187,19 +201,19 @@ function zkAct(p, v) {
   if (O.zq < S.c) return deny('尸气不够');
   const night = W.phase === 'night', nn = W.night, mine = W.zs.filter(q => q.kmin && q.hp > 0).length, cap = zkCap();
   if (n === 0) {
-    const want = Math.min(5 + Math.floor(nn / 2), cap - mine);
+    const want = Math.min(6 + nn, cap - mine), at = zkAt(z, v);
     if (want <= 0) return deny('尸群已经够多了（现在最多 ' + cap + ' 只），等它们死掉一些');
-    let made = 0; for (let k = 0; k < want; k++) { const r = rand(), kind = nn >= 2 && r < 0.2 ? 'runner' : nn >= 3 && r < 0.3 ? 'dog' : r < 0.42 ? 'crawler' : nn >= 1 && r < 0.52 ? 'climber' : 'walker', m = zAround(kind, z.x, z.y, 1.3, 3.4); if (m) { m.kmin = 1; m.rage = 2; made++; } }
-    if (!made) return deny('身边没地方'); O.st.sum += made;
-    emit({ k: 'scream', x: r2(z.x), y: r2(z.y), z: r2(z.z) }); emit({ k: 'sfx', n: 'summon', x: z.x, y: z.y });
+    let made = 0; for (let k = 0; k < want; k++) { const r = rand(), kind = nn >= 2 && r < 0.2 ? 'runner' : nn >= 3 && r < 0.3 ? 'dog' : r < 0.42 ? 'crawler' : nn >= 1 && r < 0.52 ? 'climber' : 'walker', m = zAround(kind, at.x, at.y, at.far ? 0.5 : 1.3, at.far ? 3 : 3.4) || zAround(kind, z.x, z.y, 1.3, 3.4); if (m) { m.kmin = 1; m.rage = 3; made++; } }
+    if (!made) return deny('那里没地方'); O.st.sum += made;
+    emit({ k: 'scream', x: r2(at.x), y: r2(at.y), z: r2(z.z) }); emit({ k: 'sfx', n: 'summon', x: at.x, y: at.y }); if (at.far) emit({ k: 'dig', x: r2(at.x), y: r2(at.y), z: r2(surfZ(at.x, at.y, gAt(Math.floor(at.x), Math.floor(at.y)))), big: 0 });
   } else if (n === 1) {
     if (mine >= cap) return deny('尸群已经够多了，等它们死掉一些');
-    const pool = ['spitter', 'bloater', 'screamer', 'armored'].concat(nn >= 2 ? ['brute'] : [], nn >= 3 ? ['blinker', 'shade', 'caller'] : []), cnt = nn >= 3 ? 2 : 1; let made = 0;
-    for (let k = 0; k < cnt; k++) { const m = zAround(pool[Math.floor(rand() * pool.length)], z.x, z.y, 1.5, 3); if (m) { m.kmin = 1; made++; if (ZT[m.k].elite) say('尸王召出了能力者：' + ZT[m.k].name + '——' + ZT[m.k].elite.tip, ZT[m.k].elite.col); } }
+    const pool = ['spitter', 'bloater', 'screamer', 'armored'].concat(nn >= 2 ? ['brute'] : [], nn >= 3 ? ['blinker', 'shade', 'caller'] : []), cnt = nn >= 3 ? 3 : 2, at = zkAt(z, v); let made = 0;
+    for (let k = 0; k < cnt; k++) { const kind = pool[Math.floor(rand() * pool.length)], m = zAround(kind, at.x, at.y, at.far ? 0.5 : 1.5, 3) || zAround(kind, z.x, z.y, 1.5, 3); if (m) { m.kmin = 1; made++; if (ZT[m.k].elite) say('尸王召出了能力者：' + ZT[m.k].name + '——' + ZT[m.k].elite.tip, ZT[m.k].elite.col); } }
     if (!made) return deny('身边没地方'); O.st.sum += made;
     emit({ k: 'scream', x: r2(z.x), y: r2(z.y), z: r2(z.z) }); emit({ k: 'sfx', n: 'scream', x: z.x, y: z.y });
   } else if (n === 2) {
-    let c = 0; for (const o of W.zs) { if (o === z || o.hp <= 0) continue; const d = Math.hypot(o.x - z.x, o.y - z.y); if (o.sleep && d < S.wake) { siegeWake(o, true); c++; } if (d < S.R) { o.rage = Math.max(o.rage || 0, 6); c++; } }
+    let c = 0; for (const o of W.zs) { if (o === z || o.hp <= 0) continue; const d = Math.hypot(o.x - z.x, o.y - z.y); if (o.sleep && d < S.wake) { siegeWake(o, true); c++; } if (d < S.R) { o.rage = Math.max(o.rage || 0, 8); o.hasteT = W.t + 8; c++; } } /* (round 64) and they run faster for 8 s */
     emit({ k: 'scream', x: r2(z.x), y: r2(z.y), z: r2(z.z + 1) }); emit({ k: 'sfx', n: 'scream', x: z.x, y: z.y }); emit({ k: 'kroar', id: z.id, x: r2(z.x), y: r2(z.y), z: r2(z.z + 2) });
     O.lkT = W.t + 6; /* the roar gives it away for 6 s */
     if (!c) emit({ k: 'deny', p: p.i, why: '附近没有丧尸听令（尸气照扣）' });
@@ -209,7 +223,7 @@ function zkAct(p, v) {
     O.lp = { t: W.t + T }; O.lkT = W.t + 6; emit({ k: 'sfx', n: 'jump', x: z.x, y: z.y });
     emit({ k: 'ktell', s: 'disc', x: r2(+v.x), y: r2(+v.y), z: r2(lz), r: S.r, t: r2(T) }); /* (round 60) the landing spot is marked */
   } else if (n === 4) {
-    const x = +v.x, y = +v.y, L = v.l | 0; if (!inMap(Math.floor(x), Math.floor(y)) || !W.zs.some(o => o !== z && o.hp > 0 && Math.hypot(o.x - x, o.y - y) < 2.5) || Math.hypot(x - z.x, y - z.y) > 42) return deny('那里没有丧尸');
+    const x = +v.x, y = +v.y, L = v.l | 0; if (!inMap(Math.floor(x), Math.floor(y)) || !W.zs.some(o => o !== z && o.hp > 0 && Math.hypot(o.x - x, o.y - y) < 2.5) || Math.hypot(x - z.x, y - z.y) > S.R + 2) return deny('那里没有丧尸');
     O.dg = { t: W.t + S.T, x, y, L }; z.hidden = 1; emit({ k: 'dig', x: r2(z.x), y: r2(z.y), z: r2(z.z), big: 1 });
   }
   O.zq -= S.c; O.ce[n] = W.t + S.cd; objChanged();
@@ -235,7 +249,8 @@ function zkTick(dt) {
     if (O.kd <= 0) { O.kd = 0; z = zkSpawnKing(); if (W.kp !== ME) emit({ k: 'tp', p: W.kp, x: p.x, y: p.y, l: p.L }); objChanged(); modeSay('尸王在远处复活了', '#c46aff'); }
     return;
   }
-  if (O.dg) { z.hidden = 1; if (W.t >= O.dg.t) { const D = O.dg; O.dg = null; z.hidden = 0; p.x = D.x; p.y = D.y; p.L = D.L; emit({ k: 'dig', x: r2(D.x), y: r2(D.y), z: r2(surfZ(D.x, D.y, D.L)), big: 1 }); emit({ k: 'sfx', n: 'groan', x: D.x, y: D.y }); } }
+  if (O.dg) { z.hidden = 1; if (W.t >= O.dg.t) { const D = O.dg; O.dg = null; z.hidden = 0; p.x = D.x; p.y = D.y; p.L = D.L; emit({ k: 'dig', x: r2(D.x), y: r2(D.y), z: r2(surfZ(D.x, D.y, D.L)), big: 1 }); emit({ k: 'sfx', n: 'groan', x: D.x, y: D.y });
+    { const S = VS.zk.sk[4], bd = (S.dmg + S.dmgN * W.night) * (W.D.dmg || 1); for (const s of W.p) { if (s.gone || s.dead || s.zk) continue; const dx = s.x - D.x, dy = s.y - D.y, d = Math.hypot(dx, dy) || 0.01; if (d < S.r && Math.abs((s.z != null ? s.z : pZ(s)) - surfZ(D.x, D.y, D.L)) < 2.2) { zkHit(s, bd, z, dx / d * 8, dy / d * 8, true); mechCC(s, 'stg', 0.8); } } emit({ k: 'slam', x: r2(D.x), y: r2(D.y), z: r2(surfZ(D.x, D.y, D.L)), r: S.r }); } } } /* (round 64) breaking out of the ground throws people about */
   z.x = clamp(p.x, 1, MW - 1.01); z.y = clamp(p.y, 1, MH - 1.01); z.L = p.L; z.z = surfZ(z.x, z.y, z.L) + (p.jz > 0 ? p.jz : 0); z.face = p.aim || 0; z.moving = Math.hypot(p.vx || 0, p.vy || 0) > 0.3; z.kbx = z.kby = 0; z.sleep = 0;
   // health: a hit resets the clock; 6 s untouched it heals 2%/s
   if (z.hp < (O.lastHp || z.hp) - 0.01) O.hitT = W.t;
@@ -251,14 +266,14 @@ function zkTick(dt) {
   if (p.inp.fire && O.kc <= 0 && !(p.jz > 0.3) && !O.dg && !(O.kst > W.t)) {
     O.kc = C.cd; z.atk = 0.45; const ca = Math.cos(z.face), sa = Math.sin(z.face); let hit = 0;
     for (const s of W.p) { if (s.gone || s.dead || s.zk) continue; const dx = s.x - z.x, dy = s.y - z.y, d = Math.hypot(dx, dy) || 0.01, sz = s.z != null ? s.z : pZ(s);
-      if (d < C.reach + (inMech(s) ? 0.7 : 0) && Math.abs(sz - z.z) < 1.8 && Math.cos(angDiff(z.face, Math.atan2(dy, dx))) > Math.cos(C.arc)) { hurtPlayer(s, dmg, z); knock(s, dx / d * C.kb, dy / d * C.kb); hit++; } }
+      if (d < C.reach + (inMech(s) ? 0.7 : 0) && Math.abs(sz - z.z) < 1.8 && Math.cos(angDiff(z.face, Math.atan2(dy, dx))) > Math.cos(C.arc)) { zkHit(s, dmg, z, dx / d * C.kb, dy / d * C.kb, (O.kn = (O.kn || 0) + 1) % VS.zk.kq === 0); hit++; } } /* (round 64) every 3rd hit throws them off a light vehicle */
     if (hit) { O.zq = Math.min(VS.zk.qMax, O.zq + VS.zk.qHit * hit); O.st.hits += hit; emit({ k: 'sfx', n: 'smash', x: z.x, y: z.y }); }
     const fx = Math.floor(z.x + ca * 0.95), fy = Math.floor(z.y + sa * 0.95);
     if (inMap(fx, fy)) for (const L of [z.L, z.L + 1]) { if (L >= ML) continue; const i = ci(fx, fy, L); if (W.blk[i] && B[W.blk[i]].brk) { damageCell(i, C.bdmg * (W.D.dmg || 1)); emit({ k: 'bash', i, z: 'brute' }); hit++; break; } }
   }
   if (O.lp && W.t >= O.lp.t) { // a leap comes down
     O.lp = null; const S = VS.zk.sk[3], ld = (S.dmg + S.dmgN * W.night) * (W.D.dmg || 1);
-    for (const s of W.p) { if (s.gone || s.dead || s.zk) continue; const dx = s.x - z.x, dy = s.y - z.y, d = Math.hypot(dx, dy) || 0.01, sz = s.z != null ? s.z : pZ(s); if (d < S.r + (inMech(s) ? 0.6 : 0) && Math.abs(sz - z.z) < 2.2) { hurtPlayer(s, ld * (d < 1.2 ? 1 : 0.7), z); knock(s, dx / d * 9, dy / d * 9); mechCC(s, 'stg', 0.6); } }
+    for (const s of W.p) { if (s.gone || s.dead || s.zk) continue; const dx = s.x - z.x, dy = s.y - z.y, d = Math.hypot(dx, dy) || 0.01, sz = s.z != null ? s.z : pZ(s); if (d < S.r + (inMech(s) ? 0.6 : 0) && Math.abs(sz - z.z) < 2.2) { zkHit(s, ld * (d < 1.4 ? 1 : 0.75), z, dx / d * 10, dy / d * 10, true); mechCC(s, 'stg', 1.2); } }
     const x0 = Math.floor(z.x), y0 = Math.floor(z.y); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!inMap(x0 + dx, y0 + dy)) continue; for (const L of [z.L, z.L + 1]) { if (L >= ML) continue; const i = ci(x0 + dx, y0 + dy, L); if (W.blk[i] && B[W.blk[i]].brk) damageCell(i, dx || dy ? 70 : 140); } }
     emit({ k: 'slam', x: r2(z.x), y: r2(z.y), z: r2(z.z), r: 2 }); emit({ k: 'sfx', n: 'smash', x: z.x, y: z.y });
   }
@@ -284,21 +299,65 @@ function vsDown(p, src) {
 const zkTaken = (z, p) => (p && p.i != null && inMech(p) ? VS.zk.mechTaken : 1) * (W.phase === 'day' ? VS.zk.dayTaken : 1);
 
 /* ================= 废城决斗 ================= */
+// (round 64) you start with a pistol, a knife, a bike and a medkit and search for the rest (3× faster than 尸城求生). Gear has tiers: the better guns,
+// the armoured car and the gyrocopter turn up after VS.loot.t2; the sniper rifle, tank, fighter and the 机甲核心 (needed to turn a vehicle into its mech,
+// lost when the hull breaks) only come in supply drops, which fall near whoever is behind. Getting ahead on gear slows you down: fewer finds the further
+// ahead you are, nothing past a pace that grows with time, and a big leader drops their best piece when knocked down.
+const DUEL_IT = [ // t: g gun / a armour piece / v vehicle / c 机甲核心; tier 1 search, 2 search after VS.loot.t2, 3 drops only; gs gear points; w weight
+  { t: 'g', v: 1, tier: 1, gs: 1, w: 3 }, { t: 'g', v: 4, tier: 1, gs: 1, w: 3 }, { t: 'g', v: 5, tier: 1, gs: 1, w: 2 },
+  { t: 'g', v: 2, tier: 2, gs: 2, w: 3 }, { t: 'g', v: 6, tier: 2, gs: 2, w: 2 }, { t: 'g', v: 3, tier: 3, gs: 3, w: 1 },
+  ...ARM.map((a, k) => ({ t: 'a', v: k, tier: 1, gs: 1, w: 1.1 })),
+  { t: 'v', v: 2, tier: 1, gs: 1, w: 2 }, { t: 'v', v: 3, tier: 1, gs: 1, w: 1 }, { t: 'v', v: 4, tier: 2, gs: 2, w: 1.5 }, { t: 'v', v: 5, tier: 2, gs: 2, w: 1.2 },
+  { t: 'v', v: 6, tier: 3, gs: 3, w: 1 }, { t: 'v', v: 7, tier: 3, gs: 3, w: 1 }, { t: 'c', v: 0, tier: 3, gs: 3, w: 1.6 },
+];
+const SPQ = { milcrate: 1.6, bpcase: 1.5, toolbox: 1.1, crate: 1, backpack: 1, cabinet: 0.8, car: 0.7, ammobox: 0.5, vending: 0.4, trash: 0.35, rubble: 0.35, barrel: 0.3 }; // how good a container is
+const duelCore = p => !!(W.obj && W.obj.mc && W.obj.mc[p.i]);
+function duelHas(p, it) { return it.t === 'g' ? !!p.owned[it.v] : it.t === 'a' ? armHas(p, it.v) : it.t === 'v' ? ownsVeh(p, it.v) : duelCore(p); }
+const duelItName = it => it.t === 'g' ? WPN[it.v].name : it.t === 'a' ? ARM[it.v].n : it.t === 'v' ? VEH[it.v].name : '机甲核心';
+function duelGs(p) { let s = 0; for (const it of DUEL_IT) if (duelHas(p, it)) s += it.gs; for (let k = 0; k < ASETS.length; k++) if (armHas(p, k * 3) && armHas(p, k * 3 + 1) && armHas(p, k * 3 + 2)) s++; return s; }
+const duelFoe = p => W.p.find(q => q !== p && !q.gone) || null;
+const duelPace = () => VS.loot.pace0 + VS.loot.pace * Math.max(0, (W.t - (W.obj.go || 0)) / 60);
+function duelPick(p, tiers) { const L = DUEL_IT.filter(it => tiers.includes(it.tier) && !duelHas(p, it)); if (!L.length) return null; let r = rand() * L.reduce((a, it) => a + it.w, 0); for (const it of L) { r -= it.w; if (r <= 0) return it; } return L[L.length - 1]; }
+function duelGive(p, it) {
+  if (it.t === 'g') { p.owned[it.v] = 1; p.mag[it.v] = magCap(it.v); p.ammo[it.v] = (p.ammo[it.v] || 0) + WPN[it.v].mag * 2; if (!p.wpn) p.wpn = it.v; }
+  else if (it.t === 'a') armGive(p, it.v);
+  else if (it.t === 'v') { const g0 = (DUEL_IT.find(q => q.t === 'v' && q.v === p.veh) || { gs: 0 }).gs; p.vehs = (p.vehs || 0) | 1 << it.v; if (VEH[it.v].fly) p.gam = Math.max(p.gam || 0, BAL.gyroStart || 0); if (VEH[it.v].gun === 'cannon') p.shl = Math.max(p.shl || 0, BAL.tankStart || 0); if (!p.ride && it.gs >= g0) p.veh = it.v; }
+  else { W.obj.mc = W.obj.mc || []; W.obj.mc[p.i] = 1; objChanged(); }
+  return duelItName(it);
+}
+function duelTake(p, it) { // (a knocked-down leader) lose it
+  if (it.t === 'g') { p.owned[it.v] = 0; p.mag[it.v] = 0; p.ammo[it.v] = 0; if (p.wpn === it.v) p.wpn = 0; }
+  else if (it.t === 'a') { p.arm &= ~(1 << it.v); const A = ARM[it.v]; if (p.armW && p.armW[A.slot] === A.set) p.armW[A.slot] = -1; }
+  else if (it.t === 'v') { p.vehs &= ~(1 << it.v); if (p.veh === it.v) p.veh = [4, 5, 2, 3, 6, 7, 1].find(v => ownsVeh(p, v)) || 0; }
+  else if (W.obj.mc) { W.obj.mc[p.i] = 0; objChanged(); }
+}
+// one search: a piece of gear now and then (rarer the further ahead you are, never past the pace), ammo for your guns, sometimes a medkit or a grenade
+function duelSearch(p, key, wx, wy, wz) {
+  const L = VS.loot, O = W.obj, fo = duelFoe(p), me = duelGs(p), diff = me - (fo ? duelGs(fo) : me), q = SPQ[key] != null ? SPQ[key] : 0.6, got = [];
+  const f = diff > 0 ? Math.max(L.aheadMin, 1 - L.ahead * diff) : Math.min(L.behindMax, 1 - L.behind * diff), tm = W.t - (O.go || 0);
+  if (rand() < L.gear * q * f && me < duelPace()) { const it = duelPick(p, diff >= L.capAhead || tm < L.t2 ? [1] : [1, 2]); if (it) got.push(duelGive(p, it)); }
+  let am = 0; for (let k = 1; k < NW; k++) if (p.owned[k] && !WPN[k].inf && p.ammo[k] < WPN[k].mag * 6 && rand() < 0.25 + 0.45 * q) { p.ammo[k] += Math.max(1, Math.round(WPN[k].mag * (key === 'ammobox' ? 1.5 : 1))); am++; } if (am) got.push('子弹');
+  if (rand() < 0.22 * q + (key === 'cabinet' ? 0.12 : 0) && p.meds < L.medCap) { p.meds++; got.push('医疗包'); }
+  if (rand() < 0.16 * q + (key === 'milcrate' ? 0.3 : 0)) { const t = tm >= L.t2 && rand() < 0.4 ? 1 + Math.floor(rand() * 3) : 0; if (t) { p.gn = p.gn || [0, 0, 0]; if (p.gn[t - 1] < L.nadeCap) { p.gn[t - 1]++; got.push(GREN[t].name); } } else if (p.nades < L.nadeCap) { p.nades++; got.push(GREN[0].name); } }
+  if ((key === 'barrel' || rand() < 0.1) && (ownsVeh(p, 5) || ownsVeh(p, 7))) { p.fuel = VEH[5].fuel; p.jfuel = VEH[7].fuel; got.push('飞机油'); }
+  if (!got.length) got.push('什么也没有');
+  emit({ k: 'loot', p: p.i, x: wx, y: wy, z: wz, text: got.join('  ') }); /* only the finder sees it (fxEvent) */
+}
 MODES.duel = {
   name: '废城决斗', icon: '⚔', map: 'town', vs: 'duel',
-  desc: '两个人直接对打：地图上没有丧尸，开局所有枪、载具、机甲和三套装甲都给齐（按 I 换装甲）。蓝色安全圈会慢慢缩小，圈里会掉补给。先击倒对方够数（房间里选 3 / 5 / 10）的人赢；12 分钟到了比分高的赢，平分就下一杀定胜负。血量是平时的两倍；落后的一方伤害更高、补给落在附近，领先 2 分就被悬赏（位置一直暴露）。',
+  desc: '两个人在大地图上对打：没有丧尸，开局只有手枪、小刀、自行车和一个医疗包，枪、装甲、载具都要自己搜（搜得很快）。好东西要过一阵才搜得到，狙击枪、坦克、战斗机和变机甲用的机甲核心只在空投里。躲进房子、树林、草丛里对手就看不见你（开枪会暴露），地图上也不显示对方。蓝色安全圈 4 分钟后开始缩小。先击倒对方够数（3 / 5 / 10）的人赢；15 分钟到了比分高的赢。装备领先太多会越来越难搜到新东西。',
   init() {
     const goal = VS.goals.includes(+VS_GOAL) ? +VS_GOAL : 5;
-    W.obj = { sc: W.p.map(() => 0), goal, dm: W.p.map(() => 0), sk: W.p.map(() => 0), rv: [], lk: [], drops: [], dropT: VS.start + VS.dropEvery * 0.5, go: VS.start, end: VS.start + VS.time, sd: 0 };
-    let from = null; const sp = [];
-    for (const p of W.p) { const s = vsSpot(from, 34, 50); from = (from || []).concat([[s[0], s[1]]]); sp.push(s); p.x = s[0] + 0.5; p.y = s[1] + 0.5; p.L = s[2]; p.z = surfZ(p.x, p.y, p.L); duelKit(p, true); }
+    W.obj = { sc: W.p.map(() => 0), goal, dm: W.p.map(() => 0), sk: W.p.map(() => 0), rv: [], lk: [], mc: W.p.map(() => 0), drops: [], dropT: VS.start + VS.dropEvery, go: VS.start, end: VS.start + VS.time, sd: 0 };
+    let from = null; const sp = [], c0 = [MW / 2, MH / 2];
+    for (const p of W.p) { const s = vsSpot(from, VS.spawnD[0], VS.spawnD[1], from ? null : [c0[0], c0[1], 60]); from = (from || []).concat([[s[0], s[1]]]); sp.push(s); p.x = s[0] + 0.5; p.y = s[1] + 0.5; p.L = s[2]; p.z = surfZ(p.x, p.y, p.L); duelKit(p, true); }
     const cx = sp.reduce((a, s) => a + s[0], 0) / sp.length, cy = sp.reduce((a, s) => a + s[1], 0) / sp.length;
-    W.obj.zone = { x: r2(clamp(cx, 20, MW - 20)), y: r2(clamp(cy, 20, MH - 20)), r0: VS.zone.r0, r1: VS.zone.r1, t0: VS.start + VS.zone.wait, T: VS.zone.T };
-    for (const p of W.p) { const o = W.p.find(q => q !== p); if (o) p.aim = Math.atan2(o.y - p.y, o.x - p.x); }
+    W.obj.zone = { x: r2(clamp(cx, VS.zone.r0 * 0.5, MW - VS.zone.r0 * 0.5)), y: r2(clamp(cy, VS.zone.r0 * 0.5, MH - VS.zone.r0 * 0.5)), r0: VS.zone.r0, r1: VS.zone.r1, t0: VS.start + VS.zone.wait, T: VS.zone.T };
   },
   tick(dt) {
     const O = W.obj, Z = vsZone();
-    if (O.go > 0 && W.t >= O.go && !O.goSaid) { O.goSaid = 1; modeSay('开打！', '#ffb35a', true); emit({ k: 'sfx', n: 'night' }); }
+    if (O.go > 0 && W.t >= O.go && !O.goSaid) { O.goSaid = 1; modeSay('开始！先去搜装备——对手也在找你', '#ffb35a', true); emit({ k: 'sfx', n: 'night' }); }
+    if (O.zone && W.t >= O.zone.t0 && !O.zSaid) { O.zSaid = 1; modeSay('安全圈开始缩小了（大地图上的蓝圈）', '#9ad0ff', true); }
     for (const p of W.p) {
       if (p.gone) continue;
       if (p.dead) { p.downT -= dt; if (p.downT <= 0) duelRespawn(p); continue; }
@@ -308,41 +367,51 @@ MODES.duel = {
       // outside the ring: it hurts (the hull first in a mech)
       if (Math.hypot(p.x - Z.x, p.y - Z.y) > Z.r && W.t >= O.go) { p._zoT = (p._zoT || 0) - dt; if (p._zoT <= 0) { p._zoT = 0.5; PVP_HULL = vsHullK(p); try { hurtPlayer(p, VS.zone.dps * 0.5, null); } finally { PVP_HULL = 0; } if (!(p._zoW > W.t)) { p._zoW = W.t + 3; emit({ k: 'deny', p: p.i, why: '你在安全圈外，正在掉血——回到蓝圈里' }); } } }
     }
-    // supply drops inside the ring
-    if (W.t >= O.go && (O.dropT -= dt) <= 0) { O.dropT = VS.dropEvery; if (O.drops.filter(q => !q.got).length < VS.dropMax) { const tr = W.p.filter(q => !q.gone).sort((a, b) => vsLead(a) - vsLead(b))[0]; let s = null; if (tr && vsLead(tr) < 0) { s = vsSpot(null, 0, 1e9, [tr.x, tr.y, 12]); if (s && Math.hypot(s[0] - Z.x, s[1] - Z.y) > Z.r * 0.85) s = null; } /* (round 62) near whoever is behind */ if (!s) s = vsSpot(null, 0, 1e9, [Z.x, Z.y, Z.r * 0.7]); if (s) { const i = placeObj(s[0], s[1], s[2], 46); emit({ k: 'cell', i, b: 46, s: W.slab[i], d: 0, c: 'spawn' }); O.drops.push({ x: s[0], y: s[1], L: s[2], ci: i, got: 0 }); emit({ k: 'boom', x: s[0] + 0.5, y: s[1] + 0.5, z: s[2] * FH + 0.3, s: 1 }); modeSay('补给箱落下了：医疗包、手雷、弹药、电和油（看大地图 / 屏幕边的箭头）', '#9ad0ff'); objChanged(); } } }
+    // supply drops inside the ring, near whoever is behind
+    if (W.t >= O.go && (O.dropT -= dt) <= 0) { O.dropT = VS.dropEvery; if (O.drops.filter(q => !q.got && !q.die).length < VS.dropMax) { const tr = W.p.filter(q => !q.gone).sort((a, b) => (vsLead(a) - vsLead(b)) || (duelGs(a) - duelGs(b)))[0]; let s = null; if (tr && (vsLead(tr) < 0 || duelGs(tr) < duelGs(duelFoe(tr) || tr))) { s = vsSpot(null, 0, 1e9, [tr.x, tr.y, 18]); if (s && Math.hypot(s[0] - Z.x, s[1] - Z.y) > Z.r * 0.85) s = null; } /* (round 62/64) near whoever is behind on kills or gear */ if (!s) s = vsSpot(null, 0, 1e9, [Z.x, Z.y, Z.r * 0.7]); if (s) { const i = placeObj(s[0], s[1], s[2], 46); emit({ k: 'cell', i, b: 46, s: W.slab[i], d: 0, c: 'spawn' }); O.drops.push({ x: s[0], y: s[1], L: s[2], ci: i, got: 0 }); emit({ k: 'boom', x: s[0] + 0.5, y: s[1] + 0.5, z: s[2] * FH + 0.3, s: 1 }); modeSay('空投补给落下了（大地图上能看到）：医疗包、手雷、弹药，可能有机甲核心、狙击枪、坦克或战斗机', '#9ad0ff'); objChanged(); } } }
     // time's up: the higher score wins; level → the next kill
     if (!O.sd && W.t >= O.end) { const [a, b] = W.p.map(q => O.sc[q.i] || 0); if (a !== b) { const w = W.p.find(q => (O.sc[q.i] || 0) === Math.max(a, b)); endGame('win', '时间到：' + w.name + ' ' + Math.max(a, b) + ' : ' + Math.min(a, b) + ' 领先', w.i); return; } O.sd = 1; objChanged(); modeSay('时间到，平分！决胜局：下一个击倒对方的人赢', '#ff6a5a', true); }
-    vsReveal(dt, (q) => W.t - (q._fT || -99) < VS.revealShot || vsLead(q) >= VS.bounty || W.p.some(o => o !== q && !o.gone && !o.dead && Math.hypot(o.x - q.x, o.y - q.y) < VS.reveal)); /* (round 62) a leader by 2+ is on the map all the time */
   },
-  use(p, i, b) { if (b !== 46) return null; const q = W.obj.drops.find(q => q.ci === i && !q.got); return q ? { k: 'obj', i, t: 2, name: '打开补给' } : null; },
+  use(p, i, b) { if (b !== 46) return null; const q = W.obj.drops.find(q => q.ci === i && !q.got); return q ? { k: 'obj', i, t: q.die ? 1 : 2, name: q.die ? '捡起掉落的装备' : '打开空投补给' } : null; },
   done(p, tgt) {
-    const O = W.obj, q = O.drops.find(q => q.ci === tgt.i && !q.got); if (!q) return; q.got = 1; setCell(tgt.i, 0, W.slab[tgt.i], null, 'loot');
-    p.meds = Math.min((p.meds || 0) + 1, 8); p.nades = Math.min((p.nades || 0) + 1, 10); p.gn = (p.gn || [0, 0, 0]).map(n => Math.min(n + 1, 8)); WPN.forEach((w, k) => { if (!w.inf) p.ammo[k] += w.mag * 2; }); p.bat = BAL.mechBat; p.fuel = VEH[5].fuel; p.jfuel = VEH[7].fuel; p.mh = [];
-    modeSay(p.name + ' 拿到了补给（医疗包、手雷、弹药、机甲修好充满、飞机加满油）', '#8fe39a'); emit({ k: 'sfx', n: 'craft', x: p.x, y: p.y }); objChanged();
+    const O = W.obj, q = O.drops.find(q => q.ci === tgt.i && !q.got); if (!q) return; q.got = 1; setCell(tgt.i, 0, W.slab[tgt.i], null, 'loot'); const got = [];
+    if (q.die) { const it = DUEL_IT[q.it]; if (it && !duelHas(p, it)) got.push(duelGive(p, it)); else got.push('（你已经有了）'); }
+    else {
+      const L = VS.loot, fo = duelFoe(p), diff = duelGs(p) - (fo ? duelGs(fo) : 0), tm = W.t - (O.go || 0);
+      const it = diff < L.capAhead ? duelPick(p, tm >= L.t3 ? [3] : []) || duelPick(p, tm >= L.t2 ? [2, 1] : [1]) : null; if (it) got.push(duelGive(p, it));
+      p.meds = Math.min((p.meds || 0) + 1, L.medCap); p.nades = Math.min((p.nades || 0) + 1, L.nadeCap); p.gn = (p.gn || [0, 0, 0]).map(n => Math.min(n + 1, L.nadeCap)); WPN.forEach((w, k) => { if (!w.inf && p.owned[k]) p.ammo[k] += w.mag * 2; }); p.bat = BAL.mechBat; p.fuel = VEH[5].fuel; p.jfuel = VEH[7].fuel; p.mh = [];
+      got.push('医疗包、手雷、弹药、机甲修好充满、飞机加满油');
+    }
+    emit({ k: 'loot', p: p.i, x: q.x + 0.5, y: q.y + 0.5, z: q.L * FH + 1.2, text: got.join('  ') }); emit({ k: 'sfx', n: 'craft', x: p.x, y: p.y }); objChanged(); /* (round 64) nobody else is told what's in it */
   },
   hud() {
-    const O = W.obj, me = W.p[ME], fo = W.p.find(q => q !== me), a = O.sc[ME] || 0, b = fo ? O.sc[fo.i] || 0 : 0, Z = vsZone(), out = me && Math.hypot(me.x - Z.x, me.y - Z.y) > Z.r;
-    const tl = O.sd ? '决胜局：下一杀赢' : '剩 ' + fmtT(Math.max(0, O.end - W.t)), pre = W.t < O.go;
-    return { t: '你 ' + a + ' : ' + b + ' ' + (fo ? fo.name : '对手') + ' · 先到 ' + O.goal + ' 杀 · ' + tl, s: pre ? Math.ceil(O.go - W.t) + ' 秒后开打（现在打不到人）' : me && me.dead ? '倒下了，' + Math.max(0, Math.ceil(me.downT)) + ' 秒后在圈里远处复活' : out ? '⚠ 你在安全圈外，正在掉血——回到蓝圈里' : a - b >= VS.bounty ? '你领先 ' + (a - b) + ' 分：被悬赏，对手地图上一直看得到你' : b - a >= VS.bounty ? '对手被悬赏：地图上一直看得到他 · 你伤害 +' + Math.round(Math.min(VS.trailMax, b - a) * VS.trail * 100) + '%，补给落在你附近' : b > a ? '落后时伤害更高（每差 1 分 +10%），补给落在你附近' : '红点是对手：他开枪或离你 30 格内才看得准，否则是最后看到的位置', p: Math.max(a, b) / O.goal, boss: !!out };
+    const O = W.obj, me = W.p[ME], fo = W.p.find(q => q !== me), a = O.sc[ME] || 0, b = fo ? O.sc[fo.i] || 0 : 0, Z = vsZone(), out = me && Math.hypot(me.x - Z.x, me.y - Z.y) > Z.r, tm = W.t - (O.go || 0);
+    const tl = O.sd ? '决胜局：下一杀赢' : '剩 ' + fmtT(Math.max(0, O.end - W.t)), pre = W.t < O.go, cv = me ? vsCover(me) : 0;
+    return { t: '你 ' + a + ' : ' + b + ' ' + (fo ? fo.name : '对手') + ' · 先到 ' + O.goal + ' 杀 · ' + tl, s: pre ? Math.ceil(O.go - W.t) + ' 秒后开始' : me && me.dead ? '倒下了，' + Math.max(0, Math.ceil(me.downT)) + ' 秒后在圈里远处复活' : out ? '⚠ 你在安全圈外，正在掉血——回到蓝圈里' : (cv === 2 ? '🏠 你在屋里：对手在外面看不见你' : cv === 1 ? '🌲 你在树林 / 草丛里：对手 7 格外看不见你' : '你在明处') + (W.t - (me && me._fT || -99) < VS.see.shot ? '（刚开过枪，暴露了）' : '') + (me && duelCore(me) ? ' · 有机甲核心（上车按 X 变机甲）' : '') + ' · ' + (tm < VS.loot.t2 ? '好枪 ' + fmtT(VS.loot.t2 - tm) + ' 后搜得到' : tm < VS.loot.t3 ? '空投 ' + fmtT(VS.loot.t3 - tm) + ' 后可能有重装备' : b > a ? '落后时伤害更高，补给落在你附近' : '搜东西、找空投、伏击对手'), p: Math.max(a, b) / O.goal, boss: !!out };
   },
   marks() {
     const O = W.obj, me = W.p[ME], Z = vsZone(), m = [{ x: Z.x, y: Z.y, n: '安全圈', c: '#4aa8ff', a: me && Math.hypot(me.x - Z.x, me.y - Z.y) > Z.r * 0.85 ? 1 : 0, ring: Z.r }];
-    for (const q of W.p) { if (q === me || q.gone || q.dead) continue; const lk = O.lk && O.lk[q.i]; if (vsShowP(q)) m.push({ x: q.x, y: q.y, n: q.name, c: '#ff6a5a', a: 1 }); else if (lk) m.push({ x: lk[0], y: lk[1], n: q.name + '?（' + Math.max(0, Math.round(W.t - lk[2])) + ' 秒前）', c: '#b08080', a: 1 }); }
-    for (const q of O.drops || []) if (!q.got) m.push({ x: q.x + 0.5, y: q.y + 0.5, n: '补给', c: '#9ad0ff', a: 1 });
+    for (const q of O.drops || []) if (!q.got && !q.die) m.push({ x: q.x + 0.5, y: q.y + 0.5, n: '空投', c: '#9ad0ff', a: 1 }); /* (round 64) never the other player */
     return m;
   },
 };
 const vsLead = p => { const O = W.obj; if (!O || !O.sc) return 0; const me = O.sc[p.i] || 0, other = Math.max(...W.p.filter(q => q !== p && !q.gone).map(q => O.sc[q.i] || 0), 0); return me - other; }; /* (round 62) + ahead, − behind */
 function vsZone() { const Zn = W.obj && W.obj.zone; if (!Zn) return { x: MW / 2, y: MH / 2, r: 1e9 }; const f = clamp((W.t - Zn.t0) / Zn.T, 0, 1); return { x: Zn.x, y: Zn.y, r: Zn.r0 + (Zn.r1 - Zn.r0) * f }; }
+// full: the starting kit (a pistol, a knife, a bike, a medkit, a grenade); a respawn keeps what you own, magazines full and two spare
 function duelKit(p, full) {
-  p.owned = WPN.map(() => 1); p.mag = WPN.map((w, k) => magCap(k)); p.ammo = WPN.map((w, k) => w.inf ? 0 : Math.max(full ? 0 : p.ammo[k] || 0, w.mag * 4));
-  p.nades = Math.max(p.nades || 0, 3); p.gn = (p.gn || [0, 0, 0]).map(n => Math.max(n, 1)); p.meds = Math.max(p.meds || 0, 2); p.shield = 1;
-  p.vehs = VMASK; if (!p.veh) p.veh = 2; if (full) { p.arm = (1 << ARM.length) - 1; p.armW = [-1, -1, -1]; p.armV = 3; }
-  p.maxHp = pMaxHpOf(p); p.hp = p.maxHp; p.mh = []; p.bat = BAL.mechBat; p.fuel = VEH[5].fuel; p.jfuel = VEH[7].fuel; p.gam = Math.max(p.gam || 0, BAL.gyroStart || 0); p.shl = Math.max(p.shl || 0, BAL.tankStart || 0); p.lives = 0;
+  if (full) { p.owned = WPN.map((w, k) => k === 0 ? 1 : 0); p.mag = WPN.map((w, k) => k === 0 ? magCap(0) : 0); p.ammo = WPN.map(() => 0); p.wpn = 0; p.nades = 1; p.gn = [0, 0, 0]; p.meds = 1; p.arm = 0; p.armW = [-1, -1, -1]; p.armV = 3; p.vehs = 1 << 1; p.veh = 1; p.gam = 0; p.shl = 0; }
+  else { p.mag = WPN.map((w, k) => p.owned[k] ? magCap(k) : 0); p.ammo = WPN.map((w, k) => w.inf || !p.owned[k] ? 0 : Math.max(p.ammo[k] || 0, w.mag * 2)); p.meds = Math.max(p.meds || 0, 1); if (!p.owned[p.wpn]) p.wpn = 0; }
+  p.shield = 1; if (ownsVeh(p, 5)) p.gam = Math.max(p.gam || 0, BAL.gyroStart || 0); if (ownsVeh(p, 6)) p.shl = Math.max(p.shl || 0, BAL.tankStart || 0);
+  p.maxHp = pMaxHpOf(p); p.hp = p.maxHp; p.mh = []; p.bat = BAL.mechBat; p.fuel = VEH[5].fuel; p.jfuel = VEH[7].fuel; p.lives = 0;
 }
 const STREAK = ['', '', '二连杀', '三连杀', '四连杀', '五连杀'];
 function duelDie(p, src) {
   const O = W.obj, k = src && src.i != null && src !== p ? src : W.p.find(q => q !== p && !q.gone), wn = p._hitW || '';
+  // (round 64) far ahead on gear: the best piece falls out where you went down (anyone can pick it up)
+  if (k && duelGs(p) - duelGs(k) >= VS.loot.dropBest) { const own = DUEL_IT.map((it, n) => [it, n]).filter(([it]) => duelHas(p, it)).sort((a, b) => b[0].gs - a[0].gs || rand() - 0.5); const best = own[0];
+    if (best) { duelTake(p, best[0]); const x0 = Math.floor(p.x), y0 = Math.floor(p.y); let c = null; for (let r = 0; r <= 3 && !c; r++) for (let dy = -r; dy <= r && !c; dy++) for (let dx = -r; dx <= r && !c; dx++) { const x = x0 + dx, y = y0 + dy; for (const L of [p.L, gAt(x, y)]) if (!c && standable(x, y, L, 'p') && !W.blk[ci(x, y, L)]) c = [x, y, L]; }
+      if (c) { const i = placeObj(c[0], c[1], c[2], 46); emit({ k: 'cell', i, b: 46, s: W.slab[i], d: 0, c: 'spawn' }); O.drops.push({ x: c[0], y: c[1], L: c[2], ci: i, got: 0, die: 1, it: best[1] }); }
+      emit({ k: 'deny', p: p.i, why: '你装备领先太多：倒下时「' + duelItName(best[0]) + '」掉在了原地' }); } }
   p.dead = true; p.down = false; p.downT = VS.respawn; p.mform = 0; p.mtr = 0; p.mfly = false; p.evoOn = false; p.jmp = null; p.dash = null;
   emit({ k: 'sfx', n: 'down', x: p.x, y: p.y });
   O.sk[p.i] = 0;
@@ -352,11 +421,27 @@ function duelDie(p, src) {
   modeSay((k ? k.name + (wn ? ' 用' + wn : '') + ' 击倒了 ' + p.name : p.name + ' 倒下了') + '（' + W.p.map(q => O.sc[q.i] || 0).join(' : ') + '）' + (k && O.sk[k.i] >= 2 ? ' · ' + (STREAK[O.sk[k.i]] || O.sk[k.i] + ' 连杀') + '！' : ''), '#ffb35a', true);
 }
 function duelRespawn(p) {
-  const Z = vsZone(), foes = W.p.filter(q => q !== p && !q.gone && !q.dead).map(q => [q.x, q.y]), s = vsSpot(foes.length ? foes : null, Math.min(24, Z.r), 50, [Z.x, Z.y, Math.max(6, Z.r * 0.9)]);
+  const Z = vsZone(), foes = W.p.filter(q => q !== p && !q.gone && !q.dead).map(q => [q.x, q.y]), s = vsSpot(foes.length ? foes : null, Math.min(VS.respawnD[0], Z.r), VS.respawnD[1], [Z.x, Z.y, Math.max(6, Z.r * 0.9)]);
   p.dead = false; p.down = false; p.downT = 0; p.invT = VS.inv; p.x = s[0] + 0.5; p.y = s[1] + 0.5; p.L = s[2]; p.z = surfZ(p.x, p.y, p.L); p.vx = p.vy = 0; p.kbx = p.kby = 0; p.ride = false; p.pass = -1; p.burnT = 0; p.hitAt = W.t;
-  duelKit(p, false); p._tpT = W.t + 0.8; if (vsLead(p) <= -VS.bounty) { p.invT = VS.invBehind; p.meds = Math.min((p.meds || 0) + 1, 8); } /* (round 62) far behind: longer cover, a medkit */ const o = W.p.find(q => q !== p); if (o) p.aim = Math.atan2(o.y - p.y, o.x - p.x);
+  duelKit(p, false); p._tpT = W.t + 0.8; if (vsLead(p) <= -VS.bounty) { p.invT = VS.invBehind; p.meds = Math.min((p.meds || 0) + 1, VS.loot.medCap); } /* (round 62) far behind: longer cover, a medkit */
   emit({ k: 'tp', p: p.i, x: p.x, y: p.y, l: p.L }); emit({ k: 'sfx', n: 'ready', x: p.x, y: p.y });
 }
+/* ---------- (round 64) hiding: under a roof, or on foot in woods / tall grass. A hidden player isn't drawn, can't be locked on to and is never on the map ---------- */
+// 0 in the open, 1 woods / tall grass, 2 indoors (a mech or a vehicle never hides; a rider can't hide in the woods)
+function vsCover(q) {
+  if (!q || q.dead || inMech(q)) return 0; const x = Math.floor(q.x), y = Math.floor(q.y);
+  if (!q.ride && inAirZ(q) == null && (houseInterior(x, y) || skyTop(q.x, q.y) > q.L)) return 2;
+  const t = ttAt(x, y); if (!q.ride && (t === TT.forest || t === TT.meadow)) return 1;
+  return 0;
+}
+function vsHidden(q, v) {
+  if (!W || W.vs !== 'duel' || !q || !v || q === v || q.dead) return false;
+  const c = vsCover(q); if (!c || W.t - (q._fT || -99) < VS.see.shot) return false;
+  const d = Math.hypot(q.x - v.x, q.y - v.y);
+  if (c === 2) { const k = HOUSE_ID[Math.floor(q.y) * MW + Math.floor(q.x)]; if (d < VS.see.close || (k >= 0 && k === HOUSE_ID[Math.floor(v.y) * MW + Math.floor(v.x)] && vsCover(v) === 2)) return false; return true; }
+  return d >= VS.see.bush;
+}
+const vsSeeP = q => !W || W.vs !== 'duel' || !q || q.i === ME || !vsHidden(q, W.p[ME]);
 
 /* ---------- stand-ins: a player as a zombie-shaped target for the other player's weapons ---------- */
 const PVPX = []; let PVP_CTX = -1, PVP_HULL = 0;
@@ -381,10 +466,9 @@ function pvpWrap(o, fn) {
 function pvpHurt(z, dmg, src, kx, ky) {
   const q = W.p[z.pv], O = W.obj; if (!q || q.gone || q.dead || !(dmg > 0) || !src || src.i == null || src === q || !vsFoe(src, q)) return;
   if (W.t < (O.go || 0)) return; /* the countdown */
-  let m = PVP_KNIFE ? VS.knife : PVP_DRONE ? VS.drone : PVP_WPN >= 0 && VS.pvpW[PVP_WPN] != null ? VS.pvpW[PVP_WPN] : inMech(src) ? VS.mechGun : src.ride && VS.vehGun[src.veh] ? VS.vehGun[src.veh] : VS.pvp; if (PVP_AUX) m *= VS.aux;
+  let m = PVP_KNIFE ? VS.knife : PVP_DRONE ? VS.drone : PVP_WPN >= 0 && VS.pvpW[PVP_WPN] != null ? VS.pvpW[PVP_WPN] : inMech(src) ? VS.mechGun : src.ride && VS.vehGun[src.veh] ? VS.vehGun[src.veh] : VS.pvp; if (PVP_AUX) m *= VS.aux; if (src.evoOn) m *= VS.evoK; /* (round 64) 千臂's extra guns 0.2 → 0.15 (their launcher shells count now); a beast's blows ×0.6 */
   const a = O.sc ? O.sc[src.i] || 0 : 0, b = O.sc ? O.sc[q.i] || 0 : 0; if (a < b) m *= 1 + Math.min(VS.trailMax, b - a) * VS.trail;
-  dmg *= m; if (!inMech(q)) dmg = Math.min(dmg, VS.cap);
-  { const now = W.t; q._pb = Math.min(VS.burst, (q._pb != null ? q._pb : VS.burst) + (now - (q._pbT != null ? q._pbT : now)) * VS.rate); q._pbT = now; dmg = Math.min(dmg, q._pb); if (dmg <= 0.01) return; q._pb -= dmg; } /* (round 63) no one-shots: at most VS.rate a second, VS.burst at once */
+  dmg *= m; /* (round 64) no cap / damage budget any more: health and damage reduction (vsArmK, VS.vehArm, vsHullK) carry it */
   if (kx || ky) knock(q, kx * 0.35, ky * 0.35);
   q._hitBy = src.i; q._hitW = PVP_KNIFE ? '刀' : PVP_WPN >= 0 ? WPN[PVP_WPN].name : inMech(src) ? mechOf(src).name : src.ride && VEH[src.veh] ? VEH[src.veh].name : '爆炸';
   const hp0 = q.hp, mh0 = inMech(q) ? mhpOf(q) : 0;
@@ -407,7 +491,7 @@ function vsAimTick(dt) {
   zkLocal(dt || 1 / 60);
   const me = W.p[ME];
   if (W.vs === 'zk' && !zkMe()) { AIMZ = null; return; }
-  const foes = W.p.filter(q => q !== me && !q.gone && !q.dead && (W.vs === 'duel' || !q.zk)).map(pvpProxy);
+  const foes = W.p.filter(q => q !== me && !q.gone && !q.dead && (W.vs === 'duel' || !q.zk) && !vsHidden(q, me)).map(pvpProxy); /* (round 64) not while they're hidden */
   AIMZ = W.vs === 'zk' ? foes : W.zs.concat(foes);
 }
 const aimZs = () => AIMZ || W.zs;
@@ -428,7 +512,7 @@ function vsHud(me) {
   const q = $('zkQ'); if (q) q.style.width = Math.round((O.zq || 0) / VS.zk.qMax * 100) + '%';
 }
 function vsTips() {
-  if (W.vs === 'duel') return INP.touch ? ['开局 ' + VS.start + ' 秒倒计时，之后才打得到人', '蓝色安全圈 2 分钟后开始缩，圈外掉血；圈里会掉补给箱', '「载具」上车，变形键变机甲；「装备」里换三套装甲', '对手开枪、或离你 30 格内，地图上才看得准他'] : ['开局 ' + VS.start + ' 秒倒计时，之后才打得到人', '蓝色安全圈 2 分钟后开始缩，圈外掉血；圈里会掉补给箱（F 打开）', 'T 上车、X 变机甲、I 换装甲；手雷、榴弹、喷火、机甲都能伤到对手', '对手开枪、离你 30 格内、或领先 2 分被悬赏时，地图上才看得准他；落后时伤害更高'];
-  if (zkMe()) return INP.touch ? ['你是尸王：摇杆移动，「爪击」打人、拆门拆墙', '右边五个技能键花尸气：尸群 / 精锐 / 号令 / 跃击（按住瞄准）/ 尸遁', '白天你较弱，夜里更快更狠；6 秒没挨打会回血', '号令能叫醒楼里睡着的丧尸；跃击跳不进有屋顶的房子'] : ['你是尸王：WASD 移动，左键爪击（打人、拆门拆墙）', '1 尸群 · 2 精锐 · 3 号令 · 4 跃击（按住看落点，松开起跳）· 5 尸遁（钻到瞄准处附近的丧尸身边）', '白天你较弱，夜里更快更狠；6 秒没挨打会回血', '小地图上的幸存者：他开枪、开吵的车或离你 25 格内才准，否则只是大概位置'];
+  if (W.vs === 'duel') return INP.touch ? ['开局只有手枪、小刀和自行车：先去搜（箱子、柜子、车，搜一下只要半秒）', '躲进房子、树林、草丛对手就看不见你；开枪会暴露 1.5 秒', '没有自动锁定：拖右边瞄准，靠近才锁得上，而且打得散', '空投里有机甲核心（变机甲用）、狙击枪、坦克和战斗机'] : ['开局只有手枪、小刀和自行车：先去搜（F，搜一下只要半秒）', '躲进房子、树林、草丛对手就看不见你；开枪会暴露 1.5 秒；地图上永远不显示对手', '好枪 2 分半后才搜得到；空投里有机甲核心（X 变机甲要它）、狙击枪、坦克和战斗机', '装备领先太多：越来越难搜到新东西，倒下时最好的那件会掉在原地'];
+  if (zkMe()) return INP.touch ? ['你是尸王：比人走得快，「爪击」打人、拆墙、撕机甲，每第 3 下把人掀下车', '尸群 / 精锐钻在你瞄准的地方（16 格内）：截住开车逃的人', '跃击最远 16 格，落地把人掀下车；尸遁 60 格，破土掀翻身边的人', '白天你较弱，夜里更快更狠；6 秒没挨打会回血'] : ['你是尸王：WASD 移动（比人走路快），左键爪击（打人、拆墙、撕机甲，每第 3 下把人掀下车）', '1 尸群 · 2 精锐（钻在瞄准处，16 格内）· 3 号令 · 4 跃击（最远 16 格）· 5 尸遁（60 格）', '白天你较弱，夜里更快更狠；6 秒没挨打会回血', '小地图上的幸存者：他开枪、开吵的车或离你 25 格内才准，否则只是大概位置'];
   return ['尸王是戴金冠的紫色巨尸：白天弱、夜里强，会跳过墙、从地下钻出来', '撑过 ' + VS.zk.nights + ' 夜就赢；被击倒 ' + VS.zk.downs + ' 次就输', '给据点加屋顶，尸王跳不进来；地雷和陷阱对它也有用', '打倒尸王能拖住它，还给零件、钢材、医疗包和一张蓝图'];
 }

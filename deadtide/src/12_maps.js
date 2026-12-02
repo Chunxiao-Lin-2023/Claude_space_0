@@ -87,7 +87,7 @@ const ISLES = [[80, 82, 46], [30, 28, 20], [132, 28, 21], [28, 134, 19], [134, 1
 MAPS.islands = {
   name: '海岛', desc: '一座大岛和四座小岛，桥连在一起：雨林、海滩，过桥是咽喉要道', camp: [80, 82],
   lots: [[84, 102, 98, 111, 1, 'shop'], [84, 50, 99, 60, 2, 'clinic'], [104, 76, 118, 87, 2, 'villa'], [20, 18, 36, 29, 2, 'villa'], [122, 18, 140, 30, 2, 'police'], [16, 126, 36, 137, 1, 'garage'], [122, 122, 144, 134, 3, 'apt'], [46, 70, 58, 80, 1, 'shop']],
-  ocean: (x, y, noise) => !TOWN_HOUSES.some(([x0, y0, x1, y1]) => x >= x0 - 3 && x <= x1 + 3 && y >= y0 - 3 && y <= y1 + 3) && !(MAPDEF.isles || ISLES).some(([cx, cy, r]) => Math.hypot(x - cx, y - cy) < r * (0.86 + noise(x, y, 9) * 0.28)), // (round 33) called in full-map coordinates; MAPDEF.isles = shifted + outskirts islands
+  ocean: (x, y, noise) => !TOWN_HOUSES.some(([x0, y0, x1, y1]) => x >= x0 - 3 && x <= x1 + 3 && y >= y0 - 3 && y <= y1 + 3) && !(MAPDEF.isles || ISLES).some(([cx, cy, r]) => Math.abs(x - cx) < r * 1.15 && Math.abs(y - cy) < r * 1.15 && Math.hypot(x - cx, y - cy) < r * (0.86 + noise(x, y, 9) * 0.28)), // (round 33) called in full-map coordinates; MAPDEF.isles = shifted + outskirts islands
   hills: [[70, 110, 5, false], [26, 22, 4, false], [138, 138, 5, true]],
   roads({ road }) {
     const line = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let k = 0; k <= n; k++) { const x = Math.round(x0 + (x1 - x0) * k / n), y = Math.round(y0 + (y1 - y0) * k / n); road(x, y); road(x + 1, y); road(x, y + 1); } };
@@ -156,7 +156,7 @@ function widen(id) {
     free: (x, y) => K.free && K.free(x + O, y + O), ci: (x, y, L) => inMap(x + O, y + O) ? ci(x + O, y + O, L) : 0 });
   const X = typeof outskirtsFor === 'function' ? outskirtsFor(id, edgeRoads(M)) : { lots: [], isles: [], hills: [], cars: [], crates: [], roads() { }, props() { } };
   const D = Object.assign({}, M, {
-    camp: sh(M.camp), lots: M.lots.map(shLot).concat(X.lots), hills: (M.hills || []).map(sh).concat(X.hills), ponds: (M.ponds || []).map(sh), bridges: (M.bridges || []).map(b => [b[0] + O, b[1] + O, b[2] + O]),
+    camp: sh(M.camp), lots: M.lots.map(shLot).concat(X.lots), hills: (M.hills || []).map(sh).concat(X.hills), ponds: (M.ponds || []).map(sh).concat(X.ponds || []), bridges: (M.bridges || []).map(b => [b[0] + O, b[1] + O, b[2] + O]),
     isles: ISLES.map(sh).concat(X.isles), cars: M.cars ? M.cars.map(sh).concat(X.cars) : M.cars, crates: M.crates ? M.crates.map(sh).concat(X.crates) : M.crates,
     river: M.river ? { c: y => M.river.c(y - O) + O, w: M.river.w } : null,
     roads(K) {
@@ -169,9 +169,9 @@ function widen(id) {
         if (y === O) for (let k = O - 1; k >= 0 && !inScene(x, k); k--) K.road(x, k); if (y === O + MW0 - 1) for (let k = O + MW0; k < MH && !inScene(x, k); k++) K.road(x, k); }
       X.roads(K);
     },
-    fields: M.fields && (K => M.fields(kOff(K))), noVeg: M.noVeg && ((x, y) => M.noVeg(x - O, y - O)),
+    fields: K => { if (M.fields) M.fields(kOff(K)); if (X.fields) X.fields(K); }, /* (round 64) + woods in the wild slots */ noVeg: M.noVeg && ((x, y) => M.noVeg(x - O, y - O)),
     landmarks: K => { if (M.landmarks) M.landmarks(kOff(K)); X.props(K); }, after: M.after && (K => M.after(kOff(K))),
-    nCars: M.cars ? M.nCars : Math.round((M.nCars || 28) * 1.8), outskirts: X,
+    nCars: M.cars ? M.nCars : Math.round((M.nCars || 28) * 1.8 * AREA_K * 0.7), outskirts: X, /* (round 64) most of the new ring is wild: 70% of the old density */
   });
   if (typeof outskirtsFor === 'function') WIDE[id] = D; return D; // (cache only once the outskirts module has loaded)
 }

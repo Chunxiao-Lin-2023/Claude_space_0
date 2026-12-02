@@ -71,10 +71,10 @@ function noteBump(e, nx, ny) { if (inMap(nx, ny)) { const i = ci(nx, ny, e.L); i
 /* ---------- flow fields (Dijkstra over cells, reversed from the targets) ---------- */
 class Heap {
   constructor(n) { this.k = new Float32Array(n); this.v = new Int32Array(n); this.n = 0; }
-  push(k, v) { let i = this.n++; const K = this.k, V = this.v; while (i > 0) { const p = (i - 1) >> 1; if (K[p] <= k) break; K[i] = K[p]; V[i] = V[p]; i = p; } K[i] = k; V[i] = v; }
+  push(k, v) { if (this.n >= this.k.length) { const K2 = new Float32Array(this.k.length * 2), V2 = new Int32Array(this.k.length * 2); K2.set(this.k); V2.set(this.v); this.k = K2; this.v = V2; } /* (round 64) grows when needed */ let i = this.n++; const K = this.k, V = this.v; while (i > 0) { const p = (i - 1) >> 1; if (K[p] <= k) break; K[i] = K[p]; V[i] = V[p]; i = p; } K[i] = k; V[i] = v; }
   pop() { const K = this.k, V = this.v, top = V[0], k = K[--this.n], v = V[this.n]; let i = 0; const n = this.n; while (true) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && K[c + 1] < K[c]) c++; if (K[c] >= k) break; K[i] = K[c]; V[i] = V[c]; i = c; } K[i] = k; V[i] = v; this.lastK = K[0]; return top; }
 }
-const HEAP = new Heap(NC * 6);
+const HEAP = new Heap(1 << 20); // (round 64) was NC × 6 up front: 110 MB on the 480 maps
 // cost of stepping INTO cell i for a zombie (Infinity = never)
 function enterCost(i) {
   const b = W.blk[i];

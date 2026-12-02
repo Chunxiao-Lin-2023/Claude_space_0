@@ -142,7 +142,7 @@ function buildScene() {
   OBJ.spots = [0, 1].map(() => { const s = new THREE.SpotLight('#fff1d6', 0, 14, 0.42, 0.55, 1.2); SCN.add(s, s.target); return s; });
   // instanced pools
   const I = OBJ.I = {};
-  I.water = inst(GEO.water, new THREE.MeshPhongMaterial({ color: '#2a6a86', transparent: true, opacity: 0.86, shininess: 80, specular: '#7fb8d0' }), MW * MH, false);
+  I.water = inst(GEO.water, new THREE.MeshPhongMaterial({ color: '#2a6a86', transparent: true, opacity: 0.86, shininess: 80, specular: '#7fb8d0', side: THREE.DoubleSide }), 1, false); /* (round 64) only its material is used: the water is merged per chunk in buildTerrain */
   I.ramp = inst(GEO.ramp, lam('#6e5a40'), 200);
   I.wall = inst(GEO.wall, lam('#ffffff'), 6000);
   I.slab = inst(GEO.slab, lam('#ffffff'), 6000);
@@ -202,12 +202,15 @@ function applyMapLook() {
 function buildTerrain() {
   applyMapLook();
   // one merged mesh: column tops + only the exposed side faces (vertex colours, flat shading)
-  const pos = [], col = [], c = new THREE.Color();
+  // (round 64) in 60×60 chunks, each its own mesh, so the camera culls the parts of the 480 map it can't see
+  const TCH = 60, NCH = Math.ceil(MW / TCH), CK = []; for (let k = 0; k < NCH * NCH; k++) CK.push({ pos: [], col: [], wat: [] });
+  let pos = null, col = null; const c = new THREE.Color();
   const quad = (a, b2, c2, d, hex, k) => { c.set(hex).multiplyScalar(k); for (const v of [a, b2, c2, a, c2, d]) { pos.push(v[0], v[1], v[2]); col.push(c.r, c.g, c.b); } };
   const topOf = (x, y) => !inMap(x, y) ? -1.6 : ttAt(x, y) === TT.water ? -0.55 : gAt(x, y) * FH;
   const mix = (a, b, t) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString(), MG = (MAPDEF.tcol && MAPDEF.tcol[TT.grass]) || TCOL[TT.grass];
   const TC2 = Object.assign({}, TCOL, MAPDEF.tcol || {}); if (MAPDEF.tcol && MAPDEF.tcol[TT.grass]) for (const [t, tgt, k] of [[TT.mud, '#3e3020', 0.62], [TT.meadow, '#a6b84a', 0.28], [TT.rocky, '#85827a', 0.58]]) if (!MAPDEF.tcol[t]) TC2[t] = MG.map(c => mix(c, tgt, k));
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    { const q = CK[Math.floor(y / TCH) * NCH + Math.floor(x / TCH)]; pos = q.pos; col = q.col; }
     const t = ttAt(x, y), h = hash2(x, y), top = topOf(x, y);
     const cols = TC2[t] || TCOL[TT.grass], tc = t === TT.water ? '#4a4136' : cols[Math.floor(h * cols.length)];
     quad([x, top, y], [x, top, y + 1], [x + 1, top, y + 1], [x + 1, top, y], tc, 1);
@@ -218,15 +221,21 @@ function buildTerrain() {
       quad([p0[0], top, p0[1]], [p0[0], nt, p0[1]], [p1[0], nt, p1[1]], [p1[0], top, p1[1]], side, k);
     }
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
-  if (OBJ.terrain) { SCN.remove(OBJ.terrain); OBJ.terrain.geometry.dispose(); }
-  OBJ.terrain = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })); OBJ.terrain.receiveShadow = true; OBJ.terrain.castShadow = false; SCN.add(OBJ.terrain);
+  if (OBJ.terrain) { SCN.remove(OBJ.terrain); for (const m of OBJ.terrain.children) m.geometry.dispose(); }
+  const tmat = OBJ.tmat || (OBJ.tmat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }));
+  OBJ.terrain = new THREE.Group();
+  for (const q of CK) { if (!q.pos.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(q.col, 3)); g.computeVertexNormals(); g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, tmat); m.receiveShadow = true; m.castShadow = false; OBJ.terrain.add(m); q.pos = q.col = null; }
+  SCN.add(OBJ.terrain);
   const I = OBJ.I; let w = 0, rp = 0;
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
-    if (ttAt(x, y) === TT.water) setInst(I.water, w++, x + 0.5, -0.12, y + 0.5, 0, 1, 1, 1);
+    if (ttAt(x, y) === TT.water) { const q = CK[Math.floor(y / TCH) * NCH + Math.floor(x / TCH)].wat; q.push(x, -0.12, y, x, -0.12, y + 1, x + 1, -0.12, y + 1, x, -0.12, y, x + 1, -0.12, y + 1, x + 1, -0.12, y); w++; } /* (round 64) merged per chunk (was one instance per cell, all drawn) */
     for (let L = 0; L < ML; L++) { const i = ci(x, y, L); if (W.blk[i] === 28) setInst(I.ramp, rp++, x + 0.5, L * FH, y + 0.5, -W.bdir[i] * Math.PI / 2, 1, 1, 1); }
   }
-  I.water.count = w; I.ramp.count = rp;
+  I.water.count = 0; I.ramp.count = rp;
+  if (OBJ.waterG) { SCN.remove(OBJ.waterG); for (const m of OBJ.waterG.children) m.geometry.dispose(); } OBJ.waterG = new THREE.Group();
+  for (const q of CK) { if (!q.wat.length) continue; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q.wat, 3)); g.computeVertexNormals(); g.computeBoundingSphere(); OBJ.waterG.add(new THREE.Mesh(g, I.water.material)); q.wat = null; }
+  SCN.add(OBJ.waterG);
   buildDeco(MG, mix);
   for (const m of [I.water, I.ramp]) m.instanceMatrix.needsUpdate = true;
   OBJ.radio.visible = false;
@@ -548,7 +557,7 @@ function draw(dt) {
 const HPOV = document.getElementById('hpov'), HPB = new Map();
 function hpBars() {
   if (!HPOV) return; const seen = new Set();
-  for (const p of W.p) { if (p.gone || p.dead || p.down) continue; const m = inMech(p) || (p._xfT != null && p._xfT < BAL.xformT && p.ride), hz = m ? 3.5 * ((MECH_DIM[(MECHS[p.veh] || {}).style] || {}).s || 1) : 1.62;
+  for (const p of W.p) { if (p.gone || p.dead || p.down || !vsSeeP(p)) continue; const m = inMech(p) || (p._xfT != null && p._xfT < BAL.xformT && p.ride), hz = m ? 3.5 * ((MECH_DIM[(MECHS[p.veh] || {}).style] || {}).s || 1) : 1.62;
     const [sx, sy] = w2s(p.rx != null ? p.rx : p.x, p.ry != null ? p.ry : p.y, (p.zv != null ? p.zv : p.z) + (p.rjz != null ? p.rjz : p.jz || 0) + hz); if (sx < -40 || sx > VW + 40 || sy < -20 || sy > VH + 20) continue;
     const f = clamp(p.hp / (p.maxHp || 100), 0, 1), low = f < 0.3, col = f > 0.6 ? '#5fd35a' : f > 0.3 ? '#e8c53a' : '#ff4a3a', hf = m ? clamp(mhpOf(p) / MECHS[p.veh].hp, 0, 1) : -1;
     let e = HPB.get(p.i); if (!e) { const d = document.createElement('div'); d.innerHTML = '<i></i><b></b>'; HPOV.appendChild(d); e = { d, i: d.firstChild, b: d.lastChild, k: '' }; HPB.set(p.i, e); }
@@ -588,9 +597,9 @@ function drawOverlay() {
     }
   }
   for (const p of W.p) {
-    if (p.i === ME || p.gone || W.p.length < 2) continue;
+    if (p.i === ME || p.gone || W.p.length < 2 || !vsSeeP(p)) continue;
     const [sx, sy] = w2s(p.x, p.y, (p.zv != null ? p.zv : p.z) + 1.35);
-    const on = sx > 10 && sx < VW - 10 && sy > 10 && sy < VH - 10;
+    const on = sx > 10 && sx < VW - 10 && sy > 10 && sy < VH - 10; if (!on && W.vs && !vsShowP(p)) continue; /* (round 64) versus: no arrow to the other side */
     if (on) html += `<div class="tag" style="left:${sx | 0}px;top:${sy | 0}px"><span>${p.dead ? '✝ ' : ''}${p.name}${p.dead ? ' · ' + Math.ceil(p.downT) + 's' + (W.p[ME].meds > 0 ? ' · 医疗包救' : '') : ''}${p.L !== W.p[ME].L ? ' · ' + (p.L + 1) + 'F' : ''}</span><i style="width:${(p.down ? 0 : p.hp / p.maxHp * 100) | 0}%;background:${PCOL[p.i % 2].j}"></i></div>`;
     else { const ax = clamp(sx, 26, VW - 26), ay = clamp(sy, 80, VH - 80); const an = Math.atan2(sy - ay, sx - ax); html += `<div class="arr" style="left:${ax | 0}px;top:${ay | 0}px;transform:translate(-50%,-50%) rotate(${an}rad);color:${p.down ? '#ff5a4a' : PCOL[p.i % 2].j}">➤</div>`; }
   }
@@ -626,29 +635,39 @@ function playerMark(g, x, y, ang, p, mine, k) {
   if (mine) { g.fillStyle = col; g.beginPath(); g.arc(0, 0, s * 0.42, 0, 7); g.fill(); }
   g.restore();
 }
-const MM = { base: null, t: 0 };
+const MM = { base: null, t: 0, ov: null, ovV: -1, ovT: 0 };
+// (round 64) pixels straight into ImageData (230k fillRects on the 480 maps was slow)
+const hexRGBA = h => { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h.slice(0, 6), 16); return (255 << 24) | ((n & 255) << 16) | (((n >> 8) & 255) << 8) | ((n >> 16) & 255); };
+function pixCanvas(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), u = new Uint32Array(im.data.buffer); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) u[y * w + x] = f(x, y) >>> 0; g.putImageData(im, 0, 0); return c; }
+const MM_COL = () => Object.assign({ [TT.grass]: '#55733e', [TT.hill]: '#7a8a5a', [TT.dirt]: '#6e5a42', [TT.road]: '#3c3d40', [TT.sand]: '#8a7f5a', [TT.forest]: '#3c5530', [TT.water]: '#2a6a86', [TT.mud]: '#4a3b2a', [TT.meadow]: '#6a8440', [TT.rocky]: '#6e6c62' }, MAPDEF.mc || {});
 function buildMinimapBase() {
-  const c = document.createElement('canvas'); c.width = MW; c.height = MH; const g = c.getContext('2d');
-  const MC = { [TT.grass]: '#55733e', [TT.hill]: '#7a8a5a', [TT.dirt]: '#6e5a42', [TT.road]: '#3c3d40', [TT.sand]: '#8a7f5a', [TT.forest]: '#3c5530', [TT.water]: '#2a6a86', [TT.mud]: '#4a3b2a', [TT.meadow]: '#6a8440', [TT.rocky]: '#6e6c62' };
-  if (MAPDEF.mc) Object.assign(MC, MAPDEF.mc);
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { let col = MC[ttAt(x, y)] || '#555'; if (gAt(x, y) === 2) col = '#8f9a6a'; g.fillStyle = col; g.fillRect(x, y, 1, 1); }
-  MM.base = c;
+  const MC = MM_COL(), P = {}; for (const k in MC) P[k] = hexRGBA(MC[k]); const top = hexRGBA('#8f9a6a'), def = hexRGBA('#555555');
+  MM.base = pixCanvas(MW, MH, (x, y) => gAt(x, y) === 2 ? top : P[ttAt(x, y)] != null ? P[ttAt(x, y)] : def); MM.ovV = -1;
 }
+// what players built and the trees, as an overlay (redrawn when the world changes, at most once a second)
+function minimapOverlay() {
+  if (MM.ov && (MM.ovV === W.ver || performance.now() - MM.ovT < 1000)) return MM.ov; MM.ovV = W.ver; MM.ovT = performance.now();
+  const bc = hexRGBA('#1e1e22') & 0xd9ffffff, tc = hexRGBA('#25381f');
+  MM.ov = pixCanvas(MW, MH, (x, y) => { const g0 = gAt(x, y); for (let L = g0; L < Math.min(ML, g0 + 3); L++) { const b = W.blk[ci(x, y, L)]; if ((b && B[b].cost) || b === 24 || b === 50) return bc; if (b === 22) return tc; } return 0; });
+  return MM.ov;
+}
+// (round 64) the map is too big to show whole in the corner: a window round you (VIEW cells across), clamped to the map
+const mapWin = (n, cx, cy) => { n = Math.min(n, MW); return { n, ox: clamp(Math.round(cx - n / 2), 0, MW - n), oy: clamp(Math.round(cy - n / 2), 0, MH - n) }; };
+const MINI_N = 150;
 function drawMinimap(dt) {
   const cv = document.getElementById('mini'); if (!cv || !MM.base || !W) return;
   MM.t -= dt; if (MM.t > 0) return; MM.t = 0.2;
-  const g = cv.getContext('2d'), S = cv.width / MW;
+  const me0 = W.p[ME], fc = me0 ? (me0.zk && zkKing() ? zkKing() : me0) : { x: CAM.tx, y: CAM.ty }, V = mapWin(MINI_N, fc.x, fc.y), S = cv.width / V.n, X = x => (x - V.ox) * S, Y = y => (y - V.oy) * S;
+  const g = cv.getContext('2d');
   g.save(); g.clearRect(0, 0, cv.width, cv.height);
   g.translate(cv.width / 2, cv.height / 2); g.rotate(CAM.yaw); g.translate(-cv.width / 2, -cv.height / 2);
-  g.imageSmoothingEnabled = false; g.drawImage(MM.base, 0, 0, cv.width, cv.height);
-  g.fillStyle = 'rgba(30,30,34,.85)';
-  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { for (let L = gAt(x, y); L < Math.min(ML, gAt(x, y) + 3); L++) { const b = W.blk[ci(x, y, L)]; if ((b && B[b].cost) || b === 24 || b === 50) { g.fillRect(x * S, y * S, S, S); break; } if (b === 22) { g.fillStyle = '#25381f'; g.fillRect(x * S, y * S, S, S); g.fillStyle = 'rgba(30,30,34,.85)'; break; } } }
-  if (!modeDef().anyBuild) g.strokeStyle = 'rgba(255,207,107,.6)', g.lineWidth = 1, g.strokeRect((W.radio.x - BUILD_R) * S, (W.radio.y - BUILD_R) * S, (BUILD_R * 2 + 1) * S, (BUILD_R * 2 + 1) * S);
-  g.fillStyle = '#a8261f'; for (const z of W.zs) if (zSeen(z)) g.fillRect(z.x * S - 1, z.y * S - 1, 2, 2); /* (round 34d) only what someone can see */ // (round 31) zombies smaller and darker, so the players stand out
-  g.fillStyle = '#7fd36b'; g.fillRect(W.radio.x * S - 1, W.radio.y * S - 1, S + 2, S + 2);
-  if (W.vs === 'duel' && W.obj && W.obj.zone) { const Z = vsZone(); g.strokeStyle = '#4aa8ff'; g.lineWidth = 2; g.beginPath(); g.arc(Z.x * S, Z.y * S, Z.r * S, 0, 7); g.stroke(); } /* (round 60) the duel's ring */
+  g.imageSmoothingEnabled = false; g.drawImage(MM.base, V.ox, V.oy, V.n, V.n, 0, 0, cv.width, cv.height); g.drawImage(minimapOverlay(), V.ox, V.oy, V.n, V.n, 0, 0, cv.width, cv.height);
+  if (!modeDef().anyBuild) g.strokeStyle = 'rgba(255,207,107,.6)', g.lineWidth = 1, g.strokeRect(X(W.radio.x - BUILD_R), Y(W.radio.y - BUILD_R), (BUILD_R * 2 + 1) * S, (BUILD_R * 2 + 1) * S);
+  g.fillStyle = '#a8261f'; for (const z of W.zs) if (zSeen(z)) g.fillRect(X(z.x) - 1, Y(z.y) - 1, 2, 2); /* (round 34d) only what someone can see */ // (round 31) zombies smaller and darker, so the players stand out
+  g.fillStyle = '#7fd36b'; g.fillRect(X(W.radio.x) - 1, Y(W.radio.y) - 1, S + 2, S + 2);
+  if (W.vs === 'duel' && W.obj && W.obj.zone) { const Z = vsZone(); g.strokeStyle = '#4aa8ff'; g.lineWidth = 2; g.beginPath(); g.arc(X(Z.x), Y(Z.y), Z.r * S, 0, 7); g.stroke(); } /* (round 60) the duel's ring */
   g.restore();
-  const R = CAM.yaw, cx = cv.width / 2, cy = cv.height / 2, rot = (x, y) => { const dx = x * S - cx, dy = y * S - cy; return [cx + dx * Math.cos(R) - dy * Math.sin(R), cy + dx * Math.sin(R) + dy * Math.cos(R)]; };
+  const R = CAM.yaw, cx = cv.width / 2, cy = cv.height / 2, rot = (x, y) => { const dx = X(x) - cx, dy = Y(y) - cy; return [cx + dx * Math.cos(R) - dy * Math.sin(R), cy + dx * Math.sin(R) + dy * Math.cos(R)]; };
   for (const p of W.p) if (p.i !== ME && !p.gone && vsShowP(p)) { const [px, py] = rot(p.x, p.y); playerMark(g, px, py, p.aim + R, p, false, 0.75); } /* (round 60) versus: the other side only while revealed */
   const me = W.p[ME]; if (me && (!me.gone || me.zk)) { const [px, py] = rot(me.x, me.y); playerMark(g, px, py, me.aim + R, me, true, 0.75); }
 }
@@ -661,6 +680,7 @@ const _lootV = new THREE.Vector3();
 function fxEvent(e) {
   if (!W) return;
   const guest = NETROLE === 'guest';
+  if (e.o != null && (e.k === 'shot' || e.k === 'gshot' || e.k === 'cshot') && W.p[e.o]) W.p[e.o]._fT = W.t; /* (round 64) firing gives you away (vsHidden) on every screen */
   switch (e.k) {
     case 'shot': if (guest && e.o === ME && wlvOf(e.w) < 2 && !e.dr) break; shotFx(e.o, e.w, e.e, e); break; /* (round 39c) upgraded guns aren't predicted on a guest: draw the host's shot */
     case 'cshot': { if (e.t) (RND.mrk = RND.mrk || []).push({ x: e.x, y: e.y, z: e.z, e: e.e, T: Math.max(0.05, e.t), t: 0, kd: 'cannon', sm: e.big ? 3.2 : 1.5 }); /* (round 43) a shell you can follow */ RND.tracers.push({ x: e.x, y: e.y, z: e.z, x2: e.e[0], y2: e.e[1], z2: e.e[2], t: 0, life: 0.12, w: 0.09, col: [1, 0.7, 0.35] }); RND.flashes.push({ x: e.x, y: e.y, z: e.z, t: 0, life: 0.08 }); sfx('cannon', e.x, e.y); const q = W.p[e.o]; if (q) q._crec = 1; for (let k = 0; k < 6; k++) addP({ x: e.x, y: e.y, z: e.z, vx: frnd(-0.6, 0.6), vy: frnd(-0.6, 0.6), vz: frnd(0.2, 0.8), g: -0.3, col: '#8d8a84', s: 0.1, life: 0.8, smoke: 1 }); break; } // (round 31) tank cannon
@@ -697,7 +717,7 @@ function fxEvent(e) {
     case 'collapse': { const [x, y] = cellPos(e.i); sfx('collapse', x, y); shake(x, y, 0.35); break; }
     case 'repair': { const [x, y] = cellPos(e.i); sfx('build', x, y); break; }
     case 'spot': if (guest) { if (e.v) W.srch.add(e.i); else W.srch.delete(e.i); W.ver++; } break;
-    case 'loot': { RND.floats.push({ x: e.x, y: e.y, z: e.z, text: e.text, col: '#ffd76a', t: 0 }); if (e.p === ME || e.p < 0) sfx('loot');
+    case 'loot': { if (W.vs === 'duel' && e.p !== ME) break; /* (round 64) what someone found is theirs to know */ RND.floats.push({ x: e.x, y: e.y, z: e.z, text: e.text, col: '#ffd76a', t: 0 }); if (e.p === ME || e.p < 0) sfx('loot');
       if (e.p != null && e.p >= 0) { const q = W.p[e.p], m = OBJ.pl && OBJ.pl[e.p], tx2 = e.text || ''; if (q && q.veh === 3 && q.ride) q._grabCol = /木/.test(tx2) ? '#8a5a32' : /石|砖/.test(tx2) ? '#8d9196' : /钢|铁|零件/.test(tx2) ? '#a8b4bc' : /布|药|食/.test(tx2) ? '#c8b088' : '#b8893a';
         if (q && q.ride && q.veh === 3 && !inMech(q) && m && m.veh) { q._tossT = 0; q._ldKT = W.t + 0.86; } // (round 36f) on the cargo trike the rider leans out, grabs it and lobs it over the shoulder into the bed (drawn in drawPlayers)
         if (q && inMech(q) && q.veh === 3) { q._grabT = 0; } } /* (round 36f) 工蜂 picks it up and lobs it into its rack (drawn in mechTick) */

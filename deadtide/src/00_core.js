@@ -14,8 +14,9 @@ const FXR = mulberry(99); const frnd = (a = 0, b = 1) => a + FXR() * (b - a);
 const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
 
 /* ---------- world geometry ---------- */
-const MW = 240, MH = 240, ML = 10;     // grid columns, rows, layers (round 33: 160 → 240; the old 160×160 map sits in the middle)
-const MOFF = 40, MW0 = 160;              // (round 33) where the classic 160×160 layout starts, its size
+const MW = 480, MH = 480, ML = 10;     // grid columns, rows, layers (round 33: 160 → 240; round 64: 240 → 480, 4× the area; the old 160×160 map sits in the middle)
+const MOFF = 160, MW0 = 160;             // (round 33) where the classic 160×160 layout starts, its size
+const AREA_K = MW * MH / (240 * 240);   // (round 64) how much bigger than the 240 maps: loose loot, cars and crates scale with it
 const FH = 1.3;
 const PH = 0.62;
 const LEAN = 1.7;                   // shooters lean over parapets this close to them                    // parapet height: upper-floor walls with nothing on top are only waist high                      // height of one layer (storey / terrain step) in world units
@@ -193,7 +194,7 @@ const ARM_SET = '';
 const armHas = (p, k) => !!(((p && p.arm) || 0) >> k & 1);
 const armOn = (p, s, slot) => !!(p && p.armW && p.armW[slot] === s && armHas(p, s * 3 + slot));
 const armFullS = (p, s) => armOn(p, s, 0) && armOn(p, s, 1) && armOn(p, s, 2), armFull = p => ASETS.some((S, s) => armFullS(p, s));
-const armDmgMul = p => 1, pMaxHpOf = p => BAL.pMaxHp * (W && W.vs === 'duel' ? VS.hpK : 1); /* (round 62) 废城决斗: double health, longer fights */ /* (round 54) no damage / HP armour any more */
+const armDmgMul = p => W && W.vs === 'duel' ? vsArmK(p) : 1, /* (round 64) a duel: armour pieces cut damage */ pMaxHpOf = p => BAL.pMaxHp * (W && W.vs === 'duel' ? VS.hpK : 1); /* (round 62) 废城决斗: double health, longer fights */ /* (round 54) no damage / HP armour any more */
 const armSpd = p => (armFullS(p, AS_SP) ? 1.1 : 1) * (armFullS(p, AS_FL) ? 1.15 : 1); /* (round 55) 疾光 moves by blinking, not by walking faster */
 const auxList = (p, wi) => AUX_ORDER.filter(k => k !== wi && p.owned && p.owned[k]).slice(0, armAux(p)); /* (round 55) which guns the 千臂 frame carries (the model shows them) */
 const armDodge = p => armFullS(p, AS_FL) ? 0.25 : armOn(p, AS_FL, 0) ? 0.12 : 0;
@@ -299,11 +300,12 @@ const ZT = {
   shade: { name: '隐身者', hp: 420, spd: 1.5, r: 0.35, h: 1.6, dmg: 12, bdmg: 10, cd: 0.9, sc: 1.55, look: 'walker', skin: '#50505e', elite: { k: 'cloak', cd: 6, col: '#c0c0e0', tip: '隐身摸到你身边偷袭，留意空气里的扭曲，附近炸一下就现形' } },
 };
 const ELITES = ['blinker', 'caller', 'warden', 'shade'];
-const BUILD_TAG = '第 63 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
+const BUILD_TAG = '第 64 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
 // aim assist (SET.assist): fire-button lock range (x weapon range), lock-on time before it fires, spread while auto-aimed, mouse/finger magnet
 const PORT = 1.25; // firing port: your own shots pass a wall / door you built if it is this close to you
 const ASSIST = [{ name: '关', range: 0, acq: 0, spread: 1, mag: 0 }, { name: '标准', range: 0.75, acq: 0.3, spread: 1.5, mag: 1 }, { name: '强', range: 1, acq: 0, spread: 1, mag: 1 }];
-const assistLv = () => ASSIST[SET.assist == null ? 1 : SET.assist] || ASSIST[1];
+const ASSIST_DUEL = { name: '对战', range: 0.6, acq: 0.45, spread: 2.2, mag: 0, cone: 0.2, noAny: 1 }; // (round 64) a duel: no magnet, no lock from the fire button alone, a narrow cone, slow to lock, loose
+const assistLv = () => { const A = ASSIST[SET.assist == null ? 1 : SET.assist] || ASSIST[1]; return typeof W !== 'undefined' && W && W.vs === 'duel' && A.range ? ASSIST_DUEL : A; };
 const ZKEYS = ['walker', 'runner', 'climber', 'spitter', 'brute', 'boss', 'dog', 'crawler', 'bloater', 'screamer', 'armored', 'leaper', 'digger', 'summoner', 'venom', 'kjaw', 'ktail', 'kdig', 'crow', 'bat', 'blinker', 'caller', 'warden', 'shade', 'vult', 'kwing', 'archer', 'jelly', 'garg']; // order is the net id
 
 /* ---------- scavenging / gathering ---------- */

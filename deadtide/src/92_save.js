@@ -22,6 +22,12 @@ const b64e = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s +
 const b64d = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 const hpPack = f => { const u = new Uint16Array(f.length); for (let i = 0; i < f.length; i++) u[i] = Math.max(0, Math.min(65535, Math.round(f[i]))); return new Uint8Array(u.buffer); };
 const hpUnpack = (u8, f) => { const u = new Uint16Array(u8.buffer, u8.byteOffset, f.length); for (let i = 0; i < f.length; i++) f[i] = u[i]; };
+// (round 64) the 480 maps: a save keeps only the cells that differ from the freshly generated map (W0G, kept by newWorld), as
+// [gap, block, floor, facing, block hp, floor hp] × n. A full byte dump would be ~4× bigger than before and fill localStorage.
+function worldDiff() { const o = []; let last = -1; const B0 = W0G.blk, S0 = W0G.slab, D0 = W0G.bdir, H0 = W0G.bhp, J0 = W0G.shp;
+  for (let i = 0; i < NC; i++) { if (W.blk[i] === B0[i] && W.slab[i] === S0[i] && W.bdir[i] === D0[i] && Math.round(W.bhp[i]) === Math.round(H0[i]) && Math.round(W.shp[i]) === Math.round(J0[i])) continue;
+    o.push(i - last, W.blk[i], W.slab[i], W.bdir[i], Math.round(W.bhp[i]), Math.round(W.shp[i])); last = i; }
+  return o; }
 function canSave() { return W && !W.demo && !W.over && !W.vs && STATE.mode === 'play' && NETROLE !== 'guest'; } /* (round 59) a versus match isn't saved */
 function saveGame(quiet, share) {
   if (!canSave()) return false;
@@ -32,7 +38,7 @@ function saveGame(quiet, share) {
     p: W.p.map(p => ({ name: p.name, x: p.x, y: p.y, L: inAirZ(p) != null ? skyTop(p.x, p.y) : p.L, /* (round 31) saved in flight: put them on what is below */ hp: p.hp, dead: p.dead, wpn: p.wpn, owned: p.owned, mag: p.mag, ammo: p.ammo, meds: p.meds, nades: p.nades, kills: p.kills, veh: p.veh || 0, vehs: p.vehs || 0, shield: p.shield ? 1 : 0, melee: p.melee || 0, gn: p.gn || [0, 0, 0], lives: p.lives || 0, fuel: p.fuel != null ? +p.fuel.toFixed(1) : 60, jfuel: p.jfuel != null ? +p.jfuel.toFixed(1) : 45, /* (round 52) */ gam: p.gam || 0, shl: p.shl || 0, mh: (p.mh || []).map(h => h == null ? null : Math.round(h)), bat: +(p.bat != null ? p.bat : BAL.mechBat).toFixed(1), evo: Math.round(p.evo || 0), arm: p.arm || 0, armW: p.armW || [-1, -1, -1], armV: p.armV || 2 })).concat(W.p.length < 2 && W.p2keep ? [W.p2keep] : []), /* (round 34) a two-player save played on alone still keeps the teammate's kit */
     zs: W.zs.filter(z => z.hp > 0).slice(0, 300).map(z => [z.k, +z.x.toFixed(2), +z.y.toFixed(2), z.L, Math.round(z.hp), Math.round(z.max), z.mz ? 1 : 0, z.g || 0, z.sleep ? 1 : 0, z.occ == null ? -1 : z.occ]),
     q: W.spawnQ.slice(0, 500).map(s => [+s.t.toFixed(1), s.k, s.side, s.at == null ? -1 : s.at, s.f ? +s.f.toFixed(2) : 0, s.g || 0]), gid: W.gid || 0,
-    g: [rleEnc(W.blk), rleEnc(W.slab), rleEnc(W.bdir), rleEnc(hpPack(W.bhp)), rleEnc(hpPack(W.shp))].map(b64e),
+    g: W0G ? { d: worldDiff() } : [rleEnc(W.blk), rleEnc(W.slab), rleEnc(W.bdir), rleEnc(hpPack(W.bhp)), rleEnc(hpPack(W.shp))].map(b64e), /* (round 64) */
     perm: W.perm || null, perk: W.perk || null, mine: W.mine ? [...W.mine].filter(i => W.blk[i] || W.slab[i]) : [], // (round 32)
   };
   if (!SLOT) SLOT = freeSlot() || oldestSlot();
@@ -52,7 +58,8 @@ const NSLOT = 5; let SLOT = 0; // (round 30) 3 → 5 slots                      
 const slotKey = n => n > 1 ? 'save' + n : 'save';
 // (round 34d) give a save slot your own name (kept when the game saves into it again)
 function renameSave(n, name) { try { const k = SKEY + slotKey(n), raw = localStorage.getItem(k); if (!raw) return; const S = JSON.parse(raw); S.name = String(name || '').slice(0, 20); localStorage.setItem(k, JSON.stringify(S)); if (SLOT === n && W) W.saveName = S.name; } catch (e) { } }
-function loadSlot(n) { const s = lsGet(slotKey(n), null); return s && s.v === SAVE_V && s.g && (s.mw === MW || s.mw === MW0) ? s : null; } // (round 33) saves from the 160×160 maps still load (moved into the middle)
+const saveMwOk = s => s.mw === MW || s.mw === MW0 || s.mw === 240;
+function loadSlot(n) { const s = lsGet(slotKey(n), null); return s && s.v === SAVE_V && s.g && saveMwOk(s) ? s : null; } // (round 33) saves from the 160×160 maps still load (moved into the middle); (round 64) so do the 240 ones (their middle 160)
 function latestSlot() { let b = 0, t = -1; for (let n = 1; n <= NSLOT; n++) { const s = loadSlot(n); if (s && (s.at || 0) > t) { t = s.at || 0; b = n; } } return b; }
 function freeSlot() { for (let n = 1; n <= NSLOT; n++) if (!loadSlot(n)) return n; return 0; }
 function oldestSlot() { let b = 1, t = Infinity; for (let n = 1; n <= NSLOT; n++) { const s = loadSlot(n); const a = s ? s.at || 0 : -1; if (a < t) { t = a; b = n; } } return b; }
@@ -76,24 +83,30 @@ function continueGame(n) {
   banner('继续 · 存档 ' + n, saveLabel(S), '#ffe7b0');
 }
 // (round 32) the world part of a save: blocks, floors, facing, hp (also sent to a teammate when the host opens a room from a save)
-// (round 33) a cell index from a 160×160 save → the same cell in the middle of the 240×240 map
-const NC0 = MW0 * MW0 * ML, legIdx = i => { const L = Math.floor(i / (MW0 * MW0)), q = i % (MW0 * MW0); return ci(q % MW0 + MOFF, Math.floor(q / MW0) + MOFF, L); };
+// (round 33) a cell index from an older, smaller save → the same cell on this map: its classic 160×160 middle lands on ours (round 64: from a 240 save
+// only that middle is kept, its old outskirts give way to the new ones). LEGW = the old map's width while an old save is being read.
+let LEGW = MW0; const legShift = () => MOFF - (LEGW - MW0) / 2;
+const legIdx = i => { const n = LEGW * LEGW, L = Math.floor(i / n), q = i % n, sh = legShift(); return ci(q % LEGW + sh, Math.floor(q / LEGW) + sh, L); };
+const legIn = i => { const n = LEGW * LEGW, q = i % n, o = (LEGW - MW0) / 2, x = q % LEGW - o, y = Math.floor(q / LEGW) - o; return x >= 0 && y >= 0 && x < MW0 && y < MW0; };
 function applyWorld(gs, legacy) {
-  const g = gs.map(b64d);
+  if (gs && gs.d) { /* (round 64) the diff against the generated map */ W.blk.set(W0G.blk); W.slab.set(W0G.slab); W.bdir.set(W0G.bdir); W.bhp.set(W0G.bhp); W.shp.set(W0G.shp);
+    const d = gs.d; let i = -1; for (let k = 0; k + 5 < d.length; k += 6) { i += d[k]; if (i < 0 || i >= NC) break; W.blk[i] = d[k + 1]; W.slab[i] = d[k + 2]; W.bdir[i] = d[k + 3]; W.bhp[i] = d[k + 4]; W.shp[i] = d[k + 5]; } }
+  else { const g = gs.map(b64d);
   if (!legacy) { W.blk.set(rleDec(g[0], NC)); W.slab.set(rleDec(g[1], NC)); W.bdir.set(rleDec(g[2], NC)); hpUnpack(rleDec(g[3], NC * 2), W.bhp); hpUnpack(rleDec(g[4], NC * 2), W.shp); }
-  else { // the old world goes into the middle; the new outskirts stay as generated
+  else { // the old world's middle goes into the middle; the new outskirts stay as generated
+    LEGW = legacy > 1 ? legacy : MW0; const NC0 = LEGW * LEGW * ML;
     const b = rleDec(g[0], NC0), s = rleDec(g[1], NC0), d = rleDec(g[2], NC0), h = new Float32Array(NC0), h2 = new Float32Array(NC0); hpUnpack(rleDec(g[3], NC0 * 2), h); hpUnpack(rleDec(g[4], NC0 * 2), h2);
-    for (let i = 0; i < NC0; i++) { const j = legIdx(i); W.blk[j] = b[i]; W.slab[j] = s[i]; W.bdir[j] = d[i]; W.bhp[j] = h[i]; W.shp[j] = h2[i]; } }
+    for (let i = 0; i < NC0; i++) { if (!legIn(i)) continue; const j = legIdx(i); W.blk[j] = b[i]; W.slab[j] = s[i]; W.bdir[j] = d[i]; W.bhp[j] = h[i]; W.shp[j] = h2[i]; } } }
   recomputeStab(); W.navDirty = true; W.ver++; W.dirty = new Set();
 }
 // shift everything with a position or a cell index inside an old save's objective data
 function legObj(o) { if (!o || typeof o !== 'object') return o; if (Array.isArray(o)) { o.forEach(legObj); return o; }
-  if (typeof o.x === 'number' && typeof o.y === 'number') { o.x += MOFF; o.y += MOFF; } if (typeof o.ci === 'number') o.ci = legIdx(o.ci);
+  if (typeof o.x === 'number' && typeof o.y === 'number') { o.x += legShift(); o.y += legShift(); } if (typeof o.ci === 'number') o.ci = legIdx(o.ci);
   for (const k of ['tam', 'tamB']) if (o[k] && typeof o[k] === 'object') { const m = {}; for (const i in o[k]) m[legIdx(+i)] = o[k][i]; o[k] = m; }
   for (const k in o) if (k !== 'tam' && k !== 'tamB' && o[k] && typeof o[k] === 'object') legObj(o[k]); return o; }
 function applySave(S) {
-  const leg = S.mw === MW0 && MW !== MW0; // (round 33) an old 160×160 save
-  if (leg) { S = JSON.parse(JSON.stringify(S)); S.srch = (S.srch || []).map(legIdx); S.mine = (S.mine || []).map(legIdx); for (const z of S.zs || []) { z[1] += MOFF; z[2] += MOFF; } for (const P of S.p || []) { P.x += MOFF; P.y += MOFF; } legObj(S.obj); }
+  const leg = S.mw !== MW ? S.mw : 0; // (round 33) an old 160×160 save; (round 64) or a 240 one
+  if (leg) { LEGW = leg; const sh = legShift(); S = JSON.parse(JSON.stringify(S)); S.srch = (S.srch || []).map(legIdx); S.mine = (S.mine || []).map(legIdx); for (const z of S.zs || []) { z[1] += sh; z[2] += sh; } for (const P of S.p || []) { P.x += sh; P.y += sh; } legObj(S.obj); }
   applyWorld(S.g, leg);
   const K0 = kitOf(S, W.p[0] && W.p[0].name), K1 = kitOf(S, null, K0.i); /* (round 45) your own kit by name */
   W.p2keep = K1.P ? JSON.parse(JSON.stringify(K1.P)) : null; // (round 34) the teammate's kit stays in the save even when you carry on alone

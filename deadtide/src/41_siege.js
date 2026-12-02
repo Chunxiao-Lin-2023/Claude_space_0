@@ -9,7 +9,7 @@ const SIEGE = {
   gunNoise: { pistol: 8, shotgun: 12, rifle: 11, sniper: 14, crossbow: 2.5, flamer: 6, launcher: 12 },
   tRange: 9, tRate: 0.32, tDmg: 18, tAmmo: 240, tRefill: { parts: 3 },  // turret
   loot: 2, mineR: 2.4, mineDmg: 200, spawnR: 24, vSpd: VEH.map(v => v ? v.spd : 1),    // search yield multiplier, mines, horde ring radius, vehicle speed (motorbike 2.3 -> 1.9 in round 20)
-  occFrac: 0.55, clearRw: { parts: 6, steel: 4 },
+  occFrac: 0.55, occFar: 0.22, clearRw: { parts: 6, steel: 4 },
   reocc: 0.6, reoccHeld: 0.2, heldN: 6, reoccFrac: 0.6, reoccWear: [0.45, 0.75],   // (round 32) at dawn a cleared building is taken back 60% of the time (20% if you built 6+ things in it, never while you're inside), 60% as many sleepers, your things in it left at 45–75% hp
   bpOdds: { milcrate: 0.5, toolbox: 0.3, backpack: 0.18, cabinet: 0.14, crate: 0.14, car: 0.1, ammobox: 0.08 },
 };
@@ -28,7 +28,8 @@ Object.assign(MODES.siege, {
     const ks = TOWN_HOUSES.map((h, k) => k).filter(k => TOWN_HOUSES[k][5] !== 'barn');
     for (let k = ks.length - 1; k > 0; k--) { const j = Math.floor(rand() * (k + 1)); [ks[k], ks[j]] = [ks[j], ks[k]]; }
     const NAME = { apt: '公寓', villa: '别墅', ware: '仓库', shop: '超市', clinic: '诊所', police: '警局', garage: '修车厂' };
-    for (const k of ks.slice(0, Math.ceil(ks.length * SIEGE.occFrac))) {
+    const inner = k => { const H = TOWN_HOUSES[k]; return H[0] >= MOFF - 45 && H[2] < MOFF + MW0 + 45 && H[1] >= MOFF - 45 && H[3] < MOFF + MW0 + 45; }, kIn = ks.filter(inner), kOut = ks.filter(k => !inner(k)); /* (round 64) out in the wide ring fewer buildings are taken (snapshots carry every zombie) */
+    for (const k of kIn.slice(0, Math.ceil(kIn.length * SIEGE.occFrac)).concat(kOut.slice(0, Math.ceil(kOut.length * SIEGE.occFar)))) {
       const [x0, y0, x1, y1, st, type] = TOWN_HOUSES[k], cells = [];
       for (let L = 0; L < Math.max(1, st); L++) for (let y = y0 + 1; y < y1; y++) for (let x = x0 + 1; x < x1; x++) if (standable(x, y, L, 'z') && (L === 0 || W.slab[ci(x, y, L)])) cells.push([x, y, L]);
       if (cells.length < 8) continue;
