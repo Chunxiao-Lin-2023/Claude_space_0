@@ -213,6 +213,7 @@ defineScript({
     { q: '江钟的真实身份是什么？', opts: ['江氏集团少爷、爱国青年组织骨干', '饭店的保洁员', '日本特务', '杀手老 K'], a: 0 },
     { q: '9:20 在 1203 门口说话的两个人是谁？', opts: ['何小弟和江钟', '胡归和杨沧海', '白晓梅和酒保', '何小弟和胡归'], a: 0 }
   ],
+  sideText: { bai: '隐瞒你和杨沧海的关系', yang: '隐瞒三人合谋，以及你和白晓梅的关系', hu: '隐瞒你是海北的私生子', he: '别被投出去' },
   sides: {
     bai: G => !G.pub.includes('f_bai_yang'),
     yang: G => !G.pub.includes('f_bai_yang') && !G.pub.includes('f_yang_plan'),

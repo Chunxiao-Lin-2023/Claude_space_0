@@ -78,7 +78,7 @@ async function voiceOne(g, e) {
     '别人问了你一个问题，这个问题你没有可以说的东西。你要用这个人物的口吻回一句话：回应这个问题本身（表态、反问、把话推回去、说这不关自己的事、让对方去问别人都行），听起来像真人在对话。',
     '【硬性规则】',
     '1. 不说任何事实：不承认也不否认任何事（不说“我没有…”“我有…”“我见过/没见过…”“我去过/没去过…”），不提时间、地点、物品、线索。',
-    '2. 不提没出现在“已公开信息”里的人名和东西。' + (e.who === sc.killer ? '你绝不承认杀了人。' : ''),
+    '2. 不提没出现在“已公开信息”里的人名和东西。' + (e.who === sc.killer ? '你绝不承认自己是' + (sc.crimeWord || '凶手') + '。' : ''),
     '3. 不提 AI、模型、游戏、剧本、玩家；只用中文；不写旁白。',
     '4. 最多 30 个字，一两句话。',
     `人物自我介绍（只用来把握语气）：${R.intro}`
@@ -87,7 +87,7 @@ async function voiceOne(g, e) {
     '你要做的只有一件事：把给你的“原句”用这个人物的口吻重新说出来，并自然地接上刚才的对话。',
     '【硬性规则】',
     '1. 只说原句里已有的事实。可以换说法、加语气、回应对方刚才的话，但不能新增任何事实、时间、地点、人物、物品或动作。口头禅偶尔用一次就够，别每句都用。',
-    '2. 原句是回避，就继续回避；原句是谎话，就照样说谎，不改口、不暗示真相。' + (e.who === sc.killer ? '你绝不承认自己杀了人，也不承认去过死者家里找到他。' : ''),
+    '2. 原句是回避，就继续回避；原句是谎话，就照样说谎，不改口、不暗示真相。' + (e.who === sc.killer ? '你绝不承认自己是' + (sc.crimeWord || '凶手') + '，也不承认原句里没有承认的任何行踪。' : ''),
     '3. 不提任何没出现在原句或“已公开信息”里的线索和人名。',
     '4. 不提 AI、模型、游戏、剧本、玩家；只用中文；不写旁白，除非原句里本来有括号动作。',
     `5. 长度不超过原句的两倍，最多 ${Math.min(150, orig.length * 2 + 20)} 个字。`,
@@ -178,7 +178,7 @@ async function handleFree(f) {
       const to = (v && nTo(v.to)) || L.to || (f.to && R.includes(f.to) ? f.to : null);
       const act = v && v.act ? v.act : L.act, topic = v ? (tops.includes(v.topic) ? v.topic : null) : L.topic, item = v ? (items.includes(v.item) ? v.item : null) : L.item;
       if (act === 'show' && to && item) apply(g, { t: 'show', to, id: item, q: f.text }, seat);
-      else if (act === 'show' && !to) return msg('没听出你在问谁：先点一下座位上的人，或者在话里带上名字（比如“张村民，你那晚在哪？”）。', 1);
+      else if (act === 'show' && !to) return msg('没听出你在问谁：先点一下座位上的人，或者在话里带上名字（比如“' + roleName(sc.suspects[0]) + '，你那晚在哪？”）。', 1);
       else if (act !== 'say' && to && topic) apply(g, { t: 'ask', to, topic, q: f.text }, seat);
       else if (act !== 'say' && to) apply(g, { t: 'free', to, q: f.text }, seat);
       else if (to && (f.to === to || QRE.test(f.text))) apply(g, topic ? { t: 'ask', to, topic, q: f.text } : { t: 'free', to, q: f.text }, seat);

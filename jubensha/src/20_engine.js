@@ -143,6 +143,7 @@ function aiStep(g) {
     for (const it of order) {
       if (g.used[it.id] || it.r > round) continue;
       if (it.diff && !D[it.diff]) continue;
+      if (!D.aiDeduce && g.seats.includes('det') && (it.reveal || []).some(x => /^d_/.test(x))) continue; /* 困难·当侦探：推论留给真人自己指出（入局时 AI 们才是查案的人，照常推理） */
       const P0 = mkP(g); if (it.when && !it.when(P0)) continue;
       const cand = [].concat(it.who), who = cand.find(r => !g.seats.includes(r));
       if (!who || (it.ask && it.ask.to === who)) { g.used[it.id] = 1; continue; }
@@ -173,7 +174,7 @@ function aiBudget(g, ph) { return Math.round(dif(g).budget[ph] * Math.max(1, SCR
 function aiHasMore(g) {
   const ph = g.phase; if (ph !== 'd1' && ph !== 'd2' || g.aiN[ph] >= aiBudget(g, ph)) return false;
   const sc = SCRIPTS[g.sid], D = dif(g), round = ph === 'd1' ? 1 : 2, P = mkP(g);
-  if (sc.talk.some(it => !g.used[it.id] && it.r <= round && (!it.diff || D[it.diff]) && (!it.when || it.when(P)) && [].concat(it.who).some(r => !g.seats.includes(r)))) return true;
+  if (sc.talk.some(it => !g.used[it.id] && it.r <= round && (!it.diff || D[it.diff]) && (D.aiDeduce || !g.seats.includes('det') || !(it.reveal || []).some(x => /^d_/.test(x))) && (!it.when || it.when(P)) && [].concat(it.who).some(r => !g.seats.includes(r)))) return true;
   return humanRoles(g).some(h => h !== 'det' && pressTopics(sc).some(t => !g.asked[h + ':' + t]));
 }
 function selfThink(g, who, id) {
@@ -214,7 +215,7 @@ function hintFor(g, role) {
   for (const L of sc.links) if (pub.has(L.a) && pub.has(L.b) && ((L.reveal || []).some(x => !g.pub.includes(x)) || Object.keys(L.brk || {}).some(r => !g.seats.includes(r) && L.brk[r].some(t => !g.brk[r][t])))) return '试试用「🔗 指出关联」，把' + itemTitle(sc, L.a) + '和' + itemTitle(sc, L.b) + '放在一起。';
   if (g.phase === 'r2' && Object.keys(sc.clues).some(id => sc.clues[id].r === 2 && !g.taken[id] && sc.clues[id].owner !== role)) return '还有没搜的线索，先把行动点用完。';
   if ((g.own[role] || []).length) return '你手上还有没公开的线索。公开或出示出去，别人才会对它有反应。';
-  return '能逼出来的都逼出来了。打开 🕒 时间线板，看看九点二十五以后，谁没有人能作证。';
+  return sc.hintLast || '能逼出来的都逼出来了。打开 🕒 时间线板，看看案发那段时间里，谁的说法没有人能作证、谁的说法前后对不上。';
 }
 
 /* 第二轮：真人每搜一次，AI 轮流搜一次；结束时 AI 用完剩下的点 */
@@ -251,7 +252,7 @@ function seatBack(g, seat) { if (!g.seats[seat] && g.guestRole) { g.seats[seat] 
 function enterPhase(g, id) {
   const sc = SCRIPTS[g.sid]; g.phase = id; g.pt0 = Date.now(); g.ready = {};
   if (id === 'intro') for (const r of aiRoles(g)) logPush(g, { k: 'intro', who: r, text: sc.roles[r].intro });
-  if (id === 'r1') logPush(g, { k: 'sys', text: '第一轮：现场勘查开始。赵家的平面图上标出了可以查看的地方。' });
+  if (id === 'r1') logPush(g, { k: 'sys', text: '第一轮：现场勘查开始。' + (sc.planCaption ? sc.planCaption.split(' · ')[0] + '：' : '') + '能查看的地方都标出来了。' });
   if (id === 'd1') { for (const c in sc.clues) if (sc.clues[c].r === 1 && !g.pub.includes(c)) g.pub.push(c); logPush(g, { k: 'sys', text: '第一轮讨论开始。现场线索已全部放进线索箱。' }); aiStep(g); /* 开场先有人说话，不冷场 */ }
   if (id === 'r2') {
     /* 线索多的剧本（5–6 人本第二轮常有 20 多条）多给行动点：每多 4 条多 1 点，AI 每多 8 条多 1 点 */

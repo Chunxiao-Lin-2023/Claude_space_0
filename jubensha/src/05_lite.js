@@ -109,6 +109,8 @@ function defineScript(d) {
   /* 答卷：第一题固定是指认 */
   sc.questions = [{ q: d.killerQ || `谁是${d.crimeWord || '凶手'}？`, opts: sus.map(nm), a: sus.indexOf(killer), killer: 1, roles: sus.slice() }].concat(d.questions || []);
   sc.sides = d.sides || {};
+  /* 支线任务的说明（复盘页显示“支线：……”） */
+  for (const r in sc.sides) sc.roles[r] = Object.assign({}, sc.roles[r], { side: (d.sideText || {})[r] || '守住你剧本里不能主动说出的秘密' });
   sc.timeline = { cols: sus.concat(sc.victimId), colName: { [sc.victimId]: V }, rows: d.timeline || [] };
   sc.endings = Object.assign({
     [killer]: { title: '真相大白', text: `${nm(killer)}被指认了。` },

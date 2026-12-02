@@ -195,6 +195,7 @@ defineScript({
     { q: '是谁擦掉了贾美丽宿舍门外的血迹？', opts: ['萧体育', '庄清纯', '郑友好', '薛媚娘'], a: 0 },
     { q: '郑友好九点三十一去贾美丽宿舍做什么？', opts: ['想向她表白，敲门没人应', '去杀她', '去找庄清纯', '去还东西'], a: 0 }
   ],
+  sideText: { xue: '隐瞒你借刀杀人的计划', zheng: '隐瞒你母亲和弟弟的事', wei: '隐瞒你父亲的事', xiao: '隐瞒你和庄清纯的关系、清理现场的事' },
   sides: {
     xue: G => !G.pub.includes('f_xue_plan'),
     zheng: G => !G.pub.includes('f_zheng_why'),
