@@ -7,7 +7,7 @@
 import json, os, sys, re, collections, subprocess
 D = os.path.dirname(os.path.abspath(__file__))
 src = lambda f: open(os.path.join(D, f), encoding='utf-8').read()
-ORDER = sorted(f for f in os.listdir(D) if re.match(r'^\d\d_.*\.js$', f))
+ORDER = sorted(f for f in os.listdir(D) if re.match(r'^\d\d[a-z]?_.*\.js$', f))
 TEXT = {f[:-4]: open(os.path.join(D, 'text', f), encoding='utf-8').read().strip() for f in sorted(os.listdir(os.path.join(D, 'text'))) if f.endswith('.txt')}
 game = 'const TEXT = ' + json.dumps(TEXT, ensure_ascii=False) + ';\n' + '\n'.join(src(f) for f in ORDER)
 dup = [n for n, c in collections.Counter(re.findall(r'^(?:async )?function ([A-Za-z_0-9$]+)', game, re.M)).items() if c > 1]

@@ -4,7 +4,7 @@ const D = __dirname;
 const TEXT = {}; for (const f of fs.readdirSync(path.join(D, 'text'))) if (f.endsWith('.txt')) TEXT[f.slice(0, -4)] = fs.readFileSync(path.join(D, 'text', f), 'utf8');
 const ctx = { SCRIPTS: {}, TEXT, SC_ORDER: [] }; vm.createContext(ctx);
 for (const f of fs.readdirSync(D).filter(f => /^0[5-9]_.*\.js$/.test(f)).sort()) vm.runInContext(fs.readFileSync(path.join(D, f), 'utf8'), ctx, { filename: f });
-for (const f of fs.readdirSync(D).filter(f => /^1\d_.*\.js$/.test(f)).sort()) vm.runInContext(fs.readFileSync(path.join(D, f), 'utf8'), ctx, { filename: f });
+for (const f of fs.readdirSync(D).filter(f => /^1\d[a-z]?_.*\.js$/.test(f)).sort()) vm.runInContext(fs.readFileSync(path.join(D, f), 'utf8'), ctx, { filename: f });
 const errs = []; let n = 0;
 for (const sid in ctx.SCRIPTS) {
   const sc = ctx.SCRIPTS[sid], ids = new Set([...Object.keys(sc.clues), ...Object.keys(sc.facts)]), roles = new Set(Object.keys(sc.roles));
