@@ -9,5 +9,5 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && NE
 document.addEventListener('keydown', e => { if (e.key === 'Escape') UI.close(); });
 document.addEventListener('gesturestart', e => e.preventDefault());
 if (window.__dbg) Object.defineProperty(window.__dbg, 'G', { get() { return G; }, set(v) { G = v; } });
-if (window.__dbg) Object.assign(window.__dbg, { U, NET, apply, act, aiStep, suspicion, aiVote, enterPhase, newGame, render, SCRIPTS, ME: () => ME, setME: s => { ME = s; } });
+if (window.__dbg) Object.assign(window.__dbg, { U, NET, apply, act, aiStep, suspicion, aiVote, enterPhase, newGame, render, SCRIPTS, deckFor, ME: () => ME, setME: s => { ME = s; } });
 render();

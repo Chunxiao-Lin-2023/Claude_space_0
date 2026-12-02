@@ -1,0 +1,124 @@
+/* 剧本“简写”编译器：新剧本用 defineScript({...}) 写，只写剧情相关的内容，
+   引擎需要的其余部分（真人台词库 deck、自我介绍三选一、最终陈述、AI 讨论里的互相提问/出示/推论、
+   默认话题、答卷第一题、复盘时间线的列、快捷语、Claude 用的话题说明……）在这里自动生成。
+   字段说明见 SCRIPT_GUIDE.md 第 3b 节。《人吃人》是手写的完整格式，不经过这里。 */
+function defineScript(d) {
+  const sc = Object.assign({}, d), sus = d.suspects, killer = d.killer, V = d.victim;
+  const R = r => sc.roles[r], nm = r => R(r).name, others = r => sus.filter(x => x !== r);
+  const inno = sus.filter(r => r !== killer);
+  sc.victimId = d.victimId || 'victim';
+  sc.players = d.players || '1–2 名真人 + AI';
+  /* 侦探 */
+  sc.roles = Object.assign({}, d.roles);
+  sc.roles.det = Object.assign({ name: '侦探', seal: '探', title: d.detTitle || '负责此案的探员', color: '#7a2a2a', detective: true,
+    bookText: d.detBook || ('你是负责此案的探员。\n\n' + (d.blurb || '') + '\n\n先看现场，再听每个人怎么说。只有凶手会说谎——其他人也许会隐瞒，但不会编造。') }, d.roles.det || {});
+  /* 话题：三个通用的 + 剧本自己的 */
+  const T0 = [
+    { id: 'where', q: d.whereQ || '案发那段时间你在哪？做了什么？' },
+    { id: 'saw', q: d.sawQ || '那段时间你看到或听到什么了吗？' },
+    { id: 'victim', q: d.victimQ || `你和${V}是什么关系？` }
+  ];
+  sc.topics = T0.concat(d.topics || []);
+  const tids = sc.topics.map(t => t.id).concat(sus.map(r => 'about_' + r));
+  sc.topicScope = Object.assign({
+    where: '他本人案发前后的行踪：几点去了哪、做了什么、有没有不在场证明',
+    saw: '他案发前后看到或听到的人和事、注意到的可疑动静',
+    victim: `他和${V}的关系、对${V}的看法、两人之间的过节`
+  }, d.topicScope || {});
+  const vChars = [...new Set((V + (d.victimAlias || []).join('')).split(''))].filter(ch => !/[的之]/.test(ch)).join('|');
+  sc.topicWords = Object.assign({}, d.topicWords || {}, {
+    saw: /看到|看见|听到|听见|注意到|发现|可疑|碰见|遇到/,
+    where: /在哪|去哪|去了哪|干什么|干嘛|做什么|做了什么|行踪|几点|那晚|那天|当晚|当时|不在场/,
+    victim: new RegExp((vChars ? vChars + '|' : '') + '死者|被害|关系|过节|恩怨')
+  });
+  /* 怀疑权重：线索/证词里写的 sus 合并进来 */
+  sc.sus = Object.assign({}, d.sus || {});
+  for (const id in d.clues) if (d.clues[id].sus) sc.sus[id] = d.clues[id].sus;
+  for (const id in d.facts) if (d.facts[id].sus) sc.sus[id] = d.facts[id].sus;
+  sc.contra = d.contra || [];
+  /* Claude / 回避 */
+  sc.voice = {}; sc.dodge = {};
+  for (const r of sus) { sc.voice[r] = R(r).voice || ''; sc.dodge[r] = R(r).dodge || ['这个我不清楚。', '我没什么好说的。']; }
+  sc.idle = d.idle || sc.dodge;
+  sc.confess = d.confess || /(是我|我)(杀|害死|毒死|下的手|下的毒|干的)|人是我/;
+  /* AI 回答：没写的话题补一句回避 */
+  sc.ans = {};
+  for (const r of sus) {
+    sc.ans[r] = Object.assign({}, (d.ans || {})[r] || {});
+    for (const t of tids) if (t !== 'about_' + r && !sc.ans[r][t]) {
+      sc.ans[r][t] = t.startsWith('about_') ? [{ kind: r === killer ? 'lie' : 'truth', say: (d.about || {})[r + ':' + t.slice(6)] || `${nm(t.slice(6))}？我和他不算熟，说不上什么。` }]
+        : [{ kind: 'evade', say: sc.dodge[r][0] }];
+    }
+  }
+  /* 出示反应：默认回避 */
+  sc.show = {};
+  for (const r of sus) sc.show[r] = Object.assign({ _: sc.dodge[r] }, (d.show || {})[r] || {});
+  /* 出示后打开的话题 → 真人被出示时从哪个话题选回答 */
+  sc.showTopic = Object.assign({}, d.showTopic || {});
+  for (const r of sus) for (const id in sc.show[r]) { const e = sc.show[r][id]; if (id !== '_' && e.brk && !sc.showTopic[id]) sc.showTopic[id] = e.brk[0]; }
+  /* 真人台词库：从 AI 回答里来（真人想说实话随时能说），凶手另加反驳和嫁祸 */
+  sc.deck = {};
+  const cp = e => ({ kind: e.kind, say: e.say, reveal: e.reveal, push: e.push, cut: e.cut, uncut: e.uncut, confess: e.confess, tip: e.tip, vol: e.kind === 'evade' ? 0 : 1 });
+  for (const r of sus) {
+    const dk = sc.deck[r] = {};
+    for (const t in sc.ans[r]) { const seen = new Set(); dk[t] = sc.ans[r][t].filter(e => !seen.has(e.say) && seen.add(e.say)).map(cp); if (!dk[t].some(e => e.kind === 'evade')) dk[t].push({ kind: 'evade', say: sc.dodge[r][0] }); }
+    for (const t in (d.deck || {})[r] || {}) dk[t] = (d.deck[r][t] || []).concat(dk[t] || []);
+    dk._ = [{ kind: 'evade', say: sc.dodge[r][0] }].concat(r === killer ? [{ kind: 'lie', say: '这跟我可没关系。' }] : []);
+  }
+  if (d.rebut) sc.deck[killer].rebut = d.rebut.map(x => ({ kind: 'lie', vol: 1, when: P => P.has(x.cut), cut: x.cut, push: x.push, say: x.say }));
+  if (d.frame) (sc.deck[killer].saw = sc.deck[killer].saw || []).unshift(Object.assign({ kind: 'lie', vol: 1, tip: '嫁祸' }, d.frame));
+  /* 自我介绍三选一 */
+  sc.intros = {};
+  for (const r of sus.concat('det')) {
+    const ro = sc.roles[r], o = others(r === 'det' ? killer : r), tgt = r === 'det' ? null : o[(sus.indexOf(r) + 1) % o.length];
+    sc.intros[r] = (d.intros || {})[r] || [
+      { style: 'low', label: r === 'det' ? '温和' : '低调', say: ro.intro || (r === 'det' ? '我是负责这个案子的探员。大家别紧张，我只想把事情弄清楚。' : `我是${ro.name}。问什么我答什么。`) },
+      { style: 'strong', label: r === 'det' ? '威严' : '强势', say: ro.introStrong || (r === 'det' ? '这个案子由我接手。谁撒谎，我一定把他揪出来。' : `我是${ro.name}。话我放在这儿：这事跟我没关系，谁想往我身上泼脏水，我奉陪到底。`) },
+      { style: 'mislead', label: r === 'det' ? '试探' : '带点误导', say: ro.introMislead || (r === 'det' ? '我来之前已经听说了一些事。你们当中有人，知道的比他说的多得多。' : `我是${ro.name}。我就提醒一句：${nm(tgt)}那段时间，好像不太对劲。`), push: tgt ? { [tgt]: 0.5 } : undefined }
+    ];
+  }
+  /* 最终陈述（真人嫌疑人投票前说一句） */
+  sc.finals = {};
+  for (const r of sus) sc.finals[r] = (d.finals || {})[r] || (r === killer
+    ? [{ kind: 'lie', say: '我没做过。大家好好想想，到底谁的话前后对不上。' }].concat(d.frame && d.frame.push ? [{ kind: 'lie', say: `我还是那句话：${nm(Object.keys(d.frame.push)[0])}的嫌疑最大。`, push: d.frame.push }] : [])
+    : [{ kind: 'truth', say: '我说的都是实话。凶手就在剩下的人里——证据会说话。' }, { kind: 'evade', say: '该说的我都说了，大家自己判断吧。' }]);
+  /* 指出关联 */
+  sc.links = (d.links || []).map(l => ({ a: l.a, b: l.b, reveal: l.reveal, brk: l.brk }));
+  /* AI 讨论：手写的 + 自动生成（第一轮互相问行踪/所见/和死者的关系；第二轮出示关键证据、说出推论、凶手反驳、无辜者回击、嫁祸） */
+  const talk = [], asker = (t, k) => { const o = others(t); return o.slice(k % o.length).concat(o.slice(0, k % o.length)); };
+  let k = 0;
+  const open = (d.talk || []).filter(t => (t.r || 1) === 1), open2 = (d.talk || []).filter(t => t.r === 2);
+  const asks1 = [];
+  for (const tp of ['where', 'victim', 'saw']) sus.forEach((t, i) => asks1.push({ id: 'a1_' + tp + '_' + t, r: 1, who: asker(t, i + k++), ask: { to: t, topic: tp } }));
+  for (let i = 0; i < Math.max(open.length, asks1.length); i++) { if (open[i]) talk.push(Object.assign({ r: 1 }, open[i])); if (asks1[i]) talk.push(asks1[i]); }
+  /* 第二轮：先说手写的，再推论（凶手不会主动说推论），再出示能逼出实话的证据 */
+  open2.forEach(t => talk.push(t));
+  (d.links || []).forEach((l, i) => { if (!l.reveal || !l.reveal.length || l.say === false) return; const rv = l.reveal;
+    talk.push({ id: 'L' + i, r: l.r || 2, when: P => P.has(l.a, l.b) && !P.has(...rv), who: l.by || inno, say: l.say || sc.facts[rv[0]].text.replace(/^推论：/, ''), reveal: rv }); });
+  for (const r of sus) for (const id in (d.show || {})[r] || {}) { const e = d.show[r][id]; if (!e.brk) continue;
+    talk.push({ id: 'S_' + r + '_' + id, r: 2, when: P => P.has(id) && !P.brk(r, e.brk[0]) && (!e.when || e.when(P)), who: e.by || others(r).filter(x => x !== killer).concat(r === killer ? [] : [killer]), show: { to: r, id } }); }
+  (d.rebut || []).forEach((x, i) => {
+    talk.push({ id: 'R' + i, r: 2, diff: 'rebut', when: P => P.has(x.cut) && !P.cut(x.cut), who: killer, cut: x.cut, push: x.push, say: x.say });
+    if (x.counter) talk.push({ id: 'R' + i + 'c', r: 2, diff: 'rebut', when: P => P.cut(x.cut) && (!x.counterWhen || x.counterWhen(P)), who: x.counterBy || inno, uncut: x.cut, say: x.counter });
+  });
+  if (d.frame) talk.push({ id: 'F', r: 2, diff: 'frame', who: killer, reveal: d.frame.reveal, push: d.frame.push, say: d.frame.say });
+  /* 第二轮再追问一遍还没开口的人 */
+  sus.forEach((t, i) => talk.push({ id: 'a2_' + t, r: 2, when: P => !P.brk(t, 'where'), who: asker(t, i + 1), ask: { to: t, topic: 'where' } }));
+  sc.talk = talk;
+  /* 答卷：第一题固定是指认 */
+  sc.questions = [{ q: d.killerQ || `谁是${d.crimeWord || '凶手'}？`, opts: sus.map(nm), a: sus.indexOf(killer), killer: 1, roles: sus.slice() }].concat(d.questions || []);
+  sc.sides = d.sides || {};
+  sc.timeline = { cols: sus.concat(sc.victimId), colName: { [sc.victimId]: V }, rows: d.timeline || [] };
+  sc.endings = Object.assign({
+    [killer]: { title: '真相大白', text: `${nm(killer)}被指认了。` },
+    other: { title: '错判', text: '你们指认了 {name}。真正的凶手松了一口气。' },
+    none: { title: '悬案', text: '票数打平，没有人被指认。案子就这样挂了起来。' }
+  }, d.endings || {});
+  sc.epilogues = d.epilogues || [];
+  sc.quick = d.quick || ['我怀疑你。', '你刚才说的和证词对不上。', '我同意。', '先别急着下结论。', '你手上还有没公开的线索吧？'].concat(sus.map(r => `我觉得是${nm(r)}。`));
+  sc.rules = d.rules || ['只有凶手会说谎；其他人可能隐瞒、回避，但不会编造。', '第一轮看现场线索、互相询问；第二轮每人用行动点搜查别人和现场，搜到的线索可以公开或留着。', '把两条能放在一起看的线索“指出关联”，可能得出推论、逼出实话或抓到谎话。', '最后投票指认凶手，并回答几道关于真相的题。'];
+  sc.secrets = d.secrets || [];
+  sc.spots = d.spots || {};
+  SCRIPTS[d.id] = sc;
+  return sc;
+}

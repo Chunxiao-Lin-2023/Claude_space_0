@@ -48,7 +48,8 @@ NET.pick = function (r) {
 };
 NET.setDiff = function (d) { NET.lobby.diff = d; netLobby(); };
 NET.setMode = function (m) { const L = NET.lobby; L.mode = m; L.roles = m === 'det' ? ['det', L.roles[1] === 'det' ? null : L.roles[1]] : [L.roles[0] === 'det' ? null : L.roles[0], L.roles[1]]; netLobby(); };
-NET.start = function () { const L = NET.lobby; G = newGame('renchiren', 'net', L.roles, L.diff || 'std'); ME = { seat: 0 }; U.scr = 'game'; U.lastN = 0; U.sheet = null; U.tlShown = 0; save(); netSend(); render(); };
+NET.setSid = function (id) { const L = NET.lobby; L.sid = id; L.roles = L.mode === 'det' ? ['det', null] : [null, null]; netLobby(); };
+NET.start = function () { const L = NET.lobby; G = newGame(L.sid || DEFAULT_SID, 'net', L.roles, L.diff || 'std'); ME = { seat: 0 }; U.scr = 'game'; U.lastN = 0; U.sheet = null; U.tlShown = 0; save(); netSend(); render(); };
 NET.restart = function () { G = newGame(G.sid, G.mode, G.seats.map((r, i) => r || (i === 1 ? G.guestRole : r)), G.diff); U.lastN = 0; U.sheet = null; U.tlShown = 0; save(); netSend(); render(); };
 function netSend() { if (NET.role !== 'host' || !NET.conn || !NET.conn.open) return; clearTimeout(NET.sendT); NET.sendT = setTimeout(() => { try { NET.conn.send({ t: 'state', g: G, now: Date.now() }); } catch (e) { } }, 60); }
 NET.join = async function (raw, quiet) {

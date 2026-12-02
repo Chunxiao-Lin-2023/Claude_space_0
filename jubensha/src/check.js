@@ -2,7 +2,8 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const D = __dirname;
 const TEXT = {}; for (const f of fs.readdirSync(path.join(D, 'text'))) if (f.endsWith('.txt')) TEXT[f.slice(0, -4)] = fs.readFileSync(path.join(D, 'text', f), 'utf8');
-const ctx = { SCRIPTS: {}, TEXT }; vm.createContext(ctx);
+const ctx = { SCRIPTS: {}, TEXT, SC_ORDER: [] }; vm.createContext(ctx);
+for (const f of fs.readdirSync(D).filter(f => /^0[5-9]_.*\.js$/.test(f)).sort()) vm.runInContext(fs.readFileSync(path.join(D, f), 'utf8'), ctx, { filename: f });
 for (const f of fs.readdirSync(D).filter(f => /^1\d_.*\.js$/.test(f)).sort()) vm.runInContext(fs.readFileSync(path.join(D, f), 'utf8'), ctx, { filename: f });
 const errs = []; let n = 0;
 for (const sid in ctx.SCRIPTS) {
@@ -11,8 +12,8 @@ for (const sid in ctx.SCRIPTS) {
   const need = (id, where) => { n++; if (!ids.has(id)) errs.push(`${sid}: ${where} 引用了不存在的 ${id}`); };
   for (const k of ['bg', 'truth']) if (!TEXT[sc[k]]) errs.push(`${sid}: 缺原文 ${sc[k]}`);
   for (const r of sc.suspects) { if (!roles.has(r)) errs.push(`${sid}: 嫌疑人 ${r} 没有角色`); if (!TEXT[sc.roles[r].book]) errs.push(`${sid}: ${r} 缺人物剧本原文`); if (!sc.ans[r]) errs.push(`${sid}: ${r} 没有回答`); if (!sc.show[r] || !sc.show[r]._) errs.push(`${sid}: ${r} 缺默认反应`); if (!sc.deck[r]) errs.push(`${sid}: ${r} 没有真人发言表`); }
-  for (const c in sc.clues) { const x = sc.clues[c]; if (x.owner && !roles.has(x.owner)) errs.push(`${sid}: 线索 ${c} 的主人不存在`); if (x.r === 1 && !sc.spots[c]) errs.push(`${sid}: 第一轮线索 ${c} 没有位置`); }
-  for (const f in sc.facts) { const w = sc.facts[f].who; if (!roles.has(w) && w !== 'zhao' && w !== 'deduce') errs.push(`${sid}: 证词 ${f} 的 who 不对`); }
+  for (const c in sc.clues) { const x = sc.clues[c]; if (x.owner && !roles.has(x.owner)) errs.push(`${sid}: 线索 ${c} 的主人不存在`); if (x.r === 1 && Object.keys(sc.spots || {}).length && !sc.spots[c]) errs.push(`${sid}: 第一轮线索 ${c} 没有位置`); }
+  for (const f in sc.facts) { const w = sc.facts[f].who; if (!roles.has(w) && w !== (sc.victimId || 'zhao') && w !== 'deduce') errs.push(`${sid}: 证词 ${f} 的 who 不对`); }
   for (const id in sc.sus) { need(id, 'sus'); for (const r in sc.sus[id]) if (!sc.suspects.includes(r)) errs.push(`${sid}: sus.${id} 的 ${r} 不是嫌疑人`); }
   for (const c of sc.contra) { need(c.a, 'contra'); need(c.b, 'contra'); }
   for (const r in sc.ans) for (const t in sc.ans[r]) { if (!tops.has(t)) errs.push(`${sid}: ans.${r}.${t} 话题不存在`); for (const a of sc.ans[r][t]) (a.reveal || []).forEach(i => need(i, `ans.${r}.${t}`)); }

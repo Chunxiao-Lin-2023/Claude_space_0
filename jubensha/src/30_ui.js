@@ -29,7 +29,7 @@ function render() {
 }
 /* ---------- 标题 ---------- */
 function renderTitle() {
-  const sv = loadSave('renchiren');
+  const sv = loadSave();
   const cont = sv && sv.phase !== 'reveal' ? (sv.mode === 'net' && (sv.seats.filter(Boolean).length > 1 || sv.guestRole)
     ? `<button onclick="UI.modal('resumeNet')">继续上次联机（房间 ${esc(sv.room || '----')} · ${esc(PHASES[phaseIdx(sv.phase)].name)}）</button>`
     : `<button onclick="UI.resume()">继续上次（${esc(SCRIPTS[sv.sid].title)} · ${esc(PHASES[phaseIdx(sv.phase)].name)}）</button>`) : '';
@@ -49,14 +49,13 @@ function renderSetup() {
     `<button class="opt ${st.role === 'rand' ? 'on' : ''}" onclick="UI.setRole('rand')"><b>🎲 随机</b><span class="mut small">可能抽到凶手</span></button>`;
   app().innerHTML = `<div class="scr"><div class="top"><button class="ghost sm" onclick="UI.go('title')">‹ 返回</button><span class="ph">选择剧本</span></div>
   <div class="main"><div class="wrap">
-    <div class="grid" style="margin-bottom:18px">
-      <div class="sc" onclick="UI.pickSc('renchiren')" style="${st.sid === 'renchiren' ? 'border-color:var(--acc)' : ''}"><h2>人吃人</h2><div class="mut">${esc(sc.sub)} · ${esc(sc.minutes)}</div><p style="font-family:var(--serif);line-height:1.8">${esc(sc.blurb)}</p><span class="tag">4 名嫌疑人</span><span class="tag">可加侦探</span><span class="tag">社会派</span></div>
-      <div class="sc off"><h2>再见卡门</h2><div class="mut">1845 · 塞维利亚 · 制作中</div><p style="font-family:var(--serif);line-height:1.8">吉普赛女郎卡门死在自己的帐篷里，胸口有剑伤、有枪伤，还中了毒。四个外乡人里，谁该为她偿命？</p><span class="tag">90–120 分钟</span><span class="tag">变格</span></div>
+    <div class="grid scgrid" style="margin-bottom:12px">${SC_ORDER.map(id => { const x = SCRIPTS[id]; return `<div class="sc ${st.sid === id ? 'on' : ''}" onclick="UI.pickSc('${id}')"><h2>${esc(x.title)}</h2><div class="mut small">${esc(x.sub)} · ${x.suspects.length} 名嫌疑人 · ${esc(x.minutes)}</div></div>`; }).join('')}</div>
+    <div class="card" style="margin-bottom:18px"><h3 style="margin-top:0">${esc(sc.title)} <span class="mut small">${esc(sc.sub)}</span></h3><p style="font-family:var(--serif);line-height:1.8;margin:0">${esc(sc.blurb)}</p></div>
     </div>
     <h3>你想怎么玩？</h3>
     <div class="pick" style="margin-bottom:14px">
-      <button class="opt ${st.mode === 'det' ? 'on' : ''}" onclick="UI.setMode('det')"><b>🕵 当侦探（推荐首玩）</b><span class="mut small">四名嫌疑人全由 AI 扮演。你审问、出示证据，最后由你指认凶手。</span></button>
-      <button class="opt ${st.mode === 'sus' ? 'on' : ''}" onclick="UI.setMode('sus')"><b>🎭 入局当嫌疑人</b><span class="mut small">拿一本人物剧本，其余三人是 AI。少数服从多数投出凶手——你也可能就是凶手。</span></button>
+      <button class="opt ${st.mode === 'det' ? 'on' : ''}" onclick="UI.setMode('det')"><b>🕵 当侦探（推荐首玩）</b><span class="mut small">${NUMCN(sc.suspects.length)}名嫌疑人全由 AI 扮演。你审问、出示证据，最后由你指认凶手。</span></button>
+      <button class="opt ${st.mode === 'sus' ? 'on' : ''}" onclick="UI.setMode('sus')"><b>🎭 入局当嫌疑人</b><span class="mut small">拿一本人物剧本，其余${NUMCN(sc.suspects.length - 1)}人是 AI。少数服从多数投出凶手——你也可能就是凶手。</span></button>
     </div>
     ${st.mode === 'sus' ? `<h3>选一个角色</h3><div class="pick" style="margin-bottom:14px">${roleOpts}</div>` : ''}
     <h3>难度</h3>${diffPick(st.diff, 'UI.setDiff')}
@@ -65,7 +64,7 @@ function renderSetup() {
 }
 /* ---------- 联机大厅 ---------- */
 function renderLobby() {
-  const L = NET.lobby || {}, host = NET.role === 'host', guest = NET.role === 'guest', sc = SCRIPTS.renchiren;
+  const L = NET.lobby || {}, host = NET.role === 'host', guest = NET.role === 'guest', sc = SCRIPTS[L.sid || DEFAULT_SID];
   let body = '';
   if (!NET.role) body = `<div class="card" style="max-width:520px;margin:0 auto">
       <h3>和一个朋友联机</h3><p class="mut">两人各用自己的设备，各看各的剧本；剩下的位置由 AI 扮演。由开房间的一方运行 AI。</p>
@@ -82,10 +81,11 @@ function renderLobby() {
       <span>${NET.conn ? '🟢 朋友已连接' : host ? '🟡 等朋友输入房间码…' : '🟡 正在连接…'}</span>
       ${host ? `<button class="sm" onclick="UI.copy('${esc(NET.code || '')}')">复制房间码</button>` : ''}</div>
       <p class="mut small" id="netmsg">${esc(NET.msg || '')}</p>
-      <h3>剧本：人吃人</h3>
+      <h3>剧本：${esc(sc.title)} <span class="mut small">${esc(sc.sub)} · ${sc.suspects.length} 名嫌疑人</span></h3>
+      ${host ? `<div class="pick scpick" style="margin-bottom:10px">${SC_ORDER.map(id => `<button class="opt sm ${(L.sid || DEFAULT_SID) === id ? 'on' : ''}" onclick="NET.setSid('${id}')"><b>${esc(SCRIPTS[id].title)}</b><span class="mut small">${SCRIPTS[id].suspects.length} 人 · ${esc(SCRIPTS[id].minutes)}</span></button>`).join('')}</div>` : ''}
       <div class="pick" style="margin-bottom:10px">
-        <button class="opt ${L.mode === 'sus' ? 'on' : ''}" ${host ? '' : 'disabled'} onclick="NET.setMode('sus')"><b>🎭 两人都入局</b><span class="mut small">各拿一本嫌疑人剧本，另外两人是 AI。</span></button>
-        <button class="opt ${L.mode === 'det' ? 'on' : ''}" ${host ? '' : 'disabled'} onclick="NET.setMode('det')"><b>🕵 房主当侦探</b><span class="mut small">朋友拿一本嫌疑人剧本，其余三人是 AI。</span></button>
+        <button class="opt ${L.mode === 'sus' ? 'on' : ''}" ${host ? '' : 'disabled'} onclick="NET.setMode('sus')"><b>🎭 两人都入局</b><span class="mut small">各拿一本嫌疑人剧本，另外${NUMCN(sc.suspects.length - 2)}人是 AI。</span></button>
+        <button class="opt ${L.mode === 'det' ? 'on' : ''}" ${host ? '' : 'disabled'} onclick="NET.setMode('det')"><b>🕵 房主当侦探</b><span class="mut small">朋友拿一本嫌疑人剧本，其余${NUMCN(sc.suspects.length - 1)}人是 AI。</span></button>
       </div>
       <h3>难度</h3>${diffPick(L.diff || 'std', 'NET.setDiff', !host)}
       <h3 style="margin-top:12px">房主的角色</h3><div class="pick">${roleBtns(0)}</div>
@@ -217,11 +217,15 @@ function gIntro() {
 }
 function gR1() {
   const sc = S(), ids = Object.keys(sc.clues).filter(c => sc.clues[c].r === 1), seen = ids.filter(c => G.pub.includes(c));
-  const hots = ids.map((c, n) => { const p = sc.spots[c]; return `<button class="hot ${G.pub.includes(c) ? 'done' : ''}" style="left:${p[0] * 100}%;top:${p[1] * 100}%" onclick="UI.look('${c}')" aria-label="${esc(sc.clues[c].title)}"><b>${n + 1}</b><span>${esc(sc.clues[c].title)}</span></button>`; }).join('');
+  const hots = ids.map((c, n) => { const p = sc.spots[c] || [0.1 + 0.8 * (n % 4) / 3, 0.2 + 0.6 * Math.floor(n / 4)]; return `<button class="hot ${G.pub.includes(c) ? 'done' : ''}" style="left:${p[0] * 100}%;top:${p[1] * 100}%" onclick="UI.look('${c}')" aria-label="${esc(sc.clues[c].title)}"><b>${n + 1}</b><span>${esc(sc.clues[c].title)}</span></button>`; }).join('');
   const legend = `<div class="legend">${ids.map((c, n) => `<button class="sm ${G.pub.includes(c) ? 'ghost' : ''}" onclick="UI.look('${c}')"><b>${n + 1}</b> ${esc(sc.clues[c].title)}</button>`).join('')}</div>`;
-  return `<div class="main"><div class="wrap"><div class="plan" onclick="UI.planClick(event)"><canvas id="plan"></canvas>${hots}</div>${legend}
-    <p class="mut small" style="text-align:center">${esc(sc.planCaption || '')} · 点位置查看</p>
-    <div class="grid">${seen.map(c => clueCard(c)).join('')}</div></div></div>` + readyBar('开始讨论', `<span class="mut small">已看 ${seen.length}/${ids.length}</span>`, seen.length < 4 && humanRoles(G).length === 1);
+  /* 没有平面图的剧本：现场线索做成一排卡片 */
+  const noPlan = !(sc.art && sc.art.plan) && !sc.plan;
+  const top = noPlan ? `<p class="mut small" style="text-align:center">${esc(sc.planCaption || '现场')} · 点一张看</p><div class="items scene" style="margin-bottom:14px">${ids.map((c, n) => `<button class="it ${G.pub.includes(c) ? 'got' : ''}" onclick="UI.look('${c}')"><b>🔍 ${esc(sc.clues[c].title)}</b><span class="small mut">${G.pub.includes(c) ? '已看 · 再点一次看全文' : '现场线索 ' + (n + 1)}</span></button>`).join('')}</div>`
+    : `<div class="plan" onclick="UI.planClick(event)"><canvas id="plan"></canvas>${hots}</div>${legend}
+    <p class="mut small" style="text-align:center">${esc(sc.planCaption || '')} · 点位置查看</p>`;
+  return `<div class="main"><div class="wrap">${top}
+    <div class="grid">${seen.map(c => clueCard(c)).join('')}</div></div></div>` + readyBar('开始讨论', `<span class="mut small">已看 ${seen.length}/${ids.length}</span>`, seen.length < Math.min(4, ids.length) && humanRoles(G).length === 1);
 }
 function shownTo(id) { const t = [...new Set(G.log.filter(e => e.k === 'show' && e.ref === id).map(e => e.to))]; return t.length ? '<div class="small mut" style="margin-top:6px">已出示给：' + t.map(x => esc(roleName(x))).join('、') + '</div>' : ''; }
 function clueCard(id, extra, isNew) {
@@ -315,7 +319,7 @@ function outcomeLine(r, v, sc) {
   return `<div class="outcome ${won ? 'win' : 'lose'}">${won ? '胜' : '负'} · ${esc(t)}</div>`;
 }
 function gReveal() {
-  const sc = S(), r = myRole(), v = G.verdict, end = v === sc.killer ? sc.endings.wang : v ? sc.endings.other : sc.endings.none;
+  const sc = S(), r = myRole(), v = G.verdict, end = v === sc.killer ? sc.endings[sc.killer] : v ? sc.endings.other : sc.endings.none;
   const H = Object.assign({}, G, { answersRight: i => humanRoles(G).some(h => (G.answers[h] || [])[i] === sc.questions[i].a) });
   const votes = Object.keys(G.votes).map(x => `<div style="display:flex;align-items:center;gap:8px;margin:4px 0">${sealH(x)}<span class="nm">${esc(roleName(x))}</span><span class="mut">${isHuman(x) ? '（真人）' : '（AI）'}投给</span>${G.votes[x] ? sealH(G.votes[x]) + '<span class="nm">' + esc(roleName(G.votes[x])) + '</span>' : '<span class="mut">弃权</span>'}</div>`).join('');
   const my = G.score[r] || { s: 0, right: [] }, ms = G.missed || { clues: [], deduce: [], unbroken: [] };
@@ -357,11 +361,11 @@ function dlg(title, body, foot) { return `<div class="mask" onclick="if(event.ta
 function itemBtn(id, extra) { const sc = S(); return sc.clues[id] ? '🗂 ' + esc(sc.clues[id].title) + (extra || '') : '✦ ' + esc(sc.facts[id].text); }
 function modalHTML(k) {
   const sc = G ? S() : SCRIPTS.renchiren, r = G ? myRole() : null;
-  if (k === 'rules') return dlg('玩法说明', `<div style="line-height:1.9">${sc.rules.map(x => '<p>· ' + esc(x) + '</p>').join('')}<p>· <b>当侦探</b>：四名嫌疑人都是 AI。向任何人提问、出示线索和证词；被戳中的人会改口说实话。点“听大家说”，AI 们会互相质问、提出推论。</p><p>· <b>🔗 指出关联</b>：自己把两条线索或证词放在一起。对了就得出推论或逼出实话，错了扣评级。</p><p>· <b>💡 提示</b>：告诉你下一步能做什么，按难度扣评级。</p><p>· <b>入局</b>：AI 也会来问你。你只能从你的剧本允许的说法里选——不是凶手就不能撒谎，只能回避。</p><p>· 顶栏 📖 剧本、📝 笔记、🗂 线索箱、🕒 时间线板随时可以看。</p></div>`);
+  if (k === 'rules') return dlg('玩法说明', `<div style="line-height:1.9">${sc.rules.map(x => '<p>· ' + esc(x) + '</p>').join('')}<p>· <b>当侦探</b>：${NUMCN(sc.suspects.length)}名嫌疑人都是 AI。向任何人提问、出示线索和证词；被戳中的人会改口说实话。点“听大家说”，AI 们会互相质问、提出推论。</p><p>· <b>🔗 指出关联</b>：自己把两条线索或证词放在一起。对了就得出推论或逼出实话，错了扣评级。</p><p>· <b>💡 提示</b>：告诉你下一步能做什么，按难度扣评级。</p><p>· <b>入局</b>：AI 也会来问你。你只能从你的剧本允许的说法里选——不是凶手就不能撒谎，只能回避。</p><p>· 顶栏 📖 剧本、📝 笔记、🗂 线索箱、🕒 时间线板随时可以看。</p></div>`);
   if (k === 'opts') return dlg('设置', [['anim', '动画（破防演出、淡入）'], ['typing', '台词逐字出现'], ['sound', '声音'], ['autoAI', 'AI 自动插话（每两次操作后）']].map(([o, n]) => `<label style="display:flex;align-items:center;gap:10px;padding:10px 0;font-size:17px"><input type="checkbox" ${OPT[o] ? 'checked' : ''} onchange="OPT['${o}']=this.checked;saveOpt();render()" style="width:22px;height:22px"> ${n}</label>`).join('') + `<button class="sm ghost" onclick="lsSet('tut',0);UI.close();render();toast(G && G.phase === 'd1' ? '新手引导已重新打开' : '到讨论阶段会重新显示新手引导')">重新显示新手引导</button>`);
   if (k === 'menu') return dlg('菜单', `<div class="optl"><button onclick="UI.close();UI.modal('rules')">玩法说明</button><button onclick="UI.close();UI.modal('opts')">设置</button><button onclick="UI.close();UI.modal('ai')">AI 玩家（Claude）${typeof AIKit !== 'undefined' && AIKit.available() ? ' · 已开启' : ''}</button>
     <button onclick="UI.toTitle(this)">回到标题（${NET.role ? '离开房间' : '进度已自动保存'}）</button>${HUB ? '<button onclick="UI.hub(this)">返回游戏厅</button>' : ''}</div>`);
-  if (k === 'resumeNet') { const sv = loadSave('renchiren'); return dlg('继续上次联机', `<p>上次是联机局（房间 <b class="code">${esc(sv.room || '----')}</b>），你是房主。</p><div class="optl"><button onclick="UI.resumeNet(1)">重开同一个房间，等朋友回来<br><span class="mut small">朋友在“和朋友联机”里输入同一个房间码就能接回他的角色</span></button><button onclick="UI.resumeNet(0)">单机继续<br><span class="mut small">朋友的角色交给 AI，他手上没公开的线索会公开</span></button></div>`); }
+  if (k === 'resumeNet') { const sv = loadSave(); return dlg('继续上次联机', `<p>上次是联机局（房间 <b class="code">${esc(sv.room || '----')}</b>），你是房主。</p><div class="optl"><button onclick="UI.resumeNet(1)">重开同一个房间，等朋友回来<br><span class="mut small">朋友在“和朋友联机”里输入同一个房间码就能接回他的角色</span></button><button onclick="UI.resumeNet(0)">单机继续<br><span class="mut small">朋友的角色交给 AI，他手上没公开的线索会公开</span></button></div>`); }
   if (k === 'ai') return dlg('AI 玩家（Claude）', AIKit.panelHTML(G && NET.role === 'guest' ? '你是朋友那一方：AI 由房主那边的 Claude 扮演，你不用设置。' : 'Claude 只负责把 AI 玩家的台词说得自然、听懂你打的字；谁说实话、透露什么、谁破防，仍由游戏规则决定，所以不会剧透。' + (AIJ.err ? '<br>最近一次调用失败：' + esc(AIJ.err) : '')));
   if (!G) return '';
   if (k === 'book') { const t = U.btab || 'mine'; return dlg('剧本', `<div class="tabs">${[['bg', '背景'], ['mine', '我的剧本'], ['rules', '规则']].map(([x, n]) => `<button class="sm ${t === x ? 'on' : ''}" onclick="U.btab='${x}';UI.modal('book',2)">${n}</button>`).join('')}</div><div class="book">${bookHTML(t)}</div>${bookTip}`); }
@@ -432,11 +436,11 @@ function modalHTML(k) {
 const UI = {
   go(s) { U.scr = s; U.modalOpen = null; closeMask(); render(); },
   hub(b) { if (G && U.scr === 'game' && NET.role) { if (!U.hubArm) { U.hubArm = 1; b.textContent = '再点一次确认'; setTimeout(() => U.hubArm = 0, 3000); return; } } save(); NET.leave(); location.href = '../'; },
-  resume() { G = loadSave('renchiren'); ME = { seat: 0 }; U.scr = 'game'; U.gid = null; aiAfter(); render(); },
-  resumeNet(reopen) { UI.close(); G = loadSave('renchiren'); ME = { seat: 0 }; U.gid = null;
+  resume() { G = loadSave(); ME = { seat: 0 }; U.scr = 'game'; U.gid = null; aiAfter(); render(); },
+  resumeNet(reopen) { UI.close(); G = loadSave(); ME = { seat: 0 }; U.gid = null;
     if (reopen && !ARTIFACT) { const code = G.room; seatLeft(G, 1); U.scr = 'game'; save(); render(); NET.host(code); }
     else { seatLeft(G, 1); G.mode = 'sus'; U.scr = 'game'; save(); render(); } },
-  pickSc(id) { U.setup.sid = id; render(); },
+  pickSc(id) { U.setup.sid = id; if (!SCRIPTS[id].suspects.includes(U.setup.role)) U.setup.role = U.setup.role === 'rand' ? 'rand' : null; render(); },
   setMode(m) { U.setup.mode = m; render(); },
   setRole(r) { U.setup.role = r; render(); },
   setDiff(d) { U.setup.diff = d; render(); },

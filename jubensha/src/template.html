@@ -48,6 +48,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:.2em 0}
 /* 剧本卡 */
 .sc{position:relative;cursor:pointer;border-radius:16px;padding:18px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(0,0,0,.2));min-height:180px}
 .sc h2{font-size:30px;letter-spacing:.1em}.sc.off{opacity:.5;cursor:default}
+.scgrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}.scgrid .sc{min-height:0;padding:10px 12px}.scgrid .sc h2{font-size:20px;letter-spacing:.06em;margin:0 0 2px}.sc.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.scpick .opt{flex:1 1 140px}
+.scene .it{min-height:64px}
 .sc .tag{display:inline-block;font-size:12px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;margin:4px 4px 0 0;color:var(--mut)}
 .pick{display:flex;gap:10px;flex-wrap:wrap}
 .pick .opt{flex:1 1 200px;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);min-height:auto}

@@ -60,7 +60,19 @@ function flyLoop(t) {
 addEventListener('resize', () => { ART.key = ''; if (typeof render === 'function') render(); });
 
 /* 平面图和线索图片按剧本分发：剧本的 art.plan(c, round) / art.img(c, key)。《人吃人》的在下面 */
-function drawPlan(c, round) { const f = (S().art || {}).plan; if (f && c) f(c, round); }
+function drawPlan(c, round) { const f = (S().art || {}).plan; if (!c) return; if (f) f(c, round); else if (S().plan) drawPlanSpec(c, S().plan); }
+/* 通用平面图（简写剧本用）：spec = { walls: [[x0,y0,x1,y1],…], rects: [[x,y,w,h,文字],…], labels: [[x,y,文字,字号],…] }，坐标 0–1 */
+function drawPlanSpec(c, spec) {
+  const r = c.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); c.width = r.width * dpr; c.height = r.height * dpr;
+  const x = c.getContext('2d'); x.scale(dpr, dpr); const W = r.width, H = r.height, u = W / 600;
+  const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#16221f'); bg.addColorStop(1, '#0d1513'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(127,192,160,.07)'; for (let i = 0; i < W; i += 14 * u) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); }
+  x.strokeStyle = 'rgba(232,240,232,.85)'; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.lineWidth = 3 * u; for (const [a, b, cc, d] of spec.walls || []) { x.beginPath(); x.moveTo(a * W, b * H); x.lineTo(cc * W, d * H); x.stroke(); }
+  x.lineWidth = 1.6 * u; x.fillStyle = 'rgba(232,240,232,.85)'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  for (const [a, b, w, h, t] of spec.rects || []) { x.strokeRect(a * W, b * H, w * W, h * H); if (t) { x.font = `${13 * u}px serif`; x.fillText(t, (a + w / 2) * W, (b + h / 2) * H); } }
+  for (const [a, b, t, sz] of spec.labels || []) { x.font = `${(sz || 15) * u}px serif`; x.fillStyle = 'rgba(232,240,232,.7)'; x.fillText(t, a * W, b * H); }
+}
 function drawImg(c) { const f = (S().art || {}).img; if (f) f(c, c.dataset.img); }
 /* 《人吃人》：赵家平面图（粉笔线） */
 function drawPlanRcr(c, round) {

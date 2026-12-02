@@ -23,6 +23,8 @@ const S = () => SCRIPTS[G.sid];
 const myRole = () => G && G.seats ? G.seats[ME.seat] : null;
 const isHuman = r => G && G.seats && G.seats.includes(r);
 const DEFAULT_SID = 'renchiren';
+/* 选本界面的顺序：剧本文件里 SC_ORDER.push(id)（不在里面的不显示） */
+const SC_ORDER = ['renchiren'];
 /* 死者在证词/时间线里的 id：sc.victimId（默认 zhao） */
 const isVictim = (sc, r) => r === (sc.victimId || 'zhao');
 const roleName = r => { const sc = G ? S() : SCRIPTS[DEFAULT_SID]; return isVictim(sc, r) ? sc.victim : r === 'deduce' ? '推论' : (sc.roles[r] || {}).name || r; };
@@ -58,5 +60,8 @@ function newGame(sid, mode, seats, diff) {
   for (const r of sc.suspects.concat(['det'])) { g.own[r] = []; g.brk[r] = {}; g.evade[r] = 0; g.evadeT[r] = {}; }
   return g;
 }
-function save() { if (!G || NET.role === 'guest') return; if (NET.role === 'host') G.room = NET.code; lsSet('save-' + G.sid, G); }
-function loadSave(sid) { const g = lsGet('save-' + sid, null); return g && g.v === 2 ? g : null; }
+/* 只有一个存档位（存档里带着 sid）；旧版按剧本分开存的 save-renchiren 也认 */
+function save() { if (!G || NET.role === 'guest') return; if (NET.role === 'host') G.room = NET.code; lsSet('save', G); }
+function loadSave() { const g = lsGet('save', null) || lsGet('save-renchiren', null); return g && g.v === 2 && SCRIPTS[g.sid] ? g : null; }
+const clearSave = () => { lsSet('save', null); lsSet('save-renchiren', null); };
+const NUMCN = n => '零一二三四五六七八九十'[n] || String(n);
