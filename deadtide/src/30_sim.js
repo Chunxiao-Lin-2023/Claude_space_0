@@ -11,7 +11,7 @@ function mkPlayer(i, name) {
 function newWorld(seed, names, diff, mode) {
   const m = genMap(seed);
   W = {
-    mode: MODES[mode] ? mode : 'classic', map: MAP_ID, obj: {}, obv: 1,
+    mode: MODES[mode] ? mode : 'classic', map: MAP_ID, obj: {}, obv: 1, vs: (MODES[mode] && MODES[mode].vs) || '', kp: MODES[mode] && MODES[mode].vs === 'zk' ? VS_KP : -1, /* (round 59) versus */
     seed, t: 0, G: m.G, tt: m.tt, blk: m.blk, bhp: m.bhp, slab: m.slab, shp: m.shp, bdir: m.bdir, stab: new Int8Array(NC), srch: new Set(),
     radio: { x: m.radio.x, y: m.radio.y }, bench: m.bench, tasks: [], tkv: 0, clean: true,
     p: names.map((n, i) => mkPlayer(i, n)), zs: [], proj: [], zid: 1, gid: 0,
@@ -123,7 +123,7 @@ function visR(p) { if (!p || p.gone || p.dead) return 0; const V = BAL.vis; let 
   if (!p.ride && armOn(p, AS_SP, 0)) r += 2; /* (round 53) 八眼护目: sees in the dark too */
   return r * (W.phase === 'night' && !(!p.ride && armOn(p, AS_SP, 0)) ? V.night : 1); }
 let VIS = [];
-function visTick() { VIS = W.p.filter(p => !p.gone && !p.dead).map(p => ({ x: p.rx != null ? p.rx : p.x, y: p.ry != null ? p.ry : p.y, r2: visR(p) ** 2 })); }
+function visTick() { VIS = W.p.filter(p => !p.gone && !p.dead).map(p => ({ x: p.rx != null ? p.rx : p.x, y: p.ry != null ? p.ry : p.y, r2: visR(p) ** 2 })); if (W.vs === 'zk' && W.p[W.kp] && W.kp === ME) { const k = W.p[W.kp]; VIS.push({ x: k.x, y: k.y, r2: 15 * 15 }); } } /* (round 59) the king sees round itself (its own screen) */
 const zSeen = z => { if (W.demo) return true; if (z.ck || z.ckF) { for (const v of VIS) if ((z.x - v.x) ** 2 + (z.y - v.y) ** 2 < 25) return true; return false; } /* (round 36) the shimmer shows from 5 tiles (was 3.5) */ // (round 35) a cloaked 隐身者: only a shimmer, and only up close
   for (const v of VIS) { const dx = z.x - v.x, dy = z.y - v.y; if (dx * dx + dy * dy < v.r2) return true; } return !VIS.length; };
 const vehGun = p => p && p.ride ? (inMech(p) ? 'mech' : p.mtr > 0 ? 'busy' : VEH[p.veh] && VEH[p.veh].gun || null) : null; // (round 34b) mid-transform nothing fires
@@ -376,7 +376,8 @@ function mechSkill(p, v, Mo) { /* (round 40) Mo: a fusion fires another mech's s
 // movement belongs to whoever plays that survivor: do it here, or tell their screen to
 function mechMove(p, m) { if (p.i === ME && NETROLE !== 'guest') { if (m.dash) p.dash = m.dash; if (m.jmp) p.jmp = m.jmp; } else emit({ k: 'mmove', p: p.i, m }); }
 // delayed shockwaves (the leap landing)
-function stepDelayed(dt) {
+function stepDelayed(dt) { if (W.vs === 'duel' && W.dly && W.dly.length && PVP_CTX === -1) return pvpWrap(-2, () => stepDelayed0(dt)); return stepDelayed0(dt); } /* (round 59) delayed punches / shells / stomps in a duel */
+function stepDelayed0(dt) {
   if (!W.dly || !W.dly.length) return;
   for (const q of W.dly) { q.t -= dt;
     if (q.thr != null) { const z = W.zs.find(z => z.id === q.thr); if (z && z.hp > 0) { const f = clamp(1 - q.t / q.T, 0, 1), gz = surfZ(q.x, q.y, q.L); z.x = lerp(q.x0, q.x, f); z.y = lerp(q.y0, q.y, f); z.z = lerp(q.z0, gz, f) + Math.sin(f * Math.PI) * 3; z.stun = Math.max(z.stun || 0, 0.3);
@@ -691,8 +692,8 @@ function stepActions(p, dt) {
 // what the player would interact with: revive > search spot > gather tree/rock
 function useTarget(p) {
   if (p.down || p.dead) return null;
-  for (const q of W.p) if (q !== p && q.down && !q.dead && !q.gone && q.L === p.L && d2(q.x, q.y, p.x, p.y) < 1.5) return { k: 'rev', i: q.i, t: BAL.reviveTime, name: '扶起 ' + q.name };
-  for (const q of W.p) if (q !== p && q.dead && !q.gone && p.meds > 0 && q.L === p.L && d2(q.x, q.y, p.x, p.y) < 1.6) return { k: 'rez', i: q.i, t: BAL.rezTime, name: '用医疗包救回 ' + q.name };
+  if (!W.vs) for (const q of W.p) if (q !== p && q.down && !q.dead && !q.gone && q.L === p.L && d2(q.x, q.y, p.x, p.y) < 1.5) return { k: 'rev', i: q.i, t: BAL.reviveTime, name: '扶起 ' + q.name };
+  if (!W.vs) for (const q of W.p) if (q !== p && q.dead && !q.gone && p.meds > 0 && q.L === p.L && d2(q.x, q.y, p.x, p.y) < 1.6) return { k: 'rez', i: q.i, t: BAL.rezTime, name: '用医疗包救回 ' + q.name };
   const cargo = p.ride && VEH[p.veh] && VEH[p.veh].search, tk = cargo ? BAL.cargoSearch : 1, R = cargo ? 2 : 1;
   let best = null, bd = cargo ? BAL.cargoReach : 1.45;
   const px = Math.floor(p.x), py = Math.floor(p.y);
@@ -995,6 +996,7 @@ function droneTick(p, dt) {
   const r = castRound(p, WPN[0], dx0, dy0, dz0, yq, pq, (1 + 0.12 * W.upg) * 0.3, { k: 9 }); r.e.push(r2(dx0), r2(dy0), r2(dz0)); emit({ k: 'shot', o: p.i, w: 0, e: [r.e], dr: 1 });
 }
 function hurtZombie(z, dmg, p, kx, ky, quiet) {
+  if (z.pv != null) { pvpHurt(z, dmg, p, kx, ky); return; } /* (round 59) a duel stand-in: the hit goes to the player */
   if (z.hp <= 0 || z.hidden) return;
   if (dmg > 0 && p && p.i != null && W.fus) fuseWingHit(p); /* (round 43) */
   if (dmg > 0) { if (p && p.i != null && inMech(p)) dmg *= BAL.mechDmg * MUP[mlvOf(p.veh)].d * (W.fus && fusOf(p) ? (W.fus.same ? FUS.sameDm : FUS.dm) : 1); /* (round 40) fused ×1.2 / same kind ×1.35 */ else if (isBig(z)) dmg *= BAL.bigHp; } /* (round 38g) */
@@ -1033,7 +1035,7 @@ function hurtPlayer(p, dmg, src) {
   for (const q of W.p) if (q !== p && q.evoOn && q.veh === 4 && inMech(q) && !q.gone && !q.dead && Math.hypot(q.x - p.x, q.y - p.y) < BAL.evoAura) { dmg *= BAL.evoAuraMul; break; } /* (round 37) 玄甲 aura */
   if (fusOf(p) && inMech(p)) { fuseHurt(p, dmg, src); return; } /* (round 40) a fused mech: the pooled hull takes it, the pilots are sealed in */
   if (inMech(p)) { // (round 34b) the hull takes the hit (by how armoured that mech is); a little still gets through to you; at zero it falls back into a vehicle
-    const M = mechOf(p); p.mh = p.mh || []; p.mh[p.veh] = Math.max(0, mhpOf(p) - dmg * M.armor / BAL.mechTough / MUP[mlvOf(p.veh)].t * (p.ccBrk > 0 ? 1.25 : 1)); emit({ k: 'phurt', p: p.i, d: 0, a: sa, m: sm });
+    const M = mechOf(p); p.mh = p.mh || []; p.mh[p.veh] = Math.max(0, mhpOf(p) - dmg * (PVP_HULL || 1) * M.armor / BAL.mechTough / MUP[mlvOf(p.veh)].t * (p.ccBrk > 0 ? 1.25 : 1)); emit({ k: 'phurt', p: p.i, d: 0, a: sa, m: sm });
     if (p.mh[p.veh] <= 0) mechEject(p, M.name + '的装甲被打穿了，变回载具：装甲会慢慢恢复，商店里能马上修好');
     dmg *= p.evoOn ? BAL.evoPass : BAL.mechPass; if (dmg < 0.5) return;
   }
@@ -1046,13 +1048,14 @@ function hurtPlayer(p, dmg, src) {
   }
   if (p.down) { p.downT -= dmg * 0.18; p.hurtT = 0.3; emit({ k: 'phurt', p: p.i, d: 1, a: sa, m: sm }); return; }
   p.hp -= dmg; p.hurtT = 0.3; p.hitAt = W.t; emit({ k: 'phurt', p: p.i, d: Math.round(dmg), a: sa, m: sm });
+  if (p.hp <= 0 && W.vs) { vsDown(p, src); return; } /* (round 59) versus: no lying down waiting for a teammate */
   if (p.hp <= 0) { p.hp = 0; p.down = true; p.ride = false; p.pass = -1; for (const q of W.p) if (q.pass === p.i) q.pass = -1; if (W.phase === 'night') W.clean = false; p.downT = activeP().length > 1 ? BAL.downTime : BAL.soloDownTime; p.reloadT = 0; p.medT = 0; p.build = false; emit({ k: 'down', p: p.i }); checkLose(); }
 }
 function knock(p, kx, ky) { if (false && !inMech(p)) { kx *= 0.5; ky *= 0.5; } /* (round 38k) pauldrons */ if (p.i === ME && NETROLE !== 'guest') { p.kbx += kx; p.kby += ky; } else emit({ k: 'kb', p: p.i, x: r2(kx), y: r2(ky) }); }
 // a teammate on a motorbike with the back seat free, close enough to climb on
 const vehSeats = d => !!(VEH[d.veh] && VEH[d.veh].seats);
 const ownsVeh = (p, v) => !!((p.vehs || 0) >> v & 1) || (!p.vehs && v >= 1 && p.veh === v); // vehs = owned bitmask; a bare veh (older state) counts as owned
-function pillionFor(p) { return W.p.find(d => d !== p && d.ride && vehSeats(d) && !d.dead && !d.down && !d.gone && (airborne(d) ? Math.abs(d.z - (p.z != null ? p.z : pZ(p))) < 2 : Math.abs(d.L - p.L) <= 1) && Math.hypot(d.x - p.x, d.y - p.y) < 2.6 && !W.p.some(q => q.pass === d.i)) || null; } // (round 26) 1.8 → 2.6 tiles, a step up/down is fine
+function pillionFor(p) { if (W.vs) return null; return W.p.find(d => d !== p && d.ride && vehSeats(d) && !d.dead && !d.down && !d.gone && (airborne(d) ? Math.abs(d.z - (p.z != null ? p.z : pZ(p))) < 2 : Math.abs(d.L - p.L) <= 1) && Math.hypot(d.x - p.x, d.y - p.y) < 2.6 && !W.p.some(q => q.pass === d.i)) || null; } // (round 26) 1.8 → 2.6 tiles, a step up/down is fine
 // (round 24) how many times each player may come back: difficulty, plus a bit more in the long modes
 function livesFor(diff, mode) { return (BAL.lives[diff] != null ? BAL.lives[diff] : BAL.lives.normal) + (mode === 'classic' || mode === 'siege' ? BAL.livesLong : 0); }
 function respawnP(p, at) {
@@ -1072,23 +1075,29 @@ function respawnP(p, at) {
   for (const z of W.zs) { if (z.hp <= 0 || z.L !== p.L) continue; const dx = z.x - p.x, dy = z.y - p.y, d = Math.hypot(dx, dy); if (d < 4) { z.kbx += dx / (d || 1) * 9; z.kby += dy / (d || 1) * 9; z.stun = Math.max(z.stun || 0, 1.5); } } // (round 34d) a shockwave clears the spot you come back on
 }
 function checkLose() {
-  if (W.over) return;
+  if (W.over || W.vs) return; /* (round 59) versus modes decide their own ends */
   const act = activeP(); if (!act.length) return;
   if (act.some(standingP)) return;
   if (act.some(p => p.down && (p.meds > 0 || p.selfRev || p.lives > 0))) return;
   if (act.some(p => p.dead && p.lives > 0)) return;                                       // (round 24) somebody will respawn at the base
   endGame('lose', act.length > 1 ? '所有人都倒下了' : '你倒下了');
 }
-function endGame(kind, why) {
+function endGame(kind, why, w) {
   if (W.over || W.demo) return;
   W.over = kind; W.phase = kind;
   lsSet('best', Math.max(lsGet('best', 0), kind === 'win' ? W.night : W.night - 1));
   if (NETROLE !== 'guest' && kind === 'win') clearSave(); // (round 51) won: the run is over; lost: the last save stays so you can go back to it
-  emit({ k: 'over', v: kind, why, n: W.night, kills: W.kills, pk: W.p.map(p => p.kills), built: W.stats.built });
+  emit({ k: 'over', v: kind, why, w: w == null ? -1 : w, vs: W.vs || '', kp: W.kp, sc: W.vs === 'duel' ? W.obj.sc : undefined, dn: W.vs === 'zk' ? W.obj.downs : undefined, kk: W.vs === 'zk' ? W.obj.kills : undefined, n: W.night, kills: W.kills, pk: W.p.map(p => p.kills), built: W.stats.built });
 }
 
 /* ---------- discrete actions ---------- */
-function doAct(p, a, v) {
+function doAct(p, a, v) { /* (round 59) versus: the king's skills; no fusing, building or shopping in a duel; a duel player's action can hit the other player */
+  if (a === 'zk') return zkAct(p, v);
+  if (W && W.vs === 'duel' && ['fuse', 'fswap', 'build', 'demo', 'craft', 'buymax', 'buyall'].includes(a)) { emit({ k: 'deny', p: p.i, why: a === 'fuse' || a === 'fswap' ? '对战模式不能合体' : a === 'build' || a === 'demo' ? '对战模式不能建造' : '对战模式没有商店：倒下复活时枪和弹药会补满' }); return; }
+  if (W && W.vs === 'duel' && PVP_CTX === -1) return pvpWrap(p.i, () => doAct0(p, a, v));
+  return doAct0(p, a, v);
+}
+function doAct0(p, a, v) {
   if (!W || W.over || p.gone || p.dead) return;
   switch (a) {
     case 'ride': if (!p.down && !p.dead) {
@@ -1154,7 +1163,7 @@ function doAct(p, a, v) {
 // dir: the way you're facing / walking; a zombie must be in sight, on (about) your level and within knifeRange
 function knifeTarget(p, dir) {
   const [sx, sy, sz] = shoulder(p), f = dir != null ? dir : p.aim; let best = null, bs = 1e9;
-  for (const z of W.zs) {
+  for (const z of tgtZs()) { /* (round 59) a duel: the other player too */
     if (z.hp <= 0 || Math.abs(z.z - p.z) > 0.9) continue;
     const dx = z.x - p.x, dy = z.y - p.y, d = Math.hypot(dx, dy); if (d > BAL.knifeRange + z.r) continue;
     const score = d + Math.abs(angDiff(f, Math.atan2(dy, dx))) * 0.6;
@@ -1222,7 +1231,7 @@ function teamShare() {
   for (const p of ps) { vehs |= p.vehs || 0; if (p.shield) sh = 1; p.owned.forEach((o, k) => { if (o) own[k] = 1; }); }
   for (const p of ps) { p.vehs = vehs; if (sh) p.shield = 1; own.forEach((o, k) => { if (o && !p.owned[k]) { p.owned[k] = 1; p.mag[k] = p.mag[k] || magCap(k); if (!WPN[k].inf) p.ammo[k] = Math.max(p.ammo[k] || 0, WPN[k].loot * 2 || 10); } }); if (!p.veh && vehs) p.veh = [4, 2, 3, 1, 5, 6].find(k => vehs >> k & 1) || 0; }
 }
-function canCraft(p) { return !p.down && !p.dead && (nearBench(p) || houseInterior(Math.floor(p.x), Math.floor(p.y)) || inCamp(p)); }
+function canCraft(p) { return !(W && W.vs === 'duel') && !p.down && !p.dead && (nearBench(p) || houseInterior(Math.floor(p.x), Math.floor(p.y)) || inCamp(p)); }
 const inCamp = p => Math.abs(p.x - W.radio.x - 0.5) <= 6.5 && Math.abs(p.y - W.radio.y - 0.5) <= 5.5;
 function craftBlocked(p, c) {
   if (c.bp && !hasBP(c.bp)) return '需要蓝图';
@@ -1330,7 +1339,7 @@ function startNight() {
   W.p.forEach(p => p.ready = false);
   const n = W.night, blood = isBlood(n), D = W.D;
   const gp = gearG(), GX = BAL.gear, ext = gp >= GX.extra ? 1 : 0; /* (round 58) armour pressure */
-  const count = Math.round(BAL.nightSpawn(BAL.lvN(n)) * D.n * (blood ? BAL.bloodMul : 1) * (1 + GX.n * gp)); // (round 34b) climbs every night
+  const count = Math.round(BAL.nightSpawn(BAL.lvN(n)) * D.n * (blood ? BAL.bloodMul : 1) * (1 + GX.n * gp) * (W.vs === 'zk' ? VS.zk.nat : 1)); /* (round 59) the king brings the rest */ // (round 34b) climbs every night
   // (round 18: every kind arrives 1-2 nights earlier; night 1 already has runners)
   // (round 21) every kind can turn up from night 1-2, rarely at first and more each night
   const wts = { walker: 10, crawler: 1.4, runner: 1 + n * 0.4, dog: 0.35 + n * 0.1, bloater: 0.4 + n * 0.08, climber: 0.35 + n * 0.18,
@@ -1412,6 +1421,7 @@ function spawnZombie(k, side, at, f, g) {
 }
 function stepPhase(dt) {
   if (W.over) return;
+  if (W.vs === 'duel') return; /* (round 59) a duel: no day and night (the mode respawns people) */
   for (const p of activeP()) if (p.dead && p.lives > 0 && (p.downT -= dt) <= 0) respawnP(p); // (round 24) the dead come back at the base after 20 s while they have respawns left (solo too)
   if (W.phase === 'day') {
     W.clock -= dt; W.strayT -= dt;
@@ -1445,6 +1455,7 @@ function stepProj(dt) {
       const hb = blkAt(cx, cy, Math.floor(nz / FH)), port = hb && B[hb].cost && b.ox != null && Math.hypot(nx - b.ox, ny - b.oy) < PORT + 0.4;
       let boom = b.t <= 0 || !inMap(cx, cy) || (solidFor(hb, 'b') && !port) || nz <= floorUnder(nx, ny, b.z + 0.05);
       if (!boom) for (const z of W.zs) if (z.hp > 0 && d2(z.x, z.y, nx, ny) < z.r + 0.2 && nz > z.z - 0.1 && nz < z.z + z.h + 0.15) { boom = true; break; }
+      if (!boom && W.vs === 'duel' && pvpTouch(b.o, nx, ny, nz)) boom = true; /* (round 59) */
       if (boom) { b.dead = true; explode(b.x, b.y, Math.max(b.z, floorUnder(b.x, b.y, b.z + 0.05)) + 0.15, W.p[b.o], WPN[6].blastR * (b.br || 1), WPN[6].dmg * (b.dm || 1)); } else { b.x = nx; b.y = ny; b.z = nz; }
     } else if (b.k === 'nade') {
       b.t -= dt;
@@ -1484,7 +1495,8 @@ function gSpecial(t, x, y, z, p) {
 }
 // which clouds a point is in: bit 1 = slow field, bit 2 = smoke
 function cloudAt(x, y, z) { let m = 0; for (const c of W.cz || []) if (Math.abs(z - c.z) < 1.6 && Math.hypot(x - c.x, y - c.y) < c.r) m |= c.k === 1 || c.k === 4 || c.k === 5 ? 1 : 2; return m; } /* (round 37) k 4 = 毒雾: slows like the slow field (its damage is in stepEvoWorld) */
-function explode(x, y, z, p, R = BAL.nadeR, dmg = BAL.nadeDmg) {
+function explode(x, y, z, p, R, dmg) { if (W.vs === 'duel' && PVP_CTX === -1) return pvpWrap(p && p.i != null ? p.i : -2, () => explode0(x, y, z, p, R, dmg)); return explode0(x, y, z, p, R, dmg); } /* (round 59) a blast in a duel reaches the other player */
+function explode0(x, y, z, p, R = BAL.nadeR, dmg = BAL.nadeDmg) {
   KSRC = 'nade'; eliteCounter(x, y, R, false);
   for (const zb of W.zs) {
     if (zb.hp <= 0) continue;
@@ -1510,7 +1522,7 @@ function barrelBoom(i, p) {
 /* ---------- one host/solo tick ---------- */
 function simStep(dt) {
   W.t += dt;
-  for (const p of W.p) { if (p.gone) continue; if (p.i === ME) stepMove(p, dt); stepActions(p, dt); }
+  for (const p of W.p) { if (p.gone) { if (p.zk && p.i === ME) kingMove(p, dt); continue; } if (p.i === ME) stepMove(p, dt); if (W.vs === 'duel') pvpWrap(p.i, () => stepActions(p, dt)); else stepActions(p, dt); } /* (round 59) the king moves itself; a duel: the other player stands in W.zs while yours act */
   fuseStep(dt); /* (round 40) */ gooStep(dt); /* (round 41) */ sboomStep(dt); whirlStep(dt); /* (round 43) */ W.sbT = (W.sbT || 0) - dt; if (W.sbT <= 0) { W.sbT = 1; syncBP(); } /* (round 47) blueprints → everyone's guns and vehicles */
   if (!W.over) {
     stepPhase(dt);

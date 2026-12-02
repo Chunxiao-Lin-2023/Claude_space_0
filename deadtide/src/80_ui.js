@@ -182,10 +182,11 @@ function hudTick(dt) {
   UI.hudT -= dt; if (UI.hudT > 0) return; UI.hudT = 0.1;
   if (bigMapOpen() && (UI.bmT = (UI.bmT || 0) + 1) % 3 === 0) drawBigMap();
   uiObjective();
-  const me = W.p[ME];
+  const me = W.p[ME]; vsHud(me); /* (round 59) */
   // players
   $('pcards').innerHTML = W.p.map(p => {
-    const st = p.gone ? '已离开' : p.dead ? '阵亡' : p.down ? '倒地 ' + Math.ceil(p.downT) + 's' : Math.ceil(p.hp);
+    const kz = p.zk ? zkKing() : null; if (p.zk) return `<div class="pbar zk${p.i === ME ? '' : ' small'}"><div class="nm"><span>👑 ${p.name}${p.i === ME ? '（你）' : ''}</span><i>${kz ? '尸王 ' + Math.ceil(kz.hp / kz.max * 100) + '%' : '复活中'}</i></div><div class="bar"><i style="width:${kz ? 100 * kz.hp / kz.max : 0}%;background:#a85ad8"></i></div></div>`; /* (round 59) */
+    const st = p.gone ? '已离开' : p.dead ? (W.vs === 'duel' ? '复活中 ' + Math.max(0, Math.ceil(p.downT)) + 's' : '阵亡') : p.down ? '倒地 ' + Math.ceil(p.downT) + 's' : Math.ceil(p.hp);
     return `<div class="pbar p${p.i % 2}${p.i === ME ? '' : ' small'}"><div class="nm"><span>${p.name}${p.i === ME && W.p.length > 1 ? '（你）' : ''}</span><i>${st}</i></div><div class="bar"><i style="width:${p.dead || p.gone ? 0 : p.down ? 100 * p.downT / BAL.downTime : 100 * p.hp / p.maxHp}%;${p.down ? 'background:#7a2a24' : ''}"></i></div></div>`;
   }).join('');
   const wi = me.down ? 0 : me.wpn, w = WPN[wi];
@@ -293,6 +294,7 @@ function uiView() {
 }
 /* craft */
 function openCraft() {
+  if (W && (W.vs === 'duel' || zkMe())) { toast(zkMe() ? '尸王没有商店：尸气自己会涨' : '对战模式没有商店：倒下复活时枪和弹药会补满'); return; } /* (round 59) */
   if (!W || W.over) return; const me = W.p[ME];
   if (!canCraft(me)) { toast('进到任何建筑里（或回营地）才能逛商店'); return; }
   renderCraft(); $('craft').classList.remove('hidden'); sfx('click');
@@ -470,7 +472,7 @@ function capRows() { const me = W.p[ME]; if (!me) return ''; const ok = affordab
     UI.stips['cap' + v] = { t: MECHS[v].name + '合体胶囊', d: `在机甲里按 J（触屏点武器键）：${MECHS[v].name}从天而降变成${FUS_MOD[v]}，和你合体（单人 ${BAL.capT} 秒，双人 ${BAL.capT2} 秒）。整台归你控制，G 放合体技。每种最多带 ${BAL.capMax} 个。` };
     return `<div class="si${n ? ' own' : ''}${first === v ? ' nx' : ''}" data-k="cap${v}">${SICO('cap' + v)}<span class="sn"><b>${MECHS[v].name}</b><em>×${n}${first === v ? ' · 下一个' : ''}</em></span>${n && first !== v ? `<button class="sbtn go" data-cn="${v}"><b>先用</b></button>` : ''}<button class="sbtn${ok && !full ? '' : ' no'}" data-cap="${v}"><b>${full ? '满了' : '合成'}</b></button>${maxBtn('cap' + v, 1)}</div>`; }).join(''); }
 /* (round 22) 装备: pick the 4 quick weapons and the default vehicle; works anywhere */
-function openKit() { if (!W || W.over) return; UI.kitSlot = UI.kitSlot || 0; renderKit(); $('kit').classList.remove('hidden'); toggleWpick(false); sfx('click'); }
+function openKit() { if (!W || W.over || zkMe()) return; UI.kitSlot = UI.kitSlot || 0; renderKit(); $('kit').classList.remove('hidden'); toggleWpick(false); sfx('click'); }
 function closeKit() { $('kit').classList.add('hidden'); }
 function renderKit() {
   const me = W.p[ME], q = quickList(me), sl = clamp(UI.kitSlot || 0, 0, 3);
@@ -542,7 +544,7 @@ function drawBigMap() {
     g.font = '700 12px ' + getComputedStyle(document.body).fontFamily; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(m.n, px, py - 14); g.fillStyle = m.c; g.fillText(m.n, px, py - 14); }
   { const [px, py] = rot(W.radio.x + 0.5, W.radio.y + 0.5); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText('营地', px, py); g.fillStyle = '#d8ffcc'; g.fillText('营地', px, py); }
   // (round 31) players: big arrows (you: white with a halo), name tags in a dark pill; a fallen teammate shows as a grey cross
-  const ff = getComputedStyle(document.body).fontFamily, order = W.p.filter(p => !p.gone).sort((a, b) => (a.i === ME) - (b.i === ME));
+  const ff = getComputedStyle(document.body).fontFamily, order = W.p.filter(p => !p.gone || (p.zk && p.i === ME)).sort((a, b) => (a.i === ME) - (b.i === ME));
   for (const p of order) { const [px, py] = rot(p.x, p.y), mine = p.i === ME; playerMark(g, px, py, p.aim + R, p, mine, 1.6);
     const lab = mine ? '你' : p.name + (p.dead ? ' ✝' : ''); g.font = '700 13px ' + ff; const w = g.measureText(lab).width + 12; g.fillStyle = 'rgba(0,0,0,.72)'; g.beginPath(); g.roundRect ? g.roundRect(px - w / 2, py - 34, w, 19, 9) : g.rect(px - w / 2, py - 34, w, 19); g.fill();
     g.fillStyle = mine ? '#fff' : PCOL[p.i % 2].j; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(lab, px, py - 24.5); }
@@ -598,11 +600,13 @@ function showOver(e) {
   $('oWhy').textContent = e.why + (e.v === 'win' ? '，你们撑过了 ' + e.n + ' 夜' : '，倒在第 ' + e.n + ' 夜');
   const pk = (e.pk || []).map((k, i) => `<div>${W.p[i] ? W.p[i].name : ''} 击杀<b>${k}</b></div>`).join('');
   $('oStats').innerHTML = `<div>撑过<b>${e.v === 'win' ? e.n : Math.max(0, e.n - 1)} 夜</b></div><div>总击杀<b>${e.kills}</b></div>` + pk + `<div>建造方块<b>${W.stats ? W.stats.built : '—'}</b></div><div>最佳纪录<b>${lsGet('best', 0)} 夜</b></div>`;
+  if (e.vs) { /* (round 59) versus: who won, from this screen's side */ const won = e.vs === 'zk' ? (ME === e.kp ? e.v === 'lose' : e.v === 'win') : e.w === ME, O = W.obj || {}; el.className = 'modal ' + (won ? 'win' : 'lose'); $('oT').textContent = won ? '胜利！' : '落败'; $('oWhy').textContent = e.why;
+    $('oStats').innerHTML = e.vs === 'duel' ? W.p.map(p => `<div>${p.name}<b>${(e.sc || O.sc || [])[p.i] || 0} 杀</b></div>`).join('') : `<div>撑过<b>${e.v === 'win' ? e.n : Math.max(0, e.n - 1)} 夜</b></div><div>幸存者被击倒<b>${e.dn != null ? e.dn : O.downs || 0} 次</b></div><div>尸王倒下<b>${e.kk != null ? e.kk : O.kills || 0} 次</b></div><div>总击杀<b>${e.kills}</b></div>`; }
   const solo = NETROLE === 'solo', host = NETROLE === 'host';
-  $('oAgain').classList.toggle('hidden', !(solo || host)); $('oLobby').classList.toggle('hidden', !host);
-  $('oEndless').classList.toggle('hidden', !(e.v === 'win' && (solo || host)));
+  $('oAgain').classList.toggle('hidden', !(solo || host) || (!!e.vs && !(NET.gctl && NET.gctl.open))); $('oLobby').classList.toggle('hidden', !host);
+  $('oEndless').classList.toggle('hidden', !(e.v === 'win' && (solo || host) && !e.vs));
   $('oHub').classList.toggle('hidden', !HUB);
-  { const S = e.v === 'lose' && SLOT && loadSlot(SLOT), ld = $('oLoad'); ld.classList.toggle('hidden', !(S && solo)); if (S) ld.innerHTML = '读取存档<small>' + saveLabel(S) + '</small>'; /* (round 51) back to the last save */
+  { const S = e.v === 'lose' && !e.vs && SLOT && loadSlot(SLOT), ld = $('oLoad'); ld.classList.toggle('hidden', !(S && solo)); if (S) ld.innerHTML = '读取存档<small>' + saveLabel(S) + '</small>'; /* (round 51) back to the last save */
     if (S && host) $('oWhy').textContent += '。存档还在：回到房间，在「从哪开始」选它就能接着打'; }
   closeCraft(); closeKit(); $('pause').classList.add('hidden');
   if (W.p[ME] && W.p[ME].build) toggleBuild(false);

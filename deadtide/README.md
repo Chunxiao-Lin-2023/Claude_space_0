@@ -783,3 +783,28 @@
 - The night banner shows 「装甲加压 n%」. The help text explains the system.
 - Test: `test/round58.js`. A night at full pressure has ~1.86× the zombies and ~2.5× the specials, +1 能力者, more flyers. Also checked: cap 179, HP ×1.3, speed ×1.1, hits ×1.6 on foot, mechs the same, skill cooldowns ×1.5.
 - `siege.js` has two stale checks: locked builds (everything is unlocked since round 53) and the ride cooldown (it already failed before this round).
+
+## Round 59 — two-player versus: 尸王对战 and 角色对战
+
+New file `src/42_versus.js`; both modes are only offered in a room (the solo setup lists none). Versus matches aren't saved (`canSave`), and `checkLose` / `useTarget` revives / pillion seats are off (`W.vs`).
+
+- **尸王对战** (`W.mode 'zk'`, `W.vs 'zk'`): 尸城求生 rules for the survivor (`isSiege()` covers it).
+  - The room picks who plays the king (`SET.kp` → `start.kp` → `VS_KP` → `W.kp`).
+  - **The king is a zombie** (`ZT.zking`, appended to `ZKEYS`, `z.ctl = W.kp`), so every weapon, turret and mine hurts it and no zombie targets it. `stepZombies` skips its AI.
+  - The king's player is flagged `gone + zk`, which keeps it out of targeting, sharing, revives and the lose check.
+  - **Movement:** its owner moves it with zombie rules (`kingMove`: doors and walls stop it). The host copies `p` onto the zombie every step (`zkTick`). The guest's own king is drawn at its local position.
+  - **Claw** (left click / 爪击): 26 damage, 0.75 s, 1.75 reach. It also breaks the block in front (90).
+  - **Skills cost 尸气:** 1 召唤尸群 (20), 2 召唤精锐 (45; 能力者 from night 3), 3 号令 (15; rage + wakes sleepers within 16), 4 跃击 (10; an arc of up to 10 tiles over walls, then a slam). The arc is scripted on the owner's screen; the host lands the slam (`W.obj.lp`).
+  - **尸气:** starts at 60, cap 200. It grows 1.2/s by day and 2.6/s at night, +25 at dusk and +4 per claw hit.
+  - **Summons:** at most 40 alive (16 by day). Natural hordes ×0.6.
+  - **King HP:** 3500 + 400 per night. When it falls it comes back 12 s later far from the survivor; it loses 30% of its 尸气 and the survivor gets +8 parts +5 steel.
+  - **Win:** the survivor wins after 5 nights. The king wins after 3 knock-downs (`vsDown`); a knocked-down survivor is back at the base in 5 s.
+  - The king's screen hides the survivor HUD (`body.zkme`) and shows `#zkBar`: four keys plus a 尸气 bar. On touch they sit as a 2×2 grid above the attack key, which reads 爪击. Its view adds a 15-tile sight circle.
+- **角色对战** (`W.vs 'duel'`): no zombies, no day / night, no building, shop or fusion.
+  - Start: everything unlocked (all guns ×4 mags, all vehicles / mechs, all 9 armour pieces), the players 34+ tiles apart.
+  - **First to 5 kills wins.** Back in 3 s, 24+ tiles from the other player, refilled, with 2 s of cover.
+  - **PvP:** each player has a stand-in zombie (`PVPX[i]`, `z.pv`). It is in `W.zs` only while the *other* player's code runs (`pvpWrap` around `stepActions`, `doAct`, `explode`, `stepDelayed`). So guns, blasts, punches and skills hit it, and pickers never pick yourself. `hurtZombie` hands the hit to `pvpHurt`: ×0.3, and a mech hull takes ×8 of that via `PVP_HULL`. Knock-back and burning carry over.
+  - Client-side aiming (`aimPick`, touch auto-aim, knife, predicted tracers) uses `aimZs()`: the other player as well, or for the king only the survivors.
+  - Not covered: the drones and the 神兽 world effects don't hit players.
+- The over screen shows 胜利 / 落败 from each screen's side, with the score / knock-downs (sent in the `over` event).
+- Tests: `test/round59.js` (guest king: walk, all four skills, claw, the rifle on the king, knock-downs, the king falling and coming back, the end; duel: guns both ways, blasts, mech hulls, a kill and respawn, the win) and `test/round59b.js` (host king, both screens, the iPad king layout).

@@ -490,6 +490,20 @@ body:not(.touch) #hTL .items{flex-wrap:wrap;gap:1px 10px}body:not(.touch):not([d
 .squick{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:2px 0 6px;border-bottom:1px solid var(--line)}.squick i{font-style:normal;font-size:12px;color:var(--amber);margin-right:2px}
 .squick .sbtn{flex:none;min-width:0;min-height:32px;padding:2px 8px;gap:8px}
 @media (max-height:520px){.modal .card.shop{padding:8px 10px;gap:6px}.shop .shead h3{font-size:16px}.ctabs button{min-height:30px;font-size:13px}.shop .sc small{display:none}.shop .sc{padding:4px 7px}.shop .sbtn{min-height:30px;min-width:100px}.clist{gap:5px}}
+
+/* (round 59) 对战: the king's skill bar; the bits the king / a duel don't use */
+#zkBar{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--sa-b));display:flex;gap:8px;align-items:flex-end;pointer-events:auto}
+#zkBar .zkq{position:absolute;left:0;right:0;top:-12px;height:6px;border-radius:3px;background:rgba(0,0,0,.55);overflow:hidden}#zkBar .zkq i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7a3ab8,#d27aff)}
+#zkBar button{--cd:0%;position:relative;min-width:84px;height:56px;padding:4px 8px;border-radius:12px;border:2px solid #b47ae0;color:#f4e6ff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;
+  background:linear-gradient(0deg,rgba(0,0,0,.55) var(--cd),rgba(60,24,90,.82) var(--cd));box-shadow:0 2px 8px rgba(0,0,0,.5);touch-action:none}
+#zkBar button b{font-size:15px;display:flex;gap:5px;align-items:center}#zkBar button small{font-size:11px;color:#e0c8ff;font-family:var(--num)}
+#zkBar button.dim{border-color:#6a5a78;color:#a89ab4}#zkBar button.on{transform:scale(.94);background:rgba(140,70,200,.9)}
+body.touch #zkBar{left:auto;transform:none;right:calc(18px + var(--sa-r));bottom:calc(158px + var(--sa-b));display:grid;grid-template-columns:repeat(2,66px);gap:8px}
+body.touch #zkBar.hidden{display:none}body.touch #zkBar button{min-width:0;height:54px;padding:2px}body.touch #zkBar .kbd{display:none}
+body.zkme #wcard,body.zkme #keys,body.zkme #tasks,body.zkme #readyBtn,body.zkme #resBox,body.zkme #wbar,body.zkme #tBuild,body.zkme #tKit,body.zkme #tCraft,body.zkme #tRide,body.zkme #tReload,body.zkme #tNade,body.zkme #tShove,body.zkme #tJump,body.zkme #tWpn,body.zkme #tUse,body.zkme #tMed,body.zkme #lowhp{display:none!important}
+body.zkme #tFire span{font-size:0}body.zkme #tFire span::after{content:"爪击";font-size:18px}
+body.vsduel #tasks,body.vsduel #readyBtn,body.vsduel #phase,body.vsduel #tBuild,body.vsduel #tCraft,body.vsduel #resBox{display:none!important}
+.pbar.zk .nm span{color:#e0b0ff}
 </style>
 <style>
 /* TitleKit — shared start screen for every game in the Claude_space_0 hub.
@@ -729,6 +743,7 @@ body:not(.touch) #hTL .items{flex-wrap:wrap;gap:1px 10px}body:not(.touch):not([d
   <div id="binfo" class="hidden"></div>
   <div id="bvar" class="hidden"></div>
   <div id="bbar" class="hidden"></div>
+  <div id="zkBar" class="hidden"><div class="zkq"><i id="zkQ"></i></div><button id="zk0"><b><span class="kbd">1</span>尸群</b><small>20 尸气</small></button><button id="zk1"><b><span class="kbd">2</span>精锐</b><small>45 尸气</small></button><button id="zk2"><b><span class="kbd">3</span>号令</b><small>15 尸气</small></button><button id="zk3"><b><span class="kbd">4</span>跃击</b><small>10 尸气</small></button></div>
   <div id="bconf" class="hidden"><span id="bcTxt"></span><button id="bcOk">✓ 确认 <span class="kbd">Enter</span></button><button id="bcNo" class="ghost">✗ 取消 <span class="kbd">Esc</span></button></div>
 </div>
 <div id="wpick" class="hidden"></div>
@@ -817,6 +832,7 @@ body:not(.touch) #hTL .items{flex-wrap:wrap;gap:1px 10px}body:not(.touch):not([d
     <div class="help">
       <p class="hsub">点标题展开 · 触屏随时点右上角「?」看按键说明</p>
       <details open><summary>目标</summary>标题页点「模式」选玩法和地图：<b>尸城求生</b>（默认）丧尸占了半座城——红色标记的楼里睡着尸群（头上「z」）：你在它视线里待久了它会察觉（「?」越变越大，背对你的察觉得慢），开枪会把附近的吵醒（隔着墙听得小一半，弩几乎没声），<b>用刀能悄悄一刀解决睡着的丧尸</b>；清掉一栋楼拿图纸箱和奖励，任何地方都能就地建造临时据点；墙、门、拒马、铁丝网、捕兽夹、探照灯、地雷、机枪塔开局就都能造；箱子里能搜到载具<b>蓝图</b>（找到就自动造好，见「载具」）；搜刮收获翻倍，地上到处有弹药盒；每夜到点就天亮，撑过 10 夜获胜。<b>经典守夜</b>撑过 15 夜；<b>修车逃离</b>找齐 6 个零件修好卡车；<b>摧毁尸巢</b>炸掉 5 个尸巢和母巢；<b>信号塔</b>守住 4 座塔的校准再等直升机；<b>抢空投</b>集齐 6 个空投信标后守住撤离点；<b>尸王狩猎</b>击杀 4 只尸王。当前目标显示在屏幕上方，屏幕边的箭头和大地图（点小地图 / 按 M）指路。所有人同时倒下就失败。丧尸会一路追着离它最近的人，挡路的墙会被砸开。</details>
+      <details><summary>双人对战</summary>房主建房间时，模式里最后两个是对战：<b>尸王对战</b>——一个人当幸存者，照尸城求生的玩法搜刮、建据点，撑过 5 夜就赢；另一个人当<b>尸王</b>（房间里选谁当），戴金冠的紫色巨尸，亲自下场：<kbd>WASD</kbd> / 摇杆移动，左键 / 「爪击」打人、拆门拆墙；花尸气放技能：<kbd>1</kbd> 召唤尸群、<kbd>2</kbd> 召唤精锐（后几夜有能力者）、<kbd>3</kbd> 号令（附近丧尸狂暴，楼里睡着的全叫醒）、<kbd>4</kbd> 跃击（跳到瞄准处砸地，能越过墙）。尸气白天涨得慢、夜里快，入夜额外送一笔，爪子打中人也加。尸王把幸存者击倒 3 次就赢；尸王被打倒 12 秒后在远处复活，尸气少三成，幸存者拿零件和钢材。<b>角色对战</b>——地图上没有丧尸，两人开局所有枪、载具、机甲、三套装甲都齐，直接互打：枪、手雷、榴弹、喷火、机甲拳和技能都能伤到对方（人打人的伤害是打丧尸的 30%，机甲装甲吃的伤害多些）。先击倒对方 5 次的人赢；倒下 3 秒后在远处复活，枪和弹药补满。对战模式不存档，没有商店和建造，也不能合体。</details>
       <details><summary>丧尸</summary>游荡者、疾跑者、攀爬者（翻墙）、喷吐者（吐酸）、重锤（拆墙）、巨尸（血月），还有成群的尸犬、贴地的爬行尸、死了会炸开（连墙一起炸）的爆尸、会尖叫让周围丧尸发狂并引来更多丧尸的尖叫者、正面打不动的防暴尸（绕到侧面后面，或者用狙击枪、弩、火、炸药）。</details>
       <details><summary>武器和装备</summary>每把枪有自己的用处（切枪时会提示一句）：<b>手枪</b>子弹无限、准，伤害最低；<b>霰弹枪</b>近身清群；<b>步枪</b>持续火力；<b>狙击枪</b>打精英，穿 5 只；<b>弩</b>几乎没声音、钉住丧尸；<b>喷火器</b>堵门，火会传；<b>榴弹发射器</b>炸一片。<br><b>快捷武器</b>：在「装备」（电脑按 <kbd>I</kbd>，触屏拖武器键选「装备…」）里选 4 把放进快捷栏，电脑 <kbd>1</kbd>–<kbd>4</kbd> 切换、<kbd>Z</kbd> 切回上一把。<br><b>近战</b>：刀（右键 / <kbd>V</kbd>）。<br><b>枪怎么来</b>：手枪、霰弹枪、弩开局就有；其余的搜东西时找<b>蓝图</b>（大约 15%，最多 7 次必出，便宜的先出），找到就自动造好，人人一把、带一些弹药。载具也一样：找到蓝图就自动造好。商店只卖弹药、医疗包、手雷、载具维护、合体胶囊和装改装图纸；右上角「一键买满」把能补的都补满（材料不够时每样轮着买）；每样商品旁的绿色「买满」只把这一样补满（胶囊是做满 10 个）。逛商店时被打，标题旁的血量会闪红、显示掉了多少血。<br><b>手雷</b>：电脑按住 <kbd>G</kbd> 会在光标处显示落点圈（爆炸范围），松开扔；触屏点一下自动扔向射程内最大的尸堆，拖动手雷键放落点圈，松手扔。</details>
       <details><summary>商店</summary>在任何建筑里（或营地）按 <kbd>C</kbd> / 点「商店」。分四栏：<b>武器 · 弹药</b>（一把枪和它的子弹在同一张卡上）、<b>道具</b>（四种手雷、医疗包）；放置类道具不在商店，见下面「道具」、<b>载具</b>、<b>强化</b>。材料全队共用，买到的东西归你。</details>
@@ -5286,7 +5302,7 @@ const ZT = {
   shade: { name: '隐身者', hp: 420, spd: 1.5, r: 0.35, h: 1.6, dmg: 12, bdmg: 10, cd: 0.9, sc: 1.55, look: 'walker', skin: '#50505e', elite: { k: 'cloak', cd: 6, col: '#c0c0e0', tip: '隐身摸到你身边偷袭，留意空气里的扭曲，附近炸一下就现形' } },
 };
 const ELITES = ['blinker', 'caller', 'warden', 'shade'];
-const BUILD_TAG = '第 58 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
+const BUILD_TAG = '第 59 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
 // aim assist (SET.assist): fire-button lock range (x weapon range), lock-on time before it fires, spread while auto-aimed, mouse/finger magnet
 const PORT = 1.25; // firing port: your own shots pass a wall / door you built if it is this close to you
 const ASSIST = [{ name: '关', range: 0, acq: 0, spread: 1, mag: 0 }, { name: '标准', range: 0.75, acq: 0.3, spread: 1.5, mag: 1 }, { name: '强', range: 1, acq: 0, spread: 1, mag: 1 }];
@@ -6445,7 +6461,7 @@ function mkPlayer(i, name) {
 function newWorld(seed, names, diff, mode) {
   const m = genMap(seed);
   W = {
-    mode: MODES[mode] ? mode : 'classic', map: MAP_ID, obj: {}, obv: 1,
+    mode: MODES[mode] ? mode : 'classic', map: MAP_ID, obj: {}, obv: 1, vs: (MODES[mode] && MODES[mode].vs) || '', kp: MODES[mode] && MODES[mode].vs === 'zk' ? VS_KP : -1, /* (round 59) versus */
     seed, t: 0, G: m.G, tt: m.tt, blk: m.blk, bhp: m.bhp, slab: m.slab, shp: m.shp, bdir: m.bdir, stab: new Int8Array(NC), srch: new Set(),
     radio: { x: m.radio.x, y: m.radio.y }, bench: m.bench, tasks: [], tkv: 0, clean: true,
     p: names.map((n, i) => mkPlayer(i, n)), zs: [], proj: [], zid: 1, gid: 0,
@@ -6557,7 +6573,7 @@ function visR(p) { if (!p || p.gone || p.dead) return 0; const V = BAL.vis; let 
   if (!p.ride && armOn(p, AS_SP, 0)) r += 2; /* (round 53) 八眼护目: sees in the dark too */
   return r * (W.phase === 'night' && !(!p.ride && armOn(p, AS_SP, 0)) ? V.night : 1); }
 let VIS = [];
-function visTick() { VIS = W.p.filter(p => !p.gone && !p.dead).map(p => ({ x: p.rx != null ? p.rx : p.x, y: p.ry != null ? p.ry : p.y, r2: visR(p) ** 2 })); }
+function visTick() { VIS = W.p.filter(p => !p.gone && !p.dead).map(p => ({ x: p.rx != null ? p.rx : p.x, y: p.ry != null ? p.ry : p.y, r2: visR(p) ** 2 })); if (W.vs === 'zk' && W.p[W.kp] && W.kp === ME) { const k = W.p[W.kp]; VIS.push({ x: k.x, y: k.y, r2: 15 * 15 }); } } /* (round 59) the king sees round itself (its own screen) */
 const zSeen = z => { if (W.demo) return true; if (z.ck || z.ckF) { for (const v of VIS) if ((z.x - v.x) ** 2 + (z.y - v.y) ** 2 < 25) return true; return false; } /* (round 36) the shimmer shows from 5 tiles (was 3.5) */ // (round 35) a cloaked 隐身者: only a shimmer, and only up close
   for (const v of VIS) { const dx = z.x - v.x, dy = z.y - v.y; if (dx * dx + dy * dy < v.r2) return true; } return !VIS.length; };
 const vehGun = p => p && p.ride ? (inMech(p) ? 'mech' : p.mtr > 0 ? 'busy' : VEH[p.veh] && VEH[p.veh].gun || null) : null; // (round 34b) mid-transform nothing fires
@@ -6810,7 +6826,8 @@ function mechSkill(p, v, Mo) { /* (round 40) Mo: a fusion fires another mech's s
 // movement belongs to whoever plays that survivor: do it here, or tell their screen to
 function mechMove(p, m) { if (p.i === ME && NETROLE !== 'guest') { if (m.dash) p.dash = m.dash; if (m.jmp) p.jmp = m.jmp; } else emit({ k: 'mmove', p: p.i, m }); }
 // delayed shockwaves (the leap landing)
-function stepDelayed(dt) {
+function stepDelayed(dt) { if (W.vs === 'duel' && W.dly && W.dly.length && PVP_CTX === -1) return pvpWrap(-2, () => stepDelayed0(dt)); return stepDelayed0(dt); } /* (round 59) delayed punches / shells / stomps in a duel */
+function stepDelayed0(dt) {
   if (!W.dly || !W.dly.length) return;
   for (const q of W.dly) { q.t -= dt;
     if (q.thr != null) { const z = W.zs.find(z => z.id === q.thr); if (z && z.hp > 0) { const f = clamp(1 - q.t / q.T, 0, 1), gz = surfZ(q.x, q.y, q.L); z.x = lerp(q.x0, q.x, f); z.y = lerp(q.y0, q.y, f); z.z = lerp(q.z0, gz, f) + Math.sin(f * Math.PI) * 3; z.stun = Math.max(z.stun || 0, 0.3);
@@ -7125,8 +7142,8 @@ function stepActions(p, dt) {
 // what the player would interact with: revive > search spot > gather tree/rock
 function useTarget(p) {
   if (p.down || p.dead) return null;
-  for (const q of W.p) if (q !== p && q.down && !q.dead && !q.gone && q.L === p.L && d2(q.x, q.y, p.x, p.y) < 1.5) return { k: 'rev', i: q.i, t: BAL.reviveTime, name: '扶起 ' + q.name };
-  for (const q of W.p) if (q !== p && q.dead && !q.gone && p.meds > 0 && q.L === p.L && d2(q.x, q.y, p.x, p.y) < 1.6) return { k: 'rez', i: q.i, t: BAL.rezTime, name: '用医疗包救回 ' + q.name };
+  if (!W.vs) for (const q of W.p) if (q !== p && q.down && !q.dead && !q.gone && q.L === p.L && d2(q.x, q.y, p.x, p.y) < 1.5) return { k: 'rev', i: q.i, t: BAL.reviveTime, name: '扶起 ' + q.name };
+  if (!W.vs) for (const q of W.p) if (q !== p && q.dead && !q.gone && p.meds > 0 && q.L === p.L && d2(q.x, q.y, p.x, p.y) < 1.6) return { k: 'rez', i: q.i, t: BAL.rezTime, name: '用医疗包救回 ' + q.name };
   const cargo = p.ride && VEH[p.veh] && VEH[p.veh].search, tk = cargo ? BAL.cargoSearch : 1, R = cargo ? 2 : 1;
   let best = null, bd = cargo ? BAL.cargoReach : 1.45;
   const px = Math.floor(p.x), py = Math.floor(p.y);
@@ -7429,6 +7446,7 @@ function droneTick(p, dt) {
   const r = castRound(p, WPN[0], dx0, dy0, dz0, yq, pq, (1 + 0.12 * W.upg) * 0.3, { k: 9 }); r.e.push(r2(dx0), r2(dy0), r2(dz0)); emit({ k: 'shot', o: p.i, w: 0, e: [r.e], dr: 1 });
 }
 function hurtZombie(z, dmg, p, kx, ky, quiet) {
+  if (z.pv != null) { pvpHurt(z, dmg, p, kx, ky); return; } /* (round 59) a duel stand-in: the hit goes to the player */
   if (z.hp <= 0 || z.hidden) return;
   if (dmg > 0 && p && p.i != null && W.fus) fuseWingHit(p); /* (round 43) */
   if (dmg > 0) { if (p && p.i != null && inMech(p)) dmg *= BAL.mechDmg * MUP[mlvOf(p.veh)].d * (W.fus && fusOf(p) ? (W.fus.same ? FUS.sameDm : FUS.dm) : 1); /* (round 40) fused ×1.2 / same kind ×1.35 */ else if (isBig(z)) dmg *= BAL.bigHp; } /* (round 38g) */
@@ -7467,7 +7485,7 @@ function hurtPlayer(p, dmg, src) {
   for (const q of W.p) if (q !== p && q.evoOn && q.veh === 4 && inMech(q) && !q.gone && !q.dead && Math.hypot(q.x - p.x, q.y - p.y) < BAL.evoAura) { dmg *= BAL.evoAuraMul; break; } /* (round 37) 玄甲 aura */
   if (fusOf(p) && inMech(p)) { fuseHurt(p, dmg, src); return; } /* (round 40) a fused mech: the pooled hull takes it, the pilots are sealed in */
   if (inMech(p)) { // (round 34b) the hull takes the hit (by how armoured that mech is); a little still gets through to you; at zero it falls back into a vehicle
-    const M = mechOf(p); p.mh = p.mh || []; p.mh[p.veh] = Math.max(0, mhpOf(p) - dmg * M.armor / BAL.mechTough / MUP[mlvOf(p.veh)].t * (p.ccBrk > 0 ? 1.25 : 1)); emit({ k: 'phurt', p: p.i, d: 0, a: sa, m: sm });
+    const M = mechOf(p); p.mh = p.mh || []; p.mh[p.veh] = Math.max(0, mhpOf(p) - dmg * (PVP_HULL || 1) * M.armor / BAL.mechTough / MUP[mlvOf(p.veh)].t * (p.ccBrk > 0 ? 1.25 : 1)); emit({ k: 'phurt', p: p.i, d: 0, a: sa, m: sm });
     if (p.mh[p.veh] <= 0) mechEject(p, M.name + '的装甲被打穿了，变回载具：装甲会慢慢恢复，商店里能马上修好');
     dmg *= p.evoOn ? BAL.evoPass : BAL.mechPass; if (dmg < 0.5) return;
   }
@@ -7480,13 +7498,14 @@ function hurtPlayer(p, dmg, src) {
   }
   if (p.down) { p.downT -= dmg * 0.18; p.hurtT = 0.3; emit({ k: 'phurt', p: p.i, d: 1, a: sa, m: sm }); return; }
   p.hp -= dmg; p.hurtT = 0.3; p.hitAt = W.t; emit({ k: 'phurt', p: p.i, d: Math.round(dmg), a: sa, m: sm });
+  if (p.hp <= 0 && W.vs) { vsDown(p, src); return; } /* (round 59) versus: no lying down waiting for a teammate */
   if (p.hp <= 0) { p.hp = 0; p.down = true; p.ride = false; p.pass = -1; for (const q of W.p) if (q.pass === p.i) q.pass = -1; if (W.phase === 'night') W.clean = false; p.downT = activeP().length > 1 ? BAL.downTime : BAL.soloDownTime; p.reloadT = 0; p.medT = 0; p.build = false; emit({ k: 'down', p: p.i }); checkLose(); }
 }
 function knock(p, kx, ky) { if (false && !inMech(p)) { kx *= 0.5; ky *= 0.5; } /* (round 38k) pauldrons */ if (p.i === ME && NETROLE !== 'guest') { p.kbx += kx; p.kby += ky; } else emit({ k: 'kb', p: p.i, x: r2(kx), y: r2(ky) }); }
 // a teammate on a motorbike with the back seat free, close enough to climb on
 const vehSeats = d => !!(VEH[d.veh] && VEH[d.veh].seats);
 const ownsVeh = (p, v) => !!((p.vehs || 0) >> v & 1) || (!p.vehs && v >= 1 && p.veh === v); // vehs = owned bitmask; a bare veh (older state) counts as owned
-function pillionFor(p) { return W.p.find(d => d !== p && d.ride && vehSeats(d) && !d.dead && !d.down && !d.gone && (airborne(d) ? Math.abs(d.z - (p.z != null ? p.z : pZ(p))) < 2 : Math.abs(d.L - p.L) <= 1) && Math.hypot(d.x - p.x, d.y - p.y) < 2.6 && !W.p.some(q => q.pass === d.i)) || null; } // (round 26) 1.8 → 2.6 tiles, a step up/down is fine
+function pillionFor(p) { if (W.vs) return null; return W.p.find(d => d !== p && d.ride && vehSeats(d) && !d.dead && !d.down && !d.gone && (airborne(d) ? Math.abs(d.z - (p.z != null ? p.z : pZ(p))) < 2 : Math.abs(d.L - p.L) <= 1) && Math.hypot(d.x - p.x, d.y - p.y) < 2.6 && !W.p.some(q => q.pass === d.i)) || null; } // (round 26) 1.8 → 2.6 tiles, a step up/down is fine
 // (round 24) how many times each player may come back: difficulty, plus a bit more in the long modes
 function livesFor(diff, mode) { return (BAL.lives[diff] != null ? BAL.lives[diff] : BAL.lives.normal) + (mode === 'classic' || mode === 'siege' ? BAL.livesLong : 0); }
 function respawnP(p, at) {
@@ -7506,23 +7525,29 @@ function respawnP(p, at) {
   for (const z of W.zs) { if (z.hp <= 0 || z.L !== p.L) continue; const dx = z.x - p.x, dy = z.y - p.y, d = Math.hypot(dx, dy); if (d < 4) { z.kbx += dx / (d || 1) * 9; z.kby += dy / (d || 1) * 9; z.stun = Math.max(z.stun || 0, 1.5); } } // (round 34d) a shockwave clears the spot you come back on
 }
 function checkLose() {
-  if (W.over) return;
+  if (W.over || W.vs) return; /* (round 59) versus modes decide their own ends */
   const act = activeP(); if (!act.length) return;
   if (act.some(standingP)) return;
   if (act.some(p => p.down && (p.meds > 0 || p.selfRev || p.lives > 0))) return;
   if (act.some(p => p.dead && p.lives > 0)) return;                                       // (round 24) somebody will respawn at the base
   endGame('lose', act.length > 1 ? '所有人都倒下了' : '你倒下了');
 }
-function endGame(kind, why) {
+function endGame(kind, why, w) {
   if (W.over || W.demo) return;
   W.over = kind; W.phase = kind;
   lsSet('best', Math.max(lsGet('best', 0), kind === 'win' ? W.night : W.night - 1));
   if (NETROLE !== 'guest' && kind === 'win') clearSave(); // (round 51) won: the run is over; lost: the last save stays so you can go back to it
-  emit({ k: 'over', v: kind, why, n: W.night, kills: W.kills, pk: W.p.map(p => p.kills), built: W.stats.built });
+  emit({ k: 'over', v: kind, why, w: w == null ? -1 : w, vs: W.vs || '', kp: W.kp, sc: W.vs === 'duel' ? W.obj.sc : undefined, dn: W.vs === 'zk' ? W.obj.downs : undefined, kk: W.vs === 'zk' ? W.obj.kills : undefined, n: W.night, kills: W.kills, pk: W.p.map(p => p.kills), built: W.stats.built });
 }
 
 /* ---------- discrete actions ---------- */
-function doAct(p, a, v) {
+function doAct(p, a, v) { /* (round 59) versus: the king's skills; no fusing, building or shopping in a duel; a duel player's action can hit the other player */
+  if (a === 'zk') return zkAct(p, v);
+  if (W && W.vs === 'duel' && ['fuse', 'fswap', 'build', 'demo', 'craft', 'buymax', 'buyall'].includes(a)) { emit({ k: 'deny', p: p.i, why: a === 'fuse' || a === 'fswap' ? '对战模式不能合体' : a === 'build' || a === 'demo' ? '对战模式不能建造' : '对战模式没有商店：倒下复活时枪和弹药会补满' }); return; }
+  if (W && W.vs === 'duel' && PVP_CTX === -1) return pvpWrap(p.i, () => doAct0(p, a, v));
+  return doAct0(p, a, v);
+}
+function doAct0(p, a, v) {
   if (!W || W.over || p.gone || p.dead) return;
   switch (a) {
     case 'ride': if (!p.down && !p.dead) {
@@ -7588,7 +7613,7 @@ function doAct(p, a, v) {
 // dir: the way you're facing / walking; a zombie must be in sight, on (about) your level and within knifeRange
 function knifeTarget(p, dir) {
   const [sx, sy, sz] = shoulder(p), f = dir != null ? dir : p.aim; let best = null, bs = 1e9;
-  for (const z of W.zs) {
+  for (const z of tgtZs()) { /* (round 59) a duel: the other player too */
     if (z.hp <= 0 || Math.abs(z.z - p.z) > 0.9) continue;
     const dx = z.x - p.x, dy = z.y - p.y, d = Math.hypot(dx, dy); if (d > BAL.knifeRange + z.r) continue;
     const score = d + Math.abs(angDiff(f, Math.atan2(dy, dx))) * 0.6;
@@ -7656,7 +7681,7 @@ function teamShare() {
   for (const p of ps) { vehs |= p.vehs || 0; if (p.shield) sh = 1; p.owned.forEach((o, k) => { if (o) own[k] = 1; }); }
   for (const p of ps) { p.vehs = vehs; if (sh) p.shield = 1; own.forEach((o, k) => { if (o && !p.owned[k]) { p.owned[k] = 1; p.mag[k] = p.mag[k] || magCap(k); if (!WPN[k].inf) p.ammo[k] = Math.max(p.ammo[k] || 0, WPN[k].loot * 2 || 10); } }); if (!p.veh && vehs) p.veh = [4, 2, 3, 1, 5, 6].find(k => vehs >> k & 1) || 0; }
 }
-function canCraft(p) { return !p.down && !p.dead && (nearBench(p) || houseInterior(Math.floor(p.x), Math.floor(p.y)) || inCamp(p)); }
+function canCraft(p) { return !(W && W.vs === 'duel') && !p.down && !p.dead && (nearBench(p) || houseInterior(Math.floor(p.x), Math.floor(p.y)) || inCamp(p)); }
 const inCamp = p => Math.abs(p.x - W.radio.x - 0.5) <= 6.5 && Math.abs(p.y - W.radio.y - 0.5) <= 5.5;
 function craftBlocked(p, c) {
   if (c.bp && !hasBP(c.bp)) return '需要蓝图';
@@ -7764,7 +7789,7 @@ function startNight() {
   W.p.forEach(p => p.ready = false);
   const n = W.night, blood = isBlood(n), D = W.D;
   const gp = gearG(), GX = BAL.gear, ext = gp >= GX.extra ? 1 : 0; /* (round 58) armour pressure */
-  const count = Math.round(BAL.nightSpawn(BAL.lvN(n)) * D.n * (blood ? BAL.bloodMul : 1) * (1 + GX.n * gp)); // (round 34b) climbs every night
+  const count = Math.round(BAL.nightSpawn(BAL.lvN(n)) * D.n * (blood ? BAL.bloodMul : 1) * (1 + GX.n * gp) * (W.vs === 'zk' ? VS.zk.nat : 1)); /* (round 59) the king brings the rest */ // (round 34b) climbs every night
   // (round 18: every kind arrives 1-2 nights earlier; night 1 already has runners)
   // (round 21) every kind can turn up from night 1-2, rarely at first and more each night
   const wts = { walker: 10, crawler: 1.4, runner: 1 + n * 0.4, dog: 0.35 + n * 0.1, bloater: 0.4 + n * 0.08, climber: 0.35 + n * 0.18,
@@ -7846,6 +7871,7 @@ function spawnZombie(k, side, at, f, g) {
 }
 function stepPhase(dt) {
   if (W.over) return;
+  if (W.vs === 'duel') return; /* (round 59) a duel: no day and night (the mode respawns people) */
   for (const p of activeP()) if (p.dead && p.lives > 0 && (p.downT -= dt) <= 0) respawnP(p); // (round 24) the dead come back at the base after 20 s while they have respawns left (solo too)
   if (W.phase === 'day') {
     W.clock -= dt; W.strayT -= dt;
@@ -7879,6 +7905,7 @@ function stepProj(dt) {
       const hb = blkAt(cx, cy, Math.floor(nz / FH)), port = hb && B[hb].cost && b.ox != null && Math.hypot(nx - b.ox, ny - b.oy) < PORT + 0.4;
       let boom = b.t <= 0 || !inMap(cx, cy) || (solidFor(hb, 'b') && !port) || nz <= floorUnder(nx, ny, b.z + 0.05);
       if (!boom) for (const z of W.zs) if (z.hp > 0 && d2(z.x, z.y, nx, ny) < z.r + 0.2 && nz > z.z - 0.1 && nz < z.z + z.h + 0.15) { boom = true; break; }
+      if (!boom && W.vs === 'duel' && pvpTouch(b.o, nx, ny, nz)) boom = true; /* (round 59) */
       if (boom) { b.dead = true; explode(b.x, b.y, Math.max(b.z, floorUnder(b.x, b.y, b.z + 0.05)) + 0.15, W.p[b.o], WPN[6].blastR * (b.br || 1), WPN[6].dmg * (b.dm || 1)); } else { b.x = nx; b.y = ny; b.z = nz; }
     } else if (b.k === 'nade') {
       b.t -= dt;
@@ -7918,7 +7945,8 @@ function gSpecial(t, x, y, z, p) {
 }
 // which clouds a point is in: bit 1 = slow field, bit 2 = smoke
 function cloudAt(x, y, z) { let m = 0; for (const c of W.cz || []) if (Math.abs(z - c.z) < 1.6 && Math.hypot(x - c.x, y - c.y) < c.r) m |= c.k === 1 || c.k === 4 || c.k === 5 ? 1 : 2; return m; } /* (round 37) k 4 = 毒雾: slows like the slow field (its damage is in stepEvoWorld) */
-function explode(x, y, z, p, R = BAL.nadeR, dmg = BAL.nadeDmg) {
+function explode(x, y, z, p, R, dmg) { if (W.vs === 'duel' && PVP_CTX === -1) return pvpWrap(p && p.i != null ? p.i : -2, () => explode0(x, y, z, p, R, dmg)); return explode0(x, y, z, p, R, dmg); } /* (round 59) a blast in a duel reaches the other player */
+function explode0(x, y, z, p, R = BAL.nadeR, dmg = BAL.nadeDmg) {
   KSRC = 'nade'; eliteCounter(x, y, R, false);
   for (const zb of W.zs) {
     if (zb.hp <= 0) continue;
@@ -7944,7 +7972,7 @@ function barrelBoom(i, p) {
 /* ---------- one host/solo tick ---------- */
 function simStep(dt) {
   W.t += dt;
-  for (const p of W.p) { if (p.gone) continue; if (p.i === ME) stepMove(p, dt); stepActions(p, dt); }
+  for (const p of W.p) { if (p.gone) { if (p.zk && p.i === ME) kingMove(p, dt); continue; } if (p.i === ME) stepMove(p, dt); if (W.vs === 'duel') pvpWrap(p.i, () => stepActions(p, dt)); else stepActions(p, dt); } /* (round 59) the king moves itself; a duel: the other player stands in W.zs while yours act */
   fuseStep(dt); /* (round 40) */ gooStep(dt); /* (round 41) */ sboomStep(dt); whirlStep(dt); /* (round 43) */ W.sbT = (W.sbT || 0) - dt; if (W.sbT <= 0) { W.sbT = 1; syncBP(); } /* (round 47) blueprints → everyone's guns and vehicles */
   if (!W.over) {
     stepPhase(dt);
@@ -7983,6 +8011,7 @@ function stepZombies(dt) {
     const Z = ZT[z.k], climbT = !!Z.climb;
     z.cd -= dt; z.hitT -= dt; z.atk -= dt; z.anim += dt;
     if (z.stun > 0) z.stun -= dt;
+    if (z.ctl != null) { if (z.burn > 0) { z.burn -= dt; hurtZombie(z, BAL.burnDps * dt, W.p[z.burnBy] || null, 0, 0, true); } continue; } /* (round 59) the 尸王: its player moves it (zkTick) */
     if (z.mlat != null) { climberLatch(z, dt); if (z.mlat != null) continue; } /* (round 38g) riding a mech */
     if (z.air) { const A = z.air; A.t += dt; moveEnt(z, A.vx * dt, A.vy * dt, 'z', true); const g = surfZ(z.x, z.y, z.L), f = Math.min(1, A.t / A.T); z.z = g + A.h * 4 * f * (1 - f); z.moving = false; if (f >= 1) { z.air = null; z.z = g; emit({ k: 'zland', x: r2(z.x), y: r2(z.y), z: r2(g) }); } continue; } /* (round 36n) thrown up by 铁卫's 掀地 */
     if (ZT[z.k].boss && bossStep(z, dt)) continue;
@@ -9525,7 +9554,7 @@ MODE_IDS.unshift('siege');
 MODES.siege = { name: '尸城求生', icon: '🏚', map: 'town', timed: 1, anyBuild: 1, ring: 1, desc: '丧尸占了半座城：清掉楼里的尸群，就在那里搭临时据点。路障、地雷、机枪塔开局就能造，搜蓝图解锁其它车。每夜到点就天亮，撑过 10 夜就赢。' };
 // round 19: the new mode becomes everyone's default once (a later pick on the title screen sticks)
 if (!SET.m19) { SET.mode = 'siege'; SET.map = 'town'; SET.m19 = 1; saveSet(); }
-const isSiege = () => !!(W && W.mode === 'siege');
+const isSiege = () => !!(W && (W.mode === 'siege' || W.mode === 'zk')); /* (round 59) 尸王对战 plays on 尸城求生's rules */
 const hasBP = k => isSiege() ? BP_BASE.includes(k) || VSTART.includes(k) || !!(W.obj && W.obj.bp && W.obj.bp.includes(k)) : typeof k !== 'string' || !W.vbp || W.vbp.includes(k); /* (round 38i) outside 尸城求生 only vehicles need one (an old save without W.vbp has them all) */
 // a zombie put straight onto a cell (during world setup the edge spawn lists don't exist yet)
 function putZombie(k, x, y, L) { const keep = W.edges; W.edges = { 0: [[x, y, L]] }; const z = spawnZombie(k, 0); W.edges = keep; z.x = x + 0.3 + rand() * 0.4; z.y = y + 0.3 + rand() * 0.4; z.L = L; z.z = surfZ(z.x, z.y, L); return z; }
@@ -9705,6 +9734,301 @@ function siegeReoccupy() {
   if (taken.length) { objChanged(); W.tkv++; modeSay('天亮了：' + taken.length + ' 栋清过的楼又被丧尸占了（' + taken.slice(0, 4).join('、') + (taken.length > 4 ? '…' : '') + '），里面的东西也重新刷了', '#ff9a6a', true); }
 }
 
+/* ---- 42_versus.js ---- */
+/* ================= (round 59) 对战: two-player versus modes =================
+   尸王对战 (W.vs 'zk'): 尸城求生 underneath, but one player is the 尸王. The king is a zombie in W.zs (k 'zking', z.ctl = its player),
+   so every weapon, turret and mine already hurts it and no zombie ever goes for it; its player (W.p[W.kp]) is flagged gone + zk, which keeps
+   it out of targeting, revives, sharing and the lose check. The king's owner moves it (kingMove, like a player moves itself) and sends the
+   position; the host copies it onto the zombie every step (zkTick). 尸气 pays for summons; the survivor wins by living through VS.zk.nights
+   nights, the king by knocking the survivor down VS.zk.downs times.
+   角色对战 (W.vs 'duel'): no zombies, everything unlocked, first to VS.goal kills. Each player has a stand-in zombie (PVPX[i], z.pv = i) that is
+   only in W.zs while the OTHER player's actions run (pvpWrap), so every gun, blast, punch and skill that hits zombies hits it; hurtZombie
+   passes the hit on to the player (pvpHurt). */
+let VS_KP = 1; // who plays the king, from the room (startGame sets it before newWorld)
+const VS = {
+  pvp: 0.3, mechHit: 8, goal: 5, respawn: 3, inv: 2, burnDps: 9,          // duel: damage ×0.3 between players (a mech's hull ×8 of that), 5 kills, back in 3 s with 2 s of cover
+  zk: {
+    nights: 5, downs: 3, back: 5, hp: 3500, hpN: 400, respawn: 12, qLoss: 0.3, // survive 5 nights / be knocked down 3 times; down → back at the base in 5 s; king 3500 + 400 a night, back in 12 s after it falls
+    q0: 60, qMax: 200, qDay: 1.2, qNight: 2.6, qDusk: 25, qHit: 4, nat: 0.6, cap: 40, capDay: 16, // 尸气: start 60, cap 200, +1.2/s by day, +2.6/s at night, +25 at dusk, +4 a claw hit; the natural hordes ×0.6; summons alive at most 40 (16 by day)
+    claw: { dmg: 26, cd: 0.75, reach: 1.75, arc: 1.05, bdmg: 90, kb: 5 },
+    sk: [
+      { n: '召唤尸群', s: '尸群', c: 20, cd: 2.5, tip: '身边钻出一群丧尸（越往后越多、越快）' },
+      { n: '召唤精锐', s: '精锐', c: 45, cd: 6, tip: '召出特殊丧尸：喷吐、爆尸、尖叫、防暴、重锤，后几夜还有能力者' },
+      { n: '尸王号令', s: '号令', c: 15, cd: 12, tip: '16 格内的丧尸狂暴冲锋，睡着的全部叫醒' },
+      { n: '尸王跃击', s: '跃击', c: 10, cd: 7, R: 10, dmg: 34, r: 2.4, tip: '跳到瞄准的地方（最远 10 格）砸地，能越过墙' },
+    ],
+  },
+};
+ZT.zking = { name: '尸王', hp: 3500, spd: 3.3, r: 0.48, h: 2.3, dmg: 26, bdmg: 90, cd: 0.75, sc: 2.1, kb: 7, boss: 1, look: 'boss', skin: '#5b3d6e' };
+ZKEYS.push('zking'); // (the net id is the index: appended last)
+MODE_IDS.push('zk', 'duel');
+const vsOn = () => !!(W && W.vs);
+const zkMe = () => !!(W && W.vs === 'zk' && ME === W.kp && W.p[ME]);
+const zkKing = () => W && W.zs.find(z => z.k === 'zking' && z.hp > 0) || null;
+const vsFoe = (a, b) => a !== b && !!W.vs && (W.vs === 'duel' || (a.zk ? 1 : 0) !== (b.zk ? 1 : 0));
+
+/* ---------- placing people far apart ---------- */
+function vsSpot(from, dmin, dmax) {
+  let best = null, bs = -1e9;
+  for (let k = 0; k < 500; k++) {
+    const x = 4 + Math.floor(rand() * (MW - 8)), y = 4 + Math.floor(rand() * (MH - 8)); if (!openCell(x, y, 1) || inLot(x, y, 2) || skyTop(x + 0.5, y + 0.5) > gAt(x, y)) continue;
+    const L = gAt(x, y); if (!standable(x, y, L, 'p') || !standable(x, y, L, 'z')) continue;
+    const d = from ? Math.min(...from.map(f => Math.hypot(f[0] - x, f[1] - y))) : 30, s = (d >= dmin && d <= dmax ? 100 : 0) - Math.abs(d - (dmin + dmax) / 2) * 0.5 + rand() * 4;
+    if (s > bs) { bs = s; best = [x, y, L]; }
+  }
+  return best || [W.radio.x + 6, W.radio.y + 6, gAt(W.radio.x + 6, W.radio.y + 6)];
+}
+
+/* ================= 尸王对战 ================= */
+MODES.zk = Object.assign({}, MODES.siege, {
+  name: '尸王对战', icon: '👑', map: 'town', vs: 'zk',
+  desc: '一人守城一人当尸王。幸存者照尸城求生的玩法搜刮、建据点，撑过 5 夜就赢；尸王亲自下场，用尸气召唤尸群和精锐、号令狂暴、跃过城墙，把幸存者击倒 3 次就赢。房间里选谁当尸王。',
+  init() {
+    MODES.siege.init();
+    const O = W.obj; Object.assign(O, { zq: VS.zk.q0, downs: 0, kd: 0, ce: [0, 0, 0, 0], kc: 0, lp: null, kills: 0 });
+    const p = W.p[W.kp]; if (!p) return;
+    p.zk = 1; p.gone = true; p.r = ZT.zking.r; p.lives = 0; p.hp = p.maxHp;
+    zkSpawnKing();
+  },
+  tick(dt) { MODES.siege.tick(dt); zkTick(dt); },
+  night(n) { MODES.siege.night(n); const O = W.obj; O.zq = Math.min(VS.zk.qMax, O.zq + VS.zk.qDusk); objChanged(); },
+  dawn() {
+    for (const z of W.zs) { if (z.hp <= 0 || z.mz || z.ctl != null) continue; if (!nearPl(z.x, z.y, 14)) z.hp = 0; else z.mz = 1; }
+    W.zs = W.zs.filter(z => z.hp > 0);
+    if (W.night >= VS.zk.nights) { endGame('win', '幸存者撑过了 ' + VS.zk.nights + ' 夜，尸王的尸潮退去了'); return true; }
+    siegeReoccupy(); modeSay('天亮了：第 ' + W.night + '/' + VS.zk.nights + ' 夜撑过去了', '#ffd76a'); return false;
+  },
+  hud() {
+    const O = W.obj, z = zkKing(), kh = z ? Math.ceil(z.hp / z.max * 100) : 0, nt = W.phase === 'night' ? '第 ' + W.night + '/' + VS.zk.nights + ' 夜' : '第 ' + (W.night + 1) + '/' + VS.zk.nights + ' 夜前';
+    if (zkMe()) return { t: '尸气 ' + Math.floor(O.zq || 0) + '/' + VS.zk.qMax + ' · 击倒 ' + (O.downs || 0) + '/' + VS.zk.downs + ' · ' + nt, s: !z ? '尸王倒下了：' + Math.ceil(O.kd || 0) + ' 秒后在远处复活' : INP.touch ? '摇杆移动 · 「爪击」打人和拆墙 · 右边四个键放技能' : '左键 爪击（拆墙）· 1 尸群 · 2 精锐 · 3 号令 · 4 跃击 · 绿点是幸存者', p: (O.zq || 0) / VS.zk.qMax };
+    return { t: nt + ' · 尸王 ' + (z ? kh + '%' : '复活中 ' + Math.ceil(O.kd || 0) + 's') + ' · 被击倒 ' + (O.downs || 0) + '/' + VS.zk.downs, s: W.phase === 'night' ? '撑到天亮：尸王会亲自带尸群来，还能跳过墙——别让它把你击倒 ' + VS.zk.downs + ' 次' : '白天搜刮、清楼、建据点。尸王（紫色、戴王冠）白天也会来骚扰，打倒它能拖住它 ' + VS.zk.respawn + ' 秒', p: Math.min(1, W.night / VS.zk.nights), boss: !!z && W.phase === 'night' };
+  },
+  marks() {
+    const out = [], z = zkKing();
+    if (zkMe()) { for (const p of W.p) if (!p.gone && !p.dead) out.push({ x: p.x, y: p.y, n: p.name, c: '#8fe39a', a: 1 }); return out; }
+    const m = MODES.siege.marks(); if (z) m.push({ x: z.x, y: z.y, n: '尸王', c: '#c46aff', a: 1 }); return m;
+  },
+});
+function zkSpawnKing() {
+  const p = W.p[W.kp]; if (!p) return null;
+  const others = W.p.filter(q => !q.zk && !q.gone).map(q => [q.x, q.y]);
+  const [x, y, L] = vsSpot(others.length ? others : [[W.radio.x, W.radio.y]], 32, 60);
+  const z = putZombie('zking', x, y, L); z.ctl = W.kp; z.mz = 1; z.hp = z.max = VS.zk.hp + VS.zk.hpN * W.night; z.sleep = 0; z.x = x + 0.5; z.y = y + 0.5; z.z = surfZ(z.x, z.y, L);
+  p.x = z.x; p.y = z.y; p.L = L; p.z = z.z; p.vx = p.vy = 0; p.jz = 0; p.kLeap = null;
+  return z;
+}
+// the king's owner moves it (host or guest) — zombie rules: doors and walls stop it, stairs are fine; a leap (skill 4) is a scripted arc
+function kingMove(p, dt) {
+  const z = zkKing(); if (!z || W.over) { p.vx = p.vy = 0; return; }
+  if (p.kLeap) {
+    const J = p.kLeap; J.t += dt; const f = Math.min(1, J.t / J.T);
+    p.x = lerp(J.x0, J.x1, f); p.y = lerp(J.y0, J.y1, f); const zz = lerp(J.z0, J.z1, f) + Math.sin(f * Math.PI) * J.h;
+    p.L = f < 1 ? Math.max(J.L0, J.L1) : J.L1; p.jz = Math.max(0, zz - surfZ(p.x, p.y, p.L)); p.z = surfZ(p.x, p.y, p.L);
+    p.vx = (J.x1 - J.x0) / J.T; p.vy = (J.y1 - J.y0) / J.T;
+    if (f >= 1) { p.kLeap = null; p.jz = 0; p.L = J.L1; p.vx *= 0.2; p.vy *= 0.2; emitLocal('land'); }
+    return;
+  }
+  const I = p.inp, m = Math.hypot(I.mx, I.my), k = m > 1 ? 1 / m : 1, spd = ZT.zking.spd * (inMud(p.x, p.y, p.L) ? MUD_SLOW : 1) * ((W.cz && W.cz.length && cloudAt(p.x, p.y, p.z) & 1) ? BAL.slowMul : 1), a = Math.min(1, dt * 10);
+  p.vx = lerp(p.vx || 0, I.mx * k * spd, a); p.vy = lerp(p.vy || 0, I.my * k * spd, a);
+  moveEnt(p, p.vx * dt, p.vy * dt, 'z', true); p.jz = 0; p.z = surfZ(p.x, p.y, p.L);
+  const sp = Math.hypot(p.vx, p.vy); if (sp > 0.3) p.anim = (p.anim || 0) + dt * sp * 1.5;
+}
+// where a leap aimed at (x, y) comes down: the top surface there, or the nearest spot round it a zombie can stand on
+function kingLeapSpot(p, x, y) {
+  const S = VS.zk.sk[3], dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy); if (d > S.R) { x = p.x + dx / d * S.R; y = p.y + dy / d * S.R; }
+  let best = null, bd = 1e9;
+  for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) { const cx = Math.floor(x) + ox, cy = Math.floor(y) + oy; if (!inMap(cx, cy)) continue; const L = skyTop(cx + 0.5, cy + 0.5); if (!standable(cx, cy, L, 'z')) continue; const e = ox * ox + oy * oy; if (e < bd) { bd = e; best = [cx + 0.5, cy + 0.5, L]; } }
+  return best;
+}
+// the king's keys / buttons (its own screen)
+function zkSkill(n) {
+  const me = W.p[ME], O = W.obj, S = VS.zk.sk[n]; if (!zkMe() || !S || W.over || STATE.paused) return;
+  if (!zkKing()) { toast('尸王倒下了，' + Math.ceil(O.kd || 0) + ' 秒后复活'); return; }
+  if (me.kLeap) return;
+  const cd = (O.ce && O.ce[n] || 0) - W.t; if (cd > 0) { toast(S.n + '还要 ' + cd.toFixed(1) + ' 秒'); return; }
+  if ((O.zq || 0) < S.c) { toast('尸气不够：' + S.n + '要 ' + S.c + '（现在 ' + Math.floor(O.zq || 0) + '）', '#ff8a7a'); return; }
+  if (n === 3) {
+    const pt = me.aimPt || { x: me.x + Math.cos(me.aim) * 6, y: me.y + Math.sin(me.aim) * 6 }, s = kingLeapSpot(me, pt.x, pt.y);
+    if (!s || Math.hypot(s[0] - me.x, s[1] - me.y) < 1.5) { toast('那里落不了脚'); return; }
+    const d = Math.hypot(s[0] - me.x, s[1] - me.y), T = 0.45 + d * 0.045, z0 = surfZ(me.x, me.y, me.L), z1 = surfZ(s[0], s[1], s[2]);
+    me.kLeap = { t: 0, T, x0: me.x, y0: me.y, z0, L0: me.L, x1: s[0], y1: s[1], z1, L1: s[2], h: 1.6 + d * 0.12 }; emitLocal('jump');
+    act('zk', { s: 3, x: r2(s[0]), y: r2(s[1]), l: s[2], T: r2(T) }); return;
+  }
+  act('zk', { s: n });
+}
+// host: a skill from the king's player
+function zkAct(p, v) {
+  if (W.vs !== 'zk' || p.i !== W.kp || W.over || !v) return;
+  const O = W.obj, n = v.s | 0, S = VS.zk.sk[n], z = zkKing(); if (!S || !z) return;
+  const deny = why => emit({ k: 'deny', p: p.i, why });
+  if ((O.ce[n] || 0) > W.t + 0.15) return deny(S.n + '还在冷却');
+  if (O.zq < S.c) return deny('尸气不够');
+  const night = W.phase === 'night', nn = W.night;
+  if (n === 0) {
+    const mine = W.zs.filter(q => q.kmin && q.hp > 0).length, cap = night ? VS.zk.cap : VS.zk.capDay, want = Math.min(5 + Math.floor(nn / 2), cap - mine);
+    if (want <= 0) return deny('尸群已经够多了（' + (night ? '夜里' : '白天') + '最多 ' + cap + ' 只），等它们死掉一些');
+    let made = 0; for (let k = 0; k < want; k++) { const r = rand(), kind = nn >= 2 && r < 0.2 ? 'runner' : nn >= 3 && r < 0.3 ? 'dog' : r < 0.42 ? 'crawler' : nn >= 1 && r < 0.52 ? 'climber' : 'walker', m = zAround(kind, z.x, z.y, 1.3, 3.4); if (m) { m.kmin = 1; m.rage = 2; made++; } }
+    if (!made) return deny('身边没地方');
+    emit({ k: 'scream', x: r2(z.x), y: r2(z.y), z: r2(z.z) }); emit({ k: 'sfx', n: 'summon', x: z.x, y: z.y });
+  } else if (n === 1) {
+    const mine = W.zs.filter(q => q.kmin && q.hp > 0).length, cap = night ? VS.zk.cap : VS.zk.capDay; if (mine >= cap) return deny('尸群已经够多了，等它们死掉一些');
+    const pool = ['spitter', 'bloater', 'screamer', 'armored'].concat(nn >= 1 ? ['brute'] : [], nn >= 3 ? ['blinker', 'shade', 'caller'] : []), cnt = nn >= 3 ? 2 : 1; let made = 0;
+    for (let k = 0; k < cnt; k++) { const m = zAround(pool[Math.floor(rand() * pool.length)], z.x, z.y, 1.5, 3); if (m) { m.kmin = 1; made++; if (ZT[m.k].elite) say('尸王召出了能力者：' + ZT[m.k].name + '——' + ZT[m.k].elite.tip, ZT[m.k].elite.col); } }
+    if (!made) return deny('身边没地方');
+    emit({ k: 'scream', x: r2(z.x), y: r2(z.y), z: r2(z.z) }); emit({ k: 'sfx', n: 'scream', x: z.x, y: z.y });
+  } else if (n === 2) {
+    let c = 0; for (const o of W.zs) { if (o === z || o.hp <= 0 || Math.hypot(o.x - z.x, o.y - z.y) > 16) continue; if (o.sleep) siegeWake(o, true); o.rage = Math.max(o.rage || 0, 6); c++; }
+    emit({ k: 'scream', x: r2(z.x), y: r2(z.y), z: r2(z.z + 1) }); emit({ k: 'sfx', n: 'scream', x: z.x, y: z.y }); emit({ k: 'kroar', id: z.id, x: r2(z.x), y: r2(z.y), z: r2(z.z + 2) });
+    if (!c) emit({ k: 'deny', p: p.i, why: '附近没有丧尸听令（尸气照扣）' });
+  } else if (n === 3) {
+    const d = Math.hypot((+v.x || 0) - z.x, (+v.y || 0) - z.y); if (!(d <= S.R + 2.5)) return deny('太远了');
+    O.lp = { t: W.t + clamp(+v.T || 0.6, 0.3, 1.2) }; emit({ k: 'sfx', n: 'jump', x: z.x, y: z.y });
+  }
+  O.zq -= S.c; O.ce[n] = W.t + S.cd; objChanged();
+}
+// host, every step: the king follows its player, claws, lands its leaps; 尸气; the survivor's knock-downs
+function zkTick(dt) {
+  const O = W.obj, p = W.p[W.kp]; if (!p || W.over) return;
+  const q0 = Math.floor(O.zq); O.zq = Math.min(VS.zk.qMax, O.zq + dt * (W.phase === 'night' ? VS.zk.qNight : VS.zk.qDay)); if (Math.floor(O.zq) !== q0) objChanged();
+  let z = zkKing();
+  if (!z) {
+    if (!(O.kd > 0)) { O.kd = VS.zk.respawn; O.kills = (O.kills || 0) + 1; O.zq = Math.floor(O.zq * (1 - VS.zk.qLoss)); O.lp = null; p.kLeap = null; W.res.parts += 8; W.res.steel += 5; objChanged(); modeSay('尸王倒下了！' + VS.zk.respawn + ' 秒后在远处复活（尸气 −30%；幸存者 +8 零件 +5 钢材）', '#c46aff', true); }
+    const k0 = Math.ceil(O.kd); O.kd -= dt; if (Math.ceil(O.kd) !== k0) objChanged();
+    if (O.kd <= 0) { O.kd = 0; z = zkSpawnKing(); if (W.kp !== ME) emit({ k: 'tp', p: W.kp, x: p.x, y: p.y, l: p.L }); objChanged(); modeSay('尸王在远处复活了', '#c46aff'); }
+    return;
+  }
+  z.x = clamp(p.x, 1, MW - 1.01); z.y = clamp(p.y, 1, MH - 1.01); z.L = p.L; z.z = surfZ(z.x, z.y, z.L) + (p.jz || 0); z.face = p.aim || 0; z.moving = Math.hypot(p.vx || 0, p.vy || 0) > 0.3; z.kbx = z.kby = 0; z.sleep = 0;
+  O.kc -= dt;
+  const C = VS.zk.claw, D = W.D.dmg || 1;
+  if (p.inp.fire && O.kc <= 0 && !(p.jz > 0.3)) {
+    O.kc = C.cd; z.atk = 0.45; const ca = Math.cos(z.face), sa = Math.sin(z.face); let hit = 0;
+    for (const s of W.p) { if (s.gone || s.dead || s.zk) continue; const dx = s.x - z.x, dy = s.y - z.y, d = Math.hypot(dx, dy) || 0.01, sz = s.z != null ? s.z : pZ(s);
+      if (d < C.reach + (inMech(s) ? 0.7 : 0) && Math.abs(sz - z.z) < 1.8 && Math.cos(angDiff(z.face, Math.atan2(dy, dx))) > Math.cos(C.arc)) { hurtPlayer(s, C.dmg * D, z); knock(s, dx / d * C.kb, dy / d * C.kb); hit++; } }
+    if (hit) { O.zq = Math.min(VS.zk.qMax, O.zq + VS.zk.qHit * hit); emit({ k: 'sfx', n: 'smash', x: z.x, y: z.y }); }
+    const fx = Math.floor(z.x + ca * 0.95), fy = Math.floor(z.y + sa * 0.95);
+    if (inMap(fx, fy)) for (const L of [z.L, z.L + 1]) { if (L >= ML) continue; const i = ci(fx, fy, L); if (W.blk[i] && B[W.blk[i]].brk) { damageCell(i, C.bdmg * D); emit({ k: 'bash', i, z: 'brute' }); hit++; break; } }
+    if (!hit) emit({ k: 'sfx', n: 'mswing', x: z.x, y: z.y });
+  }
+  if (O.lp && W.t >= O.lp.t) { // a leap comes down
+    O.lp = null; const S = VS.zk.sk[3];
+    for (const s of W.p) { if (s.gone || s.dead || s.zk) continue; const dx = s.x - z.x, dy = s.y - z.y, d = Math.hypot(dx, dy) || 0.01, sz = s.z != null ? s.z : pZ(s); if (d < S.r + (inMech(s) ? 0.6 : 0) && Math.abs(sz - z.z) < 2.2) { hurtPlayer(s, S.dmg * D * (d < 1.2 ? 1 : 0.7), z); knock(s, dx / d * 9, dy / d * 9); mechCC(s, 'stg', 0.6); } }
+    const x0 = Math.floor(z.x), y0 = Math.floor(z.y); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!inMap(x0 + dx, y0 + dy)) continue; for (const L of [z.L, z.L + 1]) { if (L >= ML) continue; const i = ci(x0 + dx, y0 + dy, L); if (W.blk[i] && B[W.blk[i]].brk) damageCell(i, dx || dy ? 70 : 140); } }
+    emit({ k: 'slam', x: r2(z.x), y: r2(z.y), z: r2(z.z), r: 2 }); emit({ k: 'sfx', n: 'smash', x: z.x, y: z.y });
+  }
+}
+// a survivor down in 尸王对战: a point for the king, back at the base in a few seconds
+function vsDown(p, src) {
+  p.hp = 0; p.ride = false; p.pass = -1; for (const q of W.p) if (q.pass === p.i) q.pass = -1; p.reloadT = 0; p.medT = 0; p.build = false; p.burnT = 0;
+  if (W.vs === 'duel') return duelDie(p, src);
+  const O = W.obj; O.downs = (O.downs || 0) + 1; objChanged(); emit({ k: 'sfx', n: 'down', x: p.x, y: p.y });
+  p.dead = true; p.down = false; p.downT = VS.zk.back; p.lives = Math.max(1, p.lives || 0);
+  if (O.downs >= VS.zk.downs) { endGame('lose', '尸王第 ' + O.downs + ' 次击倒了幸存者'); return; }
+  modeSay(p.name + ' 被击倒了（' + O.downs + '/' + VS.zk.downs + '）—— ' + VS.zk.back + ' 秒后回到据点', '#ff6b5a', true);
+}
+
+/* ================= 角色对战 ================= */
+MODES.duel = {
+  name: '角色对战', icon: '⚔', map: 'town', vs: 'duel',
+  desc: '两个人直接对打：地图上没有丧尸，开局所有枪、载具、机甲和三套装甲都给齐（按 I 换装甲）。先击倒对方 ' + VS.goal + ' 次的人赢；倒下 ' + VS.respawn + ' 秒后在远处复活，枪和弹药补满。',
+  init() {
+    W.obj = { sc: W.p.map(() => 0), goal: VS.goal };
+    let from = null;
+    for (const p of W.p) { const s = vsSpot(from, 34, 60); from = (from || []).concat([[s[0], s[1]]]); p.x = s[0] + 0.5; p.y = s[1] + 0.5; p.L = s[2]; p.z = surfZ(p.x, p.y, p.L); duelKit(p, true); }
+  },
+  tick(dt) {
+    for (const p of W.p) {
+      if (p.gone) continue;
+      if (p.dead) { p.downT -= dt; if (p.downT <= 0) duelRespawn(p); continue; }
+      if (p.burnT > 0) { p.burnT -= dt; const a = W.p[p.burnBy]; if (a && a !== p) { PVP_HULL = VS.mechHit; try { hurtPlayer(p, VS.burnDps * dt, a); } finally { PVP_HULL = 0; } } }
+    }
+  },
+  hud() {
+    const O = W.obj, me = W.p[ME], fo = W.p.find(q => q !== me), a = O.sc[ME] || 0, b = fo ? O.sc[fo.i] || 0 : 0;
+    return { t: '你 ' + a + ' : ' + b + ' ' + (fo ? fo.name : '对手') + ' · 先到 ' + O.goal + ' 杀', s: me && me.dead ? '倒下了，' + Math.max(0, Math.ceil(me.downT)) + ' 秒后在远处复活' : '枪、载具、机甲都能打人（T 上车，X 变机甲，I 换装甲）。小地图上的另一个点就是对手', p: Math.max(a, b) / O.goal };
+  },
+  marks() { const me = W.p[ME]; return W.p.filter(q => q !== me && !q.gone && !q.dead).map(q => ({ x: q.x, y: q.y, n: q.name, c: '#ff6a5a', a: 1 })); },
+};
+function duelKit(p, full) {
+  p.owned = WPN.map(() => 1); p.mag = WPN.map((w, k) => magCap(k)); p.ammo = WPN.map((w, k) => w.inf ? 0 : Math.max(full ? 0 : p.ammo[k] || 0, w.mag * 4));
+  p.nades = Math.max(p.nades || 0, 3); p.gn = (p.gn || [0, 0, 0]).map(n => Math.max(n, 1)); p.meds = Math.max(p.meds || 0, 2); p.shield = 1;
+  p.vehs = VMASK; if (!p.veh) p.veh = 2; if (full) { p.arm = (1 << ARM.length) - 1; p.armW = [-1, -1, -1]; p.armV = 3; }
+  p.maxHp = pMaxHpOf(p); p.hp = p.maxHp; p.mh = []; p.bat = BAL.mechBat; p.fuel = VEH[5].fuel; p.jfuel = VEH[7].fuel; p.gam = Math.max(p.gam || 0, BAL.gyroStart || 0); p.shl = Math.max(p.shl || 0, BAL.tankStart || 0); p.lives = 0;
+}
+function duelDie(p, src) {
+  const O = W.obj, k = src && src.i != null && src !== p ? src : W.p.find(q => q !== p && !q.gone);
+  p.dead = true; p.down = false; p.downT = VS.respawn; p.mform = 0; p.mtr = 0; p.mfly = false; p.evoOn = false; p.jmp = null; p.dash = null;
+  emit({ k: 'sfx', n: 'down', x: p.x, y: p.y });
+  if (k) { O.sc[k.i] = (O.sc[k.i] || 0) + 1; k.kills++; }
+  objChanged();
+  if (k && O.sc[k.i] >= O.goal) { endGame('win', k.name + ' 先拿到 ' + O.goal + ' 杀', k.i); return; }
+  modeSay((k ? k.name + ' 击倒了 ' + p.name : p.name + ' 倒下了') + '（' + W.p.map(q => O.sc[q.i] || 0).join(' : ') + '）', '#ffb35a', true);
+}
+function duelRespawn(p) {
+  const foes = W.p.filter(q => q !== p && !q.gone && !q.dead).map(q => [q.x, q.y]), s = vsSpot(foes.length ? foes : null, 24, 50);
+  p.dead = false; p.down = false; p.downT = 0; p.invT = VS.inv; p.x = s[0] + 0.5; p.y = s[1] + 0.5; p.L = s[2]; p.z = surfZ(p.x, p.y, p.L); p.vx = p.vy = 0; p.kbx = p.kby = 0; p.ride = false; p.pass = -1; p.burnT = 0;
+  duelKit(p, false); p._tpT = W.t + 0.8;
+  emit({ k: 'tp', p: p.i, x: p.x, y: p.y, l: p.L }); emit({ k: 'sfx', n: 'ready', x: p.x, y: p.y });
+}
+
+/* ---------- stand-ins: a player as a zombie-shaped target for the other player's weapons ---------- */
+const PVPX = []; let PVP_CTX = -1, PVP_HULL = 0;
+function pvpProxy(q) {
+  const P = PVPX[q.i] || (PVPX[q.i] = { id: -10 - q.i, k: 'walker', pv: q.i, seed: 0, anim: 0, cd: 0, atk: 0, hitT: 0 });
+  const m = inMech(q), s = m ? ((MECH_DIM[(MECHS[q.veh] || {}).style] || { s: 1 }).s || 1) : 1, az = inAirZ(q);
+  P.x = q.rx != null && q.i === ME ? q.rx : q.x; P.y = q.ry != null && q.i === ME ? q.ry : q.y; P.L = q.L; P.z = (az != null ? az : (q.z != null ? q.z : pZ(q))) + (q.jz || 0);
+  P.r = m ? 0.75 * s : q.ride ? 0.6 : 0.34; P.h = m ? 3.2 * s : q.ride ? 1.4 : 1.6; P.hp = q.dead || q.gone ? 0 : Math.max(1, q.hp); P.max = q.maxHp || 100; P.face = q.aim || 0;
+  P.stun = 0; P.kbx = P.kby = 0; P.burn = 0; P.psn = 0; P.hidden = 0; P.sleep = 0; P.mlat = null; P.air = null;
+  return P;
+}
+const pvpFoes = o => W.p.filter(q => q.i !== o && !q.gone && !q.dead && vsFoe(q, W.p[o] || q)).map(pvpProxy);
+function pvpAfter(px, o) { const q = W.p[px.pv]; if (!q) return; if (px.burn > 0) { q.burnT = Math.max(q.burnT || 0, Math.min(3, px.burn)); q.burnBy = o; } }
+// run fn with the enemies of player o standing in W.zs (o = -2: everyone, for blasts that don't pick a target; a hit on yourself is ignored)
+function pvpWrap(o, fn) {
+  if (!W || W.vs !== 'duel' || PVP_CTX !== -1 || o == null || o === -1) return fn();
+  const px = o === -2 ? W.p.filter(q => !q.gone && !q.dead).map(pvpProxy) : pvpFoes(o); if (!px.length) return fn();
+  PVP_CTX = o; W.zs = W.zs.concat(px);
+  try { return fn(); } finally { W.zs = W.zs.filter(z => z.pv == null); PVP_CTX = -1; for (const x of px) pvpAfter(x, x.burnBy != null ? x.burnBy : o); }
+}
+// hurtZombie on a stand-in: the hit goes to its player (scaled for player against player; a mech's hull takes it ×VS.mechHit)
+function pvpHurt(z, dmg, src, kx, ky) {
+  const q = W.p[z.pv]; if (!q || q.gone || q.dead || !(dmg > 0) || !src || src.i == null || src === q || !vsFoe(src, q)) return;
+  if (kx || ky) knock(q, kx * 0.35, ky * 0.35);
+  q._hitBy = src.i; PVP_HULL = VS.mechHit;
+  try { hurtPlayer(q, dmg * VS.pvp, src); } finally { PVP_HULL = 0; }
+}
+// a launcher shell flying into an enemy player bursts on them
+function pvpTouch(o, x, y, z) { if (W.vs !== 'duel') return false; for (const q of W.p) { if (q.i === o || q.gone || q.dead) continue; const P = pvpProxy(q); if (Math.hypot(P.x - x, P.y - y) < P.r + 0.2 && z > P.z - 0.1 && z < P.z + P.h + 0.15) return true; } return false; }
+
+/* ---------- this screen: what aiming can lock on to ---------- */
+let AIMZ = null;
+function vsAimTick() {
+  if (!W || !W.vs) { AIMZ = null; return; }
+  const me = W.p[ME];
+  if (W.vs === 'zk' && !zkMe()) { AIMZ = null; return; }
+  const foes = W.p.filter(q => q !== me && !q.gone && !q.dead && (W.vs === 'duel' || !q.zk)).map(pvpProxy);
+  AIMZ = W.vs === 'zk' ? foes : W.zs.concat(foes);
+}
+const aimZs = () => AIMZ || W.zs;
+const tgtZs = () => PVP_CTX !== -1 || !W.vs ? W.zs : aimZs(); // inside the host's sim the stand-ins are already in W.zs
+// the HUD bits only versus has
+function vsHud(me) {
+  const zk = zkMe(), duel = !!(W && W.vs === 'duel'), B2 = document.body;
+  if (B2.classList.contains('zkme') !== zk) B2.classList.toggle('zkme', zk);
+  if (B2.classList.contains('vsduel') !== duel) B2.classList.toggle('vsduel', duel);
+  { const li = $('iLife'), v = W && W.vs ? 'none' : ''; if (li && li.parentElement.style.display !== v) li.parentElement.style.display = v; } /* lives don't count in versus */
+  const bar = $('zkBar'); if (!bar) return; bar.classList.toggle('hidden', !zk); if (!zk) return;
+  const O = W.obj || {}, alive = !!zkKing();
+  VS.zk.sk.forEach((S, n) => { const b = $('zk' + n); if (!b) return; const cd = Math.max(0, (O.ce && O.ce[n] || 0) - W.t), ok = alive && cd <= 0 && (O.zq || 0) >= S.c;
+    b.classList.toggle('dim', !ok); const t = cd > 0 ? cd.toFixed(1) + 's' : S.c + ' 尸气'; if (b.lastElementChild.textContent !== t) b.lastElementChild.textContent = t; b.style.setProperty('--cd', cd > 0 ? (cd / S.cd * 100).toFixed(0) + '%' : '0%'); });
+  const q = $('zkQ'); if (q) q.style.width = Math.round((O.zq || 0) / VS.zk.qMax * 100) + '%';
+  const k = $('zkHp'); if (k) { const z = zkKing(); k.style.width = (z ? Math.round(z.hp / z.max * 100) : 0) + '%'; }
+}
+function vsTips() {
+  if (W.vs === 'duel') return INP.touch ? ['对手在小地图上是另一个点：找到他，先打中 ' + VS.goal + ' 次的人赢', '「载具」上车，变形键变机甲；「装备」里换三套装甲', '倒下 ' + VS.respawn + ' 秒后在远处复活，枪和弹药补满'] : ['对手在小地图上是另一个点：找到他，先击倒 ' + VS.goal + ' 次的人赢', 'T 上车、X 变机甲、I 换装甲；手雷、榴弹、喷火都能伤到对手', '倒下 ' + VS.respawn + ' 秒后在远处复活，枪和弹药补满'];
+  if (zkMe()) return INP.touch ? ['你是尸王：摇杆移动，「爪击」打人、拆门拆墙', '右边四个技能键花尸气：尸群 / 精锐 / 号令 / 跃击', '小地图上的绿点是幸存者：把他击倒 ' + VS.zk.downs + ' 次就赢', '号令能叫醒楼里睡着的丧尸；跃击能跳过墙'] : ['你是尸王：WASD 移动，左键爪击（打人、拆门拆墙）', '1 召唤尸群 · 2 召唤精锐 · 3 号令（叫醒睡着的丧尸）· 4 跃击（跳过墙）', '小地图上的绿点是幸存者：把他击倒 ' + VS.zk.downs + ' 次就赢', '尸气白天涨得慢、夜里快，入夜还送 ' + VS.zk.qDusk];
+  return ['尸王是戴金冠的紫色巨尸，会亲自带尸群来，还会跳过墙', '撑过 ' + VS.zk.nights + ' 夜就赢；被击倒 ' + VS.zk.downs + ' 次就输', '打倒尸王能拖住它 ' + VS.zk.respawn + ' 秒，还给零件和钢材'];
+}
+
 /* ---- 50_render.js ---- */
 /* ================= rendering (Three.js): terrain, cells, characters, lights, cutaway, camera, effects ================= */
 // world (x east, y south, z up)  ->  three (X = x, Y = z, Z = y)
@@ -9754,7 +10078,7 @@ function buildL() { if (!W) return 0; const me = W.p[ME]; return VIEW.auto ? (me
 let VL_CACHE = { k: '', v: ML - 1 };
 function viewL() {
   if (!W) return 0; if (!VIEW.auto) return VIEW.L;
-  const me = W.p[ME]; if (!me || me.gone) return ML - 1;
+  const me = W.p[ME]; if (!me || (me.gone && !me.zk)) return ML - 1;
   cutBox(); return ML - 1; // auto: nothing is hidden globally; only buildings you're in, next to, or behind lose the floors above you (cutBox)
 }
 // auto view: inside a building, hide the floors above you in that building only — the rest of town keeps all its floors
@@ -9766,7 +10090,7 @@ function cutHousesInit() { CUT_HOUSES = TOWN_HOUSES.concat([[RADIO_XY[0] - 6, RA
 cutHousesInit();
 const CUT_NEAR = 2.5;
 function cutBox() {
-  const me = W && W.p[ME]; if (!VIEW.auto || !me || me.gone) { LCUT = null; LCUTS = []; LC_KEY = ''; return null; }
+  const me = W && W.p[ME]; if (!VIEW.auto || !me || (me.gone && !me.zk)) { LCUT = null; LCUTS = []; LC_KEY = ''; return null; }
   const t = me.dead ? (W.p.find(p => !p.dead && !p.gone) || me) : me;
   const k = W.ver + ':' + Math.floor(t.x) + ',' + Math.floor(t.y) + ',' + t.L + ':' + CAM.rot; if (LC_KEY === k) return LCUT; LC_KEY = k;
   const x = Math.floor(t.x), y = Math.floor(t.y), L = t.L, box = (H, m) => [H[0] - m, H[1] - m, H[2] + m, H[3] + m];
@@ -10115,7 +10439,7 @@ function applyTime(dk) {
 function updateCamera(dt) {
   const me = W.p[ME];
   let fx = W.radio.x + 0.5, fy = W.radio.y + 0.5, fz = 0;
-  if (me && !me.gone) { const t = me.dead ? (W.p.find(p => !p.dead && !p.gone) || me) : me; fx = t.rx != null ? t.rx : t.x; fy = t.ry != null ? t.ry : t.y; fz = t.zv != null ? t.zv : t.z; }
+  if (me && (!me.gone || me.zk)) { const t = me.dead ? (W.p.find(p => !p.dead && !p.gone) || me) : me; fx = t.rx != null ? t.rx : t.x; fy = t.ry != null ? t.ry : t.y; fz = t.zv != null ? t.zv : t.z; }
   if (W.demo) { fx = W.radio.x + 0.5 + Math.sin(W.t * 0.08) * 6; fy = W.radio.y + 3 + Math.cos(W.t * 0.06) * 4; fz = 0; }
   const k = Math.min(1, dt * 6);
   CAM.tx = lerp(CAM.tx, fx + (CAM.lookX || 0), k); CAM.ty = lerp(CAM.ty, fy + (CAM.lookY || 0), k); CAM.tz = lerp(CAM.tz, fz, k);
@@ -10143,12 +10467,12 @@ function screenRay(sx, sy) { NDC.set(sx / VW * 2 - 1, -(sy / VH) * 2 + 1); RAY.s
 function aimPick(sx, sy, mag) {
   const { o, d } = screenRay(sx, sy), vl = viewL();
   let best = null, bd = 1e9;
-  for (const z of W.zs) { if (z.L > vl || !zSeen(z) || lcHide(Math.floor(z.x), Math.floor(z.y), z.L)) continue; const t = rayBox(o[0], o[1], o[2], d[0], d[1], d[2], z.x - z.r - 0.15, z.y - z.r - 0.15, z.z, z.r * 2 + 0.3, z.r * 2 + 0.3, z.h, 400); if (t >= 0 && t < bd) { bd = t; best = z; } }
+  for (const z of aimZs()) { if (z.L > vl || !zSeen(z) || lcHide(Math.floor(z.x), Math.floor(z.y), z.L)) continue; const t = rayBox(o[0], o[1], o[2], d[0], d[1], d[2], z.x - z.r - 0.15, z.y - z.r - 0.15, z.z, z.r * 2 + 0.3, z.r * 2 + 0.3, z.h, 400); if (t >= 0 && t < bd) { bd = t; best = z; } }
   // cursor on a zombie: aim at the height you point at — over its head (the top of the silhouette) is a headshot
   if (best) { const hz = clamp(o[2] + d[2] * bd, best.z + best.h * 0.35, best.z + best.h * 0.9); return { x: best.x, y: best.y, z: hz, zb: best, head: hz > best.z + best.h * 0.76 }; }
   // near miss: a zombie within ~34 px of the cursor on screen pulls the aim onto its body
   let mb = null, md = mag != null ? mag : assistLv().mag ? 34 : 0;
-  for (const z of W.zs) { if (z.L > vl || z.hp <= 0 || !zSeen(z) || lcHide(Math.floor(z.x), Math.floor(z.y), z.L)) continue; const [px, py, pz] = w2s(z.x, z.y, z.z + z.h * 0.55); if (pz > 1) continue; const dd = Math.hypot(px - sx, py - sy); if (dd < md) { md = dd; mb = z; } }
+  for (const z of aimZs()) { if (z.L > vl || z.hp <= 0 || !zSeen(z) || lcHide(Math.floor(z.x), Math.floor(z.y), z.L)) continue; const [px, py, pz] = w2s(z.x, z.y, z.z + z.h * 0.55); if (pz > 1) continue; const dd = Math.hypot(px - sx, py - sy); if (dd < md) { md = dd; mb = z; } }
   if (mb) return { x: mb.x, y: mb.y, z: mb.z + mb.h * 0.6, zb: mb, mag: 1 };
   // march the camera ray into the visible part of the map
   const top = (vl + 2) * FH; let t0 = 0; if (o[2] > top && d[2] < 0) t0 = (o[2] - top) / -d[2];
@@ -10357,7 +10681,7 @@ function drawMinimap(dt) {
   g.restore();
   const R = CAM.yaw, cx = cv.width / 2, cy = cv.height / 2, rot = (x, y) => { const dx = x * S - cx, dy = y * S - cy; return [cx + dx * Math.cos(R) - dy * Math.sin(R), cy + dx * Math.sin(R) + dy * Math.cos(R)]; };
   for (const p of W.p) if (p.i !== ME && !p.gone) { const [px, py] = rot(p.x, p.y); playerMark(g, px, py, p.aim + R, p, false, 0.75); }
-  const me = W.p[ME]; if (me && !me.gone) { const [px, py] = rot(me.x, me.y); playerMark(g, px, py, me.aim + R, me, true, 0.75); }
+  const me = W.p[ME]; if (me && (!me.gone || me.zk)) { const [px, py] = rot(me.x, me.y); playerMark(g, px, py, me.aim + R, me, true, 0.75); }
 }
 
 /* ---------- events -> effects (+ guest-side state application) ---------- */
@@ -11055,6 +11379,7 @@ function charScene() {
   G.fist = jitterG(merge([new THREE.IcosahedronGeometry(0.12, 0).translate(0, -0.1, 0), new THREE.ConeGeometry(0.025, 0.09, 4).rotateZ(-Math.PI / 2).translate(0.13, -0.08, 0.04), new THREE.ConeGeometry(0.025, 0.09, 4).rotateZ(-Math.PI / 2).translate(0.13, -0.12, -0.04)].map(ni)), 0.02, 13);
   const sp = []; for (let k = 0; k < 5; k++) sp.push(new THREE.ConeGeometry(0.03 - k * 0.003, 0.14 + hash2(k, 8) * 0.1, 4).rotateZ(0.9 + hash2(k, 2) * 0.3).translate(-0.12, 0.1 + k * 0.075, (hash2(k, 6) - 0.5) * 0.08));
   G.spikes = merge(sp);
+  { const cr = [new THREE.CylinderGeometry(0.125, 0.115, 0.05, 10, 1, true).translate(0, 0.205, 0)]; for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2; cr.push(new THREE.ConeGeometry(0.026, 0.085, 4).translate(Math.cos(a) * 0.118, 0.265, Math.sin(a) * 0.118)); } cr.push(new THREE.IcosahedronGeometry(0.022, 0).translate(0.125, 0.215, 0)); G.crown = merge(cr.map(ni)); } /* (round 59) the 尸王's crown */
   // riot helmet (dome + visor) and riot shield with a window
   G.helmet = merge([new THREE.SphereGeometry(0.135, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 0.14, 0), boxG(0.03, 0.09, 0.22, 0.12, 0.12, 0), boxG(0.2, 0.025, 0.25, 0.01, 0.14, 0)].map(ni));
   G.shield = merge([boxG(0.035, 0.55, 0.36, 0, -0.12, 0), boxG(0.045, 0.12, 0.22, 0.004, 0.06, 0), boxG(0.05, 0.03, 0.38, 0, -0.39, 0)]);
@@ -11066,7 +11391,7 @@ function charScene() {
   def('claw', G.claw, lam('#ffffff'), ZCAP * 2); def('foot', G.foot, lam('#ffffff'), ZCAP * 2); def('rag', G.rag, lam('#ffffff'), ZCAP);
   def('hair', G.hair, lam('#ffffff'), ZCAP); def('eye', G.eye, eyeMat, ZCAP + 40, false); def('glow', G.glow, glowMat, ZCAP + 40, false);
   def('belly', G.belly, lam('#ffffff'), 120); def('pust', G.pust, new THREE.MeshBasicMaterial({ color: '#ffffff' }), 120, false);
-  def('fist', G.fist, lam('#ffffff'), 120); def('spikes', G.spikes, lam('#ffffff'), 120);
+  def('fist', G.fist, lam('#ffffff'), 120); def('crown', G.crown, lam('#ffffff'), 8); def('spikes', G.spikes, lam('#ffffff'), 120);
   def('helmet', G.helmet, lam('#ffffff'), 160); def('shield', G.shield, lam('#ffffff'), 160);
   // survivors' shared geometry
   PGEO.limb = limbGeo(1, 0.8, 7);
@@ -11078,7 +11403,7 @@ function charScene() {
 function zput(k, M, sx, sy, sz, col) { const q = ZPOOL[k]; if (q.n >= q.cap) return; _sm.makeScale(sx, sy, sz); _m2.multiplyMatrices(M, _sm); q.m.setMatrixAt(q.n, _m2); if (col) q.m.setColorAt(q.n, tmpC.set(col)); q.n++; }
 const ZSHIRT = ['#3c4652', '#4f3e33', '#34402f', '#5a4a3a', '#3e3446', '#46503f', '#5a3434', '#2f3a44', '#6a5a48', '#2c2c30'];
 const ZSKIN = ['#93a383', '#82967a', '#a0aa8e', '#8a9a80', '#b4b8a4'];
-const ZEYE = { walker: '#ffd36a', runner: '#ff9a3a', climber: '#d6f0ff', spitter: '#b6ff4a', brute: '#ff6a3a', boss: '#ff2a2a', dog: '#ff3a2a', crawler: '#ffd36a', bloater: '#c8ff4a', screamer: '#ff6ad0', armored: '#9ad8ff' };
+const ZEYE = { zking: '#d27aff', walker: '#ffd36a', runner: '#ff9a3a', climber: '#d6f0ff', spitter: '#b6ff4a', brute: '#ff6a3a', boss: '#ff2a2a', dog: '#ff3a2a', crawler: '#ffd36a', bloater: '#c8ff4a', screamer: '#ff6ad0', armored: '#9ad8ff' };
 // per-type body plan: proportions + posture. Walkers get variants from their seed.
 const ZBODY = {
   walker: { tw: 1, th: 1, hs: 1, ua: 0.2, fa: 0.2, tl: 0.22, sl: 0.22, sw: 0.15, hunch: 0.32 },
@@ -11201,6 +11526,7 @@ function rigZombie(z, corpse, dt, dk) {
   const head = J(ZM[8], tor, 0.03 * Bd.tw, TH * (big && zk === 'brute' ? 0.82 : 0.97) + (zk === 'screamer' ? 0.1 : 0), 0, hRoll + twitch, hYaw + twitch * 0.6 + Math.sin(t * 0.7 + sd) * 0.15, -hPitch);
   const hs = Bd.hs;
   zput('head', head, hs, hs, hs, skin);
+  if (z.k === 'zking') zput('crown', head, hs * 1.05, hs * 1.05, hs * 1.05, hit ? '#fff2c0' : '#e8b53a'); /* (round 59) */
   zput('jaw', J(ZM[9], head, 0.02 * hs, 0.05 * hs, 0, 0, 0, -jaw), hs, hs, hs, skin);
   const ec = z.rage > 0 || z.rageF ? '#ff2a1a' : ZEYE[z.k] || (ZT[z.k] && ZT[z.k].elite && ZT[z.k].elite.col) || '#ffd36a';
   if (zk === 'screamer') zput('limb', J(ZM[11], tor, 0.03, TH * 0.97 + 0.12, 0, 0, 0, Math.PI - hPitch * 0.5), 0.035, 0.13, 0.035, skin); // the long neck
@@ -14683,6 +15009,7 @@ function act(a, v) {
 }
 function toggleBuild(v) {
   const me = W.p[ME]; if (me.down || me.dead) return;
+  if ((W.vs === 'duel' || me.zk) && v !== false && !me.build) { toast(me.zk ? '尸王不能建造' : '对战模式不能建造'); return; } /* (round 59) */
   UI.lastG = -1; const on = v == null ? !me.build : v; if (on && me.ride) { act('ride'); me.ride = false; } me.build = on; if (!on) me.demo = false; else me.sdir = screenUpDir();
   act('mode', on ? 1 : 0); uiBuildBar(); UI.keysK = ''; uiKeys(me); sfx('click');
 }
@@ -14730,7 +15057,7 @@ function doBash() {
   const me = W.p[ME]; if ((me.knCD || 0) > performance.now()) return;
   me.knCD = performance.now() + BAL.bashCD * 1000;
   let f = Math.hypot(me.inp.mx, me.inp.my) > 0.3 && INP.touch ? Math.atan2(me.inp.my, me.inp.mx) : me.aim;
-  if (INP.touch) { let bd = BAL.bashR + 0.8; for (const z of W.zs) { if (z.hp <= 0 || z.hidden || Math.abs(z.z - me.z) > 0.9) continue; const d = Math.hypot(z.x - me.x, z.y - me.y); if (d < bd) { bd = d; f = Math.atan2(z.y - me.y, z.x - me.x); } } } // on touch: turn to the nearest one
+  if (INP.touch) { let bd = BAL.bashR + 0.8; for (const z of tgtZs()) { if (z.hp <= 0 || z.hidden || Math.abs(z.z - me.z) > 0.9) continue; const d = Math.hypot(z.x - me.x, z.y - me.y); if (d < bd) { bd = d; f = Math.atan2(z.y - me.y, z.x - me.x); } } } // on touch: turn to the nearest one
   me.aim = f; INP.aimT = 0.3; me.knT = 0.3; act('knife', { a: +f.toFixed(3) });
 }
 // knife: find the zombie, turn to it, lunge into reach and slash; the host settles the damage
@@ -14795,6 +15122,7 @@ function onKeyPress(k) {
   if (panelOpen()) { if (k === 'f' || k === 'c') closeCraft(); if (k === 'i') closeKit(); return; }
   if (W.over) return;
   const me = W.p[ME];
+  if (me.zk) { const n = '1234'.indexOf(k); if (n >= 0) return zkSkill(n); if (k === 'r') return zkSkill(0); return; } /* (round 59) the king: four skills, nothing else */
   if (k === 'b') return toggleBuild();
   if (me.build) {
     const n = '123456789'.indexOf(k); if (n >= 0 && ITEMS[n]) return selItem(n);
@@ -15184,7 +15512,7 @@ bindBtn('tBuild', () => inGame() && toggleBuild());
 bindBtn('tHelp', () => { document.body.classList.toggle('guide'); sfx('click'); });
 document.addEventListener('pointerdown', e => { if (document.body.classList.contains('guide') && e.target.id !== 'tHelp') document.body.classList.remove('guide'); }, true);
 bindBtn('tCraft', () => inGame() && openCraft());
-bindBtn('tKit', () => inGame() && openKit()); /* (round 57) its own key on touch (it was only in the weapon wheel) */
+bindBtn('tKit', () => inGame() && openKit()); for (let n = 0; n < 4; n++) bindBtn('zk' + n, () => inGame() && zkSkill(n)); /* (round 59) the king's skill keys */ /* (round 57) its own key on touch (it was only in the weapon wheel) */
 bindBtn('vZin', () => camZoom(0.8)); bindBtn('vZout', () => camZoom(1.25));
 bindBtn('vRl', () => camRot(-1)); bindBtn('vRr', () => camRot(1));
 bindBtn('vUp', () => viewStep(1)); bindBtn('vDn', () => viewStep(-1)); bindBtn('vAuto', () => viewAuto());
@@ -15192,12 +15520,12 @@ bindBtn('vUp', () => viewStep(1)); bindBtn('vDn', () => viewStep(-1)); bindBtn('
 /* ---------- per-frame: fold devices into the local player's input ---------- */
 // touch auto-aim: best zombie in range and in sight; `any` = whole circle (fire button held), else a ~22° cone along the drag.
 // Close zombies (< 2.5) win, and the current target is kept unless another is clearly better, so the aim doesn't flicker.
-const zAlive = z => z && z.hp > 0 && W.zs.includes(z);
+const zAlive = z => z && z.hp > 0 && aimZs().includes(z);
 function touchAutoAim(me, dirx, diry, any, cur) {
   const [sx, sy, sz] = shoulder(me); let best = null, bs = 1e9, cs = 1e9;
   const AS = assistLv(), wi = me.down ? 0 : me.wpn, range = WPN[wi].range * AS.range, a0 = Math.atan2(diry, dirx), vl = viewL();
   if (!AS.range) return { x: sx + dirx * 6, y: sy + diry * 6, z: sz, auto: 1 };
-  for (const z of W.zs) {
+  for (const z of aimZs()) { /* (round 59) a duel: the other player; the king: the survivors */
     if (z.hp <= 0 || z.hidden || z.L > vl || lcHide(Math.floor(z.x), Math.floor(z.y), z.L) || !zSeen(z)) continue; /* (round 39) never lock on to a zombie you can't see (at night it turned you toward the dark) */
     const dx = z.x - sx, dy = z.y - sy, d = Math.hypot(dx, dy); if (d > range || d < 0.2) continue;
     const da = Math.abs(angDiff(a0, Math.atan2(dy, dx))); if (!any && da > 0.38) continue;
@@ -15229,6 +15557,7 @@ function drawReticle(me, pt, show, px0, py0) {
   $('rtTag').textContent = rl > 0 ? '换弹' : me.mag[wi] === 0 ? '没子弹 R' : head ? '爆头' : (INP.touch && px0 != null ? '按射击开火' : '');
 }
 function readInput(dt) {
+  vsAimTick(); /* (round 59) */
   const me = W.p[ME], I = me.inp, blocked = panelOpen() || W.over || STATE.paused;
   const [fx, fy] = camFwd(), [rx, ry] = camRight();
   INP.nadePt = INP.nadeAim && !blocked ? nadeAimPt(me) : null;                              // (round 23) grenade landing ring
@@ -15303,7 +15632,7 @@ function readInput(dt) {
     if (!me.build || !BUILD_HOVER || !BUILD_HOVER.t) BUILD_HOVER = me.build ? BUILD_HOVER : null;
   }
   if (blocked) I.fire = 0;
-  if (!blocked && !me.build && (KD('v') || INP.knHeld || (usingMouse && INP.mR))) doKnife(); // right mouse button / V / the 刀 button; hold to keep slashing
+  if (!blocked && !me.build && !me.zk && (KD('v') || INP.knHeld || (usingMouse && INP.mR))) doKnife(); // right mouse button / V / the 刀 button; hold to keep slashing
   if (me.knT > 0 && zAlive(me.knZ)) me.aim = Math.atan2(me.knZ.y - me.y, me.knZ.x - me.x); // face what you're cutting
   INP.lockShow = !blocked && !me.build && !me.dead && me.aimPt && zAlive(me.aimPt.zb) && (usingMouse || I.fire || INP.tAim.id != null || INP.aim.id != null || (INP.markShow && me.aimPt.zb === INP.markShow)) ? me.aimPt : null;
   if (usingMouse) { I.auto = 0; INP.lockAcq = 1; }
@@ -15370,27 +15699,27 @@ function hostRecv(m) {
   if (m.t === 'i') {
     if (m.n < (p.inSeq || 0)) return; p.inSeq = m.n;
     p.jz = m.jz || 0; p.c6 = !!m.c6; if (m.bn != null) p.blN = m.bn; /* (round 57) the guest's jump / wall-crawl height and blinks */
-    if (!p.dead) { p.x = m.x; p.y = m.y; p.L = m.l; p.vx = m.vx; p.vy = m.vy; p.z = airborne(p) && m.fz ? m.fz : inAirZ(p) != null ? inAirZ(p) : surfZ(p.x, p.y, p.L); }
+    if (!p.dead && !(p._tpT > W.t && Math.hypot(m.x - p.x, m.y - p.y) > 2)) { p.x = m.x; p.y = m.y; p.L = m.l; p.vx = m.vx; p.vy = m.vy; p.z = airborne(p) && m.fz ? m.fz : inAirZ(p) != null ? inAirZ(p) : surfZ(p.x, p.y, p.L); }
     p.aim = m.a; p.anim = m.an; p.sel = m.sel || 1; p.aimPt = m.ap ? { x: m.ap[0], y: m.ap[1], z: m.ap[2], auto: m.ap[3] ? 1 : 0 } : null; /* (round 36k) auto = the guest's touch auto-aim picked it */
     p.inp.fire = m.f; p.inp.use = m.u; p.build = !!m.b; p.inp.auto = m.au || 0;
   } else if (m.t === 'act') doAct(p, m.a, m.v);
 }
 function guestGone() {
   NET.gctl = null; NET.gsnap = null; NET.guestName = ''; NET.ready = false;
-  if (STATE.mode === 'play' && W && W.p[1]) { W.p[1].gone = true; W.p[1].down = false; uiMsg('队友断开了连接，你可以继续单人守夜', '#ff6b5a'); }
+  if (STATE.mode === 'play' && W && W.p[1]) { W.p[1].gone = true; W.p[1].down = false; uiMsg(W.vs ? '对手断开了连接' : '队友断开了连接，你可以继续单人守夜', '#ff6b5a'); if (W.vs && !W.over) endGame(W.vs === 'zk' && W.kp === 0 ? 'lose' : 'win', '对手断开了连接', 0); } /* (round 59) */
   lobbyUI();
 }
 function sendLobby() { const n = SET.hostFrom || 0, S = n ? loadSlot(n) : null; /* (round 45) a room from a save: the teammate sees the save's settings */
-  netSendCtl({ t: 'lobby', v: BUILD_TAG, ready: NET.ready, host: SET.name || '房主', code: NET.code, diff: S ? S.diff : SET.diff, mode: S ? S.mode || 'classic' : SET.mode || 'classic', map: S ? S.map || 'town' : SET.map || '', fromLbl: S ? '房主用存档开的房间：' + saveLabel(S) + (S.p && S.p.some(q => q && q.name === NET.guestName) ? '。你在这个存档里的装备会还给你' : '') : '' }); }
+  netSendCtl({ t: 'lobby', v: BUILD_TAG, ready: NET.ready, host: SET.name || '房主', code: NET.code, diff: S ? S.diff : SET.diff, kp: SET.kp == null ? 1 : +SET.kp, mode: S ? S.mode || 'classic' : SET.mode || 'classic', map: S ? S.map || 'town' : SET.map || '', fromLbl: S ? '房主用存档开的房间：' + saveLabel(S) + (S.p && S.p.some(q => q && q.name === NET.guestName) ? '。你在这个存档里的装备会还给你' : '') : '' }); }
 function hostStart() {
   if (!NET.gctl || !NET.gctl.open) return;
   const S = SET.hostFrom ? loadSlot(SET.hostFrom) : null; // (round 32) open the room from a save
   if (S) return hostFromSave(S, SET.hostFrom);
-  const n = newRunSlot(t => (typeof TK !== 'undefined' ? TK.toast(t, 4500) : titleStatus(t))); if (!n) return; SLOT = n; // (round 27) the host saves into an empty slot
+  if (!(MODES[SET.mode] && MODES[SET.mode].vs)) { const n = newRunSlot(t => (typeof TK !== 'undefined' ? TK.toast(t, 4500) : titleStatus(t))); if (!n) return; SLOT = n; } // (round 27) the host saves into an empty slot; (round 59) a versus match isn't saved
   const seed = (Math.random() * 1e9) | 0, names = [SET.name || '房主', NET.guestName || '队友'];
   const mode = MODES[SET.mode] ? SET.mode : 'classic', map = MAPS[SET.map] ? SET.map : MODES[mode].map;
-  netSendCtl({ t: 'start', seed, names, diff: SET.diff, mode, map }); NET.obv = NET.tkv = -1; /* (round 45) leftovers from the last game could match and hold back the objective / tasks */
-  startGame(seed, names, SET.diff, 0, mode, map); verWarn();
+  const kp = SET.kp == null ? 1 : +SET.kp; netSendCtl({ t: 'start', seed, names, diff: SET.diff, mode, map, kp }); NET.obv = NET.tkv = -1; /* (round 45) leftovers from the last game could match and hold back the objective / tasks */
+  startGame(seed, names, SET.diff, 0, mode, map, kp); verWarn();
 }
 // (round 32) co-op from a save: same seed / mode / map / difficulty, the host loads it, the teammate gets the built world and their saved gear back (or starts fresh next to the host)
 function hostFromSave(S, n) {
@@ -15449,8 +15778,8 @@ function guestRecv(m) {
   switch (m.t) {
     case 'busy': titleStatus('房间已满或已经开始'); netLeave(); showScreen('title'); return;
     case 'bye': hostGone(); return;
-    case 'lobby': NET.peerV = m.v || '旧版本'; NET.fromLbl = m.fromLbl || ''; NET.ready = m.ready; NET.hostName = m.host; NET.diff = m.diff; NET.mode = m.mode; NET.map = m.map; lobbyUI(); return;
-    case 'start': startGame(m.seed, m.names, m.diff, 1, m.mode, m.map); verWarn(); return;
+    case 'lobby': NET.peerV = m.v || '旧版本'; NET.fromLbl = m.fromLbl || ''; NET.ready = m.ready; NET.hostName = m.host; NET.diff = m.diff; NET.mode = m.mode; NET.map = m.map; NET.kp = m.kp == null ? 1 : m.kp; lobbyUI(); return;
+    case 'start': startGame(m.seed, m.names, m.diff, 1, m.mode, m.map, m.kp); verWarn(); return;
     case 'wsync': if (W) { applyWorld(m.g, !!m.leg); W.srch = new Set(m.srch || []); const me = W.p[ME]; if (me && m.me) { me.x = m.me[0]; me.y = m.me[1]; me.L = m.me[2]; me.z = surfZ(me.x, me.y, me.L); me.zv = me.z; CAM.tx = me.x; CAM.ty = me.y; } banner('继续存档', m.label || '', '#ffe7b0'); } return; // (round 32) the host opened the room from a save
     case 'toLobby': backToLobby(); return;
     case 'savecopy': keepSaveCopy(m.S); return; /* (round 45) */
@@ -15501,6 +15830,7 @@ function guestNetTick(dt) {
   if (W.stabDirty) { W.stabDirty = false; recomputeStab(); }
   for (const p of W.p) if (p.i !== ME && p.tx != null) { const k = Math.min(1, dt * 14); p.x = lerp(p.x, p.tx + p.vx * 0.03, k); p.y = lerp(p.y, p.ty + p.vy * 0.03, k); p.z = airborne(p) && p.fz ? lerp(p.z || p.fz, p.fz, k) : inAirZ(p) != null ? inAirZ(p) : surfZ(p.x, p.y, p.L); }
   for (const z of W.zs) { z.anim += dt; z.hitT -= dt; z.atk -= dt; if (z.tx != null) { const k = Math.min(1, dt * 10); z.x = lerp(z.x, z.tx, k); z.y = lerp(z.y, z.ty, k); z.z = lerp(z.z, z.tz, k); } }
+  if (zkMe()) { const z = zkKing(), me = W.p[ME]; if (z) { z.x = z.tx = me.x; z.y = z.ty = me.y; z.L = me.L; z.z = z.tz = surfZ(me.x, me.y, me.L) + (me.jz || 0); z.face = me.aim; } } /* (round 59) your own king: where you moved it */
   for (const b of W.proj) { b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.vz -= 12 * dt; }
   NET.iT -= dt;
   if (NET.iT <= 0) {
@@ -15509,7 +15839,7 @@ function guestNetTick(dt) {
   }
 }
 function guestPredictFire(dt) {
-  const p = W.p[ME]; if (!p.lfW) p.lfW = WPN.map(() => 0); for (let k = 0; k < NW; k++) p.lfW[k] -= dt;
+  const p = W.p[ME]; if (p.zk) return; /* (round 59) */ if (!p.lfW) p.lfW = WPN.map(() => 0); for (let k = 0; k < NW; k++) p.lfW[k] -= dt;
   if (p.reloadVis > 0) p.reloadVis -= dt;
   const wi = p.down ? 0 : p.wpn, w = WPN[wi];
   if (!p.inp.fire || p.build || p.dead || p.lfW[p.down ? 0 : p.wpn] > 0 || p.reloadT > 0 || p.reloadVis > 0 || p.medT > 0 || p.mag[wi] <= 0) return;
@@ -15522,7 +15852,7 @@ function guestPredictFire(dt) {
     const yw = yaw + (Math.random() - 0.5) * 2 * w.spread, pt = pitch + (Math.random() - 0.5) * w.spread;
     const dx = Math.cos(pt) * Math.cos(yw), dy = Math.cos(pt) * Math.sin(yw), dz = Math.sin(pt);
     const wall = rayWorld(sx, sy, sz, dx, dy, dz, w.range, { lean: LEAN }); let d = wall.d, hz = 0;
-    if (!w.pierce) for (const z of W.zs) { const e = rayBox(sx, sy, sz, dx, dy, dz, z.x - z.r, z.y - z.r, z.z, z.r * 2, z.r * 2, z.h, d); if (e >= 0 && e < d) { d = e; hz = 1; } }
+    if (!w.pierce) for (const z of aimZs()) { const e = rayBox(sx, sy, sz, dx, dy, dz, z.x - z.r, z.y - z.r, z.z, z.r * 2, z.r * 2, z.h, d); if (e >= 0 && e < d) { d = e; hz = 1; } }
     ends.push([sx + dx * d, sy + dy * d, sz + dz * d, !hz && wall.i >= 0 ? 1 : 0]);
   }
   shotFx(ME, wi, ends);
@@ -15713,10 +16043,11 @@ function hudTick(dt) {
   UI.hudT -= dt; if (UI.hudT > 0) return; UI.hudT = 0.1;
   if (bigMapOpen() && (UI.bmT = (UI.bmT || 0) + 1) % 3 === 0) drawBigMap();
   uiObjective();
-  const me = W.p[ME];
+  const me = W.p[ME]; vsHud(me); /* (round 59) */
   // players
   $('pcards').innerHTML = W.p.map(p => {
-    const st = p.gone ? '已离开' : p.dead ? '阵亡' : p.down ? '倒地 ' + Math.ceil(p.downT) + 's' : Math.ceil(p.hp);
+    const kz = p.zk ? zkKing() : null; if (p.zk) return `<div class="pbar zk${p.i === ME ? '' : ' small'}"><div class="nm"><span>👑 ${p.name}${p.i === ME ? '（你）' : ''}</span><i>${kz ? '尸王 ' + Math.ceil(kz.hp / kz.max * 100) + '%' : '复活中'}</i></div><div class="bar"><i style="width:${kz ? 100 * kz.hp / kz.max : 0}%;background:#a85ad8"></i></div></div>`; /* (round 59) */
+    const st = p.gone ? '已离开' : p.dead ? (W.vs === 'duel' ? '复活中 ' + Math.max(0, Math.ceil(p.downT)) + 's' : '阵亡') : p.down ? '倒地 ' + Math.ceil(p.downT) + 's' : Math.ceil(p.hp);
     return `<div class="pbar p${p.i % 2}${p.i === ME ? '' : ' small'}"><div class="nm"><span>${p.name}${p.i === ME && W.p.length > 1 ? '（你）' : ''}</span><i>${st}</i></div><div class="bar"><i style="width:${p.dead || p.gone ? 0 : p.down ? 100 * p.downT / BAL.downTime : 100 * p.hp / p.maxHp}%;${p.down ? 'background:#7a2a24' : ''}"></i></div></div>`;
   }).join('');
   const wi = me.down ? 0 : me.wpn, w = WPN[wi];
@@ -15824,6 +16155,7 @@ function uiView() {
 }
 /* craft */
 function openCraft() {
+  if (W && (W.vs === 'duel' || zkMe())) { toast(zkMe() ? '尸王没有商店：尸气自己会涨' : '对战模式没有商店：倒下复活时枪和弹药会补满'); return; } /* (round 59) */
   if (!W || W.over) return; const me = W.p[ME];
   if (!canCraft(me)) { toast('进到任何建筑里（或回营地）才能逛商店'); return; }
   renderCraft(); $('craft').classList.remove('hidden'); sfx('click');
@@ -16001,7 +16333,7 @@ function capRows() { const me = W.p[ME]; if (!me) return ''; const ok = affordab
     UI.stips['cap' + v] = { t: MECHS[v].name + '合体胶囊', d: `在机甲里按 J（触屏点武器键）：${MECHS[v].name}从天而降变成${FUS_MOD[v]}，和你合体（单人 ${BAL.capT} 秒，双人 ${BAL.capT2} 秒）。整台归你控制，G 放合体技。每种最多带 ${BAL.capMax} 个。` };
     return `<div class="si${n ? ' own' : ''}${first === v ? ' nx' : ''}" data-k="cap${v}">${SICO('cap' + v)}<span class="sn"><b>${MECHS[v].name}</b><em>×${n}${first === v ? ' · 下一个' : ''}</em></span>${n && first !== v ? `<button class="sbtn go" data-cn="${v}"><b>先用</b></button>` : ''}<button class="sbtn${ok && !full ? '' : ' no'}" data-cap="${v}"><b>${full ? '满了' : '合成'}</b></button>${maxBtn('cap' + v, 1)}</div>`; }).join(''); }
 /* (round 22) 装备: pick the 4 quick weapons and the default vehicle; works anywhere */
-function openKit() { if (!W || W.over) return; UI.kitSlot = UI.kitSlot || 0; renderKit(); $('kit').classList.remove('hidden'); toggleWpick(false); sfx('click'); }
+function openKit() { if (!W || W.over || zkMe()) return; UI.kitSlot = UI.kitSlot || 0; renderKit(); $('kit').classList.remove('hidden'); toggleWpick(false); sfx('click'); }
 function closeKit() { $('kit').classList.add('hidden'); }
 function renderKit() {
   const me = W.p[ME], q = quickList(me), sl = clamp(UI.kitSlot || 0, 0, 3);
@@ -16073,7 +16405,7 @@ function drawBigMap() {
     g.font = '700 12px ' + getComputedStyle(document.body).fontFamily; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(m.n, px, py - 14); g.fillStyle = m.c; g.fillText(m.n, px, py - 14); }
   { const [px, py] = rot(W.radio.x + 0.5, W.radio.y + 0.5); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText('营地', px, py); g.fillStyle = '#d8ffcc'; g.fillText('营地', px, py); }
   // (round 31) players: big arrows (you: white with a halo), name tags in a dark pill; a fallen teammate shows as a grey cross
-  const ff = getComputedStyle(document.body).fontFamily, order = W.p.filter(p => !p.gone).sort((a, b) => (a.i === ME) - (b.i === ME));
+  const ff = getComputedStyle(document.body).fontFamily, order = W.p.filter(p => !p.gone || (p.zk && p.i === ME)).sort((a, b) => (a.i === ME) - (b.i === ME));
   for (const p of order) { const [px, py] = rot(p.x, p.y), mine = p.i === ME; playerMark(g, px, py, p.aim + R, p, mine, 1.6);
     const lab = mine ? '你' : p.name + (p.dead ? ' ✝' : ''); g.font = '700 13px ' + ff; const w = g.measureText(lab).width + 12; g.fillStyle = 'rgba(0,0,0,.72)'; g.beginPath(); g.roundRect ? g.roundRect(px - w / 2, py - 34, w, 19, 9) : g.rect(px - w / 2, py - 34, w, 19); g.fill();
     g.fillStyle = mine ? '#fff' : PCOL[p.i % 2].j; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(lab, px, py - 24.5); }
@@ -16129,11 +16461,13 @@ function showOver(e) {
   $('oWhy').textContent = e.why + (e.v === 'win' ? '，你们撑过了 ' + e.n + ' 夜' : '，倒在第 ' + e.n + ' 夜');
   const pk = (e.pk || []).map((k, i) => `<div>${W.p[i] ? W.p[i].name : ''} 击杀<b>${k}</b></div>`).join('');
   $('oStats').innerHTML = `<div>撑过<b>${e.v === 'win' ? e.n : Math.max(0, e.n - 1)} 夜</b></div><div>总击杀<b>${e.kills}</b></div>` + pk + `<div>建造方块<b>${W.stats ? W.stats.built : '—'}</b></div><div>最佳纪录<b>${lsGet('best', 0)} 夜</b></div>`;
+  if (e.vs) { /* (round 59) versus: who won, from this screen's side */ const won = e.vs === 'zk' ? (ME === e.kp ? e.v === 'lose' : e.v === 'win') : e.w === ME, O = W.obj || {}; el.className = 'modal ' + (won ? 'win' : 'lose'); $('oT').textContent = won ? '胜利！' : '落败'; $('oWhy').textContent = e.why;
+    $('oStats').innerHTML = e.vs === 'duel' ? W.p.map(p => `<div>${p.name}<b>${(e.sc || O.sc || [])[p.i] || 0} 杀</b></div>`).join('') : `<div>撑过<b>${e.v === 'win' ? e.n : Math.max(0, e.n - 1)} 夜</b></div><div>幸存者被击倒<b>${e.dn != null ? e.dn : O.downs || 0} 次</b></div><div>尸王倒下<b>${e.kk != null ? e.kk : O.kills || 0} 次</b></div><div>总击杀<b>${e.kills}</b></div>`; }
   const solo = NETROLE === 'solo', host = NETROLE === 'host';
-  $('oAgain').classList.toggle('hidden', !(solo || host)); $('oLobby').classList.toggle('hidden', !host);
-  $('oEndless').classList.toggle('hidden', !(e.v === 'win' && (solo || host)));
+  $('oAgain').classList.toggle('hidden', !(solo || host) || (!!e.vs && !(NET.gctl && NET.gctl.open))); $('oLobby').classList.toggle('hidden', !host);
+  $('oEndless').classList.toggle('hidden', !(e.v === 'win' && (solo || host) && !e.vs));
   $('oHub').classList.toggle('hidden', !HUB);
-  { const S = e.v === 'lose' && SLOT && loadSlot(SLOT), ld = $('oLoad'); ld.classList.toggle('hidden', !(S && solo)); if (S) ld.innerHTML = '读取存档<small>' + saveLabel(S) + '</small>'; /* (round 51) back to the last save */
+  { const S = e.v === 'lose' && !e.vs && SLOT && loadSlot(SLOT), ld = $('oLoad'); ld.classList.toggle('hidden', !(S && solo)); if (S) ld.innerHTML = '读取存档<small>' + saveLabel(S) + '</small>'; /* (round 51) back to the last save */
     if (S && host) $('oWhy').textContent += '。存档还在：回到房间，在「从哪开始」选它就能接着打'; }
   closeCraft(); closeKit(); $('pause').classList.add('hidden');
   if (W.p[ME] && W.p[ME].build) toggleBuild(false);
@@ -16196,7 +16530,7 @@ function initUI() {
    TitleKit draws 继续 / 单人 / 联机 / 存档 / 记录, the 开局设置 (difficulty, mode, map), the room, settings and help
    over the attract-mode demo. */
 const TK_DIFFS = [{ v: 'easy', label: '简单', sub: '丧尸少，资源多' }, { v: 'normal', label: '普通', sub: '推荐' }, { v: 'hard', label: '困难', sub: '尸潮更凶' }];
-const tkModes = () => MODE_IDS.map(k => ({ v: k, icon: MODES[k].icon, label: MODES[k].name, sub: MODES[k].desc }));
+const tkModes = vs => MODE_IDS.filter(k => vs || !MODES[k].vs).map(k => ({ v: k, icon: MODES[k].icon, label: MODES[k].name, sub: MODES[k].desc }));
 const tkMaps = (mode) => MAP_IDS.map(k => ({ v: k, label: MAPS[k].name + (MODES[mode] && MODES[mode].map === k ? ' · 推荐' : ''), sub: MAPS[k].desc }));
 /* (round 45) a room from a save: the save decides difficulty / mode / map, so those give way to a summary of the save; the choice of save is remembered;
    your own new-game choices (SET.diff / mode / map) are never overwritten by a save's */
@@ -16211,7 +16545,9 @@ const tkFields = (vals, host) => [
   { key: 'from', label: '从哪开始', hint: '可以用存档开房间：队友进来后接着这个存档玩（装备按名字还给各自）', type: 'cards', modes: ['host'], options: () => [{ v: 0, label: '新开一局', sub: '用下面的难度、模式和地图' }].concat([1, 2, 3, 4, 5].map(n => { const s = loadSlot(n); return s ? { v: n, label: '存档 ' + n, sub: saveLabel(s) + (s.p && s.p.length > 1 ? ' · 双人' : '') } : null; }).filter(Boolean)), def: fromDef, change: v => { SET.hostFrom = +v || 0; saveSet(); } }, // (round 32 / 45)
   { key: 'fromNote', type: 'note', modes: ['host'], when: (m, v) => m === 'host' && fromOn(v), html: () => { const n = +(TK.setup && TK.setup.from || 0), S = n && loadSlot(n); return S ? saveSummary(n, S) : ''; } },
   { key: 'diff', label: '难度', type: 'seg', options: TK_DIFFS, when: (m, v) => !(m === 'host' && fromOn(v)), def: () => SET.diff, change: v => { SET.diff = v; saveSet(); markDiff(); } },
-  { key: 'mode', label: '模式', type: 'cards', options: tkModes, when: (m, v) => !(m === 'host' && fromOn(v)), def: () => curMode(), change: (v, o) => { SET.mode = v; SET.map = o.map = MODES[v].map; saveSet(); uiModeLbl(); tkDemo(); } },
+  { key: 'mode', label: '模式', type: 'cards', solo: 1, options: () => tkModes(false), when: (m, v) => m !== 'host', def: () => MODES[curMode()].vs ? 'siege' : curMode(), change: (v, o) => { SET.mode = v; SET.map = o.map = MODES[v].map; saveSet(); uiModeLbl(); tkDemo(); } },
+  { key: 'mode', label: '模式', hint: '最后两个是双人对战：尸王对战（一人当尸王）、角色对战（两人互打）', type: 'cards', options: () => tkModes(true), when: (m, v) => m === 'host' && !fromOn(v), def: () => curMode(), change: (v, o) => { SET.mode = v; SET.map = o.map = MODES[v].map; saveSet(); uiModeLbl(); tkDemo(); } }, /* (round 59) the versus modes only in a room */
+  { key: 'kp', label: '谁当尸王', hint: '尸王对战：另一个人当幸存者', type: 'seg', options: [{ v: 1, label: '队友' }, { v: 0, label: '房主' }], when: (m, v) => m === 'host' && !fromOn(v) && (v && v.mode || curMode()) === 'zk', def: () => SET.kp == null ? 1 : +SET.kp, change: v => { SET.kp = +v; saveSet(); } },
   { key: 'map', label: '地图', hint: '每种模式在哪张图上都能玩', type: 'cards', options: () => tkMaps((vals || TK.setup).mode || curMode()), when: (m, v) => !(m === 'host' && fromOn(v)), def: () => curMap(), change: v => { SET.map = v; saveSet(); uiModeLbl(); tkDemo(); } }
 ];
 const tkDemo = () => { if (STATE.mode === 'title' && (!W || W.demo) && MAP_ID !== curMap()) startDemo(); };
@@ -16258,7 +16594,7 @@ const TK = TitleKit.create({
   foot: '',
   start: ({ setup }) => {
     const n = newRunSlot(t => TK.toast(t, 4500)); if (!n) return; SLOT = n; // (round 27) an empty slot; never overwrites without asking
-    Object.assign(SET, { diff: setup.diff, mode: setup.mode, map: setup.map }); saveSet();
+    Object.assign(SET, { diff: setup.diff, mode: MODES[setup.mode] && !MODES[setup.mode].vs ? setup.mode : 'siege', map: setup.map }); saveSet(); /* (round 59) the versus modes need two */
     audioInit(); netLeave(); NETROLE = 'solo'; startGame((Math.random() * 1e9) | 0, [SET.name || '幸存者'], SET.diff, 0, SET.mode, SET.map);
   },
   host: ({ setup }) => { SET.hostFrom = fromOn(setup) ? +setup.from : 0; if (!SET.hostFrom) Object.assign(SET, { diff: setup.diff, mode: setup.mode, map: setup.map }); saveSet(); audioInit(); netHost(); }, // (round 32) from: 0 = a new run, n = save slot n; (round 45) a save leaves your new-game choices alone
@@ -16273,13 +16609,14 @@ const TK = TitleKit.create({
     if (k === 'diff') { SET.diff = v; markDiff(); }
     if (k === 'mode') { SET.mode = v; SET.map = MODES[v].map; }
     if (k === 'map') SET.map = v;
+    if (k === 'kp') SET.kp = +v; /* (round 59) */
     saveSet(); uiModeLbl(); sendLobby(); tkRoom();
   }
 });
 function tkRoom() {
   if (STATE.mode !== 'lobby') return;
   const host = NETROLE === 'host', hostName = host ? (SET.name || '房主') : (NET.hostName || '房主'), guest = host ? NET.guestName : (SET.name || '你');
-  const HS = host ? hostSave() : null, vals = HS ? { from: HS.n, diff: HS.S.diff, mode: HS.S.mode || 'classic', map: HS.S.map || 'town' } : host ? { from: 0, diff: SET.diff, mode: curMode(), map: curMap() } : { diff: NET.diff, mode: NET.mode || 'classic', map: NET.map || MODES[NET.mode || 'classic'].map }; /* (round 45) a room from a save shows the save's settings */
+  const HS = host ? hostSave() : null, vals = HS ? { from: HS.n, diff: HS.S.diff, mode: HS.S.mode || 'classic', map: HS.S.map || 'town' } : host ? { from: 0, diff: SET.diff, mode: curMode(), map: curMap(), kp: SET.kp == null ? 1 : +SET.kp } : { diff: NET.diff, mode: NET.mode || 'classic', map: NET.map || MODES[NET.mode || 'classic'].map, kp: NET.kp == null ? 1 : NET.kp }; /* (round 45) a room from a save shows the save's settings */
   const fromSave = HS || (!host && NET.fromLbl);
   TK.room({
     host, code: NET.code || '',
@@ -16288,7 +16625,7 @@ function tkRoom() {
       { name: hostName, sub: '房主 · 橙色', me: host, color: '#ff9a3c' },
       guest ? { name: guest, sub: '队友 · 青色', me: !host, tag: NET.ready ? '已准备' : '未准备', ok: NET.ready, color: '#4fd1c5' } : { empty: true, name: '等待队友加入', sub: '队友 · 青色' }
     ],
-    fields: tkFields(vals, host).filter(f => f.key !== 'fromNote' && (host || f.key !== 'from')).map(f => Object.assign({}, f, { label: (f.label || '') + (host ? (fromSave && f.key !== 'from' ? '（跟着存档）' : '') : '（房主决定）'), ro: f.key === 'from' ? !host : (!host || !!fromSave), when: undefined }))
+    fields: tkFields(vals, host).filter(f => f.key !== 'fromNote' && (host || f.key !== 'from') && !f.solo && (f.key !== 'kp' || vals.mode === 'zk')).map(f => Object.assign({}, f, { label: (f.label || '') + (host ? (fromSave && f.key !== 'from' ? '（跟着存档）' : '') : '（房主决定）'), ro: f.key === 'from' ? !host : (!host || !!fromSave), when: undefined }))
       .concat(fromSave ? [{ key: 'fromNote', type: 'note', html: HS ? saveSummary(HS.n, HS.S) : tkEsc(NET.fromLbl) }] : []).sort((a, b) => (a.key === 'fromNote' ? 0.5 : a.key === 'from' ? 0 : 1) - (b.key === 'fromNote' ? 0.5 : b.key === 'from' ? 0 : 1)), values: vals,
     readyBtn: !host, ready: NET.ready, startBtn: host, canStart: !!(host && NET.guestName && NET.ready), startLabel: '开始守夜'
   });
@@ -16313,7 +16650,8 @@ function tkRoom() {
 /* ---- 90_main.js ---- */
 /* ================= game start, main loop, title-screen attract mode ================= */
 let ACC = 0, LAST = 0, LASTF = 0, HUD_BUILT = false, TIPS = [];
-function startGame(seed, names, diff, me, mode, map) {
+function startGame(seed, names, diff, me, mode, map, kp) {
+  VS_KP = kp == null ? 1 : +kp; /* (round 59) 尸王对战: who plays the king */
   TIPS.forEach(clearTimeout); TIPS = [];
   mode = MODES[mode] ? mode : (MODES[SET.mode] ? SET.mode : 'siege'); setMap(map || SET.map || MODES[mode].map);
   ME = me; newWorld(seed, names, diff, mode); buildTerrain(); archTown();
@@ -16327,7 +16665,7 @@ function startGame(seed, names, diff, me, mode, map) {
   const p = W.p[ME]; CAM.tx = p.x; CAM.ty = p.y;
   uiBuildBar(); markDiff(); uiView();
   banner(MODES[W.mode].icon + ' ' + MODES[W.mode].name + ' · ' + MAPDEF.name, W.mode === 'classic' ? '撑过 ' + BAL.nights + ' 夜就能等到救援 · 完成每日任务拿奖励' : MODES[W.mode].desc, '#ffe7b0'); UI.tkv = -1;
-  const tips = W.mode === 'siege' ? (INP.touch
+  const tips = W.vs ? vsTips() : W.mode === 'siege' ? (INP.touch
     ? ['点一下丧尸选中（蓝圈），再点它一下就开火，一直打到倒下；点空地停火', '睡着的丧尸头上有「z」：摸过去用刀一刀一个，没声音', '「?」变大是它快发现你了——绕到背后或者先退开', '红色标记的楼里睡着丧尸：少开枪就不会吵醒一整屋', '清掉一栋楼会拿到图纸箱：蓝图解锁地雷、机枪塔、车', '哪里都能建：点「建造」就地封门、放木板路障', '每夜到点就天亮——找栋清理过的楼守住', '地上的弹药盒、箱子都比以前给得多']
     : ['睡着的丧尸头上有「z」：摸过去用刀（右键）一刀一个，没声音', '「?」变大是它快发现你了——绕到背后或者先退开', '红色标记的楼里睡着丧尸：少开枪就不会吵醒一整屋（弩几乎没声音）', '清掉一栋楼会拿到图纸箱：蓝图解锁地雷、机枪塔、自行车和摩托车', '哪里都能建：按 B 就地封门、放木板路障', '每夜到点就天亮——找栋清理过的楼守住', '有车以后按 T 上下车，骑着走得快但不能开枪']) : INP.touch
     ? ['出门砍树、采石，点一下「交互」搜汽车和补给箱（会自动搜完）', '点「建造」后手指指哪就盖哪：点墙顶往上叠，点墙面贴着盖，拖动一次盖一排', '上方「今日任务」点开能看到今天的 3 个任务，完成就有奖励', '进到任何建筑里，点右上「制作」就能造枪、买弹药', '楼上的矮墙可以探身开枪，天黑前回到堡垒', '丧尸成群结队地来：手雷、喷火器、榴弹专打扎堆的，红色油桶打一枪就炸']
@@ -16355,7 +16693,7 @@ function frame(now) {
       readInput(dt);
       if (!STATE.paused) {
         if (NETROLE === 'guest') {
-          const n = Math.ceil(dt / (1 / 60)); for (let k = 0; k < n; k++) stepMove(W.p[ME], dt / n);
+          const n = Math.ceil(dt / (1 / 60)), me0 = W.p[ME]; for (let k = 0; k < n; k++) { if (me0.zk) kingMove(me0, dt / n); else stepMove(me0, dt / n); } /* (round 59) the king moves itself too */
           for (const p of W.p) { p.rx = p.x; p.ry = p.y; p.rz = p.z; p.rjz = p.jz || 0; if (p !== W.p[ME]) vehJoltVis(p, dt); } /* (round 49) */
           guestPredictFire(dt); guestNetTick(dt);
         } else {
@@ -16403,7 +16741,7 @@ const b64e = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s +
 const b64d = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 const hpPack = f => { const u = new Uint16Array(f.length); for (let i = 0; i < f.length; i++) u[i] = Math.max(0, Math.min(65535, Math.round(f[i]))); return new Uint8Array(u.buffer); };
 const hpUnpack = (u8, f) => { const u = new Uint16Array(u8.buffer, u8.byteOffset, f.length); for (let i = 0; i < f.length; i++) f[i] = u[i]; };
-function canSave() { return W && !W.demo && !W.over && STATE.mode === 'play' && NETROLE !== 'guest'; }
+function canSave() { return W && !W.demo && !W.over && !W.vs && STATE.mode === 'play' && NETROLE !== 'guest'; } /* (round 59) a versus match isn't saved */
 function saveGame(quiet, share) {
   if (!canSave()) return false;
   { const me = W.p[ME]; if (me && (me.down || me.dead) && !W.p.some(q => q && !q.gone && !q.down && !q.dead && q !== me && NETROLE !== 'solo')) { if (!quiet) toast('倒地 / 阵亡时不存档：上一次的存档留着，可以读回去', '#ffd27a'); return false; } } /* (round 51) */ if (!W.rid) W.rid = ((Math.random() * 2 ** 31) >>> 0).toString(36) + Date.now().toString(36); /* (round 45) a run id: the teammate's copy of this run goes back into the same slot */

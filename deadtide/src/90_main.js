@@ -1,6 +1,7 @@
 /* ================= game start, main loop, title-screen attract mode ================= */
 let ACC = 0, LAST = 0, LASTF = 0, HUD_BUILT = false, TIPS = [];
-function startGame(seed, names, diff, me, mode, map) {
+function startGame(seed, names, diff, me, mode, map, kp) {
+  VS_KP = kp == null ? 1 : +kp; /* (round 59) 尸王对战: who plays the king */
   TIPS.forEach(clearTimeout); TIPS = [];
   mode = MODES[mode] ? mode : (MODES[SET.mode] ? SET.mode : 'siege'); setMap(map || SET.map || MODES[mode].map);
   ME = me; newWorld(seed, names, diff, mode); buildTerrain(); archTown();
@@ -14,7 +15,7 @@ function startGame(seed, names, diff, me, mode, map) {
   const p = W.p[ME]; CAM.tx = p.x; CAM.ty = p.y;
   uiBuildBar(); markDiff(); uiView();
   banner(MODES[W.mode].icon + ' ' + MODES[W.mode].name + ' · ' + MAPDEF.name, W.mode === 'classic' ? '撑过 ' + BAL.nights + ' 夜就能等到救援 · 完成每日任务拿奖励' : MODES[W.mode].desc, '#ffe7b0'); UI.tkv = -1;
-  const tips = W.mode === 'siege' ? (INP.touch
+  const tips = W.vs ? vsTips() : W.mode === 'siege' ? (INP.touch
     ? ['点一下丧尸选中（蓝圈），再点它一下就开火，一直打到倒下；点空地停火', '睡着的丧尸头上有「z」：摸过去用刀一刀一个，没声音', '「?」变大是它快发现你了——绕到背后或者先退开', '红色标记的楼里睡着丧尸：少开枪就不会吵醒一整屋', '清掉一栋楼会拿到图纸箱：蓝图解锁地雷、机枪塔、车', '哪里都能建：点「建造」就地封门、放木板路障', '每夜到点就天亮——找栋清理过的楼守住', '地上的弹药盒、箱子都比以前给得多']
     : ['睡着的丧尸头上有「z」：摸过去用刀（右键）一刀一个，没声音', '「?」变大是它快发现你了——绕到背后或者先退开', '红色标记的楼里睡着丧尸：少开枪就不会吵醒一整屋（弩几乎没声音）', '清掉一栋楼会拿到图纸箱：蓝图解锁地雷、机枪塔、自行车和摩托车', '哪里都能建：按 B 就地封门、放木板路障', '每夜到点就天亮——找栋清理过的楼守住', '有车以后按 T 上下车，骑着走得快但不能开枪']) : INP.touch
     ? ['出门砍树、采石，点一下「交互」搜汽车和补给箱（会自动搜完）', '点「建造」后手指指哪就盖哪：点墙顶往上叠，点墙面贴着盖，拖动一次盖一排', '上方「今日任务」点开能看到今天的 3 个任务，完成就有奖励', '进到任何建筑里，点右上「制作」就能造枪、买弹药', '楼上的矮墙可以探身开枪，天黑前回到堡垒', '丧尸成群结队地来：手雷、喷火器、榴弹专打扎堆的，红色油桶打一枪就炸']
@@ -42,7 +43,7 @@ function frame(now) {
       readInput(dt);
       if (!STATE.paused) {
         if (NETROLE === 'guest') {
-          const n = Math.ceil(dt / (1 / 60)); for (let k = 0; k < n; k++) stepMove(W.p[ME], dt / n);
+          const n = Math.ceil(dt / (1 / 60)), me0 = W.p[ME]; for (let k = 0; k < n; k++) { if (me0.zk) kingMove(me0, dt / n); else stepMove(me0, dt / n); } /* (round 59) the king moves itself too */
           for (const p of W.p) { p.rx = p.x; p.ry = p.y; p.rz = p.z; p.rjz = p.jz || 0; if (p !== W.p[ME]) vehJoltVis(p, dt); } /* (round 49) */
           guestPredictFire(dt); guestNetTick(dt);
         } else {

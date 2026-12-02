@@ -22,7 +22,7 @@ const b64e = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s +
 const b64d = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 const hpPack = f => { const u = new Uint16Array(f.length); for (let i = 0; i < f.length; i++) u[i] = Math.max(0, Math.min(65535, Math.round(f[i]))); return new Uint8Array(u.buffer); };
 const hpUnpack = (u8, f) => { const u = new Uint16Array(u8.buffer, u8.byteOffset, f.length); for (let i = 0; i < f.length; i++) f[i] = u[i]; };
-function canSave() { return W && !W.demo && !W.over && STATE.mode === 'play' && NETROLE !== 'guest'; }
+function canSave() { return W && !W.demo && !W.over && !W.vs && STATE.mode === 'play' && NETROLE !== 'guest'; } /* (round 59) a versus match isn't saved */
 function saveGame(quiet, share) {
   if (!canSave()) return false;
   { const me = W.p[ME]; if (me && (me.down || me.dead) && !W.p.some(q => q && !q.gone && !q.down && !q.dead && q !== me && NETROLE !== 'solo')) { if (!quiet) toast('倒地 / 阵亡时不存档：上一次的存档留着，可以读回去', '#ffd27a'); return false; } } /* (round 51) */ if (!W.rid) W.rid = ((Math.random() * 2 ** 31) >>> 0).toString(36) + Date.now().toString(36); /* (round 45) a run id: the teammate's copy of this run goes back into the same slot */

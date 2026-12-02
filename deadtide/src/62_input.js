@@ -18,6 +18,7 @@ function act(a, v) {
 }
 function toggleBuild(v) {
   const me = W.p[ME]; if (me.down || me.dead) return;
+  if ((W.vs === 'duel' || me.zk) && v !== false && !me.build) { toast(me.zk ? '尸王不能建造' : '对战模式不能建造'); return; } /* (round 59) */
   UI.lastG = -1; const on = v == null ? !me.build : v; if (on && me.ride) { act('ride'); me.ride = false; } me.build = on; if (!on) me.demo = false; else me.sdir = screenUpDir();
   act('mode', on ? 1 : 0); uiBuildBar(); UI.keysK = ''; uiKeys(me); sfx('click');
 }
@@ -65,7 +66,7 @@ function doBash() {
   const me = W.p[ME]; if ((me.knCD || 0) > performance.now()) return;
   me.knCD = performance.now() + BAL.bashCD * 1000;
   let f = Math.hypot(me.inp.mx, me.inp.my) > 0.3 && INP.touch ? Math.atan2(me.inp.my, me.inp.mx) : me.aim;
-  if (INP.touch) { let bd = BAL.bashR + 0.8; for (const z of W.zs) { if (z.hp <= 0 || z.hidden || Math.abs(z.z - me.z) > 0.9) continue; const d = Math.hypot(z.x - me.x, z.y - me.y); if (d < bd) { bd = d; f = Math.atan2(z.y - me.y, z.x - me.x); } } } // on touch: turn to the nearest one
+  if (INP.touch) { let bd = BAL.bashR + 0.8; for (const z of tgtZs()) { if (z.hp <= 0 || z.hidden || Math.abs(z.z - me.z) > 0.9) continue; const d = Math.hypot(z.x - me.x, z.y - me.y); if (d < bd) { bd = d; f = Math.atan2(z.y - me.y, z.x - me.x); } } } // on touch: turn to the nearest one
   me.aim = f; INP.aimT = 0.3; me.knT = 0.3; act('knife', { a: +f.toFixed(3) });
 }
 // knife: find the zombie, turn to it, lunge into reach and slash; the host settles the damage
@@ -130,6 +131,7 @@ function onKeyPress(k) {
   if (panelOpen()) { if (k === 'f' || k === 'c') closeCraft(); if (k === 'i') closeKit(); return; }
   if (W.over) return;
   const me = W.p[ME];
+  if (me.zk) { const n = '1234'.indexOf(k); if (n >= 0) return zkSkill(n); if (k === 'r') return zkSkill(0); return; } /* (round 59) the king: four skills, nothing else */
   if (k === 'b') return toggleBuild();
   if (me.build) {
     const n = '123456789'.indexOf(k); if (n >= 0 && ITEMS[n]) return selItem(n);
@@ -519,7 +521,7 @@ bindBtn('tBuild', () => inGame() && toggleBuild());
 bindBtn('tHelp', () => { document.body.classList.toggle('guide'); sfx('click'); });
 document.addEventListener('pointerdown', e => { if (document.body.classList.contains('guide') && e.target.id !== 'tHelp') document.body.classList.remove('guide'); }, true);
 bindBtn('tCraft', () => inGame() && openCraft());
-bindBtn('tKit', () => inGame() && openKit()); /* (round 57) its own key on touch (it was only in the weapon wheel) */
+bindBtn('tKit', () => inGame() && openKit()); for (let n = 0; n < 4; n++) bindBtn('zk' + n, () => inGame() && zkSkill(n)); /* (round 59) the king's skill keys */ /* (round 57) its own key on touch (it was only in the weapon wheel) */
 bindBtn('vZin', () => camZoom(0.8)); bindBtn('vZout', () => camZoom(1.25));
 bindBtn('vRl', () => camRot(-1)); bindBtn('vRr', () => camRot(1));
 bindBtn('vUp', () => viewStep(1)); bindBtn('vDn', () => viewStep(-1)); bindBtn('vAuto', () => viewAuto());
@@ -527,12 +529,12 @@ bindBtn('vUp', () => viewStep(1)); bindBtn('vDn', () => viewStep(-1)); bindBtn('
 /* ---------- per-frame: fold devices into the local player's input ---------- */
 // touch auto-aim: best zombie in range and in sight; `any` = whole circle (fire button held), else a ~22° cone along the drag.
 // Close zombies (< 2.5) win, and the current target is kept unless another is clearly better, so the aim doesn't flicker.
-const zAlive = z => z && z.hp > 0 && W.zs.includes(z);
+const zAlive = z => z && z.hp > 0 && aimZs().includes(z);
 function touchAutoAim(me, dirx, diry, any, cur) {
   const [sx, sy, sz] = shoulder(me); let best = null, bs = 1e9, cs = 1e9;
   const AS = assistLv(), wi = me.down ? 0 : me.wpn, range = WPN[wi].range * AS.range, a0 = Math.atan2(diry, dirx), vl = viewL();
   if (!AS.range) return { x: sx + dirx * 6, y: sy + diry * 6, z: sz, auto: 1 };
-  for (const z of W.zs) {
+  for (const z of aimZs()) { /* (round 59) a duel: the other player; the king: the survivors */
     if (z.hp <= 0 || z.hidden || z.L > vl || lcHide(Math.floor(z.x), Math.floor(z.y), z.L) || !zSeen(z)) continue; /* (round 39) never lock on to a zombie you can't see (at night it turned you toward the dark) */
     const dx = z.x - sx, dy = z.y - sy, d = Math.hypot(dx, dy); if (d > range || d < 0.2) continue;
     const da = Math.abs(angDiff(a0, Math.atan2(dy, dx))); if (!any && da > 0.38) continue;
@@ -564,6 +566,7 @@ function drawReticle(me, pt, show, px0, py0) {
   $('rtTag').textContent = rl > 0 ? '换弹' : me.mag[wi] === 0 ? '没子弹 R' : head ? '爆头' : (INP.touch && px0 != null ? '按射击开火' : '');
 }
 function readInput(dt) {
+  vsAimTick(); /* (round 59) */
   const me = W.p[ME], I = me.inp, blocked = panelOpen() || W.over || STATE.paused;
   const [fx, fy] = camFwd(), [rx, ry] = camRight();
   INP.nadePt = INP.nadeAim && !blocked ? nadeAimPt(me) : null;                              // (round 23) grenade landing ring
@@ -638,7 +641,7 @@ function readInput(dt) {
     if (!me.build || !BUILD_HOVER || !BUILD_HOVER.t) BUILD_HOVER = me.build ? BUILD_HOVER : null;
   }
   if (blocked) I.fire = 0;
-  if (!blocked && !me.build && (KD('v') || INP.knHeld || (usingMouse && INP.mR))) doKnife(); // right mouse button / V / the 刀 button; hold to keep slashing
+  if (!blocked && !me.build && !me.zk && (KD('v') || INP.knHeld || (usingMouse && INP.mR))) doKnife(); // right mouse button / V / the 刀 button; hold to keep slashing
   if (me.knT > 0 && zAlive(me.knZ)) me.aim = Math.atan2(me.knZ.y - me.y, me.knZ.x - me.x); // face what you're cutting
   INP.lockShow = !blocked && !me.build && !me.dead && me.aimPt && zAlive(me.aimPt.zb) && (usingMouse || I.fire || INP.tAim.id != null || INP.aim.id != null || (INP.markShow && me.aimPt.zb === INP.markShow)) ? me.aimPt : null;
   if (usingMouse) { I.auto = 0; INP.lockAcq = 1; }

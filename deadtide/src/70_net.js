@@ -58,27 +58,27 @@ function hostRecv(m) {
   if (m.t === 'i') {
     if (m.n < (p.inSeq || 0)) return; p.inSeq = m.n;
     p.jz = m.jz || 0; p.c6 = !!m.c6; if (m.bn != null) p.blN = m.bn; /* (round 57) the guest's jump / wall-crawl height and blinks */
-    if (!p.dead) { p.x = m.x; p.y = m.y; p.L = m.l; p.vx = m.vx; p.vy = m.vy; p.z = airborne(p) && m.fz ? m.fz : inAirZ(p) != null ? inAirZ(p) : surfZ(p.x, p.y, p.L); }
+    if (!p.dead && !(p._tpT > W.t && Math.hypot(m.x - p.x, m.y - p.y) > 2)) { p.x = m.x; p.y = m.y; p.L = m.l; p.vx = m.vx; p.vy = m.vy; p.z = airborne(p) && m.fz ? m.fz : inAirZ(p) != null ? inAirZ(p) : surfZ(p.x, p.y, p.L); }
     p.aim = m.a; p.anim = m.an; p.sel = m.sel || 1; p.aimPt = m.ap ? { x: m.ap[0], y: m.ap[1], z: m.ap[2], auto: m.ap[3] ? 1 : 0 } : null; /* (round 36k) auto = the guest's touch auto-aim picked it */
     p.inp.fire = m.f; p.inp.use = m.u; p.build = !!m.b; p.inp.auto = m.au || 0;
   } else if (m.t === 'act') doAct(p, m.a, m.v);
 }
 function guestGone() {
   NET.gctl = null; NET.gsnap = null; NET.guestName = ''; NET.ready = false;
-  if (STATE.mode === 'play' && W && W.p[1]) { W.p[1].gone = true; W.p[1].down = false; uiMsg('队友断开了连接，你可以继续单人守夜', '#ff6b5a'); }
+  if (STATE.mode === 'play' && W && W.p[1]) { W.p[1].gone = true; W.p[1].down = false; uiMsg(W.vs ? '对手断开了连接' : '队友断开了连接，你可以继续单人守夜', '#ff6b5a'); if (W.vs && !W.over) endGame(W.vs === 'zk' && W.kp === 0 ? 'lose' : 'win', '对手断开了连接', 0); } /* (round 59) */
   lobbyUI();
 }
 function sendLobby() { const n = SET.hostFrom || 0, S = n ? loadSlot(n) : null; /* (round 45) a room from a save: the teammate sees the save's settings */
-  netSendCtl({ t: 'lobby', v: BUILD_TAG, ready: NET.ready, host: SET.name || '房主', code: NET.code, diff: S ? S.diff : SET.diff, mode: S ? S.mode || 'classic' : SET.mode || 'classic', map: S ? S.map || 'town' : SET.map || '', fromLbl: S ? '房主用存档开的房间：' + saveLabel(S) + (S.p && S.p.some(q => q && q.name === NET.guestName) ? '。你在这个存档里的装备会还给你' : '') : '' }); }
+  netSendCtl({ t: 'lobby', v: BUILD_TAG, ready: NET.ready, host: SET.name || '房主', code: NET.code, diff: S ? S.diff : SET.diff, kp: SET.kp == null ? 1 : +SET.kp, mode: S ? S.mode || 'classic' : SET.mode || 'classic', map: S ? S.map || 'town' : SET.map || '', fromLbl: S ? '房主用存档开的房间：' + saveLabel(S) + (S.p && S.p.some(q => q && q.name === NET.guestName) ? '。你在这个存档里的装备会还给你' : '') : '' }); }
 function hostStart() {
   if (!NET.gctl || !NET.gctl.open) return;
   const S = SET.hostFrom ? loadSlot(SET.hostFrom) : null; // (round 32) open the room from a save
   if (S) return hostFromSave(S, SET.hostFrom);
-  const n = newRunSlot(t => (typeof TK !== 'undefined' ? TK.toast(t, 4500) : titleStatus(t))); if (!n) return; SLOT = n; // (round 27) the host saves into an empty slot
+  if (!(MODES[SET.mode] && MODES[SET.mode].vs)) { const n = newRunSlot(t => (typeof TK !== 'undefined' ? TK.toast(t, 4500) : titleStatus(t))); if (!n) return; SLOT = n; } // (round 27) the host saves into an empty slot; (round 59) a versus match isn't saved
   const seed = (Math.random() * 1e9) | 0, names = [SET.name || '房主', NET.guestName || '队友'];
   const mode = MODES[SET.mode] ? SET.mode : 'classic', map = MAPS[SET.map] ? SET.map : MODES[mode].map;
-  netSendCtl({ t: 'start', seed, names, diff: SET.diff, mode, map }); NET.obv = NET.tkv = -1; /* (round 45) leftovers from the last game could match and hold back the objective / tasks */
-  startGame(seed, names, SET.diff, 0, mode, map); verWarn();
+  const kp = SET.kp == null ? 1 : +SET.kp; netSendCtl({ t: 'start', seed, names, diff: SET.diff, mode, map, kp }); NET.obv = NET.tkv = -1; /* (round 45) leftovers from the last game could match and hold back the objective / tasks */
+  startGame(seed, names, SET.diff, 0, mode, map, kp); verWarn();
 }
 // (round 32) co-op from a save: same seed / mode / map / difficulty, the host loads it, the teammate gets the built world and their saved gear back (or starts fresh next to the host)
 function hostFromSave(S, n) {
@@ -137,8 +137,8 @@ function guestRecv(m) {
   switch (m.t) {
     case 'busy': titleStatus('房间已满或已经开始'); netLeave(); showScreen('title'); return;
     case 'bye': hostGone(); return;
-    case 'lobby': NET.peerV = m.v || '旧版本'; NET.fromLbl = m.fromLbl || ''; NET.ready = m.ready; NET.hostName = m.host; NET.diff = m.diff; NET.mode = m.mode; NET.map = m.map; lobbyUI(); return;
-    case 'start': startGame(m.seed, m.names, m.diff, 1, m.mode, m.map); verWarn(); return;
+    case 'lobby': NET.peerV = m.v || '旧版本'; NET.fromLbl = m.fromLbl || ''; NET.ready = m.ready; NET.hostName = m.host; NET.diff = m.diff; NET.mode = m.mode; NET.map = m.map; NET.kp = m.kp == null ? 1 : m.kp; lobbyUI(); return;
+    case 'start': startGame(m.seed, m.names, m.diff, 1, m.mode, m.map, m.kp); verWarn(); return;
     case 'wsync': if (W) { applyWorld(m.g, !!m.leg); W.srch = new Set(m.srch || []); const me = W.p[ME]; if (me && m.me) { me.x = m.me[0]; me.y = m.me[1]; me.L = m.me[2]; me.z = surfZ(me.x, me.y, me.L); me.zv = me.z; CAM.tx = me.x; CAM.ty = me.y; } banner('继续存档', m.label || '', '#ffe7b0'); } return; // (round 32) the host opened the room from a save
     case 'toLobby': backToLobby(); return;
     case 'savecopy': keepSaveCopy(m.S); return; /* (round 45) */
@@ -189,6 +189,7 @@ function guestNetTick(dt) {
   if (W.stabDirty) { W.stabDirty = false; recomputeStab(); }
   for (const p of W.p) if (p.i !== ME && p.tx != null) { const k = Math.min(1, dt * 14); p.x = lerp(p.x, p.tx + p.vx * 0.03, k); p.y = lerp(p.y, p.ty + p.vy * 0.03, k); p.z = airborne(p) && p.fz ? lerp(p.z || p.fz, p.fz, k) : inAirZ(p) != null ? inAirZ(p) : surfZ(p.x, p.y, p.L); }
   for (const z of W.zs) { z.anim += dt; z.hitT -= dt; z.atk -= dt; if (z.tx != null) { const k = Math.min(1, dt * 10); z.x = lerp(z.x, z.tx, k); z.y = lerp(z.y, z.ty, k); z.z = lerp(z.z, z.tz, k); } }
+  if (zkMe()) { const z = zkKing(), me = W.p[ME]; if (z) { z.x = z.tx = me.x; z.y = z.ty = me.y; z.L = me.L; z.z = z.tz = surfZ(me.x, me.y, me.L) + (me.jz || 0); z.face = me.aim; } } /* (round 59) your own king: where you moved it */
   for (const b of W.proj) { b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.vz -= 12 * dt; }
   NET.iT -= dt;
   if (NET.iT <= 0) {
@@ -197,7 +198,7 @@ function guestNetTick(dt) {
   }
 }
 function guestPredictFire(dt) {
-  const p = W.p[ME]; if (!p.lfW) p.lfW = WPN.map(() => 0); for (let k = 0; k < NW; k++) p.lfW[k] -= dt;
+  const p = W.p[ME]; if (p.zk) return; /* (round 59) */ if (!p.lfW) p.lfW = WPN.map(() => 0); for (let k = 0; k < NW; k++) p.lfW[k] -= dt;
   if (p.reloadVis > 0) p.reloadVis -= dt;
   const wi = p.down ? 0 : p.wpn, w = WPN[wi];
   if (!p.inp.fire || p.build || p.dead || p.lfW[p.down ? 0 : p.wpn] > 0 || p.reloadT > 0 || p.reloadVis > 0 || p.medT > 0 || p.mag[wi] <= 0) return;
@@ -210,7 +211,7 @@ function guestPredictFire(dt) {
     const yw = yaw + (Math.random() - 0.5) * 2 * w.spread, pt = pitch + (Math.random() - 0.5) * w.spread;
     const dx = Math.cos(pt) * Math.cos(yw), dy = Math.cos(pt) * Math.sin(yw), dz = Math.sin(pt);
     const wall = rayWorld(sx, sy, sz, dx, dy, dz, w.range, { lean: LEAN }); let d = wall.d, hz = 0;
-    if (!w.pierce) for (const z of W.zs) { const e = rayBox(sx, sy, sz, dx, dy, dz, z.x - z.r, z.y - z.r, z.z, z.r * 2, z.r * 2, z.h, d); if (e >= 0 && e < d) { d = e; hz = 1; } }
+    if (!w.pierce) for (const z of aimZs()) { const e = rayBox(sx, sy, sz, dx, dy, dz, z.x - z.r, z.y - z.r, z.z, z.r * 2, z.r * 2, z.h, d); if (e >= 0 && e < d) { d = e; hz = 1; } }
     ends.push([sx + dx * d, sy + dy * d, sz + dz * d, !hz && wall.i >= 0 ? 1 : 0]);
   }
   shotFx(ME, wi, ends);
