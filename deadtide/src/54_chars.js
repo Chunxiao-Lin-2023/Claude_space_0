@@ -195,7 +195,7 @@ function rigZombie(z, corpse, dt, dk) {
   zput('head', head, hs, hs, hs, skin);
   if (z.k === 'zking') zput('crown', head, hs * 1.05, hs * 1.05, hs * 1.05, hit ? '#fff2c0' : '#e8b53a'); /* (round 59) */
   zput('jaw', J(ZM[9], head, 0.02 * hs, 0.05 * hs, 0, 0, 0, -jaw), hs, hs, hs, skin);
-  const ec = z.rage > 0 || z.rageF ? '#ff2a1a' : ZEYE[z.k] || (ZT[z.k] && ZT[z.k].elite && ZT[z.k].elite.col) || '#ffd36a';
+  const ec = z.kbT > W.t || z.kbF ? '#d27aff' /* (round 68) 狂化 */ : z.rage > 0 || z.rageF ? '#ff2a1a' : ZEYE[z.k] || (ZT[z.k] && ZT[z.k].elite && ZT[z.k].elite.col) || '#ffd36a';
   if (zk === 'screamer') zput('limb', J(ZM[11], tor, 0.03, TH * 0.97 + 0.12, 0, 0, 0, Math.PI - hPitch * 0.5), 0.035, 0.13, 0.035, skin); // the long neck
   if (zk === 'armored') zput('helmet', head, hs, hs, hs, white('#2a3442'));
   if (zk === 'armored' && !corpse) zput('shield', J(ZM[15], tor, 0.24, TH * 0.62, -0.08, 0, 0.15, hunch - flinch), 1, 1, 1, white('#3a4656')); // riot shield held upright in front
@@ -277,7 +277,7 @@ function rigDog(z, corpse, dt) {
   zput('jaw', J(ZM[6], head, 0.07, 0.05, 0, 0, 0, 0), 2.1, 1.6, 0.8, fur);                    // snout
   zput('jaw', J(ZM[7], head, 0.07, 0.02, 0, 0, 0, -(atk ? 0.6 : 0.2)), 1.9, 1.2, 0.7, raw);    // open jaw
   zput('limb', J(ZM[8], head, -0.03, 0.15, -0.05, -0.3, 0, -0.2), 0.02, 0.09, 0.03, fur); zput('limb', J(ZM[9], head, -0.03, 0.15, 0.05, 0.3, 0, -0.2), 0.02, 0.09, 0.03, fur); // ears
-  if (!corpse) { zput('eye', J(ZM[10], head, -0.02, -0.03, 0, 0, 0, 0), 0.8, 0.7, 1.1, z.rage > 0 || z.rageF ? '#ff2a1a' : ZEYE.dog); zput('glow', ZM[10], 0.8, 0.7, 1.1, ZEYE.dog); }
+  if (!corpse) { zput('eye', J(ZM[10], head, -0.02, -0.03, 0, 0, 0, 0), 0.8, 0.7, 1.1, z.kbT > W.t || z.kbF ? '#d27aff' : z.rage > 0 || z.rageF ? '#ff2a1a' : ZEYE.dog); zput('glow', ZM[10], 0.8, 0.7, 1.1, ZEYE.dog); }
   zput('limb', J(ZM[11], R0, -0.22, 0.38 + bob, 0, Math.sin(t * 9 + sd) * 0.4, 0, -2.2), 0.025, 0.2, 0.025, fur); // tail
 }
 

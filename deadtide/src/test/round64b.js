@@ -63,7 +63,7 @@ const { chromium } = require('playwright');
   check('狂奔冲锋 is faster than a motorbike, reaches a rider 12 away within a second and throws them off', r.chg.spd > r.chg.moto && r.chg.tHit > 0 && r.chg.tHit < 1.1 && r.chg.off, JSON.stringify(r.chg));
   check('追猎尸犬 runs down a survivor 15 away by itself and leaves a slowing pool', r.hound.t > 0 && r.hound.t < 6 && r.hound.slow > 0, JSON.stringify(r.hound));
   check('the king\'s zombies grab a moving motorbike (it slows) and bite', r.grab.sw && r.grab.bit > 0, JSON.stringify(r.grab));
-  check('at night cooldowns ×0.6 (尸链 5 → 3 s)', Math.abs(r.cdNight - 3) < 0.05, r.cdNight);
+  check('at night cooldowns ×0.6 (尸链 6 → 3.6 s, round 68)', Math.abs(r.cdNight - 3.58) < 0.05, r.cdNight);
   check('腐沼: the survivor in it is slowed and hurt', r.swamp.inSw && r.swamp.hurt > 0, JSON.stringify(r.swamp));
   check('隐身: not seen beyond 5 cells; a hit shows it; 护盾 takes 80% off', r.cloak.ckOn && !r.cloak.seenFar && r.cloak.shown && Math.abs(r.shield - 0.2) < 0.03, JSON.stringify({ c: r.cloak, s: r.shield }));
   check('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '));

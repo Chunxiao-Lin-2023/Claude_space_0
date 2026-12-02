@@ -33,7 +33,7 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   // skill 1: a horde round the king, 尸气 spent
   const q1 = await H.evaluate(() => W.obj.zq); await G.keyboard.press('1'); await simWait(H, 0.6);
   const h1 = await H.evaluate(() => ({ n: W.zs.filter(z => z.kmin && z.hp > 0).length, q: W.obj.zq, ce: W.obj.ce[0] - W.t }));
-  check('1 召唤尸群: a horde comes up round the king and 20 尸气 is spent', h1.n >= 3 && h1.q < q1 - 15 && h1.ce > 0, JSON.stringify({ q1, h1 }));
+  check('1 召唤尸群: a horde comes up round the king and the cooldown is charged (round 68: no 尸气)', h1.n >= 3 && h1.ce > 5, JSON.stringify({ q1, h1 }));
   // (round 65) skill 2: 腐沼 where the king aims; the survivor standing in it is slowed and hurt
   await H.evaluate(() => { W.obj.zq = 150; objChanged(); const z = W.zs.find(z => z.ctl === 1), s = W.p[0]; s.x = z.x + 8; s.y = z.y; s.L = z.L; s.z = surfZ(s.x, s.y, s.L); s.hp = 100; s.invT = 0; }); await simWait(H, 0.4);
   await G.evaluate(() => { window.__dbg.aimAt = () => { const s = W.p[0]; return { x: s.x, y: s.y, z: s.z + 1 }; }; }); await G.keyboard.press('2'); await simWait(H, 1.2);

@@ -120,7 +120,7 @@ addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCas
 addEventListener('blur', () => { INP.keys = {}; INP.mL = INP.mR = false; });
 function onKeyPress(k) {
   if (STATE.mode !== 'play' || !W) { if (k === 'Enter' && STATE.mode === 'title') $('soloBtn').click(); return; }
-  if (typeof zkMe === 'function' && zkMe() && !W.over && !panelOpen()) { if (k === 'z') return camRot(-1); if (k === 'c') return camRot(1); let n = '1234567'.indexOf(k); if (n < 0) n = ZK_KEYS.indexOf(k); if (n >= 0 && k) return zkSkill(n, 'down'); } /* (round 66) the king: Q E Space R F Shift (right mouse = 尸链), 1–7 still work; the camera turns on Z / C */
+  if (typeof zkMe === 'function' && zkMe() && !W.over && !panelOpen()) { if (k === 'z') return camRot(-1); if (k === 'c') return camRot(1); let n = '12345678'.indexOf(k); if (n < 0) n = ZK_KEYS.indexOf(k); if (n >= 0 && k) return zkSkill(n, 'down'); } /* (round 66) the king: Q E Space R F Shift (right mouse = 尸链), 1–8 still work, (round 68) G 狂化; the camera turns on Z / C */
   if (k === 'q') return camRot(-1);
   if (k === 'e') return camRot(1);
   if (k === '=' || k === '+') return camZoom(0.85);

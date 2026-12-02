@@ -1074,3 +1074,32 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
   - −10% speed a stack (`zkSlowP` in `stepMove`), up to 4, for 4 s. No extra damage.
   - Event `kpsn` keeps the survivor's screen in step; their HUD shows it.
 - Test: `round67.js` (wave and guard counts, guards stay round the king, 100 at night → 40 to the king / 60 to guards, 尸毒 ×3 → ×0.7). `round60` caps updated.
+
+## Round 68 — no 尸气; fewer, stronger summons; 尸潮狂化
+- (The user: fewer summoned zombies but stronger; a skill that buffs every zombie on the king's screen; drop 尸气, cooldowns only.)
+- **尸气 removed**:
+  - `O.zq`, its regen, the dusk bonus, +4 per claw hit, the −20% on death, the HUD bar (`#zkQ`) and every skill's cost `c` are gone. Skills check only `O.ce[n]`.
+  - The king's HUD bar now shows its own health; buttons read 「就绪」 when ready.
+- **Cooldowns** (night ×0.6 as before):
+  - 召唤 4 → 14 s
+  - 腐沼 12 → 14 s
+  - 尸链 5 → 6 s
+  - 冲锋 6 → 7 s
+  - 尸遁 14 → 15 s
+  - 隐身 16 → 18 s
+  - 护盾 18 → 20 s
+- **Summon: fewer, stronger** (`VS.zk.wave`, `VS.zk.guard`):
+  - Wave size: 10 + 2n → 4 + n by day; 16 + 3n → 6 + 2n at night.
+  - Wave zombies: health ×(2 + 0.25n), speed ×1.15. Bites 1.5 → 2 (×1.3 at night, as before).
+  - The night-2+ elite: health ×1.5.
+  - 尸卫: 6 + n / 8 + 2n → 3 + n / 4 + n per summon. Most alive at once: 10 + 2n → 5 + n. Health ×1.5 → ×3. Damage share unchanged (50% by day, 60% at night).
+  - Caps: day 30 → 16, first day 20 → 10, night 60 + 6n → 30 + 4n.
+  - Summoning no longer enrages nearby zombies at night; 狂化 does that now.
+- **尸潮狂化** (`VS.zk.sk[7]`; key G or 8; touch button 8):
+  - Hits every zombie within 26 of the king except the king itself and duel stand-ins. Sleepers wake.
+  - For 8 s (10 at night) they are enraged, ×1.3 speed, deal ×1.5 damage and take ×0.6. Buffs are tracked with `z.kbT`.
+  - Cooldown 22 s. With nothing in range it is refused and the cooldown isn't charged.
+  - Snapshot bit 17 (`kbF`) syncs the buff; buffed zombies' eyes glow purple.
+- Tests:
+  - New `round68.js`: no costs and 8 skills; back-to-back casts; 狂化 range, wake, duration and cooldown; ×0.6 taken, ×1.5 dealt, ≈×1.3 speed; refused when nothing is in range.
+  - Updated: `round59` (summon check), `round60` (caps 10 / 34), `round66` (G / 8 keys, 8 labels), `round67` (night-2 wave 10 at ×2.5 health; 6 guards at ×3), `soak61` (8 skills).

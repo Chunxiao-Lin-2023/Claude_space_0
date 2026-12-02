@@ -25,7 +25,7 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   await room('zk', { kp: 1 });
   const kz = () => W.zs.find(z => z.ctl === 1 && z.hp > 0);
   const a1 = await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1), s = W.p[0]; const h0 = z.hp; z.hp = z.max; const b = z.hp; hurtZombie(z, 100, s); const day = b - z.hp; return { day, cap0: zkCap(), max: z.max, want: Math.round((VS.zk.hp + VS.zk.hpN * W.night) * (1 + VS.zk.hpGear * gearG())) }; });
-  check('Z2/Z3 a survivor\'s 100 hits the king for 120 by day; Z1 king HP = (3500 + 400n) × (1 + 0.5 × armour pressure); Z7 day-1 summon cap 20 (round 67; was 8)', Math.abs(a1.day - 120) < 0.5 && a1.max === a1.want && a1.cap0 === 20, JSON.stringify(a1));
+  check('Z2/Z3 a survivor\'s 100 hits the king for 120 by day; Z1 king HP = (3500 + 400n) × (1 + 0.5 × armour pressure); Z7 day-1 summon cap 10 (round 68; was 20)', Math.abs(a1.day - 120) < 0.5 && a1.max === a1.want && a1.cap0 === 10, JSON.stringify(a1));
   await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1); z.hp = z.max * 0.5; }); await simWait(H, 7.5);
   const a2 = await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1); return z.hp / z.max; });
   check('Z10 the king heals 2%/s after 6 s untouched', a2 > 0.52 && a2 < 0.6, a2.toFixed(3));
@@ -61,7 +61,7 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   await H.evaluate(() => { W.clock = 0.1; }); await H.waitForFunction(() => W.phase === 'night', null, { timeout: 30000 }); await simWait(H, 1.2);
   const n1 = await H.evaluate(() => ({ rv: W.obj.rv[1], cap: zkCap() })), gs = await G.evaluate(() => { const me = W.p[ME]; me.inp = me.inp || {}; return W.phase; });
   await H.evaluate(() => { hurtZombie(W.zs.find(z => z.ctl === 1), 1e7, W.p[0]); }); await simWait(H, 0.3); const kd = await H.evaluate(() => W.obj.kd);
-  check('Z24 at night the king is exact on the map; Z8 night summon cap 60 + 6n (round 67; was 30 + 4n); Z4 back in 9 s at night', n1.rv === 1 && n1.cap === 66 && kd > 8 && kd <= 9, JSON.stringify({ n1, kd }));
+  check('Z24 at night the king is exact on the map; Z8 night summon cap 30 + 4n (round 68; was 60 + 6n); Z4 back in 9 s at night', n1.rv === 1 && n1.cap === 34 && kd > 8 && kd <= 9, JSON.stringify({ n1, kd }));
   await simWait(H, 9.5);
   const fin = await H.evaluate(() => ({ st: W.obj.st, king: !!W.zs.find(z => z.ctl === 1 && z.hp > 0) }));
   check('the king is back after 9 s; stats are counted for the end screen', fin.king && fin.st && fin.st.sum >= 0, JSON.stringify(fin));

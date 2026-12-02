@@ -27,7 +27,7 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
       const foe = W.p.find(q => q !== me && !q.gone) || null, kz = typeof zkKing === 'function' ? zkKing() : null, tgt = role === 'king' ? (foe && !foe.dead ? foe : null) : role === 'surv' ? kz : foe;
       window.__dbg.aimAt = () => tgt && R() < 0.8 ? { x: tgt.x + (R() - 0.5) * 2, y: tgt.y + (R() - 0.5) * 2, z: (tgt.z || 0) + 1 } : { x: me.x + (R() - 0.5) * 16, y: me.y + (R() - 0.5) * 16, z: 1 };
       INP.mL = R() < 0.55;
-      if (role === 'king') { const n = Math.floor(R() * 12); if (n < 7) zkSkill(n, 'down'); return; }
+      if (role === 'king') { const n = Math.floor(R() * 12); if (n < 8) zkSkill(n, 'down'); return; }
       const r = R();
       if (r < 0.08) act('wpn', Math.floor(R() * NW)); else if (r < 0.12) { const t = tgt || me; act('nade', { x: t.x, y: t.y, z: t.z || 0, gt: Math.floor(R() * 4) }); }
       else if (r < 0.16) act('ride', [0, 1, 2, 4, 5, 6, 7][Math.floor(R() * 7)]); else if (r < 0.2 && me.ride) act('xform'); else if (r < 0.22) act('med'); else if (r < 0.25 && inMech(me)) act('nade', null);
@@ -38,7 +38,6 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   const audit = (pg, who) => pg.evaluate(() => { const bad = []; const f = v => typeof v === 'number' && isFinite(v);
     for (const p of W.p) { for (const k of ['x', 'y', 'z', 'hp']) if (!f(p[k])) bad.push('p' + p.i + '.' + k + '=' + p[k]); if (p.hp > (p.maxHp || 100) + 0.5) bad.push('p' + p.i + ' hp>max ' + p.hp); if (!(p.L >= 0 && p.L < ML)) bad.push('p' + p.i + '.L=' + p.L); }
     for (const z of W.zs) { if (!f(z.x) || !f(z.y) || !f(z.z) || !f(z.hp)) { bad.push('z ' + z.k + ' ' + [z.x, z.y, z.z, z.hp].join()); break; } if (z.pv != null) bad.push('stand-in left in W.zs'); }
-    if (W.obj && W.obj.zq != null && !f(W.obj.zq)) bad.push('zq ' + W.obj.zq);
     return { bad, t: W.t, n: W.night, ph: W.phase, over: W.over, obj: JSON.stringify(W.obj).length, zs: W.zs.length }; });
   const run = async (role, gameT, every) => {
     const t0 = await H.evaluate(() => W.t); let k = 0, maxObj = 0, maxZs = 0;
@@ -55,7 +54,7 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   await room('zk', { kp: 1 });
   let lastPh = '', phT = 0;
   const zr = await run('zk', GT, async a => {
-    await H.evaluate(() => { const O = W.obj; if (O.downs >= 2) { O.downs = 0; objChanged(); } O.zq = Math.max(O.zq, 80); });
+    await H.evaluate(() => { const O = W.obj; if (O.downs >= 2) { O.downs = 0; objChanged(); } });
     if (a.ph !== lastPh) { lastPh = a.ph; phT = a.t; }
     if (a.t - phT > 25) await H.evaluate(() => { if (W.phase === 'day') W.clock = 0.2; else W.nightT = BAL.nightMin(W.night) + 1; }); // hop day ↔ night
     if (Math.random() < 0.12) await H.evaluate(() => { const z = W.zs.find(z => z.ctl != null && z.hp > 0); if (z) hurtZombie(z, 1e6, W.p[0]); });

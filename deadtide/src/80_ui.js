@@ -294,7 +294,7 @@ function uiView() {
 }
 /* craft */
 function openCraft() {
-  if (W && (W.vs === 'duel' || zkMe())) { toast(zkMe() ? '尸王没有商店：尸气自己会涨' : '对战模式没有商店：倒下复活时枪和弹药会补满'); return; } /* (round 59) */
+  if (W && (W.vs === 'duel' || zkMe())) { toast(zkMe() ? '尸王没有商店：技能只看冷却' : '对战模式没有商店：倒下复活时枪和弹药会补满'); return; } /* (round 59) */
   if (!W || W.over) return; const me = W.p[ME];
   if (!canCraft(me)) { toast('进到任何建筑里（或回营地）才能逛商店'); return; }
   renderCraft(); $('craft').classList.remove('hidden'); sfx('click');

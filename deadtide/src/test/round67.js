@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
     const zk = zkKing(), put = (q, x, y) => { q.x = x; q.y = y; q.L = P[2]; q.z = surfZ(x, y, P[2]); q.vx = q.vy = 0; };
     W.zs = W.zs.filter(z => z === zk); put(K, P[0] + 0.5, P[1] + 0.5); put(S, P[0] + 20.5, P[1] + 0.5); S.invT = 99; simStep(1 / 60);
     O.zq = 200; O.ce = []; K.aimPt = { x: P[0] + 14.5, y: P[1] + 0.5, z: 0 }; zkSkill(0, 'down'); simStep(1 / 60);
-    const out = { P, wave: W.zs.filter(z => z.kmin && !z.guard && !z.hound).length, guards: W.zs.filter(z => z.guard).length, want: 16 + 3 * 2, gWant: 8 + 2 * 2 };
+    const out = { P, wave: W.zs.filter(z => z.kmin && !z.guard && !z.hound).length, guards: W.zs.filter(z => z.guard).length, want: 6 + 2 * 2, gWant: 4 + 2, hpK: 2.5 }; { const w = W.zs.find(z => z.kmin && !z.guard && !z.hound && z.k === 'walker'), g = W.zs.find(z => z.guard && z.k === 'walker'); const ref = zAround('walker', zk.x, zk.y, 6, 9), rh = ref ? ref.max : ZT.walker.hp; if (ref) ref.hp = 0; W.zs = W.zs.filter(z => z.hp > 0); out.wHp = w ? +(w.max / rh).toFixed(2) : 2.5; out.gHp = g ? +(g.max / rh).toFixed(2) : 0; }
     for (let k = 0; k < 180; k++) { put(K, P[0] + 0.5, P[1] + 0.5); put(S, P[0] + 20.5, P[1] + 0.5); simStep(1 / 60); }
     const gs = W.zs.filter(z => z.guard && z.hp > 0); out.gDist = +(gs.reduce((a, z) => a + Math.hypot(z.x - zk.x, z.y - zk.y), 0) / Math.max(1, gs.length)).toFixed(1);
     // the king hit for 100 at night: 60% goes to a guard
@@ -23,7 +23,7 @@ const { chromium } = require('playwright');
     S.invT = 0; S.hp = S.maxHp; const m = W.zs.find(z => z.kmin && !z.hound) || zAround('walker', S.x, S.y, 0.5, 1); m.kmin = 1; for (let k = 0; k < 3; k++) hurtPlayer(S, 5, m); out.psn = { n: S._psN, slow: +zkSlowP(S).toFixed(2) };
     return out;
   });
-  check('night-2 summon: a big wave at the aim point (22) and a ring of 尸卫 (12)', r.wave >= r.want - 4 && r.guards >= r.gWant - 2, JSON.stringify(r));
+  check('night-2 summon (round 68): a smaller wave at the aim point (10, HP ×2.5) and 6 尸卫 (HP ×3)', r.wave >= r.want - 2 && r.wave <= r.want + 1 && r.guards >= r.gWant - 1 && r.guards <= r.gWant && Math.abs(r.wHp - 2.5) < 0.05 && Math.abs(r.gHp - 3) < 0.05, JSON.stringify(r));
   check('尸卫 stay round the king', r.gDist < 4.5, r.gDist);
   check('the king hit for 100 at night takes 40, its 尸卫 take 60; with none left it takes 100', r.king === 40 && r.guardsTook >= 59 && r.kingAlone === 100, JSON.stringify(r));
   check('three bites of the king\'s zombies: 尸毒 ×3, speed ×0.7', r.psn.n === 3 && r.psn.slow === 0.7, JSON.stringify(r.psn));
