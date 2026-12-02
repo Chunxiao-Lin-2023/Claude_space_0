@@ -42,7 +42,7 @@ const VS = {
       { n: '尸遁', s: '尸遁', cd: 15, /* (round 68) 14 → 15 */ T: 1.1, R: 60, dmg: 45, dmgN: 5, r: 2.6, tip: '钻进地下，从离瞄准处最近的一只丧尸身边钻出来（60 格内），破土时掀翻身边的人' },
       { n: '隐身', s: '隐身', cd: 18, /* (round 68) 16 → 18 */ T: 8, TN: 11, spd: 1.3, amb: 1.6, tip: '隐身 8 秒（夜里 11 秒）：5 格外看不见你、地图上也没有你，跑得快 30%；从隐身里出手的第一爪 ×1.6；挨打会现形' },
       { n: '尸王护盾', s: '护盾', cd: 20, /* (round 68) 18 → 20 */ T: 5, TN: 7, k: 0.2, tip: '撑起护盾 5 秒（夜里 7 秒）：受到的伤害只剩 20%' },
-      { n: '尸潮狂化', s: '狂化', cd: 22, R: 26, T: 8, TN: 10, spd: 1.3, dmg: 1.5, taken: 0.6, tip: '强化你屏幕内（26 格内）所有丧尸 8 秒（夜里 10 秒）：狂暴、跑得快 30%、伤害 ×1.5、受到的伤害只剩 60%；睡着的也会醒来（眼睛发紫光）' }, /* (round 68) new */
+      { n: '尸潮狂化', s: '狂化', cd: 22, R: 26, T: 8, TN: 10, spd: 1.3, dmg: 1.5, taken: 0.6, tip: '强化你屏幕内（26 格内）所有丧尸 8 秒（夜里 10 秒）：狂暴、跑得快 30%、伤害 ×1.5、受到的伤害只剩 60%（眼睛发紫光；睡着的不算）' }, /* (round 68) new */
     ],
   },
 };
@@ -245,7 +245,7 @@ function zkAct(p, v) {
   } else if (n === 6) { /* 尸王护盾 */
     const T = night ? S.TN : S.T; O.shd = W.t + T; emit({ k: 'ktell', s: 'disc', x: r2(z.x), y: r2(z.y), z: r2(z.z), r: 2.2, t: T }); emit({ k: 'sfx', n: 'clank', x: z.x, y: z.y });
   } else if (n === 7) { /* (round 68) 尸潮狂化: every zombie on the king's screen */
-    const T = night ? S.TN : S.T; let k = 0; for (const o of W.zs) { if (o === z || o.hp <= 0 || o.pv != null) continue; if (Math.hypot(o.x - z.x, o.y - z.y) > S.R) continue; if (o.sleep) siegeWake(o, true); o.kbT = W.t + T; o.rage = Math.max(o.rage || 0, T); k++; }
+    const T = night ? S.TN : S.T; let k = 0; for (const o of W.zs) { if (o === z || o.hp <= 0 || o.pv != null || o.sleep) continue; /* (round 69) sleepers stay asleep: in town it woke whole streets */ if (Math.hypot(o.x - z.x, o.y - z.y) > S.R) continue; o.kbT = W.t + T; o.rage = Math.max(o.rage || 0, T); k++; }
     if (!k) return deny('屏幕里没有丧尸可以狂化'); O.kbT = W.t + T; emit({ k: 'scream', x: r2(z.x), y: r2(z.y), z: r2(z.z) }); emit({ k: 'ktell', s: 'disc', x: r2(z.x), y: r2(z.y), z: r2(z.z), r: S.R, t: 0.8 }); emit({ k: 'sfx', n: 'summon', x: z.x, y: z.y });
   } else if (n === 4) {
     const x = +v.x, y = +v.y, L = v.l | 0; if (!inMap(Math.floor(x), Math.floor(y)) || !W.zs.some(o => o !== z && o.hp > 0 && Math.hypot(o.x - x, o.y - y) < 2.5) || Math.hypot(x - z.x, y - z.y) > S.R + 2) return deny('那里没有丧尸');

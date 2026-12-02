@@ -618,7 +618,7 @@ function initUI() {
   diffButtons($('diffSeg')); diffButtons($('lDiffSeg'), () => { if (NETROLE === 'host') sendLobby(); });
   markDiff();
   $('soloBtn').onclick = () => {
-    const b = $('soloBtn');
+    const b = $('soloBtn'); if (MODES[SET.mode] && MODES[SET.mode].vs) { startSoloVs(SET.mode, SET.map, SET.skp == null ? 1 : +SET.skp, SET.goal || 5); return; } /* (round 69) */
     const n = newRunSlot(t => titleStatus(t)); if (!n) return; SLOT = n; // (round 27) an empty slot; never overwrites without asking
     audioInit(); netLeave(); NETROLE = 'solo'; startGame((Math.random() * 1e9) | 0, [SET.name || '幸存者'], SET.diff, 0, SET.mode, SET.map);
   };
@@ -654,7 +654,7 @@ function initUI() {
   $('pQual').onclick = () => { const o = ['auto', 0, 1, 2], i = o.indexOf(SET.q == null ? 'auto' : SET.q); SET.q = o[(i + 1) % 4]; if (SET.q === 'auto') SET.qa = 0; saveSet(); applyQual(); $('pQual').textContent = qualLabel(); sfx('click'); };
   $('readyBtn').onclick = () => inGame() && toggleReady();
   $('tasks').addEventListener('pointerdown', e => { e.stopPropagation(); if (UI.tkPin && !e.target.closest('.tksum,.tkhide')) return; /* (round 36f) touching the open list (to scroll it) keeps it open */ UI.tkPin = !UI.tkPin; UI.tkOpenT = 0; sfx('click'); });
-  $('oAgain').onclick = () => { $('over').classList.add('hidden'); SLOT = freeSlot() || SLOT; /* (round 27) the run that just ended keeps its slot unless there's a free one */ if (NETROLE === 'host') { if (!NET.gctl || !NET.gctl.open) { NETROLE = 'solo'; startGame((Math.random() * 1e9) | 0, [SET.name || '幸存者'], SET.diff, 0, W ? W.mode : SET.mode, W ? W.map : SET.map); } else hostStart(); } else startGame((Math.random() * 1e9) | 0, [SET.name || '幸存者'], SET.diff, 0, W ? W.mode : SET.mode, W ? W.map : SET.map); };
+  $('oAgain').onclick = () => { $('over').classList.add('hidden'); if (W && W.ai != null) { startSoloVs(W.mode, W.map || SET.map, W.kp, W.obj && W.obj.goal || SET.goal || 5); return; } /* (round 69) the same match against the computer again */ SLOT = freeSlot() || SLOT; /* (round 27) the run that just ended keeps its slot unless there's a free one */ if (NETROLE === 'host') { if (!NET.gctl || !NET.gctl.open) { NETROLE = 'solo'; startGame((Math.random() * 1e9) | 0, [SET.name || '幸存者'], SET.diff, 0, W ? W.mode : SET.mode, W ? W.map : SET.map); } else hostStart(); } else startGame((Math.random() * 1e9) | 0, [SET.name || '幸存者'], SET.diff, 0, W ? W.mode : SET.mode, W ? W.map : SET.map); };
   $('oLobby').onclick = () => { netSendCtl({ t: 'toLobby' }); backToLobby(); };
   $('oLoad').onclick = () => { const n = SLOT; if (!loadSlot(n)) { toast('存档没了', '#ff8a7a'); return; } $('over').classList.add('hidden'); continueGame(n); }; /* (round 51) */
   confirmBtn($('pLoad'), () => { const n = SLOT; if (!n || !loadSlot(n)) return; $('pause').classList.add('hidden'); STATE.paused = false; continueGame(n); });

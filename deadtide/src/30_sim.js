@@ -377,7 +377,7 @@ function mechSkill(p, v, Mo) { /* (round 40) Mo: a fusion fires another mech's s
   p.mcd = M.cd; noiseAt(p.x, p.y, SIEGE.boomR, p.z);
 }
 // movement belongs to whoever plays that survivor: do it here, or tell their screen to
-function mechMove(p, m) { if (p.i === ME && NETROLE !== 'guest') { if (m.dash) p.dash = m.dash; if (m.jmp) p.jmp = m.jmp; } else emit({ k: 'mmove', p: p.i, m }); }
+function mechMove(p, m) { if ((p.i === ME || p.ai) && NETROLE !== 'guest') { if (m.dash) p.dash = m.dash; if (m.jmp) p.jmp = m.jmp; } else emit({ k: 'mmove', p: p.i, m }); }
 // delayed shockwaves (the leap landing)
 function stepDelayed(dt) { if (W.vs === 'duel' && W.dly && W.dly.length && PVP_CTX === -1) return pvpWrap(-2, () => stepDelayed0(dt)); return stepDelayed0(dt); } /* (round 59) delayed punches / shells / stomps in a duel */
 function stepDelayed0(dt) {
@@ -1038,7 +1038,7 @@ function killZombie(z, p) {
 function hurtPlayer(p, dmg, src) {
   const sa = src && src.x != null ? r2(Math.atan2(src.y - p.y, src.x - p.x)) : undefined, sm = src && src.k && ZT[src.k] ? 1 : 0; /* (round 42) where the hit came from, and whether it was a zombie's claws — for the claw marks */
   if (p.gone || p.dead || (p.invT || 0) > 0) return; // invT: just respawned
-  if (src && src.kmin && W.vs === 'zk') { dmg *= VS.zk.minDmg * (W.phase === 'night' ? VS.zk.minDmgN : 1); if (!inMech(p)) zkPoison(p); } if (src && src.kbT > W.t) dmg *= VS.zk.sk[7].dmg; /* (round 68) 尸潮狂化 */ /* (round 65) the king's own zombies bite hard; (round 67) and poison: slower */
+  if (src && src.kmin && W.vs === 'zk') { dmg *= VS.zk.minDmg * (W.phase === 'night' ? VS.zk.minDmgN : 1); if (!inMech(p)) zkPoison(p); } if (src && src.kbT > W.t) dmg *= VS.zk.sk[7].dmg; /* (round 68) 尸潮狂化 */ if (p.ai && W.vs === 'zk' && !p.zk) dmg *= aiK().svT; /* (round 69) */ /* (round 65) the king's own zombies bite hard; (round 67) and poison: slower */
   if (sm && !inMech(p)) dmg *= 1 + BAL.gear.dmg * gearG(); /* (round 58) armour pressure: zombies hit people harder (mechs have their own control system) */
   if (!inMech(p) && !p.ride && !p.down && armDodge(p) && (src || W.vs !== 'duel') && rand() < armDodge(p) * (PVP_HULL ? VS.dodgeK : 1)) { /* (round 61) the ring / burning can't be dodged */ /* (round 60) halved against a player */ emit({ k: 'dodge', x: r2(p.x), y: r2(p.y), z: r2(p.z) }); return; } /* (round 53) 疾光: dodged */
   if (src && src.k && ZT[src.k] && (ZT[src.k].kaiju || ZT[src.k].elite) && !inMech(p)) dmg *= BAL.bigFoot; // (round 36) kaiju / 能力者 hit people on foot softer (they're tuned against mechs)
@@ -1065,7 +1065,7 @@ function hurtPlayer(p, dmg, src) {
   if (p.hp <= 0 && W.vs) { vsDown(p, src); return; } /* (round 59) versus: no lying down waiting for a teammate */
   if (p.hp <= 0) { p.hp = 0; p.down = true; p.ride = false; p.pass = -1; for (const q of W.p) if (q.pass === p.i) q.pass = -1; if (W.phase === 'night') W.clean = false; p.downT = activeP().length > 1 ? BAL.downTime : BAL.soloDownTime; p.reloadT = 0; p.medT = 0; p.build = false; emit({ k: 'down', p: p.i }); checkLose(); }
 }
-function knock(p, kx, ky) { if (false && !inMech(p)) { kx *= 0.5; ky *= 0.5; } /* (round 38k) pauldrons */ if (p.i === ME && NETROLE !== 'guest') { p.kbx += kx; p.kby += ky; } else emit({ k: 'kb', p: p.i, x: r2(kx), y: r2(ky) }); }
+function knock(p, kx, ky) { if (false && !inMech(p)) { kx *= 0.5; ky *= 0.5; } /* (round 38k) pauldrons */ if ((p.i === ME || p.ai) && NETROLE !== 'guest') { p.kbx += kx; p.kby += ky; } else emit({ k: 'kb', p: p.i, x: r2(kx), y: r2(ky) }); }
 // a teammate on a motorbike with the back seat free, close enough to climb on
 const vehSeats = d => !!(VEH[d.veh] && VEH[d.veh].seats);
 const ownsVeh = (p, v) => !!((p.vehs || 0) >> v & 1) || (!p.vehs && v >= 1 && p.veh === v); // vehs = owned bitmask; a bare veh (older state) counts as owned
@@ -1537,7 +1537,8 @@ function barrelBoom(i, p) {
 /* ---------- one host/solo tick ---------- */
 function simStep(dt) {
   W.t += dt;
-  for (const p of W.p) { if (p.gone) { if (p.zk && p.i === ME) kingMove(p, dt); continue; } if (p.i === ME) stepMove(p, dt); if (W.vs === 'duel') pvpWrap(p.i, () => stepActions(p, dt)); else stepActions(p, dt); } /* (round 59) the king moves itself; a duel: the other player stands in W.zs while yours act */
+  if (W.ai != null) aiTick(dt); /* (round 69) the computer's player sets its inputs */
+  for (const p of W.p) { if (p.gone) { if (p.zk && (p.i === ME || p.ai)) kingMove(p, dt); continue; } if (p.i === ME || p.ai) stepMove(p, dt); if (W.vs === 'duel') pvpWrap(p.i, () => stepActions(p, dt)); else stepActions(p, dt); } /* (round 59) the king moves itself; a duel: the other player stands in W.zs while yours act */
   fuseStep(dt); /* (round 40) */ gooStep(dt); /* (round 41) */ sboomStep(dt); whirlStep(dt); /* (round 43) */ W.sbT = (W.sbT || 0) - dt; if (W.sbT <= 0) { W.sbT = 1; syncBP(); } /* (round 47) blueprints → everyone's guns and vehicles */
   if (!W.over) {
     stepPhase(dt);

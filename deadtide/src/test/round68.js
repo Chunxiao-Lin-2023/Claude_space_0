@@ -19,9 +19,9 @@ const { chromium } = require('playwright');
     out.sumCd = +(O.ce[0] - W.t + 3 / 60).toFixed(1);
     // 狂化: a sleeper 12 away wakes and is buffed; one 40 away isn't
     O.ce = []; O.kbT = 0; for (const z of W.zs) z.kbT = 0;
-    const near = zAround('walker', zk.x, zk.y, 11, 13), far = zAround('walker', zk.x, zk.y, 38, 42); near.sleep = 1; near.rage = 0; far.rage = 0;
+    const near = zAround('walker', zk.x, zk.y, 11, 13), far = zAround('walker', zk.x, zk.y, 38, 42); near.sleep = 0; near.rage = 0; far.rage = 0; const slp = zAround('walker', zk.x, zk.y, 6, 9); slp.sleep = 1; /* (round 69) a sleeper isn't buffed */
     zkSkill(7, 'down'); simStep(1 / 60);
-    out.buf = { near: near.kbT > W.t, wake: !near.sleep, rage: near.rage > 0, far: far.kbT > W.t, T: +(near.kbT - W.t).toFixed(1), kingT: +(O.kbT - W.t).toFixed(1), cd: +(O.ce[7] - W.t).toFixed(1) };
+    out.buf = { near: near.kbT > W.t, wake: !!slp.sleep && !(slp.kbT > W.t), rage: near.rage > 0, far: far.kbT > W.t, T: +(near.kbT - W.t).toFixed(1), kingT: +(O.kbT - W.t).toFixed(1), cd: +(O.ce[7] - W.t).toFixed(1) };
     // takes 60%
     near.hp = near.max = 1000; hurtZombie(near, 100, S); out.taken = Math.round(1000 - near.hp);
     far.hp = far.max = 1000; hurtZombie(far, 100, S); out.takenFar = Math.round(1000 - far.hp);
@@ -38,7 +38,7 @@ const { chromium } = require('playwright');
   });
   check('no 尸气: O.zq gone, no skill has a cost, 8 skills', r.zq == null && r.costs === 0 && r.nsk === 8 && r.ce === 8 && r.btn, JSON.stringify(r));
   check('召唤, 狂化, 护盾, 隐身 back to back: all cast (cooldowns only); summon cd 14 × 0.6 at night', r.cast.every(c => c > 0) && Math.abs(r.sumCd - 8.4) < 0.1, JSON.stringify(r.cast) + ' ' + r.sumCd);
-  check('狂化 at night: a sleeper 12 away wakes, rages, buffed 10 s; one 40 away not; cd 22 × 0.6', r.buf.near && r.buf.wake && r.buf.rage && !r.buf.far && r.buf.T === 10 && r.buf.kingT === 10 && Math.abs(r.buf.cd - 13.2) < 0.1, JSON.stringify(r.buf));
+  check('狂化 at night: one 12 away rages, buffed 10 s; a sleeper stays asleep, unbuffed (round 69); one 40 away not; cd 22 × 0.6', r.buf.near && r.buf.wake && r.buf.rage && !r.buf.far && r.buf.T === 10 && r.buf.kingT === 10 && Math.abs(r.buf.cd - 13.2) < 0.1, JSON.stringify(r.buf));
   check('a buffed zombie takes 60 of 100 (an unbuffed one 100)', r.taken === 60 && r.takenFar === 100, r.taken + ' / ' + r.takenFar);
   check('a buffed zombie bites ×1.5', Math.abs(r.dmg - 1.5) < 0.02, r.dmg);
   check('a buffed zombie runs ~×1.3', r.spd > 1.2 && r.spd < 1.45, r.spd);

@@ -569,6 +569,7 @@ function drawReticle(me, pt, show, px0, py0) {
 }
 function readInput(dt) {
   vsAimTick(dt); /* (round 59) */
+  if (W.p[ME] && W.p[ME].ai) return; /* (round 69) a test can hand your player to the computer */
   const me = W.p[ME], I = me.inp, blocked = panelOpen() || W.over || STATE.paused;
   const [fx, fy] = camFwd(), [rx, ry] = camRight();
   INP.nadePt = INP.nadeAim && !blocked ? nadeAimPt(me) : null;                              // (round 23) grenade landing ring

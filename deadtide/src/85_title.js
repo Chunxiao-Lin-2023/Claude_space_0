@@ -4,6 +4,9 @@
    over the attract-mode demo. */
 const TK_DIFFS = [{ v: 'easy', label: '简单', sub: '丧尸少，资源多' }, { v: 'normal', label: '普通', sub: '推荐' }, { v: 'hard', label: '困难', sub: '尸潮更凶' }];
 const tkModes = vs => MODE_IDS.filter(k => vs || !MODES[k].vs).map(k => ({ v: k, icon: MODES[k].icon, label: MODES[k].name, sub: MODES[k].desc }));
+/* (round 69) solo: the versus modes too, the other side played by the computer */
+const TK_SOLO_VS = { zk: '单人对电脑：一边守城撑过 5 夜，一边当尸王。你可以当幸存者，也可以当尸王，另一边由电脑来。', duel: '单人对电脑：在大地图上一对一，搜装备、躲藏、对枪，先拿到目标杀数的赢。难度决定电脑的枪法和反应。' };
+const tkModesSolo = () => MODE_IDS.map(k => ({ v: k, icon: MODES[k].icon, label: MODES[k].name + (MODES[k].vs ? ' · 对电脑' : ''), sub: MODES[k].vs ? TK_SOLO_VS[k] || MODES[k].desc : MODES[k].desc }));
 const tkMaps = (mode) => MAP_IDS.map(k => ({ v: k, label: MAPS[k].name + (MODES[mode] && MODES[mode].map === k ? ' · 推荐' : ''), sub: MAPS[k].desc }));
 /* (round 45) a room from a save: the save decides difficulty / mode / map, so those give way to a summary of the save; the choice of save is remembered;
    your own new-game choices (SET.diff / mode / map) are never overwritten by a save's */
@@ -18,9 +21,11 @@ const tkFields = (vals, host) => [
   { key: 'from', label: '从哪开始', hint: '可以用存档开房间：队友进来后接着这个存档玩（装备按名字还给各自）', type: 'cards', modes: ['host'], options: () => [{ v: 0, label: '新开一局', sub: '用下面的难度、模式和地图' }].concat([1, 2, 3, 4, 5].map(n => { const s = loadSlot(n); return s ? { v: n, label: '存档 ' + n, sub: saveLabel(s) + (s.p && s.p.length > 1 ? ' · 双人' : '') } : null; }).filter(Boolean)), def: fromDef, change: v => { SET.hostFrom = +v || 0; saveSet(); } }, // (round 32 / 45)
   { key: 'fromNote', type: 'note', modes: ['host'], when: (m, v) => m === 'host' && fromOn(v), html: () => { const n = +(TK.setup && TK.setup.from || 0), S = n && loadSlot(n); return S ? saveSummary(n, S) : ''; } },
   { key: 'diff', label: '难度', type: 'seg', options: TK_DIFFS, when: (m, v) => !(m === 'host' && fromOn(v)), def: () => SET.diff, change: v => { SET.diff = v; saveSet(); markDiff(); } },
-  { key: 'mode', label: '模式', type: 'cards', solo: 1, options: () => tkModes(false), when: (m, v) => m !== 'host', def: () => MODES[curMode()].vs ? 'siege' : curMode(), change: (v, o) => { SET.mode = v; SET.map = o.map = MODES[v].map; saveSet(); uiModeLbl(); tkDemo(); } },
+  { key: 'mode', label: '模式', hint: '最后两个是对战：单人时另一边由电脑操控', type: 'cards', solo: 1, options: () => tkModesSolo(), when: (m, v) => m !== 'host', def: () => curMode(), change: (v, o) => { SET.mode = v; SET.map = o.map = MODES[v].map; saveSet(); uiModeLbl(); tkDemo(); } },
   { key: 'mode', label: '模式', hint: '最后两个是双人对战：尸王夜袭（一人当尸王）、废城决斗（两人互打）', type: 'cards', options: () => tkModes(true), when: (m, v) => m === 'host' && !fromOn(v), def: () => curMode(), change: (v, o) => { SET.mode = v; SET.map = o.map = MODES[v].map; saveSet(); uiModeLbl(); tkDemo(); } }, /* (round 59) the versus modes only in a room */
   { key: 'kp', label: '谁当尸王', hint: '尸王夜袭：另一个人当幸存者', type: 'seg', options: [{ v: 1, label: '队友' }, { v: 0, label: '房主' }], when: (m, v) => m === 'host' && !fromOn(v) && (v && v.mode || curMode()) === 'zk', def: () => SET.kp == null ? 1 : +SET.kp, change: v => { SET.kp = +v; saveSet(); } },
+  { key: 'skp', label: '你当', hint: '尸王夜袭：另一边由电脑操控', type: 'seg', options: [{ v: 1, label: '幸存者' }, { v: 0, label: '尸王' }], when: (m, v) => m !== 'host' && (v && v.mode || curMode()) === 'zk', def: () => SET.skp == null ? 1 : +SET.skp, change: v => { SET.skp = +v; saveSet(); } }, /* (round 69) */
+  { key: 'goal', label: '击杀目标', hint: '废城决斗：先击倒对方几次赢（15 分钟到了比分高的赢）', type: 'seg', options: [{ v: 3, label: '3 杀' }, { v: 5, label: '5 杀' }, { v: 10, label: '10 杀' }], when: (m, v) => m !== 'host' && (v && v.mode || curMode()) === 'duel', def: () => SET.goal || 5, change: v => { SET.goal = +v; saveSet(); } }, /* (round 69) solo */
   { key: 'goal', label: '击杀目标', hint: '废城决斗：先击倒对方几次赢（12 分钟到了比分高的赢）', type: 'seg', options: [{ v: 3, label: '3 杀' }, { v: 5, label: '5 杀' }, { v: 10, label: '10 杀' }], when: (m, v) => m === 'host' && !fromOn(v) && (v && v.mode || curMode()) === 'duel', def: () => SET.goal || 5, change: v => { SET.goal = +v; saveSet(); } }, /* (round 60) */
   { key: 'map', label: '地图', hint: '每种模式在哪张图上都能玩', type: 'cards', options: () => tkMaps((vals || TK.setup).mode || curMode()), when: (m, v) => !(m === 'host' && fromOn(v)), def: () => curMap(), change: v => { SET.map = v; saveSet(); uiModeLbl(); tkDemo(); } }
 ];
@@ -67,8 +72,9 @@ const TK = TitleKit.create({
   recordsSub: () => { const b = lsGet('best', 0); return b ? '最佳：撑过 ' + b + ' 夜' : '还没有记录'; },
   foot: '',
   start: ({ setup }) => {
+    if (MODES[setup.mode] && MODES[setup.mode].vs) { const m = setup.mode, kp = setup.skp == null ? (SET.skp == null ? 1 : +SET.skp) : +setup.skp, goal = +(setup.goal || SET.goal || 5); Object.assign(SET, { diff: setup.diff, mode: m, map: setup.map, skp: kp, goal }); saveSet(); startSoloVs(m, setup.map, kp, goal); return; } /* (round 69) against the computer */
     const n = newRunSlot(t => TK.toast(t, 4500)); if (!n) return; SLOT = n; // (round 27) an empty slot; never overwrites without asking
-    Object.assign(SET, { diff: setup.diff, mode: MODES[setup.mode] && !MODES[setup.mode].vs ? setup.mode : 'siege', map: setup.map }); saveSet(); /* (round 59) the versus modes need two */
+    Object.assign(SET, { diff: setup.diff, mode: MODES[setup.mode] ? setup.mode : 'siege', map: setup.map }); saveSet();
     audioInit(); netLeave(); NETROLE = 'solo'; startGame((Math.random() * 1e9) | 0, [SET.name || '幸存者'], SET.diff, 0, SET.mode, SET.map);
   },
   host: ({ setup }) => { SET.hostFrom = fromOn(setup) ? +setup.from : 0; if (!SET.hostFrom) Object.assign(SET, { diff: setup.diff, mode: setup.mode, map: setup.map }); saveSet(); audioInit(); netHost(); }, // (round 32) from: 0 = a new run, n = save slot n; (round 45) a save leaves your new-game choices alone

@@ -1103,3 +1103,43 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
 - Tests:
   - New `round68.js`: no costs and 8 skills; back-to-back casts; 狂化 range, wake, duration and cooldown; ×0.6 taken, ×1.5 dealt, ≈×1.3 speed; refused when nothing is in range.
   - Updated: `round59` (summon check), `round60` (caps 10 / 34), `round66` (G / 8 keys, 8 labels), `round67` (night-2 wave 10 at ×2.5 health; 6 guards at ×3), `soak61` (8 skills).
+
+## Round 69 — solo versus: the other side is the computer
+- (The user asked for a single-player version of both versus modes, with the computer playing the other side.)
+- **Start**:
+  - Solo setup now lists 尸王夜袭 · 对电脑 and 废城决斗 · 对电脑 (`tkModesSolo`).
+  - Extra fields: 你当 (`skp`: 幸存者 / 尸王) for 尸王夜袭 and 击杀目标 for 废城决斗.
+  - `startSoloVs(mode, map, kp, goal)` (in `43_ai.js`) starts a two-player game with player 1 driven by the computer: `W.ai = 1`, `p.ai = 1`. It sets `SLOT = 0`, since versus matches are never saved and the win must not clear a slot.
+  - 再来一局 and the old lobby button go through it too.
+- **Plumbing**:
+  - `simStep` calls `aiTick(dt)` first.
+  - A computer player is stepped like your own: `stepMove` / `kingMove` for `p.i === ME || p.ai`.
+  - `knock` and `mechMove` apply directly to it.
+  - `readInput` leaves an AI-owned `ME` alone (tests only).
+- **Navigation** (`aiPath`): A* over cells.
+  - Uses the same moves as walking (`transition`), plus terrace climbs and vaults for players, `'v'` rules on a vehicle and `'z'` rules for the king.
+  - Capped at 9000 nodes; if it runs out, it returns a partial path towards the goal.
+  - `aiFollow` looks ahead along straight clear stretches, repaths when stuck and wiggles.
+- **废城决斗 opponent** (`aiFighter`):
+  - Sees you only if within 26–38 cells, in line of sight and not hidden (`vsHidden`). Hears your shots within 32–55.
+  - Picks its gun by range (`AI_GUN`) and keeps that gun's distance (`AI_KEEP`). It strafes, backs off and heals when low, and presses when you're low.
+  - Aim error, reaction time and burst length depend on difficulty (`AIK`). It throws grenades at where it last saw you.
+  - Rides a ground vehicle on long trips and gets off to search or fight (unless the vehicle is armoured or has a gun). With a core it turns into a mech.
+  - Searches the nearest containers, goes to drops and follows the ring.
+  - After about 100 s, or once its gear score is 8 or more, it hunts: a rough guess of where you are every 30 s, getting sharper as the match goes on.
+- **尸王夜袭 computer survivor** (same brain):
+  - Shoots the king first, then awake zombies near it.
+  - Flees the king when it's close and the survivor is hurt, or when the king is charging (by vehicle if far).
+  - Searches within 75 of the camp by day and holds the camp at night.
+  - Builds turrets round the camp at night if it has the blueprint and the materials (`aiFortify`), up to 2 + nights.
+- **尸王夜袭 computer king** (`aiKing`):
+  - Knows where you are when it sees you (22 / 28 cells) and otherwise from the same last-known spot a human king's map shows (`O.lk`).
+  - Walks the zombies' flow field (`W.ff.pw`) when in range, else A*, and claws down walls it bumps into.
+  - Claws in reach; swings for 尸气刃 within blade range.
+  - The first morning it idles for 90 s. By day it harasses from about 9 cells, uses half as many skills and holds back hook, charge, frenzy and burrow until you're under half health. At night it goes all in.
+  - After a knock-down it walks 40 away from the camp for 25 s (12 at night), instead of waiting where you come back.
+  - Retreats by day under half health.
+- **Change**: 尸潮狂化 no longer wakes sleepers; in town it woke whole streets. Sleeping zombies are skipped.
+- **Tests**:
+  - `round69.js`: solo duel setup, the computer searches and shoots; computer king closes in, casts and hurts; computer survivor searches, shoots the king and goes back to camp at night.
+  - `soak69.js`: computer vs computer for a whole duel and a 尸王夜袭 (`DIFF`, `GT`).
