@@ -49,18 +49,18 @@ function renderSetup() {
     `<button class="opt ${st.role === 'rand' ? 'on' : ''}" onclick="UI.setRole('rand')"><b>🎲 随机</b><span class="mut small">可能抽到凶手</span></button>`;
   app().innerHTML = `<div class="scr"><div class="top"><button class="ghost sm" onclick="UI.go('title')">‹ 返回</button><span class="ph">选择剧本</span><span class="sp"></span><button class="sm ghost" onclick="UI.randSc()" title="从没破过的剧本里随机挑一本">🎲 随便来一本</button></div>
   <div class="main"><div class="wrap">
-    <div class="grid scgrid" style="margin-bottom:12px">${SC_ORDER.map(id => { const x = SCRIPTS[id]; return `<div class="sc ${st.sid === id ? 'on' : ''}" onclick="UI.pickSc('${id}')"><h2>${esc(x.title)}</h2><div class="mut small">${esc(x.sub)} · ${x.suspects.length} 名嫌疑人 · ${esc(x.minutes)}</div>${recBadge(id)}</div>`; }).join('')}</div>
+    ${[['', '封闭本 · 你可以当侦探，也可以入局', id => !SCRIPTS[id].pair], ['双人合作探案', '两个人都是侦探，各拿一半档案，复原案情（单人也能玩）', id => SCRIPTS[id].pair]].filter(([, , f]) => SC_ORDER.some(f)).map(([h, sub, f]) => `${h ? `<h3 style="margin:18px 0 4px">${h} <span class="mut small">${sub}</span></h3>` : ''}<div class="grid scgrid" style="margin-bottom:12px">${SC_ORDER.filter(f).map(id => { const x = SCRIPTS[id]; return `<div class="sc ${st.sid === id ? 'on' : ''}" onclick="UI.pickSc('${id}')"><h2>${esc(x.title)}</h2><div class="mut small">${esc(x.sub)} · ${x.suspects.length} 名${x.pair ? '相关人' : '嫌疑人'} · ${esc(x.minutes)}</div>${recBadge(id)}</div>`; }).join('')}</div>`).join('')}
     <div class="card scblurb" style="margin-bottom:18px"><h3 style="margin-top:0">${esc(sc.title)} <span class="mut small">${esc(sc.sub)}</span></h3><p style="font-family:var(--serif);line-height:1.8;margin:0">${esc(sc.blurb)}</p></div>
     </div>
     <h3>你想怎么玩？</h3>
-    <div class="pick" style="margin-bottom:14px">
+    ${sc.pair ? `<div class="pick" style="margin-bottom:14px"><button class="opt on"><b>🕵🕵 双人探案</b><span class="mut small">单人玩：两位侦探的档案都在你手里。两人玩：回标题选“和朋友联机”，各拿一半档案，互相告诉对方才能拼出全貌。${NUMCN(sc.suspects.length)}名相关人由 AI 扮演，其中一人是凶手、会说谎。</span></button></div>` : `<div class="pick" style="margin-bottom:14px">
       <button class="opt ${st.mode === 'det' ? 'on' : ''}" onclick="UI.setMode('det')"><b>🕵 当侦探（推荐首玩）</b><span class="mut small">${NUMCN(sc.suspects.length)}名嫌疑人全由 AI 扮演。你审问、出示证据，最后由你指认凶手。</span></button>
       <button class="opt ${st.mode === 'sus' ? 'on' : ''}" onclick="UI.setMode('sus')"><b>🎭 入局当嫌疑人</b><span class="mut small">拿一本人物剧本，其余${NUMCN(sc.suspects.length - 1)}人是 AI。少数服从多数投出凶手——你也可能就是凶手。</span></button>
-    </div>
-    ${st.mode === 'sus' ? `<h3>选一个角色</h3><div class="pick" style="margin-bottom:14px">${roleOpts}</div>` : ''}
+    </div>`}
+    ${st.mode === 'sus' && !sc.pair ? `<h3>选一个角色</h3><div class="pick" style="margin-bottom:14px">${roleOpts}</div>` : ''}
     <h3>难度</h3>${diffPick(st.diff, 'UI.setDiff')}
   </div></div>
-  <div class="bar"><span class="mut small">每阶段有建议时长，不会强制结束。</span><span class="sp"></span><button class="pri" ${st.mode === 'sus' && !st.role ? 'disabled' : ''} onclick="UI.start()">开始</button></div></div>`;
+  <div class="bar"><span class="mut small">每阶段有建议时长，不会强制结束。</span><span class="sp"></span><button class="pri" ${st.mode === 'sus' && !st.role && !sc.pair ? 'disabled' : ''} onclick="UI.start()">开始</button></div></div>`;
 }
 /* ---------- 联机大厅 ---------- */
 function renderLobby() {
@@ -83,13 +83,13 @@ function renderLobby() {
       <p class="mut small" id="netmsg">${esc(NET.msg || '')}</p>
       <h3>剧本：${esc(sc.title)} <span class="mut small">${esc(sc.sub)} · ${sc.suspects.length} 名嫌疑人</span></h3>
       ${host ? `<div class="pick scpick" style="margin-bottom:10px">${SC_ORDER.map(id => `<button class="opt sm ${(L.sid || DEFAULT_SID) === id ? 'on' : ''}" onclick="NET.setSid('${id}')"><b>${esc(SCRIPTS[id].title)}</b><span class="mut small">${SCRIPTS[id].suspects.length} 人 · ${esc(SCRIPTS[id].minutes)}</span></button>`).join('')}</div>` : ''}
-      <div class="pick" style="margin-bottom:10px">
+      ${sc.pair ? `<div class="pick" style="margin-bottom:10px"><button class="opt on"><b>🕵🕵 双人探案</b><span class="mut small">房主是${esc(sc.roles.det.name)}，朋友是${esc(sc.roles.det2.name)}。各拿一半档案，互相告诉对方才能拼出全貌。${NUMCN(sc.suspects.length)}名相关人由 AI 扮演。</span></button></div><h3>难度</h3>${diffPick(L.diff || 'std', 'NET.setDiff', !host)}` : `<div class="pick" style="margin-bottom:10px">
         <button class="opt ${L.mode === 'sus' ? 'on' : ''}" ${host ? '' : 'disabled'} onclick="NET.setMode('sus')"><b>🎭 两人都入局</b><span class="mut small">各拿一本嫌疑人剧本，另外${NUMCN(sc.suspects.length - 2)}人是 AI。</span></button>
         <button class="opt ${L.mode === 'det' ? 'on' : ''}" ${host ? '' : 'disabled'} onclick="NET.setMode('det')"><b>🕵 房主当侦探</b><span class="mut small">朋友拿一本嫌疑人剧本，其余${NUMCN(sc.suspects.length - 1)}人是 AI。</span></button>
       </div>
       <h3>难度</h3>${diffPick(L.diff || 'std', 'NET.setDiff', !host)}
       <h3 style="margin-top:12px">房主的角色</h3><div class="pick">${roleBtns(0)}</div>
-      <h3 style="margin-top:12px">朋友的角色</h3><div class="pick">${roleBtns(1)}</div>
+      <h3 style="margin-top:12px">朋友的角色</h3><div class="pick">${roleBtns(1)}</div>`}
     </div>`;
   }
   const can = host && NET.conn && L.roles && L.roles[0] && L.roles[1];
@@ -191,7 +191,11 @@ function bookHTML(tab) {
   /* 人物表：5–6 人本记不住谁是谁时翻一下 */
   if (tab === 'cast') return `<h2>人物</h2><p style="text-indent:0">${esc(sc.victim || '')}${sc.victim ? '：本案死者。' : ''}</p>` + sc.suspects.map(x => { const R = sc.roles[x], n = G.pub.filter(i => sc.facts[i] && i.startsWith('f_' + x + '_')).length, br = Object.keys(G.brk[x] || {}).filter(t => G.brk[x][t]).length;
     return `<div style="display:flex;gap:10px;align-items:flex-start;margin:12px 0;text-indent:0">${sealH(x)}<div><b>${esc(R.name)}</b> <span class="mut small">${esc(R.title)}${x === r ? ' · 你' : isHuman(x) ? ' · 真人' : ''}</span><div class="small" style="line-height:1.7">${esc(R.intro || '')}</div><div class="mut small">已公开他的证词 ${n} 条${br ? ` · 已在 ${br} 个话题上说了实话` : ''}</div></div></div>`; }).join('');
-  const R = sc.roles[r]; return '<h2>' + esc(R.name) + '</h2>' + para(R.bookText || TEXT[R.book], 1) + (R.side && !R.detective ? '<p class="mut" style="text-indent:0">本局支线：' + esc(R.side) + '</p>' : '');
+  const R = sc.roles[r];
+  /* 双人探案：书后面附上自己手里的档案（联机时只有自己那一半，要“告诉搭档”对方才看得到） */
+  const two = G.seats.includes('det2'), dos = sc.pair && R.detective ? Object.keys(sc.clues).filter(c => sc.clues[c].r === 0 && (!two || sc.clues[c].holder === r)) : [];
+  const dosH = dos.length ? `<h2 style="margin-top:28px">${two ? '你手里的档案（搭档看不到，要告诉他）' : '两位侦探的档案'}</h2>` + dos.map(c => `<h3>${esc(sc.clues[c].title)}${two && G.pub.includes(c) ? ' <span class="mut small">已告诉搭档</span>' : ''}</h3>` + para(sc.clues[c].text, 1)).join('') : '';
+  return '<h2>' + esc(R.name) + '</h2>' + para(R.bookText || TEXT[R.book], 1) + dosH + (R.side && !R.detective ? '<p class="mut" style="text-indent:0">本局支线：' + esc(R.side) + '</p>' : '');
 }
 const bookTip = '<p class="mut small" style="text-align:center">点一段文字，可以摘进 📝 笔记。</p>';
 function gRead() {
@@ -253,14 +257,14 @@ function gR2() {
     <h3 style="margin-top:14px">搜证记录</h3>${logHTML(e => e.ph === 'r2')}</div></div>` + readyBar('开始第二轮讨论', `<span class="mut small">剩 ${ap} 点</span><button class="sm ghost" onclick="UI.hint()">💡 提示</button>`);
 }
 function seatStatus(x) {
-  if (!dif().status || x === 'det') return '';
+  if (!dif().status || isDet(x)) return '';
   const s = suspicion(G), vals = Object.values(s), mx = Math.max(1, ...vals), w = Math.max(4, Math.round(100 * Math.max(0, s[x]) / mx));
   const v = !isHuman(x) && G.pub.length > 7 ? aiVote(G, x) : null;
   return `<span class="sbar" title="大家对他的怀疑"><i style="width:${w}%"></i></span>${v ? `<span class="who">疑→${esc(S().roles[v].seal || S().roles[v].name.slice(0, 1))}</span>` : ''}`;
 }
 function discActions() {
-  const sc = S(), r = myRole(), t = U.target, canAct = t && t !== 'det' && t !== r;
-  const more = aiHasMore(G), canSay = r !== 'det', net = humanRoles(G).length > 1;
+  const sc = S(), r = myRole(), t = U.target, canAct = t && !isDet(t) && t !== r;
+  const more = aiHasMore(G), canSay = !isDet(r), net = humanRoles(G).length > 1;
   const list = [
     ['ask', `❓ 提问${canAct ? '：' + esc(sc.roles[t].name) : ''}`, canAct, "UI.modal('ask')"],
     ['show', '🗂 出示', canAct, "UI.modal('show')"],
@@ -273,7 +277,7 @@ function discActions() {
 }
 function gDisc() {
   const sc = S(), r = myRole(), t = U.target;
-  const seats = sc.suspects.concat(G.seats.includes('det') ? ['det'] : []).map(x => `<button class="st ${t === x ? 'on' : ''}" onclick="UI.tgt('${x}')" ${x === r ? 'disabled' : ''}>${sealH(x, 1)}<span class="nm small">${esc(sc.roles[x].name)}</span><span class="${isHuman(x) ? 'me' : 'who'}">${x === r ? '你' : isHuman(x) ? '真人' : 'AI'}</span>${seatStatus(x)}</button>`).join('');
+  const seats = sc.suspects.concat(G.seats.filter(isDet)).map(x => `<button class="st ${t === x ? 'on' : ''}" onclick="UI.tgt('${x}')" ${x === r ? 'disabled' : ''}>${sealH(x, 1)}<span class="nm small">${esc(sc.roles[x].name)}</span><span class="${isHuman(x) ? 'me' : 'who'}">${x === r ? '你' : isHuman(x) ? '真人' : 'AI'}</span>${seatStatus(x)}</button>`).join('');
   const { list, more } = discActions();
   const filt = U.logAll ? (e => e.k !== 'intro' || true) : (e => e.ph === G.phase || (G.phase === 'd2' && e.ph === 'r2' && e.k !== 'sys'));
   const own = (G.own[r] || []).length;
@@ -290,9 +294,9 @@ function gDisc() {
   </div>`;
 }
 function gFinal() {
-  const sc = S(), r = myRole(), opts = r !== 'det' && !G.finalSaid[r] ? deckFor(G, r, 'final') : [];
+  const sc = S(), r = myRole(), opts = !isDet(r) && !G.finalSaid[r] ? deckFor(G, r, 'final') : [];
   const pick = opts.length ? `<div class="card" style="max-width:820px;margin:12px auto"><h3>你的最后一句话</h3><p class="mut small">说完就进入答卷，说的话会影响 AI 怎么投票。</p><div class="optl">${opts.map((e, i) => `<button onclick="act({t:'say',topic:'final',i:${i}})"><span class="k k-${e.kind}">${KIND[e.kind]}</span>${esc(e.say)}</button>`).join('')}</div></div>` : '';
-  return `<div class="main">${logHTML(e => e.ph === 'final')}${pick}</div>` + readyBar('去答卷', `<span class="mut small">${r === 'det' ? '听完他们的陈述，然后由你指认。' : ''}</span>`, !!opts.length);
+  return `<div class="main">${logHTML(e => e.ph === 'final')}${pick}</div>` + readyBar('去答卷', `<span class="mut small">${isDet(r) ? (r === 'det2' ? '听完他们的陈述，你和搭档各自答卷，以房主的指认为准。' : '听完他们的陈述，然后由你指认。') : ''}</span>`, !!opts.length);
 }
 /* 选项顺序每局打乱（正确答案不总在第一个）；指认题按座位顺序不打乱 */
 /* 弹窗里显示 AI 实际说出口的那句（Claude 改写过就用改写的） */
@@ -318,7 +322,7 @@ function gAnswer() {
 /* 站在玩家自己的立场说输赢：凶手没被投出去就是赢 */
 function outcomeLine(r, v, sc) {
   const won = r === sc.killer ? v !== sc.killer : v === sc.killer;
-  const t = r === 'det' ? (won ? '你抓到了真凶。' : '真凶逍遥法外。') : r === sc.killer ? (won ? '你是凶手——你逃过去了。' : '你是凶手——你被识破了。') : v === r ? '你是无辜的，却被投了出去。' : won ? '你是无辜的，真凶被揪了出来。' : '你是无辜的，可真凶没被揪出来。';
+  const t = isDet(r) ? (won ? '你抓到了真凶。' : '真凶逍遥法外。') : r === sc.killer ? (won ? '你是凶手——你逃过去了。' : '你是凶手——你被识破了。') : v === r ? '你是无辜的，却被投了出去。' : won ? '你是无辜的，真凶被揪了出来。' : '你是无辜的，可真凶没被揪出来。';
   return `<div class="outcome ${won ? 'win' : 'lose'}">${won ? '胜' : '负'} · ${esc(t)}</div>`;
 }
 /* 战绩：每本玩过几次、破没破案、最好评级（只存在这台设备上），选本页显示 */
@@ -387,10 +391,10 @@ function modalHTML(k) {
   if (k === 'clues') {
     const t = U.mtab, disc = G.phase === 'd1' || G.phase === 'd2', seen = seenClues();
     const mine = G.own[r] || [], pubC = G.pub.filter(i => sc.clues[i]), pubF = G.pub.filter(i => sc.facts[i]);
-    const btn = id => disc ? `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${sc.suspects.filter(x => x !== r).map(x => `<button class="sm" onclick="UI.doShow('${x}','${id}')">出示给${esc(sc.roles[x].name)}</button>`).join('')}${mine.includes(id) ? `<button class="sm" onclick="act({t:'publish',id:'${id}'})">只公开</button>` : ''}</div>` : (mine.includes(id) ? `<div style="margin-top:8px"><button class="sm" onclick="act({t:'publish',id:'${id}'})">公开</button></div>` : '');
+    const btn = id => disc ? `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${sc.suspects.filter(x => x !== r).map(x => `<button class="sm" onclick="UI.doShow('${x}','${id}')">出示给${esc(sc.roles[x].name)}</button>`).join('')}${mine.includes(id) ? `<button class="sm" onclick="act({t:'publish',id:'${id}'})">${G.seats.includes('det2') ? '告诉搭档' : '只公开'}</button>` : ''}</div>` : (mine.includes(id) ? `<div style="margin-top:8px"><button class="sm" onclick="act({t:'publish',id:'${id}'})">${G.seats.includes('det2') ? '告诉搭档（公开）' : '公开'}</button></div>` : '');
     const group = (ids, keyOf, nameOf) => { const g = {}; ids.forEach(id => (g[keyOf(id)] = g[keyOf(id)] || []).push(id)); return Object.keys(g).map(k2 => `<h3 class="grp">${esc(nameOf(k2))}</h3>` + g[k2].map(id => clueCard(id, btn(id), !seen.has(id))).join('')).join(''); };
     let body;
-    if (t === 'pub') body = group(pubC, id => sc.clues[id].r === 1 ? 'scene1' : sc.clues[id].owner || 'scene2', k2 => k2 === 'scene1' ? '现场' : k2 === 'scene2' ? '现场深入' : roleName(k2) + '身上 / 屋里');
+    if (t === 'pub') body = group(pubC, id => sc.clues[id].r === 0 ? 'dossier' : sc.clues[id].r === 1 ? 'scene1' : sc.clues[id].owner || 'scene2', k2 => k2 === 'dossier' ? '侦探档案' : k2 === 'scene1' ? '现场' : k2 === 'scene2' ? '现场深入' : roleName(k2) + '身上 / 屋里');
     else if (t === 'mine') body = mine.map(id => clueCard(id, btn(id), !seen.has(id))).join('');
     else body = group(pubF, id => id[0] === 'd' ? 'deduce' : sc.facts[id].who, k2 => k2 === 'deduce' ? '推论' : roleName(k2) + '的证词');
     setTimeout(() => lsSet(localKey('seenc'), [...new Set([...seen, ...G.pub, ...mine])]), 0);
@@ -466,7 +470,7 @@ const UI = {
     UI.go('setup');
   },
   randSc() { const rec = lsGet('rec', {}), pool = SC_ORDER.filter(id => !(rec[id] && rec[id].win) && id !== U.setup.sid); UI.pickSc((pool.length ? pool : SC_ORDER)[Math.floor(Math.random() * (pool.length || SC_ORDER.length))]); },
-  pickSc(id) { U.setup.sid = id; if (!SCRIPTS[id].suspects.includes(U.setup.role)) U.setup.role = U.setup.role === 'rand' ? 'rand' : null; render();
+  pickSc(id) { U.setup.sid = id; if (SCRIPTS[id].pair) U.setup.mode = 'det'; if (!SCRIPTS[id].suspects.includes(U.setup.role)) U.setup.role = U.setup.role === 'rand' ? 'rand' : null; render();
     const el = document.querySelector('.scblurb'); if (el && el.getBoundingClientRect().top > innerHeight - 120) el.scrollIntoView({ block: 'center', behavior: OPT.anim ? 'smooth' : 'auto' }); },
   setMode(m) { U.setup.mode = m; render(); },
   setRole(r) { U.setup.role = r; render(); },
@@ -517,7 +521,7 @@ const UI = {
   listen() { if (!aiHasMore(G)) toast('AI 没有新的话了：去提问、出示证据、指出关联，或者用提示。', 3200); act({ t: 'listen' }); },
   endDisc() { if (humanRoles(G).length === 1 && !U.endArm) { U.endArm = 1; render(); setTimeout(() => { if (U.endArm) { U.endArm = 0; if (G && (G.phase === 'd1' || G.phase === 'd2')) render(); } }, 4000); return; } U.endArm = 0; act({ t: 'ready' }); },
   logAll() { U.logAll = !U.logAll; render(); },
-  free() { const i = $('#freeq'); const t = i && i.value.trim(); if (!t) return; i.value = ''; act({ t: 'freeText', text: t, to: U.target && U.target !== myRole() && U.target !== 'det' ? U.target : null }); toast('Claude 在理解你的话…', 1600); },
+  free() { const i = $('#freeq'); const t = i && i.value.trim(); if (!t) return; i.value = ''; act({ t: 'freeText', text: t, to: U.target && U.target !== myRole() && !isDet(U.target) ? U.target : null }); toast('Claude 在理解你的话…', 1600); },
   freeAns(pid) { const i = $('#freea'); const t = i && i.value.trim(); if (!t) return; UI.close(); act({ t: 'freeText', text: t, pid }); toast('Claude 在判断你的回答…', 1600); },
   freeSay() { const i = $('#frees'); const t = i && i.value.trim(); if (!t) return; UI.close(); act({ t: 'freeText', text: t, say: 1 }); toast('Claude 在判断你这句话…', 1600); },
   toBottom() { const m = $('.main'); if (m) m.scrollTop = m.scrollHeight; U.unread = 0; $$('.newbtn').forEach(x => x.remove()); },

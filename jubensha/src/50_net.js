@@ -38,7 +38,7 @@ function hostRecv(d) {
     else { NET.conn.send({ t: 'lobby', lobby: NET.lobby, code: NET.code }); render(); }
     return;
   }
-  if (d.t === 'pick' && !G) { const L = NET.lobby; if (L.roles[0] === d.role) return; if (L.mode === 'det' && d.role === 'det') return; L.roles[1] = d.role; netLobby(); return; }
+  if (d.t === 'pick' && !G) { const L = NET.lobby; if (SCRIPTS[L.sid || DEFAULT_SID].pair) return; if (L.roles[0] === d.role) return; if (L.mode === 'det' && d.role === 'det') return; L.roles[1] = d.role; netLobby(); return; }
   if (d.t === 'act' && G && d.a && d.a.t !== 'free' && !d.a.fromFree) { apply(G, d.a, 1); afterApply(); }
 }
 function netLobby() { if (NET.conn && NET.conn.open) NET.conn.send({ t: 'lobby', lobby: NET.lobby, code: NET.code }); render(); }
@@ -48,7 +48,7 @@ NET.pick = function (r) {
 };
 NET.setDiff = function (d) { NET.lobby.diff = d; netLobby(); };
 NET.setMode = function (m) { const L = NET.lobby; L.mode = m; L.roles = m === 'det' ? ['det', L.roles[1] === 'det' ? null : L.roles[1]] : [L.roles[0] === 'det' ? null : L.roles[0], L.roles[1]]; netLobby(); };
-NET.setSid = function (id) { const L = NET.lobby; L.sid = id; L.roles = L.mode === 'det' ? ['det', null] : [null, null]; netLobby(); };
+NET.setSid = function (id) { const L = NET.lobby; L.sid = id; if (SCRIPTS[id].pair) { L.mode = 'det'; L.roles = ['det', 'det2']; } else { if (L.roles[1] === 'det2') L.roles = [L.mode === 'det' ? 'det' : null, null]; L.roles = L.mode === 'det' ? ['det', null] : [null, null]; } netLobby(); };
 NET.start = function () { const L = NET.lobby; G = newGame(L.sid || DEFAULT_SID, 'net', L.roles, L.diff || 'std'); ME = { seat: 0 }; U.scr = 'game'; U.lastN = 0; U.sheet = null; U.tlShown = 0; save(); netSend(); render(); };
 NET.restart = function () { G = newGame(G.sid, G.mode, G.seats.map((r, i) => r || (i === 1 ? G.guestRole : r)), G.diff); U.lastN = 0; U.sheet = null; U.tlShown = 0; save(); netSend(); render(); };
 function netSend() { if (NET.role !== 'host' || !NET.conn || !NET.conn.open) return; clearTimeout(NET.sendT); NET.sendT = setTimeout(() => { try { NET.conn.send({ t: 'state', g: G, now: Date.now() }); } catch (e) { } }, 60); }

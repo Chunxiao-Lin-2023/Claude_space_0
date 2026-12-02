@@ -12,6 +12,15 @@ function defineScript(d) {
   sc.roles = Object.assign({}, d.roles);
   sc.roles.det = Object.assign({ name: '侦探', seal: '探', title: d.detTitle || '负责此案的探员', color: '#7a2a2a', detective: true,
     bookText: d.detBook || ('你是负责此案的探员。\n\n' + (d.blurb || '') + '\n\n先看现场，再听每个人怎么说。只有凶手会说谎——其他人也许会隐瞒，但不会编造。') }, d.roles.det || {});
+  /* 背景可以直接写在数据里（复盘类素材没有单独的背景文件） */
+  if (d.bgText) { TEXT[d.id + '_bg'] = d.bgText; sc.bg = d.id + '_bg'; }
+  /* 双人探案：两个侦探位，书是同一份案情简报，各自手里的档案在线索里（r: 0, holder） */
+  if (d.pair) {
+    sc.pair = true;
+    for (const r of d.suspects) if (!sc.roles[r].book) sc.roles[r] = Object.assign({}, sc.roles[r], { book: d.truth });
+    sc.roles.det = Object.assign(sc.roles.det, { name: '侦探·甲', seal: '甲' }, (d.dets || {}).det || {});
+    sc.roles.det2 = Object.assign({}, sc.roles.det, { name: '侦探·乙', seal: '乙', color: '#2a4a7a' }, (d.dets || {}).det2 || {});
+  }
   /* 话题：三个通用的 + 剧本自己的 */
   const T0 = [
     { id: 'where', q: d.whereQ || '案发那段时间你在哪？做了什么？' },
@@ -72,6 +81,10 @@ function defineScript(d) {
   sc.intros = {};
   for (const r of sus.concat('det')) {
     const ro = sc.roles[r], o = others(r === 'det' ? killer : r), tgt = r === 'det' ? null : o[(sus.indexOf(r) + 1) % o.length];
+    if (r === 'det' && d.pair) { sc.intros.det = sc.intros.det2 = (d.intros || {}).det || [
+      { style: 'low', label: '温和', say: '我们两个负责这个案子。大家别紧张，我们只想把那天发生的事一件一件弄清楚。' },
+      { style: 'strong', label: '威严', say: '这个案子我们接了。谁说了假话，我们两个对一对就知道。' },
+      { style: 'mislead', label: '试探', say: '来之前我们已经看过一部分材料了。你们当中有人，知道的比说出来的多。' }]; continue; }
     sc.intros[r] = (d.intros || {})[r] || [
       { style: 'low', label: r === 'det' ? '温和' : '低调', say: ro.intro || (r === 'det' ? '我是负责这个案子的探员。大家别紧张，我只想把事情弄清楚。' : `我是${ro.name}。问什么我答什么。`) },
       { style: 'strong', label: r === 'det' ? '威严' : '强势', say: ro.introStrong || (r === 'det' ? '这个案子由我接手。谁撒谎，我一定把他揪出来。' : `我是${ro.name}。话我放在这儿：这事跟我没关系，谁想往我身上泼脏水，我奉陪到底。`) },

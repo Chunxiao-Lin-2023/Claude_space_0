@@ -22,6 +22,8 @@ let ME = { seat: 0 };  /* 本机：座位号；角色从 G.seats 里查 */
 const S = () => SCRIPTS[G.sid];
 const myRole = () => G && G.seats ? G.seats[ME.seat] : null;
 const isHuman = r => G && G.seats && G.seats.includes(r);
+/* 双人探案（pair）有两个侦探位：det（房主）和 det2（朋友） */
+const isDet = r => r === 'det' || r === 'det2';
 const DEFAULT_SID = 'renchiren';
 /* 选本界面的顺序：剧本文件里 SC_ORDER.push(id)（不在里面的不显示） */
 const SC_ORDER = ['renchiren'];
@@ -57,7 +59,10 @@ function newGame(sid, mode, seats, diff) {
     asked: {}, lastAns: {}, saidV: {}, hints: {}, hintText: {}, wrong: {}, introStyle: {}, finalSaid: {}, status: {}, again: {},
     t0: Date.now(), pt0: Date.now(), seed: (Date.now() & 0xffff) || 7, nid: 1
   };
-  for (const r of sc.suspects.concat(['det'])) { g.own[r] = []; g.brk[r] = {}; g.evade[r] = 0; g.evadeT[r] = {}; }
+  for (const r of sc.suspects.concat(['det', 'det2'])) { g.own[r] = []; g.brk[r] = {}; g.evade[r] = 0; g.evadeT[r] = {}; }
+  /* 侦探档案（r: 0, holder）：联机两人各拿自己那一半（私有，公开 = 告诉搭档）；单人一个人拿全部，直接放进公开线索 */
+  const two = g.seats.includes('det2');
+  for (const c in sc.clues) { const h = sc.clues[c].holder; if (sc.clues[c].r !== 0) continue; g.taken[c] = two ? h : 'det'; if (two) g.own[h].push(c); else g.pub.push(c); }
   return g;
 }
 /* 只有一个存档位（存档里带着 sid）；旧版按剧本分开存的 save-renchiren 也认 */

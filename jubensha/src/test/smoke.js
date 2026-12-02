@@ -10,7 +10,8 @@ const args = process.argv.slice(2), phone = args.includes('--phone'), want = arg
   const bad = [], lines = [];
   const scan = async tag => { const t = await p.evaluate(() => document.body.innerText); const m = t.match(/.{0,16}(undefined|NaN|\{name\}|\[object|(?<![a-zA-Z])null(?![a-zA-Z])).{0,16}/g); if (m) bad.push(tag + ': ' + m.slice(0, 2).join(' ‖ ')); };
   for (const sid of sids) {
-    for (const [mode, roleOf] of [['det', () => null], ['sus', sc => sc.killer], ['sus', sc => sc.suspects.find(r => r !== sc.killer)]]) {
+    const pair = await p.evaluate(sid => !!SCRIPTS[sid].pair, sid);
+    for (const [mode, roleOf] of (pair ? [['det', () => null]] : [['det', () => null], ['sus', sc => sc.killer], ['sus', sc => sc.suspects.find(r => r !== sc.killer)]])) {
       const role = await p.evaluate(([sid, f]) => (new Function('sc', 'return (' + f + ')(sc)'))(SCRIPTS[sid]), [sid, roleOf.toString()]);
       await p.evaluate(([sid, m, r]) => { __dbg.U.setup = { sid, mode: m, role: r, diff: 'std' }; UI.start(); TK.hide(); OPT.typing = false; }, [sid, mode, role]);
       const tag = sid + '/' + (role || 'det');

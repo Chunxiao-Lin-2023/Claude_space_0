@@ -143,7 +143,7 @@ function aiStep(g) {
     for (const it of order) {
       if (g.used[it.id] || it.r > round) continue;
       if (it.diff && !D[it.diff]) continue;
-      if (!D.aiDeduce && g.seats.includes('det') && (it.reveal || []).some(x => /^d_/.test(x))) continue; /* 困难·当侦探：推论留给真人自己指出（入局时 AI 们才是查案的人，照常推理） */
+      if (noAiDeduce(g) && (it.reveal || []).some(x => /^d_/.test(x))) continue; /* 困难·当侦探：推论留给真人自己指出（入局时 AI 们才是查案的人，照常推理） */
       const P0 = mkP(g); if (it.when && !it.when(P0)) continue;
       const cand = [].concat(it.who), who = cand.find(r => !g.seats.includes(r));
       if (!who || (it.ask && it.ask.to === who)) { g.used[it.id] = 1; continue; }
@@ -157,7 +157,7 @@ function aiStep(g) {
       return true;
     }
     /* 剧本里的话说完了：真人是嫌疑人时，AI 轮流追问他还没被问过的话题 */
-    const hs = humanRoles(g).filter(r => r !== 'det' && !promptFor(g, r));
+    const hs = humanRoles(g).filter(r => !isDet(r) && !promptFor(g, r));
     for (const h of hs) for (const t of pressTopics(SCRIPTS[g.sid])) {
       if (g.asked[h + ':' + t]) continue;
       const who = ais[(g.idleI++) % ais.length]; g.aiN[ph]++; answer(g, who, h, t); return true;
@@ -170,12 +170,14 @@ function aiStep(g) {
   logPush(g, { k: 'idle', who, text: rnd(g, sc.idle[who]) });
   return false;
 }
+/* AI 不替侦探下结论：困难难度的侦探局；双人探案（复原案情就是玩法本身）除了简单难度都这样 */
+function noAiDeduce(g) { return g.seats.includes('det') && (!dif(g).aiDeduce || (SCRIPTS[g.sid].pair && g.diff !== 'easy')); }
 function aiBudget(g, ph) { return Math.round(dif(g).budget[ph] * Math.max(1, SCRIPTS[g.sid].suspects.length / 4)); }
 function aiHasMore(g) {
   const ph = g.phase; if (ph !== 'd1' && ph !== 'd2' || g.aiN[ph] >= aiBudget(g, ph)) return false;
   const sc = SCRIPTS[g.sid], D = dif(g), round = ph === 'd1' ? 1 : 2, P = mkP(g);
-  if (sc.talk.some(it => !g.used[it.id] && it.r <= round && (!it.diff || D[it.diff]) && (D.aiDeduce || !g.seats.includes('det') || !(it.reveal || []).some(x => /^d_/.test(x))) && (!it.when || it.when(P)) && [].concat(it.who).some(r => !g.seats.includes(r)))) return true;
-  return humanRoles(g).some(h => h !== 'det' && pressTopics(sc).some(t => !g.asked[h + ':' + t]));
+  if (sc.talk.some(it => !g.used[it.id] && it.r <= round && (!it.diff || D[it.diff]) && (!noAiDeduce(g) || !(it.reveal || []).some(x => /^d_/.test(x))) && (!it.when || it.when(P)) && [].concat(it.who).some(r => !g.seats.includes(r)))) return true;
+  return humanRoles(g).some(h => !isDet(h) && pressTopics(sc).some(t => !g.asked[h + ':' + t]));
 }
 function selfThink(g, who, id) {
   const sc = SCRIPTS[g.sid], ent = (sc.show[who] || {})[id], P = mkP(g, who);

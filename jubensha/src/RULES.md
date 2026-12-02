@@ -77,4 +77,5 @@ node test/balance.js                   # 三档难度 × 消极凶手/聪明凶�
 node test/sim.js [sid…] [--v]          # 任意剧本：侦探旁听/主动、消极凶手、每个无辜者 → AI 投票、嫌疑分、推论完成度（--v 看搜证）
 node test/smoke.js [sid…] [--phone]    # 每本 × 侦探/凶手/无辜走到真相，每阶段开主要弹窗，查 undefined/NaN/{name} 和页面报错
 node test/ai_all.js [sid…]             # 每本开 Claude（假 API）：台词改写、凶手“认罪”改写被拦、自由提问归类、走到真相
+node test/coop_pair.js [sid]           # 双人合作探案联机：大厅自动 det+det2、各拿一半档案、告诉搭档、朋友提问/搜证、两人答题揭晓
 ```

@@ -8,7 +8,7 @@ const TK = TitleKit.create({
   logo: '<div class="tk-s" style="letter-spacing:.5em;margin:0 0 6px">剧本杀</div><div class="tk-t" style="font-family:var(--serif);color:#e8c77a;letter-spacing:.12em">夜半推理馆</div>',
   accent: '#d9b062', accentInk: '#1e1606', panel: 'rgba(16,18,26,.84)',
   continueLabel: '继续上次',
-  solo: { label: '开始新的案件', sub: '当侦探，或者入局当嫌疑人', chev: true },
+  solo: { label: '开始新的案件', sub: '当侦探、入局当嫌疑人，或两人合作探案', chev: true },
   online: { label: '和朋友联机', sub: '两人各用自己的设备 · 开房间或用房间码加入', nick: false,
     hostText: '你开房间并运行 AI。进房间后选模式、难度和各自的角色，朋友连上后就能开始。', joinText: '输入朋友的房间码，进房间后挑你的角色。' },
   saves: {
