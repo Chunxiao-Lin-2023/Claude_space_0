@@ -74,4 +74,7 @@ node test/flow.js                      # 全流程卫生：每阶段刷新继续
 node test/coop.js                      # 双人联机：开房/加入/选角/一起推进/提问弹窗/搜证/悄悄话/对方状态/答卷/双方同意再来一局/房主刷新后朋友自动重连/朋友掉线由 AI 接手并公开私有线索
 node test/regress.js /tmp/jx           # 自查出的 12 个问题的回归检查（第二局弹窗、滚动、闲话、结束确认、联机存档、手机热点…）
 node test/balance.js                   # 三档难度 × 消极凶手/聪明凶手/无辜玩家的 AI 嫌疑分
+node test/sim.js [sid…] [--v]          # 任意剧本：侦探旁听/主动、消极凶手、每个无辜者 → AI 投票、嫌疑分、推论完成度（--v 看搜证）
+node test/smoke.js [sid…] [--phone]    # 每本 × 侦探/凶手/无辜走到真相，每阶段开主要弹窗，查 undefined/NaN/{name} 和页面报错
+node test/ai_all.js [sid…]             # 每本开 Claude（假 API）：台词改写、凶手“认罪”改写被拦、自由提问归类、走到真相
 ```

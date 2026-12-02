@@ -65,11 +65,13 @@ function aiCheck(g, e, text, orig) {
   for (const s of sc.secrets || []) for (const w of s.words) if (text.includes(w) && !orig.includes(w) && !(e.q || '').includes(w) && !s.ok.some(id => pub.has(id))) return '泄露：' + w;
   const allowed = times(orig + pubFacts(g, e.i).join(' '));
   for (const t of times(text)) if (!allowed.has(t)) return '编造时间：' + t;
-  if (e.who === sc.killer && sc.confess && sc.confess.test(text) && !sc.confess.test(orig)) return '认罪';
+  /* 认罪：剧本自己的说法（比如《病毒》是“帖子是我发的”）+ 通用的“人是我杀的”都拦 */
+  if (e.who === sc.killer) for (const re of [sc.confess, CONFESS0]) if (re && re.test(text) && !re.test(orig)) return '认罪';
   if (e.k === 'ask' && !/[？?]/.test(text)) return '提问没有问号';
   if (e.free) { if (times(text).size) return '编造时间'; if (/我(可|也|从来|根本|压根|又|都)?(没|没有|不|从没|从来没)(有|去|见|看|拿|碰|杀|动|进|出|在)|我(有|见过|看到|去过|拿过)/.test(text)) return '自由回答里不许承认或否认事实'; }
   return null;
 }
+const CONFESS0 = /(是我|我)(杀|害死|毒死|下的手|下的毒|干的|捅|勒死|刺死|捂死)|人是我/;
 async function voiceOne(g, e) {
   const sc = SCRIPTS[g.sid], R = sc.roles[e.who], orig = e.text;
   const smart = e.broke || e.k === 'final' || e.k === 'contra';
