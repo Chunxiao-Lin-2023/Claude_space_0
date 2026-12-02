@@ -258,8 +258,10 @@ function aiKing(p, A, dt) {
   if (W.night === 0 && !night && W.t < 90 && !sees) { aiGo(p, A, z.x + Math.cos(W.t * 0.2) * 6, z.y + Math.sin(W.t * 0.2) * 6, null, 'wake' + Math.floor(W.t / 5), 1.5, dt); return; } /* the first morning: it wakes up slowly */
   aiKingSkills(p, A, z, s, d, sees, night);
   if (p.kChg) return; /* no steering: the charge homes on its own */
-  if (sees && d < (night ? VS.zk.blade.RN : VS.zk.blade.R) - 0.5 && A.seen > K.react) { /* claw (and 尸气刃) at it */
-    const a = Math.atan2(s.y - z.y, s.x - z.x) + (AIR() - 0.5) * K.err; p.aim = a; I.fire = d < VS.zk.claw.reach + 0.8 || W.t >= (O.bc || 0) ? 1 : 0; }
+  aiKingForm(p, A, s, d, sees, night); const f = O.kf | 0;
+  if (sees && A.seen > K.react) { /* (round 72) this form's attack: claws (+ 尸气刃) / bites / fangs up close, the tongue at range, the dive from the air */
+    const a = Math.atan2(s.y - z.y, s.x - z.x) + (AIR() - 0.5) * K.err, rng = f === 0 ? (night ? VS.zk.blade.RN : VS.zk.blade.R) - 0.5 : f === 1 ? VS.zk.bite.reach + 0.6 : f === 2 ? VS.zk.fang.reach + 0.4 : f === 3 ? VS.zk.sk[2].R - 2 : VS.zk.dive.R + 1;
+    if (d < rng && !(f === 3 && !night && s.hp > s.maxHp * 0.5)) { p.aim = a; p.aimPt = { x: s.x, y: s.y, z: aiZ(s) }; I.fire = f !== 0 || d < VS.zk.claw.reach + 0.8 || W.t >= (O.bc || 0) ? 1 : 0; } } /* by day it doesn't reel you in with the tongue until you're hurt */
   if (A.flee > W.t && !s.dead) { const ax = z.x - s.x, ay = z.y - s.y, dd = Math.hypot(ax, ay) || 1; aiStep(p, ax / dd, ay / dd); if (!I.fire) p.aim = Math.atan2(p.inp.my, p.inp.mx); return; }
   if (sees && d < 1.6) { if (!I.fire) p.aim = Math.atan2(s.y - z.y, s.x - z.x); return; }
   if (!night && sees && s.hp > s.maxHp * 0.5 && d < 9) { const ax = z.x - s.x, ay = z.y - s.y, dd = Math.hypot(ax, ay) || 1; aiStep(p, ax / dd, ay / dd); return; } /* by day: harass from blade range, close in once it's hurt */
@@ -273,6 +275,13 @@ function aiKing(p, A, dt) {
     aiGo(p, A, tg.x, tg.y, null, s.dead || !A.mem ? 'camp' : 'mem' + Math.round(A.mem.t / 4), s.dead ? 9 : 2, dt);
   }
   if (!I.fire) { if (Math.hypot(I.mx, I.my) > 0.1) p.aim = Math.atan2(I.my, I.mx); if (p.bump >= 0 && W.blk[p.bump] && B[W.blk[p.bump]].brk) { p.aim = Math.atan2(cy_(p.bump) + 0.5 - z.y, cx_(p.bump) + 0.5 - z.x); I.fire = 1; } }
+}
+// (round 72) which form to be in: the giant to fight up close, the wolf to close distance, the frog to hook from range, the snake to creep up by day, the bat to cross walls
+function aiKingForm(p, A, s, d, sees, night) {
+  const O = W.obj, z = zkKing(); if (!z || (O.kfT || 0) > W.t || p.kChg || p.kDig || O.dg || W.t < (A.fmT || 0)) return; A.fmT = W.t + 0.6;
+  const all = night || s.hp < s.maxHp * 0.5, tng = (O.kc || 0) <= 0; let f;
+  if (s.dead) f = 1; else if (sees && d < 3.2) f = all ? 0 : 2; else if (sees && d < 18 && tng && (all || AIR() < 0.5)) f = 3; else if (!sees && !all && d < 30) f = 2; else if (d > 12) f = (A.stk || 0) > 2 ? 4 : 1; else f = all ? 0 : 3;
+  if (f === (O.kf | 0)) return; O.kf = f; p.kf = f; O.kfT = W.t + VS.zk.formCd; zkFormFx(z, f); objChanged(); A.pT = 0;
 }
 function aiKingSkills(p, A, z, s, d, sees, night) {
   const K = aiK(), O = W.obj; if (W.t < (A.skT || 0) || s.dead) return; A.skT = W.t + 0.4 + (1 - K.sk) * 0.8;

@@ -1186,3 +1186,38 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
   - The computer hears footsteps and engines the same way.
 - Computer opponent: aims slow heavy shots (crossbow, sniper, launcher) with half the error. 尸遁 only when it surfaces much nearer.
 - Tests: new `round71.js`. `round69` setups now revive whoever the computer knocked down while it hunted. `round60` Z21 (尸遁 on the guest) failed 2 of 5 runs on this build and passed 3 of 3 on the previous one. The cause wasn't found; the rest of `round60` passes.
+
+## Round 72 — the 尸王's five forms
+- (The user: the king's attacks are too short and weak-looking; it snags on trees and rocks; skill effects and where they land are hard to read; the model is poor. Make forms — charge as a wolf, burrow as a snake, swamp as a frog — with each form's attack and skill on the left and right buttons rather than one-shot skills; some forms go into buildings or fly.)
+- **Forms** (`VS.zk.forms`, `W.obj.kf`, the owner's `p.kf` for instant movement). Switching costs 1 s (`O.kfT`, host-side). Each row lists the form, then speed × / damage taken × / movement, then the left button, then the right button (the old skill it casts):
+
+  | Form | Speed / taken / movement | Left button | Right button |
+  |---|---|---|---|
+  | 0 尸王 | ×1 / ×0.85 / `'k'` | 重爪: reach 2.4 → 3.0, arc 1.2 → 1.5, plus 尸气刃 | 咆哮 (sk 7): frenzy plus the 护盾 |
+  | 1 恶狼 | ×1.45 / ×1.15 / `'q'` | 撕咬: every 0.35 s, ×0.55, reach 2.3, with a lunge | 冲锋 (sk 3) |
+  | 2 毒蛇 | ×1 / ×1 / `'q'` | 毒牙: every 0.7 s, ×0.6, 2 stacks of 尸毒 | 尸遁 (sk 4) |
+  | 3 毒蛙 | ×1.1 / ×1 / `'q'`, hops up 2 floors | 毒舌 (the old 尸链): every 4.5 s, snaps onto someone near the line | 腐沼 (sk 1) |
+  | 4 尸蝠 | ×1.2 / ×1.25 / flies 3.2 up, over everything | 俯冲: every 1.1 s, a 2.6-radius burst at the aim point within 5 | 召唤 (sk 0) |
+
+  - 毒蛇: still for 1.5 s (no attack, no hit) → cloaked, using the old 隐身 rules (5 cells, first bite ×1.6).
+  - 尸遁 now goes to wherever you aim (30 cells; cooldown 15 → 12) with no zombie needed. A green disc shows where it comes up.
+- **Movement**:
+  - `solidFor` has two new kinds: `'k'` for the giant, which goes over `KOVER` (rocks, cars, crates, fences, rubble, bins, military crates, barrels, scrap, logs) but not walls, doors or anything built; and `'q'` for the small beasts, which also go through doors.
+  - `moveEnt` doesn't snag either kind on tree trunks.
+  - Pushing into a natural terrace edge (blocks 20 / 24) for 0.12 s hops up one floor (the frog two) with `kLeap`.
+- **Old skill indices still work**: `zkSkill(n)` / `zkAct({ s: n })` switch to that skill's form first (`VS.zk.skForm`). Tests and the computer use this.
+- **Controls**:
+  - Desktop: 1–5 pick a form, Q / E step through them, right button or Space casts the form's skill (`zkRmb`), left button attacks.
+  - Touch: `#zkBar` has five form buttons (`zf0`–`zf4`) and a skill button (`zkR`); the fire button's label comes from `data-lmb`.
+- **Effects**:
+  - `kswipe` (big purple arcs, sparks and shake for claws, bites and fangs), `kform` (smoke burst and roar), `kdive`.
+  - Coloured `ktell` warnings (`e.c`) for the charge lane, the burrow exit and the summon circle.
+  - On the king's own screen, `drawKingAim` shows the attack (wedge, tongue line or dive ring) and, while ready, the skill's landing area.
+- **Models**: `54b_king.js` builds five hand-made groups once — a hunched crowned giant with cape, ribs and three-talon hands; a gaunt wolf; a hooded serpent; a pustuled toad with a tongue; a bat with membrane wings and a ground shadow.
+  - Each has walk, attack and charge animation.
+  - Cloaked: faint on your own screen, almost gone on others'.
+- **Computer king** (`aiKingForm`): giant up close at night or when you're hurt, snake to creep by day, frog to hook from range, wolf to close distance, bat when stuck. Attacks use each form's reach.
+- **Tests**:
+  - New `round72.js`: keys; each form's attack; the giant over rocks; the wolf through a door but not the giant; the bat over a wall but not the wolf; the terrace hop; the snake's cloak; damage taken by form.
+  - `round66.js` (old keys) removed.
+  - `round59`, `round59b` and `round60` cast through `zkSkill`; `round68` checks the new bar.

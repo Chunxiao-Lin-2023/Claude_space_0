@@ -266,7 +266,7 @@ const KXP = new Map(), ROCKS = [], SPIKES = [];
 const kNow = () => performance.now() / 1000;
 function kaijuFx(e) {
   if (e.k === 'ktell') { // red warning on the ground: a disc that fills in, or a strip of discs along a line
-    const t = e.t || 1, col = '#ff3b2b';
+    const t = e.t || 1, col = e.c || '#ff3b2b'; /* (round 72) the king's own colours */
     if (e.s === 'disc') { fxAdd({ kind: 'disc', x: e.x, y: e.y, z: e.z + 0.06, s0: e.r * 0.15, s1: e.r, life: t, col, op: 0.32 }); fxAdd({ kind: 'ring', x: e.x, y: e.y, z: e.z + 0.07, s0: e.r, s1: e.r, life: t, col, op: 0.7 }); }
     else { const L = Math.hypot(e.x2 - e.x, e.y2 - e.y), n = Math.max(2, Math.ceil(L / 0.8)); for (let k = 1; k <= n; k++) { const f = k / n, x = e.x + (e.x2 - e.x) * f, y = e.y + (e.y2 - e.y) * f, zz = surfZ(x, y, Math.max(0, Math.round(e.z / FH))); fxAdd({ kind: 'disc', x, y, z: zz + 0.06, s0: e.w * 0.25, s1: e.w * 0.55, life: t, col, op: 0.3 }); } }
     return;

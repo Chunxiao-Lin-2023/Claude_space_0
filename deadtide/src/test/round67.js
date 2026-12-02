@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
     for (let k = 0; k < 180; k++) { put(K, P[0] + 0.5, P[1] + 0.5); put(S, P[0] + 20.5, P[1] + 0.5); simStep(1 / 60); }
     const gs = W.zs.filter(z => z.guard && z.hp > 0); out.gDist = +(gs.reduce((a, z) => a + Math.hypot(z.x - zk.x, z.y - zk.y), 0) / Math.max(1, gs.length)).toFixed(1);
     // the king hit for 100 at night: 60% goes to a guard
-    const h0 = zk.hp, gh0 = gs.reduce((a, z) => a + z.hp, 0); hurtZombie(zk, 100, S); out.king = Math.round(h0 - zk.hp); out.guardsTook = Math.round(gh0 - W.zs.filter(z => z.guard).reduce((a, z) => a + Math.max(0, z.hp), 0));
+    W.obj.kf = 3; /* (round 72) the 毒蛙 takes ×1 */ const h0 = zk.hp, gh0 = gs.reduce((a, z) => a + z.hp, 0); hurtZombie(zk, 100, S); out.king = Math.round(h0 - zk.hp); out.guardsTook = Math.round(gh0 - W.zs.filter(z => z.guard).reduce((a, z) => a + Math.max(0, z.hp), 0));
     // no guards: full damage
     for (const z of W.zs) if (z.guard) z.hp = 0; W.zs = W.zs.filter(z => z.hp > 0); const h1 = zk.hp; hurtZombie(zk, 100, S); out.kingAlone = Math.round(h1 - zk.hp);
     // 尸毒: a bite from the king's zombies slows (stacks)

@@ -24,8 +24,8 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   /* ---------- 尸王对战 (guest king) ---------- */
   await room('zk', { kp: 1 });
   const kz = () => W.zs.find(z => z.ctl === 1 && z.hp > 0);
-  const a1 = await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1), s = W.p[0]; const h0 = z.hp; z.hp = z.max; const b = z.hp; hurtZombie(z, 100, s); const day = b - z.hp; return { day, cap0: zkCap(), max: z.max, want: zkKingHp() }; });
-  check('Z2/Z3 a survivor\'s 100 hits the king for 120 by day; Z1 king HP = 3500 + 500 × level (round 70: level from the survivors\' gear, not the night); Z7 day-1 summon cap 10 (round 68; was 20)', Math.abs(a1.day - 120) < 0.5 && a1.max === a1.want && a1.cap0 === 10, JSON.stringify(a1));
+  const a1 = await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1), s = W.p[0]; const h0 = z.hp; z.hp = z.max; const b = z.hp; hurtZombie(z, 100, s); const day = b - z.hp; return { day, cap0: zkCap(), max: z.max, want: zkKingHp(), tk: VS.zk.forms[W.obj.kf | 0].taken }; });
+  check('Z2/Z3 a survivor\'s 100 hits the king for 120 by day; Z1 king HP = 3500 + 500 × level (round 70: level from the survivors\' gear, not the night); Z7 day-1 summon cap 10 (round 68; was 20)', Math.abs(a1.day - 120 * a1.tk) < 0.5 /* (round 72) × the form */ && a1.max === a1.want && a1.cap0 === 10, JSON.stringify(a1));
   await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1); z.hp = z.max * 0.5; }); await simWait(H, 7.5);
   const a2 = await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1); return z.hp / z.max; });
   check('Z10 the king heals 2%/s after 6 s untouched', a2 > 0.52 && a2 < 0.6, a2.toFixed(3));
@@ -47,18 +47,18 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   // (round 65) skill 4 is 狂奔冲锋 now (the leap is gone): the guest king runs fast the way it aims, the host's king follows
   await H.evaluate(() => { W.obj.zq = 150; W.obj.ce = [0, 0, 0, 0, 0]; objChanged(); const s = W.p[0], z = W.zs.find(z => z.ctl === 1); s.x = z.x + 30; });
   await G.evaluate(() => { const me = W.p[ME]; let best = 0, ba = 0; for (let a = 0; a < 16; a++) { const an = a / 16 * 6.28; let k = 0; for (; k < 14; k++) { const x = Math.floor(me.x + Math.cos(an) * k), y = Math.floor(me.y + Math.sin(an) * k); if (!standable(x, y, me.L, 'z')) break; } if (k > best) { best = k; ba = an; } } window.__dbg.aimAt = () => ({ x: me.x + Math.cos(ba) * 8, y: me.y + Math.sin(ba) * 8, z: 1 }); window.__c0 = [me.x, me.y, best]; });
-  await simWait(H, 0.4); await G.bringToFront(); await G.keyboard.press('4'); await simWait(H, 0.3); const chg = await G.evaluate(() => ({ on: !!W.p[ME].kChg })); await simWait(H, 1.2);
+  await simWait(H, 0.4); await G.bringToFront(); await G.evaluate(() => zkSkill(3, 'down')); await simWait(H, 0.3); const chg = await G.evaluate(() => ({ on: !!W.p[ME].kChg })); await simWait(H, 1.2);
   const c1 = await G.evaluate(() => { const me = W.p[ME]; return { d: Math.hypot(me.x - window.__c0[0], me.y - window.__c0[1]), room: window.__c0[2] }; }), ce = await H.evaluate(() => W.obj.ce[3] - W.t);
   check('Z22 (round 65) 4 = 狂奔冲锋: the king runs fast (way faster than walking), the host charges the cooldown', chg.on && c1.d > Math.min(8, c1.room - 1.5) && ce > 3, JSON.stringify({ chg, c1, ce }));
   // skill 5 尸遁: next to the zombie nearest the aim
-  await H.evaluate(() => { W.obj.zq = 150; objChanged(); const z = W.zs.find(z => z.ctl === 1); let m = null; for (let r = 18; r < 30 && !m; r += 2) m = zAround('walker', z.x, z.y, r, r + 2); m.stun = 99; window.__dz = [m.x, m.y]; });
+  await H.evaluate(() => { W.obj.zq = 150; objChanged(); const z = W.zs.find(z => z.ctl === 1); let m = null; for (let r = 12; r < 24 && !m; r += 2) m = zAround('walker', z.x, z.y, r, r + 2); /* (round 72) 尸遁 reaches 30 now */ m.stun = 99; window.__dz = [m.x, m.y]; });
   await simWait(H, 0.5); const dz = await H.evaluate(() => window.__dz); await G.evaluate(dz => { window.__dbg.aimAt = () => ({ x: dz[0], y: dz[1], z: 1 }); }, dz);
-  await G.keyboard.press('5'); await simWait(H, 0.4); const hid = await H.evaluate(() => W.zs.find(z => z.ctl === 1).hidden); await simWait(H, 1.4);
+  await G.evaluate(() => zkSkill(4, 'down')); await simWait(H, 0.4); const hid = await H.evaluate(() => W.zs.find(z => z.ctl === 1).hidden); await simWait(H, 1.4);
   const dg = await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1); return { x: z.x, y: z.y, hid: z.hidden, ce: W.obj.ce[4] - W.t }; });
   check('Z21 5 尸遁: the king sinks (can\'t be shot) and comes up next to the zombie it aimed at', hid && !dg.hid && Math.hypot(dg.x - dz[0], dg.y - dz[1]) < 2 && dg.ce > 10, JSON.stringify({ hid, dg, dz }));
   await G.evaluate(() => { window.__dbg.aimAt = null; });
   // night: the king is on the survivor's map; it is faster; its respawn is 9 s
-  await H.evaluate(() => { W.clock = 0.1; }); await H.waitForFunction(() => W.phase === 'night', null, { timeout: 30000 }); await simWait(H, 1.2);
+  await H.evaluate(() => { W.clock = 0.1; W.obj.kf = 0; W.p[1].kf = 0; }); await G.evaluate(() => { W.p[ME].kf = 0; }); await H.waitForFunction(() => W.phase === 'night', null, { timeout: 30000 }); await simWait(H, 1.2); /* (round 72) the 尸王 form: a snake would be hidden */
   const n1 = await H.evaluate(() => ({ rv: W.obj.rv[1], cap: zkCap(), capW: VS.zk.cap + VS.zk.capN * zkLvI() })), gs = await G.evaluate(() => { const me = W.p[ME]; me.inp = me.inp || {}; return W.phase; });
   await H.evaluate(() => { hurtZombie(W.zs.find(z => z.ctl === 1), 1e7, W.p[0]); }); await simWait(H, 0.3); const kd = await H.evaluate(() => W.obj.kd);
   check('Z24 at night the king is exact on the map; Z8 night summon cap 30 + 4 × level (round 70: level, not night); Z4 back in 9 s at night', n1.rv === 1 && n1.cap === n1.capW && kd > 8 && kd <= 9, JSON.stringify({ n1, kd }));

@@ -22,7 +22,7 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   const k0 = await H.evaluate(() => [W.p[0].x, W.p[0].y]); await H.bringToFront(); await H.keyboard.down('a'); await simWait(H, 1.0); await H.keyboard.up('a'); await simWait(H, 0.3);
   const k1 = await H.evaluate(() => { const z = zkKing(); return [z.x, z.y, W.p[0].x, W.p[0].y]; }), gk = await G.evaluate(() => { const z = zkKing(); return z ? [z.x, z.y] : null; });
   check('the host-king walks and the guest sees it move', Math.hypot(k1[0] - k0[0], k1[1] - k0[1]) > 1.5 && gk && Math.hypot(gk[0] - k1[0], gk[1] - k1[1]) < 1.5, JSON.stringify({ k0, k1, gk }));
-  await H.keyboard.press('1'); await simWait(H, 0.5); const n1 = await H.evaluate(() => W.zs.filter(z => z.kmin).length);
+  await H.evaluate(() => zkSkill(0, 'down')); await simWait(H, 0.5); const n1 = await H.evaluate(() => W.zs.filter(z => z.kmin).length);
   check('the host-king summons', n1 >= 3, n1);
   // the survivor walks up and the king is in sight: both screens drawn
   await G.evaluate(() => { const me = W.p[ME], z = zkKing(); me.x = z.x + 4; me.y = z.y + 1; me.L = z.L; me.z = surfZ(me.x, me.y, me.L); me.invT = 99; });
@@ -34,7 +34,7 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   // the king on a touch screen (iPad size)
   await H.setViewportSize({ width: 1180, height: 820 }); await H.evaluate(() => { setTouch(true); window.dispatchEvent(new Event('resize')); }); await H.bringToFront(); await H.waitForTimeout(1500);
   const tb = await H.evaluate(() => { const r = $('zkBar').getBoundingClientRect(), f = $('tFire').getBoundingClientRect(), hid = ['tWpn', 'tNade', 'tUse', 'tMed', 'tBuild', 'tKit'].filter(id => $(id) && $(id).offsetParent !== null); return { bar: [r.left, r.top, r.right, r.bottom].map(Math.round), fire: [f.left, f.top, f.right, f.bottom].map(Math.round), shown: hid, lbl: getComputedStyle($('tFire').querySelector('span'), '::after').content }; });
-  check('iPad king: four skill keys above the attack key (inside the screen, not on it), the survivor keys hidden, the attack key reads 爪击', tb.bar[3] <= tb.fire[1] && tb.bar[2] <= 1180 && tb.bar[0] > 600 && !tb.shown.length && /爪击/.test(tb.lbl), JSON.stringify(tb));
+  check('iPad king: four skill keys above the attack key (inside the screen, not on it), the survivor keys hidden, the attack key reads the form\'s attack (round 72: 重爪)', tb.bar[3] <= tb.fire[1] && tb.bar[2] <= 1180 && tb.bar[0] > 600 && !tb.shown.length && /重爪|撕咬|毒牙|毒舌|俯冲/.test(tb.lbl), JSON.stringify(tb));
   await H.screenshot({ path: OUT + '/b_king_ipad.png' });
   const errs = (H.errs || []).concat(G.errs || []); check('no page errors', !errs.length, errs.slice(0, 3).join(' | '));
   console.log(ok ? 'ALL PASS' : 'SOME FAILED'); await b.close(); process.exit(0);

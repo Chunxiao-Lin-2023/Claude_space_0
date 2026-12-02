@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
     O.zq = 200; O.ce = [0, 0, 0, 0, 0]; K.aimPt = { x: P[0] + 14.5, y: P[1] + 0.5, z: P[2] * FH }; K.aim = 0; zkSkill(0, 'down'); for (let k = 0; k < 5; k++) simStep(1 / 60);
     const mine = W.zs.filter(z => z.kmin); out.summon = { n: mine.length, far: mine.filter(z => Math.hypot(z.x - (P[0] + 14.5), z.y - (P[1] + 0.5)) < 4).length };
     // (round 65) 尸气刃: a claw swing at someone 8 cells off still hurts them
-    W.zs = W.zs.filter(z => z === zk); put(K, P[0] + 0.5, P[1] + 0.5); put(S, P[0] + 8.5, P[1] + 0.5); S.ride = false; S.hp = S.maxHp; O.bc = 0; K.aim = 0; K.inp = { mx: 0, my: 0, fire: 1 }; O.kc = 0; simStep(1 / 60); K.inp.fire = 0;
+    O.kf = 0; K.kf = 0; /* (round 72) the claw and its 尸气刃 are the 尸王 form's */ W.zs = W.zs.filter(z => z === zk); put(K, P[0] + 0.5, P[1] + 0.5); put(S, P[0] + 8.5, P[1] + 0.5); S.ride = false; S.hp = S.maxHp; O.bc = 0; K.aim = 0; K.inp = { mx: 0, my: 0, fire: 1 }; O.kc = 0; simStep(1 / 60); K.inp.fire = 0;
     for (let k = 0; k < 60; k++) { put(K, P[0] + 0.5, P[1] + 0.5); put(S, P[0] + 8.5, P[1] + 0.5); simStep(1 / 60); } out.blade = Math.round(S.maxHp - S.hp);
     // 尸链: a motorbike rider 14 away is dragged to the king and off the bike
     S.hp = S.maxHp; S.veh = 2; S.ride = true; put(S, P[0] + 14.5, P[1] + 0.5); O.ce = [0, 0, 0, 0, 0]; K.aimPt = { x: S.x, y: S.y, z: P[2] * FH }; zkSkill(2, 'down');
@@ -65,7 +65,7 @@ const { chromium } = require('playwright');
   check('the king\'s zombies grab a moving motorbike (it slows) and bite', r.grab.sw && r.grab.bit > 0, JSON.stringify(r.grab));
   check('at night cooldowns ×0.6 (尸链 6 → 3.6 s, round 68)', Math.abs(r.cdNight - 3.58) < 0.05, r.cdNight);
   check('腐沼: the survivor in it is slowed and hurt', r.swamp.inSw && r.swamp.hurt > 0, JSON.stringify(r.swamp));
-  check('隐身: not seen beyond 5 cells; a hit shows it; 护盾 takes 80% off', r.cloak.ckOn && !r.cloak.seenFar && r.cloak.shown && Math.abs(r.shield - 0.2) < 0.03, JSON.stringify({ c: r.cloak, s: r.shield }));
+  check('隐身: not seen beyond 5 cells; a hit shows it; 护盾 takes 80% off', r.cloak.ckOn && !r.cloak.seenFar && r.cloak.shown && r.shield > 0.12 && r.shield < 0.26 /* (round 72) ×0.2, times the form's own taken */, JSON.stringify({ c: r.cloak, s: r.shield }));
   check('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(ok ? 'ALL PASS' : 'SOME FAIL'); await b.close();
 })();

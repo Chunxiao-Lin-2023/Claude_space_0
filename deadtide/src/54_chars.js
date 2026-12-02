@@ -99,12 +99,13 @@ function drawZombies(vl, dt) {
     const sky = ZT[z.k] && ZT[z.k].kaiju && ZT[z.k].fly; /* (round 36m) the flying kaiju is drawn over the floor cut-away */
     if (!sky && (L > vl || lcHide(Math.floor(z.x), Math.floor(z.y), L))) continue;
     drawn++;
+    if (z.k === 'zking') { drawKing(z, corpse, dt); continue; } /* (round 72) the king's five forms */
     if (ZT[z.k] && ZT[z.k].kaiju && !ZT[z.k].fly) { drawKaiju(z, corpse, dt); continue; } // (round 34)
     if (ZT[z.k] && ZT[z.k].fly) { drawFlyer(z, corpse, dt); continue; } // (round 35) birds / bats
     if (ZT[z.k] && ZT[z.k].elite && !corpse) { drawElite(z, dt); if (z.ck || z.ckF) continue; } // (round 35) aura etc.; cloaked: only the shimmer
     rigZombie(z, corpse, dt, dk);
   }
-  kaijuSweep(); flySweep(); eliteSweep(dt);
+  kaijuSweep(); flySweep(); eliteSweep(dt); kingSweep();
   for (const k in ZPOOL) { const q = ZPOOL[k]; q.m.count = q.n; q.m.instanceMatrix.needsUpdate = true; if (q.m.instanceColor) q.m.instanceColor.needsUpdate = true; }
 }
 function rigZombie(z, corpse, dt, dk) {

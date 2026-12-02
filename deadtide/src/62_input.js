@@ -120,7 +120,7 @@ addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCas
 addEventListener('blur', () => { INP.keys = {}; INP.mL = INP.mR = false; });
 function onKeyPress(k) {
   if (STATE.mode !== 'play' || !W) { if (k === 'Enter' && STATE.mode === 'title') $('soloBtn').click(); return; }
-  if (typeof zkMe === 'function' && zkMe() && !W.over && !panelOpen()) { if (k === 'z') return camRot(-1); if (k === 'c') return camRot(1); let n = '12345678'.indexOf(k); if (n < 0) n = ZK_KEYS.indexOf(k); if (n >= 0 && k) return zkSkill(n, 'down'); } /* (round 66) the king: Q E Space R F Shift (right mouse = 尸链), 1–8 still work, (round 68) G 狂化; the camera turns on Z / C */
+  if (typeof zkMe === 'function' && zkMe() && !W.over && !panelOpen()) { if (k === 'z') return camRot(-1); if (k === 'c') return camRot(1); const n = '12345'.indexOf(k); if (n >= 0 && k) return zkSetForm(n); const cf = zkFormOf(W.p[ME]); if (k === 'q') return zkSetForm(cf + 4); if (k === 'e') return zkSetForm(cf + 1); if (k === ' ') return zkRmb(); } /* (round 72) forms: 1–5, Q / E; Space = the form's skill */ /* (round 66) the king: Q E Space R F Shift (right mouse = 尸链), 1–8 still work, (round 68) G 狂化; the camera turns on Z / C */
   if (k === 'q') return camRot(-1);
   if (k === 'e') return camRot(1);
   if (k === '=' || k === '+') return camZoom(0.85);
@@ -161,7 +161,7 @@ CV.addEventListener('mousemove', e => { INP.mx = e.clientX; INP.my = e.clientY; 
 CV.addEventListener('mousedown', e => {
   audioInit(); INP.mx = e.clientX; INP.my = e.clientY; INP.mouseT = performance.now();
   if (performance.now() - INP.lastTouch < 800) return;
-  if (e.button === 0) { INP.mL = true; INP.clickT = performance.now(); INP.clickMag = null; } if (e.button === 2) { INP.mR = true; if (typeof zkMe === 'function' && zkMe() && STATE.mode === 'play') zkSkill(2, 'down'); /* (round 66) the king: right mouse throws 尸链 */ } INP.bldLast = '';
+  if (e.button === 0) { INP.mL = true; INP.clickT = performance.now(); INP.clickMag = null; } if (e.button === 2) { INP.mR = true; if (typeof zkMe === 'function' && zkMe() && STATE.mode === 'play') zkRmb(); /* (round 72) the form's skill */ /* (round 66) the king: right mouse throws 尸链 */ } INP.bldLast = '';
 }); // (round 27b) a click is remembered until its shot goes out: a quick tap (trackpad, fast click) used to go down and up between two frames and fire nothing
 addEventListener('mouseup', e => { if (e.button === 0) INP.mL = false; if (e.button === 2) INP.mR = false; });
 CV.addEventListener('contextmenu', e => e.preventDefault());
@@ -522,7 +522,7 @@ bindBtn('tBuild', () => inGame() && toggleBuild());
 bindBtn('tHelp', () => { document.body.classList.toggle('guide'); sfx('click'); });
 document.addEventListener('pointerdown', e => { if (document.body.classList.contains('guide') && e.target.id !== 'tHelp') document.body.classList.remove('guide'); }, true);
 bindBtn('tCraft', () => inGame() && openCraft());
-bindBtn('tKit', () => inGame() && openKit()); for (let n = 0; n < 7; n++) bindBtn('zk' + n, () => inGame() && zkSkill(n, 'down'), () => n === 3 && inGame() && zkSkill(3, 'up')); /* (round 59/60) the king's skill keys; 跃击 aims while held */ /* (round 59) the king's skill keys */ /* (round 57) its own key on touch (it was only in the weapon wheel) */
+bindBtn('tKit', () => inGame() && openKit()); for (let n = 0; n < 5; n++) bindBtn('zf' + n, () => inGame() && zkSetForm(n)); bindBtn('zkR', () => inGame() && zkRmb()); /* (round 72) the king's forms and its skill */ /* (round 59/60) the king's skill keys; 跃击 aims while held */ /* (round 59) the king's skill keys */ /* (round 57) its own key on touch (it was only in the weapon wheel) */
 bindBtn('vZin', () => camZoom(0.8)); bindBtn('vZout', () => camZoom(1.25));
 bindBtn('vRl', () => camRot(-1)); bindBtn('vRr', () => camRot(1));
 bindBtn('vUp', () => viewStep(1)); bindBtn('vDn', () => viewStep(-1)); bindBtn('vAuto', () => viewAuto());

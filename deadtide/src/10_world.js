@@ -12,7 +12,8 @@ function blkAt(x, y, L) {
   return W.blk[ci(x, y, L)];
 }
 const slabAt = (x, y, L) => (inMap(x, y) && L >= 0 && L < ML) ? W.slab[ci(x, y, L)] : 0;
-const solidFor = (b, who) => b !== 0 && !!(who === 'p' ? B[b].P : who === 'v' ? B[b].P && !VEH_OVER.has(b) : who === 'z' ? B[b].Z : B[b].B); /* (round 49) 'v' = a player on a ground vehicle */
+const KOVER = new Set([21, 25, 26, 27, 29, 32, 36, 37, 39, 40]); /* (round 72) what the 尸王's forms go over: rocks, cars, crates, fences, rubble, bins, military crates, barrels, scrap, logs (not walls, doors or anything you built) */
+const solidFor = (b, who) => b !== 0 && !!(who === 'p' ? B[b].P : who === 'v' ? B[b].P && !VEH_OVER.has(b) : who === 'z' ? B[b].Z : who === 'k' ? B[b].Z && !KOVER.has(b) : who === 'q' ? B[b].P && !KOVER.has(b) : B[b].B); /* (round 72) 'k' the giant king, 'q' its small beasts (doors are open to them) */ /* (round 49) 'v' = a player on a ground vehicle */
 // a player wall (wood / brick / steel) above ground level with nothing on top: waist-high parapet you can shoot over
 // town walls come in four shapes: 0 window wall, 1 broken stepped top, 2 full, 3 low stub. A wall carrying a floor is
 // a window wall or full. The renderer draws these and bullets go through the same openings (rayWorld).

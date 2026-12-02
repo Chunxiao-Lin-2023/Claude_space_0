@@ -57,7 +57,7 @@ function moveEnt(e, dx, dy, who, canDrop) {
   // tree trunks: thin and round — slide round them
   const fx = Math.floor(e.x), fy = Math.floor(e.y);
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-    const xx = fx + dx, yy = fy + dy; if (e.squeeze > 0 || !inMap(xx, yy) || e.L < 0 || e.L >= ML) continue; const b = W.blk[ci(xx, yy, e.L)]; if (!b || !B[b].trunk) continue;
+    const xx = fx + dx, yy = fy + dy; if (e.squeeze > 0 || who === 'k' || who === 'q' || !inMap(xx, yy) || e.L < 0 || e.L >= ML) continue; /* (round 72) the king's forms don't snag on tree trunks */ const b = W.blk[ci(xx, yy, e.L)]; if (!b || !B[b].trunk) continue;
     let ex = e.x - xx - 0.5, ey = e.y - yy - 0.5; const sd = (xx * 7 + yy * 13) % 2 ? 1 : -1; if (who !== 'v') { if (Math.abs(ey) < 0.12) ey += 0.12 * sd; if (Math.abs(ex) < 0.12) ex += 0.12 * sd; } // head-on: slip past to one side (a vehicle slides by its own way, below)
     const d = Math.hypot(ex, ey), m = B[b].trunk + e.r * 0.7;
     if (d < m) { const ux = d > 1e-3 ? ex / d : 1, uy = d > 1e-3 ? ey / d : 0, nx = xx + 0.5 + ux * m, ny = yy + 0.5 + uy * m; if (standable(Math.floor(nx), Math.floor(ny), e.L, who) || (Math.floor(nx) === Math.floor(e.x) && Math.floor(ny) === Math.floor(e.y))) { e.x = nx; e.y = ny;

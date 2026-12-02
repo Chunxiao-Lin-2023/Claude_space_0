@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
     const A = spawnZombie('walker', 0), B = spawnZombie('walker', 0); for (const m of [A, B]) { m.rage = 30; m.sleep = 0; m.mz = 1; m.spd = ZT.walker.spd; } /* same base speed: only the buff differs */ W.zs = W.zs.filter(z => z === zk || z === A || z === B); const fd = run(A, B); B.kbT = W.t + 5; const nd = run(B, A); out.spd = +(nd / Math.max(0.01, fd)).toFixed(2); out.sd = [+fd.toFixed(2), +nd.toFixed(2)];
     // nothing on screen: refused, no cooldown
     W.zs = W.zs.filter(z => z === zk); O.ce = []; zkSkill(7, 'down'); simStep(1 / 60); out.empty = (O.ce[7] || 0) - W.t;
-    out.btn = !!document.getElementById('zk7'); out.lbl = document.querySelector('#zk0 small') ? 1 : 0;
+    out.btn = !!document.getElementById('zkR') && !!document.getElementById('zf4'); out.lbl = document.querySelector('#zf0 small') ? 1 : 0; /* (round 72) form buttons + the skill button */
     return out;
   });
   check('no 尸气: O.zq gone, no skill has a cost, 8 skills', r.zq == null && r.costs === 0 && r.nsk === 8 && r.ce === 8 && r.btn, JSON.stringify(r));
@@ -42,7 +42,7 @@ const { chromium } = require('playwright');
   check('a buffed zombie takes 60 of 100 (an unbuffed one 100)', r.taken === 60 && r.takenFar === 100, r.taken + ' / ' + r.takenFar);
   check('a buffed zombie bites ×1.5', Math.abs(r.dmg - 1.5) < 0.02, r.dmg);
   check('a buffed zombie runs ~×1.3', r.spd > 1.2 && r.spd < 1.45, r.spd);
-  check('狂化 with no zombie on screen: refused, no cooldown', r.empty <= 0, r.empty);
+  check('咆哮 with no zombie on screen still casts: the shield (round 72)', r.empty > 0, r.empty);
   check('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(ok ? 'ALL PASS' : 'SOME FAIL'); await b.close();
 })();

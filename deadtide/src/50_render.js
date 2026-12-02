@@ -486,6 +486,26 @@ function drawNadeMark() {
   const pt = INP.nadePt; M.visible = !!pt && STATE.mode === 'play'; if (!pt) return;
   const z = pt.z != null ? pt.z : surfZ(pt.x, pt.y, gAt(Math.floor(pt.x), Math.floor(pt.y))); M.position.set(pt.x, z + 0.06, pt.y);
 }
+// (round 72) on the king's own screen: where this form's attack and skill will land (a wedge for the claws / bites, a lane for the charge, a circle for the burrow, swamp, summon and dive)
+function drawKingAim() {
+  let M = OBJ.kAim; const on = typeof zkMe === 'function' && zkMe() && !W.over && zkKing() && STATE.mode === 'play';
+  if (!M) { M = OBJ.kAim = new THREE.Group(); const mk = (geo, col, op) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthTest: false, depthWrite: false, side: THREE.DoubleSide })); m.renderOrder = 997; M.add(m); return m; };
+    M.userData = { wedge: mk(new THREE.CircleGeometry(1, 24, -1, 2).rotateX(-Math.PI / 2), '#d27aff', 0.16), lane: mk(new THREE.PlaneGeometry(1, 1).translate(0.5, 0, 0).rotateX(-Math.PI / 2), '#ff5ad2', 0.2), disc: mk(new THREE.CircleGeometry(1, 36).rotateX(-Math.PI / 2), '#9dff4a', 0.18), ring: mk(new THREE.RingGeometry(0.9, 1, 48).rotateX(-Math.PI / 2), '#ffffff', 0.7), line: mk(new THREE.PlaneGeometry(1, 0.12).translate(0.5, 0, 0).rotateX(-Math.PI / 2), '#ffffff', 0.35) }; SCN.add(M); }
+  M.visible = !!on; if (!on) return; const U = M.userData, me = W.p[ME], z = zkKing(), O = W.obj, f = zkFormOf(me), F = VS.zk.forms[f], S = VS.zk.sk[F.sk], pt = kingAimPt(me), a = Math.atan2(pt.y - z.y, pt.x - z.x), gz = z.z - (f === 4 ? VS.zk.flyH : 0) + 0.06, rdy = !((O.ce && O.ce[F.sk] || 0) > W.t), pul = 0.75 + 0.25 * Math.sin(W.t * 6);
+  for (const k in U) U[k].visible = false; M.position.set(0, 0, 0);
+  const at = (m, x, y, r, col) => { m.visible = true; m.position.set(x, surfZ(x, y, gAt(Math.floor(x), Math.floor(y))) + 0.07, y); m.scale.set(r, 1, r); m.rotation.set(0, 0, 0); if (col) m.material.color.set(col); };
+  // the attack: a wedge in front (claws / bites / fangs), the tongue's line, the dive's circle
+  if (f <= 2) { const R = f === 0 ? VS.zk.claw.reach : f === 1 ? VS.zk.bite.reach : VS.zk.fang.reach, A = f === 0 ? VS.zk.claw.arc : f === 1 ? VS.zk.bite.arc : VS.zk.fang.arc, w = U.wedge; w.visible = true; w.position.set(z.x, gz, z.y); w.scale.set(R, 1, R); w.rotation.set(0, -a, 0); w.geometry.parameters.thetaLength !== A * 2 && (w.geometry.dispose(), w.geometry = new THREE.CircleGeometry(1, 24, -A, A * 2).rotateX(-Math.PI / 2)); w.material.color.set(f === 2 ? '#9dff4a' : f === 1 ? '#ff5ad2' : '#d27aff'); }
+  if (f === 3) { const l = U.line; l.visible = true; l.position.set(z.x, gz, z.y); l.scale.set(VS.zk.sk[2].R, 1, 1); l.rotation.set(0, -a, 0); }
+  if (f === 4) { const d = Math.min(VS.zk.dive.R, Math.hypot(pt.x - z.x, pt.y - z.y)); at(U.ring, z.x + Math.cos(a) * d, z.y + Math.sin(a) * d, VS.zk.dive.r, '#ff6a5a'); }
+  // the skill (only while it's ready): brighter, pulsing
+  if (rdy) {
+    if (f === 1) { const l = U.lane; l.visible = true; l.position.set(z.x, gz, z.y); l.scale.set(16, 1, 1.8); l.rotation.set(0, -a, 0); l.material.opacity = 0.16 * pul + 0.06; }
+    else if (f === 0) { at(U.disc, z.x, z.y, S.R, '#d27aff'); U.disc.material.opacity = 0.05 + 0.03 * pul; }
+    else { const R = f === 2 ? S.R : f === 3 ? S.R : VS.zk.aimR, d = Math.min(R, Math.hypot(pt.x - z.x, pt.y - z.y)), x = z.x + Math.cos(a) * d, y = z.y + Math.sin(a) * d, r = f === 2 ? S.r : f === 3 ? S.r : 3.2;
+      at(U.disc, x, y, r, f === 2 ? '#9dff4a' : f === 3 ? '#8fd14a' : '#d27aff'); U.disc.material.opacity = 0.18 * pul; if (f !== 4) { at(U.ring, x, y, r, '#ffffff'); } }
+  }
+}
 // (round 71) 废城决斗: the safe ring as a glowing blue wall standing in the world (and the ground line where it meets the terrain)
 function drawZoneWall() {
   const on = W && W.vs === 'duel' && W.obj && W.obj.zone && !W.demo && STATE.mode === 'play'; let M = OBJ.zoneWall;
@@ -561,7 +581,7 @@ function draw(dt) {
   if (key !== CUT_KEY) { CUT_KEY = key; rebuildCells(); }
   if (STATE.mode === 'play' && !W.demo) qualTick(dt);
   applyTime(darkness()); archFrame();
-  drawZombies(vl, dt); drawPlayers(vl, dt); fuseAnimPost(dt); sboomDraw(dt); fusFxTick(dt); fusUltTick(dt); /* (round 43) */ aaFxTick(dt); /* (round 44) */ zTellTick(dt); /* (round 41) */ drawFx(); drawGhost(me); drawPlan(); drawNadeMark(); drawZoneWall(); drawTells(); drawMechLock(me, dt); fxTick(dt); drawDrones(dt); evoZoneTick(dt); drawClouds(); drawTrapAreas(vl);
+  drawZombies(vl, dt); drawPlayers(vl, dt); fuseAnimPost(dt); sboomDraw(dt); fusFxTick(dt); fusUltTick(dt); /* (round 43) */ aaFxTick(dt); /* (round 44) */ zTellTick(dt); /* (round 41) */ drawFx(); drawGhost(me); drawPlan(); drawNadeMark(); drawZoneWall(); drawKingAim(); drawTells(); drawMechLock(me, dt); fxTick(dt); drawDrones(dt); evoZoneTick(dt); drawClouds(); drawTrapAreas(vl);
   OBJ.zone.visible = (!W.demo && W.phase === 'day' || !!(me && me.build)) && !modeDef().anyBuild;
   RENDER.render(SCN, CAMO);
   drawOverlay();
@@ -774,6 +794,10 @@ function fxEvent(e) {
     case 'mhit': { const q = W.p[e.o]; if (!q) break; mechHitFx(e, q); /* (round 36) */ if (thr('mclang', 0.07)) sfx('mclang', e.x, e.y); if (e.box) { debrisFx(e.x, e.y, e.z + 0.1, '#b8893a', e.box > 1 ? 16 : 8); debrisFx(e.x, e.y, e.z + 0.1, '#e8d9a8', e.box > 1 ? 6 : 3); sfx('smash', e.x, e.y); if (e.box > 1) shake(e.x, e.y, 0.15); } if (e.g) { debrisFx(e.x, e.y, e.z, '#8a7e6a', 8); for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, r = (e.r || 1) * 0.5; addP({ x: e.x + Math.cos(a) * r, y: e.y + Math.sin(a) * r, z: e.z + 0.05, vx: Math.cos(a) * 3.5 * (e.r || 1), vy: Math.sin(a) * 3.5 * (e.r || 1), vz: 0.3, g: -0.2, col: '#a89878', s: 0.1, life: 0.45, smoke: 1 }); } } if (e.h) { q._mhs = 0.07; sfx('smash', e.x, e.y); shake(e.x, e.y, 0.18); for (let k = 0; k < 12; k++) addP({ x: e.x, y: e.y, z: e.z, vx: frnd(-3, 3), vy: frnd(-3, 3), vz: frnd(0.5, 3), col: k % 3 ? '#ffd27a' : '#7a1010', s: 0.07, life: 0.35 }); RND.flashes.push({ x: e.x, y: e.y, z: e.z, t: 0, life: 0.06 }); } break; }
     case 'evo': evoEvent(e); break; case 'ezone': evoZone(e); break; /* (round 38c) */ case 'evoready': if (e.p === ME) { toast(e.m === 0 ? '进化槽满了：变成机甲后长按 X 就能进化（继续打丧尸还能多存）' : '进化槽满了：长按 X（触屏长按变形键）变成' + e.n + '；点一下 X 还是变回载具。继续攒能存更多时间', '#ffd24a'); sfx('ready'); } break; case 'efe': evoFeathers(e); break; case 'moonfx': evoMoonFx(e); break;
     case 'ebr': { const q = W.p[e.o]; if (q) { q._brT = W.t; q._mA = e.a; q._mAT = 0.3; } if (thr('ebr', 0.25)) sfx('flamer', q ? q.x : 0, q ? q.y : 0); break; } /* (round 37) beast events */
+    case 'kswipe': { const R = e.R || 3, col = e.c || '#d27aff'; fxAdd({ kind: 'arc', x: e.x, y: e.y, z: e.z, yaw: e.a, roll: e.s ? 0.2 : -0.35, s0: R * 0.6, s1: R * 1.05, life: 0.26, col, op: 0.85 }); fxAdd({ kind: 'arc', x: e.x, y: e.y, z: e.z - 0.15, yaw: e.a, roll: e.s ? -0.2 : 0.3, s0: R * 0.45, s1: R * 0.9, life: 0.2, col: '#ffffff', op: 0.45 });
+      for (let k = 0; k < 8; k++) { const a = e.a + frnd(-1.1, 1.1), v = frnd(3, 6); addP({ x: e.x + Math.cos(a) * R * 0.7, y: e.y + Math.sin(a) * R * 0.7, z: e.z, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: frnd(0.5, 2), col, s: 0.06, life: 0.35 }); } sfx(e.s ? 'mswing' : 'mslash', e.x, e.y); shake(e.x, e.y, e.s ? 0.05 : 0.1); break; } /* (round 72) the king's slashes and bites */
+    case 'kform': { fxSplash(e.x, e.y, e.z + 0.6, 2.2, '#8a5ab0', '#d9b8ff', 26); fxAdd({ kind: 'ball', x: e.x, y: e.y, z: e.z + 1, s0: 0.5, s1: 2.6, life: 0.4, col: '#5a2a7a', op: 0.6 }); sfx('swap', e.x, e.y); sfx('groan', e.x, e.y); shake(e.x, e.y, 0.08); break; } /* (round 72) a change of form */
+    case 'kdive': { RND.tracers.push({ x: e.x, y: e.y, z: e.z + 0.5, x2: e.x2, y2: e.y2, z2: e.z2 + 0.4, t: 0, life: 0.18, w: 0.3, col: [1, 0.4, 0.35] }); fxShock(e.x2, e.y2, e.z2, e.r, '#ff6a5a', '#a89a80'); fxAdd({ kind: 'arc', x: e.x2, y: e.y2, z: e.z2 + 0.5, yaw: Math.atan2(e.y2 - e.y, e.x2 - e.x), roll: 0, s0: e.r * 0.6, s1: e.r * 1.1, life: 0.25, col: '#ff6a5a', op: 0.8 }); sfx('smash', e.x2, e.y2); shake(e.x2, e.y2, 0.12); break; } /* (round 72) 尸蝠 dives */
     case 'kblade': { const x2 = e.x + Math.cos(e.a) * e.R, y2 = e.y + Math.sin(e.a) * e.R; RND.tracers.push({ x: e.x, y: e.y, z: e.z, x2, y2, z2: e.z, t: 0, life: Math.max(0.2, e.T), w: 0.22, col: [0.75, 0.35, 1] }); (RND.mrk = RND.mrk || []).push({ x: e.x, y: e.y, z: e.z, e: [x2, y2, e.z], T: Math.max(0.1, e.T), t: 0, kd: 'cannon', sm: 1.4 }); sfx('mswing', e.x, e.y); break; } /* (round 65) 尸气刃 */
     case 'kchain': RND.tracers.push({ x: e.x, y: e.y, z: e.z, x2: e.x2, y2: e.y2, z2: e.z2, t: 0, life: 0.45, w: 0.12, col: [0.55, 0.2, 0.7] }); if (e.h) sfx('smash', e.x2, e.y2); break; /* (round 65) 尸链 */
     case 'kchg': if (e.p === ME && W.p[ME]) W.p[ME].kChg = null; break;
