@@ -1143,3 +1143,22 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
 - **Tests**:
   - `round69.js`: solo duel setup, the computer searches and shoots; computer king closes in, casts and hurts; computer survivor searches, shoots the king and goes back to camp at night.
   - `soak69.js`: computer vs computer for a whole duel and a 尸王夜袭 (`DIFF`, `GT`).
+
+## Round 70 — the king's level comes from the survivors' gear, not the night
+- (The user: don't tie the king to the night count; tie it to the blueprints the survivors have collected and how strong their gear, vehicles and mechs are.)
+- `zkScore()` sums the survivors' progress (weights in `VS.zk.lvW`):
+  - Vehicles beyond the starting three: bike 0.5, armoured car 1.2, tank 1.6, jet 1.4.
+  - Gun blueprints: 1 each.
+  - Armour: 0.6 a piece and 0.8 a full set, averaged over the survivors.
+  - Upgrades: 0.5 per mech-upgrade level, 0.4 per gun-upgrade level.
+  - Blueprints waiting to be installed: 0.3 each.
+- `zkLv() = min(8, score / 3)` replaces `W.night` in every part of the king's scaling:
+  - Health `3500 + 500 × lv`. The 1.5× armour-pressure factor is dropped, since armour is in the level now. Max health grows at once when the level rises (checked every second).
+  - Claw, 尸遁, chain, charge, hound and swamp damage.
+  - Summon counts, guards and caps. Thresholds (armoured guards, runners, dogs, elites) use `floor(lv)`.
+  - "First day" softness (`day0Claw`, `capDay0`) now means level < 1.
+  - The king's own zombies (`zkMinion`) get health and speed from the night curve at the king's level instead of the current night.
+- The night still counts for winning (5 nights) and for the day/night phase bonuses.
+- A notice appears on each new whole level. The HUDs show `Lv x.x`.
+- `W.zkLvF` overrides the level in tests.
+- Tests: new `round70.js`. Updated: `round60` (HP, caps), `round67` (level 2), `round68` (equal base speeds in the speed check).

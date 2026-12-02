@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
   let ok = true; const check = (n, c, v) => { console.log((c ? 'PASS ' : 'FAIL ') + n, v || ''); if (!c) ok = false; };
   const r = await p.evaluate(() => {
     window.__dbg.skipDraw = true; NETROLE = 'solo'; startGame(5151, ['王', '人'], 'normal', 0, 'zk', 'town', 0, 5);
-    const K = W.p[0], S = W.p[1], O = W.obj; W.phase = 'night'; W.night = 2;
+    const K = W.p[0], S = W.p[1], O = W.obj; W.phase = 'night'; W.night = 2; W.zkLvF = 2; /* (round 70) the level, not the night */
     let P = null; for (let k = 0; k < 60000 && !P; k++) { const x = 30 + Math.floor(rand() * (MW - 60)), y = 30 + Math.floor(rand() * (MH - 60)), L = gAt(x, y); let g = true; for (let dx = -3; dx <= 20 && g; dx++) for (let dy = -3; dy <= 3 && g; dy++) if (gAt(x + dx, y + dy) !== L || !openCell(x + dx, y + dy, 0) || ttAt(x + dx, y + dy) === TT.water || skyTop(x + dx + 0.5, y + dy + 0.5) > L) g = false; if (g) P = [x, y, L]; }
     const zk = zkKing(), put = (q, x, y) => { q.x = x; q.y = y; q.L = P[2]; q.z = surfZ(x, y, P[2]); q.vx = q.vy = 0; };
     W.zs = W.zs.filter(z => z === zk); put(K, P[0] + 0.5, P[1] + 0.5); put(S, P[0] + 20.5, P[1] + 0.5); S.invT = 99; simStep(1 / 60);

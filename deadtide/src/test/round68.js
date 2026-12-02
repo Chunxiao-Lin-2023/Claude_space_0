@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
     // speed: walk both toward the survivor for 1 s
     near.sleep = 0; far.sleep = 0; near.stun = 0; far.stun = 0; near.rage = far.rage = 5; S.invT = 99; S.hp = S.maxHp = 100;
     const run = (m, o) => { W.zs = W.zs.filter(z => z !== o); put(m, S.x - 8, P[1] + 0.5); m.vx = m.vy = 0; const x0 = m.x; for (let k = 0; k < 40; k++) { put(S, P[0] + 20.5, P[1] + 0.5); simStep(1 / 60); } const d = m.x - x0; W.zs.push(o); return d; };
-    const A = spawnZombie('walker', 0), B = spawnZombie('walker', 0); for (const m of [A, B]) { m.rage = 30; m.sleep = 0; m.mz = 1; } W.zs = W.zs.filter(z => z === zk || z === A || z === B); const fd = run(A, B); B.kbT = W.t + 5; const nd = run(B, A); out.spd = +(nd / Math.max(0.01, fd)).toFixed(2); out.sd = [+fd.toFixed(2), +nd.toFixed(2)];
+    const A = spawnZombie('walker', 0), B = spawnZombie('walker', 0); for (const m of [A, B]) { m.rage = 30; m.sleep = 0; m.mz = 1; m.spd = ZT.walker.spd; } /* same base speed: only the buff differs */ W.zs = W.zs.filter(z => z === zk || z === A || z === B); const fd = run(A, B); B.kbT = W.t + 5; const nd = run(B, A); out.spd = +(nd / Math.max(0.01, fd)).toFixed(2); out.sd = [+fd.toFixed(2), +nd.toFixed(2)];
     // nothing on screen: refused, no cooldown
     W.zs = W.zs.filter(z => z === zk); O.ce = []; zkSkill(7, 'down'); simStep(1 / 60); out.empty = (O.ce[7] || 0) - W.t;
     out.btn = !!document.getElementById('zk7'); out.lbl = document.querySelector('#zk0 small') ? 1 : 0;

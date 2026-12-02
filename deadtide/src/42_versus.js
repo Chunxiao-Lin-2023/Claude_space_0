@@ -25,6 +25,7 @@ const VS = {
   loot: { t: 0.5, t2: 150, t3: 240, gear: 0.42, pace0: 4, pace: 2, ahead: 0.15, aheadMin: 0.3, behind: 0.12, behindMax: 1.6, capAhead: 4, dropBest: 2, medCap: 4, nadeCap: 4 },
   zk: {
     nights: 5, downs: 3, back: 5, hp: 3500, hpN: 500, spd: 5.6, mechClaw: 2.5, vehMin: 0.6, kq: 3, /* (round 64) faster than you on foot (4.4); tears mech armour ×2.5; vehicle armour stops at most 40% of it */ hpGear: 0.5, respawnDay: 15, respawnNight: 9,
+    lvK: 3, lvMax: 8, lvW: { veh: { bike: 0.5, armor: 1.2, tank: 1.6, jet: 1.4 }, gun: 1, arm: 0.6, set: 0.8, mup: 0.5, gup: 0.4, bp: 0.3 }, /* (round 70) the king's level (every "+n" below): what the survivors have built up, not the night — about 3 points a level, at most 8 */
     nat: 0.5, cap: 30, capN: 4, capDay: 16, capDay0: 10, /* (round 68) 尸气 is gone: skills only have cooldowns. Fewer, stronger zombies: caps were 60 + 6n / 30 / 20 */
     wave: { d: 4, dN: 1, n: 6, nN: 2, hp: 2, hpN: 0.25, spd: 1.15, elite: 1.5 }, /* (round 68) each summon's wave: day 4 + n, night 6 + 2n (was 10 + 2n / 16 + 3n); HP ×(2 + 0.25n), speed ×1.15; the elite ×1.5 HP */
     guard: { n: 3, nN: 1, night: 4, nightN: 1, cap: 5, capN: 1, hp: 3, share: 0.5, shareN: 0.6, R: 5 }, /* (round 67) 尸卫 round the king; while one is within 5 it takes 50% (night 60%) of the king's damage. (round 68) fewer, tougher: 3 + n by day, 4 + n at night, at most 5 + n (was 6 + n / 8 + 2n / 10 + 2n), HP ×3 (was ×1.5) */
@@ -35,7 +36,7 @@ const VS = {
     regen: 0.02, regenAfter: 6, shockR: 7, shockStun: 1.5, visDay: 22, visNight: 28, warnR: 22, revealR: 32, fuzzy: 6, aimR: 16, /* (round 64) sees farther; summons land up to 16 away */
     claw: { dmg: 36, dmgN: 4, cd: 0.6, reach: 2.4, arc: 1.2, bdmg: 140, kb: 6 }, /* (round 64) was 26 / 3 / 0.75 s / reach 1.75: it couldn't hit anyone */
     sk: [ /* (round 65) after Identity V's hunters (a patroller, a chain hook, a rocket charge) and the 能力者' own tricks (cloak, swamp, shield), stronger */
-      { n: '召唤尸潮', s: '召唤', cd: 14, hounds: 2, life: 20, dmg: 30, dmgN: 4, r: 2, slowT: 3, tip: '瞄准处（16 格内）钻出一队精壮的狂暴丧尸（白天 4 + 夜数只，夜里 6 + 2×夜数只，血量 ×2 起、更快、咬得更狠），咬中让人中尸毒变慢、会扒住车；身边再围上几只尸卫替你挡伤害（血量 ×3，挡一半，夜里六成），外加一只追猎尸犬；第 2 夜起带 1 只精锐' }, /* (round 68) cd 4 → 14, no 尸气 */
+      { n: '召唤尸潮', s: '召唤', cd: 14, hounds: 2, life: 20, dmg: 30, dmgN: 4, r: 2, slowT: 3, tip: '瞄准处（16 格内）钻出一队精壮的狂暴丧尸（白天 4 + 等级只，夜里 6 + 2×等级只，血量 ×2 起、更快、咬得更狠），咬中让人中尸毒变慢、会扒住车；身边再围上几只尸卫替你挡伤害（血量 ×3，挡一半，夜里六成），外加一只追猎尸犬；等级 2 起带 1 只精锐' }, /* (round 68) cd 4 → 14, no 尸气 */
       { n: '腐沼', s: '腐沼', cd: 14, /* (round 68) 12 → 14 */ R: 20, r: 5, T: 8, dps: 6, dpsN: 1, tip: '瞄准处（20 格内）化出一片 5 格的腐沼，持续 8 秒：里面的幸存者（连车带机甲）走不动（×0.45），还持续掉血' },
       { n: '尸链', s: '尸链', cd: 6, /* (round 68) 5 → 6 */ R: 22, wu: 0.2, w: 1.2, snap: 0.45, dmg: 30, dmgN: 3, tip: '朝瞄准方向甩出尸链（22 格，瞄得差不多就自动勾向那个人）：勾中的人被拽到你面前、掀下车；勾中机甲让它踉跄减速' },
       { n: '狂奔冲锋', s: '冲锋', cd: 7, /* (round 68) 6 → 7 */ T: 2.6, spd: 15, turn: 2.8, home: 3.5, homeR: 30, dmg: 70, dmgN: 7, tip: '朝前狂奔 2.6 秒（比摩托快得多），不拐弯就自动追向前方最近的人；撞开木墙，撞上人重击、掀下车、机甲踉跄' },
@@ -107,8 +108,8 @@ MODES.zk = Object.assign({}, MODES.siege, {
   },
   hud() {
     const O = W.obj, z = zkKing(), kh = z ? Math.ceil(z.hp / z.max * 100) : 0, night = W.phase === 'night', nt = night ? '第 ' + W.night + '/' + VS.zk.nights + ' 夜' : '第 ' + (W.night + 1) + '/' + VS.zk.nights + ' 夜前';
-    if (zkMe()) return { t: '击倒 ' + (O.downs || 0) + '/' + VS.zk.downs + ' · ' + nt + (night ? ' · 夜里你更强' : ' · 白天你较弱'), s: !z ? '尸王倒下了：' + Math.ceil(O.kd || 0) + ' 秒后在远处复活' : (O.ck > W.t ? '隐身中 ' + Math.ceil(O.ck - W.t) + 's（出手第一爪 ×1.6）· ' : '') + (O.shd > W.t ? '护盾 ' + Math.ceil(O.shd - W.t) + 's · ' : '') + (O.kbT > W.t ? '狂化 ' + Math.ceil(O.kbT - W.t) + 's · ' : '') + (night ? '夜里：冷却 ×0.6，爪击 ×1.4——进攻！' : '白天：骚扰搜东西的人（他搜东西会暴露 4 秒）') + (INP.touch ? ' · 右边八个技能键' : ' · Q 召唤 · E 腐沼 · 右键 尸链 · 空格 冲锋 · R 尸遁 · F 隐身 · Shift 护盾 · G 狂化'), p: z ? z.hp / z.max : 0 };
-    return { t: nt + ' · 尸王 ' + (z ? kh + '%' : '复活中 ' + Math.ceil(O.kd || 0) + 's') + ' · 被击倒 ' + (O.downs || 0) + '/' + VS.zk.downs, s: (W.p[ME] && !W.p[ME].zk && W.p[ME]._psT > W.t ? '☠ 中了尸毒 ×' + W.p[ME]._psN + '：走得慢 ' + Math.round((1 - zkSlowP(W.p[ME])) * 100) + '% · ' : '') + (night ? '撑到天亮：尸王夜里更快更狠，会带尸群冲进来、甩尸链勾人、冲锋撞墙——别让它把你击倒 ' + VS.zk.downs + ' 次' : '白天搜刮、建据点（你搜东西时尸王能听到 4 秒）；尸群会扒住车，尸链能把你从车上拽下来。打倒尸王能拖住它，还掉蓝图'), p: z ? z.hp / z.max : 0, boss: !!z };
+    if (zkMe()) return { t: 'Lv ' + zkLv().toFixed(1) + ' · 击倒 ' + (O.downs || 0) + '/' + VS.zk.downs + ' · ' + nt + (night ? ' · 夜里你更强' : ' · 白天你较弱'), s: !z ? '尸王倒下了：' + Math.ceil(O.kd || 0) + ' 秒后在远处复活' : (O.ck > W.t ? '隐身中 ' + Math.ceil(O.ck - W.t) + 's（出手第一爪 ×1.6）· ' : '') + (O.shd > W.t ? '护盾 ' + Math.ceil(O.shd - W.t) + 's · ' : '') + (O.kbT > W.t ? '狂化 ' + Math.ceil(O.kbT - W.t) + 's · ' : '') + (night ? '夜里：冷却 ×0.6，爪击 ×1.4——进攻！' : '白天：骚扰搜东西的人（他搜东西会暴露 4 秒）') + (INP.touch ? ' · 右边八个技能键' : ' · Q 召唤 · E 腐沼 · 右键 尸链 · 空格 冲锋 · R 尸遁 · F 隐身 · Shift 护盾 · G 狂化'), p: z ? z.hp / z.max : 0 };
+    return { t: nt + ' · 尸王 Lv ' + zkLv().toFixed(1) + ' ' + (z ? kh + '%' : '复活中 ' + Math.ceil(O.kd || 0) + 's') + ' · 被击倒 ' + (O.downs || 0) + '/' + VS.zk.downs, s: (W.p[ME] && !W.p[ME].zk && W.p[ME]._psT > W.t ? '☠ 中了尸毒 ×' + W.p[ME]._psN + '：走得慢 ' + Math.round((1 - zkSlowP(W.p[ME])) * 100) + '% · ' : '') + (night ? '撑到天亮：尸王夜里更快更狠，会带尸群冲进来、甩尸链勾人、冲锋撞墙——别让它把你击倒 ' + VS.zk.downs + ' 次' : '白天搜刮、建据点（你搜东西时尸王能听到 4 秒）；尸群会扒住车，尸链能把你从车上拽下来。打倒尸王能拖住它，还掉蓝图'), p: z ? z.hp / z.max : 0, boss: !!z };
   },
   marks() {
     const out = [], O = W.obj, me = W.p[ME];
@@ -118,12 +119,23 @@ MODES.zk = Object.assign({}, MODES.siege, {
     return m;
   },
 });
-const zkCap = () => W.phase === 'night' ? VS.zk.cap + VS.zk.capN * W.night : W.night === 0 ? VS.zk.capDay0 : VS.zk.capDay;
+// (round 70) the king's level: the survivors' blueprints and gear — extra vehicles, guns, armour pieces and full sets, mech / gun upgrades, blueprints waiting to be installed
+function zkScore() { const ps = W.p.filter(q => !q.zk && !q.gone); if (!ps.length) return 0; const L = VS.zk.lvW; let s = 0;
+  for (let v = 1; v < VEH.length; v++) { const k = VEH[v] && VEH[v].k; if (k && L.veh[k] && hasBP(k)) s += L.veh[k]; }
+  s += (W.gbp || []).length * L.gun + (W.mlv || []).reduce((a, b) => a + (b || 0), 0) * L.mup + (W.wlv || []).reduce((a, b) => a + (b || 0), 0) * L.gup + (W.bps || []).filter(b => b && b[0] !== 'c').length * L.bp;
+  for (const q of ps) { for (let k = 0; k < ARM.length; k++) if (armHas(q, k)) s += L.arm / ps.length; for (let a = 0; a < ASETS.length; a++) if ([0, 1, 2].every(sl => armHas(q, a * 3 + sl))) s += L.set / ps.length; }
+  return s; }
+function zkLv() { if (!W || !W.p) return 0; if (W.zkLvF != null) return W.zkLvF; /* tests */ if (W._zlT === W.t && W._zl != null) return W._zl; W._zlT = W.t; return (W._zl = Math.min(VS.zk.lvMax, zkScore() / VS.zk.lvK)); }
+const zkLvI = () => Math.floor(zkLv() + 1e-6);
+// (round 70) a zombie of the king's: health and speed on the night curve, at the king's level instead of the night
+function zkMinion(m, mul) { const Z = ZT[m.k], n = Math.max(1, Math.round(zkLv())); m.hp = m.max = Math.round(Z.hp * BAL.hpMul(BAL.lvN(n)) * (W.D.hp || 1) * (mul || 1)); m.spd = Z.spd * BAL.spdMul(BAL.lvN(n)) * (0.85 + rand() * 0.3); }
+const zkKingHp = () => Math.round(VS.zk.hp + VS.zk.hpN * zkLv());
+const zkCap = () => W.phase === 'night' ? VS.zk.cap + VS.zk.capN * zkLvI() : zkLv() < 1 ? VS.zk.capDay0 : VS.zk.capDay;
 function zkSpawnKing() {
   const p = W.p[W.kp]; if (!p) return null;
   const others = W.p.filter(q => !q.zk && !q.gone).map(q => [q.x, q.y]);
   const [x, y, L] = vsSpot(others.length ? others : [[W.radio.x, W.radio.y]], 40, 60);
-  const z = putZombie('zking', x, y, L); z.ctl = W.kp; z.mz = 1; z.hp = z.max = Math.round((VS.zk.hp + VS.zk.hpN * W.night) * (1 + VS.zk.hpGear * gearG())); z.sleep = 0; z.x = x + 0.5; z.y = y + 0.5; z.z = surfZ(z.x, z.y, L);
+  const z = putZombie('zking', x, y, L); z.ctl = W.kp; z.mz = 1; z.hp = z.max = zkKingHp(); /* (round 70) by level (was 3500 + 500 a night, × up to 1.5 for armour) */ z.sleep = 0; z.x = x + 0.5; z.y = y + 0.5; z.z = surfZ(z.x, z.y, L);
   p.x = z.x; p.y = z.y; p.L = L; p.z = z.z; p.vx = p.vy = 0; p.jz = 0; p.kLeap = null; p.kDig = null; p.kbx = p.kby = 0;
   if (W.obj) { W.obj.lastHp = z.hp; W.obj.hitT = -99; }
   return z;
@@ -221,16 +233,16 @@ function zkAct(p, v) {
   const O = W.obj, n = v.s | 0, S = VS.zk.sk[n], z = zkKing(); if (!S || !z) return;
   const deny = why => emit({ k: 'deny', p: p.i, why });
   if ((O.ce[n] || 0) > W.t + 0.15) return deny(S.n + '还在冷却');
-  const night = W.phase === 'night', nn = W.night, mine = W.zs.filter(q => q.kmin && q.hp > 0).length, cap = zkCap();
+  const night = W.phase === 'night', nn = zkLvI(), mine = W.zs.filter(q => q.kmin && q.hp > 0).length, cap = zkCap();
   if (n === 0) {
-    const G = VS.zk.guard, gNow = W.zs.filter(q => q.guard && q.hp > 0).length, gWant = Math.max(0, Math.min(night ? G.night + G.nightN * nn : G.n + G.nN * nn, G.cap + G.capN * nn - gNow)), Wv = VS.zk.wave, hpK = Wv.hp + Wv.hpN * nn;
+    const G = VS.zk.guard, gNow = W.zs.filter(q => q.guard && q.hp > 0).length, gWant = Math.max(0, Math.min(night ? G.night + G.nightN * nn : G.n + G.nN * nn, G.cap + G.capN * nn - gNow)), Wv = VS.zk.wave, hpK = Wv.hp + Wv.hpN * zkLv();
     const want = Math.min(night ? Wv.n + Wv.nN * nn : Wv.d + Wv.dN * nn, cap - mine + gNow), at = zkAt(z, v); /* (round 68) fewer, stronger (guards don't count against the cap) */
-    for (let k = 0; k < gWant; k++) { const m = zAround(nn >= 2 && k % 3 === 0 ? 'armored' : 'walker', z.x, z.y, 1.2, 3.2); if (m) { m.kmin = 1; m.guard = 1; m.gA = k / Math.max(1, gWant) * Math.PI * 2; m.rage = 60; m.hp = m.max = Math.round(m.max * G.hp); } } /* (round 67) 尸卫; (round 68) ×3 HP */
+    for (let k = 0; k < gWant; k++) { const m = zAround(nn >= 2 && k % 3 === 0 ? 'armored' : 'walker', z.x, z.y, 1.2, 3.2); if (m) { m.kmin = 1; m.guard = 1; m.gA = k / Math.max(1, gWant) * Math.PI * 2; m.rage = 60; zkMinion(m, G.hp); } } /* (round 67) 尸卫; (round 68) ×3 HP */
     if (want <= 0 && !gWant && W.zs.filter(q => q.hound && q.hp > 0).length >= VS.zk.sk[0].hounds) return deny('尸群已经够多了（现在最多 ' + cap + ' 只），等它们死掉一些');
-    let made = 0; for (let k = 0; k < want; k++) { const r = rand(), kind = nn >= 2 && r < 0.2 ? 'runner' : nn >= 3 && r < 0.3 ? 'dog' : r < 0.42 ? 'crawler' : nn >= 1 && r < 0.52 ? 'climber' : 'walker', m = zAround(kind, at.x, at.y, at.far ? 0.5 : 1.3, at.far ? 3 : 3.4) || zAround(kind, z.x, z.y, 1.3, 3.4); if (m) { m.kmin = 1; m.rage = 60; m.hp = m.max = Math.round(m.max * hpK); made++; } } /* (round 65) they stay enraged; (round 68) tougher */
-    if (nn >= 2) { const pool = ['spitter', 'bloater', 'screamer', 'armored', 'brute'].concat(nn >= 3 ? ['blinker', 'shade', 'caller'] : []), m = zAround(pool[Math.floor(rand() * pool.length)], at.x, at.y, 0.5, 3); if (m) { m.kmin = 1; m.hp = m.max = Math.round(m.max * Wv.elite); made++; } }
+    let made = 0; for (let k = 0; k < want; k++) { const r = rand(), kind = nn >= 2 && r < 0.2 ? 'runner' : nn >= 3 && r < 0.3 ? 'dog' : r < 0.42 ? 'crawler' : nn >= 1 && r < 0.52 ? 'climber' : 'walker', m = zAround(kind, at.x, at.y, at.far ? 0.5 : 1.3, at.far ? 3 : 3.4) || zAround(kind, z.x, z.y, 1.3, 3.4); if (m) { m.kmin = 1; m.rage = 60; zkMinion(m, hpK); made++; } } /* (round 65) they stay enraged; (round 68) tougher */
+    if (nn >= 2) { const pool = ['spitter', 'bloater', 'screamer', 'armored', 'brute'].concat(nn >= 3 ? ['blinker', 'shade', 'caller'] : []), m = zAround(pool[Math.floor(rand() * pool.length)], at.x, at.y, 0.5, 3); if (m) { m.kmin = 1; zkMinion(m, Wv.elite); made++; } }
     /* (round 68) the night rage round the king moved to 尸潮狂化 */
-    if (W.zs.filter(q => q.hound && q.hp > 0).length < VS.zk.sk[0].hounds) { const h = zAround('dog', z.x, z.y, 1, 2.5); if (h) { h.kmin = 1; h.rage = 60; h.hound = W.t + VS.zk.sk[0].life; h.hp = h.max = Math.round(h.max * 3); made++; } } /* (round 65) 追猎尸犬 comes with every summon */
+    if (W.zs.filter(q => q.hound && q.hp > 0).length < VS.zk.sk[0].hounds) { const h = zAround('dog', z.x, z.y, 1, 2.5); if (h) { h.kmin = 1; h.rage = 60; h.hound = W.t + VS.zk.sk[0].life; zkMinion(h, 3); made++; } } /* (round 65) 追猎尸犬 comes with every summon */
     if (!made) return deny('那里没地方'); O.st.sum += made;
     emit({ k: 'scream', x: r2(at.x), y: r2(at.y), z: r2(z.z) }); emit({ k: 'sfx', n: 'summon', x: at.x, y: at.y }); if (at.far) emit({ k: 'dig', x: r2(at.x), y: r2(at.y), z: r2(surfZ(at.x, at.y, gAt(Math.floor(at.x), Math.floor(at.y)))), big: 0 });
   } else if (n === 1) { /* 腐沼 */
@@ -274,9 +286,11 @@ function zkTick(dt) {
     return;
   }
   if (O.dg) { z.hidden = 1; if (W.t >= O.dg.t) { const D = O.dg; O.dg = null; z.hidden = 0; p.x = D.x; p.y = D.y; p.L = D.L; emit({ k: 'dig', x: r2(D.x), y: r2(D.y), z: r2(surfZ(D.x, D.y, D.L)), big: 1 }); emit({ k: 'sfx', n: 'groan', x: D.x, y: D.y });
-    { const S = VS.zk.sk[4], bd = (S.dmg + S.dmgN * W.night) * (W.D.dmg || 1); for (const s of W.p) { if (s.gone || s.dead || s.zk) continue; const dx = s.x - D.x, dy = s.y - D.y, d = Math.hypot(dx, dy) || 0.01; if (d < S.r && Math.abs((s.z != null ? s.z : pZ(s)) - surfZ(D.x, D.y, D.L)) < 2.2) { zkHit(s, bd, z, dx / d * 8, dy / d * 8, true); mechCC(s, 'stg', 0.8); } } emit({ k: 'slam', x: r2(D.x), y: r2(D.y), z: r2(surfZ(D.x, D.y, D.L)), r: S.r }); } } } /* (round 64) breaking out of the ground throws people about */
+    { const S = VS.zk.sk[4], bd = (S.dmg + S.dmgN * zkLv()) * (W.D.dmg || 1); for (const s of W.p) { if (s.gone || s.dead || s.zk) continue; const dx = s.x - D.x, dy = s.y - D.y, d = Math.hypot(dx, dy) || 0.01; if (d < S.r && Math.abs((s.z != null ? s.z : pZ(s)) - surfZ(D.x, D.y, D.L)) < 2.2) { zkHit(s, bd, z, dx / d * 8, dy / d * 8, true); mechCC(s, 'stg', 0.8); } } emit({ k: 'slam', x: r2(D.x), y: r2(D.y), z: r2(surfZ(D.x, D.y, D.L)), r: S.r }); } } } /* (round 64) breaking out of the ground throws people about */
   z.x = clamp(p.x, 1, MW - 1.01); z.y = clamp(p.y, 1, MH - 1.01); z.L = p.L; z.z = surfZ(z.x, z.y, z.L) + (p.jz > 0 ? p.jz : 0); z.face = p.aim || 0; z.moving = Math.hypot(p.vx || 0, p.vy || 0) > 0.3; z.kbx = z.kby = 0; z.sleep = 0;
   // health: a hit resets the clock; 6 s untouched it heals 2%/s
+  { const L = zkLvI(); if (O.zl == null) O.zl = L; else if (L > O.zl) { O.zl = L; objChanged(); modeSay('尸王升到 Lv ' + L + '：幸存者的蓝图和装备越多，尸王和它的尸群越强', '#c46aff'); } } /* (round 70) */
+  if ((O.hpT = (O.hpT || 0) - dt) <= 0) { O.hpT = 1; const want = zkKingHp(); if (want > z.max) { z.hp += want - z.max; z.max = want; O.lastHp = z.hp; } } /* (round 70) its level went up: more health at once */
   if (z.hp < (O.lastHp || z.hp) - 0.01) O.hitT = W.t;
   if (W.t - (O.hitT || -99) > VS.zk.regenAfter && z.hp < z.max) z.hp = Math.min(z.max, z.hp + z.max * VS.zk.regen * dt);
   O.lastHp = z.hp;
@@ -286,7 +300,7 @@ function zkTick(dt) {
     else if (tb && B[tb].trap && !(O.trapT > W.t)) { O.trapT = W.t + 4; O.kst = W.t + 1; hurtZombie(z, BAL.trapDmg * 3, null); emit({ k: 'sfx', n: 'brk', x: z.x, y: z.y }); emit({ k: 'deny', p: p.i, why: '踩到陷阱了：1 秒不能爪击' }); W.bhp[ti] -= B[tb].hp / BAL.trapUses; W.dirty.add(ti); if (W.bhp[ti] <= 0.5) setCell(ti, 0, W.slab[ti], null, 'trap'); }
     z = zkKing(); if (!z) return; }
   O.kc -= dt;
-  const C = VS.zk.claw, D = (W.D.dmg || 1) * (night ? VS.zk.nightClaw : W.night === 0 ? VS.zk.day0Claw : VS.zk.dayClaw), dmg = (C.dmg + C.dmgN * W.night) * D;
+  const C = VS.zk.claw, D = (W.D.dmg || 1) * (night ? VS.zk.nightClaw : zkLv() < 1 ? VS.zk.day0Claw : VS.zk.dayClaw), dmg = (C.dmg + C.dmgN * zkLv()) * D;
   if (p.inp.fire && O.kc <= 0 && !(p.jz > 0.3) && !O.dg && !(O.kst > W.t)) {
     O.kc = C.cd; z.atk = 0.45; const ca = Math.cos(z.face), sa = Math.sin(z.face); let hit = 0; const amb = O.ck > W.t ? VS.zk.sk[5].amb : 1; if (amb > 1) { O.ck = 0; O.ckOn = 0; z.ck = 0; objChanged(); } /* (round 65) out of the cloak: the first claw ×1.6 */
     if (W.t >= (O.bc || 0)) { const Bl = VS.zk.blade, R = night ? Bl.RN : Bl.R; O.bc = W.t + Bl.cd * (night ? VS.zk.nightCd : 1); (W.zkb = W.zkb || []).push({ x: z.x + ca * 0.6, y: z.y + sa * 0.6, z: z.z + 1.2, a: z.face, d: 0, R, dmg: dmg * Bl.k }); emit({ k: 'kblade', x: r2(z.x + ca * 0.6), y: r2(z.y + sa * 0.6), z: r2(z.z + 1.2), a: r2(z.face), R, T: r2(R / Bl.spd) }); } /* (round 65) 尸气刃 */
@@ -299,7 +313,7 @@ function zkTick(dt) {
   const live = q => !q.gone && !q.dead && !q.zk, sz = q => q.z != null ? q.z : pZ(q);
   // (round 65) 隐身: a hit shows it (hurtZombie clears z.ck) and ends it; 腐沼 hurts whoever stands in it
   if (O.ck > W.t) { if (!z.ck && O.ckOn) { O.ck = 0; O.ckOn = 0; objChanged(); emit({ k: 'deny', p: p.i, why: '挨打现形了' }); } else { z.ck = 1; O.ckOn = 1; } } else if (O.ckOn) { O.ckOn = 0; z.ck = 0; objChanged(); }
-  if ((O.swT = (O.swT || 0) - dt) <= 0) { O.swT = 0.5; const S = VS.zk.sk[1]; for (const s2 of W.p) if (live(s2) && zkSwampAt(s2)) hurtPlayer(s2, (S.dps + S.dpsN * W.night) * 0.5 * (W.D.dmg || 1), z); }
+  if ((O.swT = (O.swT || 0) - dt) <= 0) { O.swT = 0.5; const S = VS.zk.sk[1]; for (const s2 of W.p) if (live(s2) && zkSwampAt(s2)) hurtPlayer(s2, (S.dps + S.dpsN * zkLv()) * 0.5 * (W.D.dmg || 1), z); }
   // (round 65) 尸气刃: down a line, stopped by walls
   if (W.zkb && W.zkb.length) { const Bl = VS.zk.blade; for (const b of W.zkb) { const st = Bl.spd * dt; b.d += st; b.x += Math.cos(b.a) * st; b.y += Math.sin(b.a) * st; const cx = Math.floor(b.x), cy = Math.floor(b.y), L = Math.max(0, Math.floor(b.z / FH));
       if (b.d >= b.R || !inMap(cx, cy) || (W.blk[ci(cx, cy, L)] && solidFor(W.blk[ci(cx, cy, L)], 'b'))) { b.dead = 1; continue; }
@@ -309,7 +323,7 @@ function zkTick(dt) {
   if (O.hk && W.t >= O.hk.t) { const S = VS.zk.sk[2], a = O.hk.a, ca = Math.cos(a), sa = Math.sin(a); O.hk = null; let best = null, bp = 1e9;
     for (const s2 of W.p) { if (!live(s2)) continue; const dx = s2.x - z.x, dy = s2.y - z.y, pr = dx * ca + dy * sa, pe = Math.abs(-dx * sa + dy * ca); if (pr > 0.5 && pr < S.R && pe < S.w + (inMech(s2) ? 0.7 : 0) && pr < bp && los(z.x, z.y, z.z + 1.4, s2.x, s2.y, sz(s2) + 1, 0.5)) { bp = pr; best = s2; } }
     const ex = best ? best.x : z.x + ca * S.R, ey = best ? best.y : z.y + sa * S.R; emit({ k: 'kchain', x: r2(z.x), y: r2(z.y), z: r2(z.z + 1.4), x2: r2(ex), y2: r2(ey), z2: r2(best ? sz(best) + 1 : z.z + 1.2), h: best ? 1 : 0 });
-    if (best) { const dm = (S.dmg + S.dmgN * W.night) * (W.D.dmg || 1);
+    if (best) { const dm = (S.dmg + S.dmgN * zkLv()) * (W.D.dmg || 1);
       if (inMech(best)) { zkHit(best, dm, z, -ca * 4, -sa * 4, false); mechCC(best, 'stg', 1.5); mechCC(best, 'slw', 3); }
       else { if (best.ride && groundVeh(best) && !airborne(best)) { best.ride = false; best.pass = -1; for (const q of W.p) if (q.pass === best.i) q.pass = -1; }
         let tx = z.x + ca * 1.8, ty = z.y + sa * 1.8; if (!standable(Math.floor(tx), Math.floor(ty), z.L, 'p')) { tx = z.x + ca * 1.1; ty = z.y + sa * 1.1; }
@@ -319,11 +333,11 @@ function zkTick(dt) {
   // 狂奔冲锋: the first survivor it runs into; wooden walls in the way break
   if (O.chg) { if (W.t >= O.chg.t || O.chg.hit) O.chg = null; else {
     const S = VS.zk.sk[3], va = Math.atan2(p.vy || 0, p.vx || 0);
-    for (const s2 of W.p) { if (!live(s2)) continue; const dx = s2.x - z.x, dy = s2.y - z.y, d = Math.hypot(dx, dy) || 0.01; if (d < 2 + (inMech(s2) ? 0.8 : 0) && Math.abs(sz(s2) - z.z) < 2) { zkHit(s2, (S.dmg + S.dmgN * W.night) * (W.D.dmg || 1), z, dx / d * 12, dy / d * 12, true); mechCC(s2, 'stg', 1.2); O.chg.hit = 1; emit({ k: 'kchg', p: W.kp }); emit({ k: 'slam', x: r2(s2.x), y: r2(s2.y), z: r2(z.z), r: 1.6 }); emit({ k: 'sfx', n: 'smash', x: s2.x, y: s2.y }); O.st.hits++; break; } }
+    for (const s2 of W.p) { if (!live(s2)) continue; const dx = s2.x - z.x, dy = s2.y - z.y, d = Math.hypot(dx, dy) || 0.01; if (d < 2 + (inMech(s2) ? 0.8 : 0) && Math.abs(sz(s2) - z.z) < 2) { zkHit(s2, (S.dmg + S.dmgN * zkLv()) * (W.D.dmg || 1), z, dx / d * 12, dy / d * 12, true); mechCC(s2, 'stg', 1.2); O.chg.hit = 1; emit({ k: 'kchg', p: W.kp }); emit({ k: 'slam', x: r2(s2.x), y: r2(s2.y), z: r2(z.z), r: 1.6 }); emit({ k: 'sfx', n: 'smash', x: s2.x, y: s2.y }); O.st.hits++; break; } }
     if ((O.chg.bT -= dt) <= 0) { O.chg.bT = 0.12; const fx = Math.floor(z.x + Math.cos(va) * 1.1), fy = Math.floor(z.y + Math.sin(va) * 1.1); if (inMap(fx, fy)) for (const L of [z.L, z.L + 1]) { if (L >= ML) continue; const i = ci(fx, fy, L); if (W.blk[i] && B[W.blk[i]].brk) { damageCell(i, 260); emit({ k: 'bash', i, z: 'brute' }); } } } } }
   // 追猎尸犬: pounce on whoever they reach, then they're spent
   for (const h of W.zs) { if (!h.hound || h.hp <= 0) continue; if (W.t > h.hound) { h.hound = 0; hurtZombie(h, 1e6, null); continue; }
-    for (const s2 of W.p) { if (!live(s2)) continue; const dx = s2.x - h.x, dy = s2.y - h.y, d = Math.hypot(dx, dy) || 0.01; if (d < 1.3 + (inMech(s2) ? 0.8 : 0) && Math.abs(sz(s2) - h.z) < 1.5) { const S = VS.zk.sk[0]; zkHit(s2, (S.dmg + S.dmgN * W.night) * (W.D.dmg || 1), z, dx / d * 5, dy / d * 5, true); mechCC(s2, 'stg', 1.0);
+    for (const s2 of W.p) { if (!live(s2)) continue; const dx = s2.x - h.x, dy = s2.y - h.y, d = Math.hypot(dx, dy) || 0.01; if (d < 1.3 + (inMech(s2) ? 0.8 : 0) && Math.abs(sz(s2) - h.z) < 1.5) { const S = VS.zk.sk[0]; zkHit(s2, (S.dmg + S.dmgN * zkLv()) * (W.D.dmg || 1), z, dx / d * 5, dy / d * 5, true); mechCC(s2, 'stg', 1.0);
       (W.cz = W.cz || []).push({ k: 6, x: s2.x, y: s2.y, z: sz(s2), r: S.r, t: S.slowT }); /* (round 65) a patch of 腐沼 */ emit({ k: 'boom', x: r2(h.x), y: r2(h.y), z: r2(h.z + 0.4), s: 1 }); h.hound = 0; hurtZombie(h, 1e6, null); break; } } }
   // the survivor hears it coming
   for (const s of W.p) { if (s.zk || s.gone || s.dead || O.ck > W.t) continue; const d = Math.hypot(s.x - z.x, s.y - z.y); if (d < VS.zk.warnR && !(s._zkWarn > W.t)) { s._zkWarn = W.t + 20; emit({ k: 'deny', p: s.i, why: '尸王就在附近（' + Math.round(d) + ' 格）！' }); emit({ k: 'sfx', n: 'groan', x: z.x, y: z.y }); } }
