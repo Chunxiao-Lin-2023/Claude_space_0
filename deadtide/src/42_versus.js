@@ -25,14 +25,16 @@ const VS = {
   loot: { t: 0.5, t2: 150, t3: 240, gear: 0.42, pace0: 4, pace: 2, ahead: 0.15, aheadMin: 0.3, behind: 0.12, behindMax: 1.6, capAhead: 4, dropBest: 2, medCap: 4, nadeCap: 4 },
   zk: {
     nights: 5, downs: 3, back: 5, hp: 3500, hpN: 500, spd: 5.6, mechClaw: 2.5, vehMin: 0.6, kq: 3, /* (round 64) faster than you on foot (4.4); tears mech armour ×2.5; vehicle armour stops at most 40% of it */ hpGear: 0.5, respawnDay: 15, respawnNight: 9, qLoss: 0.2,
-    q0: 60, qMax: 200, qDay: 2, qNight: 3.2, /* (round 65) 1.2 / 2.6: enough to harass by day */ qDusk: 25, qHit: 4, qNightUp: 0.12, nat: 0.5, cap: 30, capN: 4, capDay: 12, capDay0: 8,
+    q0: 60, qMax: 200, qDay: 2, qNight: 3.2, /* (round 65) 1.2 / 2.6: enough to harass by day */ qDusk: 25, qHit: 4, qNightUp: 0.12, nat: 0.5, cap: 60, capN: 6, capDay: 30, capDay0: 20, /* (round 67) was 30 + 4n / 12 / 8 */
+    guard: { n: 6, nN: 1, night: 8, nightN: 2, cap: 10, capN: 2, share: 0.5, shareN: 0.6, R: 5 }, /* (round 67) 尸卫 round the king: each summon 6 + n by day, 8 + 2n at night (at most 10 + 2n); while one is within 5 it takes 50% (night 60%) of the king's damage */
+    psn: { per: 0.1, max: 4, T: 4 }, /* (round 67) 尸毒: each bite of the king's zombies −10% speed, up to 4 stacks, 4 s */
     mechTaken: 0.65, dayTaken: 1.2, dayClaw: 0.8, nightClaw: 1.4, nightSpd: 1.3, day0Claw: 0.7, nightCd: 0.6, /* (round 65) night: claw ×1.15 → ×1.4, speed ×1.15 → ×1.3, every cooldown ×0.6 */
     minDmg: 1.5, minDmgN: 1.3, swarmSlow: 0.6, swampSlow: 0.45, srchRev: 4, /* (round 65) its own zombies bite ×1.5 (×1.95 at night), grab vehicles (×0.6 speed) and don't let a moving one through; a survivor searching is on the king's map for 4 s */
     blade: { k: 0.7, R: 11, RN: 14, spd: 20, cd: 2.4, w: 0.8 }, /* (round 65) every claw swing also throws a 尸气刃 (70% of the claw) down a line, one every 2.4 s (×0.6 at night) */
     regen: 0.02, regenAfter: 6, shockR: 7, shockStun: 1.5, visDay: 22, visNight: 28, warnR: 22, revealR: 32, fuzzy: 6, aimR: 16, /* (round 64) sees farther; summons land up to 16 away */
     claw: { dmg: 36, dmgN: 4, cd: 0.6, reach: 2.4, arc: 1.2, bdmg: 140, kb: 6 }, /* (round 64) was 26 / 3 / 0.75 s / reach 1.75: it couldn't hit anyone */
     sk: [ /* (round 65) after Identity V's hunters (a patroller, a chain hook, a rocket charge) and the 能力者' own tricks (cloak, swamp, shield), stronger */
-      { n: '召唤尸潮', s: '召唤', c: 20, cd: 4, hounds: 2, life: 20, dmg: 30, dmgN: 4, r: 2, slowT: 3, tip: '瞄准处（16 格内）钻出一群狂暴丧尸（咬人更狠、会扒住车），身边再放出一只追猎尸犬自己去追人（最多 2 只）；第 2 夜起带 1 只精锐，夜里还让附近丧尸狂暴' },
+      { n: '召唤尸潮', s: '召唤', c: 20, cd: 4, hounds: 2, life: 20, dmg: 30, dmgN: 4, r: 2, slowT: 3, tip: '瞄准处（16 格内）钻出一大群狂暴丧尸（白天 10 + 2×夜数，夜里 16 + 3×夜数），咬中让人中尸毒变慢、会扒住车；身边再围上一圈尸卫替你挡伤害（挡一半，夜里六成），外加一只追猎尸犬；第 2 夜起带 1 只精锐，夜里还让附近丧尸狂暴' },
       { n: '腐沼', s: '腐沼', c: 18, cd: 12, R: 20, r: 5, T: 8, dps: 6, dpsN: 1, tip: '瞄准处（20 格内）化出一片 5 格的腐沼，持续 8 秒：里面的幸存者（连车带机甲）走不动（×0.45），还持续掉血' },
       { n: '尸链', s: '尸链', c: 10, cd: 5, R: 22, wu: 0.2, w: 1.2, snap: 0.45, dmg: 30, dmgN: 3, tip: '朝瞄准方向甩出尸链（22 格，瞄得差不多就自动勾向那个人）：勾中的人被拽到你面前、掀下车；勾中机甲让它踉跄减速' },
       { n: '狂奔冲锋', s: '冲锋', c: 12, cd: 6, T: 2.6, spd: 15, turn: 2.8, home: 3.5, homeR: 30, dmg: 70, dmgN: 7, tip: '朝前狂奔 2.6 秒（比摩托快得多），不拐弯就自动追向前方最近的人；撞开木墙，撞上人重击、掀下车、机甲踉跄' },
@@ -104,7 +106,7 @@ MODES.zk = Object.assign({}, MODES.siege, {
   hud() {
     const O = W.obj, z = zkKing(), kh = z ? Math.ceil(z.hp / z.max * 100) : 0, night = W.phase === 'night', nt = night ? '第 ' + W.night + '/' + VS.zk.nights + ' 夜' : '第 ' + (W.night + 1) + '/' + VS.zk.nights + ' 夜前';
     if (zkMe()) return { t: '尸气 ' + Math.floor(O.zq || 0) + '/' + VS.zk.qMax + ' · 击倒 ' + (O.downs || 0) + '/' + VS.zk.downs + ' · ' + nt + (night ? ' · 夜里你更强' : ' · 白天你较弱'), s: !z ? '尸王倒下了：' + Math.ceil(O.kd || 0) + ' 秒后在远处复活' : (O.ck > W.t ? '隐身中 ' + Math.ceil(O.ck - W.t) + 's（出手第一爪 ×1.6）· ' : '') + (O.shd > W.t ? '护盾 ' + Math.ceil(O.shd - W.t) + 's · ' : '') + (night ? '夜里：冷却 ×0.6，爪击 ×1.4——进攻！' : '白天：骚扰搜东西的人（他搜东西会暴露 4 秒）') + (INP.touch ? ' · 右边七个技能键' : ' · Q 召唤 · E 腐沼 · 右键 尸链 · 空格 冲锋 · R 尸遁 · F 隐身 · Shift 护盾'), p: (O.zq || 0) / VS.zk.qMax };
-    return { t: nt + ' · 尸王 ' + (z ? kh + '%' : '复活中 ' + Math.ceil(O.kd || 0) + 's') + ' · 被击倒 ' + (O.downs || 0) + '/' + VS.zk.downs, s: night ? '撑到天亮：尸王夜里更快更狠，会带尸群冲进来、甩尸链勾人、冲锋撞墙——别让它把你击倒 ' + VS.zk.downs + ' 次' : '白天搜刮、建据点（你搜东西时尸王能听到 4 秒）；尸群会扒住车，尸链能把你从车上拽下来。打倒尸王能拖住它，还掉蓝图', p: z ? z.hp / z.max : 0, boss: !!z };
+    return { t: nt + ' · 尸王 ' + (z ? kh + '%' : '复活中 ' + Math.ceil(O.kd || 0) + 's') + ' · 被击倒 ' + (O.downs || 0) + '/' + VS.zk.downs, s: (W.p[ME] && !W.p[ME].zk && W.p[ME]._psT > W.t ? '☠ 中了尸毒 ×' + W.p[ME]._psN + '：走得慢 ' + Math.round((1 - zkSlowP(W.p[ME])) * 100) + '% · ' : '') + (night ? '撑到天亮：尸王夜里更快更狠，会带尸群冲进来、甩尸链勾人、冲锋撞墙——别让它把你击倒 ' + VS.zk.downs + ' 次' : '白天搜刮、建据点（你搜东西时尸王能听到 4 秒）；尸群会扒住车，尸链能把你从车上拽下来。打倒尸王能拖住它，还掉蓝图'), p: z ? z.hp / z.max : 0, boss: !!z };
   },
   marks() {
     const out = [], O = W.obj, me = W.p[ME];
@@ -193,6 +195,16 @@ function zkLocal(dt) {
   if (me.inp.fire && INP.zkClaw <= 0 && zkKing() && !me.kChg && !me.kDig) { INP.zkClaw = VS.zk.claw.cd; const z = zkKing(); z.atk = 0.45; sfx('mswing', me.x, me.y); }
 }
 // (round 65) standing in the king's 腐沼 (W.cz kind 6)
+// (round 67) 尸卫: while one is within reach of the king, it takes a share of the king's damage (a purple link shows it)
+function zkGuardShare(z, dmg, p) {
+  const G = VS.zk.guard; let g = null, gd = G.R; for (const o of W.zs) { if (!o.guard || o.hp <= 0) continue; const d = Math.hypot(o.x - z.x, o.y - z.y); if (d < gd) { gd = d; g = o; } }
+  if (!g) return dmg; const sh = dmg * (W.phase === 'night' ? G.shareN : G.share); hurtZombie(g, sh, p, 0, 0, true);
+  if (!(W.obj._gsT > W.t)) { W.obj._gsT = W.t + 0.25; emit({ k: 'kchain', x: r2(z.x), y: r2(z.y), z: r2(z.z + 1.6), x2: r2(g.x), y2: r2(g.y), z2: r2(g.z + 1), h: 0 }); }
+  return dmg - sh;
+}
+// (round 67) 尸毒 from the king's zombies: slower with each bite (no extra damage)
+function zkPoison(p) { const P = VS.zk.psn; p._psN = Math.min(P.max, (p._psT > W.t ? p._psN || 0 : 0) + 1); p._psT = W.t + P.T; emit({ k: 'kpsn', p: p.i, n: p._psN, t: P.T }); }
+const zkSlowP = p => p._psT > W.t ? 1 - VS.zk.psn.per * (p._psN || 0) : 1;
 const zkSwampAt = q => !!(W.cz && W.cz.some(c => c.k === 6 && Math.hypot(q.x - c.x, q.y - c.y) < c.r && Math.abs((q.z != null ? q.z : 0) - c.z) < 1.8));
 // (round 64) where a summon goes: the aim point the king sent (within VS.zk.aimR, on open ground), else round the king
 function zkAt(z, v) { const x = +v.x, y = +v.y; if (!isFinite(x) || !isFinite(y) || Math.hypot(x - z.x, y - z.y) > VS.zk.aimR + 2 || !inMap(Math.floor(x), Math.floor(y))) return { x: z.x, y: z.y, far: 0 }; return { x, y, far: Math.hypot(x - z.x, y - z.y) > 4 ? 1 : 0 }; }
@@ -211,8 +223,10 @@ function zkAct(p, v) {
   if (O.zq < S.c) return deny('尸气不够');
   const night = W.phase === 'night', nn = W.night, mine = W.zs.filter(q => q.kmin && q.hp > 0).length, cap = zkCap();
   if (n === 0) {
-    const want = Math.min(6 + nn, cap - mine), at = zkAt(z, v);
-    if (want <= 0 && W.zs.filter(q => q.hound && q.hp > 0).length >= VS.zk.sk[0].hounds) return deny('尸群已经够多了（现在最多 ' + cap + ' 只），等它们死掉一些');
+    const G = VS.zk.guard, gNow = W.zs.filter(q => q.guard && q.hp > 0).length, gWant = Math.max(0, Math.min(night ? G.night + G.nightN * nn : G.n + G.nN * nn, G.cap + G.capN * nn - gNow));
+    const want = Math.min(night ? 16 + 3 * nn : 10 + 2 * nn, cap - mine + gNow), at = zkAt(z, v); /* (round 67) a big wave (guards don't count against the cap) */
+    for (let k = 0; k < gWant; k++) { const m = zAround(nn >= 2 && k % 3 === 0 ? 'armored' : 'walker', z.x, z.y, 1.2, 3.2); if (m) { m.kmin = 1; m.guard = 1; m.gA = k / Math.max(1, gWant) * Math.PI * 2; m.rage = 60; m.hp = m.max = Math.round(m.max * 1.5); } } /* (round 67) 尸卫 */
+    if (want <= 0 && !gWant && W.zs.filter(q => q.hound && q.hp > 0).length >= VS.zk.sk[0].hounds) return deny('尸群已经够多了（现在最多 ' + cap + ' 只），等它们死掉一些');
     let made = 0; for (let k = 0; k < want; k++) { const r = rand(), kind = nn >= 2 && r < 0.2 ? 'runner' : nn >= 3 && r < 0.3 ? 'dog' : r < 0.42 ? 'crawler' : nn >= 1 && r < 0.52 ? 'climber' : 'walker', m = zAround(kind, at.x, at.y, at.far ? 0.5 : 1.3, at.far ? 3 : 3.4) || zAround(kind, z.x, z.y, 1.3, 3.4); if (m) { m.kmin = 1; m.rage = 60; made++; } } /* (round 65) they stay enraged */
     if (nn >= 2) { const pool = ['spitter', 'bloater', 'screamer', 'armored', 'brute'].concat(nn >= 3 ? ['blinker', 'shade', 'caller'] : []), m = zAround(pool[Math.floor(rand() * pool.length)], at.x, at.y, 0.5, 3); if (m) { m.kmin = 1; made++; } }
     if (night) for (const o of W.zs) { if (o === z || o.hp <= 0 || o.hound) continue; const d = Math.hypot(o.x - z.x, o.y - z.y); if (o.sleep && d < 24) siegeWake(o, true); if (d < 20) { o.rage = Math.max(o.rage || 0, 8); o.hasteT = W.t + 8; } }
@@ -545,6 +559,6 @@ function vsHud(me) {
 }
 function vsTips() {
   if (W.vs === 'duel') return INP.touch ? ['开局只有手枪、小刀和自行车：先去搜（箱子、柜子、车，搜一下只要半秒）', '躲进房子、树林、草丛对手就看不见你；开枪会暴露 1.5 秒', '没有自动锁定：拖右边瞄准，靠近才锁得上，而且打得散', '空投里有机甲核心（变机甲用）、狙击枪、坦克和战斗机'] : ['开局只有手枪、小刀和自行车：先去搜（F，搜一下只要半秒）', '躲进房子、树林、草丛对手就看不见你；开枪会暴露 1.5 秒；地图上永远不显示对手', '好枪 2 分半后才搜得到；空投里有机甲核心（X 变机甲要它）、狙击枪、坦克和战斗机', '装备领先太多：越来越难搜到新东西，倒下时最好的那件会掉在原地'];
-  if (zkMe()) return INP.touch ? ['你是尸王：比人跑得快；「爪击」近身重击，每挥一下还甩出一道尸气刃（远程）', '召唤：瞄准处钻出尸群（扒车）+ 一只自己追人的尸犬；腐沼：一大片走不动还掉血', '尸链勾人（瞄偏一点也能自动勾上）；冲锋比摩托快、会自动追人；隐身 5 格外看不见；护盾挡 80%', '白天搜东西的人会暴露给你：去骚扰；夜里你大幅加强（更快、更狠、冷却 ×0.6），去进攻'] : ['你是尸王：WASD 移动（比人跑得快），左键爪击：近身重击 + 每 2.4 秒甩出一道尸气刃（远程）', 'Q 召唤（尸群 + 尸犬）· E 腐沼 · 右键 尸链（自动勾近的人）· 空格 冲锋（自动追人，WASD 拐弯）· R 尸遁 · F 隐身 · Shift 护盾（数字 1–7 也行）', '白天：搜东西的幸存者会在你地图上暴露 4 秒，用尸犬、尸链、腐沼骚扰；隐身摸过去，出手第一爪 ×1.6', '夜里：更快、爪击 ×1.4、所有冷却 ×0.6——带尸群攻进据点'];
+  if (zkMe()) return INP.touch ? ['你是尸王：比人跑得快；「爪击」近身重击，每挥一下还甩出一道尸气刃（远程）', '召唤：瞄准处钻出一大群尸群（咬中中尸毒变慢、扒车）+ 一圈替你挡伤害的尸卫 + 尸犬；腐沼：一大片走不动还掉血', '尸链勾人（瞄偏一点也能自动勾上）；冲锋比摩托快、会自动追人；隐身 5 格外看不见；护盾挡 80%', '白天搜东西的人会暴露给你：去骚扰；夜里你大幅加强（更快、更狠、冷却 ×0.6），去进攻'] : ['你是尸王：WASD 移动（比人跑得快），左键爪击：近身重击 + 每 2.4 秒甩出一道尸气刃（远程）', 'Q 召唤（尸群 + 挡伤害的尸卫 + 尸犬）· E 腐沼 · 右键 尸链（自动勾近的人）· 空格 冲锋（自动追人，WASD 拐弯）· R 尸遁 · F 隐身 · Shift 护盾（数字 1–7 也行）', '白天：搜东西的幸存者会在你地图上暴露 4 秒，用尸犬、尸链、腐沼骚扰；隐身摸过去，出手第一爪 ×1.6', '夜里：更快、爪击 ×1.4、所有冷却 ×0.6——带尸群攻进据点'];
   return ['尸王是戴金冠的紫色巨尸：白天弱、夜里强，会跳过墙、从地下钻出来', '撑过 ' + VS.zk.nights + ' 夜就赢；被击倒 ' + VS.zk.downs + ' 次就输', '给据点加屋顶，尸王跳不进来；地雷和陷阱对它也有用', '打倒尸王能拖住它，还给零件、钢材、医疗包和一张蓝图'];
 }

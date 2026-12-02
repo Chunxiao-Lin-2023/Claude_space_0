@@ -762,6 +762,7 @@ function fxEvent(e) {
     case 'kblade': { const x2 = e.x + Math.cos(e.a) * e.R, y2 = e.y + Math.sin(e.a) * e.R; RND.tracers.push({ x: e.x, y: e.y, z: e.z, x2, y2, z2: e.z, t: 0, life: Math.max(0.2, e.T), w: 0.22, col: [0.75, 0.35, 1] }); (RND.mrk = RND.mrk || []).push({ x: e.x, y: e.y, z: e.z, e: [x2, y2, e.z], T: Math.max(0.1, e.T), t: 0, kd: 'cannon', sm: 1.4 }); sfx('mswing', e.x, e.y); break; } /* (round 65) 尸气刃 */
     case 'kchain': RND.tracers.push({ x: e.x, y: e.y, z: e.z, x2: e.x2, y2: e.y2, z2: e.z2, t: 0, life: 0.45, w: 0.12, col: [0.55, 0.2, 0.7] }); if (e.h) sfx('smash', e.x2, e.y2); break; /* (round 65) 尸链 */
     case 'kchg': if (e.p === ME && W.p[ME]) W.p[ME].kChg = null; break;
+    case 'kpsn': { const q = W.p[e.p]; if (q) { q._psN = e.n; q._psT = W.t + (e.t || 4); } break; } /* (round 67) 尸毒 */
     case 'kswarm': { const q = W.p[e.p]; if (q) q._swT = W.t + (e.t || 1); if (e.p === ME && thr('kswarm', 2)) toast('尸群扒住了你的车：车变慢了', '#ff8a7a'); break; }
     case 'drones': droneEvent(e); break; case 'dsh': droneShots(e); break; /* (round 36n) 浮游炮 */
     case 'buyall': { if (e.p !== ME) break; const ids = Object.keys(e.got || {}); /* (round 48) one summary for 一键买满 */

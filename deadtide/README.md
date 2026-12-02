@@ -1060,3 +1060,17 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
 - The desktop skill bar shows these keys (`ZK_KEYN`); touch keeps 1–7.
 - The leftover key-4 / button-4 release handlers (from the leap) are gone or no-ops.
 - Test: `round66.js` (every key casts its skill, F isn't "use", the bar's labels).
+
+## Round 67 — 召唤: a big wave, 尸卫 that soak the king's damage, 尸毒
+- (The user: the summon should make lots of zombies that **block** damage for the king or hinder the survivor — not deal more damage.)
+- Wave size:
+  - 6 + n → 10 + 2n by day, 16 + 3n at night, at the aim point.
+  - Caps 12 / 8 (first day) / 30 + 4n → 30 / 20 / 60 + 6n (`VS.zk.cap*`).
+- **尸卫** (`VS.zk.guard`, `m.guard`): every summon also rings the king with guards.
+  - How many: 6 + n by day, 8 + 2n at night, at most 10 + 2n alive. Walkers, every third an armoured one from night 2; ×1.5 health. They don't count against the cap.
+  - They orbit the king at 2.6 (`35_zombies`: their target is overridden) and only go for a survivor who comes within 3 (and within 7 of the king).
+  - While one is within 5 of the king, it takes 50% (night 60%) of the king's damage (`zkGuardShare`, called in `hurtZombie` after `zkTaken`). A purple link (`kchain`, throttled) shows it.
+- **尸毒** (`VS.zk.psn`, `zkPoison`): each bite from the king's zombies (on foot or riding, not in a mech) adds a stack.
+  - −10% speed a stack (`zkSlowP` in `stepMove`), up to 4, for 4 s. No extra damage.
+  - Event `kpsn` keeps the survivor's screen in step; their HUD shows it.
+- Test: `round67.js` (wave and guard counts, guards stay round the king, 100 at night → 40 to the king / 60 to guards, 尸毒 ×3 → ×0.7). `round60` caps updated.
