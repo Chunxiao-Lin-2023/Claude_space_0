@@ -1033,7 +1033,7 @@ function hurtPlayer(p, dmg, src) {
   const sa = src && src.x != null ? r2(Math.atan2(src.y - p.y, src.x - p.x)) : undefined, sm = src && src.k && ZT[src.k] ? 1 : 0; /* (round 42) where the hit came from, and whether it was a zombie's claws — for the claw marks */
   if (p.gone || p.dead || (p.invT || 0) > 0) return; // invT: just respawned
   if (sm && !inMech(p)) dmg *= 1 + BAL.gear.dmg * gearG(); /* (round 58) armour pressure: zombies hit people harder (mechs have their own control system) */
-  if (!inMech(p) && !p.ride && !p.down && armDodge(p) && rand() < armDodge(p) * (PVP_HULL ? VS.dodgeK : 1)) { /* (round 60) halved against a player */ emit({ k: 'dodge', x: r2(p.x), y: r2(p.y), z: r2(p.z) }); return; } /* (round 53) 疾光: dodged */
+  if (!inMech(p) && !p.ride && !p.down && armDodge(p) && (src || W.vs !== 'duel') && rand() < armDodge(p) * (PVP_HULL ? VS.dodgeK : 1)) { /* (round 61) the ring / burning can't be dodged */ /* (round 60) halved against a player */ emit({ k: 'dodge', x: r2(p.x), y: r2(p.y), z: r2(p.z) }); return; } /* (round 53) 疾光: dodged */
   if (src && src.k && ZT[src.k] && (ZT[src.k].kaiju || ZT[src.k].elite) && !inMech(p)) dmg *= BAL.bigFoot; // (round 36) kaiju / 能力者 hit people on foot softer (they're tuned against mechs)
   if (W.phase === 'day' && src && src.k && ZT[src.k]) dmg *= BAL.day.dmg; // (round 36b) softer bites by day
   if (DBG && DBG.god) return;
@@ -1099,7 +1099,7 @@ function endGame(kind, why, w) {
 /* ---------- discrete actions ---------- */
 function doAct(p, a, v) { /* (round 59) versus: the king's skills; no fusing, building or shopping in a duel; a duel player's action can hit the other player */
   if (a === 'zk') return zkAct(p, v);
-  if (W && W.vs === 'duel' && ['fuse', 'fswap', 'build', 'demo', 'craft', 'buymax', 'buyall'].includes(a)) { emit({ k: 'deny', p: p.i, why: a === 'fuse' || a === 'fswap' ? '对战模式不能合体' : a === 'build' || a === 'demo' ? '对战模式不能建造' : '对战模式没有商店：倒下复活时枪和弹药会补满' }); return; }
+  if (W && W.vs === 'duel' && ['fuse', 'fswap', 'build', 'demo', 'craft', 'buymax', 'buyall', 'capmake', 'pad'].includes(a)) { emit({ k: 'deny', p: p.i, why: a === 'fuse' || a === 'fswap' ? '对战模式不能合体' : a === 'build' || a === 'demo' ? '对战模式不能建造' : '对战模式没有商店：倒下复活时枪和弹药会补满' }); return; }
   if (W && W.vs === 'duel' && PVP_CTX === -1) return pvpWrap(p.i, () => { PVP_KNIFE = a === 'knife'; try { return doAct0(p, a, v); } finally { PVP_KNIFE = false; } });
   return doAct0(p, a, v);
 }
@@ -1487,7 +1487,7 @@ function stepProj(dt) {
   W.proj = W.proj.filter(b => !b.dead);
 }
 // (round 24) the special grenades: a slow field or a smoke cloud (W.cz, ticked here, sent to guests), or a blast that throws zombies aside
-function gSpecial(t, x, y, z, p) {
+function gSpecial(t, x, y, z, p) { if (W.vs === 'duel' && PVP_CTX === -1 && t === 3) return pvpWrap(p && p.i != null ? p.i : -2, () => gSpecial(t, x, y, z, p)); /* (round 61) the 爆破 grenade reaches the other player too */
   noiseAt(x, y, t === 3 ? SIEGE.boomR : 6, z);
   if (t === 3) { eliteCounter(x, y, BAL.blastR, true);
     for (const zb of W.zs) { if (zb.hp <= 0) continue; const dx = zb.x - x, dy = zb.y - y, d = Math.hypot(dx, dy, (zb.z + zb.h / 2 - z) * 0.8); if (d > BAL.blastR + zb.r) continue;

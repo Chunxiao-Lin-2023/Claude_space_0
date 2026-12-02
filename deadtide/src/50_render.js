@@ -59,7 +59,7 @@ cutHousesInit();
 const CUT_NEAR = 2.5;
 function cutBox() {
   const me = W && W.p[ME]; if (!VIEW.auto || !me || (me.gone && !me.zk)) { LCUT = null; LCUTS = []; LC_KEY = ''; return null; }
-  const t = me.dead ? (W.p.find(p => !p.dead && !p.gone) || me) : me;
+  const t = me.dead && W.vs !== 'duel' ? (W.p.find(p => !p.dead && !p.gone) || me) : me /* (round 61) a duel: the camera stays on you, it doesn't give the other player away */;
   const k = W.ver + ':' + Math.floor(t.x) + ',' + Math.floor(t.y) + ',' + t.L + ':' + CAM.rot; if (LC_KEY === k) return LCUT; LC_KEY = k;
   const x = Math.floor(t.x), y = Math.floor(t.y), L = t.L, box = (H, m) => [H[0] - m, H[1] - m, H[2] + m, H[3] + m];
   LCUT = null; LCUTS = [];
@@ -407,7 +407,7 @@ function applyTime(dk) {
 function updateCamera(dt) {
   const me = W.p[ME];
   let fx = W.radio.x + 0.5, fy = W.radio.y + 0.5, fz = 0;
-  if (me && (!me.gone || me.zk)) { const t = me.dead ? (W.p.find(p => !p.dead && !p.gone) || me) : me; fx = t.rx != null ? t.rx : t.x; fy = t.ry != null ? t.ry : t.y; fz = t.zv != null ? t.zv : t.z; }
+  if (me && (!me.gone || me.zk)) { const t = me.dead && W.vs !== 'duel' ? (W.p.find(p => !p.dead && !p.gone) || me) : me /* (round 61) a duel: the camera stays on you, it doesn't give the other player away */; fx = t.rx != null ? t.rx : t.x; fy = t.ry != null ? t.ry : t.y; fz = t.zv != null ? t.zv : t.z; }
   if (W.demo) { fx = W.radio.x + 0.5 + Math.sin(W.t * 0.08) * 6; fy = W.radio.y + 3 + Math.cos(W.t * 0.06) * 4; fz = 0; }
   const k = Math.min(1, dt * 6);
   CAM.tx = lerp(CAM.tx, fx + (CAM.lookX || 0), k); CAM.ty = lerp(CAM.ty, fy + (CAM.lookY || 0), k); CAM.tz = lerp(CAM.tz, fz, k);

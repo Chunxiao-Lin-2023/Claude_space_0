@@ -5300,7 +5300,7 @@ const ZT = {
   shade: { name: '隐身者', hp: 420, spd: 1.5, r: 0.35, h: 1.6, dmg: 12, bdmg: 10, cd: 0.9, sc: 1.55, look: 'walker', skin: '#50505e', elite: { k: 'cloak', cd: 6, col: '#c0c0e0', tip: '隐身摸到你身边偷袭，留意空气里的扭曲，附近炸一下就现形' } },
 };
 const ELITES = ['blinker', 'caller', 'warden', 'shade'];
-const BUILD_TAG = '第 60 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
+const BUILD_TAG = '第 61 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
 // aim assist (SET.assist): fire-button lock range (x weapon range), lock-on time before it fires, spread while auto-aimed, mouse/finger magnet
 const PORT = 1.25; // firing port: your own shots pass a wall / door you built if it is this close to you
 const ASSIST = [{ name: '关', range: 0, acq: 0, spread: 1, mag: 0 }, { name: '标准', range: 0.75, acq: 0.3, spread: 1.5, mag: 1 }, { name: '强', range: 1, acq: 0, spread: 1, mag: 1 }];
@@ -7481,7 +7481,7 @@ function hurtPlayer(p, dmg, src) {
   const sa = src && src.x != null ? r2(Math.atan2(src.y - p.y, src.x - p.x)) : undefined, sm = src && src.k && ZT[src.k] ? 1 : 0; /* (round 42) where the hit came from, and whether it was a zombie's claws — for the claw marks */
   if (p.gone || p.dead || (p.invT || 0) > 0) return; // invT: just respawned
   if (sm && !inMech(p)) dmg *= 1 + BAL.gear.dmg * gearG(); /* (round 58) armour pressure: zombies hit people harder (mechs have their own control system) */
-  if (!inMech(p) && !p.ride && !p.down && armDodge(p) && rand() < armDodge(p) * (PVP_HULL ? VS.dodgeK : 1)) { /* (round 60) halved against a player */ emit({ k: 'dodge', x: r2(p.x), y: r2(p.y), z: r2(p.z) }); return; } /* (round 53) 疾光: dodged */
+  if (!inMech(p) && !p.ride && !p.down && armDodge(p) && (src || W.vs !== 'duel') && rand() < armDodge(p) * (PVP_HULL ? VS.dodgeK : 1)) { /* (round 61) the ring / burning can't be dodged */ /* (round 60) halved against a player */ emit({ k: 'dodge', x: r2(p.x), y: r2(p.y), z: r2(p.z) }); return; } /* (round 53) 疾光: dodged */
   if (src && src.k && ZT[src.k] && (ZT[src.k].kaiju || ZT[src.k].elite) && !inMech(p)) dmg *= BAL.bigFoot; // (round 36) kaiju / 能力者 hit people on foot softer (they're tuned against mechs)
   if (W.phase === 'day' && src && src.k && ZT[src.k]) dmg *= BAL.day.dmg; // (round 36b) softer bites by day
   if (DBG && DBG.god) return;
@@ -7547,7 +7547,7 @@ function endGame(kind, why, w) {
 /* ---------- discrete actions ---------- */
 function doAct(p, a, v) { /* (round 59) versus: the king's skills; no fusing, building or shopping in a duel; a duel player's action can hit the other player */
   if (a === 'zk') return zkAct(p, v);
-  if (W && W.vs === 'duel' && ['fuse', 'fswap', 'build', 'demo', 'craft', 'buymax', 'buyall'].includes(a)) { emit({ k: 'deny', p: p.i, why: a === 'fuse' || a === 'fswap' ? '对战模式不能合体' : a === 'build' || a === 'demo' ? '对战模式不能建造' : '对战模式没有商店：倒下复活时枪和弹药会补满' }); return; }
+  if (W && W.vs === 'duel' && ['fuse', 'fswap', 'build', 'demo', 'craft', 'buymax', 'buyall', 'capmake', 'pad'].includes(a)) { emit({ k: 'deny', p: p.i, why: a === 'fuse' || a === 'fswap' ? '对战模式不能合体' : a === 'build' || a === 'demo' ? '对战模式不能建造' : '对战模式没有商店：倒下复活时枪和弹药会补满' }); return; }
   if (W && W.vs === 'duel' && PVP_CTX === -1) return pvpWrap(p.i, () => { PVP_KNIFE = a === 'knife'; try { return doAct0(p, a, v); } finally { PVP_KNIFE = false; } });
   return doAct0(p, a, v);
 }
@@ -7935,7 +7935,7 @@ function stepProj(dt) {
   W.proj = W.proj.filter(b => !b.dead);
 }
 // (round 24) the special grenades: a slow field or a smoke cloud (W.cz, ticked here, sent to guests), or a blast that throws zombies aside
-function gSpecial(t, x, y, z, p) {
+function gSpecial(t, x, y, z, p) { if (W.vs === 'duel' && PVP_CTX === -1 && t === 3) return pvpWrap(p && p.i != null ? p.i : -2, () => gSpecial(t, x, y, z, p)); /* (round 61) the 爆破 grenade reaches the other player too */
   noiseAt(x, y, t === 3 ? SIEGE.boomR : 6, z);
   if (t === 3) { eliteCounter(x, y, BAL.blastR, true);
     for (const zb of W.zs) { if (zb.hp <= 0) continue; const dx = zb.x - x, dy = zb.y - y, d = Math.hypot(dx, dy, (zb.z + zb.h / 2 - z) * 0.8); if (d > BAL.blastR + zb.r) continue;
@@ -10011,6 +10011,7 @@ function zkTick(dt) {
 // a survivor at zero in versus: a duel kill, or a knock-down point for the king (back at the base in a few seconds)
 function vsDown(p, src) {
   p.hp = 0; p.ride = false; p.pass = -1; for (const q of W.p) if (q.pass === p.i) q.pass = -1; p.reloadT = 0; p.medT = 0; p.build = false; p.burnT = 0;
+  { const g = skyTop(p.x, p.y); if (p.L > g || inAirZ(p) != null) { p.L = g; } p.z = surfZ(p.x, p.y, p.L); p.alt = 0; p.land = false; p.mfly = false; } /* (round 61) shot down in the air: the body lands */
   if (W.vs === 'duel') return duelDie(p, src);
   const O = W.obj; O.downs = (O.downs || 0) + 1; objChanged(); emit({ k: 'sfx', n: 'down', x: p.x, y: p.y });
   p.dead = true; p.down = false; p.downT = VS.zk.back; p.lives = Math.max(1, p.lives || 0);
@@ -10039,7 +10040,7 @@ MODES.duel = {
     for (const p of W.p) {
       if (p.gone) continue;
       if (p.dead) { p.downT -= dt; if (p.downT <= 0) duelRespawn(p); continue; }
-      if (p.burnT > 0) { p.burnT -= dt; const a = W.p[p.burnBy]; if (a && a !== p) { PVP_HULL = VS.mechHit; try { hurtPlayer(p, VS.burnDps * dt, a); } finally { PVP_HULL = 0; } } }
+      if (p.burnT > 0) { p.burnT -= dt; p._brA = (p._brA || 0) + dt; const a = W.p[p.burnBy]; if (a && a !== p && (p._brA >= 0.25 || p.burnT <= 0)) { const d = VS.burnDps * p._brA; p._brA = 0; p._hitW = '火'; PVP_HULL = VS.mechHit; try { hurtPlayer(p, d, a); } finally { PVP_HULL = 0; } } } else p._brA = 0; /* (round 61) in 0.25 s chunks: one hurt event each, not 60 a second */
       if (p.dead) continue;
       if (W.t - (p.hitAt || -99) > VS.healAfter && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + VS.heal * dt); /* out of the fight: heal */
       // outside the ring: it hurts (the hull first in a mech)
@@ -10128,8 +10129,8 @@ function pvpHurt(z, dmg, src, kx, ky) {
   const did = Math.max(0, hp0 - Math.max(0, q.hp)) + Math.max(0, mh0 - (inMech(q) ? mhpOf(q) : mh0));
   if (did > 0) {
     if (O.dm) O.dm[src.i] = (O.dm[src.i] || 0) + did;
-    emit({ k: 'pvphit', o: src.i, p: q.i, d: Math.max(1, Math.round(did)), x: r2(q.x), y: r2(q.y), z: r2((q.z || 0) + (inMech(q) ? 3.4 : 1.8)), m: inMech(q) ? 1 : 0 });
-    if ((src.vehs || 0) & VMASK && !src.evoOn && EVO[src.veh]) { const was = src.evo || 0; src.evo = Math.min(BAL.evoCap, was + did / VS.evoPer); if (was < 100 && src.evo >= 100) emit({ k: 'evoready', p: src.i, n: EVO[src.veh].name, m: inMech(src) ? 1 : 0 }); } /* 进化 from fighting */
+    q._phA = (q._phA || 0) + did; if (W.t - (q._phT || -9) >= 0.12 || q.dead) { emit({ k: 'pvphit', o: src.i, p: q.i, d: Math.max(1, Math.round(q._phA)), x: r2(q.x), y: r2(q.y), z: r2((q.z || 0) + (inMech(q) ? 3.4 : 1.8)), m: inMech(q) ? 1 : 0 }); q._phA = 0; q._phT = W.t; } /* (round 61) at most ~8 a second: a flamer / rifle stream adds up */
+    if (inMech(src) && !src.evoOn && EVO[src.veh]) { const was = src.evo || 0; src.evo = Math.min(BAL.evoCap, was + did / VS.evoPer); if (was < 100 && src.evo >= 100) emit({ k: 'evoready', p: src.i, n: EVO[src.veh].name, m: inMech(src) ? 1 : 0 }); } /* 进化 from fighting */
   }
 }
 // a launcher shell flying into an enemy player bursts on them
@@ -10230,7 +10231,7 @@ cutHousesInit();
 const CUT_NEAR = 2.5;
 function cutBox() {
   const me = W && W.p[ME]; if (!VIEW.auto || !me || (me.gone && !me.zk)) { LCUT = null; LCUTS = []; LC_KEY = ''; return null; }
-  const t = me.dead ? (W.p.find(p => !p.dead && !p.gone) || me) : me;
+  const t = me.dead && W.vs !== 'duel' ? (W.p.find(p => !p.dead && !p.gone) || me) : me /* (round 61) a duel: the camera stays on you, it doesn't give the other player away */;
   const k = W.ver + ':' + Math.floor(t.x) + ',' + Math.floor(t.y) + ',' + t.L + ':' + CAM.rot; if (LC_KEY === k) return LCUT; LC_KEY = k;
   const x = Math.floor(t.x), y = Math.floor(t.y), L = t.L, box = (H, m) => [H[0] - m, H[1] - m, H[2] + m, H[3] + m];
   LCUT = null; LCUTS = [];
@@ -10578,7 +10579,7 @@ function applyTime(dk) {
 function updateCamera(dt) {
   const me = W.p[ME];
   let fx = W.radio.x + 0.5, fy = W.radio.y + 0.5, fz = 0;
-  if (me && (!me.gone || me.zk)) { const t = me.dead ? (W.p.find(p => !p.dead && !p.gone) || me) : me; fx = t.rx != null ? t.rx : t.x; fy = t.ry != null ? t.ry : t.y; fz = t.zv != null ? t.zv : t.z; }
+  if (me && (!me.gone || me.zk)) { const t = me.dead && W.vs !== 'duel' ? (W.p.find(p => !p.dead && !p.gone) || me) : me /* (round 61) a duel: the camera stays on you, it doesn't give the other player away */; fx = t.rx != null ? t.rx : t.x; fy = t.ry != null ? t.ry : t.y; fz = t.zv != null ? t.zv : t.z; }
   if (W.demo) { fx = W.radio.x + 0.5 + Math.sin(W.t * 0.08) * 6; fy = W.radio.y + 3 + Math.cos(W.t * 0.06) * 4; fz = 0; }
   const k = Math.min(1, dt * 6);
   CAM.tx = lerp(CAM.tx, fx + (CAM.lookX || 0), k); CAM.ty = lerp(CAM.ty, fy + (CAM.lookY || 0), k); CAM.tz = lerp(CAM.tz, fz, k);

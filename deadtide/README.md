@@ -891,3 +891,19 @@ All tuning lives in `VS` / `VS.zk` (`src/42_versus.js`). Test: `test/round60.js`
 - D28. The end screen shows each player's damage.
 - D29. Streak calls (二连杀 …).
 - D30. Touch auto-aim prefers the other player.
+
+## Round 61 — versus bug pass
+
+Two passes: a read of every versus hook, and `test/soak61.js`. The soak has two real clients play both modes at random for a few in-game minutes each. It covers king moves / skills / claws, survivor guns / grenades / vehicles / mechs, and day ↔ night hops in 尸王对战, plus a shrinking ring and sudden death in 角色对战. It checks for page errors, NaN, stand-ins left in `W.zs`, players stuck dead, the two screens disagreeing, and `W.obj` size (about 1.6 KB in 尸王对战).
+
+Fixed:
+- The 爆破 special grenade (`gSpecial` type 3) didn't reach the other player in a duel. It is now wrapped like `explode`.
+- Burning in a duel called `hurtPlayer` every step: 60 hurt events a second. It now lands in 0.25 s chunks.
+- `pvphit` numbers are batched per target (at most one per 0.12 s), so a flamer or rifle stream doesn't flood the link.
+- The ring and burning could be dodged by 疾光. Hits without a source can't be dodged in a duel.
+- While dead in a duel, the camera jumped to the other player and gave their position away. It now stays on you.
+- A player shot down in the air (gyro / jet) left a body hanging in the sky. It now lands (`vsDown`).
+- `capmake` (capsule crafting) and `pad` are refused in a duel, like the shop and building.
+- 进化 from player damage needs you to be in a mech, as the round 60 notes say.
+
+Test: `test/round61.js`.

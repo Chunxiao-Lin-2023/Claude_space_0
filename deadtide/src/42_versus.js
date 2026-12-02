@@ -270,6 +270,7 @@ function zkTick(dt) {
 // a survivor at zero in versus: a duel kill, or a knock-down point for the king (back at the base in a few seconds)
 function vsDown(p, src) {
   p.hp = 0; p.ride = false; p.pass = -1; for (const q of W.p) if (q.pass === p.i) q.pass = -1; p.reloadT = 0; p.medT = 0; p.build = false; p.burnT = 0;
+  { const g = skyTop(p.x, p.y); if (p.L > g || inAirZ(p) != null) { p.L = g; } p.z = surfZ(p.x, p.y, p.L); p.alt = 0; p.land = false; p.mfly = false; } /* (round 61) shot down in the air: the body lands */
   if (W.vs === 'duel') return duelDie(p, src);
   const O = W.obj; O.downs = (O.downs || 0) + 1; objChanged(); emit({ k: 'sfx', n: 'down', x: p.x, y: p.y });
   p.dead = true; p.down = false; p.downT = VS.zk.back; p.lives = Math.max(1, p.lives || 0);
@@ -298,7 +299,7 @@ MODES.duel = {
     for (const p of W.p) {
       if (p.gone) continue;
       if (p.dead) { p.downT -= dt; if (p.downT <= 0) duelRespawn(p); continue; }
-      if (p.burnT > 0) { p.burnT -= dt; const a = W.p[p.burnBy]; if (a && a !== p) { PVP_HULL = VS.mechHit; try { hurtPlayer(p, VS.burnDps * dt, a); } finally { PVP_HULL = 0; } } }
+      if (p.burnT > 0) { p.burnT -= dt; p._brA = (p._brA || 0) + dt; const a = W.p[p.burnBy]; if (a && a !== p && (p._brA >= 0.25 || p.burnT <= 0)) { const d = VS.burnDps * p._brA; p._brA = 0; p._hitW = '火'; PVP_HULL = VS.mechHit; try { hurtPlayer(p, d, a); } finally { PVP_HULL = 0; } } } else p._brA = 0; /* (round 61) in 0.25 s chunks: one hurt event each, not 60 a second */
       if (p.dead) continue;
       if (W.t - (p.hitAt || -99) > VS.healAfter && p.hp < p.maxHp) p.hp = Math.min(p.maxHp, p.hp + VS.heal * dt); /* out of the fight: heal */
       // outside the ring: it hurts (the hull first in a mech)
@@ -387,8 +388,8 @@ function pvpHurt(z, dmg, src, kx, ky) {
   const did = Math.max(0, hp0 - Math.max(0, q.hp)) + Math.max(0, mh0 - (inMech(q) ? mhpOf(q) : mh0));
   if (did > 0) {
     if (O.dm) O.dm[src.i] = (O.dm[src.i] || 0) + did;
-    emit({ k: 'pvphit', o: src.i, p: q.i, d: Math.max(1, Math.round(did)), x: r2(q.x), y: r2(q.y), z: r2((q.z || 0) + (inMech(q) ? 3.4 : 1.8)), m: inMech(q) ? 1 : 0 });
-    if ((src.vehs || 0) & VMASK && !src.evoOn && EVO[src.veh]) { const was = src.evo || 0; src.evo = Math.min(BAL.evoCap, was + did / VS.evoPer); if (was < 100 && src.evo >= 100) emit({ k: 'evoready', p: src.i, n: EVO[src.veh].name, m: inMech(src) ? 1 : 0 }); } /* 进化 from fighting */
+    q._phA = (q._phA || 0) + did; if (W.t - (q._phT || -9) >= 0.12 || q.dead) { emit({ k: 'pvphit', o: src.i, p: q.i, d: Math.max(1, Math.round(q._phA)), x: r2(q.x), y: r2(q.y), z: r2((q.z || 0) + (inMech(q) ? 3.4 : 1.8)), m: inMech(q) ? 1 : 0 }); q._phA = 0; q._phT = W.t; } /* (round 61) at most ~8 a second: a flamer / rifle stream adds up */
+    if (inMech(src) && !src.evoOn && EVO[src.veh]) { const was = src.evo || 0; src.evo = Math.min(BAL.evoCap, was + did / VS.evoPer); if (was < 100 && src.evo >= 100) emit({ k: 'evoready', p: src.i, n: EVO[src.veh].name, m: inMech(src) ? 1 : 0 }); } /* 进化 from fighting */
   }
 }
 // a launcher shell flying into an enemy player bursts on them
