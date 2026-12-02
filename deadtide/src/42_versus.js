@@ -46,6 +46,8 @@ ZT.zking = { name: '尸王', hp: 3500, spd: 5.2, r: 0.48, h: 2.3, dmg: 26, bdmg:
 ZKEYS.push('zking'); // (the net id is the index: appended last)
 MODE_IDS.push('zk', 'duel');
 const vsOn = () => !!(W && W.vs);
+// (round 66) the king's keys on a computer besides 1–7: Q 召唤, E 腐沼, right mouse 尸链 (index 2, no key), Space 冲锋, R 尸遁, F 隐身, Shift 护盾
+const ZK_KEYS = ['q', 'e', '', ' ', 'r', 'f', 'Shift'], ZK_KEYN = ['Q', 'E', '右键', '空格', 'R', 'F', 'Shift'];
 const zkMe = () => !!(W && W.vs === 'zk' && ME === W.kp && W.p[ME]);
 const zkKing = () => W && W.zs.find(z => z.k === 'zking' && z.hp > 0) || null;
 const vsFoe = (a, b) => a !== b && !!W.vs && (W.vs === 'duel' || (a.zk ? 1 : 0) !== (b.zk ? 1 : 0));
@@ -101,7 +103,7 @@ MODES.zk = Object.assign({}, MODES.siege, {
   },
   hud() {
     const O = W.obj, z = zkKing(), kh = z ? Math.ceil(z.hp / z.max * 100) : 0, night = W.phase === 'night', nt = night ? '第 ' + W.night + '/' + VS.zk.nights + ' 夜' : '第 ' + (W.night + 1) + '/' + VS.zk.nights + ' 夜前';
-    if (zkMe()) return { t: '尸气 ' + Math.floor(O.zq || 0) + '/' + VS.zk.qMax + ' · 击倒 ' + (O.downs || 0) + '/' + VS.zk.downs + ' · ' + nt + (night ? ' · 夜里你更强' : ' · 白天你较弱'), s: !z ? '尸王倒下了：' + Math.ceil(O.kd || 0) + ' 秒后在远处复活' : (O.ck > W.t ? '隐身中 ' + Math.ceil(O.ck - W.t) + 's（出手第一爪 ×1.6）· ' : '') + (O.shd > W.t ? '护盾 ' + Math.ceil(O.shd - W.t) + 's · ' : '') + (night ? '夜里：冷却 ×0.6，爪击 ×1.4——进攻！' : '白天：骚扰搜东西的人（他搜东西会暴露 4 秒）') + (INP.touch ? ' · 右边七个技能键' : ' · 1 召唤 · 2 腐沼 · 3 尸链 · 4 冲锋 · 5 尸遁 · 6 隐身 · 7 护盾'), p: (O.zq || 0) / VS.zk.qMax };
+    if (zkMe()) return { t: '尸气 ' + Math.floor(O.zq || 0) + '/' + VS.zk.qMax + ' · 击倒 ' + (O.downs || 0) + '/' + VS.zk.downs + ' · ' + nt + (night ? ' · 夜里你更强' : ' · 白天你较弱'), s: !z ? '尸王倒下了：' + Math.ceil(O.kd || 0) + ' 秒后在远处复活' : (O.ck > W.t ? '隐身中 ' + Math.ceil(O.ck - W.t) + 's（出手第一爪 ×1.6）· ' : '') + (O.shd > W.t ? '护盾 ' + Math.ceil(O.shd - W.t) + 's · ' : '') + (night ? '夜里：冷却 ×0.6，爪击 ×1.4——进攻！' : '白天：骚扰搜东西的人（他搜东西会暴露 4 秒）') + (INP.touch ? ' · 右边七个技能键' : ' · Q 召唤 · E 腐沼 · 右键 尸链 · 空格 冲锋 · R 尸遁 · F 隐身 · Shift 护盾'), p: (O.zq || 0) / VS.zk.qMax };
     return { t: nt + ' · 尸王 ' + (z ? kh + '%' : '复活中 ' + Math.ceil(O.kd || 0) + 's') + ' · 被击倒 ' + (O.downs || 0) + '/' + VS.zk.downs, s: night ? '撑到天亮：尸王夜里更快更狠，会带尸群冲进来、甩尸链勾人、冲锋撞墙——别让它把你击倒 ' + VS.zk.downs + ' 次' : '白天搜刮、建据点（你搜东西时尸王能听到 4 秒）；尸群会扒住车，尸链能把你从车上拽下来。打倒尸王能拖住它，还掉蓝图', p: z ? z.hp / z.max : 0, boss: !!z };
   },
   marks() {
@@ -537,12 +539,12 @@ function vsHud(me) {
     if (wait > 0 && UI.vsWait !== wait) { UI.vsWait = wait; banner(zk ? '尸王倒下了' : '被击倒了', wait + ' 秒后' + (zk ? '在远处复活' : '在圈里复活，枪和弹药补满'), '#ff6b5a'); } else if (!wait) UI.vsWait = 0; }
   const bar = $('zkBar'); if (!bar) return; bar.classList.toggle('hidden', !zk); if (!zk) return;
   const O = W.obj || {}, alive = !!zkKing();
-  VS.zk.sk.forEach((S, n) => { const b = $('zk' + n); if (!b) return; if (b.dataset.lb !== S.s) { b.dataset.lb = S.s; b.firstElementChild.innerHTML = '<span class="kbd">' + (n + 1) + '</span>' + S.s; b.title = S.tip; } /* (round 65) labels follow VS.zk.sk */ const cd = Math.max(0, (O.ce && O.ce[n] || 0) - W.t), ok = alive && cd <= 0 && (O.zq || 0) >= S.c;
+  VS.zk.sk.forEach((S, n) => { const b = $('zk' + n); if (!b) return; { const kl = INP.touch ? '' + (n + 1) : ZK_KEYN[n]; if (b.dataset.lb !== S.s + kl) { b.dataset.lb = S.s + kl; b.firstElementChild.innerHTML = '<span class="kbd">' + kl + '</span>' + S.s; b.title = S.tip; } } /* (round 66) the computer shows Q / E / 右键 … */ /* (round 65) labels follow VS.zk.sk */ const cd = Math.max(0, (O.ce && O.ce[n] || 0) - W.t), ok = alive && cd <= 0 && (O.zq || 0) >= S.c;
     b.classList.toggle('dim', !ok); const t = cd > 0 ? cd.toFixed(1) + 's' : S.c + ' 尸气'; if (b.lastElementChild.textContent !== t) b.lastElementChild.textContent = t; b.style.setProperty('--cd', cd > 0 ? (cd / S.cd * 100).toFixed(0) + '%' : '0%'); });
   const q = $('zkQ'); if (q) q.style.width = Math.round((O.zq || 0) / VS.zk.qMax * 100) + '%';
 }
 function vsTips() {
   if (W.vs === 'duel') return INP.touch ? ['开局只有手枪、小刀和自行车：先去搜（箱子、柜子、车，搜一下只要半秒）', '躲进房子、树林、草丛对手就看不见你；开枪会暴露 1.5 秒', '没有自动锁定：拖右边瞄准，靠近才锁得上，而且打得散', '空投里有机甲核心（变机甲用）、狙击枪、坦克和战斗机'] : ['开局只有手枪、小刀和自行车：先去搜（F，搜一下只要半秒）', '躲进房子、树林、草丛对手就看不见你；开枪会暴露 1.5 秒；地图上永远不显示对手', '好枪 2 分半后才搜得到；空投里有机甲核心（X 变机甲要它）、狙击枪、坦克和战斗机', '装备领先太多：越来越难搜到新东西，倒下时最好的那件会掉在原地'];
-  if (zkMe()) return INP.touch ? ['你是尸王：比人跑得快；「爪击」近身重击，每挥一下还甩出一道尸气刃（远程）', '召唤：瞄准处钻出尸群（扒车）+ 一只自己追人的尸犬；腐沼：一大片走不动还掉血', '尸链勾人（瞄偏一点也能自动勾上）；冲锋比摩托快、会自动追人；隐身 5 格外看不见；护盾挡 80%', '白天搜东西的人会暴露给你：去骚扰；夜里你大幅加强（更快、更狠、冷却 ×0.6），去进攻'] : ['你是尸王：WASD 移动（比人跑得快），左键爪击：近身重击 + 每 2.4 秒甩出一道尸气刃（远程）', '1 召唤（尸群 + 尸犬）· 2 腐沼 · 3 尸链（自动勾近的人）· 4 冲锋（自动追人，WASD 拐弯）· 5 尸遁 · 6 隐身 · 7 护盾', '白天：搜东西的幸存者会在你地图上暴露 4 秒，用尸犬、尸链、腐沼骚扰；隐身摸过去，出手第一爪 ×1.6', '夜里：更快、爪击 ×1.4、所有冷却 ×0.6——带尸群攻进据点'];
+  if (zkMe()) return INP.touch ? ['你是尸王：比人跑得快；「爪击」近身重击，每挥一下还甩出一道尸气刃（远程）', '召唤：瞄准处钻出尸群（扒车）+ 一只自己追人的尸犬；腐沼：一大片走不动还掉血', '尸链勾人（瞄偏一点也能自动勾上）；冲锋比摩托快、会自动追人；隐身 5 格外看不见；护盾挡 80%', '白天搜东西的人会暴露给你：去骚扰；夜里你大幅加强（更快、更狠、冷却 ×0.6），去进攻'] : ['你是尸王：WASD 移动（比人跑得快），左键爪击：近身重击 + 每 2.4 秒甩出一道尸气刃（远程）', 'Q 召唤（尸群 + 尸犬）· E 腐沼 · 右键 尸链（自动勾近的人）· 空格 冲锋（自动追人，WASD 拐弯）· R 尸遁 · F 隐身 · Shift 护盾（数字 1–7 也行）', '白天：搜东西的幸存者会在你地图上暴露 4 秒，用尸犬、尸链、腐沼骚扰；隐身摸过去，出手第一爪 ×1.6', '夜里：更快、爪击 ×1.4、所有冷却 ×0.6——带尸群攻进据点'];
   return ['尸王是戴金冠的紫色巨尸：白天弱、夜里强，会跳过墙、从地下钻出来', '撑过 ' + VS.zk.nights + ' 夜就赢；被击倒 ' + VS.zk.downs + ' 次就输', '给据点加屋顶，尸王跳不进来；地雷和陷阱对它也有用', '打倒尸王能拖住它，还给零件、钢材、医疗包和一张蓝图'];
 }

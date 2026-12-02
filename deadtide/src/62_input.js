@@ -116,10 +116,11 @@ addEventListener('keydown', e => {
   INP.keys[k] = true;
   if ([' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'PageUp', 'PageDown', 'Home'].includes(k)) e.preventDefault();
 });
-addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; INP.keys[k] = false; if (k === '4' && typeof zkMe === 'function' && zkMe()) zkSkill(3, 'up'); /* (round 60) the leap goes on release */ if (k === 'g' && INP.nadeAim && INP.nadeAim.pc) nadeRelease(); if (k === 'x') xRelease(); });
+addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; INP.keys[k] = false; if (k === 'g' && INP.nadeAim && INP.nadeAim.pc) nadeRelease(); if (k === 'x') xRelease(); });
 addEventListener('blur', () => { INP.keys = {}; INP.mL = INP.mR = false; });
 function onKeyPress(k) {
   if (STATE.mode !== 'play' || !W) { if (k === 'Enter' && STATE.mode === 'title') $('soloBtn').click(); return; }
+  if (typeof zkMe === 'function' && zkMe() && !W.over && !panelOpen()) { if (k === 'z') return camRot(-1); if (k === 'c') return camRot(1); let n = '1234567'.indexOf(k); if (n < 0) n = ZK_KEYS.indexOf(k); if (n >= 0 && k) return zkSkill(n, 'down'); } /* (round 66) the king: Q E Space R F Shift (right mouse = 尸链), 1–7 still work; the camera turns on Z / C */
   if (k === 'q') return camRot(-1);
   if (k === 'e') return camRot(1);
   if (k === '=' || k === '+') return camZoom(0.85);
@@ -131,7 +132,7 @@ function onKeyPress(k) {
   if (panelOpen()) { if (k === 'f' || k === 'c') closeCraft(); if (k === 'i') closeKit(); return; }
   if (W.over) return;
   const me = W.p[ME];
-  if (me.zk) { const n = '1234567'.indexOf(k); if (n >= 0) return zkSkill(n, 'down'); if (k === 'r') return zkSkill(0); return; } /* (round 59) the king: its skills, nothing else; (round 60) 4 aims while held */
+  if (me.zk) return; /* (round 59) the king: its skills (handled at the top), nothing else */
   if (k === 'b') return toggleBuild();
   if (me.build) {
     const n = '123456789'.indexOf(k); if (n >= 0 && ITEMS[n]) return selItem(n);
@@ -160,7 +161,7 @@ CV.addEventListener('mousemove', e => { INP.mx = e.clientX; INP.my = e.clientY; 
 CV.addEventListener('mousedown', e => {
   audioInit(); INP.mx = e.clientX; INP.my = e.clientY; INP.mouseT = performance.now();
   if (performance.now() - INP.lastTouch < 800) return;
-  if (e.button === 0) { INP.mL = true; INP.clickT = performance.now(); INP.clickMag = null; } if (e.button === 2) INP.mR = true; INP.bldLast = '';
+  if (e.button === 0) { INP.mL = true; INP.clickT = performance.now(); INP.clickMag = null; } if (e.button === 2) { INP.mR = true; if (typeof zkMe === 'function' && zkMe() && STATE.mode === 'play') zkSkill(2, 'down'); /* (round 66) the king: right mouse throws 尸链 */ } INP.bldLast = '';
 }); // (round 27b) a click is remembered until its shot goes out: a quick tap (trackpad, fast click) used to go down and up between two frames and fire nothing
 addEventListener('mouseup', e => { if (e.button === 0) INP.mL = false; if (e.button === 2) INP.mR = false; });
 CV.addEventListener('contextmenu', e => e.preventDefault());
@@ -589,7 +590,7 @@ function readInput(dt) {
   const ut = W.p[ME] && !blocked ? useTarget(W.p[ME]) : null, uk = ut ? ut.k + ':' + ut.i : '';
   if (INP.useReq) { INP.useLatch = uk || null; INP.useReq = false; }
   if (INP.useLatch && (INP.useLatch !== uk || Math.hypot(I.mx, I.my) > 0.3 || W.p[ME].down)) INP.useLatch = null;
-  I.use = !blocked && (KD('f') || INP.useHeld || INP.useLatch) ? 1 : 0;
+  I.use = !blocked && !me.zk && (KD('f') || INP.useHeld || INP.useLatch) ? 1 : 0; /* (round 66) F is 隐身 for the king */
   const usingMouse = !INP.touch || (performance.now() - INP.mouseT < 1500 && performance.now() - INP.lastTouch > 1500);
   if (usingMouse) {
     if (INP.touch && performance.now() - INP.mouseT < 300) setTouch(false);

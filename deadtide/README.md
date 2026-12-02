@@ -1051,3 +1051,12 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
   - Grabbing a ground vehicle slows it ×0.6 for 1.2 s (`_swT`, event `kswarm`, applied in `stepMove`).
 - Day harassment: a survivor searching shows on the king's map for 4 s (`_srT`, `VS.zk.srchRev`).
 - Tests: `round64b.js` (blade, hook, charge, hound, grabbing, night cooldowns). `round60` Z22 checks the charge instead of the leap. `round64` checks the armour roles.
+
+## Round 66 — the king's keys on a computer
+- The king can't search or build, so its skills move onto the keys around WASD (`ZK_KEYS`, handled at the top of `onKeyPress`, before the camera keys):
+  - **Q** 召唤, **E** 腐沼, **right mouse** 尸链 (`mousedown` button 2), **Space** 冲锋, **R** 尸遁, **F** 隐身, **Shift** 护盾.
+  - 1–7 still work. The camera turns on **Z / C** for the king (Q / E are skills).
+- F no longer sets `inp.use` for the king.
+- The desktop skill bar shows these keys (`ZK_KEYN`); touch keeps 1–7.
+- The leftover key-4 / button-4 release handlers (from the leap) are gone or no-ops.
+- Test: `round66.js` (every key casts its skill, F isn't "use", the bar's labels).
