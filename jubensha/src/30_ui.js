@@ -234,7 +234,7 @@ function clueCard(id, extra, isNew) {
   return `<div class="cl ${(G.own[myRole()] || []).includes(id) ? 'priv' : ''}"><h3>${esc(c.title)}${c.owner ? ' <span class="mut small">· ' + esc(roleName(c.owner)) + '</span>' : ''}${nd}</h3>${c.img ? `<canvas class="cimg" data-img="${c.img}" width="420" height="300" style="width:100%;max-width:420px;border-radius:8px;display:block;margin:4px 0 8px"></canvas>` : ''}<div class="tx">${esc(c.text)}</div>${shownTo(id)}${extra || ''}</div>`;
 }
 function gR2() {
-  const sc = S(), r = myRole(), ap = G.ap[r] || 0, max = dif().ap;
+  const sc = S(), r = myRole(), ap = G.ap[r] || 0, max = G.apMax || dif().ap;
   const items = Object.keys(sc.clues).filter(c => sc.clues[c].r === 2);
   const groups = sc.suspects.concat(['scene']).map(o => {
     const its = items.filter(c => (sc.clues[c].owner || 'scene') === o); if (!its.length) return '';

@@ -6,7 +6,7 @@
 | # | sid | 剧本 | 人数 | 文件 | 状态 |
 |---|---|---|---|---|---|
 | 1 | bingdu | 病毒 | 4 | 12_bingdu.js / text/bd_* | ✅ check+sim+smoke |
-| 2 | zhuxin | 诛心太平间 | 5 | | |
+| 2 | zhuxin | 诛心太平间 | 5 | 13_zhuxin.js / text/zx_* | ✅ |
 | 3 | shengdan | 致命圣诞夜 | 5 | | |
 | 4 | yexi | 夜袭 | 5 | | |
 | 5 | xuehai | 血海无涯 | 5 | | |

@@ -247,9 +247,11 @@ function enterPhase(g, id) {
   if (id === 'r1') logPush(g, { k: 'sys', text: '第一轮：现场勘查开始。赵家的平面图上标出了可以查看的地方。' });
   if (id === 'd1') { for (const c in sc.clues) if (sc.clues[c].r === 1 && !g.pub.includes(c)) g.pub.push(c); logPush(g, { k: 'sys', text: '第一轮讨论开始。现场线索已全部放进线索箱。' }); aiStep(g); /* 开场先有人说话，不冷场 */ }
   if (id === 'r2') {
-    const D = dif(g); for (const r of humanRoles(g)) g.ap[r] = D.ap;
-    g.aiAp = {}; for (const a of aiRoles(g)) g.aiAp[a] = g.seats.includes('det') ? 1 : D.aiAp;
-    logPush(g, { k: 'sys', text: '第二轮：搜身搜屋。每人 ' + D.ap + ' 点行动点；你每查一次，AI 也轮流查一次，结束时 AI 把剩下的点用完。' });
+    /* 线索多的剧本（5–6 人本第二轮常有 20 多条）多给行动点：每多 4 条多 1 点，AI 每多 8 条多 1 点 */
+    const D = dif(g), n2 = Object.keys(sc.clues).filter(c => sc.clues[c].r === 2).length, more = Math.max(0, Math.round((n2 - 14) / 4));
+    g.apMax = D.ap + more; for (const r of humanRoles(g)) g.ap[r] = g.apMax;
+    g.aiAp = {}; for (const a of aiRoles(g)) g.aiAp[a] = (g.seats.includes('det') ? 1 : D.aiAp) + Math.max(0, Math.round((n2 - 14) / 8));
+    logPush(g, { k: 'sys', text: '第二轮：搜身搜屋。每人 ' + g.apMax + ' 点行动点；你每查一次，AI 也轮流查一次，结束时 AI 把剩下的点用完。' });
   }
   if (id === 'r2') g.prompts = []; /* 第一轮没回答的问题不带进第二轮 */
   if (id === 'd2') { aiSearch(g); logPush(g, { k: 'sys', text: '第二轮讨论开始。把证词和线索对起来。' }); aiStep(g); }

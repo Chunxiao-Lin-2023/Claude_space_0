@@ -25,8 +25,14 @@ const want = process.argv.slice(2);
         };
         for (let i = 0; i < 12; i++) { A(g, { t: 'listen' }, 0); ans(g, role, mode === 'sus' && role !== K); act(); }
         A(g, { t: 'ready' }, 0);
-        const r2 = Object.keys(SC.clues).filter(c => SC.clues[c].r === 2 && SC.clues[c].owner !== role);
-        for (const id of r2) A(g, { t: 'search', id }, 0);
+        /* 会做事的玩家：先搜最可疑的人，轮流搜（每人一条一条来）；消极玩家按顺序搜 */
+        for (let n = 0; n < 40 && g.ap[role] > 0; n++) {
+          const pool = Object.keys(SC.clues).filter(c => SC.clues[c].r === 2 && SC.clues[c].owner !== role && !g.taken[c]); if (!pool.length) break;
+          let id = pool[0];
+          if (smart) { const s = __dbg.suspicion(g, role), rank = SC.suspects.filter(r => r !== role).sort((x, y) => s[y] - s[x]).slice(0, 3);
+            const o = rank[n % rank.length]; id = pool.find(c => SC.clues[c].owner === o) || pool.find(c => rank.includes(SC.clues[c].owner)) || pool[0]; }
+          A(g, { t: 'search', id }, 0);
+        }
         [...g.own[role]].forEach(id => { if (role !== K) A(g, { t: 'publish', id }, 0); });
         A(g, { t: 'ready' }, 0);
         for (let i = 0; i < 20; i++) { A(g, { t: 'listen' }, 0); ans(g, role, mode === 'sus' && role !== K); act(); }

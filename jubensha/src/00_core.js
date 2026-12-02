@@ -42,9 +42,9 @@ const PHASES = [
 const phaseIdx = id => PHASES.findIndex(p => p.id === id);
 /* 难度：标准 = 第一版的数值 */
 const DIFF = {
-  easy: { name: '简单', desc: 'AI 多说话、多推理；提示不扣分；你有 7 点行动点。', budget: { d1: 10, d2: 16 }, ap: 7, aiAp: 2, hintCost: 0, rebut: false, frame: false, status: true },
-  std: { name: '标准', desc: 'AI 凶手会反驳推论；用一次提示扣 3 分；6 点行动点。', budget: { d1: 8, d2: 12 }, ap: 6, aiAp: 2, hintCost: 3, rebut: true, frame: false, status: true },
-  hard: { name: '困难', desc: 'AI 话少、凶手还会嫁祸；提示扣 6 分；5 点行动点；不显示嫌疑条。', budget: { d1: 6, d2: 8 }, ap: 5, aiAp: 2, hintCost: 6, rebut: true, frame: true, status: false }
+  easy: { name: '简单', desc: 'AI 多说话、多推理；提示不扣分；7 点行动点（线索多的剧本更多）。', budget: { d1: 10, d2: 16 }, ap: 7, aiAp: 2, hintCost: 0, rebut: false, frame: false, status: true },
+  std: { name: '标准', desc: 'AI 凶手会反驳推论；用一次提示扣 3 分；6 点行动点（线索多的剧本更多）。', budget: { d1: 8, d2: 12 }, ap: 6, aiAp: 2, hintCost: 3, rebut: true, frame: false, status: true },
+  hard: { name: '困难', desc: 'AI 话少、凶手还会嫁祸；提示扣 6 分；5 点行动点（线索多的剧本更多）；不显示嫌疑条。', budget: { d1: 6, d2: 8 }, ap: 5, aiAp: 2, hintCost: 6, rebut: true, frame: true, status: false }
 };
 const dif = g => DIFF[(g || G).diff] || DIFF.std;
 

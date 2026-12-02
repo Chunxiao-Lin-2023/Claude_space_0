@@ -70,7 +70,13 @@ function drawPlanSpec(c, spec) {
   x.strokeStyle = 'rgba(232,240,232,.85)'; x.lineCap = 'round'; x.lineJoin = 'round';
   x.lineWidth = 3 * u; for (const [a, b, cc, d] of spec.walls || []) { x.beginPath(); x.moveTo(a * W, b * H); x.lineTo(cc * W, d * H); x.stroke(); }
   x.lineWidth = 1.6 * u; x.fillStyle = 'rgba(232,240,232,.85)'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  for (const [a, b, w, h, t] of spec.rects || []) { x.strokeRect(a * W, b * H, w * W, h * H); if (t) { x.font = `${13 * u}px serif`; x.fillText(t, (a + w / 2) * W, (b + h / 2) * H); } }
+  /* 房间名写在框的上沿（不和中间的线索按钮叠在一起）；框里没有线索时写在正中 */
+  const spots = Object.values((S() || {}).spots || {});
+  for (const [a, b, w, h, t] of spec.rects || []) { x.strokeRect(a * W, b * H, w * W, h * H); if (!t) continue;
+    const busy = spots.some(([sx, sy]) => sx > a && sx < a + w && sy > b && sy < b + h);
+    x.font = `${(busy ? 11 : 13) * u}px serif`; x.fillStyle = busy ? 'rgba(232,240,232,.55)' : 'rgba(232,240,232,.85)';
+    x.textBaseline = busy ? 'top' : 'middle'; x.fillText(t, (a + w / 2) * W, busy ? b * H + 5 * u : (b + h / 2) * H); }
+  x.textBaseline = 'middle';
   for (const [a, b, t, sz] of spec.labels || []) { x.font = `${(sz || 15) * u}px serif`; x.fillStyle = 'rgba(232,240,232,.7)'; x.fillText(t, a * W, b * H); }
 }
 function drawImg(c) { const f = (S().art || {}).img; if (f) f(c, c.dataset.img); }
