@@ -6,7 +6,7 @@
       · 没公开的秘密词（剧本里的 secrets 表）不许出现，除非原句里本来就有；
       · 出现的时间点必须在原句或已公开证词里出现过；
       · 凶手的台词不许有认罪说法；不许提 AI、模型、游戏、剧本、玩家；长度有上限。
-   4. 玩家自由打字只会被归到已有的动作（问哪个话题、出示哪条、选哪句说法），不会产生剧本里没有的效果。
+   4. 玩家自由打字只会被归到已有的动作（问哪个话题、出示哪条、选哪句说法、对质/指认/问看法——见 22_talk.js），不会产生剧本里没有的效果。
       不是凶手的玩家，说和自己剧本矛盾的话会被拒绝（不能撒谎）。
    5. 调用失败、超时、没有密钥：直接用脚本台词，游戏不卡。 */
 const AIJ = { busy: 0, voiced: {}, err: '' };
@@ -68,9 +68,10 @@ function aiCheck(g, e, text, orig) {
   /* 认罪：剧本自己的说法（比如《病毒》是“帖子是我发的”）+ 通用的“人是我杀的”都拦 */
   if (e.who === sc.killer) for (const re of [sc.confess, CONFESS0]) if (re && re.test(text) && !re.test(orig)) return '认罪';
   if (e.k === 'ask' && !/[？?]/.test(text)) return '提问没有问号';
-  if (e.free) { if (times(text).size) return '编造时间';
+  if (e.free) { const mine = stmtsOf(g, e.who).filter(id => pub.has(id)).map(id => SCRIPTS[g.sid].facts[id].text).join(' ');
+    for (const t of times(text)) if (!times(mine).has(t)) return '编造时间';
     /* 剧本外问题：不许借机讲别人（Claude 曾编出“小妹今早给老爷熬粥”这种事）。问题里提到的人可以 */
-    for (const r of sc.suspects.concat([sc.victimId])) { const R2 = sc.roles[r] || {}, ws = [R2.name, ...(R2.alias || [])].concat(r === sc.victimId ? [sc.victim, ...(sc.victimAlias || [])] : []).filter(w => w && w.length > 1); if (r !== e.who && ws.some(w => text.includes(w) && !(e.q || '').includes(w))) return '自由回答提到了别人'; } if (/我(可|也|从来|根本|压根|又|都)?(没|没有|不|从没|从来没)(有|去|见|看|拿|碰|杀|动|进|出|在)|我(有|见过|看到|去过|拿过)/.test(text)) return '自由回答里不许承认或否认事实'; }
+    for (const r of sc.suspects.concat([sc.victimId])) { const R2 = sc.roles[r] || {}, ws = [R2.name, ...(R2.alias || [])].concat(r === sc.victimId ? [sc.victim, ...(sc.victimAlias || [])] : []).filter(w => w && w.length > 1); if (r !== e.who && ws.some(w => text.includes(w) && !(e.q || '').includes(w) && !mine.includes(w))) return '自由回答提到了别人'; } { const m = text.match(/我(可|也|从来|根本|压根|又|都)?(没|没有|不|从没|从来没)(有|去|见|看|拿|碰|杀|动|进|出|在)(?!.{0,2}(心虚|害怕|紧张|慌|躲|骗|说谎|撒谎|装|胡说|乱说|别的意思))|我(有|见过|看到|去过|拿过)/); if (m && !(e.who === sc.killer && !/^我(有|见过|看到|去过|拿过)/.test(m[0])) && !mine.replace(/^[^：]+：/, '').includes(m[0].replace(/^我(可|也|从来|根本|压根|又|都)?/, ''))) return '自由回答里不许承认或否认事实'; } }
   return null;
 }
 const CONFESS0 = /(是我|我)(杀|害死|毒死|下的手|下的毒|干的|捅|勒死|刺死|捂死)|人是我/;
@@ -80,10 +81,10 @@ async function voiceOne(g, e) {
   const system = e.free ? [
     `你在一场中文剧本杀里扮演「${R.name}」（${R.title}）。说话风格：${(sc.voice || {})[e.who] || ''}`,
     `背景：${sc.victim}已经死了，大家正在调查这件事。别说出和这一点矛盾的话（比如“等他醒了”）。`,
-    '别人问了你一个问题，这个问题你没有可以说的东西。你要用这个人物的口吻回一句话：回应这个问题本身（表态、反问、把话推回去、说这不关自己的事、让对方去问别人都行），听起来像真人在对话。',
+    '别人问了你一个问题，剧本里没有专门的回答。你要用这个人物的口吻回一句话：回应这个问题本身（表态、反问、把话推回去、说这不关自己的事、发脾气、叫对方拿出证据都行），像真人在剧本杀里被盘问那样，有情绪、有态度。',
     '【硬性规则】',
-    '1. 不说任何事实：不承认也不否认任何事（不说“我没有…”“我有…”“我见过/没见过…”“我去过/没去过…”），不提时间、地点、物品、线索。',
-    '2. 不提别的人物（除非对方问题里提到了），不讲任何人做过什么。' + (e.who === sc.killer ? '你绝不承认自己是' + (sc.crimeWord || '凶手') + '。' : ''),
+    '1. 不说新的事实：不承认也不否认任何新的事，不提新的时间、地点、物品、线索。唯一的例外：你自己已经公开说过的话（下面“你说过的话”），可以复述、坚持。',
+    '2. 不提别的人物（除非对方问题里提到了，或者在你说过的话里），不讲任何人做过什么。' + (e.who === sc.killer ? '你绝不承认自己是' + (sc.crimeWord || '凶手') + '。' : ''),
     '3. 不提 AI、模型、游戏、剧本、玩家；只用中文；不写旁白。',
     '4. 最多 30 个字，一两句话。',
     `人物自我介绍（只用来把握语气）：${R.intro}`
@@ -100,7 +101,7 @@ async function voiceOne(g, e) {
     `人物自我介绍（只用来把握语气）：${R.intro}`
   ].join('\n');
   const label = { ans: '回答', say: '主动发言', final: '最终陈述（投票前的最后一句）', intro: '自我介绍', contra: '指出对方的矛盾', ask: '提问' }[e.k];
-  const user = e.free ? `【已公开信息】\n${pubFacts(g, e.i).slice(-24).join('\n') || '（无）'}\n\n【刚才的对话】\n${transcript(g, e.i, 8) || '（刚开始）'}\n\n【${roleName(e.to)}问你】${e.q || ''}` : `【已公开信息】\n${pubFacts(g, e.i).slice(-24).join('\n') || '（无）'}\n\n【刚才的对话】\n${transcript(g, e.i, 10) || '（刚开始）'}\n\n【这一句】类型：${label}${e.kind ? '；性质：' + (KIND_LABEL[e.kind] || e.kind) : ''}${e.to ? '；说给：' + roleName(e.to) : ''}\n原句：${orig}`;
+  const user = e.free ? `【你说过的话】\n${stmtsOf(g, e.who).filter(id => pubBefore(g, e.i).includes(id)).map(id => sc.facts[id].text).join('\n') || '（还没有）'}\n\n【已公开信息】\n${pubFacts(g, e.i).slice(-24).join('\n') || '（无）'}\n\n【刚才的对话】\n${transcript(g, e.i, 8) || '（刚开始）'}\n\n【${roleName(e.to)}问你】${e.q || ''}` : `【已公开信息】\n${pubFacts(g, e.i).slice(-24).join('\n') || '（无）'}\n\n【刚才的对话】\n${transcript(g, e.i, 10) || '（刚开始）'}\n\n【这一句】类型：${label}${e.kind ? '；性质：' + (KIND_LABEL[e.kind] || e.kind) : ''}${e.to ? '；说给：' + roleName(e.to) : ''}\n原句：${orig}`;
   try {
     const v = await AIKit.call({ system, user, want: smart ? 'smart' : 'quick', maxTokens: 300, tool: { name: 'say', description: '说出这一句', schema: { type: 'object', properties: { line: { type: 'string', description: '人物说出口的这一句' } }, required: ['line'] } } });
     if (!G || G !== g) return;
@@ -124,7 +125,13 @@ function localRoute(g, f, R, tops, items) {
   if (other && /怎么看|觉得|怎么样|为人|关系|认识|了解/.test(t) && tops.includes('about_' + other)) topic = 'about_' + other;
   if (!topic) for (const [k, re] of Object.entries(sc.topicWords || {})) if (tops.includes(k) && re.test(t)) { topic = k; break; }
   const item = /给.{0,6}看|出示|拿出|你看这|看看这/.test(t) ? items.find(id => sc.clues[id] && t.includes(sc.clues[id].title.replace(/[（(].*$/, '').replace(/^(一张|一把|一根|桌上的|墙上的|卧室的)/, ''))) : null;
-  return { to, topic, item: item || null, act: item ? 'show' : to ? 'ask' : 'say' };
+  let act = item ? 'show' : to ? 'ask' : 'say';
+  if (to && /(凶手|杀人的|人)(就|肯定|一定)?是你|是你(杀|干|害|下)|就是你|你才是凶手|你就是凶手|老实交代|认了吧/.test(t)) act = 'accuse';
+  else if (to && /(觉得|认为|怀疑|猜)(谁|哪个|是谁)|谁(最)?(可疑|像凶手|是凶手|有问题)/.test(t)) act = 'opinion';
+  else if (to && /你(刚才|之前|不是)?说.{1,40}(可是|但是|可|但|那|怎么)/.test(t)) act = 'confront';
+  const anyItem = items.find(id => sc.clues[id] && t.includes(sc.clues[id].title.replace(/[（(].*$/, '').replace(/^(一张|一把|一根|桌上的|墙上的|卧室的)/, '')));
+  const about = act === 'say' ? (named[0] || null) : null;
+  return { to, topic, item: item || (act === 'confront' ? anyItem || null : null), act, about };
 }
 /* 讨论里的提问交给 Claude 归类的请求（单独拿出来，方便测试归类准确率） */
 function routeReq(g, f, R, tops, items) {
@@ -137,9 +144,15 @@ function routeReq(g, f, R, tops, items) {
       '\n【话题】（topic 只在玩家问的正是这件事时才选；问的是别的具体东西——比如谁有枪、那两个字是什么、某件物品怎么回事、灰土哪来的——一律 topic=none）\n' + tops.map(t => t + '：' + tdesc(t)).join('\n') +
       '\n【可以出示的线索/证词】\n' + items.map(id => id + '：' + (sc.clues[id] ? sc.clues[id].title : sc.facts[id].text.slice(0, 30))).join('\n') +
       '\n\n【玩家打的话】' + f.text +
-      '\n\n规则：问某人某件事 → act=ask；拿出某条线索/证词给某人看 → act=show；不是问题、只是对所有人说的推理 → act=say。' +
+      '\n【已公开的、某人亲口说过的话】（对质时 stmt 填这里的 id）\n' + (sc.suspects.flatMap(r => stmtsOf(g, r)).map(id => id + '：' + sc.facts[id].text.slice(0, 40)).join('\n') || '（无）') +
+      '\n\n规则：问某人某件事 → act=ask；拿出某条线索/证词给某人看 → act=show；' +
+      '\n拿某人自己说过的话和一条证据对质、指出他前后对不上（“你说……，可是……”）→ act=confront，to=被质疑的人，stmt=他说过的那句，item=用来对质的证据（找不到就 none）；' +
+      '\n当面说某人就是凶手、逼他认罪（“就是你吧”“凶手是你”）→ act=accuse，to=被指认的人；' +
+      '\n明确问某人“你觉得谁可疑/谁是凶手/你怀疑谁” → act=opinion（问他怎么看某个具体的人，用 act=ask + topic=about_那个人）；' +
+      '\n冲着某人的态度、表情、语气发难（“你心虚了吧”“你紧张什么”“你在躲什么”）→ act=ask，topic=none；' +
+      '\n不是问题、只是对所有人说的推理或表态 → act=say，about=这段话主要在说谁（没有就 none）。' +
       '\n问“你们/大家/有没有人”这种问所有人的问题，也算 ask，to 选最该回答的那个人。' + (f.to ? '玩家选中了 ' + f.to + '：除非话里明确点了别人的名字，to 就填 ' + f.to + '。' : ''),
-    tool: { name: 'route', schema: { type: 'object', properties: { act: { type: 'string', enum: ['ask', 'show', 'say'] }, to: { type: 'string', enum: R.concat(['none']) }, topic: { type: 'string', enum: tops.concat(['none']) }, item: { type: 'string', enum: items.length ? items.concat(['none']) : ['none'] } }, required: ['act', 'to', 'topic', 'item'] } }
+    tool: { name: 'route', schema: { type: 'object', properties: { act: { type: 'string', enum: ['ask', 'show', 'say', 'confront', 'accuse', 'opinion'] }, to: { type: 'string', enum: R.concat(['none']) }, topic: { type: 'string', enum: tops.concat(['none']) }, item: { type: 'string', enum: items.length ? items.concat(['none']) : ['none'] }, stmt: { type: 'string', description: '对质时：被质疑的人说过的那句话的 id；否则 none' }, about: { type: 'string', enum: sc.suspects.concat(['none']) } }, required: ['act', 'to', 'topic', 'item'] } }
   };
 }
 const QRE = /[？?]|吗|呢|谁|什么|哪|怎么|为什么|为啥|是不是|有没有|几点|多少|难道/;
@@ -182,14 +195,24 @@ async function handleFree(f) {
       const nTo = x => { if (!x) return null; if (R.includes(x)) return x; return R.find(r => x === sc.roles[r].name || x === sc.roles[r].seal || String(x).includes(sc.roles[r].name)) || null; };
       const to = (v && nTo(v.to)) || L.to || (f.to && R.includes(f.to) ? f.to : null);
       const act = v && v.act ? v.act : L.act, topic = v ? (tops.includes(v.topic) ? v.topic : null) : L.topic, item = v ? (items.includes(v.item) ? v.item : null) : L.item;
-      if (act === 'show' && to && item) apply(g, { t: 'show', to, id: item, q: f.text }, seat);
+      if (act === 'accuse' && to) apply(g, { t: 'accuse', to, q: f.text }, seat);
+      else if (act === 'opinion' && to) apply(g, { t: 'opinion', to, q: f.text }, seat);
+      else if (act === 'confront' && to) {
+        /* 对质：他说过的话 + 证据。证据没认出来，就当作追问他那句话所在的话题 */
+        const st = stmtsOf(g, to), it2 = item || L.item;
+        const pick = (v && st.includes(v.stmt) && v.stmt) || (it2 && st.find(x => sc.contra.some(c => c.who === to && [c.a, c.b].includes(x) && [c.a, c.b].includes(it2)))) || st[st.length - 1];
+        if (pick && it2 && it2 !== pick) apply(g, { t: 'confront', to, a: pick, b: it2, q: f.text }, seat);
+        else { const tp = pick && topicOfStmt(sc, to, pick); apply(g, tp && tops.includes(tp) ? { t: 'ask', to, topic: tp, q: f.text } : { t: 'free', to, q: f.text }, seat); }
+      }
+      else if (act === 'show' && to && item) apply(g, { t: 'show', to, id: item, q: f.text }, seat);
       else if (act === 'show' && !to) return msg('没听出你在问谁：先点一下座位上的人，或者在话里带上名字（比如“' + roleName(sc.suspects[0]) + '，你那晚在哪？”）。', 1);
       else if (act !== 'say' && to && topic) apply(g, { t: 'ask', to, topic, q: f.text }, seat);
       else if (act !== 'say' && to) apply(g, { t: 'free', to, q: f.text }, seat);
       else if (to && (f.to === to || QRE.test(f.text))) apply(g, topic ? { t: 'ask', to, topic, q: f.text } : { t: 'free', to, q: f.text }, seat);
       else if (!to && (act === 'ask' || QRE.test(f.text))) { const ais = R.filter(r => !g.seats.includes(r)), who = ais[Math.floor(Math.random() * ais.length)] || R[0]; apply(g, topic ? { t: 'ask', to: who, topic, q: f.text } : { t: 'free', to: who, q: f.text }, seat); }
       else {
-        apply(g, { t: 'free', q: f.text, kind: 'truth' }, seat);
+        const ab = v && sc.suspects.includes(v.about) ? v.about : L.about;
+        apply(g, { t: 'free', q: f.text, kind: 'truth', react: 1, about: ab }, seat);
         if (!g.freeSayHint) { g.freeSayHint = 1; msg('这句话大家都听到了。想让某个人回答，就先点他的座位，或者在话里带上他的名字。'); }
       }
     }

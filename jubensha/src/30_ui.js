@@ -127,7 +127,7 @@ function renderGame() {
   const m0 = $('.main'), samePh = U._ph === ph, keep = m0 && samePh ? m0.scrollTop : null;
   const atBottom = m0 && (m0.scrollHeight - m0.scrollTop - m0.clientHeight < 60);
   const r = myRole(), fresh = G.log.filter(e => e.i > U.seenI);
-  if (G.gid !== U.gid) { U.gid = G.gid; U.seenI = fresh.length > 8 ? G.log[G.log.length - 1].i : 0; U.unread = 0; U.sheet = null; U.tlShown = 0; U.linkSel = []; U.endArm = 0; U.hintSeen = (G.hintText[r] || {}).n || 0; U.hintOk = 0; U.pendSearch = null; U.target = null; U.freeSeen = ((G.freeMsg || {})[r] || {}).n; }
+  if (G.gid !== U.gid) { U.gid = G.gid; U.seenI = fresh.length > 8 ? G.log[G.log.length - 1].i : 0; U.unread = 0; U.sheet = null; U.tlShown = 0; U.linkSel = []; U.endArm = 0; U.hintSeen = (G.hintText[r] || {}).n || 0; U.hintOk = 0; U.pendSearch = null; U.target = null; U.cfA = null; U.freeSeen = ((G.freeMsg || {})[r] || {}).n; }
   const fq0 = $('#freeq'), fqv = fq0 ? fq0.value : '', fqf = fq0 && document.activeElement === fq0, fqs = fq0 ? fq0.selectionStart : 0;
   app().innerHTML = `<div class="scr" ${samePh ? 'style="animation:none"' : ''}>${topBar()}${f()}</div>`;
   const fq1 = $('#freeq'); if (fq1 && fqv) { fq1.value = fqv; } if (fq1 && fqf) { fq1.focus(); try { fq1.setSelectionRange(fqs, fqs); } catch (e) { } }
@@ -268,6 +268,7 @@ function discActions() {
   const list = [
     ['ask', `❓ 提问${canAct ? '：' + esc(sc.roles[t].name) : ''}`, canAct, "UI.modal('ask')"],
     ['show', '🗂 出示', canAct, "UI.modal('show')"],
+    ['cf', '⚔ 质疑', canAct, "UI.modal('cf')"],
     canSay ? ['say', '💬 发言', true, "UI.modal('say')"] : null,
     ['link', '🔗 指出关联', true, "UI.modal('link')"],
     ['hint', '💡 提示', true, "UI.hint()"],
@@ -370,7 +371,7 @@ function coach() {
   let st = lsGet('tut', 0);
   if (st === 0 && U.target) { st = 1; lsSet('tut', 1); }
   if (st === 1 && G.acts > 0) { st = 2; lsSet('tut', 2); }
-  const txt = ['点上面任意一个人，选中他。', G.ai ? '点「提问」问他问题、「出示」线索给他看，或者直接在下面打字问。' : '点「提问」问他问题，或者「出示」线索给他看。', '不知道问什么？点「👂 听大家说」让 AI 先聊；卡住了就用「💡 提示」或「🔗 指出关联」。'][st];
+  const txt = ['点上面任意一个人，选中他。', G.ai ? '点「提问」「出示」「质疑」审问他，或者直接在下面打字——问、质问、指认都行。' : '点「提问」问他问题、「出示」线索给他看，或者「质疑」：拿他说过的话和证据当面对质。', '不知道问什么？点「👂 听大家说」让 AI 先聊；卡住了就用「💡 提示」或「🔗 指出关联」。'][st];
   document.body.insertAdjacentHTML('beforeend', `<div class="coach ${G.ai ? 'up' : ''}">${esc(txt)}${st === 2 ? ' <button class="sm" onclick="lsSet(\'tut\',3);coach()">知道了</button>' : ''} <button class="sm ghost" onclick="lsSet('tut',3);coach()">跳过引导</button></div>`);
 }
 
@@ -379,7 +380,7 @@ function dlg(title, body, foot) { return `<div class="mask" onclick="if(event.ta
 function itemBtn(id, extra) { const sc = S(); return sc.clues[id] ? '🗂 ' + esc(sc.clues[id].title) + (extra || '') : '✦ ' + esc(sc.facts[id].text); }
 function modalHTML(k) {
   const sc = G ? S() : SCRIPTS[U.setup.sid] || SCRIPTS[DEFAULT_SID], r = G ? myRole() : null;
-  if (k === 'rules') return dlg('玩法说明', `<div style="line-height:1.9">${sc.rules.map(x => '<p>· ' + esc(x) + '</p>').join('')}<p>· <b>当侦探</b>：${NUMCN(sc.suspects.length)}名嫌疑人都是 AI。向任何人提问、出示线索和证词；被戳中的人会改口说实话。点“听大家说”，AI 们会互相质问、提出推论。</p><p>· <b>🔗 指出关联</b>：自己把两条线索或证词放在一起。对了就得出推论或逼出实话，错了扣评级。</p><p>· <b>💡 提示</b>：告诉你下一步能做什么，按难度扣评级。</p><p>· <b>入局</b>：AI 也会来问你。你只能从你的剧本允许的说法里选——不是凶手就不能撒谎，只能回避。</p><p>· 顶栏 📖 剧本、📝 笔记、🗂 线索箱、🕒 时间线板随时可以看。</p></div>`);
+  if (k === 'rules') return dlg('玩法说明', `<div style="line-height:1.9">${sc.rules.map(x => '<p>· ' + esc(x) + '</p>').join('')}<p>· <b>当侦探</b>：${NUMCN(sc.suspects.length)}名嫌疑人都是 AI。向任何人提问、出示线索和证词；被戳中的人会改口说实话。点“听大家说”，AI 们会互相质问、提出推论。</p><p>· <b>⚔ 质疑</b>：选中一个人，拿他亲口说过的话和一条证据当面对质，或者直接指认他、问他怀疑谁。真对不上他会露馅，对得上他会反驳；不扣分。有 Claude 时直接打字也行（“你说……，可是……”“凶手就是你吧”）。</p><p>· <b>🔗 指出关联</b>：自己把两条线索或证词放在一起。对了就得出推论或逼出实话，错了扣评级。</p><p>· <b>💡 提示</b>：告诉你下一步能做什么，按难度扣评级。</p><p>· <b>入局</b>：AI 也会来问你。你只能从你的剧本允许的说法里选——不是凶手就不能撒谎，只能回避。</p><p>· 顶栏 📖 剧本、📝 笔记、🗂 线索箱、🕒 时间线板随时可以看。</p></div>`);
   if (k === 'opts') return dlg('设置', [['anim', '动画（破防演出、淡入）'], ['typing', '台词逐字出现'], ['sound', '声音'], ['autoAI', 'AI 自动插话（每两次操作后）']].map(([o, n]) => `<label style="display:flex;align-items:center;gap:10px;padding:10px 0;font-size:17px"><input type="checkbox" ${OPT[o] ? 'checked' : ''} onchange="OPT['${o}']=this.checked;saveOpt();render()" style="width:22px;height:22px"> ${n}</label>`).join('') + `<button class="sm ghost" onclick="lsSet('tut',0);UI.close();render();toast(G && G.phase === 'd1' ? '新手引导已重新打开' : '到讨论阶段会重新显示新手引导')">重新显示新手引导</button>`);
   if (k === 'menu') return dlg('菜单', `<div class="optl"><button onclick="UI.close();UI.modal('rules')">玩法说明</button><button onclick="UI.close();UI.modal('opts')">设置</button><button onclick="UI.close();UI.modal('ai')">AI 玩家（Claude）${typeof AIKit !== 'undefined' && AIKit.available() ? ' · 已开启' : ''}</button>
     <button onclick="UI.toTitle(this)">回到标题（${NET.role ? '离开房间' : '进度已自动保存'}）</button>${HUB ? '<button onclick="UI.hub(this)">返回游戏厅</button>' : ''}</div>`);
@@ -425,6 +426,16 @@ function modalHTML(k) {
     const t = U.target; if (!t) return '';
     const ids = (G.own[r] || []).concat(G.pub);
     return dlg('向' + esc(sc.roles[t].name) + '出示', `<p class="mut small">线索和证词都能出示。出示私有线索等于公开它。</p><div class="optl">${ids.map(id => `<button class="linkopt" onclick="UI.doShow('${t}','${id}')"><b>${itemBtn(id, (G.own[r] || []).includes(id) ? ' <span class="acc small">（私有）</span>' : '')}</b>${sc.clues[id] ? `<span class="ex">${esc(sc.clues[id].text)}</span>` : ''}${G.log.some(e => e.k === 'show' && e.ref === id && e.to === t) ? ' <span class="mut small">（给他看过）</span>' : ''}</button>`).join('')}</div>`);
+  }
+  if (k === 'cf') {
+    const t = U.target; if (!t) return '';
+    const st = stmtsOf(G, t), a = U.cfA && st.includes(U.cfA) ? U.cfA : null, nm = esc(sc.roles[t].name);
+    const ids = (G.own[r] || []).concat(G.pub).filter(id => id !== a);
+    const top = `<div class="optl"><button onclick="UI.doCf('accuse')">☝ 当面指认：“${nm}，凶手就是你。”</button><button onclick="UI.doCf('opinion')">❔ 问他：“你觉得谁最可疑？”</button></div>`;
+    const s1 = st.length ? `<p class="small" style="margin:14px 0 4px"><b class="acc">拿他说过的话对质</b></p><p class="mut small">先选他亲口说过的一句话，再选一条和它对不上的证据。真对不上，他会当场露馅；对得上，他会反驳你。</p><div class="optl">${st.map(id => `<button class="linkopt ${a === id ? 'on' : ''}" onclick="UI.cfPick('${id}')">${a === id ? '<b class="acc">［他的话］</b> ' : ''}${esc(sc.facts[id].text)}</button>`).join('')}</div>`
+      : `<p class="mut small" style="margin-top:12px">他还没有公开说过能拿来对质的话，先问问他吧。</p>`;
+    const s2 = a ? `<p class="small" style="margin:14px 0 4px"><b class="acc">用哪条证据对质？</b></p><div class="optl">${ids.map(id => `<button class="linkopt" onclick="UI.doCf('confront','${id}')"><b>${itemBtn(id, (G.own[r] || []).includes(id) ? ' <span class="acc small">（私有，会公开）</span>' : '')}</b>${sc.clues[id] ? `<span class="ex">${esc(sc.clues[id].text)}</span>` : ''}</button>`).join('')}</div>` : '';
+    return dlg('质疑' + nm, `<p class="mut small">像真实剧本杀那样当面质问他。这些操作不扣分。</p>${top}${s1}${s2}`);
   }
   if (k === 'link') {
     const ids = (G.own[r] || []).concat(G.pub), sel = U.linkSel;
@@ -510,6 +521,8 @@ const UI = {
   },
   doAsk(t, tp) { UI.close(); act({ t: 'ask', to: t, topic: tp }); },
   doShow(t, id) { UI.close(); act({ t: 'show', to: t, id }); },
+  cfPick(id) { U.cfA = U.cfA === id ? null : id; UI.modal('cf', 1); },
+  doCf(kind, id) { const t = U.target; if (!t) return; UI.close(); if (kind === 'confront') { if (U.cfA && id) act({ t: 'confront', to: t, a: U.cfA, b: id }); } else act({ t: kind, to: t }); U.cfA = null; },
   doSay(tp, i, pid) { UI.close(); act(pid != null ? { t: 'say', i, pid } : { t: 'say', topic: tp, i }); },
   linkPick(id) { const s = U.linkSel, k = s.indexOf(id); if (k >= 0) s.splice(k, 1); else { if (s.length >= 2) s.shift(); s.push(id); } UI.modal('link', 1); },
   doLink() { const [a, b] = U.linkSel; U.linkSel = []; UI.close(); act({ t: 'link', a, b }); },

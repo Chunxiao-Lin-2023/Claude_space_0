@@ -58,7 +58,7 @@ function answer(g, from, to, topic, q) {
   /* 同一个问题再问：说过的话不再整段重复 */
   const again = g.lastAns[key] === a.say, dodge = a.kind === 'evade' || a.kind === 'crack';
   let text = a.say;
-  if (again) text = dodge ? '我说了，' + firstSentence(a.say).replace(/^……/, '') + '（明显不耐烦了。）' : '我刚才说过了。' + firstSentence(a.say);
+  if (again) { const fs = firstSentence(String(a.say).replace(/^[…\s]+/, '')); text = dodge ? '我说了，' + fs + '（明显不耐烦了。）' : '我刚才说过了。' + fs; }
   g.lastAns[key] = a.say;
   logPush(g, { k: 'ans', who: to, to: from, text, kind: a.kind });
   if (again && dodge) g.evade[to] += 0.25;
@@ -163,6 +163,8 @@ function aiStep(g) {
       const who = ais[(g.idleI++) % ais.length]; g.aiN[ph]++; answer(g, who, h, t); return true;
     }
   }
+  /* 剧本台词说完了：AI 互相追问（每个 AI 每轮最多一次，只引用已公开的证据） */
+  if (tkAiPress(g)) return true;
   /* 没新话了：只说一句闲话，之后不再刷屏 */
   const last = g.log[g.log.length - 1];
   if (last && last.k === 'idle') return false;
@@ -174,7 +176,9 @@ function aiStep(g) {
 function noAiDeduce(g) { return g.seats.includes('det') && (!dif(g).aiDeduce || (SCRIPTS[g.sid].pair && g.diff !== 'easy')); }
 function aiBudget(g, ph) { return Math.round(dif(g).budget[ph] * Math.max(1, SCRIPTS[g.sid].suspects.length / 4)); }
 function aiHasMore(g) {
-  const ph = g.phase; if (ph !== 'd1' && ph !== 'd2' || g.aiN[ph] >= aiBudget(g, ph)) return false;
+  const ph = g.phase; if (ph !== 'd1' && ph !== 'd2') return false;
+  if (tkCanPress(g)) return true;
+  if (g.aiN[ph] >= aiBudget(g, ph)) return false;
   const sc = SCRIPTS[g.sid], D = dif(g), round = ph === 'd1' ? 1 : 2, P = mkP(g);
   if (sc.talk.some(it => !g.used[it.id] && it.r <= round && (!it.diff || D[it.diff]) && (!noAiDeduce(g) || !(it.reveal || []).some(x => /^d_/.test(x))) && (!it.when || it.when(P)) && [].concat(it.who).some(r => !g.seats.includes(r)))) return true;
   return humanRoles(g).some(h => !isDet(h) && pressTopics(sc).some(t => !g.asked[h + ':' + t]));
@@ -340,9 +344,12 @@ function apply(g, a, seat) {
     case 'free': { /* 自由打字但不属于任何话题：记下原话，对方只回一句不含事实的话 */
       const q = ownText(a.q); if (!disc || !q) return;
       if (a.to && sc.suspects.includes(a.to) && a.to !== role) { logPush(g, { k: 'ask', who: role, to: a.to, text: q, own: 1 }); if (g.seats.includes(a.to)) addPrompt(g, { to: a.to, from: role, topic: '_', q }); else logPush(g, { k: 'ans', who: a.to, to: role, text: rnd(g, (sc.dodge || sc.idle)[a.to]), kind: 'evade', free: 1, q }); }
-      else logPush(g, { k: 'say', who: role, text: q, own: 1, kind: a.kind || 'truth' });
+      else { logPush(g, { k: 'say', who: role, text: q, own: 1, kind: a.kind || 'truth' }); if (a.react) tkReact(g, role, a.about, q); }
       g.acts++; break;
     }
+    case 'confront': if (disc && sc.suspects.includes(a.to) && a.to !== role && tkConfront(g, role, a.to, a.a, a.b, ownText(a.q))) g.acts++; break;
+    case 'accuse': if (disc && sc.suspects.includes(a.to) && a.to !== role && tkAccuse(g, role, a.to, ownText(a.q))) g.acts++; break;
+    case 'opinion': if (disc && sc.suspects.includes(a.to) && a.to !== role && tkOpinion(g, role, a.to, ownText(a.q))) g.acts++; break;
     case 'freeText': { const q = ownText(a.text); if (!q) return; g.freeQ = g.freeQ || []; if (!disc && a.pid == null) return; g.freeQ.push({ id: g.nid++, role, text: q, pid: a.pid != null ? a.pid : null, to: a.to || null, say: !!a.say }); return; }
     case 'link': if (disc) { linkItems(g, role, a.a, a.b); g.acts++; } break;
     case 'hint': if (disc || g.phase === 'r2') { g.hints[role] = (g.hints[role] || 0) + 1; g.hintText[role] = { n: g.nid++, text: hintFor(g, role) }; } break;
@@ -359,5 +366,5 @@ function apply(g, a, seat) {
     case 'listen': if (disc) aiStep(g); break;
     case 'answers': if (g.phase === 'answer' && Array.isArray(a.v) && a.v.length === sc.questions.length && a.v.every(x => Number.isInteger(x)) && !(sc.questions[0].roles && sc.questions[0].roles[a.v[0]] === role)) { g.answers[role] = a.v.slice(); g.ready[role] = 1; if (allReady(g)) advance(g); } break;
   }
-  if (disc && OPT.autoAI && ['ask', 'show', 'say', 'link'].includes(a.t) && g.acts % 2 === 0) aiStep(g);
+  if (disc && OPT.autoAI && ['ask', 'show', 'say', 'link', 'confront', 'accuse', 'opinion'].includes(a.t) && g.acts % 2 === 0) aiStep(g);
 }
