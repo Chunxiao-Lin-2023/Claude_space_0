@@ -119,7 +119,7 @@ defineScript({
     },
     li: {
       where: [
-        { when: P => P.brk('li', 'where') && P.any('c_li_dust', 'd_li_hang', 'c_autopsy'), kind: 'truth', say: '……老奴认了。我从隔壁房间爬上屋顶，从天窗看见一个人影走开，老爷还躺在床上。我想，老爷身子骨硬朗，哪那么容易死。我打开天窗下去，用自己的腰带把老爷吊在房梁上，擦掉了房梁上的脚印，锁好天窗才走。人是我吊的。', reveal: ['f_li_roof'] },
+        { when: P => P.brk('li', 'where') && P.any('c_li_dust', 'd_li_hang', 'c_autopsy'), kind: 'truth', say: '……十点十分我推开小妹的门，她不在。我赶回老爷房间，推开门缝，听见老爷在咳嗽，屋里没别人，我就关上门走了。刚走几步，身后的门又开了、关了。 我从隔壁房间爬上屋顶，从天窗看见一个人影走开，老爷还躺在床上。我想，老爷身子骨硬朗，哪那么容易死。我打开天窗下去，用自己的腰带把老爷吊在房梁上，擦掉了房梁上的脚印，锁好天窗才走。人是我吊的。', reveal: ['f_li_back', 'f_li_roof'] },
         { when: P => P.brk('li', 'where'), kind: 'crack', say: '……十点十分我推开小妹的门，她不在。我赶回老爷房间，推开门缝，听见老爷在咳嗽，屋里没别人，我就关上门走了。刚走几步，身后的门又开了、关了。', reveal: ['f_li_back'] },
         { kind: 'evade', say: '九点五十五我服侍老爷睡下，就回房了。', reveal: ['f_li_ev'] }
       ],
@@ -132,7 +132,7 @@ defineScript({
     },
     zhen: {
       where: [
-        { when: P => P.brk('zhen', 'where') && P.any('c_zhen_will', 'c_thumb'), kind: 'truth', say: '……行，我说！十点半我到的时候，他已经吊在房梁上了！我掏出准备好的遗书，用他的手指按了个手印，红印泥怎么都擦不掉，我……我就把他的拇指咬下来，扔出了窗外。可人不是我杀的！', reveal: ['f_zhen_thumb'] },
+        { when: P => P.brk('zhen', 'where') && P.any('c_zhen_will', 'c_thumb'), kind: 'truth', say: '十点十五我是去找过老头子，路上撞见丁助手从他房间那边慌慌张张地过来。 我说！十点半我到的时候，他已经吊在房梁上了！我掏出准备好的遗书，用他的手指按了个手印，红印泥怎么都擦不掉，我……我就把他的拇指咬下来，扔出了窗外。可人不是我杀的！', reveal: ['f_zhen_go', 'f_zhen_thumb'] },
         { when: P => P.brk('zhen', 'where'), kind: 'crack', say: '十点十五我是去找过老头子，路上撞见丁助手从他房间那边慌慌张张地过来。', reveal: ['f_zhen_go'] },
         { kind: 'evade', say: '那晚本少爷在自己房里。', reveal: ['f_zhen_ev'] }
       ],
