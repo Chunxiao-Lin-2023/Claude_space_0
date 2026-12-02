@@ -4,7 +4,7 @@ SC_ORDER.push('jinghun');
 defineScript({
   id: 'jinghun', title: '惊魂首映', sub: '首映礼后台毒杀案', minutes: '30–45 分钟',
   blurb: '2018 年 4 月 19 日，电影《为妳打 call！》首映礼。电影快放完时，后台传来消息：女主角甄演员死在化妆室里。她手边掉着一瓶定妆喷雾，桌上还有半杯水。五个人那天都进过后台。只有凶手会说谎。',
-  victim: '甄演员', victimId: 'zhen', killer: 'yan', suspects: ['bai', 'wei', 'cheng', 'yan', 'tian'],
+  victim: '甄演员', victimId: 'zhen', victimAlias: ['甄老师', '女主角'], killer: 'yan', suspects: ['bai', 'wei', 'cheng', 'yan', 'tian'],
   bg: 'jh_bg', truth: 'jh_truth',
   whereQ: '4 月 19 日那天你几点在哪？进过后台化妆室吗？', sawQ: '那天在后台你看到或碰到过谁？', victimQ: '你和甄演员是什么关系？',
   detTitle: '分局刑警', detBook: '你是分局刑警。\n\n4 月 19 日，666 国际影城一号厅举行电影《为妳打 call！》首映礼。17:00 电影开始播放，5 分钟后女主角甄演员被经纪人扶进后台化妆室休息。18:50 经纪人去叫她，发现她已经没了呼吸。\n\n首映礼流程：12:30–13:15 媒体进场；13:45–15:00 媒体在后台采访；15:30 观众进场；16:10 开场；16:30 主创致词；17:00–19:00 播放电影；19:00 大合照。\n\n五个人当天都到过后台。只有凶手会说谎——其他人也许各有不能说的秘密，会隐瞒，但不会编造。',

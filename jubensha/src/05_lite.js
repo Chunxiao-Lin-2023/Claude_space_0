@@ -25,7 +25,8 @@ function defineScript(d) {
     saw: '他案发前后看到或听到的人和事、注意到的可疑动静',
     victim: `他和${V}的关系、对${V}的看法、两人之间的过节`
   }, d.topicScope || {});
-  const vChars = [...new Set((V + (d.victimAlias || []).join('')).split(''))].filter(ch => !/[的之]/.test(ch)).join('|');
+  /* 死者的称呼按整词匹配（逐字匹配会让“有”“张”这种常用字把问题误判成“和死者的关系”） */
+  const vChars = [V].concat(d.victimAlias || []).join('|');
   sc.topicWords = Object.assign({}, d.topicWords || {}, {
     saw: /看到|看见|听到|听见|注意到|发现|可疑|碰见|遇到/,
     where: /在哪|去哪|去了哪|干什么|干嘛|做什么|做了什么|行踪|几点|那晚|那天|当晚|当时|不在场/,

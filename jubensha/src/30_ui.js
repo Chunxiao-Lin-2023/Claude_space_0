@@ -150,7 +150,7 @@ function renderGame() {
   $$('#app canvas.cimg').forEach(c => drawImg(c));
   if (ph === 'r1') drawPlan($('#plan'), 1);
   if (ph === 'r2') drawPlan($('#plan'), 2);
-  if (U.pendSearch && (G.own[r] || []).includes(U.pendSearch) && !modalBusy()) UI.searchPop(U.pendSearch);
+  if (U.pendSearch && UI.searchGot(U.pendSearch) && !modalBusy()) UI.searchPop(U.pendSearch);
   const pkey = p => G.gid + ':' + p.id, np = G.prompts.find(p => p.to === r && !U.pSeen[pkey(p)]);
   /* 有任何弹窗开着（包括单独的线索卡）都不抢：等玩家关掉再弹，否则正在看的东西会“闪一下就消失” */
   if (np && !modalBusy() && (ph === 'd1' || ph === 'd2')) { U.pSeen[pkey(np)] = 1; UI.modal('prompt'); }
@@ -240,7 +240,7 @@ function gR2() {
     const its = items.filter(c => (sc.clues[c].owner || 'scene') === o); if (!its.length) return '';
     const cards = its.map((c, i) => { const t = G.taken[c]; const mine = t === r, pubd = G.pub.includes(c);
       if (t) return `<${mine || pubd ? `button onclick="showClue('${c}')"` : 'div'} class="it ${mine ? 'got' : 'gone'}">${mine || pubd ? '<b>' + esc(sc.clues[c].title) + '</b>' : '？'}<span class="small mut">${mine ? (pubd ? '你搜到 · 已公开' : '你搜到 · 未公开') : esc(roleName(t)) + '搜走' + (pubd ? ' · 已公开' : '')}${mine || pubd ? ' · 点开看' : ''}</span></${mine || pubd ? 'button' : 'div'}>`;
-      const dis = o === r || ap <= 0; return `<button class="it" ${dis ? 'disabled' : ''} onclick="UI.search('${c}')"><b>${o === 'scene' ? '🔍 ' + esc(sc.clues[c].title) : '线索 ' + (i + 1)}</b><span class="small mut">${o === r ? '不能搜自己' : ap <= 0 ? '行动点用完了' : '花 1 点查看'}</span></button>`; }).join('');
+      const dis = o === r || ap <= 0; return `<button class="it" ${dis ? 'disabled' : ''} onclick="UI.search('${c}')"><b>${o === 'scene' ? '🔍 ' + esc(sc.clues[c].title) : '线索 ' + (i + 1)}</b><span class="small mut">${o === r ? '不能搜自己' : ap <= 0 ? '行动点用完了' : o === 'scene' ? '花 1 点 · 查到直接公开' : '花 1 点查看'}</span></button>`; }).join('');
     return `<div style="margin-bottom:14px"><h3>${o === 'scene' ? '🏚 现场深入调查' : sealH(o) + ' ' + esc(roleName(o))}</h3><div class="items">${cards}</div></div>`;
   }).join('');
   const mine = (G.own[r] || []);
@@ -454,11 +454,13 @@ const UI = {
   tgt(x) { U.target = U.target === x ? null : x; render(); },
   search(c) {
     act({ t: 'search', id: c });
-    if (!(G.own[myRole()] || []).includes(c)) { U.pendSearch = c; return; } /* 联机朋友：等房主的状态回来再弹 */
+    if (!UI.searchGot(c)) { U.pendSearch = c; return; } /* 联机朋友：等房主的状态回来再弹 */
     UI.searchPop(c);
   },
+  searchGot(c) { return S().clues[c].scene ? G.pub.includes(c) : (G.own[myRole()] || []).includes(c); },
   searchPop(c) {
     U.pendSearch = null;
+    if (S().clues[c].scene) return showClue(c, '<p class="mut small" style="margin-top:10px">现场的发现直接公开，所有人都看得到。</p>');
     showClue(c, `<div class="optl" style="margin-top:10px"><button class="pri" onclick="act({t:'publish',id:'${c}'});UI.close()">公开给大家</button><button onclick="UI.close()">先留着（只有我知道）</button></div><p class="mut small">留着的线索讨论时也能出示——出示就等于公开。</p>`);
   },
   look(c) { act({ t: 'look', id: c }); U.modalOpen = null; showClue(c); },

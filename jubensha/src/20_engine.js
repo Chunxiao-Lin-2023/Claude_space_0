@@ -136,8 +136,11 @@ function aiStep(g) {
   const sc = SCRIPTS[g.sid], ph = g.phase; if (ph !== 'd1' && ph !== 'd2') return false;
   const ais = aiRoles(g); if (!ais.length) return false;
   const round = ph === 'd1' ? 1 : 2, D = dif(g);
-  if (g.aiN[ph] < D.budget[ph]) {
-    for (const it of sc.talk) {
+  /* 人多的剧本 AI 发言预算按人数放大（4 人本不变）；第二轮先说第二轮的新话（新证据、推论、反驳），第一轮没轮到的寒暄式追问放到后面 */
+  const budget = aiBudget(g, ph);
+  const order = round === 2 ? sc.talk.filter(t => t.r === 2).concat(sc.talk.filter(t => t.r !== 2)) : sc.talk;
+  if (g.aiN[ph] < budget) {
+    for (const it of order) {
       if (g.used[it.id] || it.r > round) continue;
       if (it.diff && !D[it.diff]) continue;
       const P0 = mkP(g); if (it.when && !it.when(P0)) continue;
@@ -166,8 +169,9 @@ function aiStep(g) {
   logPush(g, { k: 'idle', who, text: rnd(g, sc.idle[who]) });
   return false;
 }
+function aiBudget(g, ph) { return Math.round(dif(g).budget[ph] * Math.max(1, SCRIPTS[g.sid].suspects.length / 4)); }
 function aiHasMore(g) {
-  const ph = g.phase; if (ph !== 'd1' && ph !== 'd2' || g.aiN[ph] >= dif(g).budget[ph]) return false;
+  const ph = g.phase; if (ph !== 'd1' && ph !== 'd2' || g.aiN[ph] >= aiBudget(g, ph)) return false;
   const sc = SCRIPTS[g.sid], D = dif(g), round = ph === 'd1' ? 1 : 2, P = mkP(g);
   if (sc.talk.some(it => !g.used[it.id] && it.r <= round && (!it.diff || D[it.diff]) && (!it.when || it.when(P)) && [].concat(it.who).some(r => !g.seats.includes(r)))) return true;
   return humanRoles(g).some(h => h !== 'det' && pressTopics(sc).some(t => !g.asked[h + ':' + t]));
@@ -321,8 +325,10 @@ function apply(g, a, seat) {
     case 'search': {
       const c = sc.clues[a.id];
       if (g.phase !== 'r2' || !c || c.r !== 2 || g.taken[a.id] || c.owner === role || !(g.ap[role] > 0)) return;
-      g.taken[a.id] = role; g.own[role].push(a.id); g.ap[role]--;
-      logPush(g, { k: 'sys', who: role, text: roleName(role) + (c.scene ? '深入调查了现场' : '搜查了' + roleName(c.owner)) + '，拿到一条线索（还没公开）。' });
+      g.taken[a.id] = role; g.ap[role]--;
+      /* 现场的发现是公开的（大家都在场），只有搜别人身上/房里的线索才能先藏着 */
+      if (c.scene) { logPush(g, { k: 'sys', who: role, text: roleName(role) + '深入调查了现场，发现了' + itemTitle(sc, a.id) + '（现场线索直接公开）。', ref: a.id }); reveal(g, [a.id], role); }
+      else { g.own[role].push(a.id); logPush(g, { k: 'sys', who: role, text: roleName(role) + '搜查了' + roleName(c.owner) + '，拿到一条线索（还没公开）。' }); }
       aiSearch(g, 1); break;
     }
     case 'publish': if (g.own[role].includes(a.id)) { logPush(g, { k: 'pub', who: role, ref: a.id, text: '公开了' + itemTitle(sc, a.id) }); reveal(g, [a.id], role); } break;
