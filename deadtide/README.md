@@ -907,3 +907,19 @@ Fixed:
 - 进化 from player damage needs you to be in a mech, as the round 60 notes say.
 
 Test: `test/round61.js`.
+
+## Round 62 — names; 废城决斗 longer and harder to run away with
+
+- **Names.** 尸王对战 → **尸王夜袭**, 角色对战 → **废城决斗** (mode cards, room hints, help, comments). The ids stay `zk` / `duel`.
+- **Longer fights** in 废城决斗:
+  - Health ×2 (`VS.hpK`, through `pMaxHpOf`): 100 → 200. The 55 per-hit cap stays, so it takes at least 4 hits.
+  - Out-of-fight heal: 4/s after 5 s → 6/s after 6 s.
+  - Time limit: 8 → 12 min.
+  - Ring: waits 60 → 120 s, closes over 180 → 420 s, smallest 16 → 18; outside 8 → 12 per second.
+- **Harder to run away with** (`vsLead(p)`: + ahead, − behind):
+  - Damage per point behind: +8% → +10% (max +30%).
+  - 2+ points ahead = 悬赏: always on the other player's map, and no 进化 from player damage.
+  - Supply drops land within 12 of whoever is behind (if that's inside the ring).
+  - 2+ points behind: respawn cover 2 → 3.5 s and +1 medkit.
+  - The HUD line says which of these is on.
+- Tests: `round61.js` gained the round 62 checks; `round59` / `round60` follow the new numbers.

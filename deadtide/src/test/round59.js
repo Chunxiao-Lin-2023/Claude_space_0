@@ -91,11 +91,11 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   await simWait(H, 0.6);
   await H.evaluate(() => { const g = W.p[1], me = W.p[0]; g.invT = 0; me.wpn = 2; me.mag[2] = 30; window.__dbg.aimAt = () => ({ x: g.x, y: g.y, z: g.z + 1.0 }); INP.mL = true; }); await simWait(H, 0.5); await H.evaluate(() => { INP.mL = false; });
   const p1 = await H.evaluate(() => ({ g: W.p[1].hp, h: W.p[0].hp, mag: W.p[0].mag[2] })); await simWait(H, 0.3); const gp = await G.evaluate(() => W.p[ME].hp);
-  check('the host\'s rifle hits the guest (×0.3: a few hits, not one); the guest sees its health drop', p1.g < 100 && p1.g > 0 && p1.h === 100 && gp < 100, JSON.stringify({ p1, gp }));
+  check('the host\'s rifle hits the guest (×0.3: a few hits, not one); the guest sees its health drop', p1.g < 200 && p1.g > 0 && p1.h >= 100 && gp < 200, JSON.stringify({ p1, gp }));
   // the guest shoots back
   await G.evaluate(() => { const h = W.p[0]; W.p[ME].wpn = 0; window.__dbg.aimAt = () => ({ x: h.x, y: h.y, z: h.z + 1.0 }); INP.mL = true; }); await H.evaluate(() => { W.p[0].invT = 0; }); await simWait(H, 0.8); await G.evaluate(() => { INP.mL = false; window.__dbg.aimAt = null; });
   const p2 = await H.evaluate(() => W.p[0].hp);
-  check('the guest\'s pistol hits the host', p2 < 100, p2);
+  check('the guest\'s pistol hits the host', p2 < 200, p2);
   // a grenade: hurts the other player, not the thrower
   await H.evaluate(() => { const g = W.p[1], h = W.p[0]; g.hp = 100; h.hp = 100; h.invT = 0; g.invT = 0; explode(g.x, g.y, g.z + 0.3, h); explode(h.x, h.y, h.z + 0.3, h); });
   const p3 = await H.evaluate(() => ({ g: W.p[1].hp, h: W.p[0].hp }));

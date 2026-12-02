@@ -77,10 +77,10 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   const hit = (w, d) => H.evaluate(([w, d]) => { const g = W.p[1]; g.hp = 100; g.invT = 0; g.ride = false; PVP_WPN = w; pvpHurt(pvpProxy(g), d, W.p[0]); PVP_WPN = -1; return +(100 - g.hp).toFixed(2); }, [w, d]);
   const hp0 = await hit(0, 26), hr = await hit(2, 34), hs = await hit(3, 550);
   await H.evaluate(() => { W.obj.sc = [0, 2]; }); const hb = await hit(2, 34); await H.evaluate(() => { W.obj.sc = [0, 0]; });
-  check('D1 per-gun: pistol 26 → 11.7, rifle 34 → 8.5; D2 one hit at most 55; D10 two points behind → +16%', Math.abs(hp0 - 11.7) < 0.1 && Math.abs(hr - 8.5) < 0.1 && Math.abs(hs - 55) < 0.1 && Math.abs(hb - 9.86) < 0.1, JSON.stringify({ hp0, hr, hs, hb }));
+  check('D1 per-gun: pistol 26 → 11.7, rifle 34 → 8.5; D2 one hit at most 55; D10 two points behind → +20% (round 62)', Math.abs(hp0 - 11.7) < 0.1 && Math.abs(hr - 8.5) < 0.1 && Math.abs(hs - 55) < 0.1 && Math.abs(hb - 10.2) < 0.1, JSON.stringify({ hp0, hr, hs, hb }));
   // regen
   await H.evaluate(() => { const g = W.p[1]; g.hp = 50; g.hitAt = W.t - 10; }); await simWait(H, 1.5); const rg = await H.evaluate(() => W.p[1].hp);
-  check('D9 out of the fight: +4 hp/s', rg > 55 && rg < 58, rg);
+  check('D9 out of the fight: +6 hp/s (round 62)', rg > 57 && rg < 61, rg);
   // the hit marker reaches the shooter (the guest shoots the host)
   await G.evaluate(() => { window.__ph = 0; const f0 = fxEvent; window.fxEvent = e => { if (e.k === 'pvphit' && e.o === ME) window.__ph++; return f0(e); }; const h = W.p[0]; W.p[ME].wpn = 0; window.__dbg.aimAt = () => ({ x: h.x, y: h.y, z: h.z + 1 }); INP.mL = true; });
   await H.evaluate(() => { W.p[0].invT = 0; }); await simWait(H, 0.6); await G.evaluate(() => { INP.mL = false; window.__dbg.aimAt = null; }); const ph = await G.evaluate(() => window.__ph);

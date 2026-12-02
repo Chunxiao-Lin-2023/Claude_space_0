@@ -1,22 +1,22 @@
 /* ================= (round 59) 对战: two-player versus modes =================
-   尸王对战 (W.vs 'zk'): 尸城求生 underneath, but one player is the 尸王. The king is a zombie in W.zs (k 'zking', z.ctl = its player),
+   尸王夜袭 (W.vs 'zk'): 尸城求生 underneath, but one player is the 尸王. The king is a zombie in W.zs (k 'zking', z.ctl = its player),
    so every weapon, turret and mine already hurts it and no zombie ever goes for it; its player (W.p[W.kp]) is flagged gone + zk, which keeps
    it out of targeting, revives, sharing and the lose check. The king's owner moves it (kingMove, like a player moves itself) and sends the
    position; the host copies it onto the zombie every step (zkTick). 尸气 pays for summons; the survivor wins by living through VS.zk.nights
    nights, the king by knocking the survivor down VS.zk.downs times.
-   角色对战 (W.vs 'duel'): no zombies, everything unlocked, first to the goal in kills. Each player has a stand-in zombie (PVPX[i], z.pv = i) that is
+   废城决斗 (W.vs 'duel'): no zombies, everything unlocked, first to the goal in kills. Each player has a stand-in zombie (PVPX[i], z.pv = i) that is
    only in W.zs while the OTHER player's actions run (pvpWrap), so every gun, blast, punch and skill that hits zombies hits it; hurtZombie
    passes the hit on to the player (pvpHurt).
    (round 60) balance + playability pass on both: see README "Round 60". */
 let VS_KP = 1, VS_GOAL = 5; // from the room (startGame sets them before newWorld): who plays the king; a duel's kill goal
 const VS = {
-  // 角色对战
-  pvp: 0.3, mechHit: 7, goals: [3, 5, 10], respawn: 3, inv: 2, burnDps: 9, burnMax: 2,
+  // 废城决斗
+  pvp: 0.3, mechHit: 7, goals: [3, 5, 10], respawn: 3, inv: 2, invBehind: 3.5, hpK: 2, burnDps: 9, burnMax: 2, // (round 62) health ×2; 2+ points behind: 3.5 s of cover on respawn
   pvpW: [0.45, 0.25, 0.25, 0.3, 0.35, 0.2, 0.3],      // per gun (pistol, shotgun, rifle, sniper, crossbow, flamer, launcher); anything else ×pvp
-  knife: 0.6, aux: 0.5, cap: 55, trail: 0.08, trailMax: 3, // the knife; 千臂's extra guns; one hit on foot at most 55; +8% damage a point behind (up to 3)
+  knife: 0.6, aux: 0.5, cap: 55, trail: 0.1, trailMax: 3, bounty: 2, // the knife; 千臂's extra guns; one hit on foot at most 55; +8% damage a point behind (up to 3)
   dodgeK: 0.5, bikeDodgeK: 0.375, batK: 1.5, fuelK: 1.67, regenK: 0.5, // dodges halved (bike 40% → 15%), mech battery ×1.5 drain, planes' fuel ×1.67 drain, hull regen ×0.5
-  heal: 4, healAfter: 5, evoPer: 10,                   // out of a fight 5 s: +4 hp/s; 10 player damage from a mech = 1% 进化
-  zone: { r0: 46, r1: 16, wait: 60, T: 180, dps: 8 }, time: 480, start: 4, dropEvery: 45, dropMax: 2, reveal: 30, revealShot: 3,
+  heal: 6, healAfter: 6, evoPer: 10,                   // out of a fight 5 s: +4 hp/s; 10 player damage from a mech = 1% 进化
+  zone: { r0: 46, r1: 18, wait: 120, T: 420, dps: 12 }, time: 720, start: 4, dropEvery: 45, dropMax: 2, reveal: 30, revealShot: 3,
   zk: {
     nights: 5, downs: 3, back: 5, hp: 3500, hpN: 400, hpGear: 0.5, respawnDay: 15, respawnNight: 9, qLoss: 0.2,
     q0: 60, qMax: 200, qDay: 1.2, qNight: 2.6, qDusk: 25, qHit: 4, qNightUp: 0.12, nat: 0.5, cap: 30, capN: 4, capDay: 12, capDay0: 8,
@@ -67,9 +67,9 @@ function vsReveal(dt, rule) {
 }
 const vsShowP = p => !W.vs || p.i === ME || !W.obj.rv || !!W.obj.rv[p.i];
 
-/* ================= 尸王对战 ================= */
+/* ================= 尸王夜袭 ================= */
 MODES.zk = Object.assign({}, MODES.siege, {
-  name: '尸王对战', icon: '👑', map: 'town', vs: 'zk',
+  name: '尸王夜袭', icon: '👑', map: 'town', vs: 'zk',
   desc: '一人守城一人当尸王。幸存者照尸城求生的玩法搜刮、建据点，撑过 5 夜就赢；尸王亲自下场，用尸气召唤尸群和精锐、号令狂暴、跃过城墙、尸遁偷袭，把幸存者击倒 3 次就赢。白天尸王弱、夜里强。房间里选谁当尸王。',
   init() {
     MODES.siege.init();
@@ -280,10 +280,10 @@ function vsDown(p, src) {
 // the king's own numbers on hits it takes (hurtZombie): mechs hurt it less, daylight more
 const zkTaken = (z, p) => (p && p.i != null && inMech(p) ? VS.zk.mechTaken : 1) * (W.phase === 'day' ? VS.zk.dayTaken : 1);
 
-/* ================= 角色对战 ================= */
+/* ================= 废城决斗 ================= */
 MODES.duel = {
-  name: '角色对战', icon: '⚔', map: 'town', vs: 'duel',
-  desc: '两个人直接对打：地图上没有丧尸，开局所有枪、载具、机甲和三套装甲都给齐（按 I 换装甲）。蓝色安全圈会慢慢缩小，圈里会掉补给。先击倒对方够数（房间里选 3 / 5 / 10）的人赢；8 分钟到了比分高的赢，平分就下一杀定胜负。',
+  name: '废城决斗', icon: '⚔', map: 'town', vs: 'duel',
+  desc: '两个人直接对打：地图上没有丧尸，开局所有枪、载具、机甲和三套装甲都给齐（按 I 换装甲）。蓝色安全圈会慢慢缩小，圈里会掉补给。先击倒对方够数（房间里选 3 / 5 / 10）的人赢；12 分钟到了比分高的赢，平分就下一杀定胜负。血量是平时的两倍；落后的一方伤害更高、补给落在附近，领先 2 分就被悬赏（位置一直暴露）。',
   init() {
     const goal = VS.goals.includes(+VS_GOAL) ? +VS_GOAL : 5;
     W.obj = { sc: W.p.map(() => 0), goal, dm: W.p.map(() => 0), sk: W.p.map(() => 0), rv: [], lk: [], drops: [], dropT: VS.start + VS.dropEvery * 0.5, go: VS.start, end: VS.start + VS.time, sd: 0 };
@@ -306,10 +306,10 @@ MODES.duel = {
       if (Math.hypot(p.x - Z.x, p.y - Z.y) > Z.r && W.t >= O.go) { p._zoT = (p._zoT || 0) - dt; if (p._zoT <= 0) { p._zoT = 0.5; PVP_HULL = VS.mechHit; try { hurtPlayer(p, VS.zone.dps * 0.5, null); } finally { PVP_HULL = 0; } if (!(p._zoW > W.t)) { p._zoW = W.t + 3; emit({ k: 'deny', p: p.i, why: '你在安全圈外，正在掉血——回到蓝圈里' }); } } }
     }
     // supply drops inside the ring
-    if (W.t >= O.go && (O.dropT -= dt) <= 0) { O.dropT = VS.dropEvery; if (O.drops.filter(q => !q.got).length < VS.dropMax) { const s = vsSpot(null, 0, 1e9, [Z.x, Z.y, Z.r * 0.7]); if (s) { const i = placeObj(s[0], s[1], s[2], 46); emit({ k: 'cell', i, b: 46, s: W.slab[i], d: 0, c: 'spawn' }); O.drops.push({ x: s[0], y: s[1], L: s[2], ci: i, got: 0 }); emit({ k: 'boom', x: s[0] + 0.5, y: s[1] + 0.5, z: s[2] * FH + 0.3, s: 1 }); modeSay('补给箱落下了：医疗包、手雷、弹药、电和油（看大地图 / 屏幕边的箭头）', '#9ad0ff'); objChanged(); } } }
+    if (W.t >= O.go && (O.dropT -= dt) <= 0) { O.dropT = VS.dropEvery; if (O.drops.filter(q => !q.got).length < VS.dropMax) { const tr = W.p.filter(q => !q.gone).sort((a, b) => vsLead(a) - vsLead(b))[0]; let s = null; if (tr && vsLead(tr) < 0) { s = vsSpot(null, 0, 1e9, [tr.x, tr.y, 12]); if (s && Math.hypot(s[0] - Z.x, s[1] - Z.y) > Z.r * 0.85) s = null; } /* (round 62) near whoever is behind */ if (!s) s = vsSpot(null, 0, 1e9, [Z.x, Z.y, Z.r * 0.7]); if (s) { const i = placeObj(s[0], s[1], s[2], 46); emit({ k: 'cell', i, b: 46, s: W.slab[i], d: 0, c: 'spawn' }); O.drops.push({ x: s[0], y: s[1], L: s[2], ci: i, got: 0 }); emit({ k: 'boom', x: s[0] + 0.5, y: s[1] + 0.5, z: s[2] * FH + 0.3, s: 1 }); modeSay('补给箱落下了：医疗包、手雷、弹药、电和油（看大地图 / 屏幕边的箭头）', '#9ad0ff'); objChanged(); } } }
     // time's up: the higher score wins; level → the next kill
     if (!O.sd && W.t >= O.end) { const [a, b] = W.p.map(q => O.sc[q.i] || 0); if (a !== b) { const w = W.p.find(q => (O.sc[q.i] || 0) === Math.max(a, b)); endGame('win', '时间到：' + w.name + ' ' + Math.max(a, b) + ' : ' + Math.min(a, b) + ' 领先', w.i); return; } O.sd = 1; objChanged(); modeSay('时间到，平分！决胜局：下一个击倒对方的人赢', '#ff6a5a', true); }
-    vsReveal(dt, (q) => W.t - (q._fT || -99) < VS.revealShot || W.p.some(o => o !== q && !o.gone && !o.dead && Math.hypot(o.x - q.x, o.y - q.y) < VS.reveal));
+    vsReveal(dt, (q) => W.t - (q._fT || -99) < VS.revealShot || vsLead(q) >= VS.bounty || W.p.some(o => o !== q && !o.gone && !o.dead && Math.hypot(o.x - q.x, o.y - q.y) < VS.reveal)); /* (round 62) a leader by 2+ is on the map all the time */
   },
   use(p, i, b) { if (b !== 46) return null; const q = W.obj.drops.find(q => q.ci === i && !q.got); return q ? { k: 'obj', i, t: 2, name: '打开补给' } : null; },
   done(p, tgt) {
@@ -320,7 +320,7 @@ MODES.duel = {
   hud() {
     const O = W.obj, me = W.p[ME], fo = W.p.find(q => q !== me), a = O.sc[ME] || 0, b = fo ? O.sc[fo.i] || 0 : 0, Z = vsZone(), out = me && Math.hypot(me.x - Z.x, me.y - Z.y) > Z.r;
     const tl = O.sd ? '决胜局：下一杀赢' : '剩 ' + fmtT(Math.max(0, O.end - W.t)), pre = W.t < O.go;
-    return { t: '你 ' + a + ' : ' + b + ' ' + (fo ? fo.name : '对手') + ' · 先到 ' + O.goal + ' 杀 · ' + tl, s: pre ? Math.ceil(O.go - W.t) + ' 秒后开打（现在打不到人）' : me && me.dead ? '倒下了，' + Math.max(0, Math.ceil(me.downT)) + ' 秒后在圈里远处复活' : out ? '⚠ 你在安全圈外，正在掉血——回到蓝圈里' : b > a ? '落后时伤害更高（每差 1 分 +8%）· 圈里有补给箱' : '红点是对手：他开枪或离你 30 格内才看得准，否则是最后看到的位置', p: Math.max(a, b) / O.goal, boss: !!out };
+    return { t: '你 ' + a + ' : ' + b + ' ' + (fo ? fo.name : '对手') + ' · 先到 ' + O.goal + ' 杀 · ' + tl, s: pre ? Math.ceil(O.go - W.t) + ' 秒后开打（现在打不到人）' : me && me.dead ? '倒下了，' + Math.max(0, Math.ceil(me.downT)) + ' 秒后在圈里远处复活' : out ? '⚠ 你在安全圈外，正在掉血——回到蓝圈里' : a - b >= VS.bounty ? '你领先 ' + (a - b) + ' 分：被悬赏，对手地图上一直看得到你' : b - a >= VS.bounty ? '对手被悬赏：地图上一直看得到他 · 你伤害 +' + Math.round(Math.min(VS.trailMax, b - a) * VS.trail * 100) + '%，补给落在你附近' : b > a ? '落后时伤害更高（每差 1 分 +10%），补给落在你附近' : '红点是对手：他开枪或离你 30 格内才看得准，否则是最后看到的位置', p: Math.max(a, b) / O.goal, boss: !!out };
   },
   marks() {
     const O = W.obj, me = W.p[ME], Z = vsZone(), m = [{ x: Z.x, y: Z.y, n: '安全圈', c: '#4aa8ff', a: me && Math.hypot(me.x - Z.x, me.y - Z.y) > Z.r * 0.85 ? 1 : 0, ring: Z.r }];
@@ -329,6 +329,7 @@ MODES.duel = {
     return m;
   },
 };
+const vsLead = p => { const O = W.obj; if (!O || !O.sc) return 0; const me = O.sc[p.i] || 0, other = Math.max(...W.p.filter(q => q !== p && !q.gone).map(q => O.sc[q.i] || 0), 0); return me - other; }; /* (round 62) + ahead, − behind */
 function vsZone() { const Zn = W.obj && W.obj.zone; if (!Zn) return { x: MW / 2, y: MH / 2, r: 1e9 }; const f = clamp((W.t - Zn.t0) / Zn.T, 0, 1); return { x: Zn.x, y: Zn.y, r: Zn.r0 + (Zn.r1 - Zn.r0) * f }; }
 function duelKit(p, full) {
   p.owned = WPN.map(() => 1); p.mag = WPN.map((w, k) => magCap(k)); p.ammo = WPN.map((w, k) => w.inf ? 0 : Math.max(full ? 0 : p.ammo[k] || 0, w.mag * 4));
@@ -350,7 +351,7 @@ function duelDie(p, src) {
 function duelRespawn(p) {
   const Z = vsZone(), foes = W.p.filter(q => q !== p && !q.gone && !q.dead).map(q => [q.x, q.y]), s = vsSpot(foes.length ? foes : null, Math.min(24, Z.r), 50, [Z.x, Z.y, Math.max(6, Z.r * 0.9)]);
   p.dead = false; p.down = false; p.downT = 0; p.invT = VS.inv; p.x = s[0] + 0.5; p.y = s[1] + 0.5; p.L = s[2]; p.z = surfZ(p.x, p.y, p.L); p.vx = p.vy = 0; p.kbx = p.kby = 0; p.ride = false; p.pass = -1; p.burnT = 0; p.hitAt = W.t;
-  duelKit(p, false); p._tpT = W.t + 0.8; const o = W.p.find(q => q !== p); if (o) p.aim = Math.atan2(o.y - p.y, o.x - p.x);
+  duelKit(p, false); p._tpT = W.t + 0.8; if (vsLead(p) <= -VS.bounty) { p.invT = VS.invBehind; p.meds = Math.min((p.meds || 0) + 1, 8); } /* (round 62) far behind: longer cover, a medkit */ const o = W.p.find(q => q !== p); if (o) p.aim = Math.atan2(o.y - p.y, o.x - p.x);
   emit({ k: 'tp', p: p.i, x: p.x, y: p.y, l: p.L }); emit({ k: 'sfx', n: 'ready', x: p.x, y: p.y });
 }
 
@@ -389,7 +390,7 @@ function pvpHurt(z, dmg, src, kx, ky) {
   if (did > 0) {
     if (O.dm) O.dm[src.i] = (O.dm[src.i] || 0) + did;
     q._phA = (q._phA || 0) + did; if (W.t - (q._phT || -9) >= 0.12 || q.dead) { emit({ k: 'pvphit', o: src.i, p: q.i, d: Math.max(1, Math.round(q._phA)), x: r2(q.x), y: r2(q.y), z: r2((q.z || 0) + (inMech(q) ? 3.4 : 1.8)), m: inMech(q) ? 1 : 0 }); q._phA = 0; q._phT = W.t; } /* (round 61) at most ~8 a second: a flamer / rifle stream adds up */
-    if (inMech(src) && !src.evoOn && EVO[src.veh]) { const was = src.evo || 0; src.evo = Math.min(BAL.evoCap, was + did / VS.evoPer); if (was < 100 && src.evo >= 100) emit({ k: 'evoready', p: src.i, n: EVO[src.veh].name, m: inMech(src) ? 1 : 0 }); } /* 进化 from fighting */
+    if (inMech(src) && !src.evoOn && EVO[src.veh] && a <= b) { /* (round 62) not while you're ahead */ const was = src.evo || 0; src.evo = Math.min(BAL.evoCap, was + did / VS.evoPer); if (was < 100 && src.evo >= 100) emit({ k: 'evoready', p: src.i, n: EVO[src.veh].name, m: inMech(src) ? 1 : 0 }); } /* 进化 from fighting */
   }
 }
 // a launcher shell flying into an enemy player bursts on them
@@ -423,7 +424,7 @@ function vsHud(me) {
   const q = $('zkQ'); if (q) q.style.width = Math.round((O.zq || 0) / VS.zk.qMax * 100) + '%';
 }
 function vsTips() {
-  if (W.vs === 'duel') return INP.touch ? ['开局 ' + VS.start + ' 秒倒计时，之后才打得到人', '蓝色安全圈 1 分钟后开始缩，圈外掉血；圈里会掉补给箱', '「载具」上车，变形键变机甲；「装备」里换三套装甲', '对手开枪、或离你 30 格内，地图上才看得准他'] : ['开局 ' + VS.start + ' 秒倒计时，之后才打得到人', '蓝色安全圈 1 分钟后开始缩，圈外掉血；圈里会掉补给箱（F 打开）', 'T 上车、X 变机甲、I 换装甲；手雷、榴弹、喷火、机甲都能伤到对手', '对手开枪、或离你 30 格内，地图上才看得准他；落后时伤害更高'];
+  if (W.vs === 'duel') return INP.touch ? ['开局 ' + VS.start + ' 秒倒计时，之后才打得到人', '蓝色安全圈 2 分钟后开始缩，圈外掉血；圈里会掉补给箱', '「载具」上车，变形键变机甲；「装备」里换三套装甲', '对手开枪、或离你 30 格内，地图上才看得准他'] : ['开局 ' + VS.start + ' 秒倒计时，之后才打得到人', '蓝色安全圈 2 分钟后开始缩，圈外掉血；圈里会掉补给箱（F 打开）', 'T 上车、X 变机甲、I 换装甲；手雷、榴弹、喷火、机甲都能伤到对手', '对手开枪、离你 30 格内、或领先 2 分被悬赏时，地图上才看得准他；落后时伤害更高'];
   if (zkMe()) return INP.touch ? ['你是尸王：摇杆移动，「爪击」打人、拆门拆墙', '右边五个技能键花尸气：尸群 / 精锐 / 号令 / 跃击（按住瞄准）/ 尸遁', '白天你较弱，夜里更快更狠；6 秒没挨打会回血', '号令能叫醒楼里睡着的丧尸；跃击跳不进有屋顶的房子'] : ['你是尸王：WASD 移动，左键爪击（打人、拆门拆墙）', '1 尸群 · 2 精锐 · 3 号令 · 4 跃击（按住看落点，松开起跳）· 5 尸遁（钻到瞄准处附近的丧尸身边）', '白天你较弱，夜里更快更狠；6 秒没挨打会回血', '小地图上的幸存者：他开枪、开吵的车或离你 25 格内才准，否则只是大概位置'];
   return ['尸王是戴金冠的紫色巨尸：白天弱、夜里强，会跳过墙、从地下钻出来', '撑过 ' + VS.zk.nights + ' 夜就赢；被击倒 ' + VS.zk.downs + ' 次就输', '给据点加屋顶，尸王跳不进来；地雷和陷阱对它也有用', '打倒尸王能拖住它，还给零件、钢材、医疗包和一张蓝图'];
 }

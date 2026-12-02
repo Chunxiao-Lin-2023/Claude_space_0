@@ -35,6 +35,18 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   const dn = await H.evaluate(() => { const g = W.p[1]; return { dead: g.dead, L: g.L, ground: skyTop(g.x, g.y), dz: +(g.z - surfZ(g.x, g.y, g.L)).toFixed(2) }; });
   await simWait(H, 0.6); const cam = await G.evaluate(() => { const me = W.p[ME]; return { dead: me.dead, d: Math.hypot(CAM.tx - me.x, CAM.ty - me.y) }; });
   check('shot down in the air: the body lands; while dead the camera stays on you (no peeking at the other player)', dn.dead && dn.L === dn.ground && dn.dz === 0 && cam.dead && cam.d < 6, JSON.stringify({ dn, cam }));
+  /* ---------- round 62: 废城决斗 longer and harder to run away with ---------- */
+  await simWait(H, 3.5);
+  const r62 = await H.evaluate(() => { const O = W.obj, g = W.p[1], h = W.p[0]; const out = { names: [MODES.zk.name, MODES.duel.name], max: [h.maxHp, g.maxHp], time: O.end - O.go, zone: [O.zone.t0 - O.go, O.zone.T, O.zone.r1] };
+    O.sc = [3, 1]; g.hp = 100; g.invT = 0; h.veh = 1; h.ride = true; h.mform = 1; h.mtr = 0; h.evo = 0; pvpHurt(pvpProxy(g), 30, h); out.evoLeader = h.evo; h.ride = false; h.mform = 0;
+    g.dead = true; g.downT = 0; duelRespawn(g); out.inv = g.invT; out.meds = g.meds; O.rvT = 0; h._fT = -99; return out; });
+  await simWait(H, 0.8); const rv = await H.evaluate(() => W.obj.rv[0]), gh = await G.evaluate(() => ({ max: W.p[ME].maxHp, s: modeHud().s }));
+  check('round 62: names 尸王夜袭 / 废城决斗; duel health 200 (both screens); 12 minutes; the ring waits 2 min and takes 7 to close to 18', r62.names.join() === '尸王夜袭,废城决斗' && r62.max.join() === '200,200' && gh.max === 200 && r62.time === 720 && r62.zone.join() === '120,420,18', JSON.stringify({ r62, gh }));
+  check('round 62: 2 ahead → no 进化 from fighting, always on the other map (悬赏); 2 behind → 3.5 s cover + a medkit on respawn; the HUD says so', r62.evoLeader === 0 && rv === 1 && r62.inv === 3.5 && /悬赏/.test(gh.s), JSON.stringify({ evo: r62.evoLeader, rv, inv: r62.inv, s: gh.s }));
+  await G.evaluate(() => { const me = W.p[ME], Z = vsZone(); for (let r = 4; r < 20; r++) { const x = Math.floor(Z.x + r), y = Math.floor(Z.y); if (standable(x, y, gAt(x, y), 'p')) { me.x = x + 0.5; me.y = y + 0.5; me.L = gAt(x, y); me.z = surfZ(me.x, me.y, me.L); me.dead = false; break; } } }); await simWait(H, 1.0);
+  await H.evaluate(() => { const O = W.obj; O.sc = [3, 1]; O.dropT = 0; O.drops = []; }); await simWait(H, 0.5);
+  const dp = await H.evaluate(() => { const q = W.obj.drops[0], g = W.p[1]; return q ? Math.hypot(q.x - g.x, q.y - g.y) : -1; });
+  check('round 62: the supply drop lands near whoever is behind', dp >= 0 && dp < 14, dp);
   const errs = (H.errs || []).concat(G.errs || []); check('no page errors', !errs.length, errs.slice(0, 3).join(' | '));
   console.log(ok ? 'ALL PASS' : 'SOME FAILED'); await b.close(); process.exit(0);
 })();
