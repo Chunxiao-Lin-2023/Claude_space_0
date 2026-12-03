@@ -1423,3 +1423,9 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
 - It aimed every zombie at `z.z + 0.9`; a crawler is 0.46 tall, a dog 0.66, a climber 0.84, so the shots (and the line-of-sight check) went over them. Now `aiZh(z)` = 0.55 × the zombie's own height (min 0.2), used for both, and the target gets the zombie's velocity for leading. A burrowed zombie (`z.bur`, crawler III digging) is no longer a target.
 - Measured, one zombie 9 cells off, normal: crawler not killed in 30 s → 0.5 s; dog 9.9 → 2–2.9 s; walker 6.6 → 0.5–1.2 s. `soak69` night: the survivor's kills 0–25 → 47 and it now takes the king to 79%.
 - Test: `round84.js`.
+
+## Round 85 — traps: the zombies come from a few cells off
+- (The user: the trap is a bit strong — the ring of zombies around you is too close.)
+- Before: held 2 s, and 0.3 s later 5 强化 II rose 0.5–3.4 cells round the survivor, so the first bite landed ~0.8 s in, while still held — no way out.
+- Now `VS.zk.day.trap`: `grab` 2 → 1.5 s, `wave` 5 → 4, and `r0` / `r1` 4–7 cells (the pending wave carries them to `zkWave`, which falls back to 3–4 cells if no spot is found). First bite ~3 s in for someone who stands still (still knocked down within 10 s on day 2); the computer survivor, which runs when released, got away untouched 3 times in 4 (12 hp the 4th).
+- Help text updated. Tests: `round85.js`; `round79.js` (1.5 s, 4 zombies).
