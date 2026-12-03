@@ -32,7 +32,7 @@ const VS = {
     guard: { n: 3, nN: 1, night: 4, nightN: 1, cap: 5, capN: 1, hp: 3, share: 0.5, shareN: 0.6, R: 5 }, /* (round 67) 尸卫 round the king; while one is within 5 it takes 50% (night 60%) of the king's damage. (round 68) fewer, tougher: 3 + n by day, 4 + n at night, at most 5 + n (was 6 + n / 8 + 2n / 10 + 2n), HP ×3 (was ×1.5) */
     psn: { per: 0.1, max: 4, T: 4 }, /* (round 67) 尸毒: each bite of the king's zombies −10% speed, up to 4 stacks, 4 s */
     mechTaken: 0.65, dayTaken: 1.2, dayClaw: 0.8, nightClaw: 1.4, nightSpd: 1.3, day0Claw: 0.7, nightCd: 0.6, /* (round 65) night: claw ×1.15 → ×1.4, speed ×1.15 → ×1.3, every cooldown ×0.6 */
-    minDmg: 2, minDmgN: 1.3, /* (round 68) was 1.5 */ swarmSlow: 0.6, swampSlow: 0.45, srchRev: 4, /* (round 65) its own zombies bite ×1.5 (×1.95 at night), grab vehicles (×0.6 speed) and don't let a moving one through; a survivor searching is on the king's map for 4 s */
+    minDmg: 2, minDmgN: 1.3, /* (round 68) was 1.5 */ swarmSlow: 0.6, swampSlow: 0.45, srchRev: 4, ping: { r: 20, off: 14, every: 8, T: 20, lk: 12 }, day0: { floor: 0.3, inv: 1.5 }, /* (round 77) the first day: no pings at all, and the king can't knock anyone down (they stop at 30%, 1.5 s untouchable) */ /* (round 77) by day a noise shows the king a 20-cell circle somewhere around the survivor (it can be off by 14), at most every 8 s, for 20 s; the last real sighting stays 12 s; no screen-edge arrow for either */ /* (round 65) its own zombies bite ×1.5 (×1.95 at night), grab vehicles (×0.6 speed) and don't let a moving one through; a survivor searching is on the king's map for 4 s */
     blade: { k: 0.7, R: 11, RN: 14, spd: 20, cd: 2.4, w: 0.8 }, /* (round 65) every claw swing also throws a 尸气刃 (70% of the claw) down a line, one every 2.4 s (×0.6 at night) */
     regen: 0.02, regenAfter: 6, shockR: 7, shockStun: 1.5, visDay: 22, visNight: 28, warnR: 22, revealR: 32, fuzzy: 6, aimR: 16, /* (round 64) sees farther; summons land up to 16 away */
     leap: { R: 15, cd: 2, crouch: 0.35, T: 0.36, r: 2.2, stg: 0.8, off: 1 }, /* (round 76) a 0.35 s crouch first (the landing ring shows on the survivors' screens), it lands where the king aimed (not homing), hits within 2.2 of where it lands; a miss leaves it staggered 0.8 s */ /* (round 75) R 8 → 12, cd 3 → 2, T 0.32 → 0.36; the landing claw always throws a rider off a light vehicle */ /* (round 74) 跃斩: 重爪 with nobody in reach but someone 3–8 cells ahead → it pounces first and claws on landing; every 3 s (×0.6 at night) */
@@ -90,12 +90,13 @@ function vsSpot(from, dmin, dmax, ring) {
   return best || [W.radio.x + 6, W.radio.y + 6, gAt(W.radio.x + 6, W.radio.y + 6)];
 }
 // who the other side can see on the map (host, every 0.5 s): exact while revealed, else the last place they were seen (fuzzy for the king)
-function vsReveal(dt, rule) {
+function vsReveal(dt, rule, track) { /* (round 77) rule → true: exact; 'n': a noise (a rough ping in O.ns); track(p) false → no last-known refresh while hidden */
   const O = W.obj; O.rv = O.rv || []; O.lk = O.lk || []; if ((O.rvT = (O.rvT || 0) - dt) > 0) return; O.rvT = 0.5; let ch = false;
   for (const p of W.p) {
     const pos = p.zk ? zkKing() : p; if (!pos || p.dead || (p.gone && !p.zk)) { if (O.rv[p.i]) { O.rv[p.i] = 0; ch = true; } continue; }
-    const r = rule(p, pos) ? 1 : 0; if (r !== O.rv[p.i]) { O.rv[p.i] = r; ch = true; }
-    const lk = O.lk[p.i], fz = p.zk ? VS.zk.fuzzy : 0, stale = !lk || W.t - (lk[2] || 0) > (p.zk ? 8 : 5);
+    const r0 = rule(p, pos), r = r0 && r0 !== 'n' ? 1 : 0; if (r !== O.rv[p.i]) { O.rv[p.i] = r; ch = true; }
+    if (r0 === 'n' && !r) { O.ns = O.ns || []; const N = O.ns[p.i], C = VS.zk.ping; if (!N || W.t - N[2] > C.every) { const a = rand() * 6.283, o = rand() * C.off; O.ns[p.i] = [r2(pos.x + Math.cos(a) * o), r2(pos.y + Math.sin(a) * o), r2(W.t)]; ch = true; } }
+    const lk = O.lk[p.i], fz = p.zk ? VS.zk.fuzzy : 0, stale = (!track || track(p)) && (!lk || W.t - (lk[2] || 0) > (p.zk ? 8 : 5));
     if (r || stale) { O.lk[p.i] = [r2(pos.x + (r ? 0 : (rand() - 0.5) * 2 * fz)), r2(pos.y + (r ? 0 : (rand() - 0.5) * 2 * fz)), r2(W.t)]; ch = true; }
   }
   if (ch) objChanged();
@@ -105,7 +106,7 @@ const vsShowP = p => !W.vs || p.i === ME || (W.vs !== 'duel' && (!W.obj.rv || !!
 /* ================= 尸王夜袭 ================= */
 MODES.zk = Object.assign({}, MODES.siege, {
   name: '尸王夜袭', icon: '👑', map: 'town', vs: 'zk',
-  desc: '一人守城一人当尸王。幸存者照尸城求生的玩法搜刮、建据点，撑过 5 夜就赢；尸王亲自下场，能在五种形态之间变：尸王（重爪 + 咆哮）、恶狼（撕咬 + 冲锋）、毒蛇（隐身、毒牙 + 尸遁）、毒蛙（毒舌 + 腐沼）、尸蝠（会飞，俯冲 + 召唤尸潮），把幸存者击倒 3 次就赢。白天尸王骚扰（幸存者搜东西会暴露），夜里大幅加强去进攻。房间里选谁当尸王。',
+  desc: '一人守城一人当尸王。幸存者照尸城求生的玩法搜刮、建据点，撑过 5 夜就赢；尸王亲自下场，能在五种形态之间变：尸王（重爪 + 咆哮）、恶狼（撕咬 + 冲锋）、毒蛇（隐身、毒牙 + 尸遁）、毒蛙（毒舌 + 腐沼）、尸蝠（会飞，俯冲 + 召唤尸潮），把幸存者击倒 3 次就赢。白天尸王只知道幸存者的大概范围（搜东西、开枪、开车会冒出一个黄圈），夜里大幅加强去进攻。房间里选谁当尸王。',
   init() {
     MODES.siege.init();
     const O = W.obj; Object.assign(O, { downs: 0, kd: 0, ce: [0, 0, 0, 0, 0, 0, 0, 0], kc: 0, lp: null, dg: null, kills: 0, rv: [], lk: [], st: { sum: 0, hits: 0, kst: 0 } });
@@ -123,12 +124,15 @@ MODES.zk = Object.assign({}, MODES.siege, {
   },
   hud() {
     const O = W.obj, z = zkKing(), kh = z ? Math.ceil(z.hp / z.max * 100) : 0, night = W.phase === 'night', nt = night ? '第 ' + W.night + '/' + VS.zk.nights + ' 夜' : '第 ' + (W.night + 1) + '/' + VS.zk.nights + ' 夜前';
-    if (zkMe()) return { t: 'Lv ' + zkLv().toFixed(1) + ' · 击倒 ' + (O.downs || 0) + '/' + VS.zk.downs + ' · ' + nt + (night ? ' · 夜里你更强' : ' · 白天你较弱'), s: !z ? '尸王倒下了：' + Math.ceil(O.kd || 0) + ' 秒后在远处复活' : (O.ck > W.t ? '隐身中 ' + Math.ceil(O.ck - W.t) + 's（出手第一爪 ×1.6）· ' : '') + (O.shd > W.t ? '护盾 ' + Math.ceil(O.shd - W.t) + 's · ' : '') + (O.kbT > W.t ? '狂化 ' + Math.ceil(O.kbT - W.t) + 's · ' : '') + (night ? '夜里：冷却 ×0.6，爪击 ×1.4——进攻！' : '白天：骚扰搜东西的人（他搜东西会暴露 4 秒）') + (' · ' + VS.zk.forms[zkFormOf(W.p[ME])].ic + VS.zk.forms[zkFormOf(W.p[ME])].n + '：' + (INP.touch ? '攻击键 ' : '左键 ') + VS.zk.forms[zkFormOf(W.p[ME])].lmb + ' · ' + (INP.touch ? '技能键 ' : '右键 / 空格 ') + VS.zk.forms[zkFormOf(W.p[ME])].rmb + (INP.touch ? ' · 右边换形态' : ' · 1–5 / Q E 换形态')), p: z ? z.hp / z.max : 0 };
-    return { t: nt + ' · 尸王 Lv ' + zkLv().toFixed(1) + ' ' + (z ? kh + '%' : '复活中 ' + Math.ceil(O.kd || 0) + 's') + ' · 被击倒 ' + (O.downs || 0) + '/' + VS.zk.downs, s: (W.p[ME] && !W.p[ME].zk && W.p[ME]._psT > W.t ? '☠ 中了尸毒 ×' + W.p[ME]._psN + '：走得慢 ' + Math.round((1 - zkSlowP(W.p[ME])) * 100) + '% · ' : '') + (night ? '撑到天亮：尸王夜里更快更狠，会带尸群冲进来、甩尸链勾人、冲锋撞墙——别让它把你击倒 ' + VS.zk.downs + ' 次' : '白天搜刮、建据点（你搜东西时尸王能听到 4 秒）；尸群会扒住车，尸链能把你从车上拽下来。打倒尸王能拖住它，还掉蓝图'), p: z ? z.hp / z.max : 0, boss: !!z };
+    if (zkMe()) return { t: 'Lv ' + zkLv().toFixed(1) + ' · 击倒 ' + (O.downs || 0) + '/' + VS.zk.downs + ' · ' + nt + (night ? ' · 夜里你更强' : ' · 白天你较弱'), s: !z ? '尸王倒下了：' + Math.ceil(O.kd || 0) + ' 秒后在远处复活' : (O.ck > W.t ? '隐身中 ' + Math.ceil(O.ck - W.t) + 's（出手第一爪 ×1.6）· ' : '') + (O.shd > W.t ? '护盾 ' + Math.ceil(O.shd - W.t) + 's · ' : '') + (O.kbT > W.t ? '狂化 ' + Math.ceil(O.kbT - W.t) + 's · ' : '') + (night ? '夜里：冷却 ×0.6，爪击 ×1.4——进攻！' : zkDay0() ? '第一个白天：地图上没有他的动静，你也击倒不了他——先摸清地形、骚扰' : '白天：地图上只有他搜东西、开枪、开车时的大概范围（黄圈），靠近 22 格才看得见他') + (' · ' + VS.zk.forms[zkFormOf(W.p[ME])].ic + VS.zk.forms[zkFormOf(W.p[ME])].n + '：' + (INP.touch ? '攻击键 ' : '左键 ') + VS.zk.forms[zkFormOf(W.p[ME])].lmb + ' · ' + (INP.touch ? '技能键 ' : '右键 / 空格 ') + VS.zk.forms[zkFormOf(W.p[ME])].rmb + (INP.touch ? ' · 右边换形态' : ' · 1–5 / Q E 换形态')), p: z ? z.hp / z.max : 0 };
+    return { t: nt + ' · 尸王 Lv ' + zkLv().toFixed(1) + ' ' + (z ? kh + '%' : '复活中 ' + Math.ceil(O.kd || 0) + 's') + ' · 被击倒 ' + (O.downs || 0) + '/' + VS.zk.downs, s: (W.p[ME] && !W.p[ME].zk && W.p[ME]._psT > W.t ? '☠ 中了尸毒 ×' + W.p[ME]._psN + '：走得慢 ' + Math.round((1 - zkSlowP(W.p[ME])) * 100) + '% · ' : '') + (night ? '撑到天亮：尸王夜里更快更狠，会带尸群冲进来、甩尸链勾人、冲锋撞墙——别让它把你击倒 ' + VS.zk.downs + ' 次' : (zkDay0() ? '第一个白天：尸王找不到你（地图上没有你的动静），也击倒不了你——放心搜刮、建据点；' : '白天搜刮、建据点：尸王只能听到你搜东西、开枪、开车的大概范围（22 格内才看得见你）；') + '尸群会扒住车，尸链能把你从车上拽下来。打倒尸王能拖住它，还掉蓝图'), p: z ? z.hp / z.max : 0, boss: !!z };
   },
   marks() {
     const out = [], O = W.obj, me = W.p[ME];
-    if (zkMe()) { for (const p of W.p) if (!p.gone && !p.dead) { const show = vsShowP(p), lk = O.lk && O.lk[p.i]; if (show) out.push({ x: p.x, y: p.y, n: p.name, c: '#8fe39a', a: 1 }); else if (lk) out.push({ x: lk[0], y: lk[1], n: p.name + '?（' + Math.max(0, Math.round(W.t - lk[2])) + ' 秒前）', c: '#a0b8a0', a: 1, r: VS.zk.fuzzy }); } return out; }
+    if (zkMe()) { for (const p of W.p) if (!p.gone && !p.dead) { const show = vsShowP(p), lk = O.lk && O.lk[p.i]; if (show) { out.push({ x: p.x, y: p.y, n: p.name, c: '#8fe39a', a: 1 }); continue; } const day = W.phase !== 'night', C = VS.zk.ping, ns = O.ns && O.ns[p.i];
+      if (!day) { if (lk) out.push({ x: lk[0], y: lk[1], n: p.name + '?（' + Math.max(0, Math.round(W.t - lk[2])) + ' 秒前）', c: '#a0b8a0', a: 1, r: VS.zk.fuzzy }); continue; }
+      if (ns && W.t - ns[2] < C.T) out.push({ x: ns[0], y: ns[1], n: '有动静（' + Math.max(0, Math.round(W.t - ns[2])) + ' 秒前）', c: '#d8c27a', a: 0, r: C.r }); /* (round 77) by day: a rough circle, no arrow */
+      if (lk && W.t - lk[2] < C.lk) out.push({ x: lk[0], y: lk[1], n: p.name + '（' + Math.max(0, Math.round(W.t - lk[2])) + ' 秒前在这）', c: '#a0b8a0', a: 0 }); } return out; }
     const m = MODES.siege.marks(), z = zkKing(), lk = O.lk && O.lk[W.kp];
     if (z && vsShowP(W.p[W.kp])) m.push({ x: z.x, y: z.y, n: '尸王', c: '#c46aff', a: 1 }); else if (z && lk) m.push({ x: lk[0], y: lk[1], n: '尸王?（大概）', c: '#9a7ab4', a: 1, r: VS.zk.fuzzy });
     return m;
@@ -253,6 +257,7 @@ const zkSwampAt = q => !!(W.cz && W.cz.some(c => c.k === 6 && Math.hypot(q.x - c
 // (round 64) where a summon goes: the aim point the king sent (within VS.zk.aimR, on open ground), else round the king
 function zkAt(z, v) { const x = +v.x, y = +v.y; if (!isFinite(x) || !isFinite(y) || Math.hypot(x - z.x, y - z.y) > VS.zk.aimR + 2 || !inMap(Math.floor(x), Math.floor(y))) return { x: z.x, y: z.y, far: 0 }; return { x, y, far: Math.hypot(x - z.x, y - z.y) > 4 ? 1 : 0 }; }
 // (round 64) the king hits a survivor: a mech's armour is torn (×VS.zk.mechClaw); off = throw them off a light ground vehicle (bike, motorbike, trike)
+const zkDay0 = () => W.phase !== 'night' && (W.night | 0) === 0; /* (round 77) the first day: the survivor searches in peace */
 function zkHit(s, dmg, z, kx, ky, off) {
   if (inMech(s)) dmg *= VS.zk.mechClaw;
   hurtPlayer(s, dmg, z); if (kx || ky) knock(s, kx, ky); zkChaseHit(s);
@@ -447,11 +452,14 @@ function zkTick(dt) {
   // who is on whose map: the king at night, after a roar / leap, or close; the survivor when firing, driving something loud, or close
   vsReveal(dt, (q, pos) => {
     if (q.zk) return !(O.ck > W.t) && (night || O.lkT > W.t || W.p.some(s => !s.zk && !s.gone && !s.dead && Math.hypot(s.x - pos.x, s.y - pos.y) < VS.zk.revealR));
-    return W.t - (q._fT || -99) < 4 || W.t - (q._srT || -99) < VS.zk.srchRev || (q.ride /* (round 65) searching makes a noise */ && VEH[q.veh] && VEH[q.veh].noise && Math.hypot(q.vx || 0, q.vy || 0) > 0.5) || Math.hypot(q.x - z.x, q.y - z.y) < VS.zk.revealR;
-  });
+    const loud = W.t - (q._fT || -99) < 4 || W.t - (q._srT || -99) < VS.zk.srchRev || (q.ride /* (round 65) searching makes a noise */ && VEH[q.veh] && VEH[q.veh].noise && Math.hypot(q.vx || 0, q.vy || 0) > 0.5);
+    if (!night) return Math.hypot(q.x - z.x, q.y - z.y) < VS.zk.visDay || (loud && (W.night | 0) > 0 ? 'n' : false); /* (round 77) the first day: not even a ping */ /* (round 77) by day: seen only up close; gunfire / searching / an engine is just a rough ping */
+    return loud || Math.hypot(q.x - z.x, q.y - z.y) < VS.zk.revealR;
+  }, q => q.zk || night); /* (round 77) by day the survivor's last-known spot doesn't keep updating */
 }
 // a survivor at zero in versus: a duel kill, or a knock-down point for the king (back at the base in a few seconds)
 function vsDown(p, src) {
+  if (W.vs === 'zk' && zkDay0()) { const D = VS.zk.day0; p.hp = Math.max(1, Math.round(p.maxHp * D.floor)); p.invT = Math.max(p.invT || 0, D.inv); emit({ k: 'deny', p: p.i, why: '第一个白天尸王击倒不了你——快跑去补血' }); return; } /* (round 77) */
   p.hp = 0; p.ride = false; p.pass = -1; for (const q of W.p) if (q.pass === p.i) q.pass = -1; p.reloadT = 0; p.medT = 0; p.build = false; p.burnT = 0;
   { const g = skyTop(p.x, p.y); if (p.L > g || inAirZ(p) != null) { p.L = g; } p.z = surfZ(p.x, p.y, p.L); p.alt = 0; p.land = false; p.mfly = false; } /* (round 61) shot down in the air: the body lands */
   if (W.vs === 'duel') return duelDie(p, src);
@@ -711,6 +719,6 @@ function vsHud(me) {
 }
 function vsTips() {
   if (W.vs === 'duel') return INP.touch ? ['开局只有手枪、小刀和自行车：先去搜（箱子、柜子、车，搜一下只要半秒）', '躲进房子、树林、草丛对手就看不见你；开枪会暴露 1.5 秒', '没有自动锁定：拖右边瞄准，靠近才锁得上，而且打得散', '空投里有机甲核心（变机甲用）、狙击枪、坦克和战斗机'] : ['开局只有手枪、小刀和自行车：先去搜（F，搜一下只要半秒）', '躲进房子、树林、草丛对手就看不见你；开枪会暴露 1.5 秒；地图上永远不显示对手', '好枪 2 分半后才搜得到；空投里有机甲核心（X 变机甲要它）、狙击枪、坦克和战斗机', '装备领先太多：越来越难搜到新东西，倒下时最好的那件会掉在原地'];
-  if (zkMe()) return INP.touch ? ['你是尸王：右边五个键换形态（尸王 / 恶狼 / 毒蛇 / 毒蛙 / 尸蝠），攻击键是这个形态的普攻，技能键是它的技能', '恶狼最快、会冲锋；毒蛇不动就隐身、会钻地；毒蛙舌头勾人、吐腐沼；尸蝠会飞、召唤尸群', '尸王形态最耐打：大范围重爪 + 尸气刃，咆哮给自己护盾、让附近丧尸狂化', '白天搜东西的人会暴露给你：去骚扰；夜里你大幅加强（更快、更狠、冷却 ×0.6），去进攻'] : ['你是尸王：1–5（或 Q / E）换形态：尸王 · 恶狼 · 毒蛇 · 毒蛙 · 尸蝠；左键这个形态的普攻，右键（或空格）它的技能', '恶狼最快：撕咬 + 冲锋；毒蛇不动 1.5 秒就隐身：毒牙 + 尸遁；毒蛙：毒舌勾人 + 腐沼，一跳两层', '尸蝠在天上飞、翻墙过楼：俯冲 + 召唤尸潮；尸王最耐打：重爪横扫 + 咆哮（护盾 + 狂化）', '白天搜东西的幸存者会在你地图上暴露 4 秒；夜里更快、更狠、冷却 ×0.6——带尸群攻进据点'];
+  if (zkMe()) return INP.touch ? ['你是尸王：右边五个键换形态（尸王 / 恶狼 / 毒蛇 / 毒蛙 / 尸蝠），攻击键是这个形态的普攻，技能键是它的技能', '恶狼最快、会冲锋；毒蛇不动就隐身、会钻地；毒蛙舌头勾人、吐腐沼；尸蝠会飞、召唤尸群', '尸王形态最耐打：大范围重爪 + 尸气刃，咆哮给自己护盾、让附近丧尸狂化', '白天只知道幸存者大概在哪（他搜东西、开枪、开车时地图上冒黄圈）：去附近找；夜里你大幅加强（更快、更狠、冷却 ×0.6），去进攻'] : ['你是尸王：1–5（或 Q / E）换形态：尸王 · 恶狼 · 毒蛇 · 毒蛙 · 尸蝠；左键这个形态的普攻，右键（或空格）它的技能', '恶狼最快：撕咬 + 冲锋；毒蛇不动 1.5 秒就隐身：毒牙 + 尸遁；毒蛙：毒舌勾人 + 腐沼，一跳两层', '尸蝠在天上飞、翻墙过楼：俯冲 + 召唤尸潮；尸王最耐打：重爪横扫 + 咆哮（护盾 + 狂化）', '白天你只知道幸存者大概在哪：他搜东西、开枪、开车时地图上出个黄圈（不准，没有箭头）；夜里随时知道他在哪，更快、更狠、冷却 ×0.6——带尸群攻进据点'];
   return ['尸王是戴金冠的紫色巨尸：白天弱、夜里强，会跳过墙、从地下钻出来', '撑过 ' + VS.zk.nights + ' 夜就赢；被击倒 ' + VS.zk.downs + ' 次就输', '给据点加屋顶，尸王跳不进来；地雷和陷阱对它也有用', '打倒尸王能拖住它，还给零件、钢材、医疗包和一张蓝图'];
 }

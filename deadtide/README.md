@@ -1298,3 +1298,15 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
   - By day on foot: 尸王 4 hits (was 7–8 before the burst was raised), 恶狼 8, 毒蛇 7, 毒蛙 3, 尸蝠 5–6. A survivor who shoots back during the recovery / stagger windows deals ~3000–4900 to the king in those 12 s.
   - At night vs a motorbike (naive / dodging): 尸王 6 / 6 (thrown off 3 / 2), 恶狼 8 / 8, 毒蛇 8 / 6, 毒蛙 3 / 3, 尸蝠 3 / 3.
 - Tests: `round76.js` (wind-up, burst / recovery, burst speeds, ring + crouch + exact landing + stagger + ×1.5, dismount protection, 窜咬, 俯冲 delay, bat knock-down, poison on vehicles, medkit, AI dodge, the cooldown tag on the survivor's screen). round74 / round75 expectations moved to the new rules.
+
+## Round 77 — the survivor gets time to search by day
+- (The user: the fight is fine now, but by day the survivor has no time to search — drop the direction markers for the survivor on the king's map / minimap, or something else. Then: on the first day give the survivor more freedom; the king only limited harassment.)
+- Before: a hidden survivor's last-known spot (`O.lk`) refreshed every 5 s with no fuzz, and it was a screen-edge arrow on the king's screen — the king always knew where the survivor was. Searching, gunfire and a loud engine revealed the exact spot for 4 s; anything within 32 was exact.
+- Now by day (`zkTick` → `vsReveal(dt, rule, track)`):
+  - No last-known refresh for a hidden survivor by day (`track` = king or night).
+  - Exact only within `visDay` 22. Searching / gunfire (4 s) / a loud engine are a noise: `rule` returns `'n'` → a ping in `O.ns[i]` = a random point within 14 of the survivor, refreshed at most every 8 s (`VS.zk.ping {r 20, off 14, every 8, T 20, lk 12}`).
+  - The king's marks: the ping as a 20-cell yellow circle "有动静（N 秒前）" for 20 s, the last real sighting for 12 s — both with `a: 0` (no screen-edge arrow). The minimap shows neither.
+  - Night unchanged (refresh every 5 s, exact within 32, edge arrow).
+- The first day (`zkDay0()`: `W.night === 0` by day): no pings at all; `vsDown` can't knock the survivor down — it stops at 30% with 1.5 s untouchable (`VS.zk.day0`).
+- AI king: uses the ping as memory (`ns`), only homes with the flow field on an exact sighting (`A.mem.ex`), and sweeps the circle when it reaches the ping.
+- Help text, HUD lines and the king's tips updated. Tests: `round77.js`; round60 (Z13 / Z24 now from the second day, Z25 expects a ping).

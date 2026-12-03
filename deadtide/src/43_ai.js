@@ -250,7 +250,7 @@ function aiKing(p, A, dt) {
   const z = zkKing(), I = p.inp, K = aiK(), O = W.obj; I.mx = I.my = 0; I.fire = 0; if (!z || p.kDig) return;
   const night = W.phase === 'night', s = W.p.find(q => !q.zk && !q.gone); if (!s) return;
   const d = Math.hypot(s.x - z.x, s.y - z.y), sees = !s.dead && d < (night ? VS.zk.visNight : VS.zk.visDay) && los(z.x, z.y, z.z + 2, s.x, s.y, aiZ(s) + 1);
-  if (sees) A.mem = { x: s.x, y: s.y, L: s.L, t: W.t }; else { const lk = O.lk && O.lk[s.i]; if (lk && (!A.mem || lk[2] > A.mem.t)) A.mem = { x: lk[0], y: lk[1], L: null, t: lk[2] }; }
+  if (sees) A.mem = { x: s.x, y: s.y, L: s.L, t: W.t, ex: 1 }; else { const lk = O.lk && O.lk[s.i]; if (lk && (!A.mem || lk[2] > A.mem.t)) A.mem = { x: lk[0], y: lk[1], L: null, t: lk[2], ex: 1 }; } { const ns = O.ns && O.ns[s.i]; if (!sees && ns && (!A.mem || ns[2] > A.mem.t)) A.mem = { x: ns[0], y: ns[1], L: null, t: ns[2], cx: ns[0], cy: ns[1] }; } /* (round 77) by day it only hears a rough ping */
   A.seen = sees ? (A.seen || 0) + dt : 0;
   if (O.downs !== A.dn) { if (A.dn != null) { const a = AIR() * Math.PI * 2; A.away = { x: clamp(W.radio.x + Math.cos(a) * 40, 4, MW - 5), y: clamp(W.radio.y + Math.sin(a) * 40, 4, MH - 5), t: W.t + (night ? 12 : 25) }; } A.dn = O.downs; } /* after a knock-down it backs off: no waiting at the camp */
   if (A.away && W.t < A.away.t) { aiGo(p, A, A.away.x, A.away.y, null, 'away' + Math.round(A.away.t), 4, dt); if (Math.hypot(I.mx, I.my) > 0.1) p.aim = Math.atan2(I.my, I.mx); return; }
@@ -267,12 +267,13 @@ function aiKing(p, A, dt) {
   if (!night && sees && s.hp > s.maxHp * 0.5 && d < 9) { const ax = z.x - s.x, ay = z.y - s.y, dd = Math.hypot(ax, ay) || 1; aiStep(p, ax / dd, ay / dd); return; } /* by day: harass from blade range, close in once it's hurt */
   // the way there: the zombies' field to the survivor where it reaches, else a path; walls in the way get clawed down
   const F = W.ff.pw, cx = Math.floor(z.x), cy = Math.floor(z.y), here = F[ci(cx, cy, z.L)];
-  if (!s.dead && here < Infinity && (sees || W.t - (A.mem ? A.mem.t : -99) < 6)) {
+  if (!s.dead && here < Infinity && (sees || (A.mem && A.mem.ex && W.t - A.mem.t < 6))) { /* (round 77) a rough ping isn't enough to home in */
     let bx = -1, by = -1, bv = here; navNbrs(cx, cy, z.L, false, (nx, ny, nL) => { const v = F[ci(nx, ny, nL)]; if (v < bv) { bv = v; bx = nx; by = ny; } });
     if (bx >= 0) aiSteer(p, bx + 0.5 - z.x, by + 0.5 - z.y); else aiSteer(p, s.x - z.x, s.y - z.y);
   } else {
+    if (A.mem && !A.mem.ex && A.mem.cx != null && Math.hypot(A.mem.x - z.x, A.mem.y - z.y) < 3) { const a = AIR() * 6.283, r = AIR() * VS.zk.ping.r; A.mem = Object.assign({}, A.mem, { x: clamp(A.mem.cx + Math.cos(a) * r, 4, MW - 5), y: clamp(A.mem.cy + Math.sin(a) * r, 4, MH - 5) }); } /* (round 77) got to the ping and nobody's there: sweep the circle */
     const tg = s.dead || !A.mem ? { x: W.radio.x + 0.5, y: W.radio.y + 0.5 } : A.mem;
-    aiGo(p, A, tg.x, tg.y, null, s.dead || !A.mem ? 'camp' : 'mem' + Math.round(A.mem.t / 4), s.dead ? 9 : 2, dt);
+    aiGo(p, A, tg.x, tg.y, null, s.dead || !A.mem ? 'camp' : 'mem' + Math.round(A.mem.t / 4) + '_' + Math.round(A.mem.x) + '_' + Math.round(A.mem.y), s.dead ? 9 : 2, dt);
   }
   if (!I.fire) { if (Math.hypot(I.mx, I.my) > 0.1) p.aim = Math.atan2(I.my, I.mx); if (p.bump >= 0 && W.blk[p.bump] && B[W.blk[p.bump]].brk) { p.aim = Math.atan2(cy_(p.bump) + 0.5 - z.y, cx_(p.bump) + 0.5 - z.x); I.fire = 1; } }
 }

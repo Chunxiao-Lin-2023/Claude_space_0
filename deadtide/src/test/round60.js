@@ -34,6 +34,7 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   await simWait(H, 0.5); const a3b = await H.evaluate(i => ({ hp: W.zs.find(z => z.ctl === 1).hp, blk: W.blk[i] }), a3.i);
   check('Z11 a mine goes off under the king', a3b.hp < a3.h0 - 50 && a3b.blk !== 51, JSON.stringify({ a3, a3b }));
   // the survivor knocked down, then back: full health, a medkit, and the king next to it is thrown off
+  await H.evaluate(() => { W.night = Math.max(1, W.night | 0); }); /* (round 77) the first day has no knock-downs and no pings: test from the second */
   await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1), s = W.p[0]; s.invT = 0; window.__m0 = s.meds; hurtPlayer(s, 500, z); });
   await G.evaluate(() => { const me = W.p[ME], h = W.p[0]; me.x = W.radio.x + 1.5; me.y = W.radio.y + 1.5; me.L = gAt(Math.floor(me.x), Math.floor(me.y)); });
   await simWait(H, 6.0);
@@ -43,7 +44,7 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   await H.evaluate(() => { const s = W.p[0], z = W.zs.find(z => z.ctl === 1); W.obj.lkT = 0; s.x = z.x + 40 < MW - 5 ? z.x + 40 : z.x - 40; s.y = z.y; s.L = gAt(Math.floor(s.x), Math.floor(s.y)); s._fT = -99; s.ride = false; }); await G.evaluate(() => { const me = W.p[ME]; me.x = W.p[0].x > me.x ? me.x : me.x; }); await simWait(H, 1.2);
   const v1 = await H.evaluate(() => [...W.obj.rv]); await H.evaluate(() => { W.p[0]._fT = W.t; }); await simWait(H, 0.8); const v2 = await H.evaluate(() => [...W.obj.rv]);
   const gv = await G.evaluate(() => ({ marks: modeMarks().map(m => m.n).join('|'), rv: W.obj.rv && [...W.obj.rv] }));
-  check('Z24/Z25 by day and quiet: neither side is exact on the map; the survivor fires → the king sees exactly where', v1[0] === 0 && v1[1] === 0 && v2[0] === 1 && /阿橙/.test(gv.marks), JSON.stringify({ v1, v2, gv }));
+  check('Z24/Z25 by day and quiet: neither side is exact on the map; the survivor fires → (round 77) by day the king only gets a rough ping', v1[0] === 0 && v1[1] === 0 && v2[0] === 0 && /有动静/.test(gv.marks), JSON.stringify({ v1, v2, gv }));
   // (round 65) skill 4 is 狂奔冲锋 now (the leap is gone): the guest king runs fast the way it aims, the host's king follows
   await H.evaluate(() => { W.obj.zq = 150; W.obj.ce = [0, 0, 0, 0, 0]; objChanged(); const s = W.p[0], z = W.zs.find(z => z.ctl === 1); s.x = z.x + 30; });
   await G.evaluate(() => { const me = W.p[ME]; let best = 0, ba = 0; for (let a = 0; a < 16; a++) { const an = a / 16 * 6.28; let k = 0; for (; k < 14; k++) { const x = Math.floor(me.x + Math.cos(an) * k), y = Math.floor(me.y + Math.sin(an) * k); if (!standable(x, y, me.L, 'z')) break; } if (k > best) { best = k; ba = an; } } window.__dbg.aimAt = () => ({ x: me.x + Math.cos(ba) * 8, y: me.y + Math.sin(ba) * 8, z: 1 }); window.__c0 = [me.x, me.y, best]; });
