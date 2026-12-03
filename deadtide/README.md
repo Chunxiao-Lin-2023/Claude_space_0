@@ -1279,3 +1279,22 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
   - `kleap` fx: `e.c` = the snake's (green, low).
 - After, by day against a motorbike in 12 s: 尸王 14 hits / 331 dmg / thrown off 6×; 毒蛇 13 / 147; 尸蝠 12 / 204; 恶狼 29 / 301; 毒蛙 3 dismounts. The bike's 40% dodge still halves most of it.
 - Help text and form tips updated. Tests: `round75.js` (runs chase75 against a motorbike); round74's pounce checks moved to the new reach and cooldown.
+
+## Round 76 — counterplay while the king can still catch you
+- (The user: now the king lands hits, but has the survivors' side lost all room to play? Not only the new moves — if its speed keeps up, its plain attacks can't be dodged either.)
+- Speeds by day (old → new): 毒蛇 ×1.3 → ×1.15, 尸蝠 ×1.6 → ×1.3 (尸王 stays ×1.15). By day only the 恶狼 outruns a bike.
+- The chase (`VS.zk.chase`):
+  - A survivor the king hits gets a burst: ×1.8 on foot / ×1.3 in a vehicle for 2 s (`p._hbT`, `khb` event: toast + cyan ring). The king can't attack for 1.2 s after landing a hit (`O.kr`).
+  - Wind-ups before the claw / bite / fang: 0.25 / 0.18 / 0.2 s, facing locked when it starts (`O.wu`, `zkWindUp`); the model raises the claw / rears back.
+  - Only the gap-closers (跃斩, 冲锋, 毒舌) throw riders off (the every-3rd-claw dismount is gone), then 4 s of protection (`s._offT`).
+  - 跃斩 / 窜咬 rebuilt (`zkPounce` / `zkPounceTick`): a crouch (0.35 s each) with the landing ring on everyone's screen (`ktell` disc: purple / green), then the king flies straight to the aim point (the owner's `kingMove` interpolates take-off → landing; no steering in the air, no homing), and hits everyone within 2.2 / 1.6 of the landing spot. A miss staggers it 0.8 / 0.5 s (`O.stg`, `kstg`: rings + dust, model wobbles) and it takes ×1.5 meanwhile. Reach (to the aim point, clamped): 跃斩 12 → 15, 窜咬 9 → 11.
+  - 俯冲: lands 0.4 s after the click behind a red ring (`O.dv`, `zkDiveTick`); reach 8 → 10. The 尸蝠 is shot down by 4% of its health within 2 s (`O.bdw`): it drops to the ground for 1.5 s (takes ×1.5), wings crumpled.
+  - 尸毒 slows a vehicle half as much (`psnVeh 0.5`); a finished medkit clears it.
+  - A cooldown tag over the king on the survivors' screens (`kfCdTag`, `#kCdTag`): "跃斩 / 冲锋 / 窜咬 / 毒舌 / 俯冲 就绪", the seconds left, or "破绽 ×1.5" while staggered.
+  - The AI king leads its aim by the pounce / dive time; the AI survivor steers out of a ring that will land where it is going (`aiDodgeTell`).
+- Measured (`test/chase75.js`, now with `MODE=naive|dodge|fight`; the king leads its aim and only jumps when the aim point is within reach; 12 s, straight road):
+  - By day vs a motorbike (naive / dodging): 尸王 1 / 1 hit (thrown off once; the dodger made it miss twice), 恶狼 3 / 3, 毒蛇 7 / 6 (the poison keeps the bike slow), 毒蛙 3 / 3 dismounts, 尸蝠 1 / 1. Round 75 was 14 / 29 / 13 / 3 / 12.
+  - By day vs a bike: 尸王 1 / 1, 恶狼 5 / 5, 毒蛇 7 / 5, 毒蛙 3 / 3, 尸蝠 1 / 1.
+  - By day on foot: 尸王 4 hits (was 7–8 before the burst was raised), 恶狼 8, 毒蛇 7, 毒蛙 3, 尸蝠 5–6. A survivor who shoots back during the recovery / stagger windows deals ~3000–4900 to the king in those 12 s.
+  - At night vs a motorbike (naive / dodging): 尸王 6 / 6 (thrown off 3 / 2), 恶狼 8 / 8, 毒蛇 8 / 6, 毒蛙 3 / 3, 尸蝠 3 / 3.
+- Tests: `round76.js` (wind-up, burst / recovery, burst speeds, ring + crouch + exact landing + stagger + ×1.5, dismount protection, 窜咬, 俯冲 delay, bat knock-down, poison on vehicles, medkit, AI dodge, the cooldown tag on the survivor's screen). round74 / round75 expectations moved to the new rules.

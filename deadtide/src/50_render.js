@@ -803,6 +803,8 @@ function fxEvent(e) {
     case 'kchain': RND.tracers.push({ x: e.x, y: e.y, z: e.z, x2: e.x2, y2: e.y2, z2: e.z2, t: 0, life: 0.45, w: 0.12, col: [0.55, 0.2, 0.7] }); if (e.h) sfx('smash', e.x2, e.y2); break; /* (round 65) 尸链 */
     case 'kchg': if (e.p === ME && W.p[ME]) W.p[ME].kChg = null; break;
     case 'kpsn': { const q = W.p[e.p]; if (q) { q._psN = e.n; q._psT = W.t + (e.t || 4); } break; } /* (round 67) 尸毒 */
+    case 'khb': { const q = W.p[e.p]; if (q) { q._hbT = W.t + (e.t || 1.5); if (e.p === ME) { toast('挨了尸王一下：1.5 秒加速，快拉开！'); fxAdd({ kind: 'ring', x: q.x, y: q.y, z: (q.z || 0) + 0.1, s0: 0.5, s1: 2.2, life: 0.4, col: '#7af0ff', op: 0.6 }); } } break; } /* (round 76) */
+    case 'kstg': { for (let k = 0; k < 3; k++) fxAdd({ kind: 'ring', x: e.x, y: e.y, z: e.z + 0.1 + k * 0.05, s0: 0.4 + k * 0.5, s1: 1.6 + k * 0.6, life: 0.45 + k * 0.15, col: e.down ? '#ffd36a' : '#bfa8ff', op: 0.6 }); fxSplash(e.x, e.y, e.z + 0.2, 1.2, '#6a5a48', '#b8a888', 10); break; } /* (round 76) the king staggered / the 尸蝠 knocked down */
     case 'kswarm': { const q = W.p[e.p]; if (q) q._swT = W.t + (e.t || 1); if (e.p === ME && thr('kswarm', 2)) toast('尸群扒住了你的车：车变慢了', '#ff8a7a'); break; }
     case 'drones': droneEvent(e); break; case 'dsh': droneShots(e); break; /* (round 36n) 浮游炮 */
     case 'buyall': { if (e.p !== ME) break; const ids = Object.keys(e.got || {}); /* (round 48) one summary for 一键买满 */

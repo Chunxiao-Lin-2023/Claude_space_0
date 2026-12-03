@@ -13,17 +13,17 @@ const { chromium } = require('playwright');
     let P = null; for (let k = 0; k < 60000 && !P; k++) { const x = 30 + Math.floor(rand() * (MW - 60)), y = 30 + Math.floor(rand() * (MH - 60)), Lq = gAt(x, y); let g = true; for (let dx = -3; dx <= 12 && g; dx++) for (let dy = -3; dy <= 3 && g; dy++) if (gAt(x + dx, y + dy) !== Lq || !openCell(x + dx, y + dy, 0) || W.blk[ci(x + dx, y + dy, Lq)] || ttAt(x + dx, y + dy) === TT.water || skyTop(x + dx + 0.5, y + dy + 0.5) > Lq) g = false; if (g) P = [x, y, Lq]; }
     const put = (q, x, y) => { q.x = x; q.y = y; q.L = P[2]; q.z = surfZ(x, y, P[2]); q.vx = q.vy = 0; q.jz = 0; q.kbx = q.kby = 0; };
     W.zs = W.zs.filter(q => q === z);
-    const run = (dist, fire) => { O.kf = 0; K.kf = 0; O.kc = 0; O.lsC = 0; O.ls = 0; O.ck = 0; z.ck = 0; put(K, P[0] + 0.5, P[1] + 0.5); put(S, P[0] + 0.5 + dist, P[1] + 0.5); z.x = K.x; z.y = K.y; z.z = K.z; z.face = 0;
+    const run = (dist, fire) => { O.kf = 0; K.kf = 0; O.kc = 0; O.lsC = 0; O.pj = null; O.wu = null; O.stg = 0; O.kr = 0; O.ck = 0; z.ck = 0; put(K, P[0] + 0.5, P[1] + 0.5); put(S, P[0] + 0.5 + dist, P[1] + 0.5); z.x = K.x; z.y = K.y; z.z = K.z; z.face = 0;
       S.hp = S.maxHp = 1000; S.invT = 0; S.ride = false; S.down = false; K.aim = 0; K.aimPt = { x: S.x, y: S.y, z: S.z }; K.inp = { mx: 0, my: 0, fire: 1 }; const r = { x0: K.x };
-      for (let k = 0; k < 3; k++) simStep(1 / 60); K.inp.fire = 0; r.leap = !!O.ls; for (let k = 0; k < 45; k++) simStep(1 / 60); r.moved = +(K.x - r.x0).toFixed(2); r.hurt = Math.round(1000 - S.hp); r.gap = +(S.x - K.x).toFixed(2); r.cd = +((O.lsC || 0) - W.t).toFixed(2); return r; };
+      for (let k = 0; k < 3; k++) simStep(1 / 60); K.inp.fire = 0; r.leap = !!O.pj; for (let k = 0; k < 45; k++) simStep(1 / 60); r.moved = +(K.x - r.x0).toFixed(2); r.hurt = Math.round(1000 - S.hp); r.gap = +(S.x - K.x).toFixed(2); r.cd = +((O.lsC || 0) - W.t).toFixed(2); r.stg = O.stg > W.t; return r; };
     out.far = run(6.5);
     // again straight away: still cooling down, no second pounce
     O.kc = 0; put(S, K.x + 6, K.y); S.hp = 1000; K.inp = { mx: 0, my: 0, fire: 1 }; K.aimPt = { x: S.x, y: S.y, z: S.z }; const x1 = K.x; for (let k = 0; k < 3; k++) simStep(1 / 60); K.inp.fire = 0; for (let k = 0; k < 30; k++) simStep(1 / 60); out.again = +(K.x - x1).toFixed(2);
-    out.near = run(2.2); out.tooFar = run(14); /* (round 75) the reach is 12 now */
+    out.near = run(2.2); out.tooFar = run(19); /* (round 76) aimed past its 15-cell reach: it jumps 15 toward it and misses */
     STATE.paused = false; window.__dbg.skipDraw = false; return out; });
-  check('跃斩: someone 6.5 ahead, nobody in reach → it pounces (~5) and the claw lands on them', L.far.leap && L.far.moved > 3.8 && L.far.hurt > 0 && L.far.gap < 3, JSON.stringify(L.far));
+  check('跃斩: someone 6.5 ahead, nobody in reach → it crouches, jumps to the aim point and the landing hits them', L.far.leap && L.far.moved > 5.5 && L.far.hurt > 0 && L.far.gap < 1.5 && !L.far.stg, JSON.stringify(L.far));
   check('someone already in reach → a plain claw, no pounce', !L.near.leap && Math.abs(L.near.moved) < 0.6 && L.near.hurt > 0, JSON.stringify(L.near));
-  check('beyond its reach (12 since round 75) → no pounce', !L.tooFar.leap && Math.abs(L.tooFar.moved) < 0.6, JSON.stringify(L.tooFar));
+  check('aimed beyond its reach (15 since round 76) → it jumps at most 15, lands short and staggers', L.tooFar.leap && L.tooFar.moved <= 15.1 && L.tooFar.moved > 2 && L.tooFar.hurt === 0 && L.tooFar.stg, JSON.stringify(L.tooFar));
   check('the pounce has a cooldown (no second one right away; 2 s since round 75)', L.far.cd > 1.0 && Math.abs(L.again) < 0.8, JSON.stringify({ cd: L.far.cd, again: L.again }));
   // the forms: built the 神兽 way
   const m = []; for (let f = 0; f < 5; f++) { await p.evaluate(() => { W.obj.kfT = 0; const me = W.p[0]; W.zs.forEach(z => { if (z.k !== 'zking') z.hp = 0; }); }); await p.keyboard.press(String(f + 1)); await p.waitForTimeout(900);

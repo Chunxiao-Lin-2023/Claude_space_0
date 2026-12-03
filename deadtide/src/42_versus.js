@@ -35,20 +35,21 @@ const VS = {
     minDmg: 2, minDmgN: 1.3, /* (round 68) was 1.5 */ swarmSlow: 0.6, swampSlow: 0.45, srchRev: 4, /* (round 65) its own zombies bite ×1.5 (×1.95 at night), grab vehicles (×0.6 speed) and don't let a moving one through; a survivor searching is on the king's map for 4 s */
     blade: { k: 0.7, R: 11, RN: 14, spd: 20, cd: 2.4, w: 0.8 }, /* (round 65) every claw swing also throws a 尸气刃 (70% of the claw) down a line, one every 2.4 s (×0.6 at night) */
     regen: 0.02, regenAfter: 6, shockR: 7, shockStun: 1.5, visDay: 22, visNight: 28, warnR: 22, revealR: 32, fuzzy: 6, aimR: 16, /* (round 64) sees farther; summons land up to 16 away */
-    leap: { R: 12, cd: 2, T: 0.36, stop: 1.6, arc: 0.6, off: 1 }, /* (round 75) R 8 → 12, cd 3 → 2, T 0.32 → 0.36; the landing claw always throws a rider off a light vehicle */ /* (round 74) 跃斩: 重爪 with nobody in reach but someone 3–8 cells ahead → it pounces first and claws on landing; every 3 s (×0.6 at night) */
+    leap: { R: 15, cd: 2, crouch: 0.35, T: 0.36, r: 2.2, stg: 0.8, off: 1 }, /* (round 76) a 0.35 s crouch first (the landing ring shows on the survivors' screens), it lands where the king aimed (not homing), hits within 2.2 of where it lands; a miss leaves it staggered 0.8 s */ /* (round 75) R 8 → 12, cd 3 → 2, T 0.32 → 0.36; the landing claw always throws a rider off a light vehicle */ /* (round 74) 跃斩: 重爪 with nobody in reach but someone 3–8 cells ahead → it pounces first and claws on landing; every 3 s (×0.6 at night) */
     claw: { dmg: 36, dmgN: 4, cd: 0.6, reach: 3.0, arc: 1.5, bdmg: 140, kb: 6 }, /* (round 64) was 26 / 3 / 0.75 s / reach 1.75: it couldn't hit anyone; (round 72) reach 2.4 → 3.0, arc 1.2 → 1.5 */
     /* (round 72) five forms, each with its own attack (left button) and skill (right button / Space); 1–5 or Q / E switch, 1 s apart.
        who: how it moves ('k' the giant tramples rocks, fences, crates and cars but not walls or doors; 'q' a small beast also slips through doors into buildings; fly: over everything).
        hop: how many floors it climbs up a ledge by pushing into it. taken: damage it takes. rmb: the old skill it casts. */
     forms: [
-      { k: 'king', n: '尸王', ic: '👑', spd: 1.15, /* (round 75) 1 → 1.15 */ taken: 0.85, who: 'k', hop: 1, r: 0.6, h: 3.2, lmb: '重爪', rmb: '咆哮', sk: 7, tip: '巨大、最耐打：左键重爪（大范围横扫，每 2.4 秒甩出一道尸气刃；前方 12 格内有人就先跃斩扑过去，落地那一爪把人掀下车），右键咆哮（护盾 + 狂化屏幕里所有丧尸）；能踩过石头、栅栏、箱子、车' },
-      { k: 'wolf', n: '恶狼', ic: '🐺', spd: 1.45, taken: 1.15, who: 'q', hop: 1, r: 0.45, h: 1.5, lmb: '撕咬', rmb: '冲锋', sk: 3, tip: '最快：左键连续撕咬（往前扑一下），右键狂奔冲锋（自动追人、撞墙、掀人下车）；能钻进屋里' },
-      { k: 'snake', n: '毒蛇', ic: '🐍', spd: 1.3, /* (round 75) 1 → 1.3 */ taken: 1, who: 'q', hop: 1, r: 0.4, h: 0.8, lmb: '毒牙', rmb: '尸遁', sk: 4, tip: '1.5 秒不出手就隐身（5 格外看不见，第一口 ×1.6）：左键毒牙（叠 2 层尸毒，连车一起变慢；9 格内有人先窜过去咬），右键尸遁（钻到地下，从瞄准处冒出来掀翻人）；能钻进屋里' },
+      { k: 'king', n: '尸王', ic: '👑', spd: 1.15, /* (round 75) 1 → 1.15 */ taken: 0.85, who: 'k', hop: 1, r: 0.6, h: 3.2, lmb: '重爪', rmb: '咆哮', sk: 7, tip: '巨大、最耐打：左键重爪（先抬爪 0.25 秒、方向锁定，再大范围横扫；每 2.4 秒甩出一道尸气刃）；瞄准处在 15 格内、身边没人时先跃斩：蹲 0.35 秒（幸存者能看到落点紫圈），跳到瞄准处砸一圈、把人掀下车；扑空就硬直 0.8 秒、受伤 ×1.5，右键咆哮（护盾 + 狂化屏幕里所有丧尸）；能踩过石头、栅栏、箱子、车' },
+      { k: 'wolf', n: '恶狼', ic: '🐺', spd: 1.45, taken: 1.15, who: 'q', hop: 1, r: 0.45, h: 1.5, lmb: '撕咬', rmb: '冲锋', sk: 3, tip: '最快：左键撕咬（先蓄 0.18 秒再往前扑咬），右键狂奔冲锋（自动追人、撞墙、掀人下车）；能钻进屋里' },
+      { k: 'snake', n: '毒蛇', ic: '🐍', spd: 1.15, /* (round 75) 1 → 1.3; (round 76) → 1.15: by day no form but the wolf outruns a bike */ taken: 1, who: 'q', hop: 1, r: 0.4, h: 0.8, lmb: '毒牙', rmb: '尸遁', sk: 4, tip: '1.5 秒不出手就隐身（5 格外看不见，第一口 ×1.6）：左键毒牙（先蓄 0.2 秒；叠 2 层尸毒，开车的只慢一半，医疗包能解）；瞄准处在 11 格内先窜咬：蹲 0.35 秒（亮绿圈），扑空硬直 0.5 秒，右键尸遁（钻到地下，从瞄准处冒出来掀翻人）；能钻进屋里' },
       { k: 'frog', n: '毒蛙', ic: '🐸', spd: 1.1, taken: 1, who: 'q', hop: 2, r: 0.5, h: 1.3, lmb: '毒舌', rmb: '腐沼', sk: 1, tip: '左键毒舌（22 格，把人卷到面前、掀下车），右键腐沼；一跳能上两层高；能钻进屋里' },
-      { k: 'bat', n: '尸蝠', ic: '🦇', spd: 1.6, /* (round 75) 1.2 → 1.6: outflies a motorbike */ taken: 1.25, fly: 1, r: 0.6, h: 1.4, lmb: '俯冲', rmb: '召唤', sk: 0, tip: '在天上飞，翻墙过楼：左键俯冲（扑向瞄准处 8 格内，一片伤害），右键召唤尸潮（尸群 + 尸卫 + 尸犬）；受伤 ×1.25' },
+      { k: 'bat', n: '尸蝠', ic: '🦇', spd: 1.3, /* (round 75) 1.2 → 1.6; (round 76) → 1.3 */ taken: 1.25, fly: 1, r: 0.6, h: 1.4, lmb: '俯冲', rmb: '召唤', sk: 0, tip: '在天上飞，翻墙过楼：左键俯冲（瞄准处 10 格内先亮红圈，0.4 秒后砸下来一片伤害）；2 秒内被打掉 4% 血就被打下来，在地上待 1.5 秒，右键召唤尸潮（尸群 + 尸卫 + 尸犬）；受伤 ×1.25' },
     ],
     formCd: 1, flyH: 3.2, skForm: [4, 3, 3, 1, 2, 2, 0, 0], /* which form each old skill belongs to (tests and the computer still cast by skill) */
-    bite: { cd: 0.35, k: 0.55, reach: 2.3, arc: 1.1, lunge: 7 }, fang: { cd: 0.7, k: 0.6, reach: 2.8, arc: 1.0, psn: 2, R: 9, lcd: 1.2, T: 0.24, stop: 1.2, larc: 0.6 } /* (round 75) reach 2.5 → 2.8; 窜咬: someone 3–9 ahead → it darts at them first, every 1.2 s */, tongue: { cd: 4.5 }, dive: { cd: 1.0, k: 0.9, r: 2.6, R: 8 } /* (round 75) R 5 → 8, cd 1.1 → 1.0 */,
+    bite: { cd: 0.35, k: 0.55, reach: 2.3, arc: 1.1, lunge: 7 }, fang: { cd: 0.7, k: 0.6, reach: 2.8, arc: 1.0, psn: 2, R: 11, lcd: 1.2, crouch: 0.35, T: 0.24, r: 1.6, stg: 0.5 } /* (round 75) reach 2.5 → 2.8; 窜咬 every 1.2 s; (round 76) 窜咬 R 9 → 11 to the aim point, crouch 0.35 s, area r 1.6, misses stagger 0.5 s */, tongue: { cd: 4.5 }, dive: { cd: 1.0, k: 0.9, r: 2.6, R: 10, fall: 0.4 } /* (round 76) it lands 0.4 s after the click, a red ring marking where */,
+    chase: { burst: 1.8, burstV: 1.3, burstT: 2, recover: 1.2, offProt: 4, wind: [0.25, 0.18, 0.2], stgTaken: 1.5, batDown: 0.04, batWin: 2, batT: 1.5, psnVeh: 0.5 } /* (round 76) the chase: a survivor the king hits runs ×1.8 (in a vehicle ×1.3) for 2 s; the king can't attack again for 1.2 s; thrown off a vehicle → 4 s before it can happen again; wind-up before the claw / bite / fang lands (direction locked when it starts); staggered → takes ×1.5; the 尸蝠 knocked down by 4% of its health in 2 s (1.5 s on the ground); 尸毒 slows a vehicle half as much */ /* (round 75) R 5 → 8, cd 1.1 → 1.0 */,
     sk: [ /* (round 65) after Identity V's hunters (a patroller, a chain hook, a rocket charge) and the 能力者' own tricks (cloak, swamp, shield), stronger */
       { n: '召唤尸潮', s: '召唤', cd: 14, hounds: 2, life: 20, dmg: 30, dmgN: 4, r: 2, slowT: 3, tip: '瞄准处（16 格内）钻出一队精壮的狂暴丧尸（白天 4 + 等级只，夜里 6 + 2×等级只，血量 ×2 起、更快、咬得更狠），咬中让人中尸毒变慢、会扒住车；身边再围上几只尸卫替你挡伤害（血量 ×3，挡一半，夜里六成），外加一只追猎尸犬；等级 2 起带 1 只精锐' }, /* (round 68) cd 4 → 14, no 尸气 */
       { n: '腐沼', s: '腐沼', cd: 14, /* (round 68) 12 → 14 */ R: 20, r: 5, T: 8, dps: 6, dpsN: 1, tip: '瞄准处（20 格内）化出一片 5 格的腐沼，持续 8 秒：里面的幸存者（连车带机甲）走不动（×0.45），还持续掉血' },
@@ -174,11 +175,14 @@ function kingMove(p, dt) {
     if (f >= 1) { p.kLeap = null; p.jz = 0; p.L = J.L1; p.vx *= 0.2; p.vy *= 0.2; emitLocal('land'); }
     return;
   }
-  const F = VS.zk.forms[zkFormOf(p)] || VS.zk.forms[0], I = p.inp, m = Math.hypot(I.mx, I.my), k = m > 1 ? 1 / m : 1, spd = VS.zk.spd * F.spd /* (round 72) the form */ * (W.phase === 'night' ? VS.zk.nightSpd : 1) * (W.obj && W.obj.ck > W.t ? VS.zk.sk[5].spd : 1) /* (round 65) cloaked */ * (inMud(p.x, p.y, p.L) ? MUD_SLOW : 1) * ((W.cz && W.cz.length && cloudAt(p.x, p.y, p.z) & 1) ? BAL.slowMul : 1), a = Math.min(1, dt * 10);
+  const O2 = W.obj || {}, held = !!O2.pj || O2.stg > W.t; /* (round 76) crouching for a pounce or in the air (no steering: it lands where it was aimed), or staggered: no walking */
+  const F = VS.zk.forms[zkFormOf(p)] || VS.zk.forms[0], I = p.inp, m = Math.hypot(I.mx, I.my), k = m > 1 ? 1 / m : 1, spd = (held ? 0 : 1) * VS.zk.spd * F.spd /* (round 72) the form */ * (W.phase === 'night' ? VS.zk.nightSpd : 1) * (W.obj && W.obj.ck > W.t ? VS.zk.sk[5].spd : 1) /* (round 65) cloaked */ * (inMud(p.x, p.y, p.L) ? MUD_SLOW : 1) * ((W.cz && W.cz.length && cloudAt(p.x, p.y, p.z) & 1) ? BAL.slowMul : 1), a = Math.min(1, dt * 10);
   p.vx = lerp(p.vx || 0, I.mx * k * spd, a); p.vy = lerp(p.vy || 0, I.my * k * spd, a);
   p.kbx = (p.kbx || 0) * Math.max(0, 1 - dt * 5); p.kby = (p.kby || 0) * Math.max(0, 1 - dt * 5); /* (round 60) a shove (the survivor's comeback blast) */
-  if (F.fly) { /* (round 72) 尸蝠: over walls, roofs and trees */ p.x = clamp(p.x + (p.vx + p.kbx) * dt, 1, MW - 1.01); p.y = clamp(p.y + (p.vy + p.kby) * dt, 1, MH - 1.01); p.L = skyTop(p.x, p.y); p.jz = VS.zk.flyH; p.z = surfZ(p.x, p.y, p.L); p.anim = (p.anim || 0) + dt * 3; return; }
+  if (F.fly) { /* (round 72) 尸蝠: over walls, roofs and trees */ p.x = clamp(p.x + (p.vx + p.kbx) * dt, 1, MW - 1.01); p.y = clamp(p.y + (p.vy + p.kby) * dt, 1, MH - 1.01); p.L = skyTop(p.x, p.y); p.jz = O2.stg > W.t ? Math.max(0, (p.jz || 0) - dt * 8) : Math.min(VS.zk.flyH, (p.jz || 0) + dt * 6); p.z = surfZ(p.x, p.y, p.L); p.anim = (p.anim || 0) + dt * 3; return; } /* (round 76) shot down: it drops, then climbs back */
   if (p.L > skyTop(p.x, p.y) + 0.01) { const s = freeSpot(p.x, p.y, Math.min(p.L, skyTop(p.x, p.y))); if (s) { p.x = s.x; p.y = s.y; p.L = s.L; } } /* landed from the air into something / onto a roof edge */
+  { const J = O2.pj; if (J && W.t >= J.t1 && W.t < J.t2 + 0.1) { /* (round 76) a pounce in the air flies straight to the spot it showed (the owner records where it took off) */ if (p._pjK !== J.t1) { p._pjK = J.t1; p._pjX = p.x; p._pjY = p.y; } const u = clamp((W.t - J.t1) / Math.max(0.05, J.t2 - J.t1), 0, 1), e = u * (2 - u), hop = Math.sin(Math.PI * u) * Math.min(2.2, 0.15 * Math.hypot(J.x - p._pjX, J.y - p._pjY)); p.kbx = p.kby = 0; p.vx = p.vy = 0;
+    moveEnt(p, p._pjX + (J.x - p._pjX) * e - p.x, p._pjY + (J.y - p._pjY) * e - p.y, F.who, true); p.jz = hop; p.z = surfZ(p.x, p.y, p.L); return; } }
   moveEnt(p, (p.vx + p.kbx) * dt, (p.vy + p.kby) * dt, F.who, true); p.jz = 0; p.z = surfZ(p.x, p.y, p.L); /* (round 72) the giant tramples clutter; the small beasts go through doors */
   // (round 72) push into a ledge for a moment: hop up onto it (one floor; the 毒蛙 two)
   if (p.bump >= 0 && m > 0.5 && F.hop && (W.blk[p.bump] === 20 || W.blk[p.bump] === 24)) { const cx = Math.floor(p.x), cy = Math.floor(p.y), bx = cx_(p.bump), by = cy_(p.bump); /* natural terrace edges only: walls and doors still stop it */
@@ -244,16 +248,18 @@ function zkGuardShare(z, dmg, p) {
 }
 // (round 67) 尸毒 from the king's zombies: slower with each bite (no extra damage)
 function zkPoison(p) { const P = VS.zk.psn; p._psN = Math.min(P.max, (p._psT > W.t ? p._psN || 0 : 0) + 1); p._psT = W.t + P.T; emit({ k: 'kpsn', p: p.i, n: p._psN, t: P.T }); }
-const zkSlowP = p => p._psT > W.t ? 1 - VS.zk.psn.per * (p._psN || 0) : 1;
+const zkSlowP = p => p._psT > W.t ? 1 - VS.zk.psn.per * (p._psN || 0) * (p.ride ? VS.zk.chase.psnVeh : 1) : 1; /* (round 76) a vehicle half as much */
 const zkSwampAt = q => !!(W.cz && W.cz.some(c => c.k === 6 && Math.hypot(q.x - c.x, q.y - c.y) < c.r && Math.abs((q.z != null ? q.z : 0) - c.z) < 1.8));
 // (round 64) where a summon goes: the aim point the king sent (within VS.zk.aimR, on open ground), else round the king
 function zkAt(z, v) { const x = +v.x, y = +v.y; if (!isFinite(x) || !isFinite(y) || Math.hypot(x - z.x, y - z.y) > VS.zk.aimR + 2 || !inMap(Math.floor(x), Math.floor(y))) return { x: z.x, y: z.y, far: 0 }; return { x, y, far: Math.hypot(x - z.x, y - z.y) > 4 ? 1 : 0 }; }
 // (round 64) the king hits a survivor: a mech's armour is torn (×VS.zk.mechClaw); off = throw them off a light ground vehicle (bike, motorbike, trike)
 function zkHit(s, dmg, z, kx, ky, off) {
   if (inMech(s)) dmg *= VS.zk.mechClaw;
-  hurtPlayer(s, dmg, z); if (kx || ky) knock(s, kx, ky);
-  if (off && !s.dead && groundVeh(s) && !VEH[s.veh].armor && VEH[s.veh].gun !== 'cannon') { s.ride = false; s.pass = -1; for (const q of W.p) if (q.pass === s.i) q.pass = -1; emit({ k: 'deny', p: s.i, why: '尸王把你掀下了车！' }); emit({ k: 'sfx', n: 'smash', x: s.x, y: s.y }); }
+  hurtPlayer(s, dmg, z); if (kx || ky) knock(s, kx, ky); zkChaseHit(s);
+  if (off && !s.dead && groundVeh(s) && !VEH[s.veh].armor && VEH[s.veh].gun !== 'cannon' && !(s._offT > W.t - VS.zk.chase.offProt)) { s._offT = W.t; s.ride = false; s.pass = -1; for (const q of W.p) if (q.pass === s.i) q.pass = -1; emit({ k: 'deny', p: s.i, why: '尸王把你掀下了车！' }); emit({ k: 'sfx', n: 'smash', x: s.x, y: s.y }); }
 }
+// (round 76) after any hit by the king: the survivor gets a burst of speed (synced: guests move themselves), the king a recovery
+function zkChaseHit(s) { const C = VS.zk.chase; s._hbT = W.t + C.burstT; emit({ k: 'khb', p: s.i, t: C.burstT }); const O = W.obj; if (O) { O.kr = W.t + C.recover; objChanged(); } }
 // host: a skill from the king's player
 function zkAct(p, v) {
   if (W.vs !== 'zk' || p.i !== W.kp || W.over || !v) return;
@@ -301,38 +307,59 @@ function zkClawSwing(p, z, O, C, dmg, night, leapt) {
     O.kc = C.cd; z.atk = 0.45; O.atkT = W.t; emit({ k: 'kswipe', x: r2(z.x), y: r2(z.y), z: r2(z.z + 1.4), a: r2(z.face), R: C.reach + 0.4, c: '#d27aff' }); /* (round 72) a big purple slash */ const ca = Math.cos(z.face), sa = Math.sin(z.face); let hit = 0; const amb = O.ck > W.t ? VS.zk.sk[5].amb : 1; if (amb > 1) { O.ck = 0; O.ckOn = 0; z.ck = 0; objChanged(); } /* (round 65) out of the cloak: the first claw ×1.6 */
     if (W.t >= (O.bc || 0)) { const Bl = VS.zk.blade, R = night ? Bl.RN : Bl.R; O.bc = W.t + Bl.cd * (night ? VS.zk.nightCd : 1); (W.zkb = W.zkb || []).push({ x: z.x + ca * 0.6, y: z.y + sa * 0.6, z: z.z + 1.2, a: z.face, d: 0, R, dmg: dmg * Bl.k }); emit({ k: 'kblade', x: r2(z.x + ca * 0.6), y: r2(z.y + sa * 0.6), z: r2(z.z + 1.2), a: r2(z.face), R, T: r2(R / Bl.spd) }); } /* (round 65) 尸气刃 */
     for (const s of W.p) { if (s.gone || s.dead || s.zk) continue; const dx = s.x - z.x, dy = s.y - z.y, d = Math.hypot(dx, dy) || 0.01, sz = s.z != null ? s.z : pZ(s);
-      if (d < C.reach + (inMech(s) ? 0.7 : 0) && Math.abs(sz - z.z) < 1.8 && Math.cos(angDiff(z.face, Math.atan2(dy, dx))) > Math.cos(C.arc)) { zkHit(s, dmg * amb, z, dx / d * C.kb, dy / d * C.kb, (O.kn = (O.kn || 0) + 1) % VS.zk.kq === 0 || !!leapt); hit++; } } /* (round 64) every 3rd hit throws them off a light vehicle; (round 75) so does the claw that lands a 跃斩 */
+      if (d < C.reach + (inMech(s) ? 0.7 : 0) && Math.abs(sz - z.z) < 1.8 && Math.cos(angDiff(z.face, Math.atan2(dy, dx))) > Math.cos(C.arc)) { zkHit(s, dmg * amb, z, dx / d * C.kb, dy / d * C.kb, !!leapt); hit++; } } /* (round 64) every 3rd hit threw them off a light vehicle; (round 76) only the gap-closers do (跃斩, 冲锋, 毒舌) */
     if (hit) { O.st.hits += hit; emit({ k: 'sfx', n: 'smash', x: z.x, y: z.y }); }
     const fx = Math.floor(z.x + ca * 0.95), fy = Math.floor(z.y + sa * 0.95);
     if (inMap(fx, fy)) for (const L of [z.L, z.L + 1]) { if (L >= ML) continue; const i = ci(fx, fy, L); if (W.blk[i] && B[W.blk[i]].brk) { damageCell(i, C.bdmg * (W.D.dmg || 1)); emit({ k: 'bash', i, z: 'brute' }); hit++; break; } }
   }
 // (round 74) 跃斩: nobody in claw reach, but a survivor 3–12 cells ahead (8 before round 75) (within ±0.6 rad of where it faces): pounce at them; the claw comes on landing
-function zkPounce(p, z, O, night, snake) { /* (round 75) also the 毒蛇's 窜咬 (snake: the fang's numbers) */
-  const Lp = snake ? { R: VS.zk.fang.R, cd: VS.zk.fang.lcd, T: VS.zk.fang.T, stop: VS.zk.fang.stop, arc: VS.zk.fang.larc } : VS.zk.leap, C = snake ? VS.zk.fang : VS.zk.claw; if ((O.lsC || 0) > W.t || O.ls) return false; let tg = null, td = 1e9;
+function zkPounce(p, z, O, night, snake) { /* (round 76) 跃斩 / 窜咬: a crouch (the survivors see where it will land), then a jump to the aim point; it doesn't home */
+  const A = snake ? VS.zk.fang : VS.zk.leap, C = snake ? VS.zk.fang : VS.zk.claw; if ((O.lsC || 0) > W.t || O.pj) return false;
   for (const s of W.p) { if (s.gone || s.dead || s.zk) continue; const dx = s.x - z.x, dy = s.y - z.y, d = Math.hypot(dx, dy), sz = s.z != null ? s.z : pZ(s);
-    if (d < C.reach + (inMech(s) ? 0.7 : 0) && Math.abs(sz - z.z) < 1.8 && Math.cos(angDiff(z.face, Math.atan2(dy, dx))) > Math.cos(C.arc)) return false; /* someone's in reach: just claw */
-    if (d <= Lp.R && Math.abs(sz - z.z) < 2.6 && Math.abs(angDiff(z.face, Math.atan2(dy, dx))) < Lp.arc && d < td) { td = d; tg = s; } }
-  if (!tg) return false; const a = Math.atan2(tg.y - z.y, tg.x - z.x), go = Math.max(0, td - Lp.stop), v = go * 5 / (1 - Math.exp(-5 * Lp.T)); /* kingMove bleeds the shove off at 5 / s */
-  knock(p, Math.cos(a) * v, Math.sin(a) * v); p.aim = a; z.face = a; O.ls = W.t + Lp.T; O.lsC = W.t + Lp.cd * (night ? VS.zk.nightCd : 1); O.kc = Lp.T + 0.05; objChanged();
-  O.lsF = snake ? 2 : 0; emit({ k: 'kleap', x: r2(z.x), y: r2(z.y), z: r2(z.z), x2: r2(z.x + Math.cos(a) * go), y2: r2(z.y + Math.sin(a) * go), c: snake ? 1 : 0 }); emit({ k: 'sfx', n: 'mswing', x: z.x, y: z.y }); return true;
+    if (d < C.reach + (inMech(s) ? 0.7 : 0) && Math.abs(sz - z.z) < 1.8 && Math.cos(angDiff(z.face, Math.atan2(dy, dx))) > Math.cos(C.arc)) return false; } /* someone's in reach: just attack */
+  const pt = kingAimPt(p), dx = pt.x - z.x, dy = pt.y - z.y, d = Math.hypot(dx, dy); if (d < C.reach + 0.5) return false;
+  const a = Math.atan2(dy, dx); let go = Math.min(d, A.R), x = z.x, y = z.y;
+  for (; go > 1; go -= 0.5) { x = z.x + Math.cos(a) * go; y = z.y + Math.sin(a) * go; if (inMap(Math.floor(x), Math.floor(y)) && standable(Math.floor(x), Math.floor(y), z.L, snake ? 'q' : 'k')) break; } if (go <= 1) return false;
+  const gz = surfZ(x, y, z.L), T = A.crouch + A.T; O.pj = { t1: W.t + A.crouch, t2: W.t + T, x: r2(x), y: r2(y), a: r2(a), f: snake ? 2 : 0, go: 0 }; O.lsC = W.t + (snake ? A.lcd : A.cd) * (night ? VS.zk.nightCd : 1); O.kc = T + 0.05; p.aim = a; z.face = a; objChanged();
+  emit({ k: 'ktell', s: 'disc', x: r2(x), y: r2(y), z: r2(gz), r: A.r, t: T, c: snake ? '#9dff4a' : '#d27aff' }); emit({ k: 'sfx', n: 'groan', x: z.x, y: z.y }); return true;
+}
+// (round 76) the pounce in flight (host): launch at t1 (a shove sized to the distance; kingMove bleeds it off at 5 / s), land at t2: hit everyone near, or stagger on a miss
+function zkPounceTick(p, z, O, dmg, night) {
+  const J = O.pj; if (!J) return; const snake = J.f === 2, A = snake ? VS.zk.fang : VS.zk.leap;
+  if ((O.kf | 0) !== J.f || O.dg) { O.pj = null; objChanged(); return; }
+  if (!J.go && W.t >= J.t1) { J.go = 1; objChanged(); /* the owner's kingMove flies it there */
+    emit({ k: 'kleap', x: r2(z.x), y: r2(z.y), z: r2(z.z), x2: J.x, y2: J.y, c: snake ? 1 : 0 }); emit({ k: 'sfx', n: 'mswing', x: z.x, y: z.y }); }
+  if (W.t < J.t2) return; O.pj = null; let hit = 0; const gz = surfZ(z.x, z.y, z.L);
+  for (const s of W.p) { if (s.gone || s.dead || s.zk) continue; const dx = s.x - z.x, dy = s.y - z.y, d = Math.hypot(dx, dy) || 0.01; if (d < A.r + (inMech(s) ? 0.7 : 0) && Math.abs((s.z != null ? s.z : pZ(s)) - gz) < 2) {
+    if (snake) { zkHit(s, dmg * A.k, z, dx / d * 3, dy / d * 3, false); if (!inMech(s)) for (let k = 0; k < A.psn; k++) zkPoison(s); } else zkHit(s, dmg, z, dx / d * VS.zk.claw.kb, dy / d * VS.zk.claw.kb, !!A.off); hit++; } }
+  z.atk = 0.45; O.atkT = W.t; emit({ k: snake ? 'kswipe' : 'slam', x: r2(z.x), y: r2(z.y), z: r2(gz + (snake ? 0.5 : 0)), a: r2(z.face), R: A.r + 0.3, r: A.r, c: snake ? '#9dff4a' : '#d27aff', s: 1 });
+  if (hit) { O.st.hits += hit; emit({ k: 'sfx', n: snake ? 'flesh' : 'smash', x: z.x, y: z.y }); }
+  else { O.stg = W.t + A.stg; emit({ k: 'deny', p: p.i, why: '扑空了：' + A.stg + ' 秒动不了' }); emit({ k: 'kstg', x: r2(z.x), y: r2(z.y), z: r2(gz), t: A.stg }); } objChanged();
 }
 // (round 72) the form's left-button attack (not the 尸王's claw, which zkTick does itself)
-function zkLmb(p, z, O, dmg, night, landed) {
+function zkLmb(p, z, O, dmg, night, go) { /* (round 76) go: the wind-up is over, land the attack now */
   const f = O.kf | 0, F = VS.zk, ca = Math.cos(z.face), sa = Math.sin(z.face), live = q => !q.gone && !q.dead && !q.zk, sz = q => q.z != null ? q.z : pZ(q);
   const amb = O.ck > W.t ? F.sk[5].amb : 1; if (amb > 1) { O.ck = 0; O.ckOn = 0; z.ck = 0; objChanged(); }
   const swipe = (A, k, col, after) => { let hit = 0; O.kc = A.cd; z.atk = 0.45; O.atkT = W.t; emit({ k: 'kswipe', x: r2(z.x), y: r2(z.y), z: r2(z.z + 0.8), a: r2(z.face), R: A.reach + 0.3, c: col, s: 1 });
     for (const s of W.p) { if (!live(s)) continue; const dx = s.x - z.x, dy = s.y - z.y, d = Math.hypot(dx, dy) || 0.01; if (d < A.reach + (inMech(s) ? 0.7 : 0) && Math.abs(sz(s) - z.z) < 1.8 && Math.cos(angDiff(z.face, Math.atan2(dy, dx))) > Math.cos(A.arc)) { zkHit(s, dmg * k * amb, z, dx / d * 3, dy / d * 3, false); if (after) after(s); hit++; } }
     if (hit) { O.st.hits += hit; emit({ k: 'sfx', n: 'flesh', x: z.x, y: z.y }); } return hit; };
+  if ((f === 1 || f === 2) && !go) { if (f === 2 && zkPounce(p, z, O, night, true)) return; zkWindUp(p, z, O, f); return; } /* (round 76) a wind-up first (the 毒蛇: or a dart) */
   if (f === 1) { const A = F.bite; swipe(A, A.k, '#ff5ad2'); knock(p, ca * A.lunge, sa * A.lunge); } /* 撕咬: a quick lunge */
-  else if (f === 2) { const A = F.fang; if (!landed && zkPounce(p, z, O, night, true)) return; /* (round 75) 窜咬 */ swipe(A, A.k, '#9dff4a', s => { if (!inMech(s)) for (let k = 0; k < A.psn; k++) zkPoison(s); }); } /* 毒牙 */
+  else if (f === 2) { const A = F.fang; swipe(A, A.k, '#9dff4a', s => { if (!inMech(s)) for (let k = 0; k < A.psn; k++) zkPoison(s); }); } /* 毒牙 */
   else if (f === 3) { /* 毒舌 = the old 尸链 (22 cells, snaps onto someone near the line) */
     O.kc = F.tongue.cd; z.atk = 0.45; O.atkT = W.t; const S = F.sk[2]; let a = z.face, bd = 1e9; for (const q of W.p) { if (!live(q)) continue; const d = Math.hypot(q.x - z.x, q.y - z.y), da = Math.abs(angDiff(z.face, Math.atan2(q.y - z.y, q.x - z.x))); if (d < S.R + 2 && da < S.snap && da * 10 + d < bd) { bd = da * 10 + d; a = Math.atan2(q.y - z.y, q.x - z.x); } }
-    O.hk = { t: W.t + S.wu * 0.5, a }; emit({ k: 'sfx', n: 'mswing', x: z.x, y: z.y }); }
-  else if (f === 4) { /* 俯冲: dive onto the aim point (within 8 since round 75): a burst there */
+    O.hk = { t: W.t + S.wu * 0.5, a }; O.tgC = W.t + F.tongue.cd * (night ? VS.zk.nightCd : 1); objChanged(); emit({ k: 'sfx', n: 'mswing', x: z.x, y: z.y }); }
+  else if (f === 4) { /* 俯冲: dive onto the aim point (within 8): (round 76) it comes down 0.4 s later, a red ring showing where */
     const A = F.dive, pt = kingAimPt(p), dx = pt.x - z.x, dy = pt.y - z.y, d = Math.hypot(dx, dy), k = d > A.R ? A.R / d : 1, x = z.x + dx * k, y = z.y + dy * k, gz = surfZ(x, y, gAt(Math.floor(x), Math.floor(y)));
-    O.kc = A.cd; z.atk = 0.45; O.atkT = W.t; let hit = 0; for (const s of W.p) { if (!live(s)) continue; const ex = s.x - x, ey = s.y - y, e = Math.hypot(ex, ey) || 0.01; if (e < A.r + (inMech(s) ? 0.7 : 0) && Math.abs(sz(s) - gz) < 2.2) { zkHit(s, dmg * A.k * amb, z, ex / e * 5, ey / e * 5, false); hit++; } }
-    if (hit) O.st.hits += hit; emit({ k: 'kdive', x: r2(z.x), y: r2(z.y), z: r2(z.z), x2: r2(x), y2: r2(y), z2: r2(gz), r: A.r }); }
+    O.kc = A.cd; O.dvC = W.t + A.cd; O.dv = { t: W.t + A.fall, x: r2(x), y: r2(y), z: r2(gz) }; z.atk = 0.45; O.atkT = W.t; objChanged(); emit({ k: 'ktell', s: 'disc', x: r2(x), y: r2(y), z: r2(gz), r: A.r, t: A.fall, c: '#ff6a5a' }); emit({ k: 'sfx', n: 'mswing', x: z.x, y: z.y }); }
 }
+// (round 76) the dive lands
+function zkDiveTick(p, z, O, dmg) { const D = O.dv; if (!D || W.t < D.t) return; O.dv = null; objChanged(); if ((O.kf | 0) !== 4 || O.stg > W.t) return; const A = VS.zk.dive, amb = 1; let hit = 0;
+  for (const s of W.p) { if (s.gone || s.dead || s.zk) continue; const sz = s.z != null ? s.z : pZ(s), ex = s.x - D.x, ey = s.y - D.y, e = Math.hypot(ex, ey) || 0.01; if (e < A.r + (inMech(s) ? 0.7 : 0) && Math.abs(sz - D.z) < 2.2) { zkHit(s, dmg * A.k * amb, z, ex / e * 5, ey / e * 5, false); hit++; } }
+  if (hit) O.st.hits += hit; emit({ k: 'kdive', x: r2(z.x), y: r2(z.y), z: r2(z.z), x2: D.x, y2: D.y, z2: D.z, r: A.r });
+}
+// (round 76) the claw, bite and fang wind up first: the direction is fixed when it starts, the hit lands when it ends
+function zkWindUp(p, z, O, f) { const w = VS.zk.chase.wind[f] || 0.2; O.wu = { t: W.t + w, a: r2(z.face), f, w }; O.kc = w + 0.05; O.atkT = W.t; objChanged(); }
 // (round 72) a puff of smoke and a roar when the king changes form (every screen)
 function zkFormFx(z, f) { emit({ k: 'kform', x: r2(z.x), y: r2(z.y), z: r2(z.z), f }); if (f === 4) { const p = W.p[W.kp]; if (p) { p.L = skyTop(p.x, p.y); } } }
 const zkFormOf = p => p && p.kf != null ? p.kf : (W.obj && W.obj.kf) | 0;
@@ -354,7 +381,7 @@ function zkTick(dt) {
   let z = zkKing();
   if (!z) {
     if (!(O.kd > 0)) {
-      O.kd = night ? VS.zk.respawnNight : VS.zk.respawnDay; O.kills = (O.kills || 0) + 1; O.lp = null; O.dg = null; O.ck = 0; O.ckOn = 0; O.shd = 0; O.chg = null; O.hk = null; /* (round 65) */ p.kLeap = null; p.kDig = null;
+      O.kd = night ? VS.zk.respawnNight : VS.zk.respawnDay; O.kills = (O.kills || 0) + 1; O.lp = null; O.pj = null; O.wu = null; O.dv = null; O.stg = 0; O.kr = 0; O.dg = null; O.ck = 0; O.ckOn = 0; O.shd = 0; O.chg = null; O.hk = null; /* (round 65) */ p.kLeap = null; p.kDig = null;
       W.res.parts += 8; W.res.steel += 5; const sv = W.p.find(q => !q.zk && !q.gone); let bp = ''; if (sv) { sv.meds = Math.min((sv.meds || 0) + 1, 8); bp = bpRoll(sv) || ''; }
       objChanged(); modeSay('尸王倒下了！' + Math.round(O.kd) + ' 秒后在远处复活（幸存者 +8 零件 +5 钢材 +1 医疗包' + (bp ? ' + ' + bp : '') + '）', '#c46aff', true);
     }
@@ -364,12 +391,13 @@ function zkTick(dt) {
   }
   if (O.dg) { z.hidden = 1; if (W.t >= O.dg.t) { const D = O.dg; O.dg = null; z.hidden = 0; p.x = D.x; p.y = D.y; p.L = D.L; emit({ k: 'dig', x: r2(D.x), y: r2(D.y), z: r2(surfZ(D.x, D.y, D.L)), big: 1 }); emit({ k: 'sfx', n: 'groan', x: D.x, y: D.y });
     { const S = VS.zk.sk[4], bd = (S.dmg + S.dmgN * zkLv()) * (W.D.dmg || 1); for (const s of W.p) { if (s.gone || s.dead || s.zk) continue; const dx = s.x - D.x, dy = s.y - D.y, d = Math.hypot(dx, dy) || 0.01; if (d < S.r && Math.abs((s.z != null ? s.z : pZ(s)) - surfZ(D.x, D.y, D.L)) < 2.2) { zkHit(s, bd, z, dx / d * 8, dy / d * 8, true); mechCC(s, 'stg', 0.8); } } emit({ k: 'slam', x: r2(D.x), y: r2(D.y), z: r2(surfZ(D.x, D.y, D.L)), r: S.r }); } } } /* (round 64) breaking out of the ground throws people about */
-  { const F = VS.zk.forms[O.kf | 0] || VS.zk.forms[0]; z.r = F.r; z.h = F.h; if (F.fly) { p.jz = VS.zk.flyH; } } /* (round 72) the form's size; the bat is up in the air */
+  { const F = VS.zk.forms[O.kf | 0] || VS.zk.forms[0]; z.r = F.r; z.h = F.h; if (F.fly) { p.jz = O.stg > W.t ? 0 : VS.zk.flyH; } } /* (round 76) a downed 尸蝠 is on the ground */ /* (round 72) the form's size; the bat is up in the air */
   z.x = clamp(p.x, 1, MW - 1.01); z.y = clamp(p.y, 1, MH - 1.01); z.L = p.L; z.z = surfZ(z.x, z.y, z.L) + (p.jz > 0 ? p.jz : 0); z.face = p.aim || 0; z.moving = Math.hypot(p.vx || 0, p.vy || 0) > 0.3; z.kbx = z.kby = 0; z.sleep = 0;
   // health: a hit resets the clock; 6 s untouched it heals 2%/s
   { const L = zkLvI(); if (O.zl == null) O.zl = L; else if (L > O.zl) { O.zl = L; objChanged(); modeSay('尸王升到 Lv ' + L + '：幸存者的蓝图和装备越多，尸王和它的尸群越强', '#c46aff'); } } /* (round 70) */
   if ((O.hpT = (O.hpT || 0) - dt) <= 0) { O.hpT = 1; const want = zkKingHp(); if (want > z.max) { z.hp += want - z.max; z.max = want; O.lastHp = z.hp; } } /* (round 70) its level went up: more health at once */
   if (z.hp < (O.lastHp || z.hp) - 0.01) O.hitT = W.t;
+  { const Cc = VS.zk.chase; O.bdw = (O.bdw || 0) * Math.exp(-dt / Cc.batWin) + Math.max(0, (O.lastHp || z.hp) - z.hp); if ((O.kf | 0) === 4 && !(O.stg > W.t) && O.bdw > z.max * Cc.batDown) { O.bdw = 0; O.stg = W.t + Cc.batT; O.dv = null; objChanged(); emit({ k: 'deny', p: p.i, why: '尸蝠被打下来了：' + Cc.batT + ' 秒' }); emit({ k: 'kstg', x: r2(z.x), y: r2(z.y), z: r2(surfZ(z.x, z.y, z.L)), t: Cc.batT, down: 1 }); modeSay('尸蝠被打下来了！趁它在地上打它', '#ffd36a'); } } /* (round 76) shoot the 尸蝠 down */
   if (W.t - (O.hitT || -99) > VS.zk.regenAfter && z.hp < z.max) z.hp = Math.min(z.max, z.hp + z.max * VS.zk.regen * dt);
   O.lastHp = z.hp;
   // mines and traps work on the king too
@@ -379,9 +407,11 @@ function zkTick(dt) {
     z = zkKing(); if (!z) return; }
   O.kc -= dt;
   const C = VS.zk.claw, D = (W.D.dmg || 1) * (night ? VS.zk.nightClaw : zkLv() < 1 ? VS.zk.day0Claw : VS.zk.dayClaw), dmg = (C.dmg + C.dmgN * zkLv()) * D;
-  if (p.inp.fire && O.kc <= 0 && !O.dg && !(O.kst > W.t) && (O.kf | 0) !== 0) zkLmb(p, z, O, dmg, night); /* (round 72) the other forms' attacks */
-  else if (p.inp.fire && O.kc <= 0 && !(p.jz > 0.3) && !O.dg && !(O.kst > W.t)) { if (!zkPounce(p, z, O, night)) zkClawSwing(p, z, O, C, dmg, night); }
-  if (O.ls && W.t >= O.ls) { O.ls = 0; objChanged(); if (!O.dg) { if ((O.kf | 0) === 0 && !O.lsF) zkClawSwing(p, z, O, C, dmg, night, VS.zk.leap.off); else if ((O.kf | 0) === 2 && O.lsF === 2) { O.kc = 0; zkLmb(p, z, O, dmg, night, true); } } } /* (round 74) 跃斩 lands: the claw; (round 75) 窜咬 lands: the bite */
+  const can = p.inp.fire && O.kc <= 0 && !O.dg && !(O.kst > W.t) && !(O.kr > W.t) && !(O.stg > W.t) && !O.wu && !O.pj && !O.dv; /* (round 76) not while recovering from a hit, staggered, winding up or in a pounce */
+  if (can && (O.kf | 0) !== 0) zkLmb(p, z, O, dmg, night); /* (round 72) the other forms' attacks */
+  else if (can && !(p.jz > 0.3)) { if (!zkPounce(p, z, O, night)) zkWindUp(p, z, O, 0); }
+  if (O.wu && W.t >= O.wu.t) { const w = O.wu; O.wu = null; objChanged(); if (!O.dg && (O.kf | 0) === w.f && !(O.stg > W.t)) { const f0 = z.face; z.face = w.a; if (w.f === 0) zkClawSwing(p, z, O, C, dmg, night); else zkLmb(p, z, O, dmg, night, true); z.face = f0; } }
+  zkPounceTick(p, z, O, dmg, night); zkDiveTick(p, z, O, dmg);
   const live = q => !q.gone && !q.dead && !q.zk, sz = q => q.z != null ? q.z : pZ(q);
   // (round 65) 隐身: a hit shows it (hurtZombie clears z.ck) and ends it; 腐沼 hurts whoever stands in it
   if ((O.kf | 0) === 2 && !O.dg && W.t - (O.hitT || -99) > 1.5 && W.t - (O.atkT || -99) > 1.5) { if (!(O.ck > W.t)) objChanged(); O.ck = W.t + 0.4; O.ckOn = 1; z.ck = 1; } /* (round 72) 毒蛇: still for 1.5 s (no biting, not hit) → it melts into the ground */
@@ -398,10 +428,10 @@ function zkTick(dt) {
     const ex = best ? best.x : z.x + ca * S.R, ey = best ? best.y : z.y + sa * S.R; emit({ k: 'kchain', x: r2(z.x), y: r2(z.y), z: r2(z.z + 1.4), x2: r2(ex), y2: r2(ey), z2: r2(best ? sz(best) + 1 : z.z + 1.2), h: best ? 1 : 0 });
     if (best) { const dm = (S.dmg + S.dmgN * zkLv()) * (W.D.dmg || 1);
       if (inMech(best)) { zkHit(best, dm, z, -ca * 4, -sa * 4, false); mechCC(best, 'stg', 1.5); mechCC(best, 'slw', 3); }
-      else { if (best.ride && groundVeh(best) && !airborne(best)) { best.ride = false; best.pass = -1; for (const q of W.p) if (q.pass === best.i) q.pass = -1; }
+      else { if (best.ride && groundVeh(best) && !airborne(best) && !(best._offT > W.t - VS.zk.chase.offProt)) { best._offT = W.t; best.ride = false; best.pass = -1; for (const q of W.p) if (q.pass === best.i) q.pass = -1; }
         let tx = z.x + ca * 1.8, ty = z.y + sa * 1.8; if (!standable(Math.floor(tx), Math.floor(ty), z.L, 'p')) { tx = z.x + ca * 1.1; ty = z.y + sa * 1.1; }
         if (standable(Math.floor(tx), Math.floor(ty), z.L, 'p') && inAirZ(best) == null) { best.x = tx; best.y = ty; best.L = z.L; best.z = surfZ(tx, ty, z.L); best.vx = best.vy = 0; best._tpT = W.t + 0.4; emit({ k: 'tp', p: best.i, x: r2(tx), y: r2(ty), l: z.L }); }
-        hurtPlayer(best, dm, z); emit({ k: 'deny', p: best.i, why: '被尸王的尸链勾住拽了过去！' }); }
+        hurtPlayer(best, dm, z); zkChaseHit(best); emit({ k: 'deny', p: best.i, why: '被尸王的尸链勾住拽了过去！' }); }
       emit({ k: 'sfx', n: 'smash', x: best.x, y: best.y }); O.st.hits++; } }
   // 狂奔冲锋: the first survivor it runs into; wooden walls in the way break
   if (O.chg) { if (W.t >= O.chg.t || O.chg.hit) O.chg = null; else {
@@ -431,7 +461,7 @@ function vsDown(p, src) {
   modeSay(p.name + ' 被击倒了（' + O.downs + '/' + VS.zk.downs + '）—— ' + VS.zk.back + ' 秒后满血回到据点', '#ff6b5a', true);
 }
 // the king's own numbers on hits it takes (hurtZombie): mechs hurt it less, daylight more
-const zkTaken = (z, p) => (VS.zk.forms[(W.obj && W.obj.kf) | 0] || VS.zk.forms[0]).taken * (p && p.i != null && inMech(p) ? VS.zk.mechTaken : 1) * (W.phase === 'day' ? VS.zk.dayTaken : 1) * (W.obj && W.obj.shd > W.t ? VS.zk.sk[6].k : 1); /* (round 65) 尸王护盾 */
+const zkTaken = (z, p) => (VS.zk.forms[(W.obj && W.obj.kf) | 0] || VS.zk.forms[0]).taken * (p && p.i != null && inMech(p) ? VS.zk.mechTaken : 1) * (W.phase === 'day' ? VS.zk.dayTaken : 1) * (W.obj && W.obj.shd > W.t ? VS.zk.sk[6].k : 1) /* (round 65) 尸王护盾 */ * (W.obj && W.obj.stg > W.t ? VS.zk.chase.stgTaken : 1); /* (round 76) staggered */
 
 /* ================= 废城决斗 ================= */
 // (round 64) you start with a pistol, a knife, a bike and a medkit and search for the rest (3× faster than 尸城求生). Gear has tiers: the better guns,

@@ -261,7 +261,7 @@ function aiKing(p, A, dt) {
   aiKingForm(p, A, s, d, sees, night); const f = O.kf | 0;
   if (sees && A.seen > K.react) { /* (round 72) this form's attack: claws (+ 尸气刃) / bites / fangs up close, the tongue at range, the dive from the air */
     const a = Math.atan2(s.y - z.y, s.x - z.x) + (AIR() - 0.5) * K.err, rng = f === 0 ? Math.max((night ? VS.zk.blade.RN : VS.zk.blade.R) - 0.5, W.t >= (O.lsC || 0) ? VS.zk.leap.R : 0) : f === 1 ? VS.zk.bite.reach + 0.6 : f === 2 ? (W.t >= (O.lsC || 0) ? VS.zk.fang.R : VS.zk.fang.reach + 0.4) /* (round 75) 跃斩 12 / 窜咬 6 */ : f === 3 ? VS.zk.sk[2].R - 2 : VS.zk.dive.R + 1;
-    if (d < rng && !(f === 3 && !night && s.hp > s.maxHp * 0.5)) { p.aim = a; p.aimPt = { x: s.x, y: s.y, z: aiZ(s) }; I.fire = f !== 0 || d < VS.zk.claw.reach + 0.8 || W.t >= (O.bc || 0) || (d < VS.zk.leap.R && W.t >= (O.lsC || 0)) ? 1 : 0; /* (round 74) 跃斩 */ } } /* by day it doesn't reel you in with the tongue until you're hurt */
+    if (d < rng && !(f === 3 && !night && s.hp > s.maxHp * 0.5)) { const lead = f === 0 ? VS.zk.leap.crouch + VS.zk.leap.T : f === 2 ? VS.zk.fang.crouch + VS.zk.fang.T : f === 4 ? VS.zk.dive.fall : 0, sk = 0.5 + AIR() * 0.6; /* (round 76) the pounces and the dive land where it aimed: aim where you'll be (not perfectly) */ p.aim = a; p.aimPt = { x: s.x + (s.vx || 0) * lead * sk, y: s.y + (s.vy || 0) * lead * sk, z: aiZ(s) }; I.fire = f !== 0 || d < VS.zk.claw.reach + 0.8 || W.t >= (O.bc || 0) || (d < VS.zk.leap.R && W.t >= (O.lsC || 0)) ? 1 : 0; /* (round 74) 跃斩 */ } } /* by day it doesn't reel you in with the tongue until you're hurt */
   if (A.flee > W.t && !s.dead) { const ax = z.x - s.x, ay = z.y - s.y, dd = Math.hypot(ax, ay) || 1; aiStep(p, ax / dd, ay / dd); if (!I.fire) p.aim = Math.atan2(p.inp.my, p.inp.mx); return; }
   if (sees && d < 1.6) { if (!I.fire) p.aim = Math.atan2(s.y - z.y, s.x - z.x); return; }
   if (!night && sees && s.hp > s.maxHp * 0.5 && d < 9) { const ax = z.x - s.x, ay = z.y - s.y, dd = Math.hypot(ax, ay) || 1; aiStep(p, ax / dd, ay / dd); return; } /* by day: harass from blade range, close in once it's hurt */
@@ -302,8 +302,12 @@ function aiKingSkills(p, A, z, s, d, sees, night) {
 }
 
 // every sim step, before the players move
+// (round 76) the computer survivor sees a pounce / dive marked on the ground under it (after its reaction time) and steers out of it, across the king's line
+function aiDodgeTell(p, A) { const O = W.obj || {}, J = O.pj || O.dv, z = zkKing(); if (!J || !z || p.dead) { A.tellT = 0; A.dodgeS = 0; return; } const r = O.pj ? (O.pj.f === 2 ? VS.zk.fang.r : VS.zk.leap.r) : VS.zk.dive.r, tl = Math.max(0, (O.pj ? O.pj.t2 : J.t) - W.t), dx = p.x + (p.vx || 0) * tl - J.x, dy = p.y + (p.vy || 0) * tl - J.y, d = Math.hypot(dx, dy); /* where it'll be when it lands */
+  if (d > r + 1.5) return; if (!A.tellT) A.tellT = W.t; if (W.t - A.tellT < aiK().react * 0.8) return;
+  const ka = Math.atan2(p.y - z.y, p.x - z.x), side = (A.dodgeS = A.dodgeS || (AIR() < 0.5 ? -1 : 1)), ux = Math.cos(ka + side * 1.3), uy = Math.sin(ka + side * 1.3); p.inp.mx = ux; p.inp.my = uy; }
 function aiTick(dt) {
   if (!aiOn() || W.over) return;
   for (const p of W.p) { if (!p.ai) continue; const A = p._ai || (p._ai = { bad: new Set(), mem: null, path: null }); if (p.i === W.ai) W.aiS = A;
-    if (W.vs === 'zk' && p.zk) aiKing(p, A, dt); else aiFighter(p, A, dt); } /* (tests can make both sides the computer) */
+    if (W.vs === 'zk' && p.zk) aiKing(p, A, dt); else { aiFighter(p, A, dt); if (W.vs === 'zk') aiDodgeTell(p, A); } } /* (tests can make both sides the computer) */
 }

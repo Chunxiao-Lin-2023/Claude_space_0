@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
     // speed: a survivor on foot can't outrun it
     K.inp = { mx: 1, my: 0, fire: 0 }; for (let k = 0; k < 60; k++) kingMove(K, 1 / 60); out.spd = +(K.vx).toFixed(2); K.inp = { mx: 0, my: 0, fire: 0 }; put(K, P[0] + 0.5, P[1] + 0.5);
     // claw reach 2.4 on foot
-    const claw = () => { K.aim = Math.atan2(S.y - K.y, S.x - K.x); K.inp = { mx: 0, my: 0, fire: 1 }; O.kc = 0; O.kst = 0; simStep(1 / 60); K.inp.fire = 0; put(K, P[0] + 0.5, P[1] + 0.5); };
+    const claw = () => { K.aim = Math.atan2(S.y - K.y, S.x - K.x); K.inp = { mx: 0, my: 0, fire: 1 }; O.kc = 0; O.kst = 0; O.kr = 0; O.wu = null; O.pj = null; O.stg = 0; O.bc = W.t + 99; simStep(1 / 60); K.inp.fire = 0; for (let k = 0; k < 18; k++) { put(K, P[0] + 0.5, P[1] + 0.5); simStep(1 / 60); } put(K, P[0] + 0.5, P[1] + 0.5); }; /* (round 76) the claw winds up 0.25 s first */
     S.hp = S.maxHp; claw(); out.footHit = +(S.maxHp - S.hp).toFixed(1); put(S, P[0] + 2.5, P[1] + 0.5);
     // a motorbike: every 3rd hit throws them off
     S.hp = S.maxHp; S.vehs = 0xfe; S.veh = 2; S.ride = true; S.mform = 0; O.kn = 0; let off = -1; for (let n = 1; n <= 3; n++) { claw(); put(S, P[0] + 2.5, P[1] + 0.5); if (!S.ride && off < 0) off = n; S.hp = S.maxHp; } out.offAt = off;
@@ -29,13 +29,13 @@ const { chromium } = require('playwright');
     O.zq = 200; O.ce = [0, 0, 0, 0, 0]; K.aimPt = { x: P[0] + 14.5, y: P[1] + 0.5, z: P[2] * FH }; K.aim = 0; zkSkill(0, 'down'); for (let k = 0; k < 5; k++) simStep(1 / 60);
     const mine = W.zs.filter(z => z.kmin); out.summon = { n: mine.length, far: mine.filter(z => Math.hypot(z.x - (P[0] + 14.5), z.y - (P[1] + 0.5)) < 4).length };
     // (round 65) 尸气刃: a claw swing at someone 8 cells off still hurts them
-    O.kf = 0; K.kf = 0; /* (round 72) the claw and its 尸气刃 are the 尸王 form's */ W.zs = W.zs.filter(z => z === zk); put(K, P[0] + 0.5, P[1] + 0.5); put(S, P[0] + 8.5, P[1] + 0.5); S.ride = false; S.hp = S.maxHp; O.bc = 0; K.aim = 0; K.inp = { mx: 0, my: 0, fire: 1 }; O.kc = 0; simStep(1 / 60); K.inp.fire = 0;
+    O.kf = 0; K.kf = 0; /* (round 72) the claw and its 尸气刃 are the 尸王 form's */ W.zs = W.zs.filter(z => z === zk); put(K, P[0] + 0.5, P[1] + 0.5); put(S, P[0] + 8.5, P[1] + 0.5); S.ride = false; S.hp = S.maxHp; O.bc = 0; O.kr = 0; O.wu = null; O.pj = null; O.stg = 0; O.lsC = W.t + 99; /* (round 76) no 跃斩 at someone 8 away: a plain swing */ K.aim = 0; K.inp = { mx: 0, my: 0, fire: 1 }; O.kc = 0; simStep(1 / 60); K.inp.fire = 0;
     for (let k = 0; k < 60; k++) { put(K, P[0] + 0.5, P[1] + 0.5); put(S, P[0] + 8.5, P[1] + 0.5); simStep(1 / 60); } out.blade = Math.round(S.maxHp - S.hp);
     // 尸链: a motorbike rider 14 away is dragged to the king and off the bike
     S.hp = S.maxHp; S.veh = 2; S.ride = true; put(S, P[0] + 14.5, P[1] + 0.5); O.ce = [0, 0, 0, 0, 0]; K.aimPt = { x: S.x, y: S.y, z: P[2] * FH }; zkSkill(2, 'down');
     for (let k = 0; k < 40; k++) { put(K, P[0] + 0.5, P[1] + 0.5); simStep(1 / 60); } out.hook = { d: +Math.hypot(S.x - K.x, S.y - K.y).toFixed(1), off: !S.ride, hit: Math.round(S.maxHp - S.hp) };
     // 狂奔冲锋: much faster than a motorbike; runs into a rider 12 away, throws them off
-    S.hp = S.maxHp; S.veh = 2; S.ride = true; put(S, P[0] + 12.5, P[1] + 0.5); O.ce = [0, 0, 0, 0, 0]; put(K, P[0] + 0.5, P[1] + 0.5); K.aimPt = { x: S.x, y: S.y, z: P[2] * FH }; K.inp = { mx: 0, my: 0, fire: 0 }; zkSkill(3, 'down'); const x0 = K.x; let tHit = -1;
+    S.hp = S.maxHp; S.veh = 2; S.ride = true; S._offT = -99; /* (round 76) the tongue just threw them off: clear the 4 s protection */ put(S, P[0] + 12.5, P[1] + 0.5); O.ce = [0, 0, 0, 0, 0]; put(K, P[0] + 0.5, P[1] + 0.5); K.aimPt = { x: S.x, y: S.y, z: P[2] * FH }; K.inp = { mx: 0, my: 0, fire: 0 }; zkSkill(3, 'down'); const x0 = K.x; let tHit = -1;
     for (let k = 0; k < 150; k++) { kingMove(K, 1 / 60); simStep(1 / 60); put(S, P[0] + 12.5, P[1] + 0.5); if (tHit < 0 && S.hp < S.maxHp) tHit = k / 60; }
     out.chg = { tHit: +tHit.toFixed(2), off: !S.ride, hit: Math.round(S.maxHp - S.hp), spd: VS.zk.sk[3].spd, moto: +(BAL.pSpeed * VEH[2].spd).toFixed(1) };
     // 追猎尸犬: runs down a survivor 15 away by itself
@@ -55,7 +55,7 @@ const { chromium } = require('playwright');
     return out;
   });
   check('the king outruns a survivor on foot (4.4)', r.spd > 4.6, JSON.stringify(r));
-  check('the claw reaches 2 cells on foot and throws a motorbike rider off on the 3rd hit', r.footHit > 20 && r.offAt === 3, JSON.stringify(r));
+  check('the claw reaches 2 cells on foot; a plain claw no longer throws a motorbike rider off (round 76: only the gap-closers do)', r.footHit > 20 && r.offAt === -1, JSON.stringify(r));
   check('the claw gets 60% through an armoured car; tears a mech hull ×2.5', r.carHit >= 0.55 * r.footHit && r.mechHull >= 50, JSON.stringify(r));
   check('尸群 comes up where the king aims, 14 cells away', r.summon.n >= 6 && r.summon.far >= 4, JSON.stringify(r.summon));
   check('尸气刃: a claw swing hurts someone 8 cells away', r.blade > 10, JSON.stringify(r));

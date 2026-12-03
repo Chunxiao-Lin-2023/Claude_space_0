@@ -314,7 +314,7 @@ function kfMk4() {
 }
 function kfTick4(z, g, dt, C) {
   const U = g.userData, B = U.B, { amp, t } = C, sw = C.swing, fr = 5 + amp * 2.2, fl = Math.sin(t * fr), fl2 = Math.sin(t * fr - 0.7);
-  for (const Wg of U.wings) { const s = Wg.z; Wg.sh.rotation.set(-s * ((fl * 0.6 + 0.3) * (1 - sw) + sw * 1.0), -s * (sw * 0.8 - 0.05), -0.08 + sw * 0.3); Wg.hand.rotation.set(-s * fl2 * 0.45 * (1 - sw), s * sw * 0.4, 0); }
+  for (const Wg of U.wings) { const s = Wg.z; if (C.stg) { Wg.sh.rotation.set(s * 0.9, 0.3 * s, -0.4); Wg.hand.rotation.set(s * 1.2, 0, 0); continue; } /* (round 76) shot down: wings crumpled */ Wg.sh.rotation.set(-s * ((fl * 0.6 + 0.3) * (1 - sw) + sw * 1.0), -s * (sw * 0.8 - 0.05), -0.08 + sw * 0.3); Wg.hand.rotation.set(-s * fl2 * 0.45 * (1 - sw), s * sw * 0.4, 0); }
   U.rig.position.y = fl * 0.07; U.rig.rotation.z = -clamp(amp * 0.12, 0, 0.25) - sw * 0.45;
   for (const [n, h, k] of [[B.n0, B.h0, 0], [B.n1, B.h1, 1], [B.n2, B.h2, 2]]) { bxR(n, Math.sin(t * 1.7 + k * 2) * 0.12, Math.sin(t * 1.1 + k * 2.4) * 0.18, Math.sin(t * 1.4 + k) * 0.08 - sw * 0.3); bxR(h, 0, 0, Math.sin(t * 2.3 + k) * 0.08 + sw * 0.2); }
   U.crests.forEach((c, i) => { const k = 1 + Math.sin(W.t * 12 + i * 2) * 0.1 + sw * 0.3; c.scale.set(1, k, 1); });
@@ -346,14 +346,28 @@ function drawKing(z, corpse, dt) {
   const R = KF.forms[f], g = R.userData.g, kp = W.p[W.kp] || {};
   if (z._f == null) { z._f = z.face || 0; z._px = z.x; z._py = z.y; z._spd = 0; }
   const sp = dt > 0 ? Math.min(14, Math.hypot(z.x - z._px, z.y - z._py) / dt) : 0; z._px = z.x; z._py = z.y; z._spd = lerp(z._spd, sp, Math.min(1, dt * 8)); z._f = angLerp(z._f, z.face || 0, Math.min(1, dt * 10));
-  const atk = z.atk > 0 ? clamp(z.atk / 0.45, 0, 1) : 0, Lp = VS.zk.leap;
+  let atk = z.atk > 0 ? clamp(z.atk / 0.45, 0, 1) : 0; const Lp = VS.zk.leap;
+  if (O.wu && O.wu.t > W.t && (O.wu.f | 0) === f) atk = 1 - (f === 0 ? 0.3 : 0.35) * clamp(1 - (O.wu.t - W.t) / (O.wu.w || 0.2), 0, 1); /* (round 76) winding up: the arm rises (or the head draws back) before the hit lands */
   const C = { amp: clamp(z._spd / 4, 0, 1.4), t: W.t, atk, u: 1 - atk, swing: Math.sin((1 - atk) * Math.PI) * (atk > 0 ? 1 : 0), chg: !!kp.kChg, night: W.phase === 'night',
-    roar: (() => { if (O.shd !== KF.shd) { if (O.shd > W.t) KF.roarT = W.t; KF.shd = O.shd; } const r = W.t - (KF.roarT || -9); return r < 1.4 ? Math.sin(r / 1.4 * Math.PI) : 0; })(), leap: O.ls && O.ls > W.t ? 1 - (O.ls - W.t) / Lp.T : 0 };
+    roar: (() => { if (O.shd !== KF.shd) { if (O.shd > W.t) KF.roarT = W.t; KF.shd = O.shd; } const r = W.t - (KF.roarT || -9); return r < 1.4 ? Math.sin(r / 1.4 * Math.PI) : 0; })(), leap: O.pj && O.pj.f === 0 && f === 0 ? (W.t < O.pj.t1 ? 0.25 * clamp(1 - (O.pj.t1 - W.t) / Lp.crouch, 0, 1) : 0.25 + 0.75 * clamp((W.t - O.pj.t1) / Lp.T, 0, 1)) : 0, stg: O.stg > W.t }; /* (round 76) crouch, then the air */
   KF.g.visible = true; KF.g.position.set(z.x, z.z, z.y); R.rotation.set(0, -z._f, 0);
   const cl = (z.ck || z.ckF) ? (mine ? 0.35 : 0.12) : 1; kfSetAlpha(R.userData, cl); /* cloaked: faint on your own screen, a shimmer on theirs (beyond 5 cells it isn't drawn at all — vsReveal / zSeen) */
   const pf = W.t - KF.puffT, s0 = KF_SCALE[f] * (pf < 0.25 ? 0.6 + pf * 1.6 : 1) * (z.hitT > 0 ? 1.04 : 1); R.scale.setScalar(s0);
   KF_TICK[f](z, g, dt, C);
+  R.rotation.x = C.stg ? Math.sin(W.t * 11) * 0.1 : 0; R.rotation.z = C.stg ? Math.sin(W.t * 7) * 0.06 : 0; /* (round 76) staggered: it reels */
+  kfCdTag(z, f, mine, cl);
   KF.ring.visible = f !== 4; KF.ring.material.opacity = (O.shd > W.t ? 0.5 : 0.14 + 0.06 * Math.sin(W.t * 4)) * cl; KF.ring.scale.setScalar((f === 0 ? 1.5 : f === 3 ? 1.1 : 0.95) * (O.shd > W.t ? 1.5 + 0.1 * Math.sin(W.t * 9) : 1)); KF.ring.position.y = 0.05;
   KF.shadow.visible = f === 4; if (f === 4) { KF.shadow.position.y = -(z.z - surfZ(z.x, z.y, z.L)) + 0.05; KF.shadow.material.opacity = 0.3 * cl; KF.shadow.scale.setScalar(1.3); }
 }
-function kingSweep() { if (KF.g && W && !(W.t - (KF.seen || -99) < 0.15)) KF.g.visible = false; }
+/* (round 76) over the king on the survivors' screens: is this form's gap-closer ready? (跃斩 / 冲锋 / 窜咬 / 毒舌 / 俯冲) */
+const KF_CD = [['跃斩', O => O.lsC], ['冲锋', O => O.ce && O.ce[3]], ['窜咬', O => O.lsC], ['毒舌', O => O.tgC], ['俯冲', O => O.dvC]];
+function kfCdTag(z, f, mine, cl) {
+  let el = KF.tag; if (!el) { el = KF.tag = document.createElement('div'); el.id = 'kCdTag'; el.style.cssText = 'position:fixed;pointer-events:none;z-index:6;transform:translate(-50%,-100%);font:700 12px/1.2 system-ui,sans-serif;padding:2px 7px;border-radius:9px;white-space:nowrap;text-shadow:0 1px 2px #000'; document.body.appendChild(el); setInterval(() => { if (performance.now() - (KF.tagSeen || 0) > 300) el.style.display = 'none'; }, 250); } /* off the screen or out of the game: gone */
+  const O = W.obj || {}; if (mine || cl < 1 || z.hidden || !KF.g.visible) { el.style.display = 'none'; return; }
+  const [n, get] = KF_CD[f], t = (get(O) || 0) - W.t, [sx, sy] = w2s(z.x, z.y, z.z + (VS.zk.forms[f].h || 1.5) * (KF_SCALE[f] || 1) + 0.4); KF.tagSeen = performance.now();
+  if (!(sx > -50 && sx < VW + 50 && sy > -50 && sy < VH + 50)) { el.style.display = 'none'; return; }
+  const st = O.stg > W.t ? '破绽 ×1.5' : t > 0.05 ? n + ' ' + t.toFixed(1) + 's' : n + ' 就绪';
+  el.style.display = 'block'; el.style.left = sx + 'px'; el.style.top = sy + 'px'; el.textContent = st;
+  el.style.background = O.stg > W.t ? 'rgba(255,211,106,.85)' : t > 0.05 ? 'rgba(40,36,52,.75)' : 'rgba(190,60,240,.85)'; el.style.color = O.stg > W.t ? '#2a1a00' : '#fff';
+}
+function kingSweep() { if (KF.g && W && !(W.t - (KF.seen || -99) < 0.15)) { KF.g.visible = false; if (KF.tag) KF.tag.style.display = 'none'; } }
