@@ -1391,3 +1391,10 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
 - A yellow mark shows (for the king, by day, underground, not possessing, with a trap to spare) on what a trap would go into right now.
 - `ktip` events to the king: placed (with how many are left today), went off, opened before it was armed (no effect; `dTr` given back).
 - Test: `round81b.js`.
+
+## Round 81c — trap charges, live at once, take-back, snapping
+- (The user: more traps — 10 to start, one back every 30 s; predicting is hard, so live at once; picking one again cancels it; make picking a trap target or a zombie to possess easy, snap like a cursor.)
+- `VS.zk.day.trap`: per-day 5 (first day 3) → charges `O.trC` max 10, +1 every 30 s (`O.trR`, ticked in `zkDayTick`), full again at dawn; live at once 3 → 6; arming 5 s → 0.
+- `dtrap` on a thing that already holds a trap takes it back and returns the charge.
+- Snapping: trap target from the cursor 2.5 → 4.5, from the soul 3.5 → 6 (touch); `zkPosAt` for 附身 from the cursor 4 → 7, from the soul 10 (touch). The king sees a yellow mark on the trap target (red when picking it takes a trap back) and a purple ring on who 附身 would take.
+- The bar shows `charges/10 · seconds to the next · N 个在埋`.

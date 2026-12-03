@@ -1,4 +1,4 @@
-// Round 81b: the 尸王's day traps — placing one with the mouse (right click on the thing under the cursor), on touch (the thing nearest the soul),
+// Round 81b / 81c (10 charges, one back every 30 s, live at once, pick again to take back, snapping for traps and 附身): the 尸王's day traps — placing one with the mouse (right click on the thing under the cursor), on touch (the thing nearest the soul),
 // the king is told when one goes down / goes off / is wasted, and one opened before it is armed is given back.
 const { chromium } = require('playwright');
 (async () => {
@@ -14,14 +14,21 @@ const { chromium } = require('playwright');
   await p.waitForTimeout(2500);
   const scr = await p.evaluate(() => w2s(cx_(__ti) + 0.5, cy_(__ti) + 0.5, cl_(__ti) * FH + 0.6));
   await p.mouse.move(scr[0], scr[1]); await p.waitForTimeout(800); await p.mouse.down({ button: 'right' }); await p.waitForTimeout(80); await p.mouse.up({ button: 'right' }); await p.waitForTimeout(1200);
-  const a = await p.evaluate(() => ({ traps: W.obj.traps.map(t => t.i), dTr: W.obj.dTr, tips: __KT.slice() }));
-  check('a right click puts a trap in the thing under the cursor, and the king is told', a.traps[0] === r0.i && a.dTr === 1 && a.tips.some(t => t.includes('陷阱布下了')), JSON.stringify(a));
-  const b2 = await p.evaluate(() => { STATE.paused = true; const S = W.p[1], i = __ti; const fired = zkTrapFire(S, i); return { fired, dTr: W.obj.dTr, left: W.obj.traps.length, tip: __KT.slice(-1)[0] }; });
-  check('opened before it was armed: nothing happens, the trap is given back (and the king told)', !b2.fired && b2.dTr === 0 && b2.left === 0 && String(b2.tip).includes('返还'), JSON.stringify(b2));
-  const c2 = await p.evaluate(() => { const K = W.p[0], S = W.p[1], i = near(S.x, S.y, __ti); W.srch.add(__ti); INP.touch = true; INP.mouseT = 0; K.x = cx_(i) + 1.5; K.y = cy_(i) + 0.5; K.aimPt = { x: K.x + 30, y: K.y }; const pick = zkTrapAt(K); zkAct(K, { s: 'dtrap', i: pick });
-    W.t = W.obj.traps[0].at + 0.5; const fired = zkTrapFire(S, pick); INP.touch = false; return { pick, i, fired, grab: S._grabT > W.t, tips: __KT.slice(-2) }; });
-  check('on touch the trap goes into the thing nearest the soul (not where the aim points)', c2.pick === c2.i, JSON.stringify(c2));
-  check('armed: it grabs the survivor and the king is told', c2.fired && c2.grab && c2.tips.some(t => t.includes('抓住了')), JSON.stringify(c2));
+  const a = await p.evaluate(() => ({ traps: W.obj.traps.map(t => t.i), trC: W.obj.trC, tips: __KT.slice() }));
+  check('a right click puts a trap in the thing under the cursor, and the king is told', a.traps[0] === r0.i && a.tips.some(t => t.includes('陷阱布下了')), JSON.stringify(a));
+  const b2 = await p.evaluate(() => { STATE.paused = true; const K = W.p[0], S = W.p[1], O = W.obj, i = __ti, out = { c0: O.trC };
+    zkAct(K, { s: 'dtrap', i }); out.cancel = { left: O.traps.length, c: O.trC, tip: __KT.slice(-1)[0] };       // picked again: taken back
+    zkAct(K, { s: 'dtrap', i }); out.fired = zkTrapFire(S, i); out.grab = S._grabT > W.t; out.tip = __KT.slice(-2).join(' | ');   // live at once
+    out.c1 = O.trC; out.trR = +(O.trR - W.t).toFixed(1); for (let k = 0; k < 60 * 31; k++) simStep(1 / 60); out.c2 = O.trC;
+    // 附身: the cursor 6 cells from a 强化 zombie still takes it
+    const z = spawnZombie('walker', 0); z.x = K.x + 6; z.y = K.y; z.L = 0; z.z = surfZ(z.x, z.y, 0); z.evB = 1; zEvSet(z, 1); K.aimPt = { x: K.x, y: K.y }; INP.mouseT = performance.now(); out.pos = zkPosAt(K) === z;
+    return out; });
+  check('10 charges; picking a trapped thing again takes the trap back (charge returned)', b2.c0 === 9 && b2.cancel.left === 0 && b2.cancel.c === 10 && String(b2.cancel.tip).includes('收回'), JSON.stringify(b2));
+  check('a trap is live at once: opening it straight away grabs the survivor', b2.fired && b2.grab && b2.tip.includes('抓住了'), JSON.stringify(b2));
+  check('a used charge comes back after 30 s', b2.c1 === 9 && b2.trR > 29 && b2.c2 === 10, JSON.stringify(b2));
+  check('附身 snaps to a 强化 zombie 6 cells from the cursor', b2.pos, JSON.stringify(b2));
+  const c2 = await p.evaluate(() => { const K = W.p[0], S = W.p[1], i = near(S.x, S.y, __ti); W.srch.add(__ti); INP.touch = true; INP.mouseT = 0; K.x = cx_(i) + 4.5; K.y = cy_(i) + 0.5; K.aimPt = { x: K.x + 30, y: K.y }; const pick = zkTrapAt(K); INP.touch = false; return { pick, i }; });
+  check('on touch the trap goes into the thing nearest the soul (within 6, not where the aim points)', c2.pick === c2.i, JSON.stringify(c2));
   check('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(ok ? 'ALL PASS' : 'SOME FAILED'); await b.close(); process.exit(ok ? 0 : 1);
 })();

@@ -40,7 +40,7 @@ const { chromium } = require('playwright');
     // move while held: no
     S.inp = { mx: 1, my: 0, fire: 0 }; const sx = S.x; for (let k = 0; k < 30; k++) simStep(1 / 60); out.trap.moved = +(S.x - sx).toFixed(2); S.inp = { mx: 0, my: 0, fire: 0 };
     // day 2: surface, possess
-    W.night = 1; O.dS = 0; O.dTr = 0; O.dSu = 0; S._grabT = 0; zkAct(K, { s: 'dsurf' }); out.surf = { suT: +(O.suT - W.t).toFixed(1), hidden: z.hidden, lat: zkLat() }; O.suT = W.t + 0.05; step(10); out.surf.back = { lat: zkLat(), hidden: z.hidden };
+    W.night = 1; O.dS = 0; O.trC = VS.zk.day.trap.max; O.dSu = 0; S._grabT = 0; zkAct(K, { s: 'dsurf' }); out.surf = { suT: +(O.suT - W.t).toFixed(1), hidden: z.hidden, lat: zkLat() }; O.suT = W.t + 0.05; step(10); out.surf.back = { lat: zkLat(), hidden: z.hidden };
     const m = W.zs.find(q => q.kmin && q.hp > 0 && !q.guard); const ev0 = m.ev; zkAct(K, { s: 'dpos', id: m.id }); step(2); out.pos = { pos: O.pos === m.id, ev: m.ev - ev0, sk: O.posSk };
     O.posSk = 6; for (const q of W.zs) q.kbT = 0; zkAct(K, { s: 'dsk', x: m.x, y: m.y, a: 0 }); out.pos.rage = W.zs.filter(q => q.kbT > W.t).length; out.pos.cd = +(O.posSkT - W.t).toFixed(1);
     hurtZombie(m, 1e6, S); step(2); out.pos.after = { pos: O.pos || 0, cd: +((O.posCd || 0) - W.t).toFixed(1) };
@@ -59,7 +59,7 @@ const { chromium } = require('playwright');
   check('possessing a 强化 zombie: +1 stage, a random weakened skill (狂化 here enrages those near it, 6 s cooldown); when it dies, 10 s before the next', d.pos.pos && d.pos.ev === 1 && d.pos.sk >= 0 && d.pos.rage > 0 && d.pos.cd === 6 && d.pos.after.pos === 0 && d.pos.after.cd > 9, JSON.stringify(d.pos));
   check('night: out of the ground; a summon is bigger and 强化 II; the body is slower to strike (claw 0.9 s, leap 3 s, recover 1.6 s, night claws ×1.0; summon every 9 s)', d.night.lat === 0 && !d.night.hidden && d.night.wave >= 8 && d.night.ev.every(e => e >= 2) && d.night.cd.claw === 0.9 && d.night.cd.leap === 3 && d.night.cd.recover === 1.6 && d.night.cd.nightClaw === 1 && d.night.cd.sum === 9, JSON.stringify(d.night));
   // 3. the computer king uses the day kit
-  const ai = await p.evaluate(() => { window.aiTick = window.__ai0; startSoloVs('zk', 'desert', 1, 5); STATE.paused = true; W.night = 1; W.t = 200; const O = W.obj; for (let k = 0; k < 60 * 90; k++) simStep(1 / 60); return { pos: !!(O.pos || O.posCd), dS: O.dS || 0, dTr: O.dTr || 0, traps: (O.traps || []).length, kmin: W.zs.filter(q => q.kmin && q.hp > 0).length, lat: O.lat }; });
+  const ai = await p.evaluate(() => { window.aiTick = window.__ai0; startSoloVs('zk', 'desert', 1, 5); STATE.paused = true; W.night = 1; W.t = 200; const O = W.obj; for (let k = 0; k < 60 * 90; k++) simStep(1 / 60); return { pos: !!(O.pos || O.posCd), dS: O.dS || 0, dTr: VS.zk.day.trap.max - (O.trC | 0) + (O.traps || []).length, traps: (O.traps || []).length, kmin: W.zs.filter(q => q.kmin && q.hp > 0).length, lat: O.lat }; });
   check('the computer king by day drops waves and traps or possesses (traps need something to search nearby)', ai.dS > 0 && (ai.dTr > 0 || ai.pos), JSON.stringify(ai));
   check('no page errors', !errs.length, errs.slice(0, 3).join(' | '));
   console.log(ok ? 'ALL PASS' : 'SOME FAIL'); await b.close();
