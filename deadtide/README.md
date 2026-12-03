@@ -1417,3 +1417,9 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
 - Measured after (two runs, day 1): hp 90–100 at dusk, 21–35 kills, riding 50–70%, zombie within 3 cells ~8–13%, searching continues, gear score 4 → 9–13. Night 1 is still lost in 20–40 s (mostly bites from the king's night waves; the computer can't build walls) — left as a balance question.
 - Fixed: a trap's `at` was `r2(W.t + arm)`; with arm 0 the rounding could put it after `W.t`, so a trap opened at once counted as "opened before it was ready". Now 0 when there's no arming time.
 - Tests: `round83.js`; `round79.js` (trap now goes off at once), `round81b.js` (test reset), `soak69.js` (survivor kills count as shooting back).
+
+## Round 84 — the computer survivor hits short zombies
+- (The user: the computer survivor never hits the crawling zombies and wastes time on them.)
+- It aimed every zombie at `z.z + 0.9`; a crawler is 0.46 tall, a dog 0.66, a climber 0.84, so the shots (and the line-of-sight check) went over them. Now `aiZh(z)` = 0.55 × the zombie's own height (min 0.2), used for both, and the target gets the zombie's velocity for leading. A burrowed zombie (`z.bur`, crawler III digging) is no longer a target.
+- Measured, one zombie 9 cells off, normal: crawler not killed in 30 s → 0.5 s; dog 9.9 → 2–2.9 s; walker 6.6 → 0.5–1.2 s. `soak69` night: the survivor's kills 0–25 → 47 and it now takes the king to 79%.
+- Test: `round84.js`.

@@ -5306,7 +5306,7 @@ const ZT = {
   shade: { name: '隐身者', hp: 420, spd: 1.5, r: 0.35, h: 1.6, dmg: 12, bdmg: 10, cd: 0.9, sc: 1.55, look: 'walker', skin: '#50505e', elite: { k: 'cloak', cd: 6, col: '#c0c0e0', tip: '隐身摸到你身边偷袭，留意空气里的扭曲，附近炸一下就现形' } },
 };
 const ELITES = ['blinker', 'caller', 'warden', 'shade'];
-const BUILD_TAG = '第 83 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
+const BUILD_TAG = '第 84 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
 // aim assist (SET.assist): fire-button lock range (x weapon range), lock-on time before it fires, spread while auto-aimed, mouse/finger magnet
 const PORT = 1.25; // firing port: your own shots pass a wall / door you built if it is this close to you
 const ASSIST = [{ name: '关', range: 0, acq: 0, spread: 1, mag: 0 }, { name: '标准', range: 0.75, acq: 0.3, spread: 1.5, mag: 1 }, { name: '强', range: 1, acq: 0, spread: 1, mag: 1 }];
@@ -11186,6 +11186,7 @@ function aiStep(p, ux, uy) {
 
 /* ---------- seeing ---------- */
 const aiZ = q => (inAirZ(q) != null ? inAirZ(q) : q.z != null ? q.z : pZ(q));
+const aiZh = z => Math.max(0.2, (z.h || 1.6) * 0.55); /* (round 84) where on a zombie to aim: about the middle of its own height */
 function aiSeeP(p, q, R) {
   if (!q || q.dead || q.gone) return false; const d = Math.hypot(q.x - p.x, q.y - p.y); if (d > R) return false;
   if (W.vs === 'duel' && vsHidden(q, p)) return false;
@@ -11279,8 +11280,8 @@ function aiFighter(p, A, dt) {
       else { const d = Math.hypot(q.x - p.x, q.y - p.y), sp = Math.hypot(q.vx || 0, q.vy || 0); if ((!q.ride && sp > VS.see.stepV && d < VS.see.step) || (q.ride && sp > 0.5 && d < VS.see.eng)) A.mem = { x: q.x + (AIR() - 0.5) * 4, y: q.y + (AIR() - 0.5) * 4, L: null, t: W.t }; } } } /* (round 71) it hears running and engines too, like you do */
   else {
     const k = zkKing(); if (k && !k.hidden && !(k.ck && Math.hypot(k.x - p.x, k.y - p.y) > 5)) { const d = Math.hypot(k.x - p.x, k.y - p.y); if (d < K.vis && los(p.x, p.y, aiZ(p) + 1.35, k.x, k.y, k.z + 1.4)) { T = { x: k.x, y: k.y, z: k.z + 1.4, vx: W.p[W.kp].vx || 0, vy: W.p[W.kp].vy || 0, d, king: 1 }; A.mem = { x: k.x, y: k.y, L: k.L, t: W.t }; } }
-    if (!T || T.d > 14) { let bz = null, bd = 13; for (const z of W.zs) { if (z.hp <= 0 || z.sleep || z.ctl != null || z.hidden || ZT[z.k].fly && !(z.z - aiZ(p) < 4)) continue; const d = Math.hypot(z.x - p.x, z.y - p.y) - (z.kmin ? 2 : 0); if (d < bd && los(p.x, p.y, aiZ(p) + 1.35, z.x, z.y, z.z + 0.9)) { bd = d; bz = z; } }
-      if (bz && (!T || (bd < 6 && !(T.d < 10 && bd > 2.5)))) T = { x: bz.x, y: bz.y, z: bz.z + 0.9, vx: 0, vy: 0, d: Math.hypot(bz.x - p.x, bz.y - p.y), z0: bz }; }
+    if (!T || T.d > 14) { let bz = null, bd = 13; for (const z of W.zs) { if (z.hp <= 0 || z.sleep || z.ctl != null || z.hidden || z.bur || ZT[z.k].fly && !(z.z - aiZ(p) < 4)) continue; const d = Math.hypot(z.x - p.x, z.y - p.y) - (z.kmin ? 2 : 0); if (d < bd && los(p.x, p.y, aiZ(p) + 1.35, z.x, z.y, z.z + aiZh(z))) { bd = d; bz = z; } } /* (round 84) aim at the body's middle (a crawler is 0.46 tall: 0.9 went over it); skip one burrowed underground */
+      if (bz && (!T || (bd < 6 && !(T.d < 10 && bd > 2.5)))) T = { x: bz.x, y: bz.y, z: bz.z + aiZh(bz), vx: bz.vx || 0, vy: bz.vy || 0, d: Math.hypot(bz.x - p.x, bz.y - p.y), z0: bz }; }
   }
   A.see = !!T; A.seen = T ? (A.seen || 0) + dt : Math.max(0, (A.seen || 0) - dt * 2);
   if (T) { aiPickGun(p, A, T.d); aiShoot(p, A, T, dt); } else if ((A.idleW = (A.idleW || 0) - dt) <= 0) { A.idleW = 2; aiPickGun(p, A, 14); }
