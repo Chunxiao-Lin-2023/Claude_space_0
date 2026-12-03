@@ -411,7 +411,7 @@ body.nomo .breathe,body.nomo #vn .who img,body.nomo .pcard img,body.nomo .pslot 
 <div id="bt"></div>
 <div id="toast"></div>
 <script>
-const ART_NAMES=["adv0", "adv1", "adv10", "adv11", "adv12", "adv13", "adv14", "adv15", "adv16", "adv17", "adv18", "adv19", "adv2", "adv20", "adv21", "adv22", "adv23", "adv3", "adv4", "adv5", "adv6", "adv7", "adv8", "adv9", "baiyan_a", "baiyan_full", "baiyan_h", "baiyan_n", "baiyan_s", "baiyan_u", "c_anime1_n", "c_anime2_n", "c_anime3_n", "c_anime4_n", "c_anime5_n", "c_anime6_n", "c_anime7_n", "c_anime8_n", "c_bone_n", "c_catgirl_n", "c_catpink_n", "c_devil_n", "c_dino_n", "c_gasmask_n", "c_marigold_n", "c_mask_n", "c_pumpkin_n", "c_stitch_n", "c_teary_n", "c_violet_n", "feiye_a", "feiye_full", "feiye_full2", "feiye_h", "feiye_k", "feiye_n", "feiye_s", "feiye_u", "feiye_y", "fule_a", "fule_full", "fule_full2", "fule_h", "fule_k", "fule_n", "fule_s", "fule_u", "fule_y", "huxian_n", "jiaoling_a", "jiaoling_full", "jiaoling_full2", "jiaoling_h", "jiaoling_k", "jiaoling_n", "jiaoling_s", "jiaoling_u", "jiaoling_y", "lanjing_a", "lanjing_full", "lanjing_full2", "lanjing_h", "lanjing_k", "lanjing_n", "lanjing_s", "lanjing_u", "lanjing_y", "lizi_a", "lizi_full", "lizi_full2", "lizi_h", "lizi_k", "lizi_n", "lizi_s", "lizi_u", "lizi_y", "manao_a", "manao_full", "manao_full2", "manao_h", "manao_k", "manao_n", "manao_s", "manao_u", "manao_y", "moqiang_a", "moqiang_full", "moqiang_full2", "moqiang_h", "moqiang_k", "moqiang_n", "moqiang_s", "moqiang_u", "moqiang_y", "px0", "px1", "px10", "px11", "px12", "px13", "px14", "px15", "px16", "px17", "px2", "px3", "px4", "px5", "px6", "px7", "px8", "px9", "qingteng_a", "qingteng_full", "qingteng_full2", "qingteng_h", "qingteng_k", "qingteng_n", "qingteng_s", "qingteng_u", "qingteng_y", "rosalyn_a", "rosalyn_full", "rosalyn_full2", "rosalyn_h", "rosalyn_k", "rosalyn_n", "rosalyn_s", "rosalyn_u", "rosalyn_y", "shuangli_a", "shuangli_full", "shuangli_full2", "shuangli_h", "shuangli_k", "shuangli_n", "shuangli_s", "shuangli_u", "shuangli_y", "shudeng_a", "shudeng_full", "shudeng_full2", "shudeng_h", "shudeng_k", "shudeng_n", "shudeng_s", "shudeng_u", "shudeng_y", "tuling_a", "tuling_full", "tuling_full2", "tuling_h", "tuling_k", "tuling_n", "tuling_s", "tuling_u", "tuling_y", "xi_a", "xi_full", "xi_full2", "xi_h", "xi_k", "xi_n", "xi_s", "xi_u", "xi_y", "xuetuan_a", "xuetuan_full", "xuetuan_full2", "xuetuan_h", "xuetuan_k", "xuetuan_n", "xuetuan_s", "xuetuan_u", "xuetuan_y", "yanli_a", "yanli_full", "yanli_full2", "yanli_h", "yanli_k", "yanli_n", "yanli_s", "yanli_u", "yanli_y", "yeqiang_full", "yeqiang_n", "yeqiang_y", "yingkui_a", "yingkui_full", "yingkui_full2", "yingkui_h", "yingkui_k", "yingkui_n", "yingkui_s", "yingkui_u", "yingkui_y", "yongzhe_a", "yongzhe_h", "yongzhe_n", "yongzhe_u", "ziyuan_a", "ziyuan_full", "ziyuan_full2", "ziyuan_h", "ziyuan_k", "ziyuan_n", "ziyuan_s", "ziyuan_u", "ziyuan_y", "zongguan_a", "zongguan_h", "zongguan_n", "zongguan_u"];
+const ART_NAMES=["adv0", "adv1", "adv10", "adv11", "adv12", "adv13", "adv14", "adv15", "adv16", "adv17", "adv18", "adv19", "adv2", "adv20", "adv21", "adv22", "adv23", "adv3", "adv4", "adv5", "adv6", "adv7", "adv8", "adv9", "baiyan_a", "baiyan_full", "baiyan_h", "baiyan_n", "baiyan_s", "baiyan_u", "c_anime1_n", "c_anime2_n", "c_anime3_n", "c_anime4_n", "c_anime5_n", "c_anime6_n", "c_anime7_n", "c_anime8_n", "c_bone_n", "c_catgirl_n", "c_catpink_n", "c_devil_n", "c_dino_n", "c_gasmask_n", "c_marigold_n", "c_mask_n", "c_pumpkin_n", "c_stitch_n", "c_teary_n", "c_violet_n", "dainiang_a", "dainiang_full", "dainiang_full2", "dainiang_h", "dainiang_k", "dainiang_n", "dainiang_s", "dainiang_u", "dainiang_y", "feiluo_a", "feiluo_full", "feiluo_full2", "feiluo_h", "feiluo_k", "feiluo_n", "feiluo_s", "feiluo_u", "feiluo_y", "feiye_a", "feiye_full", "feiye_full2", "feiye_h", "feiye_k", "feiye_n", "feiye_s", "feiye_u", "feiye_y", "fule_a", "fule_full", "fule_full2", "fule_h", "fule_k", "fule_n", "fule_s", "fule_u", "fule_y", "huxian_n", "jiaoling_a", "jiaoling_full", "jiaoling_full2", "jiaoling_h", "jiaoling_k", "jiaoling_n", "jiaoling_s", "jiaoling_u", "jiaoling_y", "lanjing_a", "lanjing_full", "lanjing_full2", "lanjing_h", "lanjing_k", "lanjing_n", "lanjing_s", "lanjing_u", "lanjing_y", "lizi_a", "lizi_full", "lizi_full2", "lizi_h", "lizi_k", "lizi_n", "lizi_s", "lizi_u", "lizi_y", "manao_a", "manao_full", "manao_full2", "manao_h", "manao_k", "manao_n", "manao_s", "manao_u", "manao_y", "moqiang_a", "moqiang_full", "moqiang_full2", "moqiang_h", "moqiang_k", "moqiang_n", "moqiang_s", "moqiang_u", "moqiang_y", "px0", "px1", "px10", "px11", "px12", "px13", "px14", "px15", "px16", "px17", "px2", "px3", "px4", "px5", "px6", "px7", "px8", "px9", "qingteng_a", "qingteng_full", "qingteng_full2", "qingteng_h", "qingteng_k", "qingteng_n", "qingteng_s", "qingteng_u", "qingteng_y", "rosalyn_a", "rosalyn_full", "rosalyn_full2", "rosalyn_h", "rosalyn_k", "rosalyn_n", "rosalyn_s", "rosalyn_u", "rosalyn_y", "shuangli_a", "shuangli_full", "shuangli_full2", "shuangli_h", "shuangli_k", "shuangli_n", "shuangli_s", "shuangli_u", "shuangli_y", "shudeng_a", "shudeng_full", "shudeng_full2", "shudeng_h", "shudeng_k", "shudeng_n", "shudeng_s", "shudeng_u", "shudeng_y", "suwan_a", "suwan_full", "suwan_full2", "suwan_h", "suwan_k", "suwan_n", "suwan_s", "suwan_u", "suwan_y", "tuling_a", "tuling_full", "tuling_full2", "tuling_h", "tuling_k", "tuling_n", "tuling_s", "tuling_u", "tuling_y", "xi_a", "xi_full", "xi_full2", "xi_h", "xi_k", "xi_n", "xi_s", "xi_u", "xi_y", "xuetuan_a", "xuetuan_full", "xuetuan_full2", "xuetuan_h", "xuetuan_k", "xuetuan_n", "xuetuan_s", "xuetuan_u", "xuetuan_y", "yanli_a", "yanli_full", "yanli_full2", "yanli_h", "yanli_k", "yanli_n", "yanli_s", "yanli_u", "yanli_y", "yeqiang_full", "yeqiang_n", "yeqiang_y", "yingkui_a", "yingkui_full", "yingkui_full2", "yingkui_h", "yingkui_k", "yingkui_n", "yingkui_s", "yingkui_u", "yingkui_y", "yisha_a", "yisha_full", "yisha_full2", "yisha_h", "yisha_k", "yisha_n", "yisha_s", "yisha_u", "yisha_y", "yongzhe_a", "yongzhe_h", "yongzhe_n", "yongzhe_u", "ziyuan_a", "ziyuan_full", "ziyuan_full2", "ziyuan_h", "ziyuan_k", "ziyuan_n", "ziyuan_s", "ziyuan_u", "ziyuan_y", "zongguan_a", "zongguan_h", "zongguan_n", "zongguan_u"];
 /* TitleKit v1 — one start screen for every game in the Claude_space_0 hub.
    Canonical copy: shared/titlekit/  (README.md there documents the API; sync.py copies it into each <game>/src/vendor/).
 
@@ -1211,6 +1211,10 @@ const SKILLS = {
   bubble_shield: { n: '泡沫', kind: 'shield', m: 0.35, cd: 2, d: '给最危险的队友护盾（最大生命 35%）' },
   horn_ram: { n: '角撞', kind: 'stun', m: 1.6, cd: 3, p: 0.3, d: '强力伤害，30% 眩晕' },
   sakura_fire: { n: '樱火', kind: 'aoe', m: 1.0, cd: 3, st: ['burn', 2, 0.3], d: '全体伤害并灼烧' },
+  veil_dance: { n: '灯纱之舞', kind: 'aoe', m: 0.8, cd: 3, st: ['slow', 2, 0.3], d: '全体伤害并迟缓 2 回合' },
+  queen_kiss: { n: '女王之吻', kind: 'debuff', m: 1.3, cd: 3, st: ['weak', 2, 0.4], d: '伤害并削弱攻击 40%' },
+  violet_smoke: { n: '紫烟', kind: 'dot', m: 1.0, cd: 2, st: ['curse', 3, 0.35], d: '伤害并诅咒 3 回合' },
+  warm_wine: { n: '温酒', kind: 'heal', m: 1.6, cd: 2, st: ['rage', 2, 0.3], d: '回复一名队友并提升攻击 30%' },
   allure: { n: '魅惑', kind: 'stun', m: 0.6, cd: 4, p: 0.7, d: '伤害，70% 让对方失神 1 回合' },
   /* foes only */
   hero_slash: { n: '勇者之剑', kind: 'dmg', m: 1.8, cd: 2, d: '强力斩击' },
@@ -1256,7 +1260,15 @@ const HEROES = {
   yingkui: { n: '樱葵', t: '樱火巫女', e: 'fire', role: '群攻', st: [125, 22, 9, 12], sk: 'sakura_fire', job: ['hunhuo', 0.3], style: 'vn', exp: 5, route: { k: 'pawn' },
     bio: '樱花神社的见习巫女，来当掉一条“不想要的围巾”。', like: '樱饼、热闹、长长的围巾' },
   yanli: { n: '曜璃', t: '曜角魔将', e: 'light', role: '暴击', st: [150, 25, 11, 13], sk: 'sun_slash', job: ['xunlian', 0.4], style: '3d', exp: 5, route: { k: 'boss', r: 'rift2' },
-    bio: '霜璃的双胞胎妹妹。百年前投向天界，如今带着天界的命令回来了。', like: '日出、赢' }
+    bio: '霜璃的双胞胎妹妹。百年前投向天界，如今带着天界的命令回来了。', like: '日出、赢' },
+  dainiang: { n: '黛娘', t: '醉月楼老板娘', e: 'fire', role: '治疗', st: [140, 17, 11, 11], sk: 'warm_wine', job: ['shitang', 0.45], style: '3d', exp: 5, route: { k: 'pawn' },
+    bio: '妖市醉月楼的老板娘，酒量好、嘴也厉害。那坛三十年的女儿红，是她给自己备的嫁妆——人没等到。', like: '桂花酿、热闹的酒桌、说话算数的人' },
+  yisha: { n: '伊莎', t: '灯中舞姬', e: 'fire', role: '群攻', st: [130, 22, 9, 15], sk: 'veil_dance', job: ['denglong', 0.4], style: '3d', exp: 5, route: { k: 'pawn' },
+    bio: '在一盏旧油灯里睡了三百年的灯灵舞姬。每个擦灯的人都要她跳舞，她想把灯当掉，换回自由。', like: '沙漠的夜风、金脚铃、自己想跳的舞' },
+  suwan: { n: '苏绾', t: '紫苑阁阁主', e: 'water', role: '诅咒', st: [130, 22, 9, 14], sk: 'violet_smoke', job: ['dangpu', 0.4], style: '3d', exp: 5, route: { k: 'pawn' },
+    bio: '妖市销金窟「紫苑阁」的主人，半个夜市的生意都要过她的手。她来当铺押一支紫玉簪，说是要“看一看”新来的总管。', like: '好茶、准时、懂规矩的人' },
+  feiluo: { n: '绯罗', t: '魅魔女王', e: 'dark', role: '削弱', st: [145, 24, 10, 14], sk: 'queen_kiss', job: ['dilao', 0.45], style: '3d', exp: 5, route: { k: 'pawn' },
+    bio: '丢了王座的魅魔女王，夜蔷从前的主人。她来当铺，本想把逃走的账房抢回去。', like: '红酒、被人仰望、嘴硬' }
 };
 const HERO_ORDER = Object.keys(HEROES);
 
@@ -2065,7 +2077,23 @@ const CHAINS = {
   lanjing: { ch: 4, steps: [
     { hello: '咕噜……这里，是陆地上的当铺吗？', item: '沉船里的罗盘', icon: '🧭', desc: '指针一直指着海的方向。', scene: 'lj1' },
     { hello: '我的头鱼说，你是好人。', item: '一串珍珠', icon: '🦪', desc: '每一颗都在轻轻唱歌。', scene: 'lj2' },
-    { hello: '我想留在陆地上。', item: '生锈的发条', icon: '⚙️', desc: '她背后的那一根。', scene: 'lj3' }] }
+    { hello: '我想留在陆地上。', item: '生锈的发条', icon: '⚙️', desc: '她背后的那一根。', scene: 'lj3' }] },
+  dainiang: { ch: 2, steps: [
+    { hello: '老板，收酒吗？三十年的女儿红。', item: '一坛女儿红', icon: '🍶', desc: '封泥上写着一个名字，被人用指甲划掉了。', scene: 'dn1' },
+    { hello: '上回那坛酒……你没卖吧？', item: '醉月楼的旧算盘', icon: '🧮', desc: '珠子磨得发亮。她说这本账算不清了。', scene: 'dn2' },
+    { hello: '我把醉月楼关了。', item: '一把钥匙', icon: '🗝️', desc: '醉月楼后门的钥匙，系着一根红绳。', scene: 'dn3' }] },
+  yisha: { ch: 3, steps: [
+    { hello: '……主人？不，你不是。', item: '一盏擦不亮的油灯', icon: '🪔', desc: '灯里有香料和沙子的味道。', scene: 'ys1' },
+    { hello: '我又从灯里出来了。你好像一点也不惊讶。', item: '一串金脚铃', icon: '🔔', desc: '走一步，响三声。', scene: 'ys2' },
+    { hello: '这次我想当掉的，是“契约”。', item: '灯灵契约', icon: '📜', desc: '上面写着：灯在谁手里，她就属于谁。', scene: 'ys3' }] },
+  suwan: { ch: 4, steps: [
+    { hello: '这位就是新来的总管？果然……很年轻。', item: '一支紫玉簪', icon: '🪮', desc: '簪头雕着一朵紫苑花，价值连城。', scene: 'sw1' },
+    { hello: '我来赎簪子。顺便，和你谈一笔生意。', item: '紫苑阁的账本', icon: '📕', desc: '妖市一半的生意都记在上面。', scene: 'sw2' },
+    { hello: '阁主令，我押给你。', item: '紫苑阁阁主令', icon: '🀄', desc: '拿着它，妖市一半的人都要听你的。', scene: 'sw3' }] },
+  feiluo: { ch: 5, steps: [
+    { hello: '听说，我的账房跑到你这里来了？', item: '一顶褪色的王冠', icon: '👑', desc: '魅魔之国的王冠，宝石掉了两颗。', scene: 'fr1' },
+    { hello: '别紧张，我今天不抢人。', item: '魅魔的契约书', icon: '💋', desc: '签了名的人，会做一个很长很长的梦。', scene: 'fr2' },
+    { hello: '我的国，没了。', item: '王座的钥匙', icon: '🗝️', desc: '王座已经被天界的人占了。', scene: 'fr3' }] }
 };
 function nextChainStep() {
   const since = S.pawn.since || 0;
@@ -2937,6 +2965,19 @@ const SCENES = {
   lj1: [{ bg: 'pawn' }, ['lanjing', 'n', '咕噜。这个罗盘，一直指着我回不去的地方。'], ['lanjing', 's', '我不想看它了。']],
   lj2: [{ bg: 'pawn' }, ['lanjing', 'h', '头鱼说，你是好人。头鱼很少说话的。'], ['lanjing', 'n', '这串珍珠会唱歌。给你听。']],
   lj3: [{ bg: 'pawn' }, ['lanjing', 'n', '我背后的发条锈住了，在海里修不好。'], ['lanjing', 'h', '陆地上有齿轮油。我想留在这里。咕噜。']],
+  /* ---------- mature pawnshop heroines ---------- */
+  dn1: [{ bg: 'pawn' }, ['dainiang', 'n', '这坛酒，是我当年给自己备的嫁妆。'], ['dainiang', 's', '人没等到，酒倒是越放越香。'], { ch: [{ t: '这么好的酒，我舍不得卖。', set: 'dnKeep', lines: [['dainiang', 'y', '……老板说话，比酒还醉人。']] }, { t: '按市价收。', lines: [['dainiang', 'h', '爽快。我就喜欢爽快的人。']] }] }],
+  dn2: [{ bg: 'pawn' }, ['dainiang', 'n', () => S.story.flags.dnKeep ? '那坛酒，你真的还留着？……我就知道。' : '酒卖了也好，省得我惦记。'], ['dainiang', 'h', '今天不当东西了。陪我喝一杯？柜台后面也行。'], ['shuangli', 'a', '当铺里不准喝酒！'], ['dainiang', 'y', '哎呀，小魔将吃醋了。']],
+  dn3: [{ bg: 'pawn' }, ['dainiang', 's', '醉月楼关了。一个人守着，太冷清。'], ['dainiang', 'n', '听说你们城里的食堂，缺个掌勺的？'], { ch: [{ t: '城里的厨房归你了。', lines: [['dainiang', 'h', '那今晚就开灶。']] }, { t: '只缺掌勺的？', lines: [['dainiang', 'y', '……还缺一个晚上陪你对饮的。这个，不要工钱。']] }] }],
+  ys1: [{ bg: 'pawn' }, ['yisha', 'n', '我在这盏灯里睡了三百年。每个擦灯的人，都要我跳舞。'], ['yisha', 's', '我想把灯当掉。这样，就再也没有人能命令我。'], { ch: [{ t: '灯我收下，但不会擦它。', set: 'ysFree', lines: [['yisha', 'h', '……奇怪的人。我记住你了。']] }, { t: '能先跳一支看看吗？', lines: [['yisha', 'a', '你也和他们一样。'], ['yisha', 'n', '……算了。看在你没擦灯的份上，下次。']] }] }],
+  ys2: [{ bg: 'night' }, ['yisha', 'h', '叮——叮——这是脚铃。昨晚我在妖市的屋顶上跳了一整夜。'], ['yisha', 'n', '第一次，没有人命令我跳。'], ['yisha', 'y', '……其实我挺喜欢跳舞的。只是想跳给自己选的人看。']],
+  ys3: [{ bg: 'pawn' }, ['yisha', 'n', '契约上写着：灯在谁手里，我就属于谁。'], ['yisha', 'n', () => S.story.flags.ysFree ? '你收了灯，却一次也没擦过它。' : '现在，灯在你手里。'], { ch: [{ t: '把契约烧了。你属于你自己。', lines: [['yisha', 'u', '……'], ['yisha', 'h', '那我自己选——留在这里。']] }, { t: '那就留下来吧。', lines: [['yisha', 'h', '好。不过跳不跳舞，我说了算。']] }] }],
+  sw1: [{ bg: 'pawn' }, ['suwan', 'n', '妖市的规矩：新开的当铺，紫苑阁要先来“看一看”。'], ['suwan', 'h', '我押一支簪子，看你给什么价。'], { ch: [{ t: '按它真正的价值给。', set: 'swFair', lines: [['suwan', 'h', '眼光不错。……人也不错。']] }, { t: '压低一点，试试你。', lines: [['suwan', 'a', '胆子不小。'], ['suwan', 'y', '……我喜欢胆子大的。']] }] }],
+  sw2: [{ bg: 'pawn' }, ['suwan', 'n', '勇者那边的人，在收买妖市的商户。'], ['suwan', 'n', '紫苑阁可以站在你这边。条件嘛——'], ['suwan', 'y', '每月十五，来阁里陪我喝一次茶。只喝茶。'], ['shuangli', 'a', '……哼。'], ['suwan', 'h', '小魔将要是不放心，也可以一起来。']],
+  sw3: [{ bg: 'pawn' }, ['suwan', 's', '阁里出了内鬼，账本被人卖给了勇者。'], ['suwan', 'n', '阁里的人，我信不过了。我只信你。'], { ch: [{ t: '来城里吧，这里没有内鬼。', lines: [['suwan', 'h', '……好。阁主令和我，一起押给你。']] }, { t: '你信我什么？', lines: [['suwan', 'y', '信你给簪子出的那个价。……也信你看我的眼神。']] }] }],
+  fr1: [{ bg: 'pawn' }, ['feiluo', 'n', '我的账房夜蔷，好像在你这里过得很开心。'], ['feiluo', 'h', '我本来想把她抢回去。现在……我对你更感兴趣。'], { ch: [{ t: '夜蔷是自愿留下的。', set: 'frRespect', lines: [['feiluo', 'h', '有骨气。王冠先押在这里，我还会来的。']] }, { t: '你也可以留下。', lines: [['feiluo', 'y', '……第一次有人敢这样对女王说话。']] }] }],
+  fr2: [{ bg: 'night' }, ['feiluo', 'n', '魅魔靠别人的心动活着。'], ['feiluo', 'h', '可是你在我面前，心跳一点都没乱。'], ['feiluo', 'y', '……这让我很不甘心。'], ['feiluo', 'n', '契约书押在你这里。哪天你想做梦了，签个名就行。']],
+  fr3: [{ bg: 'pawn' }, ['feiluo', 's', '天界的人占了我的王座，我的子民四散了。'], ['feiluo', 'n', '女王不求人。……但我可以和你谈条件。'], { ch: [{ t: '不用条件，来城里吧。', lines: [['feiluo', 'h', '……好。从今天起，这座城也归我守。']] }, { t: '什么条件？', lines: [['feiluo', 'y', '我替你守城。你，替我守着我。']] }] }],
   /* ---------- bond scenes (chat at bond 3 / 6) ---------- */
   bond_shuangli_3: [{ bg: 'hall' }, ['shuangli', 'n', '你每天都在城里跑来跑去，不累吗？'], ['shuangli', 's', '魔王大人以前也这样。我只能在旁边看着。'], ['shuangli', 'h', '……现在不一样了。我可以帮你。']],
   bond_shuangli_6: [{ bg: 'night' }, ['shuangli', 'n', '梅子汤，你一份，我一份。'], ['shuangli', 'h', '不是特意给你冰的。只是刚好多了一碗。'], ['shuangli', 's', '……谢谢你留下来，总管。']],
@@ -3061,6 +3102,34 @@ const TALK = {
     [['h', '这条围巾够两个人围了！……我不是那个意思！'], ['n', '你说好看的那天，我回去织到了半夜。'], ['h', '下次祭典，一起去捞金鱼吧！']],
     [['h', '我在御守里写了你的名字，保佑你平安！'], ['n', '樱花开的时候，我想和你一起看。'], ['h', '围巾的另一头给你，这样就不会走散了！']]],
     q: [{ a: ['h', '祭典上你最想玩什么？'], o: [{ t: '和你一起放烟花。', r: [['y', '……好、好呀！'], ['h', '说定了！']], b: 2 }, { t: '捞金鱼。', r: [['h', '我可厉害了！']], b: 1 }, { t: '吃东西。', r: [['h', '那我请你吃樱饼！']], b: 1 }] }]
+  },
+  dainiang: {
+    t: [[['n', '食堂的酒窖我收拾好了。今晚尝尝我的桂花酿？'], ['h', '小鬼们说我炖的汤，比魔王大人做的还香。'], ['n', '累了就来厨房坐坐，我给你温一壶。']],
+    [['y', '你喝酒的样子，比我想的还好看。'], ['h', '那坛女儿红，我们找个晚上一起开了吧。……别问为什么。'], ['n', '醉月楼关了，我倒觉得，现在才算找到落脚的地方。']],
+    [['y', '那坛酒原本是给一个没回来的人备的。现在，我想给你斟。'], ['h', '今晚不收工了，陪我喝到月亮落下去。'], ['s', '我没什么好给你的……只有这壶酒，和我。']]],
+    q: [{ a: ['n', '你喜欢什么样的酒？'], o: [{ t: '你亲手温的。', r: [['y', '……嘴这么甜，小心我当真。']], b: 2 }, { t: '烈一点的。', r: [['h', '巧了，我也是。']], b: 1 }, { t: '我不太喝酒。', r: [['n', '那就陪我坐着。我喝，你看着。']], b: 1 }] },
+      { a: ['h', '要是我再开一家酒肆，你会天天来吗？'], o: [{ t: '我当你的第一个常客。', r: [['y', '……那我给你留最里面那张桌子。']], b: 2 }, { t: '看心情。', r: [['a', '没良心的。']], b: 0 }, { t: '不用开了，城里就是你的酒肆。', r: [['h', '你这人……真会说话。']], b: 2 }] }]
+  },
+  yisha: {
+    t: [[['n', '今晚的风里有沙子的味道，像我的故乡。'], ['h', '想看我跳舞？……再等等，等我想跳的时候。'], ['n', '灯放在你枕边了。别擦它，放着就好。']],
+    [['h', '我在屋顶上练了新的舞步。第一个观众，是你。'], ['y', '脚铃响三声，是我在想你。……这句不是真的。大概。'], ['n', '三百年里我给很多人跳过舞。给你跳的时候，我会看着你。']],
+    [['y', '今晚只跳给你一个人看。把门关上。'], ['h', '以前许愿的人都要金子、要王位。你只要我开心。'], ['s', '就算灯碎了，我也不会走。我已经找到想待的地方了。']]],
+    q: [{ a: ['n', '你最想看我跳哪一支舞？'], o: [{ t: '你想跳给我的那一支。', r: [['y', '……狡猾。'], ['h', '那就是今晚。']], b: 2 }, { t: '最热烈的那支。', r: [['h', '那你可别移开眼睛。']], b: 1 }, { t: '不跳也行，陪我坐会儿。', r: [['u', '……'], ['h', '你真的很奇怪。我喜欢。']], b: 2 }] },
+      { a: ['n', '如果我还能实现一个愿望，你要什么？'], o: [{ t: '你自己的愿望。', r: [['y', '……我的愿望，就是有人这么问我。']], b: 2 }, { t: '金子。', r: [['a', '……和他们一样。'], ['n', '开玩笑的吧？']], b: 0 }, { t: '让你多笑一点。', r: [['h', '这个愿望，现在就实现了。']], b: 1 }] }]
+  },
+  suwan: {
+    t: [[['n', '紫苑阁的茶，今天给你留了一壶。'], ['h', '妖市的消息，我比紫鸢那丫头快半步。'], ['n', '总管看人的眼神很干净。在妖市，很少见。']],
+    [['y', '十五还没到，你就来了？……我不介意。'], ['h', '簪子你一直替我收着。我很高兴。'], ['n', '坐近点。茶要趁热，话要小声说。']],
+    [['y', '我做了一辈子生意，第一次算不清一笔账——就是你。'], ['h', '阁主令押在你那里，我人也一并押过来了。'], ['s', '以前我只信钱。现在，多信了一个人。']]],
+    q: [{ a: ['n', '你觉得做生意，最要紧的是什么？'], o: [{ t: '诚信。', r: [['h', '和我想的一样。'], ['y', '……也和我想的那个人一样。']], b: 2 }, { t: '利润。', r: [['n', '诚实。不过不够有趣。']], b: 1 }, { t: '看对人。', r: [['y', '那你看我，看对了吗？']], b: 2 }] },
+      { a: ['h', '猜猜我今天戴的是哪一支簪子？'], o: [{ t: '押在我这里的那支紫玉簪。', r: [['y', '……你连这个都记得。']], b: 2 }, { t: '新的那支。', r: [['n', '差一点。']], b: 1 }, { t: '看不出来。', r: [['a', '……没良心。']], b: 0 }] }]
+  },
+  feiluo: {
+    t: [[['n', '女王不需要别人陪。……你要坐下也行。'], ['h', '你的城比我的宫殿小，不过热闹。'], ['a', '夜蔷那丫头，又在算我的饭钱。']],
+    [['y', '你一靠近，我的尾巴就自己摇。不许看。'], ['n', '魅惑对你没用。所以我只好用别的办法。'], ['h', '今晚的血月很配我的裙子，你说是吧？']],
+    [['y', '以前是别人为我心动。现在，换我了。'], ['h', '王座没了，可我好像一点都不在乎了。'], ['n', '给我留一盏灯。晚上我会来你房门口坐坐——只是坐坐。']]],
+    q: [{ a: ['h', '说说看，女王最迷人的地方是哪里？'], o: [{ t: '嘴硬的时候。', r: [['a', '……放肆。'], ['y', '再说一遍。']], b: 2 }, { t: '王冠。', r: [['s', '王冠已经当掉了。']], b: 0 }, { t: '你笑起来的样子。', r: [['y', '……我什么时候笑了？']], b: 2 }] },
+      { a: ['n', '如果你是魅魔，你会用魅惑做什么？'], o: [{ t: '让你多留一会儿。', r: [['y', '……这句话，比魅惑还厉害。']], b: 2 }, { t: '让勇者退兵。', r: [['h', '务实。不愧是总管。']], b: 1 }, { t: '不用，真心更好用。', r: [['u', '……'], ['h', '这句话，我要记下来。']], b: 2 }] }]
   }
 };
 function talkTier(b) { return b >= 7 ? 2 : b >= 4 ? 1 : 0; }
@@ -3104,6 +3173,18 @@ Object.assign(SCENES, {
   bond_ziyuan_6: [{ bg: 'night' }, ['ziyuan', 's', '我把我所有的情报都烧了。'], ['ziyuan', 'h', '从今天起，我只收集一个人的消息。'], ['ziyuan', 'n', '你今天吃了什么、几点睡、有没有想我——这些。']],
   bond_lizi_6: [{ bg: 'hall' }, ['lizi', 'h', '我做了一个两人份的蛋糕！'], ['lizi', 'n', '上面写着……啊，不许看！等我把字刮掉！'], ['lizi', 'h', '……算了，你都看见了。']],
   bond_shudeng_9: [{ bg: 'pawn' }, ['shudeng', 'n', '我开了一张当票。'], ['shudeng', 'h', '典当人：书灯。当物：一颗心。赎回人：你。'], ['shudeng', 'h', '不用急着赎。放在你这里，我很安心。']],
+  bond_dainiang_3: [{ bg: 'hall' }, ['dainiang', 'n', '尝尝，桂花酿，今年头一坛。'], ['dainiang', 'h', '慢点喝。……脸红了？酒量不行啊，总管。']],
+  bond_dainiang_6: [{ bg: 'night' }, ['dainiang', 's', '醉月楼开张那年，我也像你这么大，什么都不怕。'], ['dainiang', 'n', '后来等一个人，等到酒都陈了。'], ['dainiang', 'y', '……今晚别走。不做什么，就陪我把这坛喝完。']],
+  bond_dainiang_9: [{ bg: 'night' }, ['dainiang', 'n', '我把那坛女儿红开了。'], ['dainiang', 'h', '封泥上的名字，我刮掉了。'], { ch: [{ t: '写上我的名字吧。', lines: [['dainiang', 'y', '……写上了，就不许再刮了。']] }, { t: '干杯。', lines: [['dainiang', 'h', '敬以后。']] }] }],
+  bond_yisha_3: [{ bg: 'night' }, ['yisha', 'h', '叮——叮——听见了吗？屋顶上那一串。'], ['yisha', 'n', '我第一次为了好玩跳舞。你要上来看吗？']],
+  bond_yisha_6: [{ bg: 'night' }, ['yisha', 'n', '今晚只有月亮和你两个观众。'], ['yisha', 'y', '……别眨眼。这一支，我只跳一次。']],
+  bond_yisha_9: [{ bg: 'night' }, ['yisha', 's', '三百年来，许愿的人都在灯外面。'], ['yisha', 'h', '这一次，我想自己许一个。'], { ch: [{ t: '许吧，我听着。', lines: [['yisha', 'y', '……就许，明天晚上你也在。']] }, { t: '我帮你实现。', lines: [['yisha', 'h', '那我要很多很多个明天。']] }] }],
+  bond_suwan_3: [{ bg: 'night' }, ['suwan', 'n', '十五了。茶泡好了，你迟到了一刻钟。'], ['suwan', 'h', '罚你……再坐一刻钟。']],
+  bond_suwan_6: [{ bg: 'night' }, ['suwan', 's', '我十五岁就在妖市讨生活，学会的第一件事是不信人。'], ['suwan', 'y', '……你让我很头疼。我好像，什么都想跟你说。']],
+  bond_suwan_9: [{ bg: 'night' }, ['suwan', 'n', '紫玉簪，你替我收了很久。'], ['suwan', 'h', '我不赎了。'], { ch: [{ t: '那我替你戴上。', lines: [['suwan', 'y', '……手别抖。']] }, { t: '一直收着。', lines: [['suwan', 'h', '那就当，我押在你这里一辈子。']] }] }],
+  bond_feiluo_3: [{ bg: 'hall' }, ['feiluo', 'a', '夜蔷说我欠食堂三十顿饭钱。'], ['feiluo', 'y', '……替女王付了，我就允许你叫我的名字。']],
+  bond_feiluo_6: [{ bg: 'night' }, ['feiluo', 'n', '魅魔是不会做梦的。'], ['feiluo', 's', '可是昨晚，我梦见你了。'], ['feiluo', 'y', '……这件事要是让别的魅魔知道，我就没脸见人了。']],
+  bond_feiluo_9: [{ bg: 'night' }, ['feiluo', 'n', '契约书，你一直没签。'], ['feiluo', 'h', '那我换一份。上面只有一行字。'], { ch: [{ t: '签。', lines: [['feiluo', 'y', '……这一次，是女王为你心动。']] }, { t: '写了什么？', lines: [['feiluo', 'y', '“不许离开我。”……签不签？']] }] }],
   bond_yanli_3: [{ bg: 'rift' }, ['yanli', 'h', '比试我赢了。按约定，你请喝酒。'], ['yanli', 'n', '……不过你挡在姐姐前面那一下，我看见了。'], ['yanli', 'h', '下次也挡在我前面试试？']],
   bond_yanli_6: [{ bg: 'night' }, ['yanli', 's', '在天界，我一个人看了一百次日出。'], ['yanli', 'h', '明天早上，陪我看第一百零一次。']],
   bond_manao_6: [{ bg: 'tomb' }, ['manao', 'n', '我给离开的人点蜡烛，也给活着的人点。'], ['manao', 'h', '这一盏是给你的。火苗跳得很快，和我现在一样。']],

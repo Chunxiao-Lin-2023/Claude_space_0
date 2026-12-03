@@ -100,6 +100,10 @@ const SKILLS = {
   bubble_shield: { n: '泡沫', kind: 'shield', m: 0.35, cd: 2, d: '给最危险的队友护盾（最大生命 35%）' },
   horn_ram: { n: '角撞', kind: 'stun', m: 1.6, cd: 3, p: 0.3, d: '强力伤害，30% 眩晕' },
   sakura_fire: { n: '樱火', kind: 'aoe', m: 1.0, cd: 3, st: ['burn', 2, 0.3], d: '全体伤害并灼烧' },
+  veil_dance: { n: '灯纱之舞', kind: 'aoe', m: 0.8, cd: 3, st: ['slow', 2, 0.3], d: '全体伤害并迟缓 2 回合' },
+  queen_kiss: { n: '女王之吻', kind: 'debuff', m: 1.3, cd: 3, st: ['weak', 2, 0.4], d: '伤害并削弱攻击 40%' },
+  violet_smoke: { n: '紫烟', kind: 'dot', m: 1.0, cd: 2, st: ['curse', 3, 0.35], d: '伤害并诅咒 3 回合' },
+  warm_wine: { n: '温酒', kind: 'heal', m: 1.6, cd: 2, st: ['rage', 2, 0.3], d: '回复一名队友并提升攻击 30%' },
   allure: { n: '魅惑', kind: 'stun', m: 0.6, cd: 4, p: 0.7, d: '伤害，70% 让对方失神 1 回合' },
   /* foes only */
   hero_slash: { n: '勇者之剑', kind: 'dmg', m: 1.8, cd: 2, d: '强力斩击' },
@@ -145,7 +149,15 @@ const HEROES = {
   yingkui: { n: '樱葵', t: '樱火巫女', e: 'fire', role: '群攻', st: [125, 22, 9, 12], sk: 'sakura_fire', job: ['hunhuo', 0.3], style: 'vn', exp: 5, route: { k: 'pawn' },
     bio: '樱花神社的见习巫女，来当掉一条“不想要的围巾”。', like: '樱饼、热闹、长长的围巾' },
   yanli: { n: '曜璃', t: '曜角魔将', e: 'light', role: '暴击', st: [150, 25, 11, 13], sk: 'sun_slash', job: ['xunlian', 0.4], style: '3d', exp: 5, route: { k: 'boss', r: 'rift2' },
-    bio: '霜璃的双胞胎妹妹。百年前投向天界，如今带着天界的命令回来了。', like: '日出、赢' }
+    bio: '霜璃的双胞胎妹妹。百年前投向天界，如今带着天界的命令回来了。', like: '日出、赢' },
+  dainiang: { n: '黛娘', t: '醉月楼老板娘', e: 'fire', role: '治疗', st: [140, 17, 11, 11], sk: 'warm_wine', job: ['shitang', 0.45], style: '3d', exp: 5, route: { k: 'pawn' },
+    bio: '妖市醉月楼的老板娘，酒量好、嘴也厉害。那坛三十年的女儿红，是她给自己备的嫁妆——人没等到。', like: '桂花酿、热闹的酒桌、说话算数的人' },
+  yisha: { n: '伊莎', t: '灯中舞姬', e: 'fire', role: '群攻', st: [130, 22, 9, 15], sk: 'veil_dance', job: ['denglong', 0.4], style: '3d', exp: 5, route: { k: 'pawn' },
+    bio: '在一盏旧油灯里睡了三百年的灯灵舞姬。每个擦灯的人都要她跳舞，她想把灯当掉，换回自由。', like: '沙漠的夜风、金脚铃、自己想跳的舞' },
+  suwan: { n: '苏绾', t: '紫苑阁阁主', e: 'water', role: '诅咒', st: [130, 22, 9, 14], sk: 'violet_smoke', job: ['dangpu', 0.4], style: '3d', exp: 5, route: { k: 'pawn' },
+    bio: '妖市销金窟「紫苑阁」的主人，半个夜市的生意都要过她的手。她来当铺押一支紫玉簪，说是要“看一看”新来的总管。', like: '好茶、准时、懂规矩的人' },
+  feiluo: { n: '绯罗', t: '魅魔女王', e: 'dark', role: '削弱', st: [145, 24, 10, 14], sk: 'queen_kiss', job: ['dilao', 0.45], style: '3d', exp: 5, route: { k: 'pawn' },
+    bio: '丢了王座的魅魔女王，夜蔷从前的主人。她来当铺，本想把逃走的账房抢回去。', like: '红酒、被人仰望、嘴硬' }
 };
 const HERO_ORDER = Object.keys(HEROES);
 

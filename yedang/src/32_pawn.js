@@ -114,7 +114,23 @@ const CHAINS = {
   lanjing: { ch: 4, steps: [
     { hello: '咕噜……这里，是陆地上的当铺吗？', item: '沉船里的罗盘', icon: '🧭', desc: '指针一直指着海的方向。', scene: 'lj1' },
     { hello: '我的头鱼说，你是好人。', item: '一串珍珠', icon: '🦪', desc: '每一颗都在轻轻唱歌。', scene: 'lj2' },
-    { hello: '我想留在陆地上。', item: '生锈的发条', icon: '⚙️', desc: '她背后的那一根。', scene: 'lj3' }] }
+    { hello: '我想留在陆地上。', item: '生锈的发条', icon: '⚙️', desc: '她背后的那一根。', scene: 'lj3' }] },
+  dainiang: { ch: 2, steps: [
+    { hello: '老板，收酒吗？三十年的女儿红。', item: '一坛女儿红', icon: '🍶', desc: '封泥上写着一个名字，被人用指甲划掉了。', scene: 'dn1' },
+    { hello: '上回那坛酒……你没卖吧？', item: '醉月楼的旧算盘', icon: '🧮', desc: '珠子磨得发亮。她说这本账算不清了。', scene: 'dn2' },
+    { hello: '我把醉月楼关了。', item: '一把钥匙', icon: '🗝️', desc: '醉月楼后门的钥匙，系着一根红绳。', scene: 'dn3' }] },
+  yisha: { ch: 3, steps: [
+    { hello: '……主人？不，你不是。', item: '一盏擦不亮的油灯', icon: '🪔', desc: '灯里有香料和沙子的味道。', scene: 'ys1' },
+    { hello: '我又从灯里出来了。你好像一点也不惊讶。', item: '一串金脚铃', icon: '🔔', desc: '走一步，响三声。', scene: 'ys2' },
+    { hello: '这次我想当掉的，是“契约”。', item: '灯灵契约', icon: '📜', desc: '上面写着：灯在谁手里，她就属于谁。', scene: 'ys3' }] },
+  suwan: { ch: 4, steps: [
+    { hello: '这位就是新来的总管？果然……很年轻。', item: '一支紫玉簪', icon: '🪮', desc: '簪头雕着一朵紫苑花，价值连城。', scene: 'sw1' },
+    { hello: '我来赎簪子。顺便，和你谈一笔生意。', item: '紫苑阁的账本', icon: '📕', desc: '妖市一半的生意都记在上面。', scene: 'sw2' },
+    { hello: '阁主令，我押给你。', item: '紫苑阁阁主令', icon: '🀄', desc: '拿着它，妖市一半的人都要听你的。', scene: 'sw3' }] },
+  feiluo: { ch: 5, steps: [
+    { hello: '听说，我的账房跑到你这里来了？', item: '一顶褪色的王冠', icon: '👑', desc: '魅魔之国的王冠，宝石掉了两颗。', scene: 'fr1' },
+    { hello: '别紧张，我今天不抢人。', item: '魅魔的契约书', icon: '💋', desc: '签了名的人，会做一个很长很长的梦。', scene: 'fr2' },
+    { hello: '我的国，没了。', item: '王座的钥匙', icon: '🗝️', desc: '王座已经被天界的人占了。', scene: 'fr3' }] }
 };
 function nextChainStep() {
   const since = S.pawn.since || 0;

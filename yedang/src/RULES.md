@@ -45,6 +45,14 @@ Portrait-first (iPhone) idle / raising / life / battle game. Merges the 魔王�
 - Monsters: no more crowns-only evolutions. Stage size 86% / 94% / 100%; per-species `BACK`/`FRONT` decor in `drawPet` follows each stage's name (果冻王 crown, 琉璃凝胶 crystals + mini slimes, 九尾狐火 tail fan, 三头骨犬 three heads, 冥界猫又 flame tail, 南瓜大王 crown + cape, 冥府信使 halo + letter, 魔界公爵 horns + cape + trident, 天穹古龙 halo + clouds …), element particles (`sparks`, seeded) from stage 2 of 3 and an element-coloured aura at the last stage. `EVO_HUE_SP` overrides stage hues (青焰魂 blue, 血翼蝠 red).
 - Idle motion: portraits breathe, monsters bob (off when 动画 is off).
 
+## Mature heroines (round 5): 黛娘 / 伊莎 / 苏绾 / 绯罗
+- Pawnshop chains (3 visits each): 黛娘 ch2 (醉月楼老板娘, 食堂 +45%, `warm_wine`), 伊莎 ch3 (灯中舞姬, 灯笼坊 +40%, `veil_dance`), 苏绾 ch4 (紫苑阁阁主, 当铺 +40%, `violet_smoke`; named 苏绾 so she is not confused with 紫鸢), 绯罗 ch5 (魅魔女王, 夜蔷's old queen, 地牢 +45%, `queen_kiss`). Scenes dn1-3 / ys1-3 / sw1-3 / fr1-3, TALK entries and bond scenes ♥3/6/9.
+- Designs were screened by the user one by one (4 rounds). Line kept: swimsuit-level at most — chest always covered (a request to remove 苏绾's chest cover was declined; she got a plunge-to-navel cut instead). All four are written as adult women.
+- Art pipeline (kitbash, no new downloads): `tools/designs.json` + `tools/shoot_kit.js` render n/h/a/s/u/k/y/full/full2 with `tools/render.html`:
+  - `window.kit(parts)`: parts[0] is the body/face model, others lend only meshes whose material matches `show` (hair donors with `align` are moved so their head sits on the body's head); `tex` swaps the body texture, `texs` swaps any material texture, `rc` recolours, `noGlow` kills emission/rim.
+  - pose `scale` sets raw bone scales: longer legs (UpperLeg y ×1.1–1.13, Foot y back), head ×0.9–0.95, bust/hips (J_Sec_*_Bust1, Hips with Spine inverse).
+  - Outfits are painted into the shared VRoid body UV: `tools/comp.py` lifts garment pixels from another model's body texture (Vita leotard, VULPEK bodysuit, AvatarSample_A lace + tights) onto bare skin and recolours; `tools/make_tex.py` rebuilds every texture (torso column: front x 0.36–0.64, back at the 0.22/0.78 edges; bust rows ≈ 0.12–0.29). `tools/facepaint.py` removes cheek blush and adds eyeshadow + lipstick.
+
 ## Tests
 - `node src/test/smoke.js http://localhost:PORT` with the repo root served (`python3 -m http.server`): iPhone 393×852, new game → intro → all tabs → pawn → auto + manual battle → **every scene played to the end** → offline 3 h catch-up. Exit code ≠ 0 on page errors / HTTP ≥ 400.
 - Env: `PW=<path to playwright>`, `CHROME=<chromium path>`.
