@@ -7,6 +7,17 @@
    cover:  可省略，省略时显示标题色块 */
 window.GAMES = [
   {
+    id: 'yedang',
+    title: '魔城夜当',
+    sub: '竖屏放置养成 · 魔王城经营 + 夜当铺',
+    desc: '魔王闭关，你当大总管：经营夜当铺鉴宝砍价，收服魔物、招揽伙伴，守城打勇者，查清魔王的去向。离线也在产出。',
+    url: 'yedang/',
+    cover: 'covers/yedang.webp',
+    status: 'dev',
+    tags: ['单人', '放置', '养成', '剧情', 'iPhone'],
+    hue: 280
+  },
+  {
     id: 'deadtide',
     title: '尸潮堡垒',
     sub: '2.5D 盖楼守夜 · 丧尸生存 · 六种模式',

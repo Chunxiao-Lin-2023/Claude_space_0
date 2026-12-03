@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{
+"three":"/vrmrender/node_modules/three/build/three.module.js",
+"three/addons/":"/vrmrender/node_modules/three/examples/jsm/",
+"@pixiv/three-vrm":"/vrmrender/node_modules/@pixiv/three-vrm/lib/three-vrm.module.js"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {VRMLoaderPlugin, VRMUtils} from '@pixiv/three-vrm';
+const W=600,H=900;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(W,H);renderer.setClearColor(0,0);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(18,W/H,0.1,50);
+const dl=new THREE.DirectionalLight(0xffffff,Math.PI*0.62);dl.position.set(1.2,2,3);scene.add(dl);
+scene.add(new THREE.AmbientLight(0xffffff,Math.PI*0.38));
+let cur=null;
+window.load=async(url)=>{
+  if(cur){scene.remove(cur.scene);VRMUtils.deepDispose(cur.scene);cur=null;}
+  const loader=new GLTFLoader();loader.register(p=>new VRMLoaderPlugin(p));
+  const gltf=await loader.loadAsync(url);
+  const vrm=gltf.userData.vrm;VRMUtils.rotateVRM0(vrm);
+  scene.add(vrm.scene);cur=vrm;
+  const meta=vrm.meta||{};
+  return {name:meta.name||meta.title,author:meta.authors||meta.author,license:meta.licenseUrl||meta.licenseName||meta.otherLicenseUrl,ver:meta.metaVersion};
+};
+window.pose=(o={})=>{
+  const vrm=cur,h=vrm.humanoid;
+  const b=n=>h.getNormalizedBoneNode(n);
+  const s=(n,x,y,z)=>{const k=b(n);if(k)k.rotation.set(x,y,z);};
+  s('leftUpperArm',0,0,o.armL??1.2);s('rightUpperArm',0,0,o.armR??-1.2);
+  s('leftLowerArm',0,o.elbL??0.3,0);s('rightLowerArm',0,o.elbR??-0.3,0);
+  s('spine',0,o.twist??0.12,0);s('neck',o.nod??0.03,o.tilt??0,o.roll??0);
+  s('head',0,0,o.headRoll??0);
+  s('leftUpperLeg',0,0,0.04);s('rightUpperLeg',0,0,-0.04);
+  const em=vrm.expressionManager;
+  if(em){for(const k of Object.keys(em._expressionMap||{}))try{em.setValue(k,0)}catch(e){}
+    if(o.expr){const keys=Object.keys(em._expressionMap||{});const k=keys.find(x=>x.toLowerCase()===o.expr.toLowerCase());if(k)em.setValue(k,o.exprW??0.6);}}
+  vrm.humanoid.update(); if(vrm.expressionManager) vrm.expressionManager.update(); if(vrm.springBoneManager) vrm.springBoneManager.reset();
+  // framing
+  scene.updateMatrixWorld(true);
+  const head=b('head').getWorldPosition(new THREE.Vector3());
+  const box=new THREE.Box3().setFromObject(vrm.scene);
+  if(o.shot==='half'){
+    const H=box.max.y-box.min.y, top=box.max.y+0.03, bot=box.max.y-H*(o.frac??0.56), cy=(top+bot)/2;
+    const d=((top-bot)/2)/Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*1.04;
+    cam.position.set(o.camX??0.12,cy+0.04,d); cam.lookAt(0,cy,0);
+  }else if(o.shot==='bust'){
+    const cy=head.y-0.5; cam.position.set(o.camX??0.25,cy+0.12,4.6); cam.lookAt(0,cy,0);
+  }else{
+    const hgt=box.max.y-box.min.y, cy=(box.max.y+box.min.y)/2;
+    const d=(hgt*1.08/2)/Math.tan(THREE.MathUtils.degToRad(cam.fov/2));
+    cam.position.set(o.camX??0.0,cy+0.1,d); cam.lookAt(0,cy,0);
+  }
+  cam.updateProjectionMatrix();
+  renderer.render(scene,cam);
+  return renderer.domElement.toDataURL('image/png');
+};
+window.mats=()=>{const o=[];cur.scene.traverse(m=>{if(m.isMesh)(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>o.push(x.name))});return [...new Set(o)]};
+window.exprs=()=>{const em=cur.expressionManager;return em?Object.keys(em._expressionMap||{}):[]};
+const recolorTex=(tex,f)=>{if(!tex||!tex.image)return tex;const im=tex.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.filter=f;g.drawImage(im,0,0);const t=new THREE.CanvasTexture(c);t.colorSpace=tex.colorSpace;t.flipY=tex.flipY;t.wrapS=tex.wrapS;t.wrapT=tex.wrapT;t.needsUpdate=true;return t;};
+window.recolor=(f,inc,exc)=>{const I=new RegExp(inc,'i'),E=new RegExp(exc||'^$','i');let n=0;cur.scene.traverse(m=>{if(!m.isMesh)return;(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{if(x.__rc||!I.test(x.name)||E.test(x.name))return;x.__rc=1;n++;
+ if(x.map)x.map=recolorTex(x.map,f);if(x.uniforms){for(const k of ['map','shadeMultiplyTexture','emissiveMap']){const u=x.uniforms[k];if(u&&u.value&&u.value.image)u.value=recolorTex(u.value,f);}}
+ if(x.shadeMultiplyTexture)x.shadeMultiplyTexture=recolorTex(x.shadeMultiplyTexture,f);x.needsUpdate=true;})});return n};
+window.ready=true;
+</script></body></html>

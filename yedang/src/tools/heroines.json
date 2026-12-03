@@ -1,0 +1,131 @@
+[
+{
+"id": "shuangli",
+"m": "madjin/vrm-samples/vroid/beta/Vita.vrm"
+},
+{
+"id": "yanli",
+"m": "madjin/vrm-samples/vroid/beta/Vita.vrm",
+"rc": [
+"sepia(0.6) hue-rotate(-30deg) saturate(2.2)",
+"HAIR|CLOTH|EyeIris"
+]
+},
+{
+"id": "feiye",
+"m": "madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm"
+},
+{
+"id": "rosalyn",
+"m": "madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm"
+},
+{
+"id": "ziyuan",
+"m": "madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm"
+},
+{
+"id": "xuetuan",
+"m": "madjin/vrm-samples/vroid/beta/HairSample_Female.vrm"
+},
+{
+"id": "lizi",
+"m": "madjin/vrm-samples/vroid/beta/Vivi.vrm"
+},
+{
+"id": "shudeng",
+"m": "madjin/vrm-samples/vroid/stable/AvatarSample_A.vrm"
+},
+{
+"id": "fule",
+"m": "assets_raw/shiki/FLEUR_V2.vrm"
+},
+{
+"id": "manao",
+"m": "assets_raw/oga/x_akuma/AKUMA/untitled16.vrm"
+},
+{
+"id": "tuling",
+"m": "assets_raw/oga/x_k/k/untitledWEI18.vrm"
+},
+{
+"id": "lanjing",
+"m": "assets_raw/oga/x_fica2.0/fica2.0/untitled52.vrm"
+},
+{
+"id": "moqiang",
+"m": "assets_raw/oga/x_ivuy/ivuy/untitled17.vrm"
+},
+{
+"id": "zongguan",
+"m": "madjin/vrm-samples/vroid/stable/AvatarSample_C.vrm",
+"tags": [
+"n",
+"h",
+"a",
+"u"
+]
+},
+{
+"id": "yongzhe",
+"m": "madjin/vrm-samples/vroid/beta/HairSample_Male.vrm",
+"rc": [
+"sepia(1) saturate(4) hue-rotate(170deg) brightness(0.8)",
+"CLOTH"
+],
+"tags": [
+"n",
+"h",
+"a",
+"u"
+]
+},
+{
+"id": "huxian",
+"m": "assets_raw/shiki/VULPEK_V2.vrm",
+"tags": [
+"n"
+]
+},
+{
+"id": "c_mask",
+"m": "assets_raw/oga/x_0000ik/0000ik/c75k.vrm",
+"tags": [
+"n"
+]
+},
+{
+"id": "c_dino",
+"m": "assets_raw/oga/x_kugt/kugt/6360518324843167767.vrm",
+"tags": [
+"n"
+]
+},
+{
+"id": "c_gasmask",
+"m": "assets_raw/oga/x_i/i/3530808603248004466.vrm",
+"tags": [
+"n"
+]
+},
+{
+"id": "c_stitch",
+"m": "assets_raw/oga/x_qketuki/Qketuki/4849239824089679146.vrm",
+"tags": [
+"n"
+]
+},
+{
+"id": "c_catpink",
+"m": "assets_raw/oga/x_djkst/djkst/8390317278012149156.vrm",
+"tags": [
+"n"
+]
+},
+{
+"id": "c_teary",
+"m": "assets_raw/oga/x_dona/dona/untitledneo15.vrm",
+"tags": [
+"n"
+]
+}
+]

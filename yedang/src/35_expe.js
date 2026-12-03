@@ -1,0 +1,114 @@
+/* ===================== expeditions: regions, stages, patrols, hero raids ===================== */
+const regClear = id => (S.reg[id] || 0);
+const regOpen = r => S.ch >= r.ch && (r.id !== 'rift2' || S.story.flags.rift2);
+function renderExpe() {
+  let h = '';
+  if (S.raid.pending) h += '<div class="card row" style="border-color:#a8462a;background:#2a1210"><div class="grow"><b class="redc">⚔ 勇者小队在城门外</b><div class="small dim">他们不走，城里各层产出 -25%。</div></div><button class="btn red" id="eRaid">迎战</button></div>';
+  else if (S.story.flags.raidsOn) h += '<div class="small dim" style="margin:2px 4px 6px">下一支勇者小队大约 ' + fmtDur((S.raid.next - now()) / 1000) + '后到 · 守城战绩 ' + S.raid.won + ' 胜 ' + S.raid.lost + ' 负</div>';
+  h += '<div class="sec">巡猎（挂机）</div>' + patrolHtml();
+  h += '<div class="sec">出征</div>' + partyHtml();
+  h += '<div style="margin-top:8px">' + REGIONS.map(r => {
+    const op = regOpen(r), c = regClear(r.id);
+    return '<div class="region ' + (op ? '' : 'lock') + '" data-r="' + r.id + '" style="background:linear-gradient(120deg,' + r.bg[1] + ',' + r.bg[0] + ')"><div class="rn serif">' + r.n + '</div>' +
+      '<div class="small dim">' + (op ? r.desc : (r.id === 'rift2' ? '主线推进后开启' : '第 ' + r.ch + ' 章开启')) + '</div><div class="small" style="margin-top:4px">' + (op ? '推荐等级 ' + r.lv + '+ · 进度 ' + c + ' / ' + r.stages + (c >= r.stages ? ' <span class="gold">已通关</span>' : '') : '') + '</div>' +
+      '<div class="pets">' + r.foes.slice(0, 4).map(s => '<img src="' + petImg(s, 0) + '">').join('') + '</div></div>';
+  }).join('') + '</div>';
+  $('#main').innerHTML = h; bindParty();
+  if ($('#eRaid')) $('#eRaid').onclick = () => raidSheet();
+  $$('[data-r]').forEach(b => b.onclick = () => { const r = RG[b.dataset.r]; if (!regOpen(r)) return toast(r.id === 'rift2' ? '主线推进后开启' : '第 ' + r.ch + ' 章开启'); sfx('tap'); regionSheet(r.id); });
+  bindPatrol();
+}
+function expeLive() { const e = $('#ptTime'); if (e && S.patrol) e.textContent = now() >= S.patrol.end ? '回来了！' : fmtDur((S.patrol.end - now()) / 1000) + '后回来'; }
+function stageFoes(r, s) {
+  const lv = r.lv + s - 1, n = s <= 2 ? 2 : 3;
+  return Array.from({ length: n }, () => mkFoe(pick(r.foes), lv + ri(0, 1)));
+}
+function regionSheet(rid) {
+  const r = RG[rid], c = regClear(rid);
+  sheet(H(r.n, '🗺') + '<p class="small dim">' + r.desc + '</p><div class="stages">' + Array.from({ length: r.stages }, (_, i) => {
+    const s = i + 1, boss = s === r.stages, clr = s <= c, open = s <= c + 1;
+    return '<button class="stg ' + (clr ? 'clr ' : '') + (boss ? 'boss ' : '') + (open ? '' : 'lock') + '" data-s="' + s + '">' + (boss ? '👑' : s) + '<small>' + (clr ? '✓' : 'Lv' + (r.lv + s - 1)) + '</small></button>';
+  }).join('') + '</div><p class="small dim">每关 2–3 只野生魔物。打到半血以下，用「🪔 收服」把它带回城。通关过的关卡可以反复打，刷经验和魔物。最后一关是首领。</p>');
+  $$('.stg').forEach(b => b.onclick = () => { const s = +b.dataset.s; if (s > c + 1) return toast('先打通前一关'); closeSheet(); fightStage(rid, s); });
+}
+async function fightStage(rid, s) {
+  const r = RG[rid], boss = s === r.stages;
+  if (boss) {
+    const B0 = r.boss; if (B0.line) await playLines([[B0.foes[1][0].startsWith('hero:') ? B0.foes[1][0].slice(5) : B0.foes[1][0].slice(5), 'a', B0.line]], B0.boss);
+    const foes = B0.foes.map(([d, extra]) => mkFoe(d, r.lv + s - 1 + extra, B0.boss));
+    const res = await startBattle({ title: r.n + ' · 首领', foes, bg: r.bg, capture: true, gem: 5, soulMul: 2 });
+    if (res.win) { const first = regClear(rid) < s; S.reg[rid] = Math.max(regClear(rid), s); if (first) await bossWon(rid); }
+  } else {
+    const res = await startBattle({ title: r.n + ' · 第 ' + s + ' 关', foes: stageFoes(r, s), bg: r.bg, capture: true });
+    if (res.win && regClear(rid) < s) { S.reg[rid] = s; S.res.lantern++; toast('首次通关：🪔 +1'); }
+  }
+  save(); storyCheck(); render();
+}
+async function bossWon(rid) {
+  const hid = RG[rid].boss.id;
+  if (SCENES['boss_' + rid]) await playScene('boss_' + rid);
+  if (hid === 'tuling') recruit('tuling');
+  else if (HEROES[hid]) { imprison(hid); toast('⛓ ' + HEROES[hid].n + ' 被带回了地牢'); }
+  addRes('gem', 5);
+}
+/* ---- patrols ---- */
+const PATROL_DUR = [[30 * 60, '30 分钟'], [2 * 3600, '2 小时'], [8 * 3600, '8 小时']];
+function patrolHtml() {
+  if (S.patrol) { const r = RG[S.patrol.r]; return '<div class="card row"><div class="grow"><b>巡猎队在「' + r.n + '」</b><div class="small dim" id="ptTime"></div></div><button class="btn ' + (now() >= S.patrol.end ? 'pri' : '') + '" id="ptGo">' + (now() >= S.patrol.end ? '领取' : '召回') + '</button></div>'; }
+  const any = REGIONS.filter(r => regOpen(r) && regClear(r.id) >= 1);
+  if (!any.length) return '<div class="card small dim">通关任意地区的第 1 关后，可以派队伍去那里挂机巡猎：离线也在算，回来能拿到魂火、经验、魔晶，带够灯笼还会顺手抓魔物。</div>';
+  return '<div class="card row"><div class="grow small">派当前队伍去已经打过的地区巡猎。巡猎期间队伍照样能出征、守城。</div><button class="btn pri" id="ptNew">派出</button></div>';
+}
+function bindPatrol() {
+  if ($('#ptGo')) $('#ptGo').onclick = () => patrolCollect();
+  if ($('#ptNew')) $('#ptNew').onclick = () => {
+    const any = REGIONS.filter(r => regOpen(r) && regClear(r.id) >= 1);
+    sheet(H('派出巡猎', '🧭') + '<div class="opts">' + any.map(r => '<div class="li"><div class="grow"><b>' + r.n + '</b><div class="small dim">进度 ' + regClear(r.id) + ' / ' + r.stages + '</div></div>' + PATROL_DUR.map(([d, n], i) => '<button class="btn sm" data-r="' + r.id + '" data-d="' + i + '">' + n + '</button>').join('') + '</div>').join('') + '</div><p class="small dim">时间越长收获越多；离线时间也算（但不超过离线收益上限）。</p>');
+    $$('.sheet [data-d]').forEach(b => b.onclick = () => { S.patrol = { r: b.dataset.r, start: now(), end: now() + PATROL_DUR[+b.dataset.d][0] * 1000 }; sfx('tap'); save(); closeSheet(); render(); toast('🧭 巡猎队出发了'); });
+  };
+  expeLive();
+}
+function patrolCollect() {
+  const P = S.patrol; if (!P) return;
+  const r = RG[P.r], dur = Math.min((Math.min(now(), P.end) - P.start) / 1000, offlineCap());
+  const early = now() < P.end; const k = dur / 3600, lv = r.lv + regClear(r.id);
+  const soul = Math.round(lv * 140 * k * (1 + 0.6 * (S.ch - 1))), xp = Math.round(lv * 60 * k), gem = Math.floor(k * (0.6 + regClear(r.id) * 0.1) + Math.random() * 0.8);
+  let caught = []; const tries = Math.min(S.res.lantern, Math.floor(k * 1.2));
+  for (let i = 0; i < tries; i++) { S.res.lantern--; if (Math.random() < 0.45) { const sp = pick(r.foes), p = addPet(sp, lv + ri(-1, 1)); if (p) { caught.push(SPECIES[sp].n); S.story.flags['dex_' + sp] = 1; } } }
+  addRes('soul', soul); addRes('gem', gem); const ups = [];
+  for (const m of S.party) { const o = m.k === 'h' ? S.heroes[m.id] : S.pets.find(p => p.uid === m.id); if (o && giveXp(o, xp)) ups.push(m.k === 'h' ? HEROES[m.id].n : petName(o)); }
+  S.patrol = null; sfx('coin'); save();
+  sheet(H(early ? '提前召回' : '巡猎归来', '🎁') + '<p>在「' + r.n + '」巡猎了 ' + fmtDur(dur) + '。</p><p>🔥 +' + fmt(soul) + (gem ? ' · 💎 +' + gem : '') + ' · 队伍经验 +' + xp + '</p>' + (ups.length ? '<p class="okc">⬆ ' + ups.join('、') + ' 升级了</p>' : '') + (caught.length ? '<p class="gold">🪔 顺手收服：' + caught.join('、') + '</p>' : tries ? '<p class="dim">用了 ' + tries + ' 个灯笼，没抓到。</p>' : '') + '<button class="btn pri w x">好</button>');
+  render();
+}
+/* ---- hero raids ---- */
+function raidLevel() { const lvs = S.party.map(m => m.k === 'h' ? heroLv(m.id) : (S.pets.find(p => p.uid === m.id) || { lv: 1 }).lv); return Math.max(2, Math.round(lvs.reduce((a, b) => a + b, 0) / lvs.length) + (S.raid.won > 2 ? 1 : 0)); }
+function makeRaid() {
+  const lv = raidLevel();
+  let list;
+  if (!S.story.flags.raid1) list = ['yongzhe', 'hero:rosalyn', 'adv_sword'];
+  else if (S.ch >= 4 && !S.heroes.moqiang && !S.dungeon.some(d => d.id === 'moqiang') && S.raid.won >= 2) list = ['yongzhe', 'hero:moqiang', 'baiyan'];
+  else { const pool = ['adv_sword', 'adv_ranger', 'adv_mage', 'baiyan']; list = [Math.random() < 0.5 ? 'yongzhe' : pick(pool), pick(pool), pick(pool)]; }
+  return { list, lv, at: now() };
+}
+function raidFoes(R) { return R.list.map(x => x.startsWith('hero:') ? Object.assign(mkFoe(x, R.lv), { max: Math.round(HEROES[x.slice(5)].st[0] * (1 + 0.11 * (R.lv - 1)) * 1.2) }) : mkFoe(RAIDERS.find(r => r.id === x), R.lv)).map(u => (u.hp = u.max, u)); }
+function raidSheet() {
+  const R = S.raid.pending; if (!R) return;
+  const names = R.list.map(x => x.startsWith('hero:') ? HEROES[x.slice(5)].n : RAIDERS.find(r => r.id === x).n);
+  sheet(H('勇者小队来袭', '⚔') + '<p>城门外站着：<b>' + names.join('、') + '</b>（Lv' + R.lv + ' 左右）。</p><p class="small dim">赢了：拿走他们的盘缠，偶尔还能留下一位俘虏。输了：他们抢走一成魂火离开。拖着不打：城里产出 -25%。</p>' +
+    '<div class="sec">守城队伍</div>' + partyHtml() + '<div class="opts"><button class="btn red w" id="rGo">⚔ 迎战</button><button class="btn w x">先准备一下</button></div>');
+  bindParty(); $('#rGo').onclick = () => { closeSheet(); fightRaid(); };
+}
+async function fightRaid() {
+  const R = S.raid.pending; if (!R) return;
+  if (!S.story.flags.raid1 && SCENES.raid1_pre) await playScene('raid1_pre');
+  const res = await startBattle({ title: '守城 · 勇者小队', foes: raidFoes(R), bg: ['#1a0e0e', '#4a1e14'], capture: false, flee: false, soulMul: 2.4, gem: 2 });
+  S.raid.pending = null; S.raid.next = now() + BAL.raidEvery * 1000;
+  if (res.win) {
+    S.raid.won++;
+    for (const x of R.list) if (x.startsWith('hero:')) { const hid = x.slice(5); imprison(hid); toast('⛓ ' + HEROES[hid].n + ' 被关进了地牢'); }
+    if (!S.story.flags.raid1) { S.story.flags.raid1 = 1; if (SCENES.raid1_post) await playScene('raid1_post'); }
+    else if (R.list.includes('hero:moqiang') && SCENES.raid_moqiang) await playScene('raid_moqiang');
+  } else { S.raid.lost++; const l = Math.round(S.res.soul * 0.1); S.res.soul -= l; toast('勇者小队抢走了 🔥' + fmt(l) + ' 后离开了'); if (!S.story.flags.raid1) S.raid.pending = makeRaid(); }
+  save(); storyCheck(); render();
+}
