@@ -249,7 +249,9 @@ function zkSkill(n, phase) {
 // (round 79) this screen by day: the soul's wisps and the traps (the king's own screen); a 蜘蛛 full set feels armed traps within 8
 function zkDayFx(dt) { if (W.vs !== 'zk' || W.over) return; const O = W.obj || {}, me = W.p[ME]; if (!me) return; RND.zdT = (RND.zdT || 0) - dt; const pulse = RND.zdT <= 0; if (pulse) RND.zdT = 0.3;
   if (zkMe()) { if (zkLat() && !O.pos) for (let k = 0; k < 2; k++) if (Math.random() < dt * 18) addP({ x: me.x + frnd(-0.4, 0.4), y: me.y + frnd(-0.4, 0.4), z: me.z + 0.1, vx: 0, vy: 0, vz: frnd(0.6, 1.8), g: 0, col: k ? '#d27aff' : '#5a2a8a', s: 0.12, life: 0.7 });
-    if (pulse) for (const T of O.traps || []) fxEvent({ k: 'ktell', s: 'disc', x: cx_(T.i) + 0.5, y: cy_(T.i) + 0.5, z: cl_(T.i) * FH + 0.05, r: 0.9, t: 0.32, c: W.t >= T.at ? '#d27aff' : '#7a6a90' }); return; }
+    if (pulse) for (const T of O.traps || []) fxEvent({ k: 'ktell', s: 'disc', x: cx_(T.i) + 0.5, y: cy_(T.i) + 0.5, z: cl_(T.i) * FH + 0.05, r: 0.9, t: 0.32, c: W.t >= T.at ? '#d27aff' : '#7a6a90' });
+    if (pulse && zkLat() && !O.pos && W.phase !== 'night' && (O.dTr || 0) < zkDayN('trap') && (O.traps || []).length < VS.zk.day.trap.live) { const i = zkTrapAt(me); if (i >= 0) fxEvent({ k: 'ktell', s: 'disc', x: cx_(i) + 0.5, y: cy_(i) + 0.5, z: cl_(i) * FH + 0.05, r: 0.6, t: 0.32, c: '#ffd84a' }); } /* (round 81b) a yellow mark on what a trap would go into */
+    return; }
   if (pulse && armFullS(me, AS_SP)) for (const T of O.traps || []) { const x = cx_(T.i) + 0.5, y = cy_(T.i) + 0.5; if (W.t >= T.at && Math.hypot(x - me.x, y - me.y) < VS.zk.day.trap.sense) fxEvent({ k: 'ktell', s: 'disc', x, y, z: cl_(T.i) * FH + 0.05, r: 0.8, t: 0.32, c: '#ff5a6a' }); } }
 function zkLocal(dt) {
   if (!zkMe()) return;
@@ -327,7 +329,7 @@ function zkDayAct(p, v) { const O = W.obj, z = zkKing(), D = VS.zk.day, deny = w
     emit({ k: 'ktell', s: 'disc', x: r2(x), y: r2(y), z: r2(surfZ(x, y, L)), r: 3.2, t: D.sum.tell, c: '#d27aff' }); emit({ k: 'dig', x: r2(x), y: r2(y), z: r2(surfZ(x, y, L)), big: 0 }); return; }
   if (v.s === 'dtrap') { const n = zkDayN('trap'), i = v.i | 0; if ((O.dTr || 0) >= n) return deny('今天的陷阱用完了（' + n + ' 个）'); O.traps = O.traps || []; if (O.traps.length >= D.trap.live) return deny('最多同时 ' + D.trap.live + ' 个陷阱');
     if (!(i >= 0 && i < NC) || !W.blk[i] || !B[W.blk[i]].spot || W.srch.has(i)) return deny('那里没有能下陷阱的东西'); if (O.traps.some(t => t.i === i)) return deny('这里已经有陷阱了');
-    O.dTr = (O.dTr || 0) + 1; O.traps.push({ i, at: r2(W.t + D.trap.arm) }); objChanged(); emit({ k: 'sfx', n: 'swap', x: cx_(i) + 0.5, y: cy_(i) + 0.5, o: p.i }); return; }
+    O.dTr = (O.dTr || 0) + 1; O.traps.push({ i, at: r2(W.t + D.trap.arm) }); objChanged(); emit({ k: 'sfx', n: 'swap', x: cx_(i) + 0.5, y: cy_(i) + 0.5, o: p.i }); emit({ k: 'ktip', p: p.i, why: '陷阱布下了：' + D.trap.arm + ' 秒后生效，今天还能下 ' + (n - O.dTr) + ' 个' }); return; } /* (round 81b) say so */
 }
 // a possessed zombie's skill (host)
 function zkPosSkill(p, v) { const O = W.obj, m = O.pos && W.zs.find(q => q.id === O.pos && q.hp > 0); if (!m) return; if (O.posSkT > W.t) return emit({ k: 'deny', p: p.i, why: ZK_PSK[O.posSk] + '还要 ' + (O.posSkT - W.t).toFixed(1) + ' 秒' });
@@ -343,7 +345,8 @@ function zkPosSkill(p, v) { const O = W.obj, m = O.pos && W.zs.find(q => q.id ==
   else { for (const o of W.zs) { if (o.hp <= 0 || o.pv != null || o.k === 'zking' || Math.hypot(o.x - m.x, o.y - m.y) > 8) continue; o.kbT = W.t + 6; o.rage = Math.max(o.rage || 0, 6); } emit({ k: 'scream', x: r2(m.x), y: r2(m.y), z: r2(m.z) }); }
   O.posSkT = W.t + VS.zk.day.pos.skCd; objChanged(); }
 // a trap goes off when a survivor finishes searching it (armed); one opened before it armed just fizzles
-function zkTrapFire(p, i) { const O = W.obj; if (W.vs !== 'zk' || !O || !O.traps || !O.traps.length) return false; const k = O.traps.findIndex(t => t.i === i); if (k < 0) return false; const T = O.traps[k]; O.traps.splice(k, 1); objChanged(); if (W.t < T.at) return false;
+function zkTrapFire(p, i) { const O = W.obj; if (W.vs !== 'zk' || !O || !O.traps || !O.traps.length) return false; const k = O.traps.findIndex(t => t.i === i); if (k < 0) return false; const T = O.traps[k]; O.traps.splice(k, 1); objChanged(); if (W.t < T.at) { O.dTr = Math.max(0, (O.dTr || 0) - 1); emit({ k: 'ktip', p: W.kp, why: '陷阱还没布好就被打开了：这次不算，返还一个' }); return false; } /* (round 81b) opened before it was armed: given back */
+  emit({ k: 'ktip', p: W.kp, why: '陷阱抓住了幸存者！' }); emit({ k: 'sfx', n: 'trap', x: p.x, y: p.y, o: W.kp });
   const C = VS.zk.day.trap; p._grabT = W.t + C.grab; p.ccImm = W.t + C.grab + STG.cc.imm; /* (round 80) then 3 s immune to holds */ if (p.ride && !inMech(p)) { p.ride = false; p.pass = -1; } p.vx = p.vy = 0; emit({ k: 'khand', p: p.i, x: r2(p.x), y: r2(p.y), z: r2(p.z || 0), t: C.grab }); emit({ k: 'deny', p: p.i, why: '是尸王的陷阱！被抓住 ' + C.grab + ' 秒' }); emit({ k: 'sfx', n: 'smash', x: p.x, y: p.y });
   O.pend = (O.pend || []).concat([{ t: W.t + 0.3, x: r2(p.x), y: r2(p.y), n: C.wave, ev: C.ev, small: 1 }]); return true; }
 function zkAct(p, v) {
@@ -464,9 +467,11 @@ function zkDayKey(kind) { const me = W.p[ME], O = W.obj || {}; if (!zkMe() || W.
   if (kind === 'sum') { if (O.pos) return false; act('zk', { s: 'dsum', x: r2(pt.x), y: r2(pt.y) }); return true; }
   if (kind === 'pos') { if (O.pos) { act('zk', { s: 'dout' }); return true; } let best = null, bd = VS.zk.day.pos.R; for (const q of W.zs) { if (q.hp <= 0 || q.k === 'zking' || !(q.ev > 0 || q.kmin) || ZT[q.k].boss || ZT[q.k].kaiju) continue; const d = Math.hypot(q.x - pt.x, q.y - pt.y); if (d < bd) { bd = d; best = q; } }
     if (!best) { toast('光标附近没有强化丧尸（' + VS.zk.day.pos.R + ' 格内）'); return true; } act('zk', { s: 'dpos', id: best.id }); return true; }
-  if (kind === 'trap') { const i = zkTrapPick(pt); if (i < 0) { toast('光标附近没有能下陷阱的东西（箱子、柜子、车……）'); return true; } act('zk', { s: 'dtrap', i }); return true; }
+  if (kind === 'trap') { const i = zkTrapAt(me); if (i < 0) { toast(INP.touch ? '尸魂身边 3.5 格内没有能下陷阱的东西：把尸魂移到箱子、柜子、车旁边再按' : '光标和尸魂附近都没有能下陷阱的东西（没搜过的箱子、柜子、车……）'); return true; } act('zk', { s: 'dtrap', i }); return true; }
   return false; }
-function zkTrapPick(pt) { const R = VS.zk.day.trap.pick, x0 = Math.floor(pt.x), y0 = Math.floor(pt.y); let best = -1, bd = R; for (let y = y0 - 3; y <= y0 + 3; y++) for (let x = x0 - 3; x <= x0 + 3; x++) { if (!inMap(x, y)) continue; for (let L = 0; L < ML; L++) { const i = ci(x, y, L), b = W.blk[i]; if (!b || !B[b].spot || W.srch.has(i)) continue; const d = Math.hypot(x + 0.5 - pt.x, y + 0.5 - pt.y); if (d < bd) { bd = d; best = i; } } } return best; }
+/* (round 81b) where a trap would go: on a touch screen the thing nearest the soul (move the soul onto it), with a mouse the thing under the cursor, else nearest the soul */
+function zkTrapAt(me) { if (!INP.touch || performance.now() - INP.mouseT < 1500) { const i = zkTrapPick(kingAimPt(me)); if (i >= 0) return i; } return zkTrapPick({ x: me.x, y: me.y }, 3.5); }
+function zkTrapPick(pt, R0) { const R = R0 || VS.zk.day.trap.pick, x0 = Math.floor(pt.x), y0 = Math.floor(pt.y); let best = -1, bd = R; for (let y = y0 - 4; y <= y0 + 4; y++) for (let x = x0 - 4; x <= x0 + 4; x++) { if (!inMap(x, y)) continue; for (let L = 0; L < ML; L++) { const i = ci(x, y, L), b = W.blk[i]; if (!b || !B[b].spot || W.srch.has(i) || (W.obj && W.obj.traps || []).some(t => t.i === i)) continue; const d = Math.hypot(x + 0.5 - pt.x, y + 0.5 - pt.y); if (d < bd) { bd = d; best = i; } } } return best; }
 function zkRmb() { if (!zkMe()) return; if (zkDayKey('trap')) return; /* (round 79) */ const f = zkFormOf(W.p[ME]); zkSkill(VS.zk.forms[f].sk, 'down'); }
 function zkTick(dt) {
   const O = W.obj, p = W.p[W.kp]; if (!p || W.over) return;

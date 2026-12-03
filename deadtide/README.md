@@ -1384,3 +1384,10 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
 - 千臂「千臂乱击」cd 4: 8 blows over 0.8 s (`armFlurry` from `stepActions`), each 0.35 knife to everything within 2.8 in front (cos 0.5), knock 1.5 (big ones 0.3); you move ×0.5 meanwhile (`amT`).
 - Every one of them still kills a sleeper outright; backstabs ×2 and riot armour apply as for the knife; a duel counts them as knife hits (`PVP_KNIFE`, the flurry wraps itself in `pvpWrap`).
 - Tests: `round81.js` (flyers, 能力者, the three moves).
+
+## Round 81b — the 尸王's day traps, made usable
+- (The user, playing the king: "traps don't do anything — are there requirements?") The trap itself worked (an armed trap grabs and calls the wave), but it was easy to waste and silent: a thing opened during its 5 s arming swallowed the trap and the day's count with no word; on touch the trap went wherever the auto-aim pointed; the king was never told anything.
+- `zkTrapAt(me)`: with a mouse the unsearched thing under the cursor (2.5), else the one nearest the soul (3.5); on touch always the one nearest the soul. Things already trapped are skipped.
+- A yellow mark shows (for the king, by day, underground, not possessing, with a trap to spare) on what a trap would go into right now.
+- `ktip` events to the king: placed (with how many are left today), went off, opened before it was armed (no effect; `dTr` given back).
+- Test: `round81b.js`.
