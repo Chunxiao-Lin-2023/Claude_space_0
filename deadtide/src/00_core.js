@@ -300,12 +300,16 @@ const ZT = {
   shade: { name: '隐身者', hp: 420, spd: 1.5, r: 0.35, h: 1.6, dmg: 12, bdmg: 10, cd: 0.9, sc: 1.55, look: 'walker', skin: '#50505e', elite: { k: 'cloak', cd: 6, col: '#c0c0e0', tip: '隐身摸到你身边偷袭，留意空气里的扭曲，附近炸一下就现形' } },
 };
 const ELITES = ['blinker', 'caller', 'warden', 'shade'];
-const BUILD_TAG = '第 78 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
+const BUILD_TAG = '第 79 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
 // aim assist (SET.assist): fire-button lock range (x weapon range), lock-on time before it fires, spread while auto-aimed, mouse/finger magnet
 const PORT = 1.25; // firing port: your own shots pass a wall / door you built if it is this close to you
 const ASSIST = [{ name: '关', range: 0, acq: 0, spread: 1, mag: 0 }, { name: '标准', range: 0.75, acq: 0.3, spread: 1.5, mag: 1 }, { name: '强', range: 1, acq: 0, spread: 1, mag: 1 }];
 const ASSIST_DUEL = { name: '对战', range: 0.6, acq: 0.45, spread: 2.2, mag: 0, cone: 0.2, noAny: 1 }; // (round 64) a duel: no magnet, no lock from the fire button alone, a narrow cone, slow to lock, loose
 const assistLv = () => { const A = ASSIST[SET.assist == null ? 1 : SET.assist] || ASSIST[1]; return typeof W !== 'undefined' && W && W.vs === 'duel' && A.range ? ASSIST_DUEL : A; };
+/* (round 79) every zombie can be 强化 I / II / III: a base stage from where it came from (the night it spawned on, a 尸王 summon, a trap),
+   plus +1 while a 尸王 狂化 / a 尖叫者's shriek / the 尸王 possessing it lasts (at most III). Each stage: health, speed, damage, damage taken */
+const EVK = { hp: [1, 1.6, 2.3, 3.2], spd: [1, 1.1, 1.2, 1.3], dmg: [1, 1.25, 1.5, 1.8], taken: [1, 0.9, 0.8, 0.7], col: ['', '#7dff8a', '#ffb347', '#ff5a6a'], tag: ['', 'Ⅰ', 'Ⅱ', 'Ⅲ'],
+  night: { i0: 2, iS: 6, iMax: 0.6, ii0: 5, iiS: 8, iiMax: 0.4, iii0: 8, iiiS: 10, iiiMax: 0.25 }, scream: 8 };
 const ZKEYS = ['walker', 'runner', 'climber', 'spitter', 'brute', 'boss', 'dog', 'crawler', 'bloater', 'screamer', 'armored', 'leaper', 'digger', 'summoner', 'venom', 'kjaw', 'ktail', 'kdig', 'crow', 'bat', 'blinker', 'caller', 'warden', 'shade', 'vult', 'kwing', 'archer', 'jelly', 'garg']; // order is the net id
 
 /* ---------- scavenging / gathering ---------- */

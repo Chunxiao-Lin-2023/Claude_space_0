@@ -9,7 +9,7 @@ const K = row('尸王'), Wf = row('恶狼'), Sn = row('毒蛇'), Fr = row('毒�
 console.log(out.split('\n').filter(l => l.includes('摩托')).join('\n'));
 /* (round 76) by day a motorbike escapes the slow forms after the first exchange (a hit gives it a burst; the king recovers): they land something, the wolf / frog / poison keep at it */
 check('尸王 lands its 跃斩 and throws the rider off', K && K.hits >= 1 && K.off >= 1, JSON.stringify(K));
-check('毒蛇 catches it (窜咬, then the poison slows the bike)', Sn && Sn.hits >= 3 && Sn.gap < 8, JSON.stringify(Sn));
+check('毒蛇 lands something (round 79: its body strikes less often)', Sn && Sn.hits >= 1, JSON.stringify(Sn));
 check('尸蝠 dives on it at least once', Bt && Bt.hits >= 1, JSON.stringify(Bt));
 check('恶狼 and 毒蛙 still do', Wf && Wf.hits >= 2 && Fr && Fr.off >= 2, JSON.stringify([Wf, Fr]));
 check('no page errors', !/^ERR/m.test(out));

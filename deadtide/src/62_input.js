@@ -120,7 +120,7 @@ addEventListener('keyup', e => { const k = e.key.length === 1 ? e.key.toLowerCas
 addEventListener('blur', () => { INP.keys = {}; INP.mL = INP.mR = false; });
 function onKeyPress(k) {
   if (STATE.mode !== 'play' || !W) { if (k === 'Enter' && STATE.mode === 'title') $('soloBtn').click(); return; }
-  if (typeof zkMe === 'function' && zkMe() && !W.over && !panelOpen()) { if (k === 'z') return camRot(-1); if (k === 'c') return camRot(1); const n = '12345'.indexOf(k); if (n >= 0 && k) return zkSetForm(n); const cf = zkFormOf(W.p[ME]); if (k === 'q') return zkSetForm(cf + 4); if (k === 'e') return zkSetForm(cf + 1); if (k === ' ') return zkRmb(); } /* (round 72) forms: 1–5, Q / E; Space = the form's skill */ /* (round 66) the king: Q E Space R F Shift (right mouse = 尸链), 1–8 still work, (round 68) G 狂化; the camera turns on Z / C */
+  if (typeof zkMe === 'function' && zkMe() && !W.over && !panelOpen()) { if (k === 'z') return camRot(-1); if (k === 'c') return camRot(1); const n = '12345'.indexOf(k); if (n >= 0 && k) return zkSetForm(n); if (k === 'f' && zkDayKey('pos')) return; if (k === ' ' && zkLat()) { zkDayKey((W.obj || {}).pos ? 'skill' : 'surf'); return; } /* (round 79) F 附身 / back down, Space 现身 (or the possessed one's skill) */ const cf = zkFormOf(W.p[ME]); if (k === 'q') return zkSetForm(cf + 4); if (k === 'e') return zkSetForm(cf + 1); if (k === ' ') return zkRmb(); } /* (round 72) forms: 1–5, Q / E; Space = the form's skill */ /* (round 66) the king: Q E Space R F Shift (right mouse = 尸链), 1–8 still work, (round 68) G 狂化; the camera turns on Z / C */
   if (k === 'q') return camRot(-1);
   if (k === 'e') return camRot(1);
   if (k === '=' || k === '+') return camZoom(0.85);
@@ -522,7 +522,7 @@ bindBtn('tBuild', () => inGame() && toggleBuild());
 bindBtn('tHelp', () => { document.body.classList.toggle('guide'); sfx('click'); });
 document.addEventListener('pointerdown', e => { if (document.body.classList.contains('guide') && e.target.id !== 'tHelp') document.body.classList.remove('guide'); }, true);
 bindBtn('tCraft', () => inGame() && openCraft());
-bindBtn('tKit', () => inGame() && openKit()); for (let n = 0; n < 5; n++) bindBtn('zf' + n, () => inGame() && zkSetForm(n)); bindBtn('zkR', () => inGame() && zkRmb()); /* (round 72) the king's forms and its skill */ /* (round 59/60) the king's skill keys; 跃击 aims while held */ /* (round 59) the king's skill keys */ /* (round 57) its own key on touch (it was only in the weapon wheel) */
+bindBtn('tKit', () => inGame() && openKit()); for (let n = 0; n < 5; n++) bindBtn('zf' + n, () => inGame() && (zkDayBtn(n) || zkSetForm(n))); /* (round 79) by day: 召唤 / 陷阱 / 附身 / 现身 */ bindBtn('zkR', () => inGame() && zkRmb()); /* (round 72) the king's forms and its skill */ /* (round 59/60) the king's skill keys; 跃击 aims while held */ /* (round 59) the king's skill keys */ /* (round 57) its own key on touch (it was only in the weapon wheel) */
 bindBtn('vZin', () => camZoom(0.8)); bindBtn('vZout', () => camZoom(1.25));
 bindBtn('vRl', () => camRot(-1)); bindBtn('vRr', () => camRot(1));
 bindBtn('vUp', () => viewStep(1)); bindBtn('vDn', () => viewStep(-1)); bindBtn('vAuto', () => viewAuto());

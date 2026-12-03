@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const MODE = process.env.MODE || 'naive', FORMS = (process.env.FORMS || '0,1,2,3,4').split(',').map(Number), VEHS = (process.env.VEHS || '0,1,2').split(',').map(Number), NIGHT = +(process.env.NIGHT || 0), T = +(process.env.T || 12), RMB = +(process.env.RMB || 0);
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await (await b.newContext({ viewport: { width: 800, height: 600 } })).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready, null, { timeout: 120000 });
+  await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready, null, { timeout: 120000 }); await p.evaluate(() => { VS.zk.day.off = 1; }); /* (round 79) the older rounds: the king stays up by day */
   await p.evaluate(() => { NETROLE = 'solo'; startGame(7575, ['王', '人'], 'normal', 0, 'zk', 'desert', 0, 5); });
   await p.waitForFunction(() => STATE.mode === 'play' && zkKing(), null, { timeout: 60000 });
   const res = await p.evaluate(({ FORMS, VEHS, NIGHT, T, RMB, MODE, DBG }) => {

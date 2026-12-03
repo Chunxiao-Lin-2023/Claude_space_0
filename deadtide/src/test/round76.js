@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   let ok = true; const check = (n, c, v) => { console.log((c ? 'PASS ' : 'FAIL ') + n, v || ''); if (!c) ok = false; };
   const errs = [];
   const p = await (await b.newContext({ viewport: { width: 900, height: 640 } })).newPage(); p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready, null, { timeout: 120000 });
+  await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready, null, { timeout: 120000 }); await p.evaluate(() => { VS.zk.day.off = 1; }); /* (round 79) the older rounds: the king stays up by day */
   await p.evaluate(() => { window.__dbg.skipDraw = true; NETROLE = 'solo'; startGame(7676, ['王', '人'], 'normal', 0, 'zk', 'desert', 0, 5); });
   await p.waitForFunction(() => STATE.mode === 'play' && zkKing(), null, { timeout: 60000 });
   const R = await p.evaluate(() => {
@@ -69,7 +69,7 @@ const { chromium } = require('playwright');
   }
   // the cooldown tag over the king, seen from the survivor's side
   const q = await (await b.newContext({ viewport: { width: 900, height: 640 } })).newPage(); q.on('pageerror', e => errs.push(e.message));
-  await q.goto('http://localhost:8766/test.html'); await q.waitForFunction(() => window.__ready, null, { timeout: 120000 });
+  await q.goto('http://localhost:8766/test.html'); await q.waitForFunction(() => window.__ready, null, { timeout: 120000 }); await q.evaluate(() => { VS.zk.day.off = 1; }); /* (round 79) the older rounds: the king stays up by day */
   await q.evaluate(() => { NETROLE = 'solo'; startGame(7677, ['王', '人'], 'normal', 1, 'zk', 'town', 0, 5); window.__dbg.skipDraw = false; });
   await q.waitForFunction(() => STATE.mode === 'play' && zkKing(), null, { timeout: 60000 });
   const put = async () => q.evaluate(() => { window.aiTick = () => {}; W.ai = 0; const K = W.p[0], S = W.p[1], z = zkKing(); K.x = S.x + 4; K.y = S.y; K.L = S.L; z.x = K.x; z.y = K.y; z.L = K.L; z.z = surfZ(z.x, z.y, z.L); K.inp = { mx: 0, my: 0, fire: 0 }; });

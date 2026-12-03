@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await (await b.newContext({ viewport: { width: 900, height: 600 } })).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready, null, { timeout: 120000 });
+  await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready, null, { timeout: 120000 }); await p.evaluate(() => { VS.zk.day.off = 1; }); /* (round 79) the older rounds: the king stays up by day */
   let ok = true; const check = (n, c, v) => { console.log((c ? 'PASS ' : 'FAIL ') + n, v || ''); if (!c) ok = false; };
   const r = await p.evaluate(() => {
     window.__dbg.skipDraw = true; NETROLE = 'solo'; startGame(6868, ['王', '人'], 'normal', 0, 'zk', 'town', 0, 5);
@@ -37,10 +37,10 @@ const { chromium } = require('playwright');
     return out;
   });
   check('no 尸气: O.zq gone, no skill has a cost, 8 skills', r.zq == null && r.costs === 0 && r.nsk === 8 && r.ce === 8 && r.btn, JSON.stringify(r));
-  check('召唤, 狂化, 护盾, 隐身 back to back: all cast (cooldowns only); summon cd 14 × 0.6 at night', r.cast.every(c => c > 0) && Math.abs(r.sumCd - 8.4) < 0.1, JSON.stringify(r.cast) + ' ' + r.sumCd);
+  check('召唤, 狂化, 护盾, 隐身 back to back: all cast (cooldowns only); summon cd 9 × 0.6 at night (round 79: was 14)', r.cast.every(c => c > 0) && Math.abs(r.sumCd - 5.4) < 0.1, JSON.stringify(r.cast) + ' ' + r.sumCd);
   check('狂化 at night: one 12 away rages, buffed 10 s; a sleeper stays asleep, unbuffed (round 69); one 40 away not; cd 22 × 0.6', r.buf.near && r.buf.wake && r.buf.rage && !r.buf.far && r.buf.T === 10 && r.buf.kingT === 10 && Math.abs(r.buf.cd - 13.2) < 0.1, JSON.stringify(r.buf));
-  check('a buffed zombie takes 60 of 100 (an unbuffed one 100)', r.taken === 60 && r.takenFar === 100, r.taken + ' / ' + r.takenFar);
-  check('a buffed zombie bites ×1.5', Math.abs(r.dmg - 1.5) < 0.02, r.dmg);
+  check('a buffed zombie takes 60 of 100 × 强化 +1 0.9 = 54 (an unbuffed one 100) (round 79)', r.taken === 54 && r.takenFar === 100, r.taken + ' / ' + r.takenFar);
+  check('a buffed zombie bites ×1.5 × 强化 +1 1.25 = 1.875 (round 79)', Math.abs(r.dmg - 1.875) < 0.02, r.dmg);
   check('a buffed zombie runs ~×1.3', r.spd > 1.2 && r.spd < 1.45, r.spd);
   check('咆哮 with no zombie on screen still casts: the shield (round 72)', r.empty > 0, r.empty);
   check('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '));

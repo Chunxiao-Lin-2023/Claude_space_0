@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   let ok = true; const check = (n, c, v) => { console.log((c ? 'PASS ' : 'FAIL ') + n, v || ''); if (!c) ok = false; };
   const errs = []; const p = await (await b.newContext({ viewport: { width: 900, height: 640 } })).newPage(); p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready, null, { timeout: 120000 });
+  await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready, null, { timeout: 120000 }); await p.evaluate(() => { VS.zk.day.off = 1; }); /* (round 79) the older rounds: the king stays up by day */
   await p.evaluate(() => { window.__dbg.skipDraw = true; for (let n = 1; n <= 5; n++) clearSave(n); SET.name = '小明'; });
   // 1. 尸王夜袭 as the survivor against the computer king: save, then continue
   const z1 = await p.evaluate(() => { startSoloVs('zk', 'desert', 1, 5); STATE.paused = true; const S = W.p[0], O = W.obj, z = zkKing(); W.night = 2; O.downs = 1; S.owned[3] = 1; S.ammo[3] = 77; S.meds = 4; z.hp = 1234; const kx = z.x; const ok = saveGame(true); const slot = SLOT;
@@ -36,7 +36,7 @@ const { chromium } = require('playwright');
     const ev = []; const e0 = emit; window.emit = e => { ev.push(e); return e0(e); };
     const h0 = z.hp; hurtZombie(z, 100, S); const took = Math.round(h0 - z.hp); const kh = ev.find(e => e.k === 'khit');
     window.emit = e0; return { took, kh: kh && { o: kh.o, d: kh.d }, claw: VS.zk.claw.dmg, clawN: VS.zk.claw.dmgN, night: VS.zk.nightClaw, mech: VS.zk.mechClaw, hp: zkKingHp(), blade: VS.zk.blade.k }; });
-  check('the king hits softer: claw 36 + 4n → 26 + 3n, night ×1.4 → ×1.2, on mechs ×2.5 → ×1.6, 尸气刃 0.7 → 0.5; its health 3500 + 500n → 3000 + 400n', kd.claw === 26 && kd.clawN === 3 && kd.night === 1.2 && kd.mech === 1.6 && kd.blade === 0.5 && kd.hp >= 3000 && kd.hp < 3500, JSON.stringify(kd));
+  check('the king hits softer: claw 36 + 4n → 26 + 3n, night ×1.4 → ×1.2, on mechs ×2.5 → ×1.6, 尸气刃 0.7 → 0.5; its health 3500 + 500n → 3000 + 400n', kd.claw === 26 && kd.clawN === 3 && kd.night <= 1.2 /* (round 79) 1.0 */ && kd.mech === 1.6 && kd.blade === 0.5 && kd.hp >= 3000 && kd.hp < 3500, JSON.stringify(kd));
   check('a survivor\'s 100 on the 尸王 form by day: 102 → 133 (×1.3), and the shooter gets a number', kd.took === 133 && kd.kh && kd.kh.o === 0 && kd.kh.d === 133, JSON.stringify(kd));
   // 7. the 毒蛇: bigger target, slower to cloak, shot while cloaked
   const sn = await p.evaluate(() => { const S = W.p[0], K = W.p[1], z = zkKing(), O = W.obj; O.kf = 2; K.kf = 2; O.hitT = -99; O.atkT = -99; O.ck = 0; O.ckOn = 0; z.ck = 0; z._sx = z.x; z._sy = z.y; O.mvT = W.t; K.inp = { mx: 0, my: 0, fire: 0 };

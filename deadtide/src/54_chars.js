@@ -60,6 +60,7 @@ function charScene() {
   def('belly', G.belly, lam('#ffffff'), 120); def('pust', G.pust, new THREE.MeshBasicMaterial({ color: '#ffffff' }), 120, false);
   def('fist', G.fist, lam('#ffffff'), 120); def('crown', G.crown, lam('#ffffff'), 8); def('spikes', G.spikes, lam('#ffffff'), 120);
   def('helmet', G.helmet, lam('#ffffff'), 160); def('shield', G.shield, lam('#ffffff'), 160);
+  def('evm', new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthWrite: false }), 600, false); /* (round 79) 强化 marks: one to three diamonds over the head */
   // survivors' shared geometry
   PGEO.limb = limbGeo(1, 0.8, 7);
   // thick additive tracers + blood decals on the floor
@@ -99,6 +100,8 @@ function drawZombies(vl, dt) {
     const sky = ZT[z.k] && ZT[z.k].kaiju && ZT[z.k].fly; /* (round 36m) the flying kaiju is drawn over the floor cut-away */
     if (!sky && (L > vl || lcHide(Math.floor(z.x), Math.floor(z.y), L))) continue;
     drawn++;
+    if (z.ev && !corpse && !z.ck && !z.ckF) { const T = ZT[z.k] || {}, top = z.z + (T.fly ? 0.6 : (z.h || T.h || 1.5)) + 0.35, col = EVK.col[z.ev], bob = Math.sin((W.t + (z.seed || 0)) * 3) * 0.05;
+      for (let k = 0; k < z.ev; k++) { tmpV.set(z.x + (k - (z.ev - 1) / 2) * 0.24, top + bob, z.y); tmpQ.setFromAxisAngle(UPV, W.t * 2); tmpS.set(0.08, 0.12, 0.08); _m2.compose(tmpV, tmpQ, tmpS); const q = ZPOOL.evm; if (q.n < q.cap) { q.m.setMatrixAt(q.n, _m2); q.m.setColorAt(q.n, tmpC.set(z.posF || z.pos ? '#d27aff' : col)); q.n++; } } } /* (round 79) the 强化 stage over its head (purple: the 尸王 is in it) */
     if (z.k === 'zking') { drawKing(z, corpse, dt); continue; } /* (round 72) the king's five forms */
     if (ZT[z.k] && ZT[z.k].kaiju && !ZT[z.k].fly) { drawKaiju(z, corpse, dt); continue; } // (round 34)
     if (ZT[z.k] && ZT[z.k].fly) { drawFlyer(z, corpse, dt); continue; } // (round 35) birds / bats

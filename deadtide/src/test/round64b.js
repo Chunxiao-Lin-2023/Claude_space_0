@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await (await b.newContext({ viewport: { width: 900, height: 600 } })).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready, null, { timeout: 120000 });
+  await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready, null, { timeout: 120000 }); await p.evaluate(() => { VS.zk.day.off = 1; }); /* (round 79) the older rounds: the king stays up by day */
   let ok = true; const check = (n, c, v) => { console.log((c ? 'PASS ' : 'FAIL ') + n, v || ''); if (!c) ok = false; };
   const r = await p.evaluate(() => {
     window.__dbg.skipDraw = true; NETROLE = 'solo'; startGame(5151, ['王', '人'], 'normal', 0, 'zk', 'town', 0, 5);
@@ -56,7 +56,7 @@ const { chromium } = require('playwright');
   });
   check('the king outruns a survivor on foot (4.4)', r.spd > 4.6, JSON.stringify(r));
   check('the claw reaches 2 cells on foot; a plain claw no longer throws a motorbike rider off (round 76: only the gap-closers do)', r.footHit > 20 && r.offAt === -1, JSON.stringify(r));
-  check('the claw gets 60% through an armoured car; tears a mech hull ×1.6 (round 78: was ×2.5)', r.carHit >= 0.55 * r.footHit && r.mechHull >= 30, JSON.stringify(r));
+  check('the claw gets 60% through an armoured car; tears a mech hull ×1.6 (round 78: was ×2.5)', r.carHit >= 0.55 * r.footHit && r.mechHull >= 25 /* (round 79) night claws ×1.0 */, JSON.stringify(r));
   check('尸群 comes up where the king aims, 14 cells away', r.summon.n >= 6 && r.summon.far >= 4, JSON.stringify(r.summon));
   check('尸气刃: a claw swing hurts someone 8 cells away', r.blade > 10, JSON.stringify(r));
   check('尸链: a rider 14 away is dragged to the king and off the bike', r.hook.d < 3 && r.hook.off && r.hook.hit > 0, JSON.stringify(r.hook));

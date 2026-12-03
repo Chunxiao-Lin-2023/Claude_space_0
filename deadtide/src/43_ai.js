@@ -246,9 +246,23 @@ function aiZk(p, n, pt) { /* the king's skill n (what zkSkill does on a player's
   else zkAct(p, { s: n });
   return true;
 }
+// (round 79) the computer king by day: the soul hangs ~14 behind the survivor, drops waves near it, traps the things just ahead of it, rides a zombie in, surfaces on a weak survivor
+function aiKingDay(p, A, dt, s) { const O = W.obj, I = p.inp, K = aiK(), D = VS.zk.day; if (s.dead) return; A.dT = (A.dT || 0) - dt; const think = A.dT <= 0; if (think) A.dT = K.think * 2;
+  if (O.pos) { const m = W.zs.find(q => q.id === O.pos && q.hp > 0); if (!m) return; const dx = s.x - m.x, dy = s.y - m.y, d = Math.hypot(dx, dy) || 1; I.mx = dx / d; I.my = dy / d; p.aim = Math.atan2(dy, dx); p.aimPt = { x: s.x, y: s.y, z: s.z || 0 }; I.fire = d < 1.8 ? 1 : 0;
+    if (d < 9 && !(O.posSkT > W.t) && AIR() < dt * 2 * K.sk) zkAct(p, { s: 'dsk', x: s.x, y: s.y, a: Math.atan2(dy, dx) }); if ((A.posT || 0) < W.t - 25) zkAct(p, { s: 'dout' }); }
+  else { const dx = s.x - p.x, dy = s.y - p.y, d = Math.hypot(dx, dy) || 1, want = 14; if (Math.abs(d - want) > 3) { const g = d > want ? 1 : -1; I.mx = dx / d * g; I.my = dy / d * g; } p.aim = Math.atan2(dy, dx); }
+  if (!think || W.t < (A.dayGo || 0)) return; if (W.night === 0 && W.t < 60) return; /* the first morning: a minute's grace */
+  const use = AIR() < K.sk;
+  if (use && (O.dS || 0) < zkDayN('sum') && W.t - (A.sumT || -99) > 35) { const a = AIR() * 6.283, r = D.sum.minD + 2 + AIR() * 4, x = s.x + Math.cos(a) * r, y = s.y + Math.sin(a) * r, L = inMap(Math.floor(x), Math.floor(y)) ? gAt(Math.floor(x), Math.floor(y)) : -1; if (L >= 0 && standable(Math.floor(x), Math.floor(y), L, 'z')) { A.sumT = W.t; zkAct(p, { s: 'dsum', x, y }); return; } }
+  if (use && (O.dTr || 0) < zkDayN('trap') && (O.traps || []).length < D.trap.live && W.t - (A.trT || -99) > 20) { const vx = s.vx || 0, vy = s.vy || 0, ax = s.x + vx * 2, ay = s.y + vy * 2; let best = -1, bd = 1e9; const x0 = Math.floor(ax), y0 = Math.floor(ay);
+    for (let y = y0 - 16; y <= y0 + 16; y++) for (let x = x0 - 16; x <= x0 + 16; x++) { if (!inMap(x, y)) continue; const L = gAt(x, y); for (const l of [L, L + 1]) { if (l >= ML) continue; const i = ci(x, y, l), b = W.blk[i]; if (!b || !B[b].spot || W.srch.has(i) || (O.traps || []).some(t => t.i === i)) continue; const d = Math.hypot(x + 0.5 - ax, y + 0.5 - ay) + (Math.hypot(x + 0.5 - s.x, y + 0.5 - s.y) < 3 ? 8 : 0); if (d < bd) { bd = d; best = i; } } }
+    if (best >= 0) { A.trT = W.t; zkAct(p, { s: 'dtrap', i: best }); return; } }
+  if (use && !O.pos && !zkDay0() && !(O.posCd > W.t) && W.t - (A.posT || -99) > 30) { let best = null, bd = 24; for (const q of W.zs) { if (q.hp <= 0 || !q.kmin || q.guard || q.hound) continue; const d = Math.hypot(q.x - s.x, q.y - s.y); if (d < bd) { bd = d; best = q; } } if (best) { A.posT = W.t; zkAct(p, { s: 'dpos', id: best.id }); return; } }
+  if (!zkDay0() && (O.dSu || 0) < zkDayN('surf') && s.hp < s.maxHp * 0.5 && Math.hypot(s.x - p.x, s.y - p.y) < 18 && AIR() < K.sk * 0.5) zkAct(p, { s: 'dsurf' }); }
 function aiKing(p, A, dt) {
   const z = zkKing(), I = p.inp, K = aiK(), O = W.obj; I.mx = I.my = 0; I.fire = 0; if (!z || p.kDig) return;
   const night = W.phase === 'night', s = W.p.find(q => !q.zk && !q.gone); if (!s) return;
+  if (!night && zkLat()) { aiKingDay(p, A, dt, s); return; } /* (round 79) under the ground by day */
   const d = Math.hypot(s.x - z.x, s.y - z.y), sees = !s.dead && d < (night ? VS.zk.visNight : VS.zk.visDay) && los(z.x, z.y, z.z + 2, s.x, s.y, aiZ(s) + 1);
   if (sees) A.mem = { x: s.x, y: s.y, L: s.L, t: W.t, ex: 1 }; else { const lk = O.lk && O.lk[s.i]; if (lk && (!A.mem || lk[2] > A.mem.t)) A.mem = { x: lk[0], y: lk[1], L: null, t: lk[2], ex: 1 }; } { const ns = O.ns && O.ns[s.i]; if (!sees && ns && (!A.mem || ns[2] > A.mem.t)) A.mem = { x: ns[0], y: ns[1], L: null, t: ns[2], cx: ns[0], cy: ns[1] }; } /* (round 77) by day it only hears a rough ping */
   A.seen = sees ? (A.seen || 0) + dt : 0;

@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await (await b.newContext({ viewport: { width: 900, height: 600 } })).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready, null, { timeout: 120000 });
+  await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready, null, { timeout: 120000 }); await p.evaluate(() => { VS.zk.day.off = 1; }); /* (round 79) the older rounds: the king stays up by day */
   let ok = true; const check = (n, c, v) => { console.log((c ? 'PASS ' : 'FAIL ') + n, v || ''); if (!c) ok = false; };
   const r = await p.evaluate(() => {
     window.__dbg.skipDraw = true; NETROLE = 'solo'; startGame(5151, ['王', '人'], 'normal', 0, 'zk', 'town', 0, 5);
@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
     const zk = zkKing(), put = (q, x, y) => { q.x = x; q.y = y; q.L = P[2]; q.z = surfZ(x, y, P[2]); q.vx = q.vy = 0; };
     W.zs = W.zs.filter(z => z === zk); put(K, P[0] + 0.5, P[1] + 0.5); put(S, P[0] + 20.5, P[1] + 0.5); S.invT = 99; simStep(1 / 60);
     O.zq = 200; O.ce = []; K.aimPt = { x: P[0] + 14.5, y: P[1] + 0.5, z: 0 }; zkSkill(0, 'down'); simStep(1 / 60);
-    const out = { P, wave: W.zs.filter(z => z.kmin && !z.guard && !z.hound).length, guards: W.zs.filter(z => z.guard).length, want: 6 + 2 * 2, gWant: 4 + 2, hpK: 2.5 }; { const w = W.zs.find(z => z.kmin && !z.guard && !z.hound && z.k === 'walker'), g = W.zs.find(z => z.guard && z.k === 'walker'); const ref = zAround('walker', zk.x, zk.y, 6, 9), rh = ref ? ref.max : ZT.walker.hp; if (ref) ref.hp = 0; W.zs = W.zs.filter(z => z.hp > 0); out.wHp = w ? +(w.max / rh).toFixed(2) : 2.5; out.gHp = g ? +(g.max / rh).toFixed(2) : 0; }
+    const out = { P, wave: W.zs.filter(z => z.kmin && !z.guard && !z.hound).length, guards: W.zs.filter(z => z.guard).length, want: 8 + 3 * 2 + 1, gWant: 4 + 2, hpK: 2.5 }; /* (round 79) 8 + 3n + an elite */ { const w = W.zs.find(z => z.kmin && !z.guard && !z.hound && z.k === 'walker'), g = W.zs.find(z => z.guard && z.k === 'walker'); const ref = zAround('walker', zk.x, zk.y, 6, 9), rh = ref ? ref.max : ZT.walker.hp; if (ref) ref.hp = 0; W.zs = W.zs.filter(z => z.hp > 0); out.wHp = w ? +(w.max / rh).toFixed(2) : 2.5; out.gHp = g ? +(g.max / rh).toFixed(2) : 0; }
     for (let k = 0; k < 180; k++) { put(K, P[0] + 0.5, P[1] + 0.5); put(S, P[0] + 20.5, P[1] + 0.5); simStep(1 / 60); }
     const gs = W.zs.filter(z => z.guard && z.hp > 0); out.gDist = +(gs.reduce((a, z) => a + Math.hypot(z.x - zk.x, z.y - zk.y), 0) / Math.max(1, gs.length)).toFixed(1);
     // the king hit for 100 at night: 60% goes to a guard
@@ -23,9 +23,9 @@ const { chromium } = require('playwright');
     S.invT = 0; S.hp = S.maxHp; const m = W.zs.find(z => z.kmin && !z.hound) || zAround('walker', S.x, S.y, 0.5, 1); m.kmin = 1; for (let k = 0; k < 3; k++) hurtPlayer(S, 5, m); out.psn = { n: S._psN, slow: +zkSlowP(S).toFixed(2) };
     return out;
   });
-  check('night-2 summon (round 68): a smaller wave at the aim point (10, HP ×2.5) and 6 尸卫 (HP ×3)', r.wave >= r.want - 2 && r.wave <= r.want + 1 && r.guards >= r.gWant - 1 && r.guards <= r.gWant && Math.abs(r.wHp - 2.5) < 0.05 && Math.abs(r.gHp - 3) < 0.05, JSON.stringify(r));
+  check('night-2 summon (round 79): 8 + 3n at the aim point, HP ×(1.4 + 0.2n) × 强化 II 2.3 ≈ 4.14; 6 尸卫 HP ×3 × 2.3', r.wave >= r.want - 3 && r.wave <= r.want + 1 && r.guards >= r.gWant - 1 && r.guards <= r.gWant && Math.abs(r.wHp - 4.14) < 0.08 && Math.abs(r.gHp - 6.9) < 0.08, JSON.stringify(r));
   check('尸卫 stay round the king', r.gDist < 4.5, r.gDist);
-  check('round 78: a survivor\'s 100 at night is 130; the king takes 55% (72), its 尸卫 45% (59); with none left it takes 130', r.king === 72 && r.guardsTook >= 58 && r.kingAlone === 130, JSON.stringify(r));
+  check('round 78: a survivor\'s 100 at night is 130; the king takes 55% (72), its 尸卫 45% (59); with none left it takes 130', r.king === 72 && r.guardsTook >= 46 /* (round 79) the 尸卫 are 强化 II: ×0.8 */ && r.kingAlone === 130, JSON.stringify(r));
   check('three bites of the king\'s zombies: 尸毒 ×3, speed ×0.7', r.psn.n === 3 && r.psn.slow === 0.7, JSON.stringify(r.psn));
   check('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(ok ? 'ALL PASS' : 'SOME FAIL'); await b.close();

@@ -14,6 +14,7 @@ function stepZombies(dt) {
   const F = W.ff, zs = W.zs;
   W.wardens = zs.filter(o => o.k === 'warden' && o.hp > 0); // (round 35) whose bubbles hurtZombie has to check
   const grid = new Map();
+  for (const z of zs) { if (z.hp > 0) { const w = zEvWant(z); if (w !== (z.ev || 0)) zEvSet(z, w); } } /* (round 79) stages follow their buffs */
   for (const z of zs) { if (z.hp <= 0) continue; if (z._ox != null && dt > 0) { const k = Math.min(1, dt * 8), vx = clamp((z.x - z._ox) / dt, -9, 9), vy = clamp((z.y - z._oy) / dt, -9, 9); z.evx = (z.evx || 0) + (vx - (z.evx || 0)) * k; z.evy = (z.evy || 0) + (vy - (z.evy || 0)) * k; } z._ox = z.x; z._oy = z.y; /* (round 36j) smoothed velocity, for leading mech shots */ const key = ci(Math.floor(z.x), Math.floor(z.y), z.L); let a = grid.get(key); if (!a) grid.set(key, a = []); a.push(z); }
   // herds: how far along the way each herd is on average (player field), so stragglers can hurry and the ones out in front hang back
   const herd = new Map();
@@ -26,6 +27,7 @@ function stepZombies(dt) {
     if (z.ctl != null) { if (z.burn > 0) { z.burn -= dt; hurtZombie(z, BAL.burnDps * dt, W.p[z.burnBy] || null, 0, 0, true); } continue; } /* (round 59) the 尸王: its player moves it (zkTick) */
     if (z.mlat != null) { climberLatch(z, dt); if (z.mlat != null) continue; } /* (round 38g) riding a mech */
     if (z.air) { const A = z.air; A.t += dt; moveEnt(z, A.vx * dt, A.vy * dt, 'z', true); const g = surfZ(z.x, z.y, z.L), f = Math.min(1, A.t / A.T); z.z = g + A.h * 4 * f * (1 - f); z.moving = false; if (f >= 1) { z.air = null; z.z = g; emit({ k: 'zland', x: r2(z.x), y: r2(z.y), z: r2(g) }); } continue; } /* (round 36n) thrown up by 铁卫's 掀地 */
+    if (z.pos) continue; /* (round 79) the 尸王 is driving this one (zkDayTick moves it) */
     if (ZT[z.k].boss && bossStep(z, dt)) continue;
     if (ZT[z.k].kaiju && !ZT[z.k].fly && kaijuStep(z, dt)) continue; // (round 34)
     if ((Z.lunge || Z.sprint || Z.lob || Z.sonic) && zSkill(z, Z, dt)) continue; // (round 34d) pounce / sprint / ranged
@@ -94,7 +96,7 @@ function stepZombies(dt) {
       if (tp && td < 6.5) { hold = true; z.face = Math.atan2(tp.y - z.y, tp.x - z.x); }
       if (tp && td < BAL.screamR * 1.3 && z.scrT <= 0 && zSeen(z) && W.phase !== 'day' && los(z.x, z.y, z.z + 0.9, tp.x, tp.y, tp.z + 0.6)) {
         z.scrT = BAL.screamCD; z.scr = 1.3;
-        for (const o of zs) if (o !== z && o.hp > 0 && d2(o.x, o.y, z.x, z.y) < BAL.screamR) o.rage = 5;
+        for (const o of zs) if (o !== z && o.hp > 0 && d2(o.x, o.y, z.x, z.y) < BAL.screamR) { o.rage = 5; o.scrB = W.t + EVK.scream; } /* (round 79) a shriek: +1 stage for 8 s */
         if (W.phase === 'night') for (let k = 0; k < 2; k++) spawnZombie('walker', Math.floor(rand() * 4));
         emit({ k: 'scream', x: r2(z.x), y: r2(z.y), z: r2(z.z) });
       }

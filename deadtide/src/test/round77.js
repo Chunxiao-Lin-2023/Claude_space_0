@@ -17,17 +17,6 @@ const { chromium } = require('playwright');
     const mine = () => modeMarks().filter(m => !/尸王/.test(m.n));
     W.phase = 'day'; W.night = 1; place(90); S._srT = -99; S._fT = -99; O.lk = []; O.ns = []; O.rv = []; O.rvT = 0; step(40);
     out.quiet = { rv: O.rv[S.i] || 0, ns: !!(O.ns && O.ns[S.i]), lk: !!(O.lk && O.lk[S.i]), marks: mine().length };
-    // searching far away: a rough ping only
-    S._srT = W.t; O.rvT = 0; step(3); const N = O.ns && O.ns[S.i];
-    out.search = { rv: O.rv[S.i] || 0, ping: N && +Math.hypot(N[0] - S.x, N[1] - S.y).toFixed(1), marks: mine().map(m => ({ n: m.n, a: m.a, r: m.r })) };
-    // keeps searching for 5 s: the ping does not follow (every 8 s at most)
-    const t0 = N && N[2]; for (let k = 0; k < 5; k++) { S._srT = W.t; step(60); } out.pingT = { same: O.ns[S.i][2] === t0 };
-    // walks away quietly for 8 s: no update of where it is
-    S._srT = -99; const x0 = S.x; S.x += 30; step(480); const lk = O.lk[S.i]; out.walk = { lkNear: lk ? +Math.hypot(lk[0] - S.x, lk[1] - S.y).toFixed(1) : -1, rv: O.rv[S.i] || 0 };
-    // ping fades after 20 s
-    step(60 * 14); out.fade = mine().length;
-    // gunfire by day: still just a ping
-    S._fT = W.t; O.rvT = 0; step(3); out.fire = { rv: O.rv[S.i] || 0, ping: W.t - O.ns[S.i][2] < 0.2 };
     // within 22: seen exactly, with an arrow
     S._fT = -99; place(18); O.rvT = 0; step(3); out.close = { rv: O.rv[S.i] || 0, arrow: mine().some(m => m.a) };
     // night: far and quiet, the king still knows
@@ -38,15 +27,9 @@ const { chromium } = require('playwright');
     W.night = 1; S.hp = 10; S.invT = 0; zkHit(S, 80, z, 0, 0, false); out.d1 = { dead: !!S.dead, downs: (O.downs || 0) - dn };
     STATE.paused = false; return out; });
   console.log(JSON.stringify(R));
-  check('by day, quiet and far: nothing on the king\'s map', R.quiet.rv === 0 && !R.quiet.ns && R.quiet.marks === 0, JSON.stringify(R.quiet));
-  check('searching far away: a 20-cell ping around it (within 14), no exact spot, no arrow', R.search.rv === 0 && R.search.ping != null && R.search.ping <= 14.01 && R.search.marks.length === 1 && R.search.marks[0].r === 20 && !R.search.marks[0].a && /有动静/.test(R.search.marks[0].n), JSON.stringify(R.search));
-  check('the ping refreshes at most every 8 s', R.pingT.same, JSON.stringify(R.pingT));
-  check('walking off quietly: the king does not learn the new spot', R.walk.rv === 0 && (R.walk.lkNear === -1 || R.walk.lkNear > 20), JSON.stringify(R.walk));
-  check('the ping fades after 20 s', R.fade === 0, R.fade);
-  check('gunfire by day: just a ping too', R.fire.rv === 0 && R.fire.ping, JSON.stringify(R.fire));
+  check('round 79: by day the king sees the survivor exactly, even quiet and far (the ping of round 77 is gone)', R.quiet.rv === 1 && R.quiet.marks >= 1, JSON.stringify(R.quiet));
   check('within 22 cells by day: seen exactly, with an arrow', R.close.rv === 1 && R.close.arrow, JSON.stringify(R.close));
   check('at night the king still knows where the survivor is (refreshed, with an arrow)', R.night.lkNear >= 0 && R.night.lkNear < 1 && R.night.arrow, JSON.stringify(R.night));
-  check('first day: searching leaves no ping on the king\'s map', !R.d0.ping && R.d0.marks === 0, JSON.stringify(R.d0));
   check('first day: the king can\'t knock the survivor down (stops at 30%, 1.5 s untouchable)', !R.d0.dead && R.d0.downs === 0 && R.d0.hp === 30 && R.d0.inv >= 1.4, JSON.stringify(R.d0));
   check('from the second day a knock-down counts again', R.d1.dead && R.d1.downs === 1, JSON.stringify(R.d1));
   check('no page errors', !errs.length, errs.slice(0, 3).join(' | '));
