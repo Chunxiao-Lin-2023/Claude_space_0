@@ -63,6 +63,7 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   check('4 冲锋: the king runs (its screen moved it, the host followed) and the cooldown is charged', Math.hypot(lp.x - c0[0], lp.y - c0[1]) > Math.min(7, c0[2] - 1.5) && lp.ce > 0, JSON.stringify({ c0, lp }));
   await G.evaluate(() => { window.__dbg.aimAt = null; });
   // a knock-down: a point for the king, the survivor is back at the base in a few seconds
+  await H.evaluate(() => { W.night = Math.max(1, W.night | 0); }); /* (round 77) no knock-downs on the first day */
   await H.evaluate(() => { const s = W.p[0]; s.invT = 0; hurtPlayer(s, 500, W.zs.find(z => z.ctl === 1)); });
   const d1 = await H.evaluate(() => ({ downs: W.obj.downs, dead: W.p[0].dead, down: W.p[0].down, over: W.over }));
   await simWait(H, 6.0); const d2 = await H.evaluate(() => ({ dead: W.p[0].dead, hp: W.p[0].hp }));

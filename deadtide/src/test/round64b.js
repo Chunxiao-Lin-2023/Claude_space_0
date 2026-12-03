@@ -56,7 +56,7 @@ const { chromium } = require('playwright');
   });
   check('the king outruns a survivor on foot (4.4)', r.spd > 4.6, JSON.stringify(r));
   check('the claw reaches 2 cells on foot; a plain claw no longer throws a motorbike rider off (round 76: only the gap-closers do)', r.footHit > 20 && r.offAt === -1, JSON.stringify(r));
-  check('the claw gets 60% through an armoured car; tears a mech hull ×2.5', r.carHit >= 0.55 * r.footHit && r.mechHull >= 50, JSON.stringify(r));
+  check('the claw gets 60% through an armoured car; tears a mech hull ×1.6 (round 78: was ×2.5)', r.carHit >= 0.55 * r.footHit && r.mechHull >= 30, JSON.stringify(r));
   check('尸群 comes up where the king aims, 14 cells away', r.summon.n >= 6 && r.summon.far >= 4, JSON.stringify(r.summon));
   check('尸气刃: a claw swing hurts someone 8 cells away', r.blade > 10, JSON.stringify(r));
   check('尸链: a rider 14 away is dragged to the king and off the bike', r.hook.d < 3 && r.hook.off && r.hook.hit > 0, JSON.stringify(r.hook));

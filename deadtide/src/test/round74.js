@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
   check('sculpted, skinned bodies with PBR (饕餮 18 bones, 天狗 18, 金蟾 10, 鬼车 7) and the 相柳 laid as tubes', m[0].sk === 1 && m[0].bones === 18 && m[1].bones === 18 && m[3].bones === 10 && m[4].bones === 7 && m[2].tubes >= 4 && m.every(r => r.pbr), JSON.stringify(m));
   check('饕餮 and 天狗 burn (mane), 相柳 and 鬼车 have three heads, 金蟾 holds the coin', m[0].mane && m[1].mane && m[2].heads === 3 && m[4].heads === 3 && m[3].coin, JSON.stringify(m.map(r => [r.mane, r.heads, r.coin])));
   const ck = await p.evaluate(async () => { W.obj.kfT = 0; return 0; }); void ck; await p.keyboard.press('3'); await p.waitForTimeout(600);
-  const fade = await p.evaluate(async () => { const z = zkKing(); z.ck = 1; await new Promise(r => setTimeout(r, 300)); const ms = KF.forms[2].userData.mats; const mx = Math.max(...ms.map(q => q.opacity)); z.ck = 0; W.obj.ck = 0; return mx; });
+  const fade = await p.evaluate(async () => { const z = zkKing(); z.ck = 1; await new Promise(r => setTimeout(r, 300)); { const t0 = W.t; await new Promise(r => { const f = () => W.t - t0 > 1.2 ? r() : setTimeout(f, 100); f(); }); } /* (round 78) it fades over ~0.9 s of game time */ const ms = KF.forms[2].userData.mats; const mx = Math.max(...ms.map(q => q.opacity)); z.ck = 0; W.obj.ck = 0; return mx; });
   check('cloaked: every material fades (no glowing eyes left behind)', fade < 0.5, fade);
   // the king's idle arms hang with the talons down (not held out like a brush)
   const arm = await p.evaluate(async () => { W.obj.kfT = 0; return 0; }); void arm; await p.keyboard.press('1'); await p.waitForTimeout(900);

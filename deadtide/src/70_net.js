@@ -49,7 +49,7 @@ function hostRecv(m) {
   if (m.t === 'chk') { const w = netUnchunk(m); if (w) hostRecv(w); return; } /* (round 45) */
   NET.seen = performance.now();
   switch (m.t) {
-    case 'hello': NET.guestName = (m.name || '队友').slice(0, 10); NET.peerV = m.v || '旧版本'; NET.ready = false; sendLobby(); lobbyUI(); sfx('ready'); return;
+    case 'hello': NET.guestName = (m.name || '队友').slice(0, 10); NET.guestUid = String(m.uid || '').slice(0, 24); /* (round 78) */ NET.peerV = m.v || '旧版本'; NET.ready = false; sendLobby(); lobbyUI(); sfx('ready'); return;
     case 'bye': guestGone(); return;
     case 'ready': NET.ready = !!m.v; sendLobby(); lobbyUI(); return;
   }
@@ -74,23 +74,22 @@ function hostStart() {
   if (!NET.gctl || !NET.gctl.open) return;
   const S = SET.hostFrom ? loadSlot(SET.hostFrom) : null; // (round 32) open the room from a save
   if (S) return hostFromSave(S, SET.hostFrom);
-  if (!(MODES[SET.mode] && MODES[SET.mode].vs)) { const n = newRunSlot(t => (typeof TK !== 'undefined' ? TK.toast(t, 4500) : titleStatus(t))); if (!n) return; SLOT = n; } // (round 27) the host saves into an empty slot; (round 59) a versus match isn't saved
+  { const n = newRunSlot(t => (typeof TK !== 'undefined' ? TK.toast(t, 4500) : titleStatus(t))); if (!n) return; SLOT = n; } // (round 27) the host saves into an empty slot; (round 78) versus matches too
   const seed = (Math.random() * 1e9) | 0, names = [SET.name || '房主', NET.guestName || '队友'];
   const mode = MODES[SET.mode] ? SET.mode : 'classic', map = MAPS[SET.map] ? SET.map : MODES[mode].map;
   const kp = SET.kp == null ? 1 : +SET.kp, goal = SET.goal || 5; netSendCtl({ t: 'start', seed, names, diff: SET.diff, mode, map, kp, goal }); NET.obv = NET.tkv = -1; /* (round 45) leftovers from the last game could match and hold back the objective / tasks */
-  startGame(seed, names, SET.diff, 0, mode, map, kp, goal); verWarn();
+  startGame(seed, names, SET.diff, 0, mode, map, kp, goal); seatUids(); verWarn();
 }
+function seatUids() { if (W.p[0]) W.p[0].uid = SET.uid; if (W.p[1]) W.p[1].uid = NET.guestUid || ''; } /* (round 78) */
 // (round 32) co-op from a save: same seed / mode / map / difficulty, the host loads it, the teammate gets the built world and their saved gear back (or starts fresh next to the host)
 function hostFromSave(S, n) {
-  const names = [SET.name || '房主', NET.guestName || '队友'], mode = S.mode || 'classic', map = S.map || 'town';
-  netSendCtl({ t: 'start', seed: S.seed, names, diff: S.diff, mode, map });
-  startGame(S.seed, names, S.diff, 0, mode, map); SLOT = n; NET.obv = NET.tkv = -1; /* (round 45) */
-  try { applySave(S); } catch (e) { console.error(e); toast('存档读取失败', '#ff8a7a'); return; }
-  const g = W.p[1], h = W.p[0], P = kitOf(S, g && g.name, kitOf(S, h.name).i).P; /* (round 45) the teammate's own kit, by name */
-  if (g) { if (P) Object.assign(g, { arm: P.arm || 0, armW: P.armW || [-1, -1, -1], armV: P.armV || 0, hp: P.dead ? BAL.pMaxHp * 0.5 : P.hp, wpn: P.wpn, owned: P.owned, mag: P.mag, ammo: P.ammo, meds: P.meds, nades: P.nades, kills: P.kills, veh: P.veh || 0, vehs: P.vehs || 0, shield: P.shield ? 1 : 0, melee: P.shield ? P.melee || 0 : 0, gn: P.gn || [0, 0, 0], lives: P.lives != null ? P.lives : livesFor(W.diff, W.mode), fuel: P.fuel != null ? P.fuel : 60, gam: P.gam || 0, shl: P.shl || 0, vehs: (P.vehs || 0) & 127, mh: P.mh || [], bat: P.bat != null ? P.bat : BAL.mechBat, evo: Math.min(BAL.evoCap, P.evo || 0) }); if (P) { armMigrate(g); g.maxHp = pMaxHpOf(g); } /* (round 53) */ if (g.veh === 7 && !(P && P.jfuel != null)) g.veh = [4, 2, 3, 1, 5, 6].find(k => g.vehs >> k & 1) || 0; /* (round 52) 7 is the fighter now */ /* (round 45) the teammate's 神兽 progress was left behind */
-    for (const k of ['owned', 'mag', 'ammo']) while (g[k].length < NW) g[k].push(0);
-    const lo = S.mw !== MW ? MOFF - (S.mw - MW0) / 2 : 0, px = P ? P.x + lo : 0, py = P ? P.y + lo : 0; /* (round 33) an old 160×160 save (round 64: or 240) */
-    const at = P && P.L <= skyTop(px, py) ? [px, py, P.L] : [h.x + 1, h.y + 0.5, h.L]; g.x = at[0]; g.y = at[1]; g.L = at[2]; g.z = surfZ(g.x, g.y, g.L); g.maxHp = pMaxHpOf(g); }
+  const names = [SET.name || '房主', NET.guestName || '队友'], mode = S.mode || 'classic', map = S.map || 'town', vs = MODES[mode] && MODES[mode].vs;
+  const m = seatMap(S, [{ uid: SET.uid, name: names[0] }, { uid: NET.guestUid || '', name: names[1] }]); /* (round 78) by device id, then name: a new name keeps your kit */
+  const kp = vs === 'zk' ? (m[0] === S.kp ? 0 : 1) : 1, goal = S.goal || (S.obj && S.obj.goal) || 5; /* (round 78) versus: whoever was the king still is */
+  netSendCtl({ t: 'start', seed: S.seed, names, diff: S.diff, mode, map, kp, goal });
+  startGame(S.seed, names, S.diff, 0, mode, map, kp, goal); seatUids(); SLOT = n; NET.obv = NET.tkv = -1; /* (round 45) */
+  try { applySave(S, m); } catch (e) { console.error(e); toast('存档读取失败', '#ff8a7a'); return; } /* (round 78) applySave gives both of you your own kit */
+  const g = W.p[1];
   netSendCtl({ t: 'wsync', g: S.g, leg: S.mw !== MW ? S.mw : 0, srch: [...W.srch], me: g ? [g.x, g.y, g.L] : null, label: saveLabel(S) });
   banner('继续 · 存档 ' + n, saveLabel(S) + ' · 双人', '#ffe7b0'); verWarn();
 }
@@ -121,7 +120,7 @@ async function netJoin(code) {
   peer.on('open', () => {
     const ctl = peer.connect('deadtide-' + code, { label: 'ctl', reliable: true, serialization: 'raw' }); NET.ctl = ctl;
     ctl.on('open', () => {
-      NET.seen = performance.now(); sendRaw(ctl, { t: 'hello', name: SET.name || '', v: BUILD_TAG }); /* (round 45) the version, so an old cached page shows up */
+      NET.seen = performance.now(); sendRaw(ctl, { t: 'hello', name: SET.name || '', v: BUILD_TAG, uid: SET.uid }); /* (round 45) the version, so an old cached page shows up */
       const sn = peer.connect('deadtide-' + code, { label: 'snap', reliable: false, serialization: 'raw' }); NET.snap = sn;
       sn.on('data', d => { try { guestRecv(JSON.parse(d)); } catch (e) { } });
       titleStatus(''); showScreen('lobby'); lobbyUI();

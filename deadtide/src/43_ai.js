@@ -24,11 +24,11 @@ const AI_RIDE = [2, 4, 1, 3, 6]; // ground vehicles it likes, best first (never 
 
 // a solo game against the computer (title screen and 再来一局)
 function startSoloVs(mode, map, kp, goal) {
-  SLOT = 0; /* a versus match is never saved: no slot, so the win doesn't clear one */
   audioInit(); netLeave(); NETROLE = 'solo';
+  { const n = newRunSlot(t => (typeof TK !== 'undefined' ? TK.toast(t, 4500) : toast(t))); if (!n) return false; SLOT = n; } /* (round 78) versus matches are saved too */
   const zk = mode === 'zk', meKing = zk && +kp === 0, me = SET.name || (meKing ? '尸王' : '幸存者');
   startGame((Math.random() * 1e9) | 0, [me, zk ? (meKing ? '幸存者 · 电脑' : '尸王 · 电脑') : '对手 · 电脑'], SET.diff, 0, mode, map, zk ? (meKing ? 0 : 1) : 0, goal);
-  W.ai = 1; W.p[1].ai = 1;
+  W.ai = 1; W.p[1].ai = 1; W.p[0].uid = SET.uid;
   const M = MODES[mode]; banner(M.icon + ' ' + M.name + ' · 对电脑', zk ? (meKing ? '你是尸王，幸存者由电脑操控：把它击倒 ' + VS.zk.downs + ' 次就赢；白天骚扰它搜东西，夜里带尸群攻进去' : '你是幸存者，尸王由电脑操控：撑过 ' + VS.zk.nights + ' 夜就赢；白天搜刮建据点，夜里它会大举进攻') : '对手由电脑操控：先拿到 ' + W.obj.goal + ' 杀的赢。先去搜装备，躲进房子、树林它就看不见你', '#ffe7b0');
 }
 

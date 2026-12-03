@@ -25,25 +25,25 @@ const VS = {
   see: { lurk: 9, still: 1.2, smoke: 3, high: 5, step: 13, stepV: 2.6, eng: 32, gun: 50, close: 4, bush: 7, shot: 1.5 },               // (round 64) hidden in woods / tall grass unless within 7, indoors unless within 4 or in the same building; firing shows you for 1.5 s
   loot: { t: 0.5, t2: 150, t3: 240, gear: 0.42, pace0: 4, pace: 2, ahead: 0.15, aheadMin: 0.3, behind: 0.12, behindMax: 1.6, capAhead: 4, dropBest: 2, medCap: 4, nadeCap: 4 },
   zk: {
-    nights: 5, downs: 3, back: 5, hp: 3500, hpN: 500, spd: 5.6, mechClaw: 2.5, vehMin: 0.6, kq: 3, /* (round 64) faster than you on foot (4.4); tears mech armour ×2.5; vehicle armour stops at most 40% of it */ hpGear: 0.5, respawnDay: 15, respawnNight: 9,
+    nights: 5, downs: 3, back: 5, hp: 3000, hpN: 400, /* (round 78) 3500 / 500 */ spd: 5.6, mechClaw: 1.6, /* (round 78) 2.5 → 1.6 */ svK: 1.3, /* (round 78) survivors' hits on the king ×1.3 */ snakeCk: { wait: 3, still: 1.5 }, /* (round 78) 毒蛇 melts away after 3 s without biting or being hit, 1.5 s of it standing still (was 1.5 s, moving or not) */ vehMin: 0.6, kq: 3, /* (round 64) faster than you on foot (4.4); tears mech armour ×2.5 (round 78: ×1.6); vehicle armour stops at most 40% of it */ hpGear: 0.5, respawnDay: 15, respawnNight: 9,
     lvK: 3, lvMax: 8, lvW: { veh: { bike: 0.5, armor: 1.2, tank: 1.6, jet: 1.4 }, gun: 1, arm: 0.6, set: 0.8, mup: 0.5, gup: 0.4, bp: 0.3 }, /* (round 70) the king's level (every "+n" below): what the survivors have built up, not the night — about 3 points a level, at most 8 */
     nat: 0.5, cap: 30, capN: 4, capDay: 16, capDay0: 10, /* (round 68) 尸气 is gone: skills only have cooldowns. Fewer, stronger zombies: caps were 60 + 6n / 30 / 20 */
     wave: { d: 4, dN: 1, n: 6, nN: 2, hp: 2, hpN: 0.25, spd: 1.15, elite: 1.5 }, /* (round 68) each summon's wave: day 4 + n, night 6 + 2n (was 10 + 2n / 16 + 3n); HP ×(2 + 0.25n), speed ×1.15; the elite ×1.5 HP */
-    guard: { n: 3, nN: 1, night: 4, nightN: 1, cap: 5, capN: 1, hp: 3, share: 0.5, shareN: 0.6, R: 5 }, /* (round 67) 尸卫 round the king; while one is within 5 it takes 50% (night 60%) of the king's damage. (round 68) fewer, tougher: 3 + n by day, 4 + n at night, at most 5 + n (was 6 + n / 8 + 2n / 10 + 2n), HP ×3 (was ×1.5) */
+    guard: { n: 3, nN: 1, night: 4, nightN: 1, cap: 5, capN: 1, hp: 3, share: 0.35, shareN: 0.45, /* (round 78) 0.5 / 0.6 */ R: 5 }, /* (round 67) 尸卫 round the king; while one is within 5 it takes 50% (night 60%) of the king's damage. (round 68) fewer, tougher: 3 + n by day, 4 + n at night, at most 5 + n (was 6 + n / 8 + 2n / 10 + 2n), HP ×3 (was ×1.5) */
     psn: { per: 0.1, max: 4, T: 4 }, /* (round 67) 尸毒: each bite of the king's zombies −10% speed, up to 4 stacks, 4 s */
-    mechTaken: 0.65, dayTaken: 1.2, dayClaw: 0.8, nightClaw: 1.4, nightSpd: 1.3, day0Claw: 0.7, nightCd: 0.6, /* (round 65) night: claw ×1.15 → ×1.4, speed ×1.15 → ×1.3, every cooldown ×0.6 */
+    mechTaken: 0.65, dayTaken: 1.2, dayClaw: 0.8, nightClaw: 1.2, /* (round 78) 1.4 */ nightSpd: 1.3, day0Claw: 0.7, nightCd: 0.6, /* (round 65) night: claw ×1.15 → ×1.4, speed ×1.15 → ×1.3, every cooldown ×0.6 */
     minDmg: 2, minDmgN: 1.3, /* (round 68) was 1.5 */ swarmSlow: 0.6, swampSlow: 0.45, srchRev: 4, ping: { r: 20, off: 14, every: 8, T: 20, lk: 12 }, day0: { floor: 0.3, inv: 1.5 }, /* (round 77) the first day: no pings at all, and the king can't knock anyone down (they stop at 30%, 1.5 s untouchable) */ /* (round 77) by day a noise shows the king a 20-cell circle somewhere around the survivor (it can be off by 14), at most every 8 s, for 20 s; the last real sighting stays 12 s; no screen-edge arrow for either */ /* (round 65) its own zombies bite ×1.5 (×1.95 at night), grab vehicles (×0.6 speed) and don't let a moving one through; a survivor searching is on the king's map for 4 s */
-    blade: { k: 0.7, R: 11, RN: 14, spd: 20, cd: 2.4, w: 0.8 }, /* (round 65) every claw swing also throws a 尸气刃 (70% of the claw) down a line, one every 2.4 s (×0.6 at night) */
+    blade: { k: 0.5, /* (round 78) 0.7 */ R: 11, RN: 14, spd: 20, cd: 2.4, w: 0.8 }, /* (round 65) every claw swing also throws a 尸气刃 (70% of the claw) down a line, one every 2.4 s (×0.6 at night) */
     regen: 0.02, regenAfter: 6, shockR: 7, shockStun: 1.5, visDay: 22, visNight: 28, warnR: 22, revealR: 32, fuzzy: 6, aimR: 16, /* (round 64) sees farther; summons land up to 16 away */
     leap: { R: 15, cd: 2, crouch: 0.35, T: 0.36, r: 2.2, stg: 0.8, off: 1 }, /* (round 76) a 0.35 s crouch first (the landing ring shows on the survivors' screens), it lands where the king aimed (not homing), hits within 2.2 of where it lands; a miss leaves it staggered 0.8 s */ /* (round 75) R 8 → 12, cd 3 → 2, T 0.32 → 0.36; the landing claw always throws a rider off a light vehicle */ /* (round 74) 跃斩: 重爪 with nobody in reach but someone 3–8 cells ahead → it pounces first and claws on landing; every 3 s (×0.6 at night) */
-    claw: { dmg: 36, dmgN: 4, cd: 0.6, reach: 3.0, arc: 1.5, bdmg: 140, kb: 6 }, /* (round 64) was 26 / 3 / 0.75 s / reach 1.75: it couldn't hit anyone; (round 72) reach 2.4 → 3.0, arc 1.2 → 1.5 */
+    claw: { dmg: 26, dmgN: 3, /* (round 78) 36 / 4 */ cd: 0.6, reach: 3.0, arc: 1.5, bdmg: 140, kb: 6 }, /* (round 64) was 26 / 3 / 0.75 s / reach 1.75: it couldn't hit anyone; (round 72) reach 2.4 → 3.0, arc 1.2 → 1.5 */
     /* (round 72) five forms, each with its own attack (left button) and skill (right button / Space); 1–5 or Q / E switch, 1 s apart.
        who: how it moves ('k' the giant tramples rocks, fences, crates and cars but not walls or doors; 'q' a small beast also slips through doors into buildings; fly: over everything).
        hop: how many floors it climbs up a ledge by pushing into it. taken: damage it takes. rmb: the old skill it casts. */
     forms: [
       { k: 'king', n: '尸王', ic: '👑', spd: 1.15, /* (round 75) 1 → 1.15 */ taken: 0.85, who: 'k', hop: 1, r: 0.6, h: 3.2, lmb: '重爪', rmb: '咆哮', sk: 7, tip: '巨大、最耐打：左键重爪（先抬爪 0.25 秒、方向锁定，再大范围横扫；每 2.4 秒甩出一道尸气刃）；瞄准处在 15 格内、身边没人时先跃斩：蹲 0.35 秒（幸存者能看到落点紫圈），跳到瞄准处砸一圈、把人掀下车；扑空就硬直 0.8 秒、受伤 ×1.5，右键咆哮（护盾 + 狂化屏幕里所有丧尸）；能踩过石头、栅栏、箱子、车' },
       { k: 'wolf', n: '恶狼', ic: '🐺', spd: 1.45, taken: 1.15, who: 'q', hop: 1, r: 0.45, h: 1.5, lmb: '撕咬', rmb: '冲锋', sk: 3, tip: '最快：左键撕咬（先蓄 0.18 秒再往前扑咬），右键狂奔冲锋（自动追人、撞墙、掀人下车）；能钻进屋里' },
-      { k: 'snake', n: '毒蛇', ic: '🐍', spd: 1.15, /* (round 75) 1 → 1.3; (round 76) → 1.15: by day no form but the wolf outruns a bike */ taken: 1, who: 'q', hop: 1, r: 0.4, h: 0.8, lmb: '毒牙', rmb: '尸遁', sk: 4, tip: '1.5 秒不出手就隐身（5 格外看不见，第一口 ×1.6）：左键毒牙（先蓄 0.2 秒；叠 2 层尸毒，开车的只慢一半，医疗包能解）；瞄准处在 11 格内先窜咬：蹲 0.35 秒（亮绿圈），扑空硬直 0.5 秒，右键尸遁（钻到地下，从瞄准处冒出来掀翻人）；能钻进屋里' },
+      { k: 'snake', n: '毒蛇', ic: '🐍', spd: 1.15, /* (round 75) 1 → 1.3; (round 76) → 1.15: by day no form but the wolf outruns a bike */ taken: 1, who: 'q', hop: 1, r: 0.6, h: 1.3, /* (round 78) 0.4 / 0.8: bullets flew over it */ lmb: '毒牙', rmb: '尸遁', sk: 4, tip: '3 秒不出手、没挨打、停下 1.5 秒就慢慢隐身（5 格外看不见，挨打就现形，第一口 ×1.6）：左键毒牙（先蓄 0.2 秒；叠 2 层尸毒，开车的只慢一半，医疗包能解）；瞄准处在 11 格内先窜咬：蹲 0.35 秒（亮绿圈），扑空硬直 0.5 秒，右键尸遁（钻到地下，从瞄准处冒出来掀翻人）；能钻进屋里' },
       { k: 'frog', n: '毒蛙', ic: '🐸', spd: 1.1, taken: 1, who: 'q', hop: 2, r: 0.5, h: 1.3, lmb: '毒舌', rmb: '腐沼', sk: 1, tip: '左键毒舌（22 格，把人卷到面前、掀下车），右键腐沼；一跳能上两层高；能钻进屋里' },
       { k: 'bat', n: '尸蝠', ic: '🦇', spd: 1.3, /* (round 75) 1.2 → 1.6; (round 76) → 1.3 */ taken: 1.25, fly: 1, r: 0.6, h: 1.4, lmb: '俯冲', rmb: '召唤', sk: 0, tip: '在天上飞，翻墙过楼：左键俯冲（瞄准处 10 格内先亮红圈，0.4 秒后砸下来一片伤害）；2 秒内被打掉 4% 血就被打下来，在地上待 1.5 秒，右键召唤尸潮（尸群 + 尸卫 + 尸犬）；受伤 ×1.25' },
     ],
@@ -51,11 +51,11 @@ const VS = {
     bite: { cd: 0.35, k: 0.55, reach: 2.3, arc: 1.1, lunge: 7 }, fang: { cd: 0.7, k: 0.6, reach: 2.8, arc: 1.0, psn: 2, R: 11, lcd: 1.2, crouch: 0.35, T: 0.24, r: 1.6, stg: 0.5 } /* (round 75) reach 2.5 → 2.8; 窜咬 every 1.2 s; (round 76) 窜咬 R 9 → 11 to the aim point, crouch 0.35 s, area r 1.6, misses stagger 0.5 s */, tongue: { cd: 4.5 }, dive: { cd: 1.0, k: 0.9, r: 2.6, R: 10, fall: 0.4 } /* (round 76) it lands 0.4 s after the click, a red ring marking where */,
     chase: { burst: 1.8, burstV: 1.3, burstT: 2, recover: 1.2, offProt: 4, wind: [0.25, 0.18, 0.2], stgTaken: 1.5, batDown: 0.04, batWin: 2, batT: 1.5, psnVeh: 0.5 } /* (round 76) the chase: a survivor the king hits runs ×1.8 (in a vehicle ×1.3) for 2 s; the king can't attack again for 1.2 s; thrown off a vehicle → 4 s before it can happen again; wind-up before the claw / bite / fang lands (direction locked when it starts); staggered → takes ×1.5; the 尸蝠 knocked down by 4% of its health in 2 s (1.5 s on the ground); 尸毒 slows a vehicle half as much */ /* (round 75) R 5 → 8, cd 1.1 → 1.0 */,
     sk: [ /* (round 65) after Identity V's hunters (a patroller, a chain hook, a rocket charge) and the 能力者' own tricks (cloak, swamp, shield), stronger */
-      { n: '召唤尸潮', s: '召唤', cd: 14, hounds: 2, life: 20, dmg: 30, dmgN: 4, r: 2, slowT: 3, tip: '瞄准处（16 格内）钻出一队精壮的狂暴丧尸（白天 4 + 等级只，夜里 6 + 2×等级只，血量 ×2 起、更快、咬得更狠），咬中让人中尸毒变慢、会扒住车；身边再围上几只尸卫替你挡伤害（血量 ×3，挡一半，夜里六成），外加一只追猎尸犬；等级 2 起带 1 只精锐' }, /* (round 68) cd 4 → 14, no 尸气 */
+      { n: '召唤尸潮', s: '召唤', cd: 14, hounds: 2, life: 20, dmg: 22, dmgN: 3, /* (round 78) 30 / 4 */ r: 2, slowT: 3, tip: '瞄准处（16 格内）钻出一队精壮的狂暴丧尸（白天 4 + 等级只，夜里 6 + 2×等级只，血量 ×2 起、更快、咬得更狠），咬中让人中尸毒变慢、会扒住车；身边再围上几只尸卫替你挡伤害（血量 ×3，挡一半，夜里六成），外加一只追猎尸犬；等级 2 起带 1 只精锐' }, /* (round 68) cd 4 → 14, no 尸气 */
       { n: '腐沼', s: '腐沼', cd: 14, /* (round 68) 12 → 14 */ R: 20, r: 5, T: 8, dps: 6, dpsN: 1, tip: '瞄准处（20 格内）化出一片 5 格的腐沼，持续 8 秒：里面的幸存者（连车带机甲）走不动（×0.45），还持续掉血' },
-      { n: '尸链', s: '尸链', cd: 6, /* (round 68) 5 → 6 */ R: 22, wu: 0.2, w: 1.2, snap: 0.45, dmg: 30, dmgN: 3, tip: '朝瞄准方向甩出尸链（22 格，瞄得差不多就自动勾向那个人）：勾中的人被拽到你面前、掀下车；勾中机甲让它踉跄减速' },
-      { n: '狂奔冲锋', s: '冲锋', cd: 7, /* (round 68) 6 → 7 */ T: 2.6, spd: 15, turn: 2.8, home: 3.5, homeR: 30, dmg: 70, dmgN: 7, tip: '朝前狂奔 2.6 秒（比摩托快得多），不拐弯就自动追向前方最近的人；撞开木墙，撞上人重击、掀下车、机甲踉跄' },
-      { n: '尸遁', s: '尸遁', cd: 12, /* (round 68) 14 → 15; (round 72) 12, to anywhere you aim */ T: 1.1, R: 30, dmg: 45, dmgN: 5, r: 2.6, tip: '钻进地下，从离瞄准处最近的一只丧尸身边钻出来（60 格内），破土时掀翻身边的人' },
+      { n: '尸链', s: '尸链', cd: 6, /* (round 68) 5 → 6 */ R: 22, wu: 0.2, w: 1.2, snap: 0.45, dmg: 22, dmgN: 2, /* (round 78) 30 / 3 */ tip: '朝瞄准方向甩出尸链（22 格，瞄得差不多就自动勾向那个人）：勾中的人被拽到你面前、掀下车；勾中机甲让它踉跄减速' },
+      { n: '狂奔冲锋', s: '冲锋', cd: 7, /* (round 68) 6 → 7 */ T: 2.6, spd: 15, turn: 2.8, home: 3.5, homeR: 30, dmg: 45, dmgN: 5, /* (round 78) 70 / 7 */ tip: '朝前狂奔 2.6 秒（比摩托快得多），不拐弯就自动追向前方最近的人；撞开木墙，撞上人重击、掀下车、机甲踉跄' },
+      { n: '尸遁', s: '尸遁', cd: 12, /* (round 68) 14 → 15; (round 72) 12, to anywhere you aim */ T: 1.1, R: 30, dmg: 32, dmgN: 4, /* (round 78) 45 / 5 */ r: 2.6, tip: '钻进地下，从离瞄准处最近的一只丧尸身边钻出来（60 格内），破土时掀翻身边的人' },
       { n: '隐身', s: '隐身', cd: 18, /* (round 68) 16 → 18 */ T: 8, TN: 11, spd: 1.3, amb: 1.6, tip: '隐身 8 秒（夜里 11 秒）：5 格外看不见你、地图上也没有你，跑得快 30%；从隐身里出手的第一爪 ×1.6；挨打会现形' },
       { n: '尸王护盾', s: '护盾', cd: 20, /* (round 68) 18 → 20 */ T: 5, TN: 7, k: 0.2, tip: '撑起护盾 5 秒（夜里 7 秒）：受到的伤害只剩 20%' },
       { n: '尸王咆哮', s: '咆哮', cd: 22, R: 26, T: 8, TN: 10, spd: 1.3, dmg: 1.5, taken: 0.6, tip: '强化你屏幕内（26 格内）所有丧尸 8 秒（夜里 10 秒）：狂暴、跑得快 30%、伤害 ×1.5、受到的伤害只剩 60%（眼睛发紫光；睡着的不算）' }, /* (round 68) new */
@@ -244,6 +244,9 @@ function zkLocal(dt) {
 }
 // (round 65) standing in the king's 腐沼 (W.cz kind 6)
 // (round 67) 尸卫: while one is within reach of the king, it takes a share of the king's damage (a purple link shows it)
+// (round 78) a survivor's hit on the king: a number over it for the shooter, a flash for everyone (summed, at most ~8 a second per shooter)
+function zkHitFx(z, dmg, p) { if (!p || p.i == null || p.zk || !(dmg > 0)) return; const A = (z._kh = z._kh || {}); const a = A[p.i] = A[p.i] || { d: 0, t: -9 }; a.d += dmg;
+  if (W.t - a.t >= 0.12 || z.hp - dmg <= 0) { emit({ k: 'khit', o: p.i, d: Math.max(1, Math.round(a.d)), x: r2(z.x), y: r2(z.y), z: r2(z.z + (z.h || 2) * 0.9), g: W.obj && W.obj.stg > W.t ? 1 : 0 }); a.d = 0; a.t = W.t; } }
 function zkGuardShare(z, dmg, p) {
   const G = VS.zk.guard; let g = null, gd = G.R; for (const o of W.zs) { if (!o.guard || o.hp <= 0) continue; const d = Math.hypot(o.x - z.x, o.y - z.y); if (d < gd) { gd = d; g = o; } }
   if (!g) return dmg; const sh = dmg * (W.phase === 'night' ? G.shareN : G.share); hurtZombie(g, sh, p, 0, 0, true);
@@ -419,7 +422,8 @@ function zkTick(dt) {
   zkPounceTick(p, z, O, dmg, night); zkDiveTick(p, z, O, dmg);
   const live = q => !q.gone && !q.dead && !q.zk, sz = q => q.z != null ? q.z : pZ(q);
   // (round 65) 隐身: a hit shows it (hurtZombie clears z.ck) and ends it; 腐沼 hurts whoever stands in it
-  if ((O.kf | 0) === 2 && !O.dg && W.t - (O.hitT || -99) > 1.5 && W.t - (O.atkT || -99) > 1.5) { if (!(O.ck > W.t)) objChanged(); O.ck = W.t + 0.4; O.ckOn = 1; z.ck = 1; } /* (round 72) 毒蛇: still for 1.5 s (no biting, not hit) → it melts into the ground */
+  { if (Math.hypot(z.x - (z._sx || 0), z.y - (z._sy || 0)) > 0.08) { z._sx = z.x; z._sy = z.y; O.mvT = W.t; } } /* (round 78) when it last moved */
+  if ((O.kf | 0) === 2 && !O.dg && W.t - (O.hitT || -99) > VS.zk.snakeCk.wait && W.t - (O.atkT || -99) > VS.zk.snakeCk.wait && (O.ck > W.t || W.t - (O.mvT || -99) > VS.zk.snakeCk.still)) { if (!(O.ck > W.t)) objChanged(); O.ck = W.t + 0.4; O.ckOn = 1; z.ck = 1; } /* (round 72) 毒蛇: still for 1.5 s (no biting, not hit) → it melts into the ground */
   if (O.ck > W.t) { if (!z.ck && O.ckOn) { O.ck = 0; O.ckOn = 0; objChanged(); emit({ k: 'deny', p: p.i, why: '挨打现形了' }); } else { z.ck = 1; O.ckOn = 1; } } else if (O.ckOn) { O.ckOn = 0; z.ck = 0; objChanged(); }
   if ((O.swT = (O.swT || 0) - dt) <= 0) { O.swT = 0.5; const S = VS.zk.sk[1]; for (const s2 of W.p) if (live(s2) && zkSwampAt(s2)) hurtPlayer(s2, (S.dps + S.dpsN * zkLv()) * 0.5 * (W.D.dmg || 1), z); }
   // (round 65) 尸气刃: down a line, stopped by walls
@@ -469,7 +473,7 @@ function vsDown(p, src) {
   modeSay(p.name + ' 被击倒了（' + O.downs + '/' + VS.zk.downs + '）—— ' + VS.zk.back + ' 秒后满血回到据点', '#ff6b5a', true);
 }
 // the king's own numbers on hits it takes (hurtZombie): mechs hurt it less, daylight more
-const zkTaken = (z, p) => (VS.zk.forms[(W.obj && W.obj.kf) | 0] || VS.zk.forms[0]).taken * (p && p.i != null && inMech(p) ? VS.zk.mechTaken : 1) * (W.phase === 'day' ? VS.zk.dayTaken : 1) * (W.obj && W.obj.shd > W.t ? VS.zk.sk[6].k : 1) /* (round 65) 尸王护盾 */ * (W.obj && W.obj.stg > W.t ? VS.zk.chase.stgTaken : 1); /* (round 76) staggered */
+const zkTaken = (z, p) => (p && p.i != null && !p.zk ? VS.zk.svK : 1) /* (round 78) */ * (VS.zk.forms[(W.obj && W.obj.kf) | 0] || VS.zk.forms[0]).taken * (p && p.i != null && inMech(p) ? VS.zk.mechTaken : 1) * (W.phase === 'day' ? VS.zk.dayTaken : 1) * (W.obj && W.obj.shd > W.t ? VS.zk.sk[6].k : 1) /* (round 65) 尸王护盾 */ * (W.obj && W.obj.stg > W.t ? VS.zk.chase.stgTaken : 1); /* (round 76) staggered */
 
 /* ================= 废城决斗 ================= */
 // (round 64) you start with a pistol, a knife, a bike and a medkit and search for the rest (3× faster than 尸城求生). Gear has tiers: the better guns,
@@ -529,6 +533,7 @@ MODES.duel = {
   },
   tick(dt) {
     const O = W.obj, Z = vsZone(); vsMoveTick();
+    if (W.t - (W.svT || 0) > 60) { W.svT = W.t; setTimeout(() => saveGame(true, true), 0); } /* (round 78) no mornings here: autosave every minute */
     if (O.go > 0 && W.t >= O.go && !O.goSaid) { O.goSaid = 1; modeSay('开始！先去搜装备——对手也在找你', '#ffb35a', true); emit({ k: 'sfx', n: 'night' }); }
     if (O.zone && W.t >= O.zone.t0 && !O.zSaid) { O.zSaid = 1; modeSay('安全圈开始缩小了（大地图上的蓝圈）', '#9ad0ff', true); }
     for (const p of W.p) {
@@ -719,6 +724,6 @@ function vsHud(me) {
 }
 function vsTips() {
   if (W.vs === 'duel') return INP.touch ? ['开局只有手枪、小刀和自行车：先去搜（箱子、柜子、车，搜一下只要半秒）', '躲进房子、树林、草丛对手就看不见你；开枪会暴露 1.5 秒', '没有自动锁定：拖右边瞄准，靠近才锁得上，而且打得散', '空投里有机甲核心（变机甲用）、狙击枪、坦克和战斗机'] : ['开局只有手枪、小刀和自行车：先去搜（F，搜一下只要半秒）', '躲进房子、树林、草丛对手就看不见你；开枪会暴露 1.5 秒；地图上永远不显示对手', '好枪 2 分半后才搜得到；空投里有机甲核心（X 变机甲要它）、狙击枪、坦克和战斗机', '装备领先太多：越来越难搜到新东西，倒下时最好的那件会掉在原地'];
-  if (zkMe()) return INP.touch ? ['你是尸王：右边五个键换形态（尸王 / 恶狼 / 毒蛇 / 毒蛙 / 尸蝠），攻击键是这个形态的普攻，技能键是它的技能', '恶狼最快、会冲锋；毒蛇不动就隐身、会钻地；毒蛙舌头勾人、吐腐沼；尸蝠会飞、召唤尸群', '尸王形态最耐打：大范围重爪 + 尸气刃，咆哮给自己护盾、让附近丧尸狂化', '白天只知道幸存者大概在哪（他搜东西、开枪、开车时地图上冒黄圈）：去附近找；夜里你大幅加强（更快、更狠、冷却 ×0.6），去进攻'] : ['你是尸王：1–5（或 Q / E）换形态：尸王 · 恶狼 · 毒蛇 · 毒蛙 · 尸蝠；左键这个形态的普攻，右键（或空格）它的技能', '恶狼最快：撕咬 + 冲锋；毒蛇不动 1.5 秒就隐身：毒牙 + 尸遁；毒蛙：毒舌勾人 + 腐沼，一跳两层', '尸蝠在天上飞、翻墙过楼：俯冲 + 召唤尸潮；尸王最耐打：重爪横扫 + 咆哮（护盾 + 狂化）', '白天你只知道幸存者大概在哪：他搜东西、开枪、开车时地图上出个黄圈（不准，没有箭头）；夜里随时知道他在哪，更快、更狠、冷却 ×0.6——带尸群攻进据点'];
+  if (zkMe()) return INP.touch ? ['你是尸王：右边五个键换形态（尸王 / 恶狼 / 毒蛇 / 毒蛙 / 尸蝠），攻击键是这个形态的普攻，技能键是它的技能', '恶狼最快、会冲锋；毒蛇不动就隐身、会钻地；毒蛙舌头勾人、吐腐沼；尸蝠会飞、召唤尸群', '尸王形态最耐打：大范围重爪 + 尸气刃，咆哮给自己护盾、让附近丧尸狂化', '白天只知道幸存者大概在哪（他搜东西、开枪、开车时地图上冒黄圈）：去附近找；夜里你大幅加强（更快、更狠、冷却 ×0.6），去进攻'] : ['你是尸王：1–5（或 Q / E）换形态：尸王 · 恶狼 · 毒蛇 · 毒蛙 · 尸蝠；左键这个形态的普攻，右键（或空格）它的技能', '恶狼最快：撕咬 + 冲锋；毒蛇 3 秒不出手、停下 1.5 秒就隐身：毒牙 + 尸遁；毒蛙：毒舌勾人 + 腐沼，一跳两层', '尸蝠在天上飞、翻墙过楼：俯冲 + 召唤尸潮；尸王最耐打：重爪横扫 + 咆哮（护盾 + 狂化）', '白天你只知道幸存者大概在哪：他搜东西、开枪、开车时地图上出个黄圈（不准，没有箭头）；夜里随时知道他在哪，更快、更狠、冷却 ×0.6——带尸群攻进据点'];
   return ['尸王是戴金冠的紫色巨尸：白天弱、夜里强，会跳过墙、从地下钻出来', '撑过 ' + VS.zk.nights + ' 夜就赢；被击倒 ' + VS.zk.downs + ' 次就输', '给据点加屋顶，尸王跳不进来；地雷和陷阱对它也有用', '打倒尸王能拖住它，还给零件、钢材、医疗包和一张蓝图'];
 }

@@ -334,6 +334,9 @@ function mkKingForm(f) {
 }
 /* cloaked: every material fades (the glow and the fire too, so a hidden snake gives nothing away) */
 function kfSetAlpha(R, a) { if (R._a === a) return; R._a = a; for (const m of R.mats) { const tr = a < 0.99 || m.userData.tr; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = m.userData.op * a; if (m.blending !== THREE.AdditiveBlending) m.depthWrite = a >= 0.99; } }
+/* (round 78) a hit flash: the emissive of every material goes hot for a moment */
+function kfFlash(R, k) { if (R._fl === k) return; R._fl = k; for (const m of R.mats) { if (!m.emissive) continue; if (!m.userData.em0) m.userData.em0 = m.emissive.clone(); m.emissive.copy(m.userData.em0).lerp(KF_FLC, k); } }
+const KF_FLC = new THREE.Color('#ffe2c8');
 function kfForm(f) { if (!KF.forms[f]) { KF.forms[f] = mkKingForm(f); KF.g.add(KF.forms[f]); } return KF.forms[f]; }
 // every frame, for the live king (drawZombies hands it over)
 function drawKing(z, corpse, dt) {
@@ -351,8 +354,8 @@ function drawKing(z, corpse, dt) {
   const C = { amp: clamp(z._spd / 4, 0, 1.4), t: W.t, atk, u: 1 - atk, swing: Math.sin((1 - atk) * Math.PI) * (atk > 0 ? 1 : 0), chg: !!kp.kChg, night: W.phase === 'night',
     roar: (() => { if (O.shd !== KF.shd) { if (O.shd > W.t) KF.roarT = W.t; KF.shd = O.shd; } const r = W.t - (KF.roarT || -9); return r < 1.4 ? Math.sin(r / 1.4 * Math.PI) : 0; })(), leap: O.pj && O.pj.f === 0 && f === 0 ? (W.t < O.pj.t1 ? 0.25 * clamp(1 - (O.pj.t1 - W.t) / Lp.crouch, 0, 1) : 0.25 + 0.75 * clamp((W.t - O.pj.t1) / Lp.T, 0, 1)) : 0, stg: O.stg > W.t }; /* (round 76) crouch, then the air */
   KF.g.visible = true; KF.g.position.set(z.x, z.z, z.y); R.rotation.set(0, -z._f, 0);
-  const cl = (z.ck || z.ckF) ? (mine ? 0.35 : 0.12) : 1; kfSetAlpha(R.userData, cl); /* cloaked: faint on your own screen, a shimmer on theirs (beyond 5 cells it isn't drawn at all — vsReveal / zSeen) */
-  const pf = W.t - KF.puffT, s0 = KF_SCALE[f] * (pf < 0.25 ? 0.6 + pf * 1.6 : 1) * (z.hitT > 0 ? 1.04 : 1); R.scale.setScalar(s0);
+  const clT = (z.ck || z.ckF) ? (mine ? 0.35 : 0.18) : 1, U = R.userData; U.cka = U.cka == null ? clT : clT > U.cka ? clT : Math.max(clT, U.cka - (dt || 0.016) / 0.9); const cl = +U.cka.toFixed(2); kfSetAlpha(U, cl); /* (round 78) it fades out over ~0.9 s (comes back at once) */ /* cloaked: faint on your own screen, a shimmer on theirs (beyond 5 cells it isn't drawn at all — vsReveal / zSeen) */
+  const pf = W.t - KF.puffT, s0 = KF_SCALE[f] * (pf < 0.25 ? 0.6 + pf * 1.6 : 1) * (1 + 0.08 * Math.max(0, 1 - (W.t - (RND.khT || -9)) / 0.16)); R.scale.setScalar(s0); kfFlash(R.userData, +Math.max(0, 1 - (W.t - (RND.khT || -9)) / 0.14).toFixed(2)); /* (round 78) a hit: punch + flash (was ×1.04 on the host only) */
   KF_TICK[f](z, g, dt, C);
   R.rotation.x = C.stg ? Math.sin(W.t * 11) * 0.1 : 0; R.rotation.z = C.stg ? Math.sin(W.t * 7) * 0.06 : 0; /* (round 76) staggered: it reels */
   kfCdTag(z, f, mine, cl);

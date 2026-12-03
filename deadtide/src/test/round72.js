@@ -37,14 +37,14 @@ const { chromium } = require('playwright');
     // a one-floor ledge: pushing into it hops up
     for (let dx = 2; dx <= 12; dx++) for (let dy = -1; dy <= 1; dy++) W.blk[ci(P[0] + dx, P[1] + dy, P[2])] = 20; const L0 = P[2]; /* a raised strip of ground */ O.kf = 0; K.kf = 0; put(K, P[0] + 0.5, P[1] + 0.5); K.inp = { mx: 1, my: 0, fire: 0 }; for (let k = 0; k < 90; k++) kingMove(K, 1 / 60); out.hop = K.L - L0; for (let dx = 2; dx <= 12; dx++) for (let dy = -1; dy <= 1; dy++) W.blk[ci(P[0] + dx, P[1] + dy, P[2])] = 0;
     // the snake melts in after 1.5 s; the form's damage taken
-    O.kf = 2; K.kf = 2; O.hitT = -99; O.atkT = -99; K.inp = { mx: 0, my: 0, fire: 0 }; for (let k = 0; k < 30; k++) simStep(1 / 60); out.snakeCk = !!z.ck;
+    O.kf = 2; K.kf = 2; K.vx = K.vy = K.kbx = K.kby = 0; K.inp = { mx: 0, my: 0, fire: 0 }; for (let k = 0; k < 20; k++) simStep(1 / 60); O.hitT = -99; O.atkT = -99; O.mvT = -99; z._sx = z.x; z._sy = z.y; for (let k = 0; k < 10; k++) simStep(1 / 60); out.snakeCk = !!z.ck; /* (round 78) 3 s without biting + 1.5 s still: both long past here */
     O.kf = 4; O.shd = 0; z.hp = z.max; hurtZombie(z, 100, S); out.batTaken = Math.round(z.max - z.hp); O.kf = 0; z.hp = z.max; hurtZombie(z, 100, S); out.kingTaken = Math.round(z.max - z.hp);
     return out; });
   check('尸王 重爪 hits at 2.8 (reach 3); 恶狼 撕咬; 毒蛇 毒牙 poisons ×2', at.claw.hurt > 0 && at.bite.hurt > 0 && at.fang.hurt > 0 && at.fang.psn >= 2, JSON.stringify(at));
   check('毒蛙 毒舌 pulls someone 12 away to it; 尸蝠 俯冲 hits 4 away', at.tongue.d < 3.5 && at.dive.hurt > 0, JSON.stringify(at));
   check('the giant walks over rocks; a wolf goes through a door, the giant doesn\'t; the bat flies over a wall, the wolf can\'t', at.rock > 2.5 && at.door > 2.5 && at.doorKing < 2 && at.wall > 2.5 && at.wallWolf < 2, JSON.stringify(at));
   check('pushing into a one-floor ledge hops up onto it', at.hop === 1, JSON.stringify(at));
-  check('the snake goes invisible when still; the bat takes ×1.25 / the giant ×0.85 (night, no shield)', at.snakeCk && at.batTaken > at.kingTaken, JSON.stringify(at));
+  check('the snake goes invisible when still; the bat takes ×1.25 / the giant ×0.85 (night, no shield; round 78: survivors ×1.3 → 163 / 111)', at.snakeCk && at.batTaken === 163 && at.kingTaken === 111, JSON.stringify(at));
   check('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(ok ? 'ALL PASS' : 'SOME FAIL'); await b.close();
 })();

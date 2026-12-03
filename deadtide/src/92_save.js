@@ -28,15 +28,15 @@ function worldDiff() { const o = []; let last = -1; const B0 = W0G.blk, S0 = W0G
   for (let i = 0; i < NC; i++) { if (W.blk[i] === B0[i] && W.slab[i] === S0[i] && W.bdir[i] === D0[i] && Math.round(W.bhp[i]) === Math.round(H0[i]) && Math.round(W.shp[i]) === Math.round(J0[i])) continue;
     o.push(i - last, W.blk[i], W.slab[i], W.bdir[i], Math.round(W.bhp[i]), Math.round(W.shp[i])); last = i; }
   return o; }
-function canSave() { return W && !W.demo && !W.over && !W.vs && STATE.mode === 'play' && NETROLE !== 'guest'; } /* (round 59) a versus match isn't saved */
+function canSave() { return W && !W.demo && !W.over && STATE.mode === 'play' && NETROLE !== 'guest'; } /* (round 78) versus matches are saved too (round 59 didn't) */
 function saveGame(quiet, share) {
   if (!canSave()) return false;
   { const me = W.p[ME]; if (me && (me.down || me.dead) && !W.p.some(q => q && !q.gone && !q.down && !q.dead && q !== me && NETROLE !== 'solo')) { if (!quiet) toast('倒地 / 阵亡时不存档：上一次的存档留着，可以读回去', '#ffd27a'); return false; } } /* (round 51) */ if (!W.rid) W.rid = ((Math.random() * 2 ** 31) >>> 0).toString(36) + Date.now().toString(36); /* (round 45) a run id: the teammate's copy of this run goes back into the same slot */
   const S = {
-    v: SAVE_V, rid: W.rid, mw: MW, at: Date.now(), name: W.saveName || '', mode: W.mode, map: W.map, obj: W.obj, seed: W.seed, diff: W.diff, night: W.night, phase: W.phase, clock: W.clock, dayLen: W.dayLen, nightT: W.nightT,
+    v: SAVE_V, rid: W.rid, mw: MW, at: Date.now(), vs: W.vs || '', kp: W.kp, goal: W.obj && W.obj.goal || 0, king: W.vs === 'zk' && zkKing() ? (z => ({ x: +z.x.toFixed(2), y: +z.y.toFixed(2), L: z.L, hp: Math.round(z.hp), max: Math.round(z.max) }))(zkKing()) : null, /* (round 78) versus */ name: W.saveName || '', mode: W.mode, map: W.map, obj: W.obj, seed: W.seed, diff: W.diff, night: W.night, phase: W.phase, clock: W.clock, dayLen: W.dayLen, nightT: W.nightT,
     res: W.res, upg: W.upg, bp: { vbp: W.vbp || null, gbp: W.gbp || [], gn: W.gbN || 0, n: W.bpN || 0, mlv: W.mlv || null, wlv: W.wlv || null, bps: W.bps || [] }, /* (round 38i/j) */ kills: W.kills, stats: W.stats, endless: W.endless, clean: W.clean, tasks: W.tasks, srch: [...W.srch], spotN: W.spotN, t: W.t,
-    p: W.p.map(p => ({ name: p.name, x: p.x, y: p.y, L: inAirZ(p) != null ? skyTop(p.x, p.y) : p.L, /* (round 31) saved in flight: put them on what is below */ hp: p.hp, dead: p.dead, wpn: p.wpn, owned: p.owned, mag: p.mag, ammo: p.ammo, meds: p.meds, nades: p.nades, kills: p.kills, veh: p.veh || 0, vehs: p.vehs || 0, shield: p.shield ? 1 : 0, melee: p.melee || 0, gn: p.gn || [0, 0, 0], lives: p.lives || 0, fuel: p.fuel != null ? +p.fuel.toFixed(1) : 60, jfuel: p.jfuel != null ? +p.jfuel.toFixed(1) : 45, /* (round 52) */ gam: p.gam || 0, shl: p.shl || 0, mh: (p.mh || []).map(h => h == null ? null : Math.round(h)), bat: +(p.bat != null ? p.bat : BAL.mechBat).toFixed(1), evo: Math.round(p.evo || 0), arm: p.arm || 0, armW: p.armW || [-1, -1, -1], armV: p.armV || 2 })).concat(W.p.length < 2 && W.p2keep ? [W.p2keep] : []), /* (round 34) a two-player save played on alone still keeps the teammate's kit */
-    zs: W.zs.filter(z => z.hp > 0).slice(0, 300).map(z => [z.k, +z.x.toFixed(2), +z.y.toFixed(2), z.L, Math.round(z.hp), Math.round(z.max), z.mz ? 1 : 0, z.g || 0, z.sleep ? 1 : 0, z.occ == null ? -1 : z.occ]),
+    p: W.p.map(p => ({ name: p.name, uid: p.uid || '', ai: p.ai ? 1 : 0, zk: p.zk ? 1 : 0, /* (round 78) */ x: p.x, y: p.y, L: inAirZ(p) != null ? skyTop(p.x, p.y) : p.L, /* (round 31) saved in flight: put them on what is below */ hp: p.hp, dead: p.dead, wpn: p.wpn, owned: p.owned, mag: p.mag, ammo: p.ammo, meds: p.meds, nades: p.nades, kills: p.kills, veh: p.veh || 0, vehs: p.vehs || 0, shield: p.shield ? 1 : 0, melee: p.melee || 0, gn: p.gn || [0, 0, 0], lives: p.lives || 0, fuel: p.fuel != null ? +p.fuel.toFixed(1) : 60, jfuel: p.jfuel != null ? +p.jfuel.toFixed(1) : 45, /* (round 52) */ gam: p.gam || 0, shl: p.shl || 0, mh: (p.mh || []).map(h => h == null ? null : Math.round(h)), bat: +(p.bat != null ? p.bat : BAL.mechBat).toFixed(1), evo: Math.round(p.evo || 0), arm: p.arm || 0, armW: p.armW || [-1, -1, -1], armV: p.armV || 2 })).concat(W.p.length < 2 && W.p2keep ? [W.p2keep] : []), /* (round 34) a two-player save played on alone still keeps the teammate's kit */
+    zs: W.zs.filter(z => z.hp > 0 && z.pv == null && z.k !== 'zking').slice(0, 300) /* (round 78) not the duel stand-ins, not the king (saved on its own) */.map(z => [z.k, +z.x.toFixed(2), +z.y.toFixed(2), z.L, Math.round(z.hp), Math.round(z.max), z.mz ? 1 : 0, z.g || 0, z.sleep ? 1 : 0, z.occ == null ? -1 : z.occ]),
     q: W.spawnQ.slice(0, 500).map(s => [+s.t.toFixed(1), s.k, s.side, s.at == null ? -1 : s.at, s.f ? +s.f.toFixed(2) : 0, s.g || 0]), gid: W.gid || 0,
     g: W0G ? { d: worldDiff() } : [rleEnc(W.blk), rleEnc(W.slab), rleEnc(W.bdir), rleEnc(hpPack(W.bhp)), rleEnc(hpPack(W.shp))].map(b64e), /* (round 64) */
     perm: W.perm || null, perk: W.perk || null, mine: W.mine ? [...W.mine].filter(i => W.blk[i] || W.slab[i]) : [], // (round 32)
@@ -52,8 +52,11 @@ function saveGame(quiet, share) {
 function keepSaveCopy(S) { if (!S || S.v !== SAVE_V || !S.g) return; let n = 0; for (let k = 1; k <= NSLOT; k++) { const q = loadSlot(k); if (q && q.rid && q.rid === S.rid) { n = k; break; } } const first = !n; if (!n) n = freeSlot();
   if (!n) { if (!NET.copyWarn) { NET.copyWarn = 1; uiMsg('你的 5 个存档位都满了，这局没在你这台设备上存副本', '#ffb35a'); } return; }
   try { localStorage.setItem(SKEY + slotKey(n), JSON.stringify(S)); } catch (e) { return; } if (first) uiMsg('这局也存了一份在你的设备上（存档 ' + n + '）：下次你也可以用它开房间，装备跟着名字走', '#7dff8a'); }
-// (round 45) whose kit is whose: by name, so the two of you can swap who hosts; no match → by position
-function kitOf(S, name, other) { const L = S.p || []; let i = name ? L.findIndex(P => P && P.name === name) : -1; if (i < 0) i = other != null ? (other === 0 ? 1 : 0) : 0; if (i === other) i = other === 0 ? 1 : 0; return { i, P: L[i] || null }; }
+// (round 78) whose kit is whose: by device id (so a new name doesn't matter), then by name, then whatever is left — so the two of you can swap who hosts
+function seatMap(S, people) { const L = S.p || [], used = new Set(), m = people.map(() => -1);
+  const pass = f => people.forEach((q, i) => { if (m[i] >= 0 || !q) return; const j = L.findIndex((P, k) => P && !used.has(k) && f(P, q)); if (j >= 0) { m[i] = j; used.add(j); } });
+  pass((P, q) => !!(q.uid && P.uid && P.uid === q.uid)); pass((P, q) => !!(q.name && P.name === q.name && !P.uid)); pass((P, q) => !!(q.name && P.name === q.name)); pass(() => true); return m; }
+const seatPeople = () => W.p.map(p => ({ uid: p.uid || '', name: p.name }));
 const NSLOT = 5; let SLOT = 0; // (round 30) 3 → 5 slots                                   // the slot this run saves into (0 = not chosen yet)
 const slotKey = n => n > 1 ? 'save' + n : 'save';
 // (round 34d) give a save slot your own name (kept when the game saves into it again)
@@ -72,13 +75,18 @@ function newRunSlot(warn) {
   const o = oldestSlot(); if (slotArm && Date.now() - slotArm < 4500) { slotArm = 0; return o; }
   slotArm = Date.now(); warn(NSLOT + ' 个存档位都满了：再点一次会覆盖最早的存档（存档 ' + o + '：' + saveLabel(loadSlot(o)) + '）。不想覆盖就先去「存档」里删掉一个'); return 0;
 }
-function saveLabel(s) { return (MODES[s.mode] && s.mode !== 'classic' ? MODES[s.mode].name + ' · ' : '') + (MAPS[s.map] ? MAPS[s.map].name + ' · ' : '') + (s.phase === 'night' ? '第 ' + s.night + ' 夜' : '第 ' + (s.night + 1) + ' 天') + ' · ' + ({ easy: '简单', normal: '普通', hard: '困难' }[s.diff] || ''); }
+function saveLabel(s) { return (MODES[s.mode] && s.mode !== 'classic' ? MODES[s.mode].name + ' · ' : '') + (MAPS[s.map] ? MAPS[s.map].name + ' · ' : '') + (s.vs === 'duel' && s.obj && s.obj.sc ? '比分 ' + s.obj.sc.join(' : ') + ' · ' + Math.floor((s.t || 0) / 60) + ' 分钟' : s.phase === 'night' ? '第 ' + s.night + ' 夜' : '第 ' + (s.night + 1) + ' 天') + ' · ' + ({ easy: '简单', normal: '普通', hard: '困难' }[s.diff] || ''); }
 function continueGame(n) {
   n = n || latestSlot(); const S = n && loadSlot(n); if (!S) return;
   audioInit(); netLeave(); NETROLE = 'solo'; SLOT = n;
-  const mine = SET.name && (S.p || []).some(P => P && P.name === SET.name); /* (round 45) a copy from a teammate: carry on with your own kit */
-  startGame(S.seed, [mine ? SET.name : S.p[0] ? S.p[0].name : SET.name || '幸存者'], S.diff, 0, S.mode || 'classic', S.map || 'town');
-  try { applySave(S); } catch (e) { console.error(e); toast('存档读取失败，已开始新的一局', '#ff8a7a'); return; }
+  const vs = MODES[S.mode] && MODES[S.mode].vs, L = S.p || [];
+  if (vs) { /* (round 78) a versus save: you take your seat, the computer the other one */ const m = seatMap(S, [{ uid: SET.uid, name: SET.name }, { uid: '', name: '' }]), kp = vs === 'zk' ? (m[0] === S.kp ? 0 : 1) : 0, P0 = L[m[0]] || {}, P1 = L[m[1]] || {};
+    startGame(S.seed, [SET.name || P0.name || '幸存者', P1.name || '电脑'], S.diff, 0, S.mode, S.map || 'town', kp, S.goal || 5); W.ai = 1; W.p[1].ai = 1; W.p[0].uid = SET.uid; W.p[1].uid = P1.uid || '';
+    try { applySave(S, m); } catch (e) { console.error(e); toast('存档读取失败，已开始新的一局', '#ff8a7a'); return; }
+    TIPS.forEach(clearTimeout); TIPS = []; banner('继续 · 存档 ' + n, saveLabel(S) + ' · 对电脑', '#ffe7b0'); return; }
+  const m0 = seatMap(S, [{ uid: SET.uid, name: SET.name }]), P0 = L[m0[0]]; /* (round 45 / 78) a copy from a teammate: carry on with your own kit */
+  startGame(S.seed, [SET.name || (P0 && P0.name) || '幸存者'], S.diff, 0, S.mode || 'classic', S.map || 'town'); W.p[0].uid = SET.uid;
+  try { applySave(S, m0); } catch (e) { console.error(e); toast('存档读取失败，已开始新的一局', '#ff8a7a'); return; }
   TIPS.forEach(clearTimeout); TIPS = [];
   banner('继续 · 存档 ' + n, saveLabel(S), '#ffe7b0');
 }
@@ -104,23 +112,27 @@ function legObj(o) { if (!o || typeof o !== 'object') return o; if (Array.isArra
   if (typeof o.x === 'number' && typeof o.y === 'number') { o.x += legShift(); o.y += legShift(); } if (typeof o.ci === 'number') o.ci = legIdx(o.ci);
   for (const k of ['tam', 'tamB']) if (o[k] && typeof o[k] === 'object') { const m = {}; for (const i in o[k]) m[legIdx(+i)] = o[k][i]; o[k] = m; }
   for (const k in o) if (k !== 'tam' && k !== 'tamB' && o[k] && typeof o[k] === 'object') legObj(o[k]); return o; }
-function applySave(S) {
+function applySave(S, seats) { /* (round 78) seats[i] = which saved player W.p[i] is (seatMap) */
   const leg = S.mw !== MW ? S.mw : 0; // (round 33) an old 160×160 save; (round 64) or a 240 one
   if (leg) { LEGW = leg; const sh = legShift(); S = JSON.parse(JSON.stringify(S)); S.srch = (S.srch || []).map(legIdx); S.mine = (S.mine || []).map(legIdx); for (const z of S.zs || []) { z[1] += sh; z[2] += sh; } for (const P of S.p || []) { P.x += sh; P.y += sh; } legObj(S.obj); }
   applyWorld(S.g, leg);
-  const K0 = kitOf(S, W.p[0] && W.p[0].name), K1 = kitOf(S, null, K0.i); /* (round 45) your own kit by name */
-  W.p2keep = K1.P ? JSON.parse(JSON.stringify(K1.P)) : null; // (round 34) the teammate's kit stays in the save even when you carry on alone
+  const map = seats || seatMap(S, seatPeople()), SL = S.p || [], left = SL.map((P, k) => k).filter(k => SL[k] && !SL[k].zk && !map.includes(k));
+  W.p2keep = W.p.length < 2 && left.length ? JSON.parse(JSON.stringify(SL[left[0]])) : null; // (round 34) the teammate's kit stays in the save even when you carry on alone
   W.saveName = S.name || ''; W.rid = S.rid || null; W.perm = S.perm || null; W.perk = S.perk || null; W.mine = new Set(S.mine || []);
   Object.assign(W, { night: S.night, phase: S.phase, clock: S.clock, dayLen: S.dayLen, nightT: S.nightT || 0, res: S.res, upg: Math.max(S.upg || 0, BAL.upgStart), kills: S.kills, stats: S.stats, endless: !!S.endless, clean: S.clean !== false, tasks: S.tasks || [], t: S.t || 0 });
   W.vbp = S.bp && S.bp.vbp ? S.bp.vbp.slice() : VEH.filter(Boolean).map(q => q.k); W.bpN = S.bp ? S.bp.n || 0 : 0; W.gbp = S.bp && S.bp.gbp ? S.bp.gbp.slice() : []; W.gbN = S.bp ? S.bp.gn || 0 : 0; /* (round 47) */ W.mlv = S.bp && S.bp.mlv ? S.bp.mlv.map(x => Math.min(UPG_MAX, x)) : [0, 0, 0, 0, 0, 0, 0]; W.wlv = S.bp && S.bp.wlv ? S.bp.wlv.slice() : WPN.map(() => 0); W.bps = S.bp && S.bp.bps ? armBpMigrate(S.bp.bps, S.p && S.p[0] && S.p[0].armV) : []; /* (round 54) armour blueprints renumbered */ /* (round 38i/j) older saves: every vehicle unlocked */
   W.srch = new Set(S.srch || []); W.spotN = S.spotN || null; if (!W.spotN) { W.spotN = spotCount(); for (const k in W.spotN) W.spotN[k] = Math.round(W.spotN[k] * 2); } W.tkv++; W.rng = mulberry((S.seed ^ (S.night * 7919) ^ (S.at & 0xffff)) >>> 0);
-  const p = W.p[0], P = K0.P;
-  if (P) { Object.assign(p, { x: P.x, y: P.y, L: P.L, hp: P.dead ? BAL.pMaxHp * 0.5 : P.hp, wpn: P.wpn, owned: P.owned, mag: P.mag, ammo: P.ammo, meds: P.meds, nades: P.nades, kills: P.kills, veh: P.veh || 0, vehs: P.vehs != null ? P.vehs : (P.veh ? 1 << P.veh : 0), shield: 0, melee: 0, /* (round 36f) no more riot shield */ gn: P.gn || [0, 0, 0], lives: P.lives != null ? P.lives : livesFor(W.diff, W.mode), fuel: P.fuel != null ? P.fuel : 60, jfuel: P.jfuel != null ? P.jfuel : VEH[7].fuel, gam: P.gam || 0, shl: P.shl || 0, mh: P.mh || [], bat: P.bat != null ? P.bat : BAL.mechBat, evo: Math.min(BAL.evoCap, P.evo || 0), arm: P.arm || 0, armW: P.armW || [-1, -1, -1], armV: P.armV || 0 }); armMigrate(p); p.maxHp = pMaxHpOf(p); /* (round 53) six old 战甲 pieces → the new three */ if (P.jfuel == null) { p.vehs &= 127; if (p.veh === 7) p.veh = [4, 2, 3, 1, 5, 6].find(k => p.vehs >> k & 1) || 0; } /* (round 52) bit 7 is the fighter now: only saves from before it had a stray bit there */ p.dead = false; /* (round 34b) the stand-alone mech of 34a became the vehicles' second stage */ p.down = false; } // (round 22) vehs = owned bitmask; older saves only knew the best one
+  W.p.forEach((p, i) => { const P = SL[map[i]]; if (!P || p.zk || P.zk) return; /* (round 78) everyone gets their own kit back; the king's seat keeps what the mode gave it */
+  { Object.assign(p, { x: P.x, y: P.y, L: P.L, hp: P.dead ? BAL.pMaxHp * 0.5 : P.hp, wpn: P.wpn, owned: P.owned, mag: P.mag, ammo: P.ammo, meds: P.meds, nades: P.nades, kills: P.kills, veh: P.veh || 0, vehs: P.vehs != null ? P.vehs : (P.veh ? 1 << P.veh : 0), shield: 0, melee: 0, /* (round 36f) no more riot shield */ gn: P.gn || [0, 0, 0], lives: P.lives != null ? P.lives : livesFor(W.diff, W.mode), fuel: P.fuel != null ? P.fuel : 60, jfuel: P.jfuel != null ? P.jfuel : VEH[7].fuel, gam: P.gam || 0, shl: P.shl || 0, mh: P.mh || [], bat: P.bat != null ? P.bat : BAL.mechBat, evo: Math.min(BAL.evoCap, P.evo || 0), arm: P.arm || 0, armW: P.armW || [-1, -1, -1], armV: P.armV || 0 }); armMigrate(p); p.maxHp = pMaxHpOf(p); /* (round 53) six old 战甲 pieces → the new three */ if (P.jfuel == null) { p.vehs &= 127; if (p.veh === 7) p.veh = [4, 2, 3, 1, 5, 6].find(k => p.vehs >> k & 1) || 0; } /* (round 52) bit 7 is the fighter now: only saves from before it had a stray bit there */ p.dead = false; /* (round 34b) the stand-alone mech of 34a became the vehicles' second stage */ p.down = false; } // (round 22) vehs = owned bitmask; older saves only knew the best one
   // older saves may have fewer weapons
   for (const k of ['owned', 'mag', 'ammo']) while (p[k].length < NW) p[k].push(0);
-  p.z = pZ(p); p.zv = p.z; CAM.tx = p.x; CAM.ty = p.y;
-  if (S.obj) { W.obj = S.obj; W.obv++; }
+  if (i > 0 && !(p.L <= skyTop(p.x, p.y))) { const h = W.p[0]; p.x = h.x + 1; p.y = h.y + 0.5; p.L = h.L; } /* (round 32) nowhere to stand: next to the host */
+  p.z = pZ(p); p.zv = p.z; });
+  { const me = W.p[ME] || W.p[0]; CAM.tx = me.x; CAM.ty = me.y; }
+  if (S.obj) { W.obj = S.obj; W.obv++; if (W.vs && map[0] === 1 && map[1] === 0) for (const k of ['sc', 'dm', 'sk', 'mc', 'rv', 'lk', 'ns']) { const a = W.obj[k]; if (Array.isArray(a)) { const t = a[0]; a[0] = a[1]; a[1] = t; } } } /* (round 78) the seats swapped: so do the per-player tallies */
+  const K = W.vs === 'zk' ? W.zs.find(z => z.k === 'zking') : null; /* (round 78) the king the mode just made */
   W.zs = []; for (const [k, x, y, L, hp, max, mz, g, sl, occ] of S.zs || []) { if (!ZT[k]) continue; const z = spawnZombie(k, 0); Object.assign(z, { x, y, L, hp, max }); if (g) z.g = g; if (sl) z.sleep = 1; if (occ != null && occ >= 0) z.occ = occ; z.z = surfZ(x, y, L); if (mz || ZT[k].boss) z.mz = 1; if (ZT[k].boss && W.obj && W.obj.curK === k) W.obj.cur = z.id; }
+  if (K && S.king) { Object.assign(K, { x: S.king.x, y: S.king.y, L: S.king.L, hp: S.king.hp, max: S.king.max }); K.z = surfZ(K.x, K.y, K.L); K.ctl = W.kp; W.zs.push(K); const kp = W.p[W.kp]; if (kp) { kp.x = K.x; kp.y = K.y; kp.L = K.L; kp.z = K.z; } if (W.obj) W.obj.lastHp = K.hp; } /* (round 78) dead when saved: it comes back on its timer */
   W.spawnQ = (S.q || []).map(([t, k, side, at, f, g]) => ({ t, k, side, at: at == null ? -1 : at, f: f || 0, g: g || 0 })); W.gid = S.gid || 0;
   recomputeStab(); W.navDirty = true; W.ver++; W.dirty = new Set(); updateFields(0, true); W.edges = edgeSpawns();
   rollTasks(); for (const q of W.p) q.maxHp = pMaxHpOf(q); { const pend = (W.bps || []).filter(b => b[0] === 'a'); W.bps = (W.bps || []).filter(b => b[0] !== 'a'); for (const b of pend) { const k = +b.slice(1), q = W.p.find(q => !armHas(q, k)); if (q) armGive(q, k); } } /* (round 54) armour blueprints left in the shop: given out */ // (round 32) permanent tasks / upgrades carry on

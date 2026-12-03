@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
   // ---- 废城决斗 against the computer ----
   await p.evaluate(() => { window.__dbg.skipDraw = true; SET.diff = 'normal'; startSoloVs('duel', 'town', 0, 5); STATE.paused = false; });
   const d0 = await p.evaluate(() => ({ ai: W.ai, n: W.p.length, name: W.p[1].name, gs: duelGs(W.p[1]), x: W.p[1].x, y: W.p[1].y, slot: SLOT }));
-  check('solo duel: two players, the second is the computer, no save slot', d0.ai === 1 && d0.n === 2 && d0.slot === 0, JSON.stringify(d0));
+  check('solo duel: two players, the second is the computer, a save slot (round 78: versus is saved)', d0.ai === 1 && d0.n === 2 && d0.slot > 0, JSON.stringify(d0));
   const ms1 = await run(GT);
   const d1 = await p.evaluate(() => { const q = W.p[1]; return { gs: duelGs(q), moved: 0, x: q.x, y: q.y, srch: W.srch.size, owned: q.owned.join(''), arm: q.armW, meds: q.meds }; });
   d1.moved = Math.hypot(d1.x - d0.x, d1.y - d0.y);

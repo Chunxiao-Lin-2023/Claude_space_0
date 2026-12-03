@@ -573,7 +573,12 @@ function airSwitch(p, v) { if (fusOf(p) || p.evoOn) { emit({ k: 'deny', p: p.i, 
   if (VEH[v].fly) { const fk = fuelK(v); if (!((p[fk] != null ? p[fk] : VEH[v].fuel) > 0.5)) { emit({ k: 'deny', p: p.i, why: VEH[v].name + '没油了：进楼里按 F 加油' }); return; }
     p.veh = v; p.mform = 0; p.mtr = 0; p.mfly = false; p.land = false; p.swV = 0; p._jh = null; p.spool = 2; p.alt = Math.max(p.alt || 0, 0.6); if (!vehSeats(p)) for (const q of W.p) if (q.pass === p.i) q.pass = -1;
     emit({ k: 'sfx', n: 'swap', x: p.x, y: p.y, o: p.i }); emit({ k: 'vswap', p: p.i, v, air: 1 }); return; }
-  p.land = true; p.swV = v; emit({ k: 'vswap', p: p.i, v, air: 0 }); }
+  /* (round 78) a ground vehicle / mech: no more waiting to come down — you drop onto the ground below (or the nearest open spot) already in it */
+  let x = p.x, y = p.y; if (!landOK(x, y)) { let b = null; for (let r = 1; r <= 6 && !b; r++) for (let k = 0; k < 16 && !b; k++) { const a = k / 16 * 6.283, qx = x + Math.cos(a) * r, qy = y + Math.sin(a) * r; if (landOK(qx, qy)) b = [Math.floor(qx) + 0.5, Math.floor(qy) + 0.5]; } if (!b) { p.land = true; p.swV = v; emit({ k: 'vswap', p: p.i, v, air: 0 }); return; } x = b[0]; y = b[1]; }
+  const g = skyTop(x, y); p.x = x; p.y = y; p.L = g; p.z = surfZ(x, y, g); p.alt = 0; p.land = false; p.swV = 0; p._jh = null; p.vx *= 0.3; p.vy *= 0.3;
+  if (p.mfly) { p.mfly = false; p.mform = 0; p.mtr = 0; } else p.ride = false;
+  emit({ k: 'tp', p: p.i, x: r2(x), y: r2(y), l: g, gr: 1 }); emit({ k: 'sfx', n: 'land', x, y, o: p.i }); emit({ k: 'zland', x: r2(x), y: r2(y), z: r2(p.z) });
+  doAct(p, 'ride', v); emit({ k: 'vswap', p: p.i, v, air: 2 }); }
 function jumpTarget(p, dx, dy) {
   const cx = Math.floor(p.x), cy = Math.floor(p.y), L = p.L, ax = cx + dx, ay = cy + dy, bx = cx + 2 * dx, by = cy + 2 * dy;
   if (!inMap(ax, ay)) return null;
@@ -1011,7 +1016,7 @@ function hurtZombie(z, dmg, p, kx, ky, quiet) {
   if (dmg > 0 && p && p.i != null && W.fus) fuseWingHit(p); /* (round 43) */
   if (dmg > 0) { if (p && p.i != null && inMech(p)) dmg *= BAL.mechDmg * MUP[mlvOf(p.veh)].d * (W.fus && fusOf(p) ? (W.fus.same ? FUS.sameDm : FUS.dm) : 1); /* (round 40) fused ×1.2 / same kind ×1.35 */ else if (isBig(z)) dmg *= BAL.bigHp; } /* (round 38g) */
   if (dmg > 0 && z.kbT > W.t) dmg *= VS.zk.sk[7].taken; /* (round 68) 尸潮狂化 */
-  if (dmg > 0 && z.ctl != null) { dmg *= zkTaken(z, p); dmg = zkGuardShare(z, dmg, p); } /* (round 60) the 尸王: mechs hurt it less, daylight more; (round 67) its 尸卫 take a share */
+  if (dmg > 0 && z.ctl != null) { dmg *= zkTaken(z, p); dmg = zkGuardShare(z, dmg, p); zkHitFx(z, dmg, p); } /* (round 78) the shooter sees the number */ /* (round 60) the 尸王: mechs hurt it less, daylight more; (round 67) its 尸卫 take a share */
   if (dmg > 0 && z.k === 'garg') { if (z.gst > 0) dmg *= BAL.gargOpen; else if (!z.at) { dmg *= BAL.gargStone; if (W.t - (z.clkT || 0) > 0.3) { z.clkT = W.t; emit({ k: 'zstone', x: r2(z.x), y: r2(z.y), z: r2(z.z + 0.5) }); } } } /* (round 41) a gargoyle is stone while it circles, soft while it is stuck after a slam */
   if (dmg > 0 && z.xpT > 0) dmg *= BAL.xposeMul; /* (round 36l) 破绽: an opening doubles the damage */ if (dmg > 0 && z.ks && z.kt === 1) z.ks.dm = (z.ks.dm || 0) + dmg; if (dmg > 0 && z.es) z.es.dm = (z.es.dm || 0) + dmg;
   if (dmg > 0 && W.wardens && W.wardens.length) { const w = shieldFor(z, p); if (w) { // (round 35) inside a 护盾者's bubble: the bubble takes it first
@@ -1100,7 +1105,7 @@ function endGame(kind, why, w) {
   if (W.over || W.demo) return;
   W.over = kind; W.phase = kind;
   lsSet('best', Math.max(lsGet('best', 0), kind === 'win' ? W.night : W.night - 1));
-  if (NETROLE !== 'guest' && kind === 'win') clearSave(); // (round 51) won: the run is over; lost: the last save stays so you can go back to it
+  if (NETROLE !== 'guest' && (kind === 'win' || W.vs)) clearSave(); // (round 51) won: the run is over; lost: the last save stays so you can go back to it; (round 78) a finished versus match can't be continued
   emit({ k: 'over', v: kind, why, w: w == null ? -1 : w, vs: W.vs || '', kp: W.kp, sc: W.vs === 'duel' ? W.obj.sc : undefined, dm: W.vs === 'duel' ? W.obj.dm.map(Math.round) : undefined, st: W.vs === 'zk' ? W.obj.st : undefined, dn: W.vs === 'zk' ? W.obj.downs : undefined, kk: W.vs === 'zk' ? W.obj.kills : undefined, n: W.night, kills: W.kills, pk: W.p.map(p => p.kills), built: W.stats.built });
 }
 
