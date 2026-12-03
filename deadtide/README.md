@@ -1264,3 +1264,18 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
   - The scabbard is slung across the back (hilt up over the right shoulder, the end at the left hip); it used to run through the body.
 - Test fix: round60's Z21 set the guest's aim through `__dbg.aimAt`, but the guest page gets no animation frames in the background, so its `aimPt` never updated. It is now set directly.
 - Test: `round74.js`. round73 keeps the edge-aim checks.
+
+## Round 75 — the slow forms can catch a vehicle
+- (The user: the 恶狼's charge and the 毒蛙's tongue are strong, but the other forms and attacks are too weak: they can't keep up with vehicles or hit anyone.)
+- Measured first (`test/chase75.js`): a survivor flees down an endless straight road (both slid back together at the end of the strip) on foot / bike / motorbike, getting straight back on 0.8 s after being thrown off. The king chases in each form for 12 s spamming its left button; the script reports hits, damage (the computer survivor's discount undone), dismounts and the gap.
+  - Speeds (×4.4 on foot): bike 7.5, motorbike 8.4, trike 6.4, armoured car 5.7. King by day (night ×1.3): 尸王 5.6, 恶狼 8.1, 毒蛇 5.6, 毒蛙 6.2, 尸蝠 6.7.
+  - Before, by day against a motorbike: 尸王 2 hits (gap 33), 毒蛇 0 (gap 39), 尸蝠 1 (gap 26); 恶狼 29 hits, 毒蛙 3 dismounts.
+- Changes (old → new):
+  - 尸王: speed ×1 → ×1.15. 跃斩 reach 8 → 12, cooldown 3 → 2 s (night ×0.6), flight 0.32 → 0.36 s. The claw that lands a 跃斩 always throws a rider off a light vehicle (`zkClawSwing(..., leapt)`).
+  - 毒蛇: speed ×1 → ×1.3. 毒牙 reach 2.5 → 2.8. New 窜咬: `zkPounce(..., snake)` with `fang {R 9, lcd 1.2, T 0.24, stop 1.2, larc 0.6}`; the bite lands when `O.ls` expires (`O.lsF = 2`, `zkLmb(..., landed)`). 尸毒 (2 stacks a bite, −10% each) already slowed vehicles too.
+  - 尸蝠: speed ×1.2 → ×1.6 (9.0 by day, faster than a motorbike). 俯冲 reach 5 → 8, cooldown 1.1 → 1.0 s.
+  - 恶狼, 毒蛙: unchanged.
+  - The AI king fires from 12 (尸王, pounce ready) / 9 (毒蛇, dart ready).
+  - `kleap` fx: `e.c` = the snake's (green, low).
+- After, by day against a motorbike in 12 s: 尸王 14 hits / 331 dmg / thrown off 6×; 毒蛇 13 / 147; 尸蝠 12 / 204; 恶狼 29 / 301; 毒蛙 3 dismounts. The bike's 40% dodge still halves most of it.
+- Help text and form tips updated. Tests: `round75.js` (runs chase75 against a motorbike); round74's pounce checks moved to the new reach and cooldown.

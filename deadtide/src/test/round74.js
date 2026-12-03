@@ -19,12 +19,12 @@ const { chromium } = require('playwright');
     out.far = run(6.5);
     // again straight away: still cooling down, no second pounce
     O.kc = 0; put(S, K.x + 6, K.y); S.hp = 1000; K.inp = { mx: 0, my: 0, fire: 1 }; K.aimPt = { x: S.x, y: S.y, z: S.z }; const x1 = K.x; for (let k = 0; k < 3; k++) simStep(1 / 60); K.inp.fire = 0; for (let k = 0; k < 30; k++) simStep(1 / 60); out.again = +(K.x - x1).toFixed(2);
-    out.near = run(2.2); out.tooFar = run(10);
+    out.near = run(2.2); out.tooFar = run(14); /* (round 75) the reach is 12 now */
     STATE.paused = false; window.__dbg.skipDraw = false; return out; });
   check('跃斩: someone 6.5 ahead, nobody in reach → it pounces (~5) and the claw lands on them', L.far.leap && L.far.moved > 3.8 && L.far.hurt > 0 && L.far.gap < 3, JSON.stringify(L.far));
   check('someone already in reach → a plain claw, no pounce', !L.near.leap && Math.abs(L.near.moved) < 0.6 && L.near.hurt > 0, JSON.stringify(L.near));
-  check('beyond 8 → no pounce', !L.tooFar.leap && Math.abs(L.tooFar.moved) < 0.6, JSON.stringify(L.tooFar));
-  check('the pounce has a 3 s cooldown (no second one right away)', L.far.cd > 2 && Math.abs(L.again) < 0.8, JSON.stringify({ cd: L.far.cd, again: L.again }));
+  check('beyond its reach (12 since round 75) → no pounce', !L.tooFar.leap && Math.abs(L.tooFar.moved) < 0.6, JSON.stringify(L.tooFar));
+  check('the pounce has a cooldown (no second one right away; 2 s since round 75)', L.far.cd > 1.0 && Math.abs(L.again) < 0.8, JSON.stringify({ cd: L.far.cd, again: L.again }));
   // the forms: built the 神兽 way
   const m = []; for (let f = 0; f < 5; f++) { await p.evaluate(() => { W.obj.kfT = 0; const me = W.p[0]; W.zs.forEach(z => { if (z.k !== 'zking') z.hp = 0; }); }); await p.keyboard.press(String(f + 1)); await p.waitForTimeout(900);
     m.push(await p.evaluate(f => { const R = KF.forms[f], U = R.userData.g.userData; let sk = 0, tubes = 0, n = 0; R.traverse(o => { if (o.isSkinnedMesh) sk++; if (o.isMesh) n++; if (o.isMesh && o.frustumCulled === false && !o.isSkinnedMesh) tubes++; });
