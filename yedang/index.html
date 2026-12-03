@@ -195,6 +195,15 @@ button,.hcard,.pcard,.floor,.qface{-webkit-user-select:none;user-select:none;-we
 .u .nm .adv,.u .nm .dis{font-size:.66em;border-radius:4px;padding:0 3px;margin-left:2px;font-weight:700}
 .u .nm .adv{background:#6fdc8c;color:#0c2a14}.u .nm .dis{background:#555;color:#ddd}
 #veil .sheet{transition:transform .12s}
+
+/* portraits & monsters alive */
+.hfull{width:42%;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px}.hfull img{width:100%;max-height:300px;object-fit:contain;object-position:50% 0;filter:drop-shadow(0 6px 12px #000)}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.016)}}
+.breathe,#vn .who img:not(.fade){transform-origin:50% 100%;animation:breathe 4.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.pcard img,.pslot img.pet,#bt .u:not(.dead) .pic img:not(.por){animation:bob 2.6s ease-in-out infinite}
+.pcard:nth-child(3n+1) img{animation-delay:-.9s}.pcard:nth-child(3n+2) img{animation-delay:-1.7s}
+body.nomo .breathe,body.nomo #vn .who img,body.nomo .pcard img,body.nomo .pslot img,body.nomo #bt .pic img{animation:none}
 </style>
 <style>
 /* TitleKit — shared start screen for every game in the Claude_space_0 hub.
@@ -402,7 +411,7 @@ button,.hcard,.pcard,.floor,.qface{-webkit-user-select:none;user-select:none;-we
 <div id="bt"></div>
 <div id="toast"></div>
 <script>
-const ART_NAMES=["adv0", "adv1", "adv10", "adv11", "adv12", "adv13", "adv14", "adv15", "adv16", "adv17", "adv18", "adv19", "adv2", "adv20", "adv21", "adv22", "adv23", "adv3", "adv4", "adv5", "adv6", "adv7", "adv8", "adv9", "baiyan_a", "baiyan_full", "baiyan_h", "baiyan_n", "baiyan_s", "baiyan_u", "c_anime1_n", "c_anime2_n", "c_anime3_n", "c_anime4_n", "c_anime5_n", "c_anime6_n", "c_anime7_n", "c_anime8_n", "c_bone_n", "c_catgirl_n", "c_catpink_n", "c_devil_n", "c_dino_n", "c_gasmask_n", "c_marigold_n", "c_mask_n", "c_pumpkin_n", "c_stitch_n", "c_teary_n", "c_violet_n", "feiye_a", "feiye_full", "feiye_h", "feiye_n", "feiye_s", "feiye_u", "fule_a", "fule_full", "fule_h", "fule_n", "fule_s", "fule_u", "huxian_n", "jiaoling_a", "jiaoling_full", "jiaoling_h", "jiaoling_n", "jiaoling_s", "jiaoling_u", "lanjing_a", "lanjing_full", "lanjing_h", "lanjing_n", "lanjing_s", "lanjing_u", "lizi_a", "lizi_full", "lizi_h", "lizi_n", "lizi_s", "lizi_u", "manao_a", "manao_full", "manao_h", "manao_n", "manao_s", "manao_u", "moqiang_a", "moqiang_full", "moqiang_h", "moqiang_n", "moqiang_s", "moqiang_u", "px0", "px1", "px10", "px11", "px12", "px13", "px14", "px15", "px16", "px17", "px2", "px3", "px4", "px5", "px6", "px7", "px8", "px9", "qingteng2_a", "qingteng2_full", "qingteng2_h", "qingteng2_n", "qingteng2_s", "qingteng2_u", "qingteng_a", "qingteng_full", "qingteng_h", "qingteng_n", "qingteng_s", "qingteng_u", "rosalyn_a", "rosalyn_full", "rosalyn_h", "rosalyn_n", "rosalyn_s", "rosalyn_u", "shuangli_a", "shuangli_full", "shuangli_h", "shuangli_n", "shuangli_s", "shuangli_u", "shudeng_a", "shudeng_full", "shudeng_h", "shudeng_n", "shudeng_s", "shudeng_u", "tuling_a", "tuling_full", "tuling_h", "tuling_n", "tuling_s", "tuling_u", "xi_a", "xi_full", "xi_h", "xi_n", "xi_s", "xi_u", "xuetuan_a", "xuetuan_full", "xuetuan_h", "xuetuan_n", "xuetuan_s", "xuetuan_u", "yanli_a", "yanli_full", "yanli_h", "yanli_n", "yanli_s", "yanli_u", "yeqiang_full", "yeqiang_n", "yingkui_a", "yingkui_full", "yingkui_h", "yingkui_n", "yingkui_s", "yingkui_u", "yongzhe_a", "yongzhe_h", "yongzhe_n", "yongzhe_u", "ziyuan_a", "ziyuan_full", "ziyuan_h", "ziyuan_n", "ziyuan_s", "ziyuan_u", "zongguan_a", "zongguan_h", "zongguan_n", "zongguan_u"];
+const ART_NAMES=["adv0", "adv1", "adv10", "adv11", "adv12", "adv13", "adv14", "adv15", "adv16", "adv17", "adv18", "adv19", "adv2", "adv20", "adv21", "adv22", "adv23", "adv3", "adv4", "adv5", "adv6", "adv7", "adv8", "adv9", "baiyan_a", "baiyan_full", "baiyan_h", "baiyan_n", "baiyan_s", "baiyan_u", "c_anime1_n", "c_anime2_n", "c_anime3_n", "c_anime4_n", "c_anime5_n", "c_anime6_n", "c_anime7_n", "c_anime8_n", "c_bone_n", "c_catgirl_n", "c_catpink_n", "c_devil_n", "c_dino_n", "c_gasmask_n", "c_marigold_n", "c_mask_n", "c_pumpkin_n", "c_stitch_n", "c_teary_n", "c_violet_n", "feiye_a", "feiye_full", "feiye_full2", "feiye_h", "feiye_k", "feiye_n", "feiye_s", "feiye_u", "feiye_y", "fule_a", "fule_full", "fule_full2", "fule_h", "fule_k", "fule_n", "fule_s", "fule_u", "fule_y", "huxian_n", "jiaoling_a", "jiaoling_full", "jiaoling_full2", "jiaoling_h", "jiaoling_k", "jiaoling_n", "jiaoling_s", "jiaoling_u", "jiaoling_y", "lanjing_a", "lanjing_full", "lanjing_full2", "lanjing_h", "lanjing_k", "lanjing_n", "lanjing_s", "lanjing_u", "lanjing_y", "lizi_a", "lizi_full", "lizi_full2", "lizi_h", "lizi_k", "lizi_n", "lizi_s", "lizi_u", "lizi_y", "manao_a", "manao_full", "manao_full2", "manao_h", "manao_k", "manao_n", "manao_s", "manao_u", "manao_y", "moqiang_a", "moqiang_full", "moqiang_full2", "moqiang_h", "moqiang_k", "moqiang_n", "moqiang_s", "moqiang_u", "moqiang_y", "px0", "px1", "px10", "px11", "px12", "px13", "px14", "px15", "px16", "px17", "px2", "px3", "px4", "px5", "px6", "px7", "px8", "px9", "qingteng_a", "qingteng_full", "qingteng_full2", "qingteng_h", "qingteng_k", "qingteng_n", "qingteng_s", "qingteng_u", "qingteng_y", "rosalyn_a", "rosalyn_full", "rosalyn_full2", "rosalyn_h", "rosalyn_k", "rosalyn_n", "rosalyn_s", "rosalyn_u", "rosalyn_y", "shuangli_a", "shuangli_full", "shuangli_full2", "shuangli_h", "shuangli_k", "shuangli_n", "shuangli_s", "shuangli_u", "shuangli_y", "shudeng_a", "shudeng_full", "shudeng_full2", "shudeng_h", "shudeng_k", "shudeng_n", "shudeng_s", "shudeng_u", "shudeng_y", "tuling_a", "tuling_full", "tuling_full2", "tuling_h", "tuling_k", "tuling_n", "tuling_s", "tuling_u", "tuling_y", "xi_a", "xi_full", "xi_full2", "xi_h", "xi_k", "xi_n", "xi_s", "xi_u", "xi_y", "xuetuan_a", "xuetuan_full", "xuetuan_full2", "xuetuan_h", "xuetuan_k", "xuetuan_n", "xuetuan_s", "xuetuan_u", "xuetuan_y", "yanli_a", "yanli_full", "yanli_full2", "yanli_h", "yanli_k", "yanli_n", "yanli_s", "yanli_u", "yanli_y", "yeqiang_full", "yeqiang_n", "yeqiang_y", "yingkui_a", "yingkui_full", "yingkui_full2", "yingkui_h", "yingkui_k", "yingkui_n", "yingkui_s", "yingkui_u", "yingkui_y", "yongzhe_a", "yongzhe_h", "yongzhe_n", "yongzhe_u", "ziyuan_a", "ziyuan_full", "ziyuan_full2", "ziyuan_h", "ziyuan_k", "ziyuan_n", "ziyuan_s", "ziyuan_u", "ziyuan_y", "zongguan_a", "zongguan_h", "zongguan_n", "zongguan_u"];
 /* TitleKit v1 — one start screen for every game in the Claude_space_0 hub.
    Canonical copy: shared/titlekit/  (README.md there documents the API; sync.py copies it into each <game>/src/vendor/).
 
@@ -1310,9 +1319,16 @@ function ART(name) {
 }
 const hasArt = n => ART_SET.has(n);
 /* portrait of a companion / npc with an expression; falls back to _n. */
-function face(id, ex = 'n') { const k = id + '_' + ex; return ART(hasArt(k) ? k : (hasArt(id + '_n') ? id + '_n' : id)); }
-const EMOTE = { h: '♪', a: '💢', s: '💧', u: '❗' };
-function heroFull(id) { return hasArt(id + '_full') ? ART(id + '_full') : face(id); }
+function face(id, ex = 'n') { const k = id + '_' + ex; return ART(hasArt(k) ? k : ex === 'y' && hasArt(id + '_h') ? id + '_h' : (hasArt(id + '_n') ? id + '_n' : id)); }
+const EMOTE = { h: '♪', a: '💢', s: '💧', u: '❗', y: '💗' };
+/* full-body picture; from bond ♥6 a companion's second (bond) portrait can be shown — S.heroes[id].pic picks it */
+const hasFull2 = id => hasArt(id + '_full2');
+function heroFull(id, alt) {
+  const h = typeof S !== 'undefined' && S && S.heroes ? S.heroes[id] : null;
+  const two = alt != null ? alt : !!(h && h.pic && (h.bond || 0) >= 6);
+  if (two && hasFull2(id)) return ART(id + '_full2');
+  return hasArt(id + '_full') ? ART(id + '_full') : face(id);
+}
 
 /* ---------- procedural monsters ---------- */
 const PAL = {
@@ -1324,6 +1340,9 @@ const PAL = {
   dragon: ['#ffd56a', '#b4801a', '#fff7d6']
 };
 const EVO_HUE = [0, 28, -40];
+/* per-species stage hues where the name asks for it (青焰魂 = blue flame, 血翼蝠 = blood red) */
+const EVO_HUE_SP = { wisp: [0, 20, 170], bat: [0, 80, -40], dragon: [0, -14, 0] };
+const ELC = { fire: ['#ff7a45', '#ffd36a'], water: ['#4fb3ff', '#c9f2ff'], wood: ['#6fcf5a', '#d9ffb0'], light: ['#ffd75a', '#fff7d6'], dark: ['#b07cff', '#f0dcff'], none: ['#d8d8e8', '#ffffff'] };
 function lighten(hex, k) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; r = Math.round(r + (255 - r) * k); g = Math.round(g + (255 - g) * k); b = Math.round(b + (255 - b) * k); return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1); }
 function darken(hex, k) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255; return '#' + ((1 << 24) + (Math.round(r * (1 - k)) << 16) + (Math.round(g * (1 - k)) << 8) + Math.round(b * (1 - k))).toString(16).slice(1); }
 const PET_CACHE = {};
@@ -1335,7 +1354,6 @@ function petImg(sp, evo = 0) {
 }
 function drawPet(g, sp, evo) {
   let [base, dark, hi] = PAL[sp] || PAL.slime;
-  if (evo) { g.filter = 'hue-rotate(' + EVO_HUE[evo] + 'deg) saturate(' + (1 + evo * 0.15) + ')'; }
   const L = 3, ol = darken(dark, 0.35);
   const fillS = (grad) => { g.fillStyle = grad; g.fill(); g.lineWidth = L; g.strokeStyle = ol; g.lineJoin = 'round'; g.stroke(); };
   const rg = (x, y, r, a = base, b = dark) => { const q = g.createRadialGradient(x - r * 0.35, y - r * 0.45, r * 0.1, x, y, r * 1.1); q.addColorStop(0, lighten(a, 0.35)); q.addColorStop(0.55, a); q.addColorStop(1, b); return q; };
@@ -1348,9 +1366,15 @@ function drawPet(g, sp, evo) {
   const blush = (x, y) => { ell(x, y, 5, 3); g.fillStyle = 'rgba(255,110,140,.45)'; g.fill(); };
   const smile = (x, y, w, open) => { g.beginPath(); if (open) { g.moveTo(x - w, y); g.quadraticCurveTo(x, y + w * 1.4, x + w, y); g.closePath(); g.fillStyle = '#5a1a2a'; g.fill(); g.strokeStyle = ol; g.lineWidth = 2; g.stroke(); } else { g.moveTo(x - w, y); g.quadraticCurveTo(x, y + w, x + w, y); g.strokeStyle = ol; g.lineWidth = 2.2; g.stroke(); } };
   const fang = (x, y) => { g.beginPath(); g.moveTo(x - 2, y); g.lineTo(x, y + 4); g.lineTo(x + 2, y); g.fillStyle = '#fff'; g.fill(); };
-  /* ground shadow */
-  ell(50, 92, 26, 5); g.fillStyle = 'rgba(0,0,0,.28)'; g.fill();
-  if (evo === 2) { ell(50, 56, 44, 40); const a = g.createRadialGradient(50, 56, 10, 50, 56, 46); a.addColorStop(0, 'rgba(255,240,180,.0)'); a.addColorStop(0.7, 'rgba(255,230,150,.18)'); a.addColorStop(1, 'rgba(255,230,150,0)'); g.fillStyle = a; g.fill(); }
+  const E = (typeof SPECIES !== 'undefined' && SPECIES[sp]) ? SPECIES[sp].e : 'none', EC = ELC[E] || ELC.none;
+  /* ground shadow (bigger monsters cast a bigger one) */
+  ell(50, 92, 22 + evo * 4, 4 + evo); g.fillStyle = 'rgba(0,0,0,.28)'; g.fill();
+  if (evo === 2) { ell(50, 54, 47, 44); const a = g.createRadialGradient(50, 54, 8, 50, 54, 48); a.addColorStop(0, EC[0] + '00'); a.addColorStop(0.62, EC[0] + '40'); a.addColorStop(1, EC[0] + '00'); g.fillStyle = a; g.fill(); }
+  const hue = (EVO_HUE_SP[sp] || EVO_HUE)[evo];
+  const FIL = evo ? 'hue-rotate(' + hue + 'deg) saturate(' + (1 + evo * 0.15) + ')' : 'none';
+  const nof = f => { g.filter = 'none'; f(); g.filter = FIL; };
+  const sc = [0.86, 0.94, 1][evo]; g.save(); g.translate(50, 92); g.scale(sc, sc); g.translate(-50, -92);
+  g.filter = FIL;
   const S = {
     slime() { g.beginPath(); g.moveTo(18, 86); g.bezierCurveTo(14, 60, 30, 26, 50, 26); g.bezierCurveTo(70, 26, 86, 60, 82, 86); g.quadraticCurveTo(50, 94, 18, 86); fillS(rg(50, 62, 38));
       ell(38, 40, 7, 4, -0.6); g.fillStyle = 'rgba(255,255,255,.7)'; g.fill(); eye(40, 62, 6); eye(60, 62, 6); blush(32, 72); blush(68, 72); smile(50, 72, 5); },
@@ -1418,14 +1442,82 @@ function drawPet(g, sp, evo) {
       ell(50, 42, 20, 17); fillS(rg(50, 38, 20)); g.beginPath(); g.moveTo(38, 30); g.lineTo(32, 14); g.lineTo(44, 26); g.moveTo(62, 30); g.lineTo(68, 14); g.lineTo(56, 26); fillS('#fff3d0');
       eye(42, 42, 5); eye(58, 42, 5); ell(46, 50, 1.4, 1); ell(54, 50, 1.4, 1); g.fillStyle = ol; g.fill(); smile(50, 52, 4); }
   };
+  /* ---- evolution decor: every stage adds parts that match its name ---- */
+  const star = (x, y, r, c) => { g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r, y); g.quadraticCurveTo(x, y, x, y + r); g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r); g.fillStyle = c; g.fill(); };
+  const flame = (x, y, w, h, c1, c2) => { g.beginPath(); g.moveTo(x, y - h); g.bezierCurveTo(x + w * 0.9, y - h * 0.45, x + w, y, x, y); g.bezierCurveTo(x - w, y, x - w * 0.9, y - h * 0.45, x, y - h); const q = g.createLinearGradient(x, y - h, x, y); q.addColorStop(0, c1); q.addColorStop(1, c2); g.fillStyle = q; g.fill(); g.lineWidth = 1.6; g.strokeStyle = ol; g.stroke(); };
+  const crown = (x, y, w, c = '#ffd24a') => { g.beginPath(); g.moveTo(x - w, y + 6); g.lineTo(x - w, y - 2); g.lineTo(x - w / 2, y + 2); g.lineTo(x, y - 6); g.lineTo(x + w / 2, y + 2); g.lineTo(x + w, y - 2); g.lineTo(x + w, y + 6); g.closePath(); g.fillStyle = c; g.fill(); g.lineWidth = 2; g.strokeStyle = '#6a4a10'; g.stroke(); ell(x, y - 6, 1.8, 1.8); g.fillStyle = '#ff5a7a'; g.fill(); ell(x - w * 0.55, y + 3, 1.3, 1.3); ell(x + w * 0.55, y + 3, 1.3, 1.3); g.fillStyle = '#5ad0ff'; g.fill(); };
+  const leaf = (x, y, l, a, c = '#6fcf5a') => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(l * 0.5, -l * 0.38, l, 0); g.quadraticCurveTo(l * 0.5, l * 0.38, 0, 0); g.fillStyle = c; g.fill(); g.lineWidth = 1.4; g.strokeStyle = darken(c, 0.5); g.stroke(); g.beginPath(); g.moveTo(0, 0); g.lineTo(l * 0.8, 0); g.lineWidth = 0.8; g.stroke(); g.restore(); };
+  const line = (pts, w, c) => { g.beginPath(); g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 4) g.quadraticCurveTo(pts[i], pts[i + 1], pts[i + 2], pts[i + 3]); g.lineCap = 'round'; g.lineWidth = w + 3.5; g.strokeStyle = ol; g.stroke(); g.lineWidth = w; g.strokeStyle = c; g.stroke(); g.lineCap = 'butt'; };
+  const wingB = (s, sz, c) => { g.beginPath(); g.moveTo(50 + s * 12, 54); g.quadraticCurveTo(50 + s * 30 * sz, 12, 50 + s * 47 * sz, 20); g.lineTo(50 + s * 40 * sz, 36); g.lineTo(50 + s * 48 * sz, 44); g.lineTo(50 + s * 37 * sz, 54); g.lineTo(50 + s * 42 * sz, 64); g.quadraticCurveTo(50 + s * 26, 64, 50 + s * 12, 62); g.closePath(); fillS(c); };
+  const bell = (x, y, r) => { ell(x, y, r, r); fillS(rg(x, y, r, '#ffd24a', '#a8780a')); g.beginPath(); g.moveTo(x - r * 0.7, y + r * 0.15); g.lineTo(x + r * 0.7, y + r * 0.15); g.strokeStyle = '#6a4a10'; g.lineWidth = 1; g.stroke(); ell(x, y + r * 0.5, r * 0.25, r * 0.25); g.fillStyle = '#6a4a10'; g.fill(); };
+  const talis = (x, y, a) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.rect(-4, 0, 8, 15); fillS('#f6eed2'); g.strokeStyle = '#c0392b'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, 3); g.lineTo(0, 12); g.moveTo(-2.5, 6); g.lineTo(2.5, 6); g.moveTo(-2.5, 9.5); g.lineTo(2.5, 9.5); g.stroke(); g.restore(); };
+  const horn = (x, y, s, h, c = '#fff3d0') => { g.beginPath(); g.moveTo(x - 4 * s, y); g.quadraticCurveTo(x - 2 * s, y - h * 0.6, x + 9 * s, y - h); g.quadraticCurveTo(x + 4 * s, y - h * 0.45, x + 5 * s, y + 2); g.closePath(); fillS(c); };
+  const cape = c => { g.beginPath(); g.moveTo(34, 48); g.quadraticCurveTo(12, 70, 16, 93); g.quadraticCurveTo(50, 86, 84, 93); g.quadraticCurveTo(88, 70, 66, 48); g.closePath(); fillS(rg(50, 66, 40, c, darken(c, 0.55))); };
+  const halo = (x, y, rx) => { ell(x, y, rx, rx * 0.28); g.lineWidth = 5; g.strokeStyle = 'rgba(255,230,140,.35)'; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = '#ffe38a'; g.stroke(); };
+  const ftail = (a, l) => { g.save(); g.translate(50, 72); g.rotate(a); g.beginPath(); g.moveTo(-7, 0); g.quadraticCurveTo(-21, -l * 0.55, 0, -l); g.quadraticCurveTo(21, -l * 0.55, 7, 0); g.closePath(); const q = g.createLinearGradient(0, 0, 0, -l); q.addColorStop(0, base); q.addColorStop(1, hi); g.fillStyle = q; g.fill(); g.lineWidth = 2.4; g.strokeStyle = ol; g.stroke(); g.restore(); };
+  const mini = (x, y, r, c1, c2) => { ell(x, y, r, r * 0.85); fillS(rg(x, y, r, c1, c2)); eye(x - r * 0.35, y - r * 0.05, r * 0.22); eye(x + r * 0.35, y - r * 0.05, r * 0.22); };
+  const BACK = {
+    mush(e) { [[26, 87], [74, 87]].forEach(([x, y]) => { ell(x, y, 12, 5); g.fillStyle = 'rgba(235,240,255,.45)'; g.fill(); });
+      if (e === 2) [[16, 1], [84, -1]].forEach(([x, s]) => { g.beginPath(); g.rect(x - 3, 74, 6, 14); fillS(hi); g.beginPath(); g.moveTo(x - 11, 76); g.bezierCurveTo(x - 11, 60, x + 11, 60, x + 11, 76); g.closePath(); fillS(rg(x, 70, 11)); }); },
+    wisp(e) { [[-1], [1]].forEach(([s]) => flame(50 + s * 27, 76, 7, 20 + e * 4, hi, base)); if (e === 2) [[-12, 24], [12, 24]].forEach(([dx, y]) => flame(50 + dx, y, 5, 14, hi, base)); },
+    bat(e) { if (e === 2) nof(() => { g.beginPath(); g.arc(50, 34, 22, 0, Math.PI * 2); g.arc(58, 28, 20, 0, Math.PI * 2, true); g.fillStyle = '#ffe9a0'; g.fill(); }); },
+    foxfire(e) { (e === 1 ? [0.85] : [0.62, 0.9, 1.18, 1.45]).forEach(a => { ftail(-a, 60); ftail(a, 60); }); },
+    cat(e) { if (e === 2) { line([70, 84, 104, 66, 82, 30], 3.5, base); nof(() => flame(82, 32, 5, 13, '#e8c8ff', '#9a5aff')); nof(() => flame(90, 58, 5, 13, '#e8c8ff', '#9a5aff')); } },
+    snow(e) { if (e === 2) [[-1], [1]].forEach(([s]) => { g.beginPath(); g.moveTo(50 + s * 22, 52); g.lineTo(50 + s * 46, 30); g.lineTo(50 + s * 40, 50); g.lineTo(50 + s * 48, 58); g.lineTo(50 + s * 26, 66); g.closePath(); g.globalAlpha = 0.85; fillS(rg(50 + s * 36, 48, 16, '#e8fbff', '#7ac8f0')); g.globalAlpha = 1; }); },
+    jelly(e) { if (e === 2) nof(() => { for (let i = -2; i <= 2; i++) { ell(50 + i * 10, 94 - Math.abs(i) * 2, 1.8, 1.8); g.fillStyle = '#fff6a8'; g.fill(); } }); },
+    gargoyle(e) { wingB(-1, 1.05, darken(base, 0.18)); wingB(1, 1.05, darken(base, 0.18)); },
+    dog(e) { if (e === 2) [[22, -1], [78, 1]].forEach(([x, s]) => { g.beginPath(); g.moveTo(x - 8 * s, 40); g.lineTo(x - 12 * s, 24); g.lineTo(x + 2 * s, 32); fillS('#4a4038'); ell(x, 44, 14, 12); fillS(rg(x, 42, 14)); eye(x - 5, 42, 3.4, '#ff6a4a'); eye(x + 5, 42, 3.4, '#ff6a4a'); ell(x, 50, 2.6, 2); g.fillStyle = '#1b1426'; g.fill(); }); },
+    pumpkin(e) { if (e === 2) cape('#5a2a8a'); [[-1], [1]].forEach(([s]) => { line([50 + s * 30, 44, 50 + s * 46, 40, 50 + s * 44, 24], 2.2, '#4a7a2a'); leaf(50 + s * 44, 26, 12, s > 0 ? -1.2 : -1.9, '#5aa03a'); }); },
+    bird(e) { if (e === 2) [[-1], [1]].forEach(([s]) => { line([50 + s * 8, 80, 50 + s * 26, 96, 50 + s * 40, 88], 3, darken(base, 0.1)); ell(50 + s * 40, 88, 4, 3); g.fillStyle = hi; g.fill(); }); },
+    imp(e) { if (e === 2) cape('#2a1a3a'); g.beginPath(); g.moveTo(82, 92); g.lineTo(86, 30); g.lineWidth = 5; g.strokeStyle = ol; g.stroke(); g.lineWidth = 2.6; g.strokeStyle = '#8a6a4a'; g.stroke();
+      g.beginPath(); g.moveTo(78, 34); g.lineTo(78, 24); g.moveTo(86, 32); g.lineTo(87, 18); g.moveTo(94, 34); g.lineTo(95, 24); g.moveTo(77, 34); g.quadraticCurveTo(86, 40, 95, 34); g.lineWidth = 2.6; g.strokeStyle = '#c8ccd8'; g.stroke(); },
+    dragon(e) { [[-1], [1]].forEach(([s]) => wingB(s, 1 + e * 0.05, darken(base, 0.08))); for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(40 + i * 10, 56); g.lineTo(45 + i * 10, 44 - (i === 1 ? 4 : 0)); g.lineTo(50 + i * 10, 56); fillS(hi); } }
+  };
+  const FRONT = {
+    slime(e) { if (e === 1) nof(() => crown(50, 25, 10)); else { [[-9, 0.9], [0, 1.25], [9, 0.9]].forEach(([dx, k]) => { g.beginPath(); g.moveTo(50 + dx - 4 * k, 30); g.lineTo(50 + dx, 30 - 13 * k); g.lineTo(50 + dx + 4 * k, 30); g.closePath(); g.globalAlpha = 0.9; fillS(rg(50 + dx, 24, 8, '#e8fbff', '#5ad0e8')); g.globalAlpha = 1; });
+      [[12, 86], [88, 86]].forEach(([x, y]) => mini(x, y, 8, base, dark)); } },
+    mush(e) { if (e === 2) nof(() => [[30, 42], [52, 34], [70, 46]].forEach(([x, y]) => { ell(x, y, 4, 3.2); g.fillStyle = 'rgba(220,255,140,.85)'; g.fill(); })); },
+    bat(e) { ell(50, 77, 11, 5); fillS('#f4ecf8'); if (e === 2) nof(() => { g.beginPath(); g.moveTo(50, 40); g.lineTo(54, 45); g.lineTo(50, 50); g.lineTo(46, 45); g.closePath(); g.fillStyle = '#ff3a5a'; g.fill(); g.lineWidth = 1.4; g.strokeStyle = ol; g.stroke(); }); },
+    umbrella(e) { g.save(); g.translate(30, 54); g.rotate(-0.5); g.beginPath(); g.rect(-8, -3, 16, 6); fillS('#f3e8d0'); g.rotate(1.1); g.beginPath(); g.rect(-8, -3, 16, 6); fillS('#f3e8d0'); g.restore();
+      if (e === 2) nof(() => { [[18, 70], [82, 70]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x, y); g.strokeStyle = '#7a1f24'; g.lineWidth = 1.2; g.stroke(); bell(x, y + 3, 4); }); talis(64, 24, 0.25); }); },
+    lantern(e) { nof(() => [[18, 52], [82, 52]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x + (x < 50 ? 4 : -4), y - 10); g.lineTo(x, y); g.strokeStyle = '#7a1f24'; g.lineWidth = 1.2; g.stroke(); ell(x, y + 5, 3, 6); g.fillStyle = '#d9483a'; g.fill(); }));
+      if (e === 2) { g.beginPath(); g.moveTo(40, 18); g.quadraticCurveTo(50, 2, 60, 18); g.lineWidth = 3; g.strokeStyle = ol; g.stroke(); nof(() => { flame(14, 34, 5, 12, '#d8f4ff', '#5ab0ff'); flame(86, 34, 5, 12, '#d8f4ff', '#5ab0ff'); talis(50, 70, 0); }); } },
+    foxfire(e) { if (e === 2) nof(() => { g.beginPath(); g.moveTo(50, 40); g.lineTo(53, 46); g.lineTo(50, 52); g.lineTo(47, 46); g.closePath(); g.fillStyle = '#ff3a5a'; g.fill(); }); },
+    cat(e) { g.beginPath(); g.moveTo(36, 70); g.quadraticCurveTo(50, 76, 64, 70); g.lineWidth = 4.5; g.strokeStyle = '#c0392b'; g.stroke(); nof(() => bell(50, 76, 4));
+      if (e === 2) nof(() => { g.beginPath(); g.arc(50, 42, 4, 0.3, Math.PI - 0.3); g.lineWidth = 2; g.strokeStyle = '#ffd24a'; g.stroke(); }); },
+    snow(e) { if (e === 1) [[-8, 0.8], [0, 1.1], [8, 0.8]].forEach(([dx, k]) => { g.beginPath(); g.moveTo(50 + dx - 3.5 * k, 16); g.lineTo(50 + dx, 16 - 10 * k); g.lineTo(50 + dx + 3.5 * k, 16); g.closePath(); fillS('#d8f4ff'); });
+      else nof(() => { crown(50, 14, 9, '#d8f4ff'); star(50, 66, 6, '#ffffff'); star(50, 66, 3, '#9fe6ff'); }); },
+    jelly(e) { nof(() => [[32, 40, '#ff7ad8'], [68, 40, '#7affe0'], [50, 32, '#fff07a']].forEach(([x, y, c]) => { ell(x, y, 2.6, 2.6); g.fillStyle = c; g.fill(); }));
+      if (e === 2) { line([50, 30, 50, 16, 64, 10], 1.6, dark); nof(() => { ell(64, 10, 4.5, 4.5); g.fillStyle = '#fff6a8'; g.fill(); ell(64, 10, 8, 8); g.fillStyle = 'rgba(255,246,168,.3)'; g.fill(); }); } },
+    gargoyle(e) { nof(() => { g.strokeStyle = '#7affff'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(32, 78); g.lineTo(36, 84); g.lineTo(32, 88); g.moveTo(68, 76); g.lineTo(64, 82); g.stroke(); });
+      if (e === 2) { horn(50, 32, 1, 12, darken(base, 0.1)); g.beginPath(); g.moveTo(38, 72); g.lineTo(62, 72); g.lineTo(62, 82); g.quadraticCurveTo(50, 94, 38, 82); g.closePath(); nof(() => { fillS(rg(50, 78, 14, '#c8ccd8', '#6a6d75')); star(50, 80, 5, '#ffd24a'); }); } },
+    dog(e) { g.beginPath(); g.rect(34, 64, 32, 5); fillS('#3a2a2a'); nof(() => [38, 46, 54, 62].forEach(x => { g.beginPath(); g.moveTo(x - 2, 64); g.lineTo(x, 60); g.lineTo(x + 2, 64); g.fillStyle = '#d8dce8'; g.fill(); })); },
+    pumpkin(e) { if (e === 2) nof(() => crown(50, 30, 13)); else { g.beginPath(); g.moveTo(30, 40); g.lineTo(50, 8); g.lineTo(70, 40); g.closePath(); fillS('#3a2a5a'); ell(50, 40, 26, 4); fillS('#3a2a5a'); g.beginPath(); g.rect(40, 32, 20, 4); g.fillStyle = '#ffd24a'; g.fill(); } },
+    bird(e) { [[-0.5, 12], [0, 15], [0.5, 12]].forEach(([a, l]) => { g.save(); g.translate(50, 38); g.rotate(a); g.beginPath(); g.ellipse(0, -l / 2, 2.6, l / 2, 0, 0, Math.PI * 2); fillS(hi); g.restore(); });
+      if (e === 2) nof(() => { halo(50, 18, 14); g.beginPath(); g.rect(60, 76, 14, 10); fillS('#f6eed2'); g.beginPath(); g.moveTo(60, 76); g.lineTo(67, 82); g.lineTo(74, 76); g.strokeStyle = '#8a6a4a'; g.lineWidth = 1; g.stroke(); ell(67, 82, 1.8, 1.8); g.fillStyle = '#c0392b'; g.fill(); }); },
+    imp(e) { if (e === 2) { horn(36, 40, -1, 20, '#3a2a2a'); horn(64, 40, 1, 20, '#3a2a2a'); nof(() => { g.beginPath(); g.moveTo(36, 74); g.quadraticCurveTo(50, 84, 64, 74); g.lineWidth = 1.6; g.strokeStyle = '#ffd24a'; g.stroke(); ell(50, 81, 3.5, 3.5); g.fillStyle = '#ffd24a'; g.fill(); }); } },
+    dragon(e) { if (e === 2) { nof(() => halo(50, 12, 18)); horn(38, 30, -1, 18); horn(62, 30, 1, 18); nof(() => [[22, 90], [78, 90], [50, 94]].forEach(([x, y]) => { ell(x, y, 10, 4); g.fillStyle = 'rgba(255,255,255,.55)'; g.fill(); })); } }
+  };
+  /* element particles around evolved monsters (seeded so the cached picture is stable) */
+  const sparks = (el, e, key) => {
+    let sd = 0; for (const ch of key) sd = (sd * 31 + ch.charCodeAt(0)) >>> 0; const rnd = () => (sd = (sd * 1103515245 + 12345) >>> 0) / 4294967296;
+    const C = ELC[el] || ELC.none, n = e === 1 ? 4 : 7;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (i + 0.5) / n * Math.PI * 2 + (rnd() - 0.5) * 0.5, x = 50 + Math.cos(a) * (40 + rnd() * 6), y = 50 + Math.sin(a) * (34 + rnd() * 6);
+      const X = Math.max(6, Math.min(94, x)), Y = Math.max(7, Math.min(84, y)), z = 0.8 + rnd() * 0.6;
+      if (el === 'fire') flame(X, Y, 2.6 * z, 6 * z, C[1], C[0]);
+      else if (el === 'water') { ell(X, Y, 2.6 * z, 2.6 * z); g.fillStyle = 'rgba(200,240,255,.35)'; g.fill(); g.lineWidth = 1; g.strokeStyle = C[1]; g.stroke(); ell(X - 0.8 * z, Y - 0.8 * z, 0.7, 0.7); g.fillStyle = '#fff'; g.fill(); }
+      else if (el === 'wood') leaf(X, Y, 7 * z, rnd() * 6, C[0]);
+      else if (el === 'light') star(X, Y, 3.6 * z, C[0]);
+      else if (el === 'dark') { ell(X, Y, 3.6 * z, 3.6 * z); g.fillStyle = C[0] + '40'; g.fill(); ell(X, Y, 1.6 * z, 1.6 * z); g.fillStyle = C[1]; g.fill(); }
+      else star(X, Y, 2.4 * z, C[1]);
+    }
+  };
+  if (evo && BACK[sp]) BACK[sp](evo);
   (S[sp] || S.slime)();
-  if (evo >= 1) {
-    g.filter = 'none';
-    g.beginPath(); const cx = 50, cy = evo === 1 ? 14 : 12, w = evo === 1 ? 9 : 13;
-    g.moveTo(cx - w, cy + 7); g.lineTo(cx - w, cy - 2); g.lineTo(cx - w / 2, cy + 3); g.lineTo(cx, cy - 5); g.lineTo(cx + w / 2, cy + 3); g.lineTo(cx + w, cy - 2); g.lineTo(cx + w, cy + 7); g.closePath();
-    g.fillStyle = evo === 1 ? '#d9d9e8' : '#ffd24a'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#6a4a10'; g.stroke();
-  }
-  g.filter = 'none';
+  if (evo && FRONT[sp]) FRONT[sp](evo);
+  g.restore(); g.filter = 'none';
+  if (evo) sparks(E, evo, sp);
 }
 /* servants */
 const SERV_CACHE = {};
@@ -2144,7 +2236,7 @@ function heroSheet(id) {
   const sl = h.sl || 1, nextGem = SL_GEM[sl] || 0, chatOk = now() >= (h.chat || 0);
   const job = FL[Hh.job[0]];
   sheet(H(Hh.n + ' <span class="small dim">' + Hh.t + '</span>', elTag(Hh.e)) +
-    '<div class="row" style="align-items:flex-start"><img src="' + heroFull(id) + '" style="width:42%;max-height:300px;object-fit:contain;object-position:50% 0;filter:drop-shadow(0 6px 12px #000)">' +
+    '<div class="row" style="align-items:flex-start"><div class="hfull"><img class="breathe" src="' + heroFull(id) + '">' + (hasFull2(id) ? ((h.bond || 0) >= 6 ? '<button class="btn sm" id="hPic">' + (h.pic ? '原本的样子' : '♥ 羁绊立绘') + '</button>' : '<span class="small dim">♥6 解锁羁绊立绘</span>') : '') + '</div>' +
     '<div class="grow small"><div>Lv <b>' + h.lv + '</b> / ' + lvCap() + ' · ' + Hh.role + '</div><div class="bar"><i style="width:' + Math.round(h.xp / xpNeed(h.lv) * 100) + '%"></i></div>' +
     '<div style="margin-top:6px">生命 ' + st.hp + ' · 攻击 ' + st.atk + '<br>防御 ' + st.def + ' · 速度 ' + st.spd + '</div>' +
     '<div style="margin-top:6px">羁绊 <span class="gold">' + '♥'.repeat(Math.min(10, h.bond || 0)) + '</span><span class="dim">' + '♡'.repeat(Math.max(0, 10 - (h.bond || 0))) + '</span></div>' + bondHint(id) + matchupTxt(Hh.e) +
@@ -2154,6 +2246,7 @@ function heroSheet(id) {
     '<div class="opts"><button class="btn ' + (ip ? 'red' : 'ok') + '" id="hParty">' + (ip ? '下阵' : '上阵') + '</button>' +
     (sl < 5 ? '<button class="btn ' + (S.res.gem >= nextGem ? 'pri' : 'no') + '" id="hSl">📖 修习技能 → Lv' + (sl + 1) + '<small>💎' + nextGem + '</small></button>' : '<span class="small gold" style="text-align:center">技能已修满</span>') +
     '<button class="btn ' + (chatOk ? '' : 'no') + '" id="hChat">💬 聊聊天' + (chatOk ? '<small>羁绊 +1 · 也许会聊到心事</small>' : '<small>' + fmtDur(((h.chat || 0) - now()) / 1000) + '后</small>') + '</button></div>');
+  if ($('#hPic')) $('#hPic').onclick = () => { h.pic = h.pic ? 0 : 1; sfx('heart'); save(); heroSheet(id); render(); };
   $('#hParty').onclick = () => { if (partyToggle('h', id)) { sfx('tap'); save(); heroSheet(id); render(); } };
   if ($('#hSl')) $('#hSl').onclick = () => { if (!spend({ gem: nextGem })) return toast('魔晶不够：需要 ' + nextGem); h.sl = sl + 1; sfx('up'); save(); heroSheet(id); };
   $('#hChat').onclick = async () => {
@@ -2515,21 +2608,33 @@ let VN = null;
 function vnOpen() {
   const v = $('#vn'); v.classList.add('on');
   v.innerHTML = '<div class="vbg"></div><div class="who"></div><div class="top"><button class="btn sm" id="vLog">记录</button><button class="btn sm' + (SET.vnAuto ? ' ok' : '') + '" id="vAuto">自动</button><button class="btn sm" id="vSkip">跳过 ▶▶</button></div><div class="box"><div class="nm" hidden></div><div class="tx"></div><div class="ch"></div><div class="nx">点击继续 ▾</div></div>';
-  VN = { log: [], skip: false, cur: null, ex: null, last: null }; music('story');
+  VN = { log: [], skip: false, cur: null, ex: null, last: null }; music('story'); blinkLoop();
   $('#vSkip').onclick = e => { e.stopPropagation(); VN.skip = true; VN.done && VN.done(); VN.tap && VN.tap(); };
   $('#vAuto').onclick = e => { e.stopPropagation(); SET.vnAuto = SET.vnAuto ? 0 : 1; saveSet(); e.currentTarget.classList.toggle('ok', !!SET.vnAuto); if (SET.vnAuto && VN.tap && !VN.typing) VN.tap(); };
   $('#vLog').onclick = e => { e.stopPropagation(); sheet(H('对话记录', '📜') + '<div class="small" style="line-height:1.8">' + VN.log.map(l => '<p>' + (l[0] ? '<b class="gold">' + l[0] + '</b>：' : '') + esc(l[1]) + '</p>').join('') + '</div>'); };
   $('#vn .box').onclick = () => { if (VN.typing) { VN.done(); return; } if (VN.tap) { sfx('page'); VN.tap(); } };
 }
+/* portraits blink: swap the neutral picture for its eyes-closed frame for a moment */
+let blinkT = 0;
+function blinkLoop() {
+  clearTimeout(blinkT);
+  blinkT = setTimeout(() => {
+    const i = $('#vn .who img'), who = i && i.dataset.who;
+    if (i && SET.motion && hasArt(who + '_k') && i.getAttribute('src') === face(who, 'n')) { const n = i.getAttribute('src'); i.src = ART(who + '_k'); setTimeout(() => { if (i.getAttribute('src') === ART(who + '_k')) i.src = n; }, 140); }
+    if (VN) blinkLoop();
+  }, 2200 + Math.random() * 3200);
+}
 function vnClose() { $('#vn').classList.remove('on'); $('#vn').innerHTML = ''; VN = null; music(B ? 'battle' : 'castle'); }
 const BGS = { hall: ['#3a2458', '#120d1c'], pawn: ['#5a3418', '#1a100c'], dungeon: ['#1e2a3a', '#06080c'], forest: ['#1d4a2a', '#08140c'], alley: ['#4a2418', '#120806'], frost: ['#24485e', '#0a1620'], tomb: ['#33244a', '#0c0812'], rift: ['#8a7020', '#1a1406'], night: ['#20305a', '#05060c'] };
 function vnBg(k) { const c = BGS[k] || BGS.hall; $('#vn .vbg').style.background = 'radial-gradient(90% 60% at 50% 30%,' + c[0] + ' 0%,' + c[1] + ' 75%)'; }
+const SHY_RE = /喜欢你|心跳|脸红|陪我|晚安|别放开|不讨厌|想你|牵|暖一下/;
 async function vnShow(who, ex, text, nameOverride) {
   const S2 = spk(who), w = $('#vn .who');
+  if (ex === 'h' && HEROES[who] && hasArt(who + '_y') && SHY_RE.test(text)) ex = 'y';
   if (who && who !== 'you' && who !== 'zongguan' && (HEROES[who] || hasArt(who + '_n') || hasArt(who + '_a'))) {
     const src = face(who, ex || 'n'), style = HEROES[who] ? HEROES[who].style : 'flat';
     const old = w.querySelector('img');
-    if (!old || old.dataset.who !== who) { w.innerHTML = '<img class="fade" data-who="' + who + '" src="' + src + '">'; requestAnimationFrame(() => { const i = w.querySelector('img'); if (i) i.classList.remove('fade'); }); }
+    if (!old || old.dataset.who !== who) { if (hasArt(who + '_k')) new Image().src = ART(who + '_k'); w.innerHTML = '<img class="fade" data-who="' + who + '" src="' + src + '">'; requestAnimationFrame(() => { const i = w.querySelector('img'); if (i) i.classList.remove('fade'); }); }
     else if (old.getAttribute('src') !== src) old.src = src;
     const e = w.querySelector('.emo'); if (e) e.remove();
     if (ex && ex !== 'n' && !hasArt(who + '_' + ex) && EMOTE[ex]) w.insertAdjacentHTML('beforeend', '<div class="emo">' + EMOTE[ex] + '</div>');
@@ -2852,7 +2957,7 @@ const TALK = {
     [['h', '今天的城墙，我替你多巡了一圈。不用谢……好吧，谢就谢吧。'], ['s', '你不在的时候，城里太安静了。'], ['n', '手伸过来。冻疮药，你昨天在灯笼坊冻到了吧。']],
     [['h', '……魔王大人回来以后，你会走吗？我只是问问。'], ['s', '一百年来，第一次有人等我一起吃夜宵。'], ['h', '今晚月亮很好。陪我在城垛上站一会儿，就一会儿。']]],
     q: [{ a: ['n', '你觉得我……凶吗？'], o: [{ t: '凶，但很可靠。', r: [['h', '……这还差不多。']], b: 2 }, { t: '一点也不凶，很可爱。', r: [['a', '可、可爱？！不许再说了！'], ['h', '……说一次也不是不行。']], b: 2 }, { t: '凶得要命。', r: [['a', '那你还天天来找我？'], ['s', '……哼。']], b: 0 }] },
-      { a: ['s', '如果有一天我守不住这座城了，你会怪我吗？'], o: [{ t: '那天我会站在你前面。', r: [['u', '……笨蛋。'], ['h', '那说好了。']], b: 2 }, { t: '你不会守不住的。', r: [['h', '嗯。有你在，大概不会。']], b: 1 }, { t: '那就一起逃跑吧。', r: [['a', '魔将从不逃跑！'], ['h', '……不过要是和你一起的话，考虑一下。']], b: 1 }] }]
+      { a: ['s', '如果有一天我守不住这座城了，你会怪我吗？'], o: [{ t: '那天我会站在你前面。', r: [['y', '……笨蛋。'], ['h', '那说好了。']], b: 2 }, { t: '你不会守不住的。', r: [['h', '嗯。有你在，大概不会。']], b: 1 }, { t: '那就一起逃跑吧。', r: [['a', '魔将从不逃跑！'], ['h', '……不过要是和你一起的话，考虑一下。']], b: 1 }] }]
   },
   yanli: {
     t: [[['h', '总管，来比试一场？输的人请喝酒。'], ['a', '别学姐姐板着脸，不适合你。'], ['n', '天界的规矩是不许看凡人的眼睛。我早就不守规矩了。']],
@@ -2864,32 +2969,32 @@ const TALK = {
     t: [[['n', '第二遍的红茶，泡好了吗？'], ['h', '你的脖子……放心，我只是在看你的领子歪了。'], ['n', '吸血鬼也会怕无聊。你来得正好。']],
     [['h', '坐近一点。我说话很轻，坐远了听不见。'], ['n', '我活了很久，见过很多人。你是最不怕我的那个。'], ['h', '今晚的血月很美——和你说话的时候，尤其美。']],
     [['s', '如果哪天我渴得受不了，你会把手腕借给我吗？……开玩笑的。大概。'], ['h', '你知道吗，你的心跳在我旁边会变快。我听得见。'], ['n', '我被关了很久。出来以后最想做的事，现在就在做。']]],
-    q: [{ a: ['h', '你怕我吗？'], o: [{ t: '不怕，你泡的茶很好喝。', r: [['h', '用一杯茶就收买了你？可爱。']], b: 2 }, { t: '有一点。', r: [['n', '诚实。我允许你怕我一点点。']], b: 1 }, { t: '我怕你无聊。', r: [['u', '……'], ['h', '你这个人，真是让人头疼。']], b: 2 }] },
+    q: [{ a: ['h', '你怕我吗？'], o: [{ t: '不怕，你泡的茶很好喝。', r: [['h', '用一杯茶就收买了你？可爱。']], b: 2 }, { t: '有一点。', r: [['n', '诚实。我允许你怕我一点点。']], b: 1 }, { t: '我怕你无聊。', r: [['y', '……'], ['h', '你这个人，真是让人头疼。']], b: 2 }] },
       { a: ['n', '你觉得永生是好事吗？'], o: [{ t: '有人陪就是好事。', r: [['s', '……那你要活久一点。']], b: 2 }, { t: '听起来很累。', r: [['n', '是很累。所以要有喝不完的茶。']], b: 1 }, { t: '我想试试。', r: [['a', '别。这种东西，一个人有就够了。']], b: 1 }] }]
   },
   yeqiang: {
     t: [[['n', '总管，你又把豆浆钱记成公款了。'], ['h', '别用那种眼神看我。我是会计，不是你想的那种魅魔。'], ['n', '利润报告在桌上。签字的时候，请看着我的眼睛。']],
     [['h', '本月净利润上涨。按惯例，账房可以向老板提一个小要求——比如，一起吃个夜宵。'], ['n', '魅魔的魅惑对你好像不太管用。……这让我有点不服气。'], ['h', '你签字的样子挺好看的。这句不计入账目。']],
     [['h', '我给自己记了一笔坏账：“对老板动心，无法回收。”'], ['s', '以前的东家都只把我当工具。你是第一个问我累不累的。'], ['h', '今晚算盘我不打了。陪我看看夜市的灯吧，老板。']]],
-    q: [{ a: ['h', '老板，你觉得我最迷人的地方是哪里？'], o: [{ t: '算账算对的那一刻。', r: [['u', '……你还真是会说。'], ['h', '加薪就免了，奖励你一个夜宵。']], b: 2 }, { t: '角。', r: [['h', '眼光不错。很多人都不敢看。']], b: 1 }, { t: '工资条上的数字。', r: [['a', '……我收回问题。']], b: 0 }] }]
+    q: [{ a: ['h', '老板，你觉得我最迷人的地方是哪里？'], o: [{ t: '算账算对的那一刻。', r: [['y', '……你还真是会说。'], ['h', '加薪就免了，奖励你一个夜宵。']], b: 2 }, { t: '角。', r: [['h', '眼光不错。很多人都不敢看。']], b: 1 }, { t: '工资条上的数字。', r: [['a', '……我收回问题。']], b: 0 }] }]
   },
   rosalyn: {
     t: [[['n', '我在为你祈祷。别笑，是认真的。'], ['h', '魔物食堂的厨子说我的歌好听，我高兴了一整天。'], ['s', '教会知道我在这里，一定会生气吧。']],
     [['h', '你受伤的时候，我比自己受伤还慌。这对圣女来说，好像不太对。'], ['n', '我的祈祷里，现在会多一个名字。'], ['h', '你的手好冷。……我帮你暖一下，就一下。']],
     [['s', '我向神发过誓要爱世人。可是现在，好像有一个人比世人更重要了。'], ['h', '如果这是罪，那我愿意多告解几次。'], ['n', '以后每个晚上，你都来听我唱一首歌吧。']]],
-    q: [{ a: ['n', '你相信神吗？'], o: [{ t: '我相信你。', r: [['u', '……这、这不是一回事！'], ['h', '……可是，听到了还是很高兴。']], b: 2 }, { t: '我相信魂火。', r: [['h', '好像也是一种信仰呢。']], b: 1 }, { t: '不信。', r: [['s', '那我就替你多信一点。']], b: 1 }] }]
+    q: [{ a: ['n', '你相信神吗？'], o: [{ t: '我相信你。', r: [['y', '……这、这不是一回事！'], ['h', '……可是，听到了还是很高兴。']], b: 2 }, { t: '我相信魂火。', r: [['h', '好像也是一种信仰呢。']], b: 1 }, { t: '不信。', r: [['s', '那我就替你多信一点。']], b: 1 }] }]
   },
   shudeng: {
     t: [[['n', '我在账本最后写了今天的天气。'], ['h', '你讲的客人故事，我都记下来了。'], ['s', '灯里的魂火，今天有点冷。']],
     [['h', '我发现，我想记住的事情里，你出现得最多。'], ['n', '要是有一天我又忘了一切，你会再把我捡回来吗？'], ['h', '你看，我把你的名字写在了灯罩里面。']],
     [['h', '就算灯里的记忆是别人的，现在这颗心是我自己的。'], ['s', '我好怕哪天醒来，不记得你笑起来的样子。'], ['h', '今晚别走了，给我讲故事吧。讲到我睡着为止。']]],
-    q: [{ a: ['n', '如果你只能保留一段记忆，你会选哪一段？'], o: [{ t: '你走进当铺的那晚。', r: [['u', '……'], ['h', '那我也选那一晚。']], b: 2 }, { t: '小时候的夏天。', r: [['h', '能讲给我听吗？']], b: 1 }, { t: '我一段也不想丢。', r: [['n', '贪心。不过，我也是。']], b: 1 }] }]
+    q: [{ a: ['n', '如果你只能保留一段记忆，你会选哪一段？'], o: [{ t: '你走进当铺的那晚。', r: [['y', '……'], ['h', '那我也选那一晚。']], b: 2 }, { t: '小时候的夏天。', r: [['h', '能讲给我听吗？']], b: 1 }, { t: '我一段也不想丢。', r: [['n', '贪心。不过，我也是。']], b: 1 }] }]
   },
   fule: {
     t: [[['a', '哼，你又来了。我才没在等你。'], ['n', 'Mon dieu，你的领结又歪了。过来。'], ['h', '茶会的邀请函，只写了你一个人的名字。']],
     [['h', '你叫我名字的时候，缎带会自己翘起来。很丢脸，不许笑。'], ['s', '以前的主人只把我放在柜子里。你会把我放在哪里？'], ['h', '今天的裙子是为你换的。……才怪。']],
     [['h', '我不当掉名字了。因为有人一直在叫它。'], ['s', '人偶是不会心跳的。可是，这里好吵。'], ['h', '跳一支舞吧，总管。我领舞，你只要别踩我的脚。']]],
-    q: [{ a: ['h', '我今天好看吗？'], o: [{ t: '比昨天还好看。', r: [['u', '……油嘴滑舌。'], ['h', '再说一遍。']], b: 2 }, { t: '缎带很配你。', r: [['h', '算你有眼光。']], b: 1 }, { t: '和平时一样。', r: [['a', '你根本没在看我！']], b: 0 }] }]
+    q: [{ a: ['h', '我今天好看吗？'], o: [{ t: '比昨天还好看。', r: [['y', '……油嘴滑舌。'], ['h', '再说一遍。']], b: 2 }, { t: '缎带很配你。', r: [['h', '算你有眼光。']], b: 1 }, { t: '和平时一样。', r: [['a', '你根本没在看我！']], b: 0 }] }]
   },
   ziyuan: {
     t: [[['h', '免费八卦：灯笼坊的小鬼在偷吃糖。'], ['n', '老板，最近有人在打听你哦。消息费打八折。'], ['h', '我的欠条？早还清啦，托你的福。']],
@@ -2901,13 +3006,13 @@ const TALK = {
     t: [[['h', '今天试了新口味：桂花栗子！'], ['n', '食堂的小鬼们吃得可开心了。'], ['h', '吃饱了才有力气守城嘛！']],
     [['h', '这块做成了心形……不是故意的，是模具歪了！'], ['n', '你总是最后一个来吃饭，我就给你留着最热的那份。'], ['h', '你吃东西的样子，看着就很幸福。']],
     [['h', '以后我想开一家只有我们两个人的小店。……我是说，你当老板，我当掌柜！'], ['s', '店被砸的那天，是你借我魂火。我一直记着。'], ['h', '张嘴——啊。最后一块，喂你。']]],
-    q: [{ a: ['n', '你最喜欢我做的哪道点心？'], o: [{ t: '你亲手递过来的那一块。', r: [['u', '……这、这算什么回答！'], ['h', '明天再给你递一块。']], b: 2 }, { t: '栗子糕。', r: [['h', '果然！祖传的方子。']], b: 1 }, { t: '都吃腻了。', r: [['s', '……那我研究新口味。']], b: 0 }] }]
+    q: [{ a: ['n', '你最喜欢我做的哪道点心？'], o: [{ t: '你亲手递过来的那一块。', r: [['y', '……这、这算什么回答！'], ['h', '明天再给你递一块。']], b: 2 }, { t: '栗子糕。', r: [['h', '果然！祖传的方子。']], b: 1 }, { t: '都吃腻了。', r: [['s', '……那我研究新口味。']], b: 0 }] }]
   },
   qingteng: {
     t: [[['n', '花园里的苔藓长出来了。'], ['n', '你身上有雨的味道。'], ['h', '城里的树，比我想的要健康。']],
     [['h', '我种了一棵树，等它开花的时候，带你来看。'], ['n', '你走路的声音很轻，像下小雨。我喜欢这个声音。'], ['h', '把手给我。藤蔓说，它们想认识你。']],
     [['h', '森林里的树，一辈子只认一个人的脚步声。我也是。'], ['s', '你要是哪天离开城，我的根会疼。'], ['h', '下雨了。一起躲在树下吧。']]],
-    q: [{ a: ['n', '你喜欢雨天还是晴天？'], o: [{ t: '有你的雨天。', r: [['u', '……'], ['h', '那以后每个雨天，我都在。']], b: 2 }, { t: '雨天。', r: [['h', '和我一样。']], b: 2 }, { t: '晴天。', r: [['n', '……晴天也不错。']], b: 1 }] }]
+    q: [{ a: ['n', '你喜欢雨天还是晴天？'], o: [{ t: '有你的雨天。', r: [['y', '……'], ['h', '那以后每个雨天，我都在。']], b: 2 }, { t: '雨天。', r: [['h', '和我一样。']], b: 2 }, { t: '晴天。', r: [['n', '……晴天也不错。']], b: 1 }] }]
   },
   manao: {
     t: [[['n', '我额头上的眼睛告诉我，你今天没说谎。'], ['n', '亡者也会做梦。'], ['h', '你点的蜡烛，火苗很稳。']],
@@ -2955,7 +3060,7 @@ const TALK = {
     t: [[['h', '围巾我又织长了一点！'], ['h', '樱饼要配热茶，这是常识！'], ['n', '神社的鸟居修好了！']],
     [['h', '这条围巾够两个人围了！……我不是那个意思！'], ['n', '你说好看的那天，我回去织到了半夜。'], ['h', '下次祭典，一起去捞金鱼吧！']],
     [['h', '我在御守里写了你的名字，保佑你平安！'], ['n', '樱花开的时候，我想和你一起看。'], ['h', '围巾的另一头给你，这样就不会走散了！']]],
-    q: [{ a: ['h', '祭典上你最想玩什么？'], o: [{ t: '和你一起放烟花。', r: [['u', '……好、好呀！'], ['h', '说定了！']], b: 2 }, { t: '捞金鱼。', r: [['h', '我可厉害了！']], b: 1 }, { t: '吃东西。', r: [['h', '那我请你吃樱饼！']], b: 1 }] }]
+    q: [{ a: ['h', '祭典上你最想玩什么？'], o: [{ t: '和你一起放烟花。', r: [['y', '……好、好呀！'], ['h', '说定了！']], b: 2 }, { t: '捞金鱼。', r: [['h', '我可厉害了！']], b: 1 }, { t: '吃东西。', r: [['h', '那我请你吃樱饼！']], b: 1 }] }]
   }
 };
 function talkTier(b) { return b >= 7 ? 2 : b >= 4 ? 1 : 0; }
@@ -2980,11 +3085,12 @@ async function heroChat(id) {
   }
   h.bond = Math.min(10, before + gain);
   for (const lv of [3, 6, 9]) if (before < lv && h.bond >= lv && SCENES['bond_' + id + '_' + lv]) { await playScene('bond_' + id + '_' + lv); break; }
+  if (before < 6 && h.bond >= 6 && hasFull2(id)) { h.pic = 1; setTimeout(() => toast('🖼 解锁了' + HEROES[id].n + '的羁绊立绘（伙伴详情里可以切换）'), 900); }
   return h.bond - before;
 }
 function chatCd() { return 25 * 60; }
 Object.assign(SCENES, {
-  bond_shuangli_9: [{ bg: 'night' }, ['shuangli', 'n', '总管，城垛上风大，你站我旁边来。'], ['shuangli', 's', '一百年前，魔王大人走的那晚，我也站在这里。'], ['shuangli', 'h', '可是今天，我不是一个人在等了。'], { ch: [{ t: '牵住她的手。', lines: [['shuangli', 'u', '……！'], ['shuangli', 'h', '……手很暖。别放开。']] }, { t: '把外套披在她肩上。', lines: [['shuangli', 'h', '冰角魔将不怕冷。……不过，谢谢。']] }] }],
+  bond_shuangli_9: [{ bg: 'night' }, ['shuangli', 'n', '总管，城垛上风大，你站我旁边来。'], ['shuangli', 's', '一百年前，魔王大人走的那晚，我也站在这里。'], ['shuangli', 'h', '可是今天，我不是一个人在等了。'], { ch: [{ t: '牵住她的手。', lines: [['shuangli', 'y', '……！'], ['shuangli', 'h', '……手很暖。别放开。']] }, { t: '把外套披在她肩上。', lines: [['shuangli', 'h', '冰角魔将不怕冷。……不过，谢谢。']] }] }],
   bond_feiye_6: [{ bg: 'night' }, ['feiye', 'n', '今夜血月。陪我在窗边坐着。'], ['feiye', 'h', '你知道吸血鬼为什么讨厌镜子吗？因为照不出想看的人。'], ['feiye', 'h', '不过现在不用照了。你就在这里。']],
   bond_feiye_9: [{ bg: 'night' }, ['feiye', 's', '我活了几百年，第一次怕天亮。'], ['feiye', 'n', '因为天亮了，你就要去忙了。'], { ch: [{ t: '那我陪你等到下一个天黑。', lines: [['feiye', 'h', '……这句话，我会记很久很久。']] }, { t: '天亮也一起喝茶。', lines: [['feiye', 'h', '吸血鬼在白天喝茶？为你破一次例。']] }] }],
   bond_yeqiang_3: [{ bg: 'pawn' }, ['yeqiang', 'n', '老板，这是今晚的账。还有一张单子，不在账上。'], ['yeqiang', 'h', '上面写着：“和老板吃夜宵一次。费用：账房自理。”'], ['yeqiang', 'n', '签不签，你自己决定。']],

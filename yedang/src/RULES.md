@@ -38,6 +38,13 @@ Portrait-first (iPhone) idle / raising / life / battle game. Merges the 魔王�
 - Local backup: once a minute the previous save is copied to `yedang.prev<n>`; `load()` falls back to it if the main save is unreadable.
 - `ytest`-style checks used this round: all 18 heroines × 6 chats, keyboard/lock/rename/sort/hold-upgrade/welcome buttons, desktop + iPad screenshots.
 
+## Portraits & monsters (round 4)
+- Extra portrait tags: `_k` = eyes-closed frame of `_n` (same crop; the VN swaps to it for 140 ms every 2–5 s), `_y` = shy/blush, `_full2` = bond portrait (full body, shown in the companion sheet from ♥6, `S.heroes[id].pic` toggles it; crossing ♥6 in a chat turns it on).
+- VRM heroines: `tools/shoot3.js` (+ `tools/pose2.json` poses: wave by default, hand-on-chest for 绯夜/罗萨琳/书灯/玛瑙) renders k / y / full2 with `tools/render.html` (now supports `bones`, extra expressions `ex`, and a drawn anime blush placed from the projected eye bones). 2D heroines use character_5's `blink` / `shy` / `happy` sprites; 青藤's bond portrait is her awakened vine form (`whappy`); 青藤 and 夜蔷 get a Pillow-drawn blush (`blush()` in make_art.py). The unused `qingteng2_*` set was dropped.
+- `face(id,'y')` falls back to `_h` + 💗. In the VN a heroine's `h` line becomes `y` when the text matches `SHY_RE` (心跳、陪我、晚安、想你…); chat lines written as flustered use `y`.
+- Monsters: no more crowns-only evolutions. Stage size 86% / 94% / 100%; per-species `BACK`/`FRONT` decor in `drawPet` follows each stage's name (果冻王 crown, 琉璃凝胶 crystals + mini slimes, 九尾狐火 tail fan, 三头骨犬 three heads, 冥界猫又 flame tail, 南瓜大王 crown + cape, 冥府信使 halo + letter, 魔界公爵 horns + cape + trident, 天穹古龙 halo + clouds …), element particles (`sparks`, seeded) from stage 2 of 3 and an element-coloured aura at the last stage. `EVO_HUE_SP` overrides stage hues (青焰魂 blue, 血翼蝠 red).
+- Idle motion: portraits breathe, monsters bob (off when 动画 is off).
+
 ## Tests
 - `node src/test/smoke.js http://localhost:PORT` with the repo root served (`python3 -m http.server`): iPhone 393×852, new game → intro → all tabs → pawn → auto + manual battle → **every scene played to the end** → offline 3 h catch-up. Exit code ≠ 0 on page errors / HTTP ≥ 400.
 - Env: `PW=<path to playwright>`, `CHROME=<chromium path>`.

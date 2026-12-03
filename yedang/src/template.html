@@ -193,6 +193,15 @@ button,.hcard,.pcard,.floor,.qface{-webkit-user-select:none;user-select:none;-we
 .u .nm .adv,.u .nm .dis{font-size:.66em;border-radius:4px;padding:0 3px;margin-left:2px;font-weight:700}
 .u .nm .adv{background:#6fdc8c;color:#0c2a14}.u .nm .dis{background:#555;color:#ddd}
 #veil .sheet{transition:transform .12s}
+
+/* portraits & monsters alive */
+.hfull{width:42%;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px}.hfull img{width:100%;max-height:300px;object-fit:contain;object-position:50% 0;filter:drop-shadow(0 6px 12px #000)}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.016)}}
+.breathe,#vn .who img:not(.fade){transform-origin:50% 100%;animation:breathe 4.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.pcard img,.pslot img.pet,#bt .u:not(.dead) .pic img:not(.por){animation:bob 2.6s ease-in-out infinite}
+.pcard:nth-child(3n+1) img{animation-delay:-.9s}.pcard:nth-child(3n+2) img{animation-delay:-1.7s}
+body.nomo .breathe,body.nomo #vn .who img,body.nomo .pcard img,body.nomo .pslot img,body.nomo #bt .pic img{animation:none}
 </style>
 <body>
 <div id="app" class="off">

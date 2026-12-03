@@ -1,0 +1,4 @@
+{"default":{"expr":"happy","exprW":0.55,"armL":1.2,"armR":-1.25,"bones":{"rightUpperArm":[-0.9,0.3,-1.0],"rightLowerArm":[0,-2.0,0],"leftUpperArm":[0.3,0,1.25]},"twist":0.2,"tilt":0.1,"roll":-0.05},
+ "chest":{"expr":"happy","exprW":0.45,"armL":1.2,"armR":-0.9,"elbR":-2.4,"twist":0.25,"tilt":0.12,"roll":-0.08,"bones":{"rightUpperArm":[0.6,0,-0.9]}},
+ "feiye":"chest","rosalyn":"chest","shudeng":"chest","manao":"chest",
+ "blush":{}}

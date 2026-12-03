@@ -36,10 +36,13 @@ window.pose=(o={})=>{
   s('leftLowerArm',0,o.elbL??0.3,0);s('rightLowerArm',0,o.elbR??-0.3,0);
   s('spine',0,o.twist??0.12,0);s('neck',o.nod??0.03,o.tilt??0,o.roll??0);
   s('head',0,0,o.headRoll??0);
+  if(o.bones)for(const [n,r] of Object.entries(o.bones))s(n,r[0],r[1],r[2]);
   s('leftUpperLeg',0,0,0.04);s('rightUpperLeg',0,0,-0.04);
   const em=vrm.expressionManager;
   if(em){for(const k of Object.keys(em._expressionMap||{}))try{em.setValue(k,0)}catch(e){}
-    if(o.expr){const keys=Object.keys(em._expressionMap||{});const k=keys.find(x=>x.toLowerCase()===o.expr.toLowerCase());if(k)em.setValue(k,o.exprW??0.6);}}
+    if(o.expr){const keys=Object.keys(em._expressionMap||{});const k=keys.find(x=>x.toLowerCase()===o.expr.toLowerCase());if(k)em.setValue(k,o.exprW??0.6);}
+    if(o.ex){const keys=Object.keys(em._expressionMap||{});for(const [n,w] of Object.entries(o.ex)){const k=keys.find(x=>x.toLowerCase()===n.toLowerCase());if(k)em.setValue(k,w);}}
+    if(o.look&&vrm.lookAt){vrm.lookAt.autoUpdate=false;}}
   vrm.humanoid.update(); if(vrm.expressionManager) vrm.expressionManager.update(); if(vrm.springBoneManager) vrm.springBoneManager.reset();
   // framing
   scene.updateMatrixWorld(true);
@@ -58,7 +61,21 @@ window.pose=(o={})=>{
   }
   cam.updateProjectionMatrix();
   renderer.render(scene,cam);
-  return renderer.domElement.toDataURL('image/png');
+  if(!o.blush) return renderer.domElement.toDataURL('image/png');
+  /* anime blush: two soft pink ovals under the eyes + a few hatch strokes, placed from the projected eye bones */
+  const c2=document.createElement('canvas');c2.width=W;c2.height=H;const g=c2.getContext('2d');g.drawImage(renderer.domElement,0,0);
+  const P=n=>{const k=b(n);if(!k)return null;const v=k.getWorldPosition(new THREE.Vector3()).project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H];};
+  let L=P('leftEye'),R=P('rightEye');
+  if(!L||!R){const hd=P('head');const hp=b('head').getWorldPosition(new THREE.Vector3());const off=new THREE.Vector3(0.032,0.06,0.08);
+    const q=(dx)=>{const v=hp.clone().add(new THREE.Vector3(dx,0.06,0.08)).project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H];};L=q(0.032);R=q(-0.032);}
+  const d=Math.hypot(L[0]-R[0],L[1]-R[1]),bs=o.blush===true?1:o.blush;
+  for(const [p,sg] of [[L,1],[R,-1]]){const side=Math.sign(p[0]-(L[0]+R[0])/2)||sg;
+    const x=p[0]+side*d*(o.bx??0.12),y=p[1]+d*(o.by??0.55),rx=d*0.42,ry=d*0.2;
+    g.save();g.translate(x,y);g.scale(1,ry/rx);const gr=g.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,'rgba(255,80,110,'+(0.55*bs)+')');gr.addColorStop(1,'rgba(255,80,110,0)');
+    g.fillStyle=gr;g.beginPath();g.arc(0,0,rx,0,Math.PI*2);g.fill();g.restore();
+    g.strokeStyle='rgba(230,60,90,'+(0.55*bs)+')';g.lineWidth=Math.max(1,d*0.035);g.lineCap='round';
+    for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(x+i*d*0.13-d*0.04,y+d*0.06);g.lineTo(x+i*d*0.13+d*0.04,y-d*0.06);g.stroke();}}
+  return c2.toDataURL('image/png');
 };
 window.mats=()=>{const o=[];cur.scene.traverse(m=>{if(m.isMesh)(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>o.push(x.name))});return [...new Set(o)]};
 window.exprs=()=>{const em=cur.expressionManager;return em?Object.keys(em._expressionMap||{}):[]};
