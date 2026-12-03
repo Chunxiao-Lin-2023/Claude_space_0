@@ -77,13 +77,13 @@ function openMenu() {
     '<button class="li" id="mServ"><span style="font-size:24px">🧹</span><div class="grow"><b>仆从</b><div class="small dim">雇佣并安排到各层</div></div></button>' +
     '<button class="li" id="mSet"><span style="font-size:24px">⚙️</span><div class="grow"><b>设置</b><div class="small dim">声音、动画、战斗速度、字号</div></div></button>' +
     '<button class="li" id="mTitle"><span style="font-size:24px">🏠</span><div class="grow"><b>回到标题</b><div class="small dim">进度已自动保存（每 10 秒，以及每次操作后）</div></div></button>' +
-    (HUB ? '<button class="li" id="mHub"><span style="font-size:24px">🎮</span><div class="grow"><b>返回游戏厅</b><div class="small dim">先存档再离开</div></div></button>' : '') +
+    (HUB ? '<button class="li" id="mHub"><span style="font-size:24px">🎮</span><div class="grow"><b>' + (EMBED ? '回到百戏茶馆' : '返回游戏厅') + '</b><div class="small dim">先存档再离开</div></div></button>' : '') +
     '</div><p class="small dim" style="text-align:center">' + (S ? '存档位 ' + SLOT + ' · 第 ' + S.ch + ' 章 · 上次保存 ' + new Date(S.t).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) : '') + '</p>');
   $('#mStory').onclick = () => memoirSheet();
   $('#mServ').onclick = () => servantSheet();
   $('#mSet').onclick = () => settingsSheet();
   $('#mTitle').onclick = () => { save(); closeSheet(); toTitle(); };
-  if ($('#mHub')) $('#mHub').onclick = () => { save(); location.href = '../'; };
+  if ($('#mHub')) $('#mHub').onclick = () => toHall();
 }
 function settingsSheet() {
   const row = (k, n, sub) => '<div class="li" data-k="' + k + '"><div class="grow"><b>' + n + '</b><div class="small dim">' + sub + '</div></div><button class="btn sm ' + (SET[k] ? 'ok' : '') + '">' + (SET[k] ? '开' : '关') + '</button></div>';

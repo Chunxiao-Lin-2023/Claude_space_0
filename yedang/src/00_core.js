@@ -25,6 +25,10 @@ function fmtDur(s) {
 }
 const HUB = /\/yedang\/(index\.html)?$/.test(location.pathname);
 const inArtifact = () => !!window.__ARTIFACT__;
+/* ?embed=1: shown inside 百戏茶馆 (baixi) in an iframe — the "back to the hub" actions go back to the tea-house lobby */
+const EMBED = HUB && /[?&]embed=1\b/.test(location.search);
+function toHall() { try { save(); } catch (e) { } if (EMBED) { try { parent.postMessage({ yedang: 1, lobby: 1 }, '*'); } catch (e) { } } else location.href = '../'; }
+window.addEventListener('message', e => { if (e.data && e.data.yedang && e.data.save) try { save(); } catch (x) { } });
 const PREFIX = 'yedang.';
 const store = {
   get(k, d) { try { const v = localStorage.getItem(PREFIX + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },

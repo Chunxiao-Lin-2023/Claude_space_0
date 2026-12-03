@@ -4,7 +4,7 @@ const CHN = ['序', '第一章', '第二章', '第三章', '第四章', '第五�
 const tkLine = s => (CHN[s.ch] || '第' + s.ch + '章') + ' · 伙伴 ' + s.heroes + ' · 魔物 ' + s.pets;
 let tkArm = 0;
 const TK = TitleKit.create({
-  id: 'yedang', title: '魔城夜当', hub: HUB, artifact: inArtifact(), z: 80, hidden: true,
+  id: 'yedang', title: '魔城夜当', hub: HUB, hubLabel: EMBED ? '茶馆' : undefined, onHub: EMBED ? toHall : undefined, artifact: inArtifact(), z: 80, hidden: true,
   logo: '<div class="tk-t" style="font-family:\'Songti SC\',\'Noto Serif SC\',serif;font-weight:700;letter-spacing:.22em;color:#ffe2a8;text-shadow:0 0 22px rgba(255,138,61,.6);font-size:clamp(38px,10vw,64px)">魔城夜当</div><div class="tk-s" style="color:#c9a4ff;letter-spacing:.4em">魔王不在家 · 夜当铺营业中</div>',
   accent: '#d9603a', accentInk: '#fff4e8', panel: 'rgba(18,12,28,.86)',
   bg: 'radial-gradient(90% 60% at 50% 18%,#5a2a6a 0%,#1a0f28 55%,#07050c 100%)',
