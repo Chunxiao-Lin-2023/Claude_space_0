@@ -1337,3 +1337,29 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
 - Night body (old → new): claw cd 0.6 → 0.9, bite 0.35 → 0.55, fang 0.7 → 1.0, 跃斩 2 → 3, 窜咬 1.2 → 2, 俯冲 1.0 → 1.6, 毒舌 4.5 → 6, 冲锋 7 → 9, 尸气刃 2.4 → 3.5; recovery after a hit 1.2 → 1.6; night claws ×1.2 → ×1.0. Summons: cd 14 → 9, night 6 + 2n → 8 + 3n, cap 30 + 4n → 45 + 5n.
 - AI king by day (`aiKingDay`): keeps ~14 from the survivor, a wave every ~35 s, traps something near where the survivor is heading, possesses a nearby minion for up to 25 s, surfaces on a hurt survivor.
 - Tests: `round79.js`. Older zk tests set `VS.zk.day.off` (the king stays up by day, as before) and moved to the new numbers (59 / 60 / 64b / 67 / 68 / 70 / 75 / 77 / 78); round58 turns stage rolls off to measure armour pressure alone.
+
+## Round 80 — what a 强化 stage gives each ground zombie, and the rules they all keep
+- (The user: slows must not land on a survivor directly — make them ground zones that are hard but possible to dodge; few holders at once, very short holds; looks that show the skill coming; keep knockback, turn some slows into knocking people off vehicles, terrain that blocks, poison / fire; survivors heal on kills, capped so it never outpaces damage. Mid-round: every vehicle can be knocked over but differently; terrain should really block escape; show the stage by colour / a glow at the feet, not diamonds over the head.)
+- New `37_stage.js` (host) and `54c_stage_draw.js` (drawing). `STG` holds every number.
+- Rules:
+  - Slows only from typed ground zones (`W.goo` entries get `k`: 0 jelly goo ×0.5, 1 crawler slime ×0.7, 2 acid ×0.7 + poison, 3 poison cloud, 4 fire). `zoneMul` takes the strongest one under you (no stacking); caps 30 slow / 16 trail / 10 damage zones. The jelly's hit no longer sets `gooT` on a person; 尸毒 (zk) no longer slows (`zkSlowP` = 1), it ticks 1.5 / s per stack.
+  - Damage over time (`dotAdd` / `dotStep`): poison 3 / s, fire 4 / s, bleed 2 / s, together ≤ 6 / s, ticks every 0.5 s through `hurtPlayer` with `{ dot: 1 }` (no dodging), owed damage is flushed when it ends; a medkit clears it.
+  - Holds (`ccTry`): ≤ 0.5 s (×1.5 with ≤ 4 zombies within 12), then 3 s immune (`ccImm`, the king's trap hand too). Only token holders may hold (`stgTok`: 2 at a time, 3 with two survivors; nearest eligible within 25; a cyan chain ring at the feet). On a vehicle a hold becomes a knock-over attempt; on a mech a stagger.
+  - Knocking over (`zOff(p, why, pow)`): every ground vehicle; light hits count 1, heavy ones 2 (brute throw, boulder, stamp, bloater burst, crawler coming up); bike / motorbike 1, cargo trike 2, armoured car / tank 3, within 3 s; 4 s protection after.
+  - Short-lived walls (`tWall` / `twStep`): blocks 60 骨墙 (hp 220) and 61 盾墙 (hp 400), `tmp` (cleared on load), people can't pass, zombies walk through, 10 s; never on a person; `stgEscape` knocks walls down until anyone inside can walk out.
+  - Lifesteal (`lsKill`): small +2, medium +4, brute / gargoyle +8, elites / bosses / kaiju +12; ≤ 15 per 10 s; versus ×0.5; not downed, not in a mech.
+- Skills (`stgStep` state machines; wind-up pose in `z.tk`, synced in snapshot bits 21–23; `tok` bit 24, burrowing `bur` bit 25):
+  - 游荡者 I poison bite 2 s; II arms up 0.6 s → hold 0.4 (token) or shove 4; III poison cloud on death (r 2.2, 4 s).
+  - 爬行尸 I slime trail (r 0.5, 6 s, every 0.45 s); II hand from below 0.4 s → hold 0.4 (token only); III burrows (hidden, a mound), 4 / s up to 4 s, comes up under you: 10, knock 6, heavy knock-over, a ring of slime.
+  - 疾跑者 I sprint cd ×0.7; II a sprint that reaches you rams (8, knock 6, knock-over); III a second sprint at once, ×0.8 damage taken mid-sprint.
+  - 尸犬 I bleed 3 s; II a bite knocks a rider over; III howls 0.6 s → two stage-I dogs from your sides (once).
+  - 攀爬者 I climbs 0.75 → 0.5 s; II pounce bleeds + knock-over; III pounce reach 3 → 5, cd 5 → 3.5.
+  - 喷吐者 I acid lands as a pool (r 1, 4 s); II three globs in a line across your path; III a direct hit: +15% damage taken 4 s.
+  - 爆尸 I lob cd ×0.8, a small pool; II poison cloud on death (r 2.5, 5 s); III swells 1 s (red flashing), rushes at ×1.6 up to 3 s and bursts (its blast + heavy knock-over + fire r 1.8 4 s).
+  - 尖叫者 I shriek radius ×1.33; II the shriek speeds zombies ×1.2 for 4 s; III throat swells 0.7 s (pink fan on the ground) → blast in a 6-cell cone: hold 0.4 (token) or knock 5.
+  - 防暴尸 I frontal armour 0.3 → 0.2; II shield lunge knocks 6 + knock-over; III plants its shield: a 5-cell wall bent round you 1.7 ahead of where you are going (blue marks 0.8 s), 10 s.
+  - 重锤 I charge ×1.3 longer; II arms wide 0.6 s → picks you up, 18, throws ~4 cells, heavy knock-over (token for the hold; without one it slams as before); III the slam raises a ring of bone walls (r 3.5, two one-cell gaps).
+  - 巨尸 I wall damage ×1.5; II lifts a boulder 1 s, throws (0.9 s) at a marked ring: 30, knock 6, heavy knock-over, a 3-cell lump of rubble; III stamp r 4 (20, knock 7) + four walkers.
+- Looks: diamonds over the head are gone. The skin leans toward the stage colour (I green, II orange, III red; purple = possessed) and the eyes take it; on the ground only a thin ring at the feet for II and a pulsing one for III, for the 20 nearest you (I has none), so tells and zones read first; crawler trails have no rim. The hold ring is a small cyan chain. Stage parts: pustules, throat sacs (spitter, screamer), a gas sac (walker III), bone spikes (III), a ram plate (runner II), long claws (crawler / climber II), fists (brute II), tower shield (armored III), dog jaw / spikes; wind-up poses for every skill.
+- Measured (`round80.js`): surrounded by 12 强化 III (walkers, crawlers, brute, screamer, runner, dog) for 30 s while moving: held 2.4% of the time (2 holds), still moved 119 cells. Three walkers I biting while you kill one every 0.5 s for 20 s: healed 30, lost 728.
+- Not yet: flyers and the four elites (round 80b), dogs have no zone skills.

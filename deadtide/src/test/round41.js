@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   let ok = true; const check = (n, c, v) => { console.log((c ? 'PASS ' : 'FAIL ') + n, v || ''); if (!c) ok = false; };
   const c = await b.newContext({ viewport: { width: 500, height: 360 } }); await c.route(/fonts\.(googleapis|gstatic)/, r => r.abort());
   const p = await c.newPage(); p.setDefaultTimeout(240000); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready);
+  await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready); await p.evaluate(() => { window.zEvRoll = () => 0; }); /* (round 80) no random 强化 stages in these older checks */
   await p.evaluate(() => (SET.mode = 'classic', SET.map = 'town', SET.bconf = 0, $('soloBtn').click())); await p.waitForFunction(() => W && W.t > 0.5);
   await p.evaluate(() => { window.requestAnimationFrame = () => 0; window.__dbg.skipDraw = true;
     // helpers: an open spot under the sky and a spot indoors, both walkable
@@ -45,7 +45,7 @@ const { chromium } = require('playwright');
     // a mech in the goo gets bogged down
     z = fresh('jelly'); me = W.p[ME]; Object.assign(me, { vehs: 126, veh: 4, ride: true, mform: 1, mtr: 0, mh: [], bat: 120 }); W.goo = [{ x: me.x, y: me.y, z: me.z, r: 1.7, t: 5 }]; z.hp = 0; tick(0.2); out.mech = (me.ccSlw || 0) > 0; me.ride = false; me.mform = 0;
     return out; });
-  check('jelly: a marked ring at you, the glob lands there, leaves a puddle and slows you', s.tell !== 'none' && +s.tell.split(',')[0] < 1 && s.puddle >= 1 && s.slow === 'true,true', s);
+  check('jelly: a marked ring at you, the glob lands there, leaves a puddle that slows you (round 80: the hit itself no longer slows)', s.tell !== 'none' && +s.tell.split(',')[0] < 1 && s.puddle >= 1 && s.slow === 'true,false', s);
   check('jelly: in the goo you move at about half speed', s.ratio > 0.4 && s.ratio < 0.6, s);
   check('jelly: a hit while it swells bursts it on itself (no glob at you)', s.spoil === 'true,true,true,true', s);
   check('jelly: a mech in the goo is bogged down', s.mech, s);

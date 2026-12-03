@@ -487,7 +487,7 @@ function stepMove(p, dt) {
   if (p.dash) { const D = p.dash, f = Math.min(dt, D.T - D.t) / D.T; moveEnt(p, D.dx * f, D.dy * f, 'p', true); D.t += dt; if (D.t >= D.T) p.dash = null; p.z = pZ(p); p.anim += dt * 8; return; }
   if (p.L > 0 && p.L > skyTop(p.x, p.y)) { p.L = skyTop(p.x, p.y); p.z = pZ(p); } // (round 31) knocked down mid-air, or a save made in flight: fall to what is below
   if (unstick(p, dt)) return; /* (round 46) inside a solid block (e.g. pushed into a hillside from a room): out to the nearest place you can stand */
-  const spd = BAL.pSpeed * (p.bumpT > 0 && groundVeh(p) ? BAL.vehBumpSlow : 1) * (p._swT > W.t && groundVeh(p) ? VS.zk.swarmSlow : 1) /* (round 65) the king's zombies hanging on */ * (W.vs === 'zk' && !p.zk && W.cz && W.cz.length && zkSwampAt(p) ? VS.zk.swampSlow : 1) * (W.vs === 'zk' ? zkSlowP(p) * (p._hbT > W.t ? (p.ride ? VS.zk.chase.burstV : VS.zk.chase.burst) : 1) : 1) /* (round 67) 尸毒; (round 76) a burst of speed after the king hits you */ /* (round 65) 腐沼 (k 6 only slows survivors) */ * (p.down ? 0.22 : 1) * (p.medT > 0 && !p.ride ? 0.45 : 1) * (p.build ? 0.9 : 1) * (inMud(p.x, p.y, p.L) && !(p.ride && VEH[p.veh] && VEH[p.veh].mud) && !(!p.ride && armOn(p, AS_SP, 2)) ? MUD_SLOW : 1) * (p.ride && VEH[p.veh] ? (inMech(p) ? mechOf(p).spd * (p.spinT > 0 ? 1.7 : 1) * (W.fus && fusOf(p) ? fusSpd(W.fus) : 1) : VEH[p.veh].spd) : 1) * (p.mtr > 0 ? 0 : 1) * (p._grabT > W.t ? 0 : 1) /* (round 79) a trap's hand holds you */ * ccSpeed(p) * (!p.ride ? armSpd(p) : 1) * ((p.gooT > 0 || inGoo(p)) && !inMech(p) && !(!p.ride && armOn(p, AS_SP, 2)) ? BAL.gooSlow : 1); /* (round 53) armour sets: legs / 疾光 stride; 抓地腿甲 ignores mud and goo */ /* (round 41) goo (a guest checks the puddles itself) */ /* (round 38k/l) leg armour */ // (round 34b) standing still while it transforms; (round 38g) staggered / slowed / climbers on it
+  const spd = BAL.pSpeed * (p.bumpT > 0 && groundVeh(p) ? BAL.vehBumpSlow : 1) * (p._swT > W.t && groundVeh(p) ? VS.zk.swarmSlow : 1) /* (round 65) the king's zombies hanging on */ * (W.vs === 'zk' && !p.zk && W.cz && W.cz.length && zkSwampAt(p) ? VS.zk.swampSlow : 1) * (W.vs === 'zk' ? zkSlowP(p) * (p._hbT > W.t ? (p.ride ? VS.zk.chase.burstV : VS.zk.chase.burst) : 1) : 1) /* (round 67) 尸毒; (round 76) a burst of speed after the king hits you */ /* (round 65) 腐沼 (k 6 only slows survivors) */ * (p.down ? 0.22 : 1) * (p.medT > 0 && !p.ride ? 0.45 : 1) * (p.build ? 0.9 : 1) * (inMud(p.x, p.y, p.L) && !(p.ride && VEH[p.veh] && VEH[p.veh].mud) && !(!p.ride && armOn(p, AS_SP, 2)) ? MUD_SLOW : 1) * (p.ride && VEH[p.veh] ? (inMech(p) ? mechOf(p).spd * (p.spinT > 0 ? 1.7 : 1) * (W.fus && fusOf(p) ? fusSpd(W.fus) : 1) : VEH[p.veh].spd) : 1) * (p.mtr > 0 ? 0 : 1) * (p._grabT > W.t ? 0 : 1) /* (round 79) a trap's hand holds you */ * ccSpeed(p) * (!p.ride ? armSpd(p) : 1) * (!inMech(p) && !(!p.ride && armOn(p, AS_SP, 2)) ? zoneMul(p) : 1); /* (round 80) only ground zones slow you, the strongest one counts */ /* (round 53) armour sets: legs / 疾光 stride; 抓地腿甲 ignores mud and goo */ /* (round 41) goo (a guest checks the puddles itself) */ /* (round 38k/l) leg armour */ // (round 34b) standing still while it transforms; (round 38g) staggered / slowed / climbers on it
   const tx = I.mx * k * spd, ty = I.my * k * spd, a = Math.min(1, dt * 14);
   p.vx = lerp(p.vx, tx, a); p.vy = lerp(p.vy, ty, a);
   p.kbx *= Math.max(0, 1 - dt * 6); p.kby *= Math.max(0, 1 - dt * 6);
@@ -675,7 +675,7 @@ function stepActions(p, dt) {
     p.medT -= dt;
     if (p.medT <= 0) {
       if (p.selfRev) { p.selfRev = false; if (p.down) { p.down = false; p.hp = 40; emit({ k: 'revive', p: p.i, by: p.i }); } }
-      else { p.hp = Math.min(p.maxHp, p.hp + BAL.medHeal); emit({ k: 'sfx', n: 'heal', x: p.x, y: p.y }); if (p._psT > W.t) { p._psT = 0; p._psN = 0; emit({ k: 'kpsn', p: p.i, n: 0, t: 0.01 }); } } /* (round 76) a medkit clears 尸毒 */
+      else { p.hp = Math.min(p.maxHp, p.hp + BAL.medHeal); emit({ k: 'sfx', n: 'heal', x: p.x, y: p.y }); if (p._psT > W.t) { p._psT = 0; p._psN = 0; emit({ k: 'kpsn', p: p.i, n: 0, t: 0.01 }); } dotClear(p); } /* (round 76) a medkit clears 尸毒 */
     }
   }
   if (p.down) { p.downT -= dt; if (p.downT <= 0) { p.down = false; p.dead = true; p.reloadT = 0; p.medT = 0; p.ride = false; p.downT = W.phase === 'night' ? BAL.respawnNight : BAL.respawnDay; emit({ k: 'dead', p: p.i, t: p.lives > 0 ? Math.round(p.downT) : -1, n: p.lives || 0 }); checkLose(); return; } }
@@ -990,7 +990,7 @@ function castRound(p, w, sx, sy, sz, yw, pt, dm, o) {
     let dmg = w.dmg * dm * (head ? (w.hs || BAL.headshot) : 1);
     if (w.falloff) dmg *= d < 3 ? 1 : Math.max(0.35, 1 - (d - 3) / (w.range - 3) * 0.65); // shotgun: brutal up close
     let armor = false;
-    if (ZT[z.k].armor && !o.rail && !(w.pierce >= 3) && Math.cos(angDiff(z.face, Math.atan2(-dy, -dx))) > 0.2) { dmg *= ZT[z.k].armor; armor = true; } // riot gear: only piercing shots or a flank get through
+    if (ZT[z.k].armor && !o.rail && !(w.pierce >= 3) && Math.cos(angDiff(z.face, Math.atan2(-dy, -dx))) > 0.2) { dmg *= zArm(z); armor = true; } // riot gear: only piercing shots or a flank get through
     const heavy = z.k === 'boss' ? 6 : z.k === 'brute' ? 3 : z.k === 'armored' ? 2 : 1, kk = w.kick * (o.kick || 1);
     hurtZombie(z, dmg, p, dx * kk / heavy, dy * kk / heavy);
     if (w.stun && !armor) z.stun = Math.max(z.stun || 0, w.stun / heavy);
@@ -1016,7 +1016,7 @@ function hurtZombie(z, dmg, p, kx, ky, quiet) {
   if (z.hp <= 0 || z.hidden) return;
   if (dmg > 0 && p && p.i != null && W.fus) fuseWingHit(p); /* (round 43) */
   if (dmg > 0) { if (p && p.i != null && inMech(p)) dmg *= BAL.mechDmg * MUP[mlvOf(p.veh)].d * (W.fus && fusOf(p) ? (W.fus.same ? FUS.sameDm : FUS.dm) : 1); /* (round 40) fused ×1.2 / same kind ×1.35 */ else if (isBig(z)) dmg *= BAL.bigHp; } /* (round 38g) */
-  if (dmg > 0 && z.kbT > W.t) dmg *= VS.zk.sk[7].taken; /* (round 68) 尸潮狂化 */ if (dmg > 0 && z.shdT > W.t) dmg *= 0.3; /* (round 79) a possessed zombie's 护盾 */ if (dmg > 0 && z.ev) dmg *= EVK.taken[z.ev]; /* (round 79) 强化 */
+  if (dmg > 0 && z.kbT > W.t) dmg *= VS.zk.sk[7].taken; /* (round 68) 尸潮狂化 */ if (dmg > 0 && z.shdT > W.t) dmg *= 0.3; /* (round 79) a possessed zombie's 护盾 */ if (dmg > 0 && z.ev) dmg *= EVK.taken[z.ev] * (z.k === 'runner' && z.ev >= 3 && z.spr > 0 ? STG.runner.taken : 1); /* (round 79) 强化; (round 80) a runner III mid-sprint */
   if (dmg > 0 && z.ctl != null) { dmg *= zkTaken(z, p); dmg = zkGuardShare(z, dmg, p); zkHitFx(z, dmg, p); } /* (round 78) the shooter sees the number */ /* (round 60) the 尸王: mechs hurt it less, daylight more; (round 67) its 尸卫 take a share */
   if (dmg > 0 && z.k === 'garg') { if (z.gst > 0) dmg *= BAL.gargOpen; else if (!z.at) { dmg *= BAL.gargStone; if (W.t - (z.clkT || 0) > 0.3) { z.clkT = W.t; emit({ k: 'zstone', x: r2(z.x), y: r2(z.y), z: r2(z.z + 0.5) }); } } } /* (round 41) a gargoyle is stone while it circles, soft while it is stuck after a slam */
   if (dmg > 0 && z.xpT > 0) dmg *= BAL.xposeMul; /* (round 36l) 破绽: an opening doubles the damage */ if (dmg > 0 && z.ks && z.kt === 1) z.ks.dm = (z.ks.dm || 0) + dmg; if (dmg > 0 && z.es) z.es.dm = (z.es.dm || 0) + dmg;
@@ -1036,6 +1036,7 @@ function killZombie(z, p) {
   z.hp = 0; W.kills++; if (p) p.kills++; if (z.mins && z.mins.length) for (const o of W.zs) if (o.hp > 0 && z.mins.includes(o.id)) { o.mins = null; killZombie(o, null); } /* (round 36l) the ones a 唤尸者 raised drop with it */ if (p && inMech(p)) p.bat = Math.min(BAL.mechBat, (p.bat || 0) + 1.5); if (p) evoGainKill(p, z); /* (round 38i) any kill feeds the 进化 meter */ // (round 36) a mech recharges a little on every kill
   taskAdd('kill'); if (ZT[z.k].boss || ZT[z.k].elite || z.k === 'brute' || z.k === 'armored') taskAdd('elite'); if (KSRC === 'nade') taskAdd('nade'); // (round 32) permanent task counters
   if (ZT[z.k].blast) zBlast(z.x, z.y, z.z + 0.5);
+  lsKill(z, p); if (z.ev) stgDie(z); /* (round 80) a little health back; walker III / bloater II poison clouds */
   emit({ k: 'zdie', x: r2(z.x), y: r2(z.y), z: r2(z.z), t: z.k, f: r2(z.face), id: z.id, gz: ZT[z.k].fly ? r2(skyTop(z.x, z.y) * FH) : undefined }); // (round 35) gz: where a shot bird lands
   if (ZT[z.k].elite) { W.res.parts += 6; W.res.steel += 4; for (const q of activeP()) { const t = Math.floor(rand() * 3); q.gn = q.gn || [0, 0, 0]; if (q.gn[t] < BAL.gnCap) q.gn[t]++; } emit({ k: 'loot', p: -1, x: z.x, y: z.y, z: z.z + z.h, text: '能力者倒下：+6 零件 +4 钢材 +1 特殊手雷' }); } // (round 35)
   else if (ZT[z.k].kaiju) { W.res.parts += 20; W.res.steel += 12; emit({ k: 'loot', p: -1, x: z.x, y: z.y, z: z.z + z.h, text: '+20 零件 +12 钢材' }); } // (round 34)
@@ -1047,7 +1048,7 @@ function hurtPlayer(p, dmg, src) {
   if (src && src.ev) dmg *= EVK.dmg[src.ev]; /* (round 79) a 强化 zombie hits harder */
   if (src && src.kmin && W.vs === 'zk') { dmg *= VS.zk.minDmg * (W.phase === 'night' ? VS.zk.minDmgN : 1); if (!inMech(p)) zkPoison(p); } if (src && src.kbT > W.t) dmg *= VS.zk.sk[7].dmg; /* (round 68) 尸潮狂化 */ if (p.ai && W.vs === 'zk' && !p.zk) dmg *= aiK().svT; /* (round 69) */ /* (round 65) the king's own zombies bite hard; (round 67) and poison: slower */
   if (sm && !inMech(p)) dmg *= 1 + BAL.gear.dmg * gearG(); /* (round 58) armour pressure: zombies hit people harder (mechs have their own control system) */
-  if (!inMech(p) && !p.ride && !p.down && armDodge(p) && (src || W.vs !== 'duel') && rand() < armDodge(p) * (PVP_HULL ? VS.dodgeK : 1)) { /* (round 61) the ring / burning can't be dodged */ /* (round 60) halved against a player */ emit({ k: 'dodge', x: r2(p.x), y: r2(p.y), z: r2(p.z) }); return; } /* (round 53) 疾光: dodged */
+  if (p.vulT > W.t) dmg *= STG.spitter.vul.k; /* (round 80) corroded by a spitter III */ if (!inMech(p) && !p.ride && !p.down && armDodge(p) && !(src && src.dot) && (src || W.vs !== 'duel') && rand() < armDodge(p) * (PVP_HULL ? VS.dodgeK : 1)) { /* (round 61) the ring / burning can't be dodged */ /* (round 60) halved against a player */ emit({ k: 'dodge', x: r2(p.x), y: r2(p.y), z: r2(p.z) }); return; } /* (round 53) 疾光: dodged */
   if (src && src.k && ZT[src.k] && (ZT[src.k].kaiju || ZT[src.k].elite) && !inMech(p)) dmg *= BAL.bigFoot; // (round 36) kaiju / 能力者 hit people on foot softer (they're tuned against mechs)
   if (W.phase === 'day' && src && src.k && ZT[src.k]) dmg *= BAL.day.dmg; // (round 36b) softer bites by day
   if (DBG && DBG.god) return;
@@ -1063,7 +1064,7 @@ function hurtPlayer(p, dmg, src) {
   if (W.vs === 'duel' && p.ride && !inMech(p) && VS.vehArm[p.veh]) dmg *= VS.vehArm[p.veh]; /* (round 64) a duel: every vehicle shields its rider some (armoured car ×0.5, tank ×0.4) */
   else if (p.ride && VEH[p.veh] && VEH[p.veh].armor) dmg *= src && src.ctl != null && W.vs === 'zk' ? Math.max(VS.zk.vehMin, VEH[p.veh].armor) : VEH[p.veh].armor; /* (round 64) the king's claws get through an armoured car / tank more */                                   // (round 22) inside the armoured car
   else if (paxVeh(p) && paxVeh(p).armor && paxVeh(p).port) dmg *= paxVeh(p).armor; /* (round 36n) the armoured car's back seat is inside the armour too */
-  { const bv = rideVeh(p); if (bv && bv.dodge && Math.hypot(p.vx || 0, p.vy || 0) > 1.5 && rand() < bv.dodge * (PVP_HULL ? VS.bikeDodgeK : 1)) { emit({ k: 'dodge', p: p.i, x: r2(p.x), y: r2(p.y), z: r2(p.z) }); return; } } /* (round 36n) 自行车 闪避 */
+  { const bv = rideVeh(p); if (bv && bv.dodge && !(src && src.dot) && Math.hypot(p.vx || 0, p.vy || 0) > 1.5 && rand() < bv.dodge * (PVP_HULL ? VS.bikeDodgeK : 1)) { emit({ k: 'dodge', p: p.i, x: r2(p.x), y: r2(p.y), z: r2(p.z) }); return; } } /* (round 36n) 自行车 闪避 */
   if (src && p.shield && p.melee === 1 && !p.down && !p.ride && Math.cos(angDiff(p.aim, Math.atan2(src.y - p.y, src.x - p.x))) > BAL.shieldCos) { // riot shield out: hits from the front lose half
     dmg *= 1 - BAL.shieldBlock; emit({ k: 'sfx', n: 'clank', x: p.x, y: p.y });
   }
@@ -1221,7 +1222,7 @@ function knife(p, zid) {
   const back = Math.cos(angDiff(z.face || 0, Math.atan2(-dy, -dx))) < -0.2;          // it was facing away from you
   const heavy = z.k === 'boss' ? 0 : z.k === 'brute' ? 0.25 : 1;
   let dmg = BAL.knifeDmg * (1 + 0.12 * W.upg) * (back ? BAL.knifeBack : 1);
-  if (ZT[z.k].armor && !back) dmg *= ZT[z.k].armor;                                     // riot gear: go round the back
+  if (ZT[z.k].armor && !back) dmg *= zArm(z);                                     // riot gear: go round the back
   if (z.sleep && !ZT[z.k].boss) dmg = z.hp + 1;                                          // 尸城求生: a sleeper dies to one quiet stab
   z.stun = Math.max(z.stun || 0, 0.4 * Math.max(heavy, 0.3));
   hurtZombie(z, dmg, p, dx / d * BAL.knifeKB * heavy, dy / d * BAL.knifeKB * heavy);
@@ -1500,9 +1501,9 @@ function stepProj(dt) {
       if (solidFor(blk, 'b') || b.z <= floorUnder(b.x, b.y, b.z + 0.3) + 0.02) { if (inMap(x, y) && L >= 0 && L < ML && !arw && !goo) damageCell(ci(x, y, L), 9 * W.D.dmg); hit = true; }
       for (const p of W.p) if (!hit && (standingP(p) || p.down) && d2(p.x, p.y, b.x, b.y) < p.r + (arw ? 0.1 : 0.15) + (inMech(p) ? 0.35 : 0) && b.z > p.z - 0.1 && b.z < p.z + (inMech(p) ? 3 : p.h) + 0.1) { hit = true;
         if (arw && p.shield && p.melee === 1 && !p.down && !p.ride && Math.cos(angDiff(p.aim, Math.atan2(-b.vy, -b.vx))) > BAL.shieldCos) { emit({ k: 'sfx', n: 'clank', x: p.x, y: p.y }); emit({ k: 'zblock', x: r2(b.x), y: r2(b.y), z: r2(b.z) }); break; } /* a riot shield held up stops an arrow dead */
-        if (arw) hurtPlayer(p, (b.dm || 14) * W.D.dmg, b); else if (goo) { hurtPlayer(p, (b.dm || 6) * W.D.dmg, b); if (inMech(p)) mechCC(p, 'slw', 1.5, 0.45); else p.gooT = Math.max(p.gooT || 0, 1.5); }
-        else { hurtPlayer(p, 11 * W.D.dmg, b); mechCC(p, 'slw', 2, 0.4); } /* (round 38g) acid gums up the joints */ break; }
-      if (hit || b.z < -2) { b.dead = true; if (b.pool) acidPool(b.x, b.y); if (goo) gooPuddle(b.x, b.y, floorUnder(b.x, b.y, b.z + 0.3)); if (arw) emit({ k: 'arrowhit', x: r2(b.x), y: r2(b.y), z: r2(b.z) }); else if (!goo) emit({ k: 'acid', x: r2(b.x), y: r2(b.y), z: r2(b.z) }); }
+        if (arw) hurtPlayer(p, (b.dm || 14) * W.D.dmg, b); else if (goo) { hurtPlayer(p, (b.dm || 6) * W.D.dmg, b); if (inMech(p)) mechCC(p, 'slw', 1.5, 0.45); } /* (round 80) no slow on a person: only the puddle it leaves */
+        else { hurtPlayer(p, 11 * W.D.dmg, b); mechCC(p, 'slw', 2, 0.4); if (b.vul && !inMech(p)) { p.vulT = W.t + STG.spitter.vul.T; emit({ k: 'pvul', p: p.i, t: STG.spitter.vul.T, x: r2(p.x), y: r2(p.y), z: r2(p.z) }); } } /* (round 38g) acid gums up the joints */ break; }
+      if (hit || b.z < -2) { b.dead = true; if (b.pool) acidPool(b.x, b.y); if (b.pk != null) zoneAdd(b.x, b.y, floorUnder(b.x, b.y, b.z + 0.3), b.pk, b.pr || 1, b.pt || 4); /* (round 80) a staged spitter / bloater: an acid pool */ if (goo) gooPuddle(b.x, b.y, floorUnder(b.x, b.y, b.z + 0.3)); if (arw) emit({ k: 'arrowhit', x: r2(b.x), y: r2(b.y), z: r2(b.z) }); else if (!goo) emit({ k: 'acid', x: r2(b.x), y: r2(b.y), z: r2(b.z) }); }
     }
   }
   W.proj = W.proj.filter(b => !b.dead);

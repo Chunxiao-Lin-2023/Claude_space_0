@@ -105,6 +105,7 @@ function applyWorld(gs, legacy) {
     LEGW = legacy > 1 ? legacy : MW0; const NC0 = LEGW * LEGW * ML;
     const b = rleDec(g[0], NC0), s = rleDec(g[1], NC0), d = rleDec(g[2], NC0), h = new Float32Array(NC0), h2 = new Float32Array(NC0); hpUnpack(rleDec(g[3], NC0 * 2), h); hpUnpack(rleDec(g[4], NC0 * 2), h2);
     for (let i = 0; i < NC0; i++) { if (!legIn(i)) continue; const j = legIdx(i); W.blk[j] = b[i]; W.slab[j] = s[i]; W.bdir[j] = d[i]; W.bhp[j] = h[i]; W.shp[j] = h2[i]; } } }
+  for (let i = 0; i < NC; i++) if (W.blk[i] && B[W.blk[i]].tmp) { W.blk[i] = 0; W.bhp[i] = 0; } /* (round 80) the zombies' short-lived walls don't outlast a reload */
   recomputeStab(); W.navDirty = true; W.ver++; W.dirty = new Set();
 }
 // shift everything with a position or a cell index inside an old save's objective data

@@ -126,7 +126,7 @@ MODES.zk = Object.assign({}, MODES.siege, {
   hud() {
     const O = W.obj, z = zkKing(), kh = z ? Math.ceil(z.hp / z.max * 100) : 0, night = W.phase === 'night', nt = night ? '第 ' + W.night + '/' + VS.zk.nights + ' 夜' : '第 ' + (W.night + 1) + '/' + VS.zk.nights + ' 夜前';
     if (zkMe()) return { t: 'Lv ' + zkLv().toFixed(1) + ' · 击倒 ' + (O.downs || 0) + '/' + VS.zk.downs + ' · ' + nt + (night ? ' · 夜里你更强' : ' · 白天你较弱'), s: !z ? '尸王倒下了：' + Math.ceil(O.kd || 0) + ' 秒后在远处复活' : (O.ck > W.t ? '隐身中 ' + Math.ceil(O.ck - W.t) + 's（出手第一爪 ×1.6）· ' : '') + (O.shd > W.t ? '护盾 ' + Math.ceil(O.shd - W.t) + 's · ' : '') + (O.kbT > W.t ? '狂化 ' + Math.ceil(O.kbT - W.t) + 's · ' : '') + (night ? '夜里：冷却 ×0.6，召唤强化 Ⅱ 尸群——进攻！' : O.lat && !(O.suT > W.t) ? '白天在地下（看得见他）：召唤 ' + (zkDayN('sum') - (O.dS || 0)) + '/' + zkDayN('sum') + ' · 陷阱 ' + (zkDayN('trap') - (O.dTr || 0)) + '/' + zkDayN('trap') + ' · 现身 ' + (zkDayN('surf') - (O.dSu || 0)) + '/' + zkDayN('surf') + (zkDay0() ? ' · 第一个白天击倒不了他' : '') : '白天现身：' + Math.max(0, Math.ceil((O.suT || 0) - W.t)) + ' 秒后回到地下（爪击 ×0.6）') + (' · ' + VS.zk.forms[zkFormOf(W.p[ME])].ic + VS.zk.forms[zkFormOf(W.p[ME])].n + '：' + (INP.touch ? '攻击键 ' : '左键 ') + VS.zk.forms[zkFormOf(W.p[ME])].lmb + ' · ' + (INP.touch ? '技能键 ' : '右键 / 空格 ') + VS.zk.forms[zkFormOf(W.p[ME])].rmb + (INP.touch ? ' · 右边换形态' : ' · 1–5 / Q E 换形态')), p: z ? z.hp / z.max : 0 };
-    return { t: nt + ' · 尸王 Lv ' + zkLv().toFixed(1) + ' ' + (z ? kh + '%' : '复活中 ' + Math.ceil(O.kd || 0) + 's') + ' · 被击倒 ' + (O.downs || 0) + '/' + VS.zk.downs, s: (W.p[ME] && !W.p[ME].zk && W.p[ME]._psT > W.t ? '☠ 中了尸毒 ×' + W.p[ME]._psN + '：走得慢 ' + Math.round((1 - zkSlowP(W.p[ME])) * 100) + '% · ' : '') + (night ? '撑到天亮：尸王夜里更快更狠，会带尸群冲进来、甩尸链勾人、冲锋撞墙——别让它把你击倒 ' + VS.zk.downs + ' 次' : (zkDay0() ? '第一个白天：尸王在地下看得见你，但击倒不了你——放心搜刮；' : '白天：尸王在地下看得见你，会远程召唤强化丧尸，还会在你要搜的东西里下陷阱（打开会被抓住 2 秒）；') + '尸群会扒住车，尸链能把你从车上拽下来。打倒尸王能拖住它，还掉蓝图'), p: z ? z.hp / z.max : 0, boss: !!z };
+    return { t: nt + ' · 尸王 Lv ' + zkLv().toFixed(1) + ' ' + (z ? kh + '%' : '复活中 ' + Math.ceil(O.kd || 0) + 's') + ' · 被击倒 ' + (O.downs || 0) + '/' + VS.zk.downs, s: (W.p[ME] && !W.p[ME].zk && W.p[ME]._psT > W.t ? '☠ 中了尸毒 ×' + W.p[ME]._psN + '：每秒掉 ' + (STG.dot.kps * W.p[ME]._psN) + ' 血（打药能解）· ' : '') + (night ? '撑到天亮：尸王夜里更快更狠，会带尸群冲进来、甩尸链勾人、冲锋撞墙——别让它把你击倒 ' + VS.zk.downs + ' 次' : (zkDay0() ? '第一个白天：尸王在地下看得见你，但击倒不了你——放心搜刮；' : '白天：尸王在地下看得见你，会远程召唤强化丧尸，还会在你要搜的东西里下陷阱（打开会被抓住 2 秒）；') + '尸群会扒住车，尸链能把你从车上拽下来。打倒尸王能拖住它，还掉蓝图'), p: z ? z.hp / z.max : 0, boss: !!z };
   },
   marks() {
     const out = [], O = W.obj, me = W.p[ME];
@@ -270,7 +270,7 @@ function zkGuardShare(z, dmg, p) {
 }
 // (round 67) 尸毒 from the king's zombies: slower with each bite (no extra damage)
 function zkPoison(p) { const P = VS.zk.psn; p._psN = Math.min(P.max, (p._psT > W.t ? p._psN || 0 : 0) + 1); p._psT = W.t + P.T; emit({ k: 'kpsn', p: p.i, n: p._psN, t: P.T }); }
-const zkSlowP = p => p._psT > W.t ? 1 - VS.zk.psn.per * (p._psN || 0) * (p.ride ? VS.zk.chase.psnVeh : 1) : 1; /* (round 76) a vehicle half as much */
+const zkSlowP = p => 1; /* (round 80) 尸毒 no longer slows: it ticks damage instead (dotStep, 1.5 / s per stack) */
 const zkSwampAt = q => !!(W.cz && W.cz.some(c => c.k === 6 && Math.hypot(q.x - c.x, q.y - c.y) < c.r && Math.abs((q.z != null ? q.z : 0) - c.z) < 1.8));
 // (round 64) where a summon goes: the aim point the king sent (within VS.zk.aimR, on open ground), else round the king
 function zkAt(z, v) { const x = +v.x, y = +v.y; if (!isFinite(x) || !isFinite(y) || Math.hypot(x - z.x, y - z.y) > VS.zk.aimR + 2 || !inMap(Math.floor(x), Math.floor(y))) return { x: z.x, y: z.y, far: 0 }; return { x, y, far: Math.hypot(x - z.x, y - z.y) > 4 ? 1 : 0 }; }
@@ -344,7 +344,7 @@ function zkPosSkill(p, v) { const O = W.obj, m = O.pos && W.zs.find(q => q.id ==
   O.posSkT = W.t + VS.zk.day.pos.skCd; objChanged(); }
 // a trap goes off when a survivor finishes searching it (armed); one opened before it armed just fizzles
 function zkTrapFire(p, i) { const O = W.obj; if (W.vs !== 'zk' || !O || !O.traps || !O.traps.length) return false; const k = O.traps.findIndex(t => t.i === i); if (k < 0) return false; const T = O.traps[k]; O.traps.splice(k, 1); objChanged(); if (W.t < T.at) return false;
-  const C = VS.zk.day.trap; p._grabT = W.t + C.grab; if (p.ride && !inMech(p)) { p.ride = false; p.pass = -1; } p.vx = p.vy = 0; emit({ k: 'khand', p: p.i, x: r2(p.x), y: r2(p.y), z: r2(p.z || 0), t: C.grab }); emit({ k: 'deny', p: p.i, why: '是尸王的陷阱！被抓住 ' + C.grab + ' 秒' }); emit({ k: 'sfx', n: 'smash', x: p.x, y: p.y });
+  const C = VS.zk.day.trap; p._grabT = W.t + C.grab; p.ccImm = W.t + C.grab + STG.cc.imm; /* (round 80) then 3 s immune to holds */ if (p.ride && !inMech(p)) { p.ride = false; p.pass = -1; } p.vx = p.vy = 0; emit({ k: 'khand', p: p.i, x: r2(p.x), y: r2(p.y), z: r2(p.z || 0), t: C.grab }); emit({ k: 'deny', p: p.i, why: '是尸王的陷阱！被抓住 ' + C.grab + ' 秒' }); emit({ k: 'sfx', n: 'smash', x: p.x, y: p.y });
   O.pend = (O.pend || []).concat([{ t: W.t + 0.3, x: r2(p.x), y: r2(p.y), n: C.wave, ev: C.ev, small: 1 }]); return true; }
 function zkAct(p, v) {
   if (W.vs !== 'zk' || p.i !== W.kp || W.over || !v) return;

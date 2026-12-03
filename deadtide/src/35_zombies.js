@@ -6,7 +6,7 @@ function zAttackCell(z, i) {
   if (z.cd > 0) return;
   z.cd = ZT[z.k].cd;
   if (!W.blk[i]) return;
-  const thorns = B[W.blk[i]].thorns; damageCell(i, ZT[z.k].bdmg * W.D.dmg);
+  const thorns = B[W.blk[i]].thorns; damageCell(i, ZT[z.k].bdmg * W.D.dmg * (z.k === 'boss' && z.ev ? STG.boss.bdmg : 1)); /* (round 80) a staged 巨尸 tears walls down faster */
   if (thorns) hurtZombie(z, thorns, null);
   emit({ k: 'bash', i, z: z.k });
 }
@@ -38,13 +38,14 @@ function stepZombies(dt) {
       z.burn -= dt; hurtZombie(z, BAL.burnDps * dt, W.p[z.burnBy] || null, 0, 0, true); if (z.hp <= 0) continue;
       if (rand() < dt * BAL.burnSpread) { const fx = Math.floor(z.x), fy = Math.floor(z.y); for (let gy = fy - 2; gy <= fy + 2; gy++) for (let gx = fx - 2; gx <= fx + 2; gx++) { const a = inMap(gx, gy) && grid.get(ci(gx, gy, z.L)); if (a) for (const o of a) if (o !== z && o.hp > 0 && !(o.burn > 0) && Math.hypot(o.x - z.x, o.y - z.y) < BAL.burnSpreadR) { o.burn = 2.5; o.burnBy = z.burnBy; } } }
     }
+    if ((z.ev || z.sk) && STG.on.has(z.k) && stgStep(z, Z, dt)) continue; /* (round 80) what its 强化 stage can do (37_stage) */
     if (Z.fly) { if (Z.kaiju) wingStep(z, Z, dt); else if (Z.fly.bow || Z.fly.goo || Z.fly.slam) flyer2Step(z, Z, dt); else flyerStep(z, Z, dt); continue; } /* (round 41) the ranged flyers */ // (round 35) birds / bats: their own flight (36_beasts); (round 36m) 翼龙兽 (40_modes)
     if (Z.elite && eliteStep(z, Z, dt)) continue; // (round 35) 能力者: a skill in progress
     if (z.sleep) { z.moving = false; z.st = 'walk'; continue; } // a sleeper in a building: still until something wakes it (41_siege)
     z.st = 'walk';
     // wall climbing in progress
     if (z.climbing) {
-      const c = z.climbing; c.t += dt / 0.75;
+      const c = z.climbing; c.t += dt / (z.k === 'climber' && z.ev ? STG.climber.climb : 0.75); /* (round 80) a staged climber is up the wall faster */
       z.x = lerp(c.x0, c.x1, Math.max(0, c.t * 1.4 - 0.4)); z.y = lerp(c.y0, c.y1, Math.max(0, c.t * 1.4 - 0.4)); z.z = lerp(c.z0, c.L * FH, Math.min(1, c.t * 1.3));
       if (c.t >= 1) { z.L = c.L; z.x = c.x1; z.y = c.y1; z.climbing = null; }
       continue;
@@ -84,7 +85,10 @@ function stepZombies(dt) {
         if (z.spitT <= 0) {
           z.spitT = Z.spitCD * (0.8 + W.rng() * 0.4);
           const T = 0.8 + td / 16, sx = z.x + Math.cos(z.face) * 0.3, sy = z.y + Math.sin(z.face) * 0.3, sz = z.z + 0.9;
-          W.proj.push({ k: 'acid', x: sx, y: sy, z: sz, vx: (tp.x - sx) / T, vy: (tp.y - sy) / T, vz: (tp.z + 0.5 - sz) / T + 5 * T });
+          const ev = z.ev || 0, P = STG.spitter, pk = ev >= 1 ? { pk: 2, pr: P.pool.r, pt: P.pool.t } : {}; /* (round 80) I: lands as an acid pool; II: three across your path; III: a direct hit corrodes */
+          if (ev >= 2) { const sp = Math.hypot(tp.vx || 0, tp.vy || 0), lx = tp.x + (tp.vx || 0) * T * 0.6, ly = tp.y + (tp.vy || 0) * T * 0.6, ux = sp > 0.8 ? -(tp.vy || 0) / sp : -(tp.y - sy) / (td || 1), uy = sp > 0.8 ? (tp.vx || 0) / sp : (tp.x - sx) / (td || 1);
+            for (let k = 0; k < P.line.n; k++) { const o = (k - (P.line.n - 1) / 2) * P.line.gap, gx = lx + ux * o, gy = ly + uy * o; W.proj.push(Object.assign({ k: 'acid', x: sx, y: sy, z: sz, vx: (gx - sx) / T, vy: (gy - sy) / T, vz: (tp.z + 0.5 - sz) / T + 5 * T, vul: ev >= 3 ? 1 : 0 }, pk)); } }
+          else W.proj.push(Object.assign({ k: 'acid', x: sx, y: sy, z: sz, vx: (tp.x - sx) / T, vy: (tp.y - sy) / T, vz: (tp.z + 0.5 - sz) / T + 5 * T }, pk));
           emit({ k: 'sfx', n: 'spit', x: sx, y: sy });
         }
       }
@@ -94,9 +98,10 @@ function stepZombies(dt) {
       z.scrT = (z.scrT == null ? 2 + rand() * 3 : z.scrT) - dt;
       let tp = null, td = 1e9; for (const p of W.p) { if (!standingP(p)) continue; const d = d2(p.x, p.y, z.x, z.y); if (d < td) { td = d; tp = p; } }
       if (tp && td < 6.5) { hold = true; z.face = Math.atan2(tp.y - z.y, tp.x - z.x); }
-      if (tp && td < BAL.screamR * 1.3 && z.scrT <= 0 && zSeen(z) && W.phase !== 'day' && los(z.x, z.y, z.z + 0.9, tp.x, tp.y, tp.z + 0.6)) {
+      const sR = BAL.screamR * (z.ev ? STG.screamer.R : 1); /* (round 80) I: further */
+      if (tp && td < sR * 1.3 && z.scrT <= 0 && zSeen(z) && W.phase !== 'day' && los(z.x, z.y, z.z + 0.9, tp.x, tp.y, tp.z + 0.6)) {
         z.scrT = BAL.screamCD; z.scr = 1.3;
-        for (const o of zs) if (o !== z && o.hp > 0 && d2(o.x, o.y, z.x, z.y) < BAL.screamR) { o.rage = 5; o.scrB = W.t + EVK.scream; } /* (round 79) a shriek: +1 stage for 8 s */
+        for (const o of zs) if (o !== z && o.hp > 0 && d2(o.x, o.y, z.x, z.y) < sR) { o.rage = 5; o.scrB = W.t + EVK.scream; if (z.ev >= 2) o.scrH = W.t + STG.screamer.haste.T; } /* (round 80) II: quicker for 4 s */ /* (round 79) a shriek: +1 stage for 8 s */
         if (W.phase === 'night') for (let k = 0; k < 2; k++) spawnZombie('walker', Math.floor(rand() * 4));
         emit({ k: 'scream', x: r2(z.x), y: r2(z.y), z: r2(z.z) });
       }
@@ -116,13 +121,13 @@ function stepZombies(dt) {
           if (Math.hypot(z.x - ox, z.y - oy) < BAL.chgSpd * dt * 0.35) { // ran into something
             if (z.bump >= 0 && B[W.blk[z.bump]].brk) { W.bhp[z.bump] -= BAL.chgWall; W.dirty.add(z.bump); if (W.bhp[z.bump] <= 0) destroyBlk(z.bump); }
             z.stun = BAL.chgStun; z.chg = null; z.chgCD = BAL.chgCD; emit({ k: 'sfx', n: 'smash', x: z.x, y: z.y }); emit({ k: 'slam', x: r2(z.x + ca * 0.5), y: r2(z.y + sa * 0.5), z: r2(z.z), r: 1 });
-          } else if (Cg.t >= BAL.chgTime || (Cg.L != null && z.L !== Cg.L)) { z.chg = null; z.chgCD = BAL.chgCD; } // (round 35) went off an edge / down the stairs: the charge is over
+          } else if (Cg.t >= BAL.chgTime * (z.ev ? STG.brute.chg : 1) || /* (round 80) a staged brute charges further */ (Cg.L != null && z.L !== Cg.L)) { z.chg = null; z.chgCD = BAL.chgCD; } // (round 35) went off an edge / down the stairs: the charge is over
         }
       } else if (z.slam) {
         hold = true; z.tl = 3; z.slam.t += dt;
         if (z.slam.t >= BAL.slamWind) {
           for (const p of W.p) { if (p.gone || p.dead || Math.abs(p.z - z.z) > 1) continue; const dx = p.x - z.x, dy = p.y - z.y, d = Math.hypot(dx, dy); if (d < BAL.slamR) { hurtPlayer(p, BAL.slamDmg * W.D.dmg * (d < 1.4 ? 1 : 0.6)); mechCC(p, 'stg', 0.6); /* (round 38g) */ knock(p, dx / (d || 1) * BAL.slamKB, dy / (d || 1) * BAL.slamKB); } }
-          z.slam = null; z.slamCD = BAL.slamCD; emit({ k: 'sfx', n: 'smash', x: z.x, y: z.y }); emit({ k: 'slam', x: r2(z.x), y: r2(z.y), z: r2(z.z), r: BAL.slamR });
+          z.slam = null; z.slamCD = BAL.slamCD; emit({ k: 'sfx', n: 'smash', x: z.x, y: z.y }); emit({ k: 'slam', x: r2(z.x), y: r2(z.y), z: r2(z.z), r: BAL.slamR }); if ((z.ev || 0) >= 3) stgRing(z); /* (round 80) III: a ring of bone walls */
         }
       } else {
         let tp = null, td = 1e9; const onSt = B[W.blk[ci(Math.floor(z.x), Math.floor(z.y), z.L)]].stairs || !zSeen(z) || W.phase === 'day'; /* (round 36) and not from out of sight */ for (const p of W.p) { if (!standingP(p) || onSt || p.L !== z.L || Math.abs(p.z - z.z) > 0.9) continue; const d = d2(p.x, p.y, z.x, z.y); if (d < td) { td = d; tp = p; } } // (round 35) only at someone on its own floor: on the stairs it used to see you upstairs and charge off along the floor below
@@ -170,7 +175,7 @@ function stepZombies(dt) {
         if (z.kmin && dv && !mech && !(dv._swT > W.t + 0.6)) { dv._swT = W.t + 1.2; emit({ k: 'kswarm', p: dv.i, t: 1.2 }); } /* (round 65) they grab on: the vehicle slows */
         touch = true; z.st = 'attack'; z.atk = 0.3; z.face = Math.atan2(p.y - z.y, p.x - z.x); tx = null; z.wu = (z.wu || 0) + dt;
         if (mech && z.k === 'climber' && z.mlat == null && (p.ccLat || 0) < 3 && !(p.spinT > 0) && !(p.mtr > 0)) { z.mlat = p.i; z.mlo = rand() * Math.PI * 2; z.cd = 0.5; p.ccLat = (p.ccLat || 0) + 1; emit({ k: 'mcc', p: p.i, c: 'lat', x: r2(p.x), y: r2(p.y), z: r2(p.z) }); break; } /* (round 38g) a climber jumps onto the mech */
-        if (z.cd <= 0 && (mech || z.wu >= BAL.biteWU)) { z.cd = Z.cd; hurtPlayer(p, Z.dmg * W.D.dmg, z); if (mech && z.k === 'armored') mechCC(p, 'brk', 6); /* (round 38g) riot gear pries the plates open */ if (Z.kb) knock(p, (p.x - z.x) / (d || 1) * Z.kb, (p.y - z.y) / (d || 1) * Z.kb); }
+        if (z.cd <= 0 && (mech || z.wu >= BAL.biteWU)) { z.cd = Z.cd; hurtPlayer(p, Z.dmg * W.D.dmg, z); if (z.ev) stgBite(z, p); /* (round 80) */ if (mech && z.k === 'armored') mechCC(p, 'brk', 6); /* (round 38g) riot gear pries the plates open */ if (Z.kb) knock(p, (p.x - z.x) / (d || 1) * Z.kb, (p.y - z.y) / (d || 1) * Z.kb); }
         break;
       }
     }
@@ -179,7 +184,7 @@ function stepZombies(dt) {
     let mx = 0, my = 0;
     if (tx != null && z.stun <= 0) {
       const dx = tx - z.x, dy = ty - z.y, d = Math.hypot(dx, dy);
-      let rg = (z.rage > 0 ? BAL.rageMul : 1) * (z.hasteT > W.t ? 1.3 : 1) * (z.hound ? 1.55 : 1) /* (round 64/65) the king's 号令; 追猎尸犬 */ * (z.kbT > W.t ? VS.zk.sk[7].spd : 1) * (z.kmin && W.vs === 'zk' ? VS.zk.wave.spd : 1) /* (round 68) 尸潮狂化; the king's own zombies are quicker */ * (z.spr > 0 && Z.sprint ? Z.sprint.mul : 1) * (W.phase === 'day' ? BAL.day.spd : 1); // (round 36b) sluggish by day
+      let rg = (z.rage > 0 ? BAL.rageMul : 1) * (z.hasteT > W.t ? 1.3 : 1) * (z.hound ? 1.55 : 1) /* (round 64/65) the king's 号令; 追猎尸犬 */ * (z.kbT > W.t ? VS.zk.sk[7].spd : 1) * (z.kmin && W.vs === 'zk' ? VS.zk.wave.spd : 1) /* (round 68) 尸潮狂化; the king's own zombies are quicker */ * (z.spr > 0 && Z.sprint ? Z.sprint.mul : 1) * (z.scrH > W.t ? STG.screamer.haste.mul : 1) /* (round 80) a screamer II's shriek */ * (W.phase === 'day' ? BAL.day.spd : 1); // (round 36b) sluggish by day
       { const bi = ci(cx, cy, z.L), bb = W.blk[bi]; if (bb && B[bb].stairs && B[bb].nat) { const D = DIRS[W.bdir[bi]]; if (dx * D[0] + dy * D[1] > 0.05 * d) rg *= climbT ? BAL.zSlopeC : BAL.zSlope; } } // (round 36) uphill on a slope is slow going for zombies (high ground is worth holding)
       const hd = z.g && herd.get(z.g); if (hd && hd.n >= 3 && field === pf) rg *= clamp(1 + (field[i] - hd.s / hd.n) * 0.06, 0.78, 1.22);
       if (d > 0.02) { mx = dx / d * z.spd * slow * rg; my = dy / d * z.spd * slow * rg; z.face = Math.atan2(dy, dx); }
@@ -221,23 +226,23 @@ function zSkill(z, Z, dt) {
     P.t += dt;
     if (P.t < 0.3) { z.atk = 0.3; return true; }
     const f = Math.min(1, (P.t - 0.3) / 0.35), ox = z.x, oy = z.y; moveEnt(z, (P.x1 - P.x0) * dt / 0.35, (P.y1 - P.y0) * dt / 0.35, 'z', false); z.z = surfZ(z.x, z.y, z.L) + Math.sin(f * Math.PI) * 0.55; void ox; void oy;
-    if (!P.hit) for (const p of W.p) { if (p.gone || p.dead || Math.abs(p.z - z.z) > 1.2) continue; if (Math.hypot(p.x - z.x, p.y - z.y) < p.r + z.r + 0.35) { P.hit = 1; hurtPlayer(p, Z.lunge.dmg * W.D.dmg, z); knock(p, Math.cos(z.face) * 3, Math.sin(z.face) * 3); break; } }
-    if (f >= 1) { z.lg = null; z.z = surfZ(z.x, z.y, z.L); z.lgCD = Z.lunge.cd * (0.8 + rand() * 0.4); }
+    if (!P.hit) for (const p of W.p) { if (p.gone || p.dead || Math.abs(p.z - z.z) > 1.2) continue; if (Math.hypot(p.x - z.x, p.y - z.y) < p.r + z.r + 0.35) { P.hit = 1; hurtPlayer(p, stgLg(z, Z).dmg * W.D.dmg, z); knock(p, Math.cos(z.face) * 3, Math.sin(z.face) * 3); stgLunge(z, p); /* (round 80) */ break; } }
+    if (f >= 1) { z.lg = null; z.z = surfZ(z.x, z.y, z.L); z.lgCD = stgLg(z, Z).cd * (0.8 + rand() * 0.4); }
     return true;
   }
   if (z.stun > 0 || z.conf > 0 || !zSeen(z) || W.phase === 'day') return false; // (round 36) pounce / sprint / ranged only once it is in your sight; (36b) and not by day
   let tgt = null, td = 1e9; for (const p of W.p) { if (p.gone || p.dead || p.down || inAirZ(p) != null) continue; const d = Math.hypot(p.x - z.x, p.y - z.y); if (d < td && Math.abs(p.z - z.z) < 1.5) { td = d; tgt = p; } }
   if (!tgt) return false;
-  if (Z.lunge && z.lgCD <= 0 && td > 1.4 && td < Z.lunge.r && los(z.x, z.y, z.z + 0.6, tgt.x, tgt.y, tgt.z + 0.6)) {
-    const a = Math.atan2(tgt.y - z.y, tgt.x - z.x), D = Math.min(td + 0.4, Z.lunge.r); z.face = a;
+  if (Z.lunge && z.lgCD <= 0 && td > 1.4 && td < stgLg(z, Z).r && los(z.x, z.y, z.z + 0.6, tgt.x, tgt.y, tgt.z + 0.6)) {
+    const a = Math.atan2(tgt.y - z.y, tgt.x - z.x), D = Math.min(td + 0.4, stgLg(z, Z).r); z.face = a;
     z.lg = { t: 0, x0: z.x, y0: z.y, x1: z.x + Math.cos(a) * D, y1: z.y + Math.sin(a) * D, hit: 0 }; emit({ k: 'sfx', n: 'jump', x: z.x, y: z.y }); return true;
   }
-  if (Z.sprint && z.spCD <= 0 && td > 4 && td < 11) { z.spr = Z.sprint.t; z.spCD = Z.sprint.cd * (0.8 + rand() * 0.4); }
+  if (Z.sprint && z.spCD <= 0 && td > 4 && td < 11) { z.spr = Z.sprint.t; z.spCD = Z.sprint.cd * (0.8 + rand() * 0.4) * (z.k === 'runner' && z.ev ? STG.runner.spCd : 1); /* (round 80) */ }
   if (Z.lob && z.rgCD <= 0 && td > 2.5 && td < Z.lob.r && los(z.x, z.y, z.z + 1, tgt.x, tgt.y, tgt.z + 0.6)) { // a glob of bile in an arc (the acid projectile: burns where it lands)
-    z.rgCD = Z.lob.cd * (0.8 + rand() * 0.4); const sx = z.x, sy = z.y, sz = z.z + 1.1, T = 0.7 + td / 12; z.face = Math.atan2(tgt.y - sy, tgt.x - sx);
-    W.proj.push({ k: 'acid', x: sx, y: sy, z: sz, vx: (tgt.x - sx) / T, vy: (tgt.y - sy) / T, vz: (tgt.z + 0.4 - sz) / T + 5 * T }); emit({ k: 'sfx', n: 'spit', x: sx, y: sy });
+    z.rgCD = Z.lob.cd * (0.8 + rand() * 0.4) * (z.k === 'bloater' && z.ev ? STG.bloater.lobCd : 1); const sx = z.x, sy = z.y, sz = z.z + 1.1, T = 0.7 + td / 12; z.face = Math.atan2(tgt.y - sy, tgt.x - sx);
+    W.proj.push(Object.assign({ k: 'acid', x: sx, y: sy, z: sz, vx: (tgt.x - sx) / T, vy: (tgt.y - sy) / T, vz: (tgt.z + 0.4 - sz) / T + 5 * T }, z.ev ? { pk: 2, pr: STG.bloater.pool.r, pt: STG.bloater.pool.t } : {})); /* (round 80) a staged bloater's glob leaves a small acid pool */ emit({ k: 'sfx', n: 'spit', x: sx, y: sy });
   }
-  if (Z.sonic && z.rgCD <= 0 && td < Z.sonic.r && los(z.x, z.y, z.z + 1, tgt.x, tgt.y, tgt.z + 0.8)) { // a shriek: everyone close in front is hurt a little and pushed back
+  if (Z.sonic && (z.ev || 0) < 3 && z.rgCD <= 0 && td < Z.sonic.r && los(z.x, z.y, z.z + 1, tgt.x, tgt.y, tgt.z + 0.8)) { // a shriek: everyone close in front is hurt a little and pushed back
     z.rgCD = Z.sonic.cd * (0.8 + rand() * 0.4); z.scr = 0.6; z.face = Math.atan2(tgt.y - z.y, tgt.x - z.x);
     for (const p of W.p) { if (p.gone || p.dead || p.down) continue; const dx = p.x - z.x, dy = p.y - z.y, d = Math.hypot(dx, dy); if (d < Z.sonic.r && Math.cos(angDiff(Math.atan2(dy, dx), z.face)) > 0.5) { hurtPlayer(p, Z.sonic.dmg * W.D.dmg, z); knock(p, dx / (d || 1) * 4, dy / (d || 1) * 4); } }
     emit({ k: 'scream', x: r2(z.x), y: r2(z.y), z: r2(z.z) });

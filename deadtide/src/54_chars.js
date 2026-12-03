@@ -57,9 +57,9 @@ function charScene() {
   def('torso', G.torso, lam('#ffffff'), ZCAP); def('head', G.head, lam('#ffffff'), ZCAP + 40); def('jaw', G.jaw, lam('#ffffff'), ZCAP);
   def('claw', G.claw, lam('#ffffff'), ZCAP * 2); def('foot', G.foot, lam('#ffffff'), ZCAP * 2); def('rag', G.rag, lam('#ffffff'), ZCAP);
   def('hair', G.hair, lam('#ffffff'), ZCAP); def('eye', G.eye, eyeMat, ZCAP + 40, false); def('glow', G.glow, glowMat, ZCAP + 40, false);
-  def('belly', G.belly, lam('#ffffff'), 120); def('pust', G.pust, new THREE.MeshBasicMaterial({ color: '#ffffff' }), 120, false);
-  def('fist', G.fist, lam('#ffffff'), 120); def('crown', G.crown, lam('#ffffff'), 8); def('spikes', G.spikes, lam('#ffffff'), 120);
-  def('helmet', G.helmet, lam('#ffffff'), 160); def('shield', G.shield, lam('#ffffff'), 160);
+  def('belly', G.belly, lam('#ffffff'), 360); def('pust', G.pust, new THREE.MeshBasicMaterial({ color: '#ffffff' }), 360, false); /* (round 80) 120 → 360: 强化 sacs and pustules */
+  def('fist', G.fist, lam('#ffffff'), 120); def('crown', G.crown, lam('#ffffff'), 8); def('spikes', G.spikes, lam('#ffffff'), 360);
+  def('helmet', G.helmet, lam('#ffffff'), 300); def('shield', G.shield, lam('#ffffff'), 160);
   def('evm', new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthWrite: false }), 600, false); /* (round 79) 强化 marks: one to three diamonds over the head */
   // survivors' shared geometry
   PGEO.limb = limbGeo(1, 0.8, 7);
@@ -100,15 +100,14 @@ function drawZombies(vl, dt) {
     const sky = ZT[z.k] && ZT[z.k].kaiju && ZT[z.k].fly; /* (round 36m) the flying kaiju is drawn over the floor cut-away */
     if (!sky && (L > vl || lcHide(Math.floor(z.x), Math.floor(z.y), L))) continue;
     drawn++;
-    if (z.ev && !corpse && !z.ck && !z.ckF) { const T = ZT[z.k] || {}, top = z.z + (T.fly ? 0.6 : (z.h || T.h || 1.5)) + 0.35, col = EVK.col[z.ev], bob = Math.sin((W.t + (z.seed || 0)) * 3) * 0.05;
-      for (let k = 0; k < z.ev; k++) { tmpV.set(z.x + (k - (z.ev - 1) / 2) * 0.24, top + bob, z.y); tmpQ.setFromAxisAngle(UPV, W.t * 2); tmpS.set(0.08, 0.12, 0.08); _m2.compose(tmpV, tmpQ, tmpS); const q = ZPOOL.evm; if (q.n < q.cap) { q.m.setMatrixAt(q.n, _m2); q.m.setColorAt(q.n, tmpC.set(z.posF || z.pos ? '#d27aff' : col)); q.n++; } } } /* (round 79) the 强化 stage over its head (purple: the 尸王 is in it) */
+    /* (round 80) the 强化 stage shows as a glow on the ground at its feet, a tint and the eyes (stgDraw / rigZombie), no longer diamonds over the head */
     if (z.k === 'zking') { drawKing(z, corpse, dt); continue; } /* (round 72) the king's five forms */
     if (ZT[z.k] && ZT[z.k].kaiju && !ZT[z.k].fly) { drawKaiju(z, corpse, dt); continue; } // (round 34)
     if (ZT[z.k] && ZT[z.k].fly) { drawFlyer(z, corpse, dt); continue; } // (round 35) birds / bats
     if (ZT[z.k] && ZT[z.k].elite && !corpse) { drawElite(z, dt); if (z.ck || z.ckF) continue; } // (round 35) aura etc.; cloaked: only the shimmer
     rigZombie(z, corpse, dt, dk);
   }
-  kaijuSweep(); flySweep(); eliteSweep(dt); kingSweep();
+  kaijuSweep(); flySweep(); eliteSweep(dt); kingSweep(); stgDraw(dt); /* (round 80) */
   for (const k in ZPOOL) { const q = ZPOOL[k]; q.m.count = q.n; q.m.instanceMatrix.needsUpdate = true; if (q.m.instanceColor) q.m.instanceColor.needsUpdate = true; }
 }
 function rigZombie(z, corpse, dt, dk) {
@@ -124,7 +123,8 @@ function rigZombie(z, corpse, dt, dk) {
     z._ph += dt * (1.2 + z._spd * (zk === 'runner' ? 3.2 : zk === 'climber' ? 4.2 : 3.6) / s);
   }
   const hit = !corpse && z.hitT > 0, white = c => hit ? '#ffd8cc' : c;
-  const skin = white(ZT[z.k].skin ? ZT[z.k].skin : zk === 'bloater' ? '#9aa86a' : zk === 'screamer' ? '#b8b0b4' : zk === 'crawler' ? '#8a9480' : zk === 'climber' ? '#7d8e98' : zk === 'spitter' ? '#93a64e' : zk === 'brute' ? '#7a6d62' : zk === 'boss' ? '#6e534c' : v === 1 ? '#c2c4b2' : ZSKIN[sd % 5]);
+  const evC = !corpse && (z.pos || z.posF) ? '#c87aff' : !corpse && z.ev ? EVK.col[z.ev] : null; /* (round 80) the stage tints the skin and colours the eyes */
+  const skin = white(stgTint(evC, z.ev, ZT[z.k].skin ? ZT[z.k].skin : zk === 'bloater' ? '#9aa86a' : zk === 'screamer' ? '#b8b0b4' : zk === 'crawler' ? '#8a9480' : zk === 'climber' ? '#7d8e98' : zk === 'spitter' ? '#93a64e' : zk === 'brute' ? '#7a6d62' : zk === 'boss' ? '#6e534c' : v === 1 ? '#c2c4b2' : ZSKIN[sd % 5]));
   const shirt = white(v === 1 ? ['#6b1414', '#3a3a52', '#d8d0bc'][sd % 3] : ZSHIRT[sd % 10]), pants = white(zk === 'brute' || zk === 'boss' ? '#2a2420' : '#26292b'), shoe = '#1b1a18';
   const rag = white(v === 1 ? ['#4a0808', '#24243a', '#a8a090'][sd % 3] : tmpC.set(ZSHIRT[sd % 10]).multiplyScalar(0.7).getStyle());
   const amp = corpse ? 0 : clamp(z._spd / Math.max(0.6, T.spd * 0.8), 0, 1.15), ph = corpse ? 0 : z._ph, t = W.t;
@@ -199,10 +199,10 @@ function rigZombie(z, corpse, dt, dk) {
   zput('head', head, hs, hs, hs, skin);
   if (z.k === 'zking') zput('crown', head, hs * 1.05, hs * 1.05, hs * 1.05, hit ? '#fff2c0' : '#e8b53a'); /* (round 59) */
   zput('jaw', J(ZM[9], head, 0.02 * hs, 0.05 * hs, 0, 0, 0, -jaw), hs, hs, hs, skin);
-  const ec = z.kbT > W.t || z.kbF ? '#d27aff' /* (round 68) 狂化 */ : z.rage > 0 || z.rageF ? '#ff2a1a' : ZEYE[z.k] || (ZT[z.k] && ZT[z.k].elite && ZT[z.k].elite.col) || '#ffd36a';
+  const ec = evC ? evC : z.kbT > W.t || z.kbF ? '#d27aff' /* (round 68) 狂化 */ : z.rage > 0 || z.rageF ? '#ff2a1a' : ZEYE[z.k] || (ZT[z.k] && ZT[z.k].elite && ZT[z.k].elite.col) || '#ffd36a';
   if (zk === 'screamer') zput('limb', J(ZM[11], tor, 0.03, TH * 0.97 + 0.12, 0, 0, 0, Math.PI - hPitch * 0.5), 0.035, 0.13, 0.035, skin); // the long neck
   if (zk === 'armored') zput('helmet', head, hs, hs, hs, white('#2a3442'));
-  if (zk === 'armored' && !corpse) zput('shield', J(ZM[15], tor, 0.24, TH * 0.62, -0.08, 0, 0.15, hunch - flinch), 1, 1, 1, white('#3a4656')); // riot shield held upright in front
+  if (zk === 'armored' && !corpse) { const tw = (z.ev || 0) >= 3 ? 1.4 : 1, dn = z.tk === 5 ? 0.9 : 0; zput('shield', J(ZM[15], tor, 0.24 + dn * 0.1, TH * 0.62 - dn * 0.35, -0.08, 0, 0.15, hunch - flinch + dn), tw, tw * 1.1, tw, white(tw > 1 ? '#4a5a6e' : '#3a4656')); } /* (round 80) III: a tower shield; driving it into the ground */ // riot shield held upright in front
   if (!corpse) { zput('eye', head, hs, hs, hs, ec); zput('glow', head, hs, hs, hs, ec); }
   if (v === 1 || zk === 'boss') zput('hair', J(ZM[10], head, 0, 0, 0, 0, 0, 0), hs, hs * (zk === 'boss' ? 1.4 : 1), hs, zk === 'boss' ? '#120c0a' : '#151010');
   if (zk === 'boss') { // the second face on the back of the head
@@ -237,6 +237,7 @@ function rigZombie(z, corpse, dt, dk) {
     else if (zk === 'bloater') { ap = 0.45 + sw * 0.2 * amp; ar = 0.75; el = 0.5; uaL *= 0.9; if (atk) ap = 1.2 + swing * 0.8; }
     else if (zk === 'screamer') { if (scream) { ap = 2.5; ar = 0.9; el = 0.2; faL *= 1.1; } else { ap = 0.3 + sw * 0.3 * amp; ar = 0.25; el = 0.45; faL *= 1.2; } if (atk) ap = 1.5 + swing; }
     else if (zk === 'armored') { if (sg < 0) { ap = 1.25; ar = 0.1; el = 1.2; } else { ap = 0.25 + sw * 0.3 * amp; el = 0.4; if (atk) { ap = 1.7 + swing * 1.4; el = 0.15; } } sleeve = white('#1f2a3a'); }
+    if (!corpse && (z.ev || z.tk)) { const A = { ap, ar, el, hsz, hand }; stgArm(z, zk, sg, A); ap = A.ap; ar = A.ar; el = A.el; hsz = A.hsz; hand = A.hand; } /* (round 80) wind-up poses, stage claws */
     if (corpse) { ap = 0.3 + fall * 1.3; el = 0.4; ar = 0.6 + fall * 0.4; }
     ap += flinch * -1.2;
     const sh = J(ZM[12], tor, 0, TH * 0.9, sg * 0.15 * Bd.tw, sg * -ar, 0, ap);
@@ -247,6 +248,7 @@ function rigZombie(z, corpse, dt, dk) {
     const wr = J(ZM[14], elb, 0, -faL, 0, 0, 0, hand === 'claw' ? 0.2 : 0);
     zput(hand, wr, hsz * (big ? 1.4 : 1.05), hsz * (zk === 'walker' || zk === 'climber' ? 1.25 : 1) * (big ? 1.3 : 1), hsz * (big ? 1.4 : 1.05), skin);
   }
+  stgParts(z, zk, tor, head, Bd, skin, corpse); /* (round 80) 强化 parts */
   // footfall dust for the heavy ones
   if (!corpse && big && amp > 0.3) { const st = Math.sign(Math.sin(ph)); if (z._st != null && st !== z._st) { addP({ x: z.x, y: z.y, z: z.z + 0.05, vx: frnd(-0.5, 0.5), vy: frnd(-0.5, 0.5), vz: 0.3, g: -0.2, col: '#7a7266', s: 0.18 * s * 0.6, life: 0.6, smoke: 1 }); if (zk === 'boss') shake(z.x, z.y, 0.06); } z._st = st; }
 }
@@ -259,7 +261,8 @@ function rigDog(z, corpse, dt) {
     const sp = dt > 0 ? Math.min(8, Math.hypot(z.x - z._px, z.y - z._py) / dt) : 0; z._px = z.x; z._py = z.y;
     z._spd = lerp(z._spd, sp, Math.min(1, dt * 8)); z._f = angLerp(z._f, z.face || 0, Math.min(1, dt * 10)); z._ph += dt * (2 + z._spd * 3.4);
   }
-  const hit = !corpse && z.hitT > 0, fur = hit ? '#ffd8cc' : ['#4a3c32', '#3a3530', '#5a4a3a'][sd % 3], raw = hit ? '#ffd8cc' : '#7a3a34';
+  const evC = !corpse && (z.pos || z.posF) ? '#c87aff' : !corpse && z.ev ? EVK.col[z.ev] : null; /* (round 80) */
+  const hit = !corpse && z.hitT > 0, fur = hit ? '#ffd8cc' : stgTint(evC, z.ev, ['#4a3c32', '#3a3530', '#5a4a3a'][sd % 3]), raw = hit ? '#ffd8cc' : '#7a3a34';
   const amp = corpse ? 0 : clamp(z._spd / 3, 0, 1.1), ph = corpse ? 0 : z._ph, atk = !corpse && z.atk > 0;
   const R0 = ZM[0]; tmpQ.setFromAxisAngle(UPV, -(corpse ? z.face || 0 : z._f)); tmpV.set(z.x, z.z, z.y); tmpS.setScalar(ZT.dog.sc); R0.compose(tmpV, tmpQ, tmpS);
   if (corpse) J(R0, R0, 0, 0.05, 0, ease(z.t / 0.4) * Math.PI / 2 * 0.95, 0, 0);
@@ -276,12 +279,14 @@ function rigDog(z, corpse, dt) {
     const knee = J(ZM[4], hip, 0, -0.17, 0, 0, 0, ox > 0 ? 0.5 + Math.max(0, Math.cos(ph + off)) * 0.6 * amp : -0.6 - Math.max(0, Math.cos(ph + off)) * 0.5 * amp);
     zput('limb', knee, 0.03, 0.16, 0.03, fur);
   }
-  const head = J(ZM[5], R0, 0.44 + lunge * 1.4, 0.4 + bob, 0, Math.sin(t * 7 + sd) * 0.08, 0, atk ? 0.2 + Math.sin(t * 14) * 0.3 : -0.15);
+  const howl = !corpse && z.tk === 7; /* (round 80) a dog III howling: head thrown back */
+  const head = J(ZM[5], R0, 0.44 + lunge * 1.4, 0.4 + bob + (howl ? 0.06 : 0), 0, Math.sin(t * 7 + sd) * 0.08, 0, howl ? -1.0 : atk ? 0.2 + Math.sin(t * 14) * 0.3 : -0.15);
   zput('head', head, 0.75, 0.62, 0.68, fur);
   zput('jaw', J(ZM[6], head, 0.07, 0.05, 0, 0, 0, 0), 2.1, 1.6, 0.8, fur);                    // snout
-  zput('jaw', J(ZM[7], head, 0.07, 0.02, 0, 0, 0, -(atk ? 0.6 : 0.2)), 1.9, 1.2, 0.7, raw);    // open jaw
+  zput('jaw', J(ZM[7], head, 0.07, 0.02, 0, 0, 0, -(atk || howl ? 0.6 : 0.2)), 1.9 * ((z.ev || 0) >= 2 ? 1.2 : 1), 1.2, 0.7, raw);    // open jaw ((round 80) II: a bigger jaw)
+  if (!corpse && (z.ev || 0) >= 3) zput('spikes', J(ZM[2], body, 0, 0.1, 0, 0, 0, Math.PI / 2), 0.45, 0.8, 0.45, '#e8dcc0'); /* III: bone spikes down the back */
   zput('limb', J(ZM[8], head, -0.03, 0.15, -0.05, -0.3, 0, -0.2), 0.02, 0.09, 0.03, fur); zput('limb', J(ZM[9], head, -0.03, 0.15, 0.05, 0.3, 0, -0.2), 0.02, 0.09, 0.03, fur); // ears
-  if (!corpse) { zput('eye', J(ZM[10], head, -0.02, -0.03, 0, 0, 0, 0), 0.8, 0.7, 1.1, z.kbT > W.t || z.kbF ? '#d27aff' : z.rage > 0 || z.rageF ? '#ff2a1a' : ZEYE.dog); zput('glow', ZM[10], 0.8, 0.7, 1.1, ZEYE.dog); }
+  if (!corpse) { zput('eye', J(ZM[10], head, -0.02, -0.03, 0, 0, 0, 0), 0.8, 0.7, 1.1, z.kbT > W.t || z.kbF ? '#d27aff' : evC || (z.rage > 0 || z.rageF ? '#ff2a1a' : ZEYE.dog)); zput('glow', ZM[10], 0.8, 0.7, 1.1, evC || ZEYE.dog); }
   zput('limb', J(ZM[11], R0, -0.22, 0.38 + bob, 0, Math.sin(t * 9 + sd) * 0.4, 0, -2.2), 0.025, 0.2, 0.025, fur); // tail
 }
 

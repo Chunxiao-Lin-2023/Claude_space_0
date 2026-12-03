@@ -27,6 +27,8 @@ function propScene() {
   G[45] = M([boxG(0.6, 0.7, 0.5, 0, 0.35, 0), boxG(0.08, 0.2, 0.3, 0.32, 0.5, 0), cyl(0.05, 0.05, 6.2, 5, -0.2, 3.1, -0.2), cyl(0.05, 0.05, 6.2, 5, 0.2, 3.1, -0.2), cyl(0.05, 0.05, 6.2, 5, 0, 3.1, 0.2), ...[1, 2, 3, 4, 5].map(k => boxG(0.5, 0.04, 0.5, 0, k * 1.15, 0)), boxG(0.06, 0.6, 0.06, 0, 6.5, 0), boxG(0.7, 0.05, 0.05, 0, 6.2, 0)]);
   G[46] = M([boxG(0.86, 0.6, 0.86, 0, 0.3, 0), boxG(0.88, 0.1, 0.2, 0, 0.3, 0), boxG(0.2, 0.62, 0.88, 0, 0.3, 0), boxG(0.9, 0.06, 0.9, 0, 0.62, 0)]);
   G[47] = M([boxG(1.9, 0.5, 0.95, 0.45, 0.45, 0), boxG(0.7, 0.55, 0.9, 1.05, 0.95, 0), boxG(1.1, 0.35, 0.95, -0.05, 0.85, 0), ...[[-0.1, 0.48], [-0.1, -0.48], [1.05, 0.48], [1.05, -0.48]].map(([x, z]) => cyl(0.22, 0.22, 0.14, 10, x, 0.22, z).rotateX(Math.PI / 2))]);
+  G[60] = M([0, 1, 2, 3, 4, 5].map(k => new THREE.ConeGeometry(0.09 + hash2(k, 4) * 0.05, 0.7 + hash2(k, 9) * 0.5, 5).translate(0, 0.35 + hash2(k, 9) * 0.25, 0).rotateZ((hash2(k, 2) - 0.5) * 0.7).rotateX((hash2(k, 5) - 0.5) * 0.7).translate((hash2(k, 7) - 0.5) * 0.6, 0, (hash2(k, 8) - 0.5) * 0.6)).concat([boxG(0.8, 0.12, 0.8, 0, 0.06, 0)])); /* (round 80) bone spikes */
+  G[61] = M([boxG(0.08, 1.05, 0.46, 0, 0.5, -0.24).rotateX(0.05), boxG(0.08, 1.1, 0.46, 0.02, 0.52, 0.24).rotateX(-0.05), boxG(0.1, 0.16, 0.3, 0.03, 0.82, -0.24), boxG(0.1, 0.16, 0.3, 0.05, 0.85, 0.24)]); /* (round 80) riot shields driven into the ground */
   G[42] = M([boxG(0.06, 0.9, 0.06, 0, 0.45, -0.44), boxG(0.06, 0.9, 0.06, 0, 0.45, 0.44), boxG(0.06, 0.9, 0.06, 0, 0.45, 0), boxG(0.07, 0.06, 1, 0, 0.88, 0), boxG(0.04, 0.04, 1, 0, 0.45, 0)]);
   // town furniture (waist-high, bullets fly over): desk / counter, low shop shelving with goods
   G[48] = M([boxG(0.94, 0.06, 0.62, 0, 0.47, 0), boxG(0.9, 0.38, 0.04, 0, 0.25, 0.27), boxG(0.05, 0.44, 0.56, -0.43, 0.22, 0), boxG(0.05, 0.44, 0.56, 0.43, 0.22, 0), boxG(0.3, 0.2, 0.5, 0.25, 0.14, -0.02)]);
@@ -47,7 +49,7 @@ function propScene() {
   G[54] = M([boxG(0.44, 0.24, 0.3, 0, 0.12, 0), boxG(0.46, 0.04, 0.32, 0, 0.2, 0), boxG(0.1, 0.05, 0.05, 0, 0.27, 0)]);
   G[56] = M([boxG(0.66, 0.06, 0.66, 0, 0.03, 0), cyl(0.08, 0.08, 0.14, 6, -0.2, 0.12, -0.2), cyl(0.08, 0.08, 0.14, 6, 0.2, 0.12, -0.2), cyl(0.08, 0.08, 0.14, 6, -0.2, 0.12, 0.2), cyl(0.08, 0.08, 0.14, 6, 0.2, 0.12, 0.2), boxG(0.6, 0.05, 0.6, 0, 0.21, 0), boxG(0.3, 0.02, 0.08, 0, 0.245, 0), boxG(0.08, 0.02, 0.3, 0, 0.245, 0)]); // jump pad
   G[55] = M([boxG(0.62, 0.64, 0.46, 0, 0.32, 0), boxG(0.52, 0.06, 0.02, 0, 0.52, 0.24), boxG(0.52, 0.06, 0.02, 0, 0.3, 0.24), boxG(0.66, 0.04, 0.5, 0, 0.66, 0)]);
-  const C = { 57: '#7a5a3a', 58: '#4a7a9a', 59: '#5a6a4a', 56: '#d8a03a', 51: '#4a4a3a', 52: '#5a6670', 53: '#8a6a44', 54: '#4f6a3a', 55: '#2f5f9a', 48: '#7a5a3c', 49: '#8a9096', 43: '#e8b93a', 44: '#6a1f2a', 45: '#7a868f', 46: '#2f5f9a', 47: '#5a6a3a', 42: '#7a8088', 32: '#3f5a3a', 33: '#5a4a2e', 34: '#6a4a30', 35: '#a8322a', 36: '#4f5a32', 37: '#9a3a2a', 38: '#b8333a', 39: '#7a5a44', 40: '#6a4a2c', 41: '#3e5f2e', 12: '#a8946a', 13: '#6a5038', 14: '#7a8590', 15: '#5a5a55', 6: '#8a6440' };
+  const C = { 60: '#d8ccb0', 61: '#3a4656', 57: '#7a5a3a', 58: '#4a7a9a', 59: '#5a6a4a', 56: '#d8a03a', 51: '#4a4a3a', 52: '#5a6670', 53: '#8a6a44', 54: '#4f6a3a', 55: '#2f5f9a', 48: '#7a5a3c', 49: '#8a9096', 43: '#e8b93a', 44: '#6a1f2a', 45: '#7a868f', 46: '#2f5f9a', 47: '#5a6a3a', 42: '#7a8088', 32: '#3f5a3a', 33: '#5a4a2e', 34: '#6a4a30', 35: '#a8322a', 36: '#4f5a32', 37: '#9a3a2a', 38: '#b8333a', 39: '#7a5a44', 40: '#6a4a2c', 41: '#3e5f2e', 12: '#a8946a', 13: '#6a5038', 14: '#7a8590', 15: '#5a5a55', 6: '#8a6440' };
   const cap = { 48: 700, 49: 900, 42: 2500, 41: 3000, 40: 600, 39: 600, 12: 1500, 13: 800, 14: 800, 15: 400, 6: 400, 32: 400, 34: 400 };
   for (const id in G) { const m = inst(G[id], lam('#ffffff'), cap[id] || 300); m.castShadow = id == 38 || id == 34; PROP[id] = { m, n: 0, col: C[id], al: id == 12 || id == 13 || id == 14 || id == 53 }; }
   // build-plan ghosts and the x-ray ring that shows survivors through walls
@@ -70,6 +72,7 @@ function propPut(b, i, x, y, L, X, Y, Z, h) {
   if (P.al) rot = wallAxis(x, y, L) ? 0 : Math.PI / 2;
   if (b === 6) { rot = -W.bdir[i] * Math.PI / 2; col = '#e2a43a'; }
   if (b === 42) { const r = (xx, yy) => { const q = blkAt(xx, yy, L); return q === 42 || (q && B[q].top); }; rot = r(x - 1, y) || r(x + 1, y) ? Math.PI / 2 : 0; }
+  if (b === 61) rot = blkAt(x - 1, y, L) === 61 || blkAt(x + 1, y, L) === 61 ? Math.PI / 2 : 0; /* (round 80) */
   if (b === 37) col = ['#9a3a2a', '#2f5a8a', '#c9a23a'][Math.floor(h * 3)];
   if (b === 38 && W.srch.has(i)) col = '#5a2a2c';
   if (b === 41) sc = 0.8 + h * 0.5;
@@ -124,7 +127,7 @@ function drawModeFx() {
     }
     if (O.phase === 'evac' && O.ev && nz < 8) setInst(Zr, nz++, O.ev.x + 0.5, gAt(O.ev.x, O.ev.y) * FH + 0.06, O.ev.y + 0.5, 0, EVAC_R, 1, EVAC_R, '#8fe39a');
   }
-  for (const q of W.goo || []) if (np < 16) setInst(Po, np++, q.x, q.z + 0.05, q.y, W.t * 0.3, q.r * Math.min(1, q.t * 1.5), 1, q.r * Math.min(1, q.t * 1.5), '#9a5cff'); /* (round 41) the jelly's goo */
+  /* (round 80) the ground zones (the jelly's goo too) are drawn by stgDraw */
   if (O && W.mode === 'boss' && O.pools) for (const q of O.pools) if (np < 16) setInst(Po, np++, q.x, gAt(Math.floor(q.x), Math.floor(q.y)) * FH + 0.05, q.y, 0, q.r * Math.min(1, q.t), 1, q.r * Math.min(1, q.t), '#7fd13a');
   B_.count = nb; Zr.count = nz; Po.count = np; Ch.count = nc;
   for (const m of [B_, Zr, Po, Ch]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }

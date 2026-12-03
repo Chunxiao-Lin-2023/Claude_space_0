@@ -40,7 +40,7 @@ const { chromium } = require('playwright');
     // 5. 窜咬: the snake's ring is green, it lands where it aimed
     reset(2, 7); K.inp.fire = 1; step(1); K.inp.fire = 0; const rs = ev.find(e => e.k === 'ktell'); step(45); out.fang = { ring: rs && rs.c, landed: +(K.x - (P[0] + 0.5)).toFixed(2), hurt: 1000 - S.hp, psn: S._psN || 0 };
     // 6. 俯冲: red ring, nothing for 0.4 s, then the hit
-    reset(4, 5); K.aimPt = { x: S.x, y: S.y, z: S.z }; K.inp.fire = 1; step(1); K.inp.fire = 0; const rd = ev.find(e => e.k === 'ktell'); step(12); const dv0 = 1000 - S.hp; step(20);
+    reset(4, 5); S._psT = 0; S._psN = 0; dotClear(S); /* (round 80) 尸毒 from the fang test now ticks damage */ K.aimPt = { x: S.x, y: S.y, z: S.z }; K.inp.fire = 1; step(1); K.inp.fire = 0; const rd = ev.find(e => e.k === 'ktell'); step(12); const dv0 = 1000 - S.hp; step(20);
     out.dive = { ring: rd && rd.c, early: dv0, hurt: 1000 - S.hp };
     // 7. the 尸蝠 shot down: 5% of its health in a moment
     reset(4, 9); step(2); z.hp -= z.max * 0.05; step(2); out.bat = { stg: +(O.stg - W.t).toFixed(2), down: ev.some(e => e.k === 'kstg' && e.down) }; step(30); out.bat.low = +(K.jz || 0).toFixed(2); step(65); out.bat.after = O.stg > W.t; step(60); out.bat.jz = +(K.jz || 0).toFixed(2);
@@ -63,7 +63,7 @@ const { chromium } = require('playwright');
     check('窜咬: green ring, lands on the aim point, bites and poisons', R.fang.ring === '#9dff4a' && R.fang.landed > 6.3 && R.fang.landed < 7.5 && R.fang.hurt > 0 && R.fang.psn >= 2, JSON.stringify(R.fang));
     check('俯冲: red ring, nothing for 0.2 s, then it lands', R.dive.ring === '#ff6a5a' && R.dive.early === 0 && R.dive.hurt > 0, JSON.stringify(R.dive));
     check('the 尸蝠 is knocked down by 5% of its health in a moment, drops, and climbs back after 1.5 s', R.bat.stg > 1.3 && R.bat.down && R.bat.low < 1 && !R.bat.after && R.bat.jz > 1, JSON.stringify(R.bat));
-    check('尸毒: 4 stacks slow on foot ×0.6, in a vehicle ×0.8', R.psnFoot === 0.6 && R.psnVeh === 0.8, JSON.stringify([R.psnFoot, R.psnVeh]));
+    check('尸毒 (round 80): no longer slows, on foot or in a vehicle (it ticks damage instead)', R.psnFoot === 1 && R.psnVeh === 1, JSON.stringify([R.psnFoot, R.psnVeh]));
     check('a medkit clears 尸毒', R.med.psn === 0 && !R.med.psT, JSON.stringify(R.med));
     check('the computer survivor swerves out of a ring landing on it', Math.abs(R.aiDodge.my) > 0.6, JSON.stringify(R.aiDodge));
   }

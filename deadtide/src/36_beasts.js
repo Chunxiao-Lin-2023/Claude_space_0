@@ -234,11 +234,6 @@ function flyer2Step(z, Z, dt) {
   flyMove(z, gx, gy, gz, spd, vzMax, dt, low);
 }
 // a puddle of goo: slows whoever stands in it (on foot / on wheels ×gooSlow, a mech gets bogged down)
-function gooPuddle(x, y, z) { (W.goo = W.goo || []).push({ x: r2(x), y: r2(y), z: r2(z), r: BAL.gooR, t: BAL.gooT }); if (W.goo.length > 12) W.goo.shift(); emit({ k: 'goo', x: r2(x), y: r2(y), z: r2(z) }); }
-const inGoo = p => !!(W.goo && W.goo.length && !airborne(p) && W.goo.some(q => Math.abs(p.z - q.z) < 0.8 && Math.hypot(p.x - q.x, p.y - q.y) < q.r));
-function gooStep(dt) {
-  for (const p of W.p) if (p.gooT > 0) p.gooT = Math.max(0, p.gooT - dt);
-  if (!W.goo || !W.goo.length) return;
-  for (const q of W.goo) { q.t -= dt; for (const p of W.p) { if (p.gone || p.dead || airborne(p) || Math.abs(p.z - q.z) > 0.8 || Math.hypot(p.x - q.x, p.y - q.y) > q.r) continue; if (inMech(p)) mechCC(p, 'slw', 0.4, 0.45, true); else p.gooT = 0.35; } }
-  W.goo = W.goo.filter(q => q.t > 0);
-}
+function gooPuddle(x, y, z) { zoneAdd(x, y, z, 0, BAL.gooR, BAL.gooT); emit({ k: 'goo', x: r2(x), y: r2(y), z: r2(z) }); } /* (round 80) one of the typed ground zones (37_stage) */
+const inGoo = p => zoneMul(p) < 1;
+function gooStep(dt) { zoneStep(dt); dotStep(dt); twStep(dt); stgTok(dt); } /* (round 80) zones, damage over time, short-lived walls, who may hold */

@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
   check('night-2 summon (round 79): 8 + 3n at the aim point, HP ×(1.4 + 0.2n) × 强化 II 2.3 ≈ 4.14; 6 尸卫 HP ×3 × 2.3', r.wave >= r.want - 3 && r.wave <= r.want + 1 && r.guards >= r.gWant - 1 && r.guards <= r.gWant && Math.abs(r.wHp - 4.14) < 0.08 && Math.abs(r.gHp - 6.9) < 0.08, JSON.stringify(r));
   check('尸卫 stay round the king', r.gDist < 4.5, r.gDist);
   check('round 78: a survivor\'s 100 at night is 130; the king takes 55% (72), its 尸卫 45% (59); with none left it takes 130', r.king === 72 && r.guardsTook >= 46 /* (round 79) the 尸卫 are 强化 II: ×0.8 */ && r.kingAlone === 130, JSON.stringify(r));
-  check('three bites of the king\'s zombies: 尸毒 ×3, speed ×0.7', r.psn.n === 3 && r.psn.slow === 0.7, JSON.stringify(r.psn));
+  check('three bites of the king\'s zombies: 尸毒 ×3 (round 80: no slow, it ticks damage)', r.psn.n === 3 && r.psn.slow === 1, JSON.stringify(r.psn));
   check('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(ok ? 'ALL PASS' : 'SOME FAIL'); await b.close();
 })();

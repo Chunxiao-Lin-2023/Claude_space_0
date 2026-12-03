@@ -95,6 +95,8 @@ defB(54, { key: 'ammobox', nat: 1, spot: 'ammobox' });
 defB(55, { key: 'bpcase', P: 1, Z: 1, B: 1, nat: 1, spot: 'bpcase', low: 0.7 });
 // (round 22) one-shot jump pad: step on it and it flings you ~5 tiles the way you're going, up onto a roof if there is one; placeable anywhere
 defB(56, { key: 'pad', name: '跳板', cost: { wood: 3, parts: 2 }, hp: 40, dep: 1, pad: 1, any: 1, col: '#d8a03a', tip: '踩上去把你弹出去约 9 格（朝你走的方向，前面有矮楼顶就弹上去），用一次就没；哪里都能放' });
+defB(60, { key: 'bonewall', P: 1, Z: 0, B: 1, nat: 1, brk: 1, tmp: 1, hp: 220, col: '#d8ccb0' }); /* (round 80) a brute III's ring / a 巨尸's boulder: people can't pass, zombies walk through, a few shots break it, gone in 10 s */
+defB(61, { key: 'shieldwall', P: 1, Z: 0, B: 1, nat: 1, brk: 1, tmp: 1, hp: 400, col: '#3a4656' }); /* (round 80) an armored III's shields driven into the ground */
 defB(42, { key: 'rail', P: 1, Z: 1, nat: 1, brk: 1, vault: 1, hp: 120, col: '#6a6f74' }); // balcony / roof / mezzanine railing: low, vaultable, bullets pass
 // (round 22) the placeables as items: one slot per kind; tap the slot again to switch material / variant. None of them care which way you face
 // (round 25) six slots: walls, floors and the door share one; the searchlight is gone from the bar (old ones still stand)
@@ -300,7 +302,7 @@ const ZT = {
   shade: { name: '隐身者', hp: 420, spd: 1.5, r: 0.35, h: 1.6, dmg: 12, bdmg: 10, cd: 0.9, sc: 1.55, look: 'walker', skin: '#50505e', elite: { k: 'cloak', cd: 6, col: '#c0c0e0', tip: '隐身摸到你身边偷袭，留意空气里的扭曲，附近炸一下就现形' } },
 };
 const ELITES = ['blinker', 'caller', 'warden', 'shade'];
-const BUILD_TAG = '第 79 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
+const BUILD_TAG = '第 80 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
 // aim assist (SET.assist): fire-button lock range (x weapon range), lock-on time before it fires, spread while auto-aimed, mouse/finger magnet
 const PORT = 1.25; // firing port: your own shots pass a wall / door you built if it is this close to you
 const ASSIST = [{ name: '关', range: 0, acq: 0, spread: 1, mag: 0 }, { name: '标准', range: 0.75, acq: 0.3, spread: 1.5, mag: 1 }, { name: '强', range: 1, acq: 0, spread: 1, mag: 1 }];
