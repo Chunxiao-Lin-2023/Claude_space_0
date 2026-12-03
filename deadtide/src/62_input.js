@@ -80,6 +80,7 @@ function xRelease() { if (!XH) return; clearTimeout(XH.tm); if (!XH.done) doXfor
 function doKnife() {
   const me = W.p[ME]; if (!me || me.dead || me.down || me.build || me.ride || me.pass >= 0 || me.medT > 0 || me.jmp || (me.knCD || 0) > performance.now()) return;
   if (me.melee === 1 && me.shield) return doBash();
+  if (amSet(me) != null) return doArmMelee(me, amSet(me)); /* (round 81) a full armour set */
   me.knCD = performance.now() + BAL.knifeCD * 1000;
   const mv = Math.hypot(me.inp.mx, me.inp.my) > 0.3 && INP.touch ? Math.atan2(me.inp.my, me.inp.mx) : me.aim;
   const z = knifeTarget(me, mv);
@@ -89,6 +90,17 @@ function doKnife() {
     if (go > 0.05) me.dash = { t: 0, T: 0.06 + go * 0.07, dx: dx / d * go, dy: dy / d * go };
   }
   me.knT = 0.28; me.knZ = z; act('knife', z ? z.id : -1);
+}
+/* (round 81) a full set's close-in move: 蛛丝缠扑 (the host pulls / yanks), 瞬斩 (blink next to it here, the host cuts), 千臂乱击 (slowed while it flurries) */
+function doArmMelee(me, s) {
+  const C = STG.amel[s]; me.knCD = performance.now() + C.cd * 1000; me.amCDc = performance.now() + C.cd * 1000;
+  let a = Math.hypot(me.inp.mx, me.inp.my) > 0.3 && INP.touch ? Math.atan2(me.inp.my, me.inp.mx) : me.aim;
+  if (s === AS_FL) { const z = amPick(me, a, C.r, C.cone);
+    if (z) { const dx = z.x - me.x, dy = z.y - me.y, d = Math.hypot(dx, dy) || 1, go = Math.max(0, d - (me.r + z.r + 0.2)); a = Math.atan2(dy, dx); if (go > 0.1) blink(me, dx / d, dy / d, go); me.aim = a; me.aimPt = { x: z.x, y: z.y, z: z.z + (z.h || 1) * 0.6, zb: z }; INP.aimT = 0.3; }
+    me.knT = 0.28; act('amel', { s, a: +a.toFixed(3), id: z ? z.id : null }); return; }
+  me.aim = a; INP.aimT = 0.3; me.knT = 0.28; if (s === AS_MU) me.amT = W.t + C.T;
+  if (thr('amTip' + s, 120)) toast(['蛛丝缠扑：大个子把你拉过去，小丧尸拽到面前定住', '瞬斩：闪到 6 格内的目标身边砍一刀，砍死返还一半冷却', '千臂乱击：0.8 秒内前方乱打 8 下，期间走得慢'][s], ASETS[s].col);
+  act('amel', { s, a: +a.toFixed(3) });
 }
 // jump: vault what's in front (or leap a gap), else a little hop. Direction = where you're walking, else where you aim
 function doJump() {

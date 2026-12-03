@@ -27,7 +27,7 @@ function stgDraw(dt) {
   /* (round 80) the stage on the ground stays quiet so tells and zones read first: no ring for I (its tint and eyes show it), a thin ring at
      the feet for II, a pulsing one for III, purple when possessed; only the 20 nearest you */
   { const me = W.p[ME] || { x: CAM.tx, y: CAM.ty }, st = [];
-    for (const z of W.zs) if (((z.ev || 0) >= 2 || z.pos || z.posF) && !z.hidden && !z.bur && !z.ck && !z.ckF && zSeen(z) && (z.L == null || z.L <= vl)) st.push([Math.hypot(z.x - me.x, z.y - me.y), z]);
+    for (const z of W.zs) if (((z.ev || 0) >= 2 || z.pos || z.posF) && !(ZT[z.k] && ZT[z.k].fly) && !z.hidden && !z.bur && !z.ck && !z.ckF && zSeen(z) && (z.L == null || z.L <= vl)) st.push([Math.hypot(z.x - me.x, z.y - me.y), z]);
     st.sort((a, b) => a[0] - b[0]);
     for (const [, z] of st.slice(0, 20)) { const ev = z.ev || 0, T = ZT[z.k] || {}, gz = T.fly ? skyTop(z.x, z.y) * FH : z.z, fl = ev >= 3 ? 1 + 0.1 * Math.sin(W.t * 9 + z.id) : 1, r = (T.fly ? 0.42 : Math.max(0.32, (z.r || 0.3) * 1.15)) * fl;
       setInst(SD.auraR, na++, z.x, gz + 0.05, z.y, 0, r, 1, r, z.pos || z.posF ? '#c87aff' : EVK.col[ev]); } }
@@ -56,6 +56,11 @@ function stgFx(e) {
     case 'lsteal': if (me) RND.floats.push({ x: e.x + frnd(-0.3, 0.3), y: e.y, z: e.z + 1.6, text: '+' + e.d, col: '#6aff8a', t: 0 }); break;
     case 'pvul': if (me) { RND.floats.push({ x: e.x, y: e.y, z: e.z + 1.9, text: '腐蚀：受伤 +15%', col: '#d8ff3a', t: 0 }); if (thr('vulTip', 60)) uiMsg('被强化 Ⅲ 的喷吐者直接喷中：4 秒内受伤加 15%', '#d8ff3a'); } break;
     case 'scone': { const zz = e.z; for (const r of [1.5, 3, 4.5]) for (let k = -2; k <= 2; k++) { const a = e.a + k * 0.38, x = e.x + Math.cos(a) * r * (e.r / 6), y = e.y + Math.sin(a) * r * (e.r / 6); fxAdd({ kind: 'disc', x, y, z: zz + 0.06, s0: 0.2, s1: 0.45 + r * 0.12, life: e.t, col: '#ff6ad0', op: 0.35 }); } sfx('scream', e.x, e.y); break; }
+    case 'aweb': { RND.tracers.push({ x: e.x0, y: e.y0, z: e.z0, x2: e.x, y2: e.y, z2: e.z, t: 0, life: 0.35, w: 0.05, col: [0.95, 0.95, 1] }); RND.tracers.push({ x: e.x0, y: e.y0, z: e.z0 - 0.05, x2: e.x, y2: e.y, z2: e.z - 0.05, t: 0, life: 0.25, w: 0.02, col: [1, 0.5, 0.65] }); if (e.h) { fxFlash(e.x, e.y, e.z, 0.6, '#ffffff'); for (let k = 0; k < 6; k++) addP({ x: e.x, y: e.y, z: e.z, vx: frnd(-1, 1), vy: frnd(-1, 1), vz: frnd(0, 1), g: 2, col: '#f0f0ff', s: 0.05, life: 0.5 }); } sfx('ewhip', e.x, e.y); sfx('thunk', e.x, e.y); break; } /* (round 81) */
+    case 'apull': if (e.p === ME && W.p[ME] && NETROLE === 'guest') amPull(W.p[ME], e.dx, e.dy); break;
+    case 'amcd': if (me) { const q = W.p[ME]; q.knCD = performance.now() + e.t * 1000; q.amCDc = q.knCD; RND.floats.push({ x: q.x, y: q.y, z: q.z + 2, text: '冷却返还', col: '#ffe14a', t: 0 }); } break;
+    case 'amel': { const q = W.p[e.p]; if (e.s === 1) { fxSlash(e.x, e.y, e.z, q ? q.aim : 0, 1.3, '#ffe14a', { roll: 0.5, life: 0.2 }); fxFlash(e.x, e.y, e.z, 0.7, '#ffe14a'); sfx('mslash', e.x, e.y); if (e.kill) sfx('head', e.x, e.y); } else if (e.s === 2) sfx('mswing', e.x, e.y); break; }
+    case 'amhit': { fxSlash(e.x + frnd(-0.4, 0.4), e.y + frnd(-0.4, 0.4), e.z + frnd(-0.3, 0.3), e.a + frnd(-0.8, 0.8), 1.0, '#ff8a3a', { roll: frnd(-1.2, 1.2), life: 0.12 }); if (e.n) sfx('flesh', e.x, e.y); else if (e.i % 2) sfx('slash', e.x, e.y); break; }
     case 'sgas': if (e.f) fxShock(e.x, e.y, e.z, e.r, '#ff7a2a'); else { fxShock(e.x, e.y, e.z, e.r, '#6adf5a'); for (let k = 0; k < 14; k++) addP({ x: e.x + frnd(-0.5, 0.5), y: e.y + frnd(-0.5, 0.5), z: e.z + 0.4, vx: frnd(-1.4, 1.4), vy: frnd(-1.4, 1.4), vz: frnd(0.2, 0.8), g: -0.05, col: k % 2 ? '#6adf5a' : '#3a8a2a', s: frnd(0.3, 0.45), life: 1.4, smoke: 1 }); } sfx('acid', e.x, e.y); break;
   }
 }

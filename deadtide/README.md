@@ -1363,3 +1363,24 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
 - Looks: diamonds over the head are gone. The skin leans toward the stage colour (I green, II orange, III red; purple = possessed) and the eyes take it; on the ground only a thin ring at the feet for II and a pulsing one for III, for the 20 nearest you (I has none), so tells and zones read first; crawler trails have no rim. The hold ring is a small cyan chain. Stage parts: pustules, throat sacs (spitter, screamer), a gas sac (walker III), bone spikes (III), a ram plate (runner II), long claws (crawler / climber II), fists (brute II), tower shield (armored III), dog jaw / spikes; wind-up poses for every skill.
 - Measured (`round80.js`): surrounded by 12 强化 III (walkers, crawlers, brute, screamer, runner, dog) for 30 s while moving: held 2.4% of the time (2 holds), still moved 119 cells. Three walkers I biting while you kill one every 0.5 s for 20 s: healed 30, lost 728.
 - Not yet: flyers and the four elites (round 80b), dogs have no zone skills.
+
+## Round 80b — the flyers and the 能力者 get their 强化 abilities (same rules as round 80)
+- 尸鸦 I peck bleeds 2 s; II strafing runs 40% → 70% of dives, a peck knocks a rider (light); III one caw brings two stage-I crows (`stgFlyTick`).
+- 尸蝠 I drain ×1.5 (peck and latch); II bite bleeds 3 s; III splits into two stage-I bats (60% health) when killed (`stgFlyDie` via `stgDie`).
+- 尸鹫 I its bomb leaves acid (r 1.2, 4 s); II fire instead (r 1.3, 3 s); III three bombs across your path, 1.6 apart (`stgVultBomb`, `Bm.extra`).
+- 弓手 I aim / loose ×0.85; II fire arrows (`b.fi`, fire 3 s); III three arrows in a ±0.15 fan, the middle one pins 0.4 s with a token (`b.pin` 2) or shoves 3 without (archer III joins `stgCC`).
+- 水母 I puddle ×1.3; II a cross of five small puddles; III a second glob 0.6 s later where you are heading (`stgGoo`, `gooPuddle(x, y, z, ev)`).
+- 石像鬼 I the slam knocks riders (light), III heavy; II a ring of bone walls (r 2.2, two gaps) round where it lands; III goes straight into a second slam (then it is stuck as before).
+- 闪影者 I the cut bleeds 3 s; II knocks riders, blink cd ×0.8; III blinks again behind you right after the first cut (`_bl2`).
+- 唤尸者 I calls stage I; II drops a 3-cell bone wall between itself and you as it backs off (every 10 s, `stgCallerWall`); III calls stage II.
+- 护盾者 I bubble ×1.3; II zombies inside mend 3% a second; III its pulse poisons 3 s and knocks riders.
+- 隐身者 I ambush bleeds 3 s; II knocks riders, re-cloaks after 2.5 s (was 4); III a second cut 0.3 s later (14, `_amb2`).
+- Looks: a flyer's shadow takes its stage colour and it is ×(1 + 0.08 × stage) bigger; no ground ring for flyers.
+
+## Round 81 — full armour sets: the knife key becomes the set's own close-in move
+- `amSet(p)` (on foot, a full set worn); client `doArmMelee` (62_input) → `act('amel', { s, a, id })` → host `armMelee` (37_stage). Numbers in `STG.amel`.
+- 蜘蛛「蛛丝缠扑」cd 3: an 8-cell web along the aim (cone 0.3, `amPick`); one knife of damage. A big one (brute, boss, armored, elites, kaiju, the king, a duel player) pulls you in (`apull` → `amPull` dash on the owner); a small one is dragged to you and held 1.5 s; the king is slowed ×0.6 for 2 s (`W.obj.wsl`, read in `kingMove`); a duel player is held 0.8 s.
+- 疾光「瞬斩」cd 2.5: the client blinks next to a target within 6 (cone 0.6); the host cuts ×1.2, 0.25 s untouchable (`invT`); a kill refunds half the cooldown (`amcd`).
+- 千臂「千臂乱击」cd 4: 8 blows over 0.8 s (`armFlurry` from `stepActions`), each 0.35 knife to everything within 2.8 in front (cos 0.5), knock 1.5 (big ones 0.3); you move ×0.5 meanwhile (`amT`).
+- Every one of them still kills a sleeper outright; backstabs ×2 and riot armour apply as for the knife; a duel counts them as knife hits (`PVP_KNIFE`, the flurry wraps itself in `pvpWrap`).
+- Tests: `round81.js` (flyers, 能力者, the three moves).

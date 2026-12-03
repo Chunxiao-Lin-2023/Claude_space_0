@@ -112,9 +112,9 @@ function drawFlyer(z, corpse, dt) {
   if (J.tail) J.tail.rotation.z = kt === 2 ? 0.25 : Math.sin(z._ph * 0.5) * 0.08; if (J.tick) J.tick(z, dt, kt, corpse); /* (round 41) */ if (kt === 2 && !corpse && (z.k === 'crow' || z.k === 'bat' || z.k === 'vult') && Math.random() < 0.8) addP({ x: z.x + frnd(-0.1, 0.1), y: z.y + frnd(-0.1, 0.1), z: z.z + 0.2, vz: 0, g: 0, col: z.k === 'bat' ? '#c06aff' : '#ff5a3a', s: 0.05, life: 0.3 }); /* (round 42) a streak behind a diving bird */
   let zz = z.z; if (corpse) { const k = Math.min(1, z.t / 0.45); zz = lerp(z.fz != null ? z.fz : z.z, z.z, k * k); }
   g.position.set(z.x, zz, z.y); g.rotation.set(corpse ? Math.min(1.3, z.t * 3) : z._roll, -z._f, 0);
-  g.scale.setScalar(S * (!corpse && z.hitT > 0 ? 1.12 : 1)); if (corpse && z.t > 7) g.visible = false;
+  g.scale.setScalar(S * (!corpse && z.hitT > 0 ? 1.12 : 1) * (1 + (z.ev || 0) * 0.08)); /* (round 80b) a staged flyer is a little bigger */ if (corpse && z.t > 7) g.visible = false;
   // shadow on whatever is under it: darker and smaller the lower it flies
-  const gz = skyTop(z.x, z.y) * FH, h = Math.max(0, zz - gz); K.sh.position.set(z.x, gz + 0.03, z.y); K.sh.scale.setScalar(clamp(1.3 - h * 0.12, 0.6, 1.3) * S); K.sh.material.opacity = clamp(0.38 - h * 0.05, 0.08, 0.38); K.sh.visible = g.visible && !corpse;
+  const gz = skyTop(z.x, z.y) * FH, h = Math.max(0, zz - gz); K.sh.position.set(z.x, gz + 0.03, z.y); K.sh.scale.setScalar(clamp(1.3 - h * 0.12, 0.6, 1.3) * S); K.sh.material.opacity = clamp(0.38 - h * 0.05, 0.08, 0.38) + (z.ev && !corpse ? 0.25 : 0); K.sh.visible = g.visible && !corpse; { const c = !corpse && (z.pos || z.posF) ? '#c87aff' : !corpse && z.ev ? EVK.col[z.ev] : '#000000'; if (K.shc !== c) { K.shc = c; K.sh.material.color.set(c); } } /* (round 80b) its shadow takes the stage colour (no extra ring for flyers) */
 }
 function flySweep() { for (const [k, K] of FLY) { if (!K.seen) { K.g.visible = K.sh.visible = false; if (k[0] === 'c' ? !RND.corpses.some(c => 'c' + (c.id != null ? c.id : c.seed) + c.k === k) : !W.zs.some(z => 'z' + z.id + z.k === k)) { SCN.remove(K.g); SCN.remove(K.sh); FLY.delete(k); } } K.seen = 0; } }
 

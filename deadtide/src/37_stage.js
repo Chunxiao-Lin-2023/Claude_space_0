@@ -30,6 +30,23 @@ const STG = {
   brute: { chg: 1.3, grab: { r: 1.7, tell: 0.6, cd: 8, T: 0.3, throwV: 22, dmg: 18 }, ring: { R: 3.5, n: 20, T: 10 } },
   boss: { bdmg: 1.5, rock: { cd: 9, min: 4, max: 14, tell: 1, fly: 0.9, R: 1.6, dmg: 30, kb: 6, T: 10 }, stomp: { cd: 12, r: 4, tell: 0.8, kb: 7, dmg: 20, n: 4 } },
   wallT: 9,
+  /* (round 80b) the flyers and the 能力者 */
+  crow: { bleed: 2, strafe: 0.7, strafe0: 0.4, call: 2 },
+  bat: { drain: 1.5, bleed: 3, split: 2 },
+  vult: { pool: { r: 1.2, t: 4 }, fire: { r: 1.3, t: 3 }, gap: 1.6 },
+  archer: { aim: 0.85, fire: 3, fan: 0.15, pin: 0.4, kb: 3 },
+  jelly: { r: 1.3, blob: 0.5, lead2: 2.0, t2: 0.6 },
+  garg: { ring: { R: 2.2, n: 14, T: 10 } },
+  blinker: { bleed: 3, cd: 0.8 },
+  caller: { wall: { cd: 10, n: 3, d: 1.6, T: 10 } },
+  warden: { sh: 1.3, heal: 0.03, psn: 3 },
+  shade: { bleed: 3, ck: 2.5, amb2: { t: 0.3, dmg: 14, r: 1.7 } },
+  /* (round 81) a full armour set turns the knife key into its own close-in move (index = AS_SP / AS_FL / AS_MU) */
+  amel: [
+    { n: '蛛丝缠扑', cd: 3, r: 8, cone: 0.3, k: 1, hold: 1.5, pvp: 0.8, kSlow: 0.6, kT: 2 },
+    { n: '瞬斩', cd: 2.5, r: 6, cone: 0.6, k: 1.2, inv: 0.25, refund: 0.5 },
+    { n: '千臂乱击', cd: 4, r: 2.8, cos: 0.5, T: 0.8, n: 8, k: 0.35, kb: 1.5, slow: 0.5 },
+  ],
 };
 const STK = { hug: 1, ankle: 1, grab: 2, sonic: 3, swell: 4, plant: 5, rock: 6, howl: 7, stomp: 7, dig: 0 }; // the wind-up pose a guest draws (3 bits)
 
@@ -74,7 +91,7 @@ function dotStep(dt) {
 function dotClear(p) { p._dA = 0; p._dTk = 0; if (p.dot) { p.dot = null; emit({ k: 'pdot', p: p.i, d: [0, 0, 0] }); } }
 
 /* ---------- holds: short, then immune; only zombies holding a token may hold ---------- */
-const stgCC = z => z.hp > 0 && !z.pv && z.ctl == null && (z.ev || 0) >= (z.k === 'screamer' ? 3 : 2) && (z.k === 'walker' || z.k === 'crawler' || z.k === 'screamer' || z.k === 'brute');
+const stgCC = z => z.hp > 0 && !z.pv && z.ctl == null && (z.ev || 0) >= (z.k === 'screamer' || z.k === 'archer' ? 3 : 2) && (z.k === 'walker' || z.k === 'crawler' || z.k === 'screamer' || z.k === 'brute' || z.k === 'archer'); /* (round 80b) an archer III's pinning arrow */
 function stgTok(dt) {
   W.tokT = (W.tokT || 0) - dt; if (W.tokT > 0) return; W.tokT = 0.5;
   const sv = W.p.filter(p => !p.gone && !p.dead && !p.zk), cap = sv.length > 1 ? STG.cc.tok2 : STG.cc.tok, dmin = z => { let d = 1e9; for (const p of sv) d = Math.min(d, Math.hypot(p.x - z.x, p.y - z.y)); return d; };
@@ -141,7 +158,8 @@ function stgLunge(z, p) { // a pounce landed
   else if (z.k === 'armored' && z.ev >= 2) { knock(p, Math.cos(z.face) * STG.armored.bash, Math.sin(z.face) * STG.armored.bash); zOff(p, '防暴尸一盾把你撞下了车！'); }
   else if (z.k === 'dog' && z.ev >= 2) zOff(p, '尸犬把你从车上拖了下来！');
 }
-function stgDie(z) { // walker III and bloater II leave a poison cloud
+function stgDie(z) { // walker III and bloater II leave a poison cloud; bat III splits
+  if (z.k === 'bat') stgFlyDie(z);
   if (z.k === 'walker' && z.ev >= 3) { const C = STG.walker.gas; zoneAdd(z.x, z.y, z.z, 3, C.r, C.t); emit({ k: 'sgas', x: r2(z.x), y: r2(z.y), z: r2(z.z), r: C.r }); }
   else if (z.k === 'bloater' && z.ev >= 2) { const C = STG.bloater.gas; zoneAdd(z.x, z.y, z.z, 3, C.r, C.t); emit({ k: 'sgas', x: r2(z.x), y: r2(z.y), z: r2(z.z), r: C.r }); }
 }
@@ -236,11 +254,11 @@ function stgBurst(z) { // the swollen bloater goes off: its own blast (ZT.blast)
   killZombie(z, null);
 }
 /* a ring of bone walls round a brute's slam (III), three gaps */
-function stgRing(z) { // two gaps, one cell wide, on opposite sides; always a way out (checked)
-  const C = STG.brute.ring, g0 = Math.floor(rand() * C.n), gaps = [g0, (g0 + C.n / 2) % C.n], gapC = new Set(), cells = [], seen = new Set(), cell = k => { const a = k / C.n * 6.283; return [Math.floor(z.x + Math.cos(a) * C.R), Math.floor(z.y + Math.sin(a) * C.R)]; };
+function stgRing(z, C) { // two gaps, one cell wide, on opposite sides; always a way out (checked)
+  C = C || STG.brute.ring; const g0 = Math.floor(rand() * C.n), gaps = [g0, (g0 + C.n / 2) % C.n], gapC = new Set(), cells = [], seen = new Set(), cell = k => { const a = k / C.n * 6.283; return [Math.floor(z.x + Math.cos(a) * C.R), Math.floor(z.y + Math.sin(a) * C.R)]; };
   for (const g of gaps) { const [x, y] = cell(g); gapC.add(x * 4096 + y); }
   for (let k = 0; k < C.n; k++) { const [x, y] = cell(k), key = x * 4096 + y; if (seen.has(key) || gapC.has(key)) continue; seen.add(key); cells.push([x, y, z.L]); }
-  const n = tWall(cells, 60, C.T); stgEscape(z.x, z.y, z.L, C.R + 1.5); return n;
+  const L = z.L != null ? z.L : Math.max(0, Math.floor((z.z + 0.1) / FH)); for (const c of cells) c[2] = L; const n = tWall(cells, 60, C.T); stgEscape(z.x, z.y, L, C.R + 1.5); return n;
 }
 /* never shut anyone in: from inside the ring someone must be able to walk out past r; if not, knock walls down until they can */
 function stgEscape(cx, cy, L, r) {
@@ -303,3 +321,93 @@ function stgStep(z, Z, dt) {
   return false;
 }
 STGF.ankle = STGF.hug;
+
+/* ================= (round 80b) the flyers and the 能力者 ================= */
+function stgFly(z, p, what) { // a flyer's peck / bite landed
+  if (!z.ev || inMech(p)) return;
+  if (z.k === 'crow') { dotAdd(p, 2, STG.crow.bleed); if (z.ev >= 2) zOff(p, '尸鸦把你啄下了车！'); }
+  else if (z.k === 'bat' && z.ev >= 2) dotAdd(p, 2, STG.bat.bleed);
+}
+function stgFlyTick(z, Z, tp, dist) { // crow III: one caw that brings two more
+  if (z.k === 'crow' && z.ev >= 3 && !z.called && tp && dist < Z.fly.dive && W.phase !== 'day') { z.called = 1;
+    for (let k = 0; k < STG.crow.call; k++) { const m = spawnZombie('crow', 0), a = rand() * 6.283; m.x = clamp(z.x + Math.cos(a) * 2.5, 1, MW - 1.01); m.y = clamp(z.y + Math.sin(a) * 2.5, 1, MH - 1.01); m.z = z.z + 0.5; m.L = z.L; m.evB = 1; zEvSet(m, 1); m.called = 1; m.fk = z.fk; if (z.kmin) m.kmin = 1; }
+    emit({ k: 'sfx', n: 'caw', x: z.x, y: z.y }); emit({ k: 'sfx', n: 'screech', x: z.x, y: z.y }); }
+}
+function stgFlyDie(z) { // bat III: splits into two small bats
+  if (z.k === 'bat' && z.ev >= 3 && !z.split) for (let k = 0; k < STG.bat.split; k++) { const m = spawnZombie('bat', 0); m.x = z.x + (k ? 0.5 : -0.5); m.y = z.y; m.z = z.z + 0.3; m.L = z.L; m.evB = 1; zEvSet(m, 1); m.split = 1; m.hp = m.max = m.max * 0.6; m.kbx = (k ? 4 : -4); if (z.kmin) m.kmin = 1; }
+}
+/* 尸鹫: where its bombs land (I acid, II fire, III three across your path) */
+function stgVultBomb(z, Bm) {
+  const ev = z.ev || 0, pts = [[Bm.x, Bm.y]].concat(Bm.extra || []);
+  return pts.map(([x, y]) => { if (ev >= 2) zoneAdd(x, y, Bm.z, 4, STG.vult.fire.r, STG.vult.fire.t); else if (ev >= 1) zoneAdd(x, y, Bm.z, 2, STG.vult.pool.r, STG.vult.pool.t); return [x, y]; });
+}
+/* the jelly's puddle: II spreads into a cross of five */
+function stgGoo(x, y, z, ev) {
+  const r = BAL.gooR * (ev >= 1 ? STG.jelly.r : 1);
+  if (ev >= 2) { const b = r * STG.jelly.blob; zoneAdd(x, y, z, 0, b, BAL.gooT); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; zoneAdd(x + Math.cos(a) * r * 0.9, y + Math.sin(a) * r * 0.9, z, 0, b, BAL.gooT); } }
+  else zoneAdd(x, y, z, 0, r, BAL.gooT);
+}
+/* a 能力者 landed a blow */
+function stgElite(z, p, what) {
+  if (!z.ev || inMech(p)) return;
+  if (z.k === 'blinker') { dotAdd(p, 2, STG.blinker.bleed); if (z.ev >= 2) zOff(p, '闪影者一刀把你劈下了车！'); }
+  else if (z.k === 'shade') { dotAdd(p, 2, STG.shade.bleed); if (z.ev >= 2) zOff(p, '隐身者把你拽下了车！'); if (z.ev >= 3) z._amb2 = { t: W.t + STG.shade.amb2.t, p: p.i }; }
+  else if (z.k === 'warden' && z.ev >= 3) { dotAdd(p, 0, STG.warden.psn); zOff(p, '护盾者把你震下了车！'); }
+}
+function stgEliteTick(z, Z, dt) {
+  if (z.k === 'shade' && z._amb2 && W.t >= z._amb2.t) { const p = W.p[z._amb2.p], C = STG.shade.amb2; z._amb2 = null; // the second cut
+    emit({ k: 'elx', a: 'ambush', id: z.id, x: r2(z.x), y: r2(z.y), z: r2(z.z) });
+    if (p && standingP(p) && Math.hypot(p.x - z.x, p.y - z.y) < C.r && Math.abs(p.z - z.z) < 1.1) { hurtPlayer(p, C.dmg * W.D.dmg, z); knock(p, (p.x - z.x) * 3, (p.y - z.y) * 3); } }
+  if (z.k === 'warden' && z.ev >= 2 && z.sh > 0) { z._hT = (z._hT || 0) - dt; if (z._hT <= 0) { z._hT = 1; // II: the bubble mends what is inside it
+    for (const o of W.zs) if (o !== z && o.hp > 0 && o.ctl == null && Math.hypot(o.x - z.x, o.y - z.y) < SHIELD_R) o.hp = Math.min(o.max, o.hp + o.max * STG.warden.heal); } }
+}
+function stgCallerWall(z, tp) { // caller II: a 3-cell bone wall between it and you as it backs off
+  const C = STG.caller.wall; if (!(z.ev >= 2) || z._wT > W.t || !tp) return; z._wT = W.t + C.cd;
+  const a = Math.atan2(tp.y - z.y, tp.x - z.x), cx = z.x + Math.cos(a) * C.d, cy = z.y + Math.sin(a) * C.d, px = -Math.sin(a), py = Math.cos(a), cells = [];
+  for (let k = -1; k <= 1; k++) { const x = Math.floor(cx + px * k * 1.05), y = Math.floor(cy + py * k * 1.05); if (!cells.some(c => c[0] === x && c[1] === y)) cells.push([x, y, z.L]); }
+  if (tWall(cells, 60, C.T)) emit({ k: 'dig', x: r2(cx), y: r2(cy), z: r2(z.z) });
+}
+
+/* ================= (round 81) full armour sets: the knife key becomes 蛛丝缠扑 / 瞬斩 / 千臂乱击 (host side; the client lunges / blinks itself) ================= */
+const amSet = p => p && !p.ride ? [AS_SP, AS_FL, AS_MU].find(s => armFullS(p, s)) : undefined;
+const amBig = z => z.ctl != null || z.pv != null || !!(ZT[z.k] && (ZT[z.k].boss || ZT[z.k].kaiju || ZT[z.k].elite)) || z.k === 'brute' || z.k === 'boss' || z.k === 'armored';
+function amDmg(p, z, k) { if (z.sleep && !(ZT[z.k] && ZT[z.k].boss)) return z.hp + 1; /* a sleeper still dies to one quiet blow */
+  const back = Math.cos(angDiff(z.face || 0, Math.atan2(p.y - z.y, p.x - z.x))) < -0.2; let d = BAL.knifeDmg * (1 + 0.12 * W.upg) * k * (back ? BAL.knifeBack : 1); if (ZT[z.k] && ZT[z.k].armor && !back) d *= zArm(z); return d; }
+function amPick(p, a, R, cone) { // the nearest thing along the aim within R (and the cone), in sight
+  const [sx, sy, sz] = shoulder(p); let best = null, bs = 1e9;
+  for (const z of tgtZs()) { if (z.hp <= 0 || z.hidden || Math.abs(z.z - p.z) > 1.4 && !(ZT[z.k] && ZT[z.k].fly)) continue; const dx = z.x - p.x, dy = z.y - p.y, d = Math.hypot(dx, dy); if (d > R + z.r) continue;
+    const off = Math.abs(angDiff(a, Math.atan2(dy, dx))); if (off > cone && d > z.r + 0.6) continue; const sc = d + off * 3; if (sc < bs && los(sx, sy, sz, z.x, z.y, z.z + (z.h || 1) * 0.5, 0)) { bs = sc; best = z; } }
+  return best;
+}
+function armMelee(p, v) {
+  if (!v || p.down || p.dead || p.build || p.medT > 0) return; const s = amSet(p); if (s == null || s !== (v.s | 0)) return;
+  const C = STG.amel[s]; if ((p.amCDh || 0) > W.t) return; p.amCDh = W.t + C.cd * 0.8; p.knT = 0.28; const a = v.a != null ? +v.a : p.aim; p.aim = a;
+  if (s === AS_FL) { // 瞬斩: the client has blinked next to it; cut ×1.2, a kill gives back half the cooldown
+    const z = v.id != null ? tgtZs().find(q => q.id === v.id && q.hp > 0) : null; p.invT = Math.max(p.invT || 0, C.inv);
+    if (!z || Math.hypot(z.x - p.x, z.y - p.y) > z.r + p.r + 2.2) { emit({ k: 'amel', p: p.i, s, x: r2(p.x + Math.cos(a) * 1.2), y: r2(p.y + Math.sin(a) * 1.2), z: r2(p.z + 0.8) }); return; }
+    const d = Math.hypot(z.x - p.x, z.y - p.y) || 1; hurtZombie(z, amDmg(p, z, C.k), p, (z.x - p.x) / d * 3, (z.y - p.y) / d * 3); z.stun = Math.max(z.stun || 0, 0.3);
+    const kill = z.hp <= 0 && z.pv == null; if (kill) { p.amCDh = W.t + C.cd * 0.8 * (1 - C.refund); emit({ k: 'amcd', p: p.i, t: r2(C.cd * (1 - C.refund)) }); }
+    emit({ k: 'amel', p: p.i, s, x: r2(z.x), y: r2(z.y), z: r2(z.z + (z.h || 1) * 0.6), kill: kill ? 1 : 0 }); taskAdd('shove', 1); return;
+  }
+  if (s === AS_SP) { // 蛛丝缠扑: a web line; a big one pulls you in, a small one is yanked to you and held
+    const z = amPick(p, a, C.r, C.cone), x0 = r2(p.x), y0 = r2(p.y), z0 = r2(p.z + 1);
+    if (!z) { emit({ k: 'aweb', p: p.i, x0, y0, z0, x: r2(p.x + Math.cos(a) * C.r), y: r2(p.y + Math.sin(a) * C.r), z: r2(p.z + 0.8), h: 0 }); return; }
+    const dx = z.x - p.x, dy = z.y - p.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d; hurtZombie(z, amDmg(p, z, C.k), p, 0, 0);
+    if (z.pv != null) { const q = W.p[z.pv]; if (q && !q.dead) { q._grabT = Math.max(q._grabT || 0, W.t + C.pvp); emit({ k: 'proot', p: q.i, t: C.pvp, x: r2(q.x), y: r2(q.y), z: r2(q.z) }); } } // a duel: the other player is held 0.8 s
+    else if (z.ctl != null) { if (W.obj) { W.obj.wsl = W.t + C.kT; objChanged(); } } // the 尸王: slowed 40% for 2 s
+    else if (z.hp > 0 && !amBig(z)) { const go = Math.max(0, d - (p.r + z.r + 0.45)); for (let t = 0; t < go; t += 0.25) { const st = Math.min(0.25, go - t), ox = z.x, oy = z.y; moveEnt(z, -ux * st, -uy * st, 'z', false); if (Math.hypot(z.x - ox, z.y - oy) < 0.05) break; } z.z = surfZ(z.x, z.y, z.L); z.stun = Math.max(z.stun || 0, C.hold); z.lg = null; z.sk = null; }
+    if (amBig(z) && z.pv == null) { const go = Math.max(0, d - (p.r + z.r + 0.35)); emit({ k: 'apull', p: p.i, dx: r2(ux * go), dy: r2(uy * go) }); if (p.ai || p.i === ME) amPull(p, ux * go, uy * go); }
+    emit({ k: 'aweb', p: p.i, x0, y0, z0, x: r2(z.x), y: r2(z.y), z: r2(z.z + (z.h || 1) * 0.5), h: 1, big: amBig(z) ? 1 : 0 }); taskAdd('shove', 1); return;
+  }
+  if (s === AS_MU) { p.amT = W.t + C.T; p.amF = { a, n: 0, next: W.t }; emit({ k: 'amel', p: p.i, s, x: r2(p.x), y: r2(p.y), z: r2(p.z), a: r2(a), t: C.T }); }
+}
+function amPull(p, dx, dy) { const d = Math.hypot(dx, dy); if (d < 0.05) return; p.dash = { t: 0, T: Math.min(0.35, 0.08 + d * 0.035), dx, dy }; }
+function armFlurry(p) { // 千臂乱击: eight blows in 0.8 s across the cone in front (host); a duel counts them as knife hits
+  const F = p.amF, C = STG.amel[AS_MU]; if (!F) return; if (p.dead || p.down || p.ride) { p.amF = null; return; }
+  const one = () => { let n = 0; for (const z of tgtZs()) { if (z.hp <= 0 || z.hidden || Math.abs(z.z - p.z) > 1.2) continue; const dx = z.x - p.x, dy = z.y - p.y, d = Math.hypot(dx, dy) || 0.01; if (d > C.r + z.r || (d > z.r + 0.4 && Math.cos(angDiff(F.a, Math.atan2(dy, dx))) < C.cos)) continue;
+    const kb = amBig(z) ? 0.3 : C.kb; hurtZombie(z, amDmg(p, z, C.k), p, dx / d * kb, dy / d * kb); n++; } return n; };
+  while (F.n < C.n && W.t >= F.next) { F.n++; F.next += C.T / C.n; let n = 0;
+    if (W.vs === 'duel' && PVP_CTX === -1) pvpWrap(p.i, () => { PVP_KNIFE = true; try { n = one(); } finally { PVP_KNIFE = false; } }); else n = one();
+    emit({ k: 'amhit', p: p.i, n, i: F.n, x: r2(p.x + Math.cos(F.a) * 1.3), y: r2(p.y + Math.sin(F.a) * 1.3), z: r2(p.z + 0.9), a: r2(F.a) }); if (n) taskAdd('shove', n); }
+  if (F.n >= C.n) p.amF = null;
+}
