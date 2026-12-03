@@ -29,6 +29,15 @@ Portrait-first (iPhone) idle / raising / life / battle game. Merges the 魔王�
 - Push 6 s after each save and immediately (keepalive) on hide/pagehide; on boot pull every slot, newer `t` wins (replaced local copy kept as `yedang.bak<n>`); on return to a running game, a newer cloud copy asks before switching. Deleting a slot deletes the cloud copy. Off in the artifact build.
 - `node src/test/cloud.js` mocks api.github.com (two devices + connect form + artifact).
 
+## Layouts, sound, companion talk, polish (round 3)
+- Phone = single column + bottom nav. ≥760 px (iPad): nav becomes a left rail, sheets centred, VN/battle use the full width. ≥1000 px: pawn shop 2 columns. ≥1100 px (desktop): 3 columns with `#side` (tonight's numbers, party, recent log) — `renderSide()` only rewrites its HTML when it changes; the two timers are filled by `[data-sd]` spans.
+- `05_audio.js`: extra synthesized SFX + a procedural music sequencer (`music('castle'|'story'|'battle')`), settings `mus` / `musVol`. The AudioContext is suspended while the page is hidden.
+- `52_talk.js`: `TALK[id].t` = 3 bond tiers (♥0–3 / 4–6 / 7–10) of lines; `TALK[id].q` = topic questions with 3 answers each (best/ok answers +1 bond, a bad answer 0). Every 2nd chat (or from ♥2) asks an unused topic. Bond scenes `bond_<id>_<3|6|9>` play when the bond crosses that level and show up in the memoir. Tone: warm/flirty but never explicit; each heroine keeps her quirk (吸血鬼的茶、魅魔会计的账、羊、兔子邮差…). Chat cooldown unchanged (25 min).
+- `70_polish.js`: keyboard (1–5 tabs, Esc menu/close; VN Space/Enter, 1–9 choices, A auto, S skip; battle A/S/C/P or 1–4, Space auto, Enter continue; pawn Q/W/E offers, L appraise, N decline, T talk), swipe-down on a sheet title closes it, `askText()` replaces `prompt()` (blocked in the tea-house iframe), `logSheet()`, hold-to-upgrade, error guard (toast + save).
+- VN typewriter (`SET.tw`: 0 instant / 1 normal / 2 fast; off when motion is off) and auto-play (`SET.vnAuto`). First run follows `prefers-reduced-motion`.
+- Local backup: once a minute the previous save is copied to `yedang.prev<n>`; `load()` falls back to it if the main save is unreadable.
+- `ytest`-style checks used this round: all 18 heroines × 6 chats, keyboard/lock/rename/sort/hold-upgrade/welcome buttons, desktop + iPad screenshots.
+
 ## Tests
 - `node src/test/smoke.js http://localhost:PORT` with the repo root served (`python3 -m http.server`): iPhone 393×852, new game → intro → all tabs → pawn → auto + manual battle → **every scene played to the end** → offline 3 h catch-up. Exit code ≠ 0 on page errors / HTTP ≥ 400.
 - Env: `PW=<path to playwright>`, `CHROME=<chromium path>`.

@@ -150,6 +150,51 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 @media (max-height:700px){.cust{height:210px}.cust img{max-height:200px}.u .pic{height:96px}.u .pic img{max-height:96px}}
 @media (min-width:600px){#app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 body.nomo *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+#topx{display:contents}#side{display:none}
+/* ---------- tablet: left nav rail, wider content, centered dialogs ---------- */
+@media (min-width:760px){
+  #app{max-width:1280px;display:grid;grid-template-columns:92px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"hud hud" "nav topx" "nav main";padding-bottom:var(--sab)}
+  #hud{grid-area:hud;padding-left:14px;padding-right:14px}#hud .res{max-width:640px}
+  #topx{grid-area:topx;display:block;padding:2px 10px 0}#goal{margin:8px 0 0}#alerts{padding:6px 0 0}
+  #main{grid-area:main;padding:12px 18px 24px}
+  #nav{grid-area:nav;flex-direction:column;justify-content:flex-start;gap:4px;border-top:0;border-right:1px solid var(--line);padding:10px 6px var(--sab)}
+  #nav button{flex:none;min-height:78px;border-radius:14px;font-size:.8em}#nav button.on{background:#241a36}#nav button i{font-size:28px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+  .tower{max-width:860px;margin:0 auto}.sky{max-width:860px;margin:0 auto 2px;height:96px}
+  .floor{min-height:96px;padding:12px}.fi{width:72px;font-size:36px}.fu{width:108px}.slot{width:40px;height:40px}
+  .party{max-width:640px}
+  .counter{min-height:380px}.cust{height:330px}.cust img{max-height:320px}
+  #main[data-tab=expe] .regions{display:grid;grid-template-columns:1fr 1fr;gap:10px}#main[data-tab=expe] .region{margin:0}
+  #veil{align-items:center;padding:20px}.sheet{max-width:600px;border-radius:18px;border-bottom:1px solid var(--line);max-height:calc(100dvh - 40px)}
+  #vn,#bt{max-width:none}#bt{padding:0 max(0px,calc((100vw - 1060px)/2))}#vn .who{bottom:calc(220px + var(--sab))}#vn .box{left:50%;right:auto;transform:translateX(-50%);width:min(820px,calc(100% - 24px));min-height:190px;font-size:1.08em}
+  #bt{max-width:1060px}.side{gap:12px;padding:6px 14px}.u{max-width:210px}.u .pic{height:170px}.u .pic img{max-height:170px}.bacts{max-width:820px;margin:0 auto;width:100%}.blog{font-size:.95em}
+}
+/* ---------- desktop: right column with tonight's status, party and log ---------- */
+@media (min-width:1000px){
+  #main[data-tab=pawn]{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 14px;align-content:start}
+  #main[data-tab=pawn]>.row,#main[data-tab=pawn]>.queue,#main[data-tab=pawn]>p{grid-column:1/-1}
+  #main[data-tab=pawn]>.card{margin-top:0!important;align-self:start}
+}
+@media (min-width:1100px){
+  #app{grid-template-columns:100px minmax(0,1fr) 340px;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"hud hud hud" "nav main topx" "nav main side"}
+  #topx{padding:4px 14px 0 4px}#side{grid-area:side;display:block;overflow-y:auto;padding:4px 14px 18px 4px}
+  #main{border-right:1px solid var(--line)}
+  .sd{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}.sd h4{margin:0 0 6px;font-size:.84em;color:var(--dim);font-weight:500}
+  .sd .q{display:flex;gap:6px;flex-wrap:wrap}.sd .q img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 10%;border:2px solid #6a4a24}
+  .sd .pm{display:flex;gap:6px}.sd .pm div{flex:1;text-align:center;font-size:.72em}.sd .pm img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 8%;border-radius:10px;background:#0e0a16}.sd .pm img.pet{object-fit:contain}
+  .sd .lg{font-size:.78em;color:#cdbfe0;line-height:1.6;max-height:240px;overflow:hidden}.sd .lg div{border-bottom:1px dashed #2a2040;padding:2px 0}
+  .sd .kv{display:flex;justify-content:space-between;font-size:.82em;padding:2px 0}
+}
+@media (hover:hover){.btn:hover{filter:brightness(1.15)}#nav button:hover{color:var(--ink)}.li:hover,.region:hover,.hcard:hover,.pcard:hover{border-color:#7a6a9a}}
+
+/* polish */
+button,.hcard,.pcard,.floor,.qface{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hcard .cm{position:absolute;top:22px;right:4px;font-size:.8em;filter:drop-shadow(0 1px 2px #000);animation:pop .4s}
+.hcard .hb{position:absolute;top:22px;left:4px;font-size:.68em;color:#ff8fb0;background:#000a;border-radius:6px;padding:0 4px}
+.pcard .lk{position:absolute;top:4px;left:4px;font-size:.7em}
+.u .nm .adv,.u .nm .dis{font-size:.66em;border-radius:4px;padding:0 3px;margin-left:2px;font-weight:700}
+.u .nm .adv{background:#6fdc8c;color:#0c2a14}.u .nm .dis{background:#555;color:#ddd}
+#veil .sheet{transition:transform .12s}
 </style>
 <style>
 /* TitleKit — shared start screen for every game in the Claude_space_0 hub.
@@ -347,9 +392,9 @@ body.nomo *{animation-duration:.01ms!important;transition-duration:.01ms!importa
 <body>
 <div id="app" class="off">
   <div id="hud"><div class="res" id="res"></div><button class="hbtn" id="bMenu" aria-label="菜单">☰</button></div>
-  <div id="goal"></div>
-  <div id="alerts"></div>
+  <div id="topx"><div id="goal"></div><div id="alerts"></div></div>
   <div id="main"></div>
+  <aside id="side"></aside>
   <nav id="nav"></nav>
 </div>
 <div id="veil"></div>
@@ -937,7 +982,8 @@ const store = {
   set(k, v) { try { localStorage.setItem(PREFIX + k, JSON.stringify(v)); } catch (e) { } },
   del(k) { try { localStorage.removeItem(PREFIX + k); } catch (e) { } }
 };
-const SET = Object.assign({ snd: 1, motion: 1, fast: 0, font: 0, autoBattle: 1 }, store.get('set', {}));
+const SET = Object.assign({ snd: 1, motion: 1, fast: 0, font: 0, autoBattle: 1, tw: 1, vnAuto: 0 }, store.get('set', {}));
+if (!store.get('set', null)) { try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) SET.motion = 0; } catch (e) { } }
 const saveSet = () => store.set('set', SET);
 
 /* ---- synthesized sound (Web Audio, no files) ---- */
@@ -981,6 +1027,78 @@ const SFX = {
 };
 function sfx(k) { if (!SET.snd) return; audioInit(); const t = now(); if (sfxLast[k] && t - sfxLast[k] < 45) return; sfxLast[k] = t; try { SFX[k] && SFX[k](); } catch (e) { } }
 document.addEventListener('pointerdown', () => { audioInit(); if (AC && AC.state === 'suspended') AC.resume(); }, { capture: true });
+
+/* ===================== more sound: extra effects + procedural background music ===================== */
+if (SET.mus == null) SET.mus = 1;
+if (SET.musVol == null) SET.musVol = 0.5;
+Object.assign(SFX, {
+  tab() { tone('triangle', 520, 600, 0.05, 0.07); },
+  open() { noise(0.12, 0.05, 'bandpass', 600, 1800, 0.8); tone('sine', 440, 660, 0.1, 0.04); },
+  close() { tone('sine', 600, 420, 0.08, 0.04); },
+  bell() { [1568, 2093].forEach((f, i) => tone('sine', f, f * 0.995, 0.9, 0.06, i * 0.12)); tone('triangle', 3136, 3100, 0.5, 0.02, 0.05); },
+  stamp() { noise(0.06, 0.18, 'lowpass', 900, 200); tone('square', 140, 90, 0.07, 0.06); },
+  blip() { tone('sine', 880, 900, 0.03, 0.025); },
+  deal() { [1047, 1319, 1568, 2093].forEach((f, i) => tone('square', f, f, 0.07, 0.05, i * 0.05)); noise(0.2, 0.05, 'highpass', 5000, 8000, 0.7, 0.05); },
+  grumble() { tone('sawtooth', 160, 110, 0.18, 0.08, 0, 700); tone('sawtooth', 150, 100, 0.22, 0.06, 0.16, 700); },
+  charge() { tone('sawtooth', 60, 180, 0.9, 0.08, 0, 500); noise(0.9, 0.08, 'lowpass', 200, 900, 1); },
+  interrupt() { noise(0.25, 0.25, 'highpass', 3000, 9000, 0.6); [1760, 2637].forEach((f, i) => tone('triangle', f, f * 0.6, 0.25, 0.08, i * 0.03)); },
+  level() { [784, 988, 1175, 1568].forEach((f, i) => tone('triangle', f, f, 0.14, 0.1, i * 0.07)); },
+  evolve() { tone('sine', 300, 1200, 0.7, 0.1); [1047, 1319, 1568, 2093, 2637].forEach((f, i) => tone('triangle', f, f, 0.22, 0.09, 0.55 + i * 0.08)); },
+  fanfare() { [[523, 0], [659, 0.12], [784, 0.24], [1047, 0.36], [784, 0.56], [1047, 0.68]].forEach(([f, d]) => tone('square', f, f, d >= 0.56 ? 0.45 : 0.14, 0.08, d, 2400)); },
+  heart() { [0, 0.18].forEach(d => tone('sine', 90, 60, 0.12, 0.18, d)); tone('sine', 1319, 1568, 0.25, 0.04, 0.3); },
+  unlock() { noise(0.3, 0.1, 'lowpass', 300, 1200, 1); [392, 523, 784].forEach((f, i) => tone('triangle', f, f, 0.2, 0.1, 0.15 + i * 0.09)); },
+  throw() { noise(0.25, 0.08, 'bandpass', 400, 2400, 2); },
+  door() { tone('triangle', 220, 180, 0.12, 0.06); noise(0.1, 0.05, 'lowpass', 800, 300); }
+});
+/* ---- background music: a tiny step sequencer (A minor pentatonic) ---- */
+const MUS = { mode: null, want: 'castle', t: 0, next: 0, step: 0, out: null, fx: null };
+const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
+const PENTA = [57, 60, 62, 64, 67, 69, 72, 74, 76, 79, 81];
+const CHORDS = [[45, 57, 60, 64], [41, 53, 57, 60], [48, 55, 60, 64], [43, 55, 59, 62]];
+function musInit() {
+  if (!AC || MUS.out) return;
+  MUS.out = AC.createGain(); MUS.out.gain.value = 0.0001;
+  const dl = AC.createDelay(1), fb = AC.createGain(), lp = AC.createBiquadFilter();
+  dl.delayTime.value = 0.36; fb.gain.value = 0.32; lp.type = 'lowpass'; lp.frequency.value = 2200;
+  MUS.fx = AC.createGain(); MUS.fx.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(MUS.out); MUS.fx.connect(MUS.out);
+  MUS.out.connect(MASTER);
+}
+function mnote(type, f, at, dur, vol, lp) {
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + Math.min(0.03, dur / 4)); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  let n = o; if (lp) { const fl = AC.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp; o.connect(fl); n = fl; }
+  n.connect(g); g.connect(MUS.fx); o.start(at); o.stop(at + dur + 0.05);
+}
+function mhat(at, vol) { const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = NOISE; f.type = 'highpass'; f.frequency.value = 7000; g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.05); s.connect(f); f.connect(g); g.connect(MUS.out); s.start(at); s.stop(at + 0.07); }
+function mkick(at) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(140, at); o.frequency.exponentialRampToValueAtTime(45, at + 0.15); g.gain.setValueAtTime(0.5, at); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.2); o.connect(g); g.connect(MUS.out); o.start(at); o.stop(at + 0.22); }
+function musStep(at) {
+  const m = MUS.mode, s = MUS.step++, bar = Math.floor(s / 8), ch = CHORDS[bar % 4], beat = s % 8;
+  if (m === 'castle') {
+    if (beat === 0) { mnote('sine', NOTE(ch[0]), at, 3.2, 0.16, 600); mnote('sine', NOTE(ch[2] + 12), at, 2.6, 0.035); if (bar % 2 === 0) mnote('sine', NOTE(ch[3] + 24), at, 2.4, 0.03); }
+    if (beat === 4) mnote('sine', NOTE(ch[1]), at, 1.6, 0.08, 700);
+    if (Math.random() < 0.42) mnote('triangle', NOTE(pick(PENTA) + 12), at, 0.9, 0.05, 3000);
+  } else if (m === 'story') {
+    if (beat === 0) ch.forEach((n, i) => mnote('sine', NOTE(n + (i ? 12 : 0)), at + i * 0.04, 3.6, i ? 0.03 : 0.08, 900));
+    if (beat % 4 === 2 && Math.random() < 0.6) mnote('triangle', NOTE(pick(PENTA) + 12), at, 1.4, 0.035, 2500);
+  } else if (m === 'battle') {
+    if (beat % 2 === 0) mkick(at);
+    mhat(at + 0.11, beat % 2 ? 0.07 : 0.04);
+    mnote('square', NOTE(ch[0] + (beat % 4 === 3 ? 12 : 0)), at, 0.18, 0.05, 520);
+    if (beat === 0 || (beat === 5 && Math.random() < 0.7)) mnote('sawtooth', NOTE(ch[2] + 12), at, 0.5, 0.025, 1600);
+    if (Math.random() < 0.3) mnote('triangle', NOTE(pick(PENTA) + 12), at, 0.25, 0.04, 3200);
+  }
+}
+const MUS_BEAT = { castle: 0.42, story: 0.5, battle: 0.23 };
+function musTick() {
+  if (!AC || !MUS.out) return;
+  const want = SET.snd && SET.mus ? MUS.want : null, tg = want ? 0.0001 + 0.5 * SET.musVol : 0.0001;
+  if (want !== MUS.mode) { MUS.mode = want; MUS.step = 0; MUS.next = AC.currentTime + 0.1; MUS.out.gain.cancelScheduledValues(AC.currentTime); MUS.out.gain.setTargetAtTime(0.0001, AC.currentTime, 0.05); MUS.out.gain.setTargetAtTime(tg, AC.currentTime + 0.25, 0.4); }
+  else MUS.out.gain.setTargetAtTime(tg, AC.currentTime, 0.3);
+  if (!MUS.mode || document.hidden) return;
+  while (MUS.next < AC.currentTime + 0.35) { musStep(MUS.next); MUS.next += MUS_BEAT[MUS.mode]; }
+}
+function music(mode) { MUS.want = mode; }
+setInterval(() => { if (AC) { musInit(); musTick(); } }, 120);
 
 /* ===================== data tables: balance, elements, floors, servants, monsters, companions, regions ===================== */
 const BAL = {
@@ -1359,10 +1477,12 @@ function newState() {
   };
 }
 function slotInfo(n) { const s = store.get(saveKey(n), null); if (!s) return null; return { ch: s.ch, soul: s.res.soul, heroes: Object.keys(s.heroes).length, pets: s.pets.length, at: s.t }; }
-function save() { if (!S) return; S.t = now(); store.set(saveKey(SLOT), S); store.set('slot', SLOT); if (typeof cloudQueue === 'function') cloudQueue(); }
+let prevT = 0;
+function save() { if (!S) return; S.t = now(); if (now() - prevT > 60000) { prevT = now(); const old = store.get(saveKey(SLOT), null); if (old && old.res) store.set('prev' + SLOT, old); } store.set(saveKey(SLOT), S); store.set('slot', SLOT); if (typeof cloudQueue === 'function') cloudQueue(); }
 function useSlot(n) { SLOT = n; store.set('slot', n); }
 function load(n) {
-  const s = store.get(saveKey(n), null); if (!s) return false;
+  let s = store.get(saveKey(n), null);
+  if (!s || !s.res || !s.fl) { const p = store.get('prev' + n, null); if (p && p.res && p.fl) { s = p; setTimeout(() => toast('⚠ 存档读取失败，已用一分钟前的备份恢复'), 800); } else return false; }
   const base = newState();
   for (const k in base) if (!(k in s)) s[k] = base[k];
   FLOORS.forEach(f => { if (!s.fl[f.id]) s.fl[f.id] = { lv: 0, staff: null, serv: 0 }; });
@@ -1425,7 +1545,7 @@ function simulate(dt, offline) {
   if (isFinite(le)) { S.lantMade = (S.lantMade || 0) + dt / le; const n = Math.floor(S.lantMade); if (n > 0) { S.lantMade -= n; const room = Math.max(0, lanternCap() - S.res.lantern); const add = Math.min(n, room); S.res.lantern += add; g.lantern = add; } }
   /* customers */
   if (S.fl.dangpu.lv && storyAllows('cust')) {
-    while (S.pawn.q.length < custMax() && now() >= S.pawn.next) { S.pawn.q.push(makeCustomer()); S.pawn.next = Math.max(S.pawn.next, now() - custEvery() * 1000 * 3) + custEvery() * 1000; g.cust++; }
+    while (S.pawn.q.length < custMax() && now() >= S.pawn.next) { S.pawn.q.push(makeCustomer()); if (!offline) sfx('bell'); S.pawn.next = Math.max(S.pawn.next, now() - custEvery() * 1000 * 3) + custEvery() * 1000; g.cust++; }
     if (S.pawn.q.length >= custMax() && S.pawn.next < now()) S.pawn.next = now() + custEvery() * 1000;
   }
   /* canteen / drill */
@@ -1440,7 +1560,8 @@ function tick() {
   if (!S || !GAME_ON) return;
   const t = now(); const dt = Math.min(5, (t - lastTick) / 1000); lastTick = t;
   if (dt > 0) simulate(dt, false);
-  hudUpdate(); if (TAB === 'castle') castleLive(); if (TAB === 'pawn') pawnLive(); if (TAB === 'expe') expeLive();
+  if (document.hidden) return;
+  hudUpdate(); if (now() - sideT > 2000) { sideT = now(); renderSide(); } if (TAB === 'castle') castleLive(); if (TAB === 'pawn') pawnLive(); if (TAB === 'expe') expeLive();
 }
 function catchUp() {
   const gap = (now() - S.t) / 1000; if (gap < 30) return null;
@@ -1528,15 +1649,16 @@ const TABS = [
   { id: 'castle', n: '城堡', i: '🏰' }, { id: 'pawn', n: '当铺', i: '🏮' }, { id: 'pets', n: '魔物', i: '🐾' },
   { id: 'heroes', n: '伙伴', i: '💃' }, { id: 'expe', n: '出征', i: '⚔️' }
 ];
-function toast(msg) { const t = document.createElement('div'); t.className = 'tst'; t.innerHTML = msg; $('#toast').appendChild(t); setTimeout(() => t.remove(), 2700); while ($('#toast').children.length > 3) $('#toast').firstChild.remove(); }
+const LOG = [];
+function toast(msg) { LOG.unshift([now(), msg]); if (LOG.length > 40) LOG.pop(); const t = document.createElement('div'); t.className = 'tst'; t.innerHTML = msg; $('#toast').appendChild(t); setTimeout(() => t.remove(), 2700); while ($('#toast').children.length > 3) $('#toast').firstChild.remove(); }
 let sheetOnClose = null;
 function sheet(html, onClose) {
-  const v = $('#veil'); v.innerHTML = '<div class="sheet">' + html + '</div>'; v.classList.add('on'); sheetOnClose = onClose || null;
+  const v = $('#veil'); if (!v.classList.contains('on')) sfx('open'); v.innerHTML = '<div class="sheet">' + html + '</div>'; v.classList.add('on'); sheetOnClose = onClose || null;
   v.onclick = e => { if (e.target === v) closeSheet(); };
   $$('.x', v).forEach(b => b.onclick = closeSheet);
   return v.firstChild;
 }
-function closeSheet() { const v = $('#veil'); if (!v.classList.contains('on')) return; v.classList.remove('on'); v.innerHTML = ''; const f = sheetOnClose; sheetOnClose = null; f && f(); }
+function closeSheet() { const v = $('#veil'); if (!v.classList.contains('on')) return; sfx('close'); v.classList.remove('on'); v.innerHTML = ''; const f = sheetOnClose; sheetOnClose = null; f && f(); }
 const sheetOpen = () => $('#veil').classList.contains('on');
 function H(title, icon = '') { return '<h3>' + icon + ' ' + title + '<button class="x" aria-label="关闭">✕</button></h3>'; }
 function elTag(e) { const E = ELEM[e] || ELEM.none; return '<span class="el" style="background:' + E.c + '">' + E.n + '</span>'; }
@@ -1545,7 +1667,7 @@ function canPay(c) { for (const k in c) if ((S.res[k] || 0) < c[k]) return false
 
 function buildShell() {
   $('#nav').innerHTML = TABS.map(t => '<button data-t="' + t.id + '"><i>' + t.i + '</i>' + t.n + '<span class="bd" hidden></span></button>').join('');
-  $$('#nav button').forEach(b => b.onclick = () => { sfx('tap'); go(b.dataset.t); });
+  $$('#nav button').forEach(b => b.onclick = () => { sfx('tab'); go(b.dataset.t); });
   $('#bMenu').onclick = () => { sfx('tap'); openMenu(); };
   $('#goal').onclick = () => { sfx('tap'); goalSheet(); };
   $('#res').innerHTML = '<div class="chip soul"><i>🔥</i><b id="rSoul">0</b><small id="rRate"></small></div><div class="chip"><i>💎</i><b id="rGem">0</b></div><div class="chip"><i>🪔</i><b id="rLan">0</b></div><div class="chip"><i>🧪</i><b id="rPot">0</b></div>';
@@ -1553,7 +1675,7 @@ function buildShell() {
 }
 function go(tab) {
   TAB = tab; $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
-  const m = $('#main'); m.scrollTop = 0; render();
+  const m = $('#main'); m.dataset.tab = tab; m.scrollTop = 0; render();
 }
 function render() {
   if (!S) return;
@@ -1568,11 +1690,34 @@ function hudUpdate(force) {
   $('#rGem').textContent = fmt(S.res.gem); $('#rLan').textContent = fmt(S.res.lantern); $('#rPot').textContent = fmt(S.res.potion);
   /* badges */
   const bd = { pawn: S.pawn.q.length, expe: (S.patrol && now() >= S.patrol.end ? 1 : 0) + (S.raid.pending ? 1 : 0), heroes: S.dungeon.filter(d => now() >= d.next).length, castle: canUpgradeAny() ? '↑' : 0, pets: petsEvolvable() };
+  const todo = S.pawn.q.length + (bd.expe || 0) + bd.heroes; if (!EMBED) document.title = (todo ? '(' + todo + ') ' : '') + BASE_TITLE;
   const sig = JSON.stringify(bd) + goalSig() + alertSig();
   if (sig === hudSig && !force) return; hudSig = sig;
   $$('#nav button').forEach(b => { const n = bd[b.dataset.t], e = b.querySelector('.bd'); e.hidden = !n; e.textContent = n; });
-  renderGoal(); renderAlerts();
+  renderGoal(); renderAlerts(); renderSide();
 }
+const BASE_TITLE = document.title;
+const WIDE = matchMedia('(min-width:1100px)');
+let sideSig = '';
+let sideT = 0;
+function renderSide() {
+  if (!WIDE.matches || !S) return;
+  const q = S.pawn.q, r = prodRate();
+  const pm = S.party.map(m => { if (m.k === 'h') return '<div><img src="' + face(m.id, 'n') + '">' + HEROES[m.id].n + ' ' + heroLv(m.id) + '</div>'; const p = S.pets.find(x => x.uid === m.id); return p ? '<div><img class="pet" src="' + petImg(p.sp, p.evo) + '">' + petName(p) + ' ' + p.lv + '</div>' : ''; }).join('');
+  const html =
+    '<div class="sd"><h4>今夜</h4><div class="kv"><span>🔥 魂火</span><b>+' + fmtRate(r.soul) + '/秒</b></div><div class="kv"><span>💎 魔晶</span><b>+' + (r.gem * 3600).toFixed(1) + '/小时</b></div>' +
+    '<div class="kv"><span>🏮 门口排队</span><b>' + q.length + ' / ' + custMax() + '</b></div>' + (q.length ? '<div class="q" style="margin:4px 0">' + q.map(x => '<img src="' + face(x.face, 'n') + '" title="' + esc(x.name) + '">').join('') + '</div>' : '') +
+    '<div class="kv"><span>🧭 巡猎</span><b data-sd="pt"></b></div>' +
+    '<div class="kv"><span>⚔ 勇者</span><b data-sd="rd"></b></div>' +
+    '<div class="kv"><span>⛓ 地牢</span><b>' + S.dungeon.length + ' 人</b></div></div>' +
+    '<div class="sd"><h4>出战队伍</h4><div class="pm">' + pm + '</div></div>' +
+    '<div class="sd"><h4>最近</h4><div class="lg">' + (LOG.length ? LOG.slice(0, 14).map(([t, m]) => '<div>' + m + '</div>').join('') : '<span class="dim">还没有动静。</span>') + '</div></div>';
+  if (html !== sideSig) { sideSig = html; $('#side').innerHTML = html; }
+  const pt = $('[data-sd="pt"]'), rd = $('[data-sd="rd"]');
+  if (pt) pt.textContent = S.patrol ? (now() >= S.patrol.end ? '回来了' : fmtDur((S.patrol.end - now()) / 1000)) : '空闲';
+  if (rd) rd.textContent = S.raid.pending ? '在城门外！' : S.story.flags.raidsOn ? fmtDur((S.raid.next - now()) / 1000) + '后' : '还没来';
+}
+WIDE.addEventListener && WIDE.addEventListener('change', () => { hudSig = ''; hudUpdate(true); });
 function canUpgradeAny() { return FLOORS.some(f => S.ch >= f.ch && S.fl[f.id].lv < floorMaxLv() && S.res.soul >= upCost(f.id) && (f.id !== 'qindian' || S.story.flags.qindian)); }
 function alertSig() { return [!!S.raid.pending, S.patrol && now() >= S.patrol.end, S.dungeon.filter(d => now() >= d.next).length].join(); }
 function renderAlerts() {
@@ -1598,6 +1743,7 @@ function resSheet() {
 function openMenu() {
   sheet(H('菜单', '☰') + '<div class="opts">' +
     '<button class="li" id="mStory"><span style="font-size:24px">📜</span><div class="grow"><b>回忆录</b><div class="small dim">重读看过的剧情</div></div></button>' +
+    '<button class="li" id="mLog"><span style="font-size:24px">🕯</span><div class="grow"><b>最近动态</b><div class="small dim">刚才发生的事：客人、战斗、收获</div></div></button>' +
     '<button class="li" id="mServ"><span style="font-size:24px">🧹</span><div class="grow"><b>仆从</b><div class="small dim">雇佣并安排到各层</div></div></button>' +
     '<button class="li" id="mCloud"><span style="font-size:24px">☁️</span><div class="grow"><b>云存档</b><div class="small dim">' + esc(cloudStatus()) + '</div></div></button>' +
     '<button class="li" id="mSet"><span style="font-size:24px">⚙️</span><div class="grow"><b>设置</b><div class="small dim">声音、动画、战斗速度、字号</div></div></button>' +
@@ -1606,6 +1752,7 @@ function openMenu() {
     '</div><p class="small dim" style="text-align:center">' + (S ? '存档位 ' + SLOT + ' · 第 ' + S.ch + ' 章 · 上次保存 ' + new Date(S.t).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) : '') + '</p>');
   $('#mStory').onclick = () => memoirSheet();
   $('#mServ').onclick = () => servantSheet();
+  $('#mLog').onclick = () => logSheet();
   $('#mSet').onclick = () => settingsSheet();
   $('#mCloud').onclick = () => cloudSheet();
   $('#mTitle').onclick = () => { save(); closeSheet(); toTitle(); };
@@ -1613,10 +1760,14 @@ function openMenu() {
 }
 function settingsSheet() {
   const row = (k, n, sub) => '<div class="li" data-k="' + k + '"><div class="grow"><b>' + n + '</b><div class="small dim">' + sub + '</div></div><button class="btn sm ' + (SET[k] ? 'ok' : '') + '">' + (SET[k] ? '开' : '关') + '</button></div>';
-  sheet(H('设置', '⚙️') + '<div class="opts">' + row('snd', '音效', '合成音效，没有音频文件') + row('motion', '动画', '关掉后界面不做动画，战斗伤害数字照常显示') + row('fast', '战斗加速', '战斗动作间隔减半') +
+  sheet(H('设置', '⚙️') + '<div class="opts">' + row('snd', '音效', '合成音效，没有音频文件') + row('mus', '背景音乐', '程序生成的夜曲：城里安静、战斗激烈、剧情柔和') +
+    '<div class="li" data-v="1"><div class="grow"><b>音乐音量</b></div>' + [[0.25, '小'], [0.5, '中'], [0.85, '大']].map(([v, n]) => '<button class="btn sm ' + (Math.abs(SET.musVol - v) < 0.01 ? 'ok' : '') + '" data-mv="' + v + '">' + n + '</button>').join('') + '</div>' + row('motion', '动画', '关掉后界面不做动画，战斗伤害数字照常显示') + row('fast', '战斗加速', '战斗动作间隔减半') +
+    '<div class="li" data-tw="1"><div class="grow"><b>对话文字</b></div>' + ['瞬间', '逐字', '快速'].map((n, i) => '<button class="btn sm ' + (SET.tw === i ? 'ok' : '') + '" data-twv="' + i + '">' + n + '</button>').join('') + '</div>' +
     '<div class="li" data-f="1"><div class="grow"><b>字号</b></div>' + ['标准', '大', '特大'].map((n, i) => '<button class="btn sm ' + (SET.font === i ? 'ok' : '') + '" data-v="' + i + '">' + n + '</button>').join('') + '</div></div>');
   $$('.li[data-k]').forEach(li => li.querySelector('button').onclick = () => { const k = li.dataset.k; SET[k] = SET[k] ? 0 : 1; saveSet(); applySet(); settingsSheet(); });
   $$('.li[data-f] button').forEach(b => b.onclick = () => { SET.font = +b.dataset.v; saveSet(); applySet(); settingsSheet(); });
+  $$('[data-twv]').forEach(b => b.onclick = () => { SET.tw = +b.dataset.twv; saveSet(); settingsSheet(); });
+  $$('[data-mv]').forEach(b => b.onclick = () => { SET.musVol = +b.dataset.mv; saveSet(); settingsSheet(); });
 }
 function applySet() { document.body.classList.toggle('nomo', !SET.motion); document.body.classList.toggle('f1', SET.font === 1); document.body.classList.toggle('f2', SET.font === 2); }
 
@@ -1648,15 +1799,19 @@ function floorHtml(F) {
     '<div class="fb"><div class="fn">' + F.n + (st ? ' <small>· ' + HEROES[st].n + ' 驻场 +' + Math.round(staffBonus(F.id) * 100) + '%</small>' : '') + '</div>' +
     '<div class="fp" data-p="' + F.id + '">' + (locked ? (S.ch < F.ch ? '第 ' + F.ch + ' 章解锁' : '封印中') : floorProdText(F.id)) + '</div><div class="fx">' + x + '</div></div>' +
     '<div class="fu">' + (locked ? '<span class="small dim" style="text-align:center">🔒</span>' :
-      '<button class="btn ' + (can ? 'pri' : 'no') + '" data-up="' + F.id + '">' + (max ? '已满级<small>章节推进后提升</small>' : (f.lv ? '升级' : '建造') + '<small>🔥' + fmt(cost) + '</small>') + '</button>') +
+      '<button class="btn ' + (can ? 'pri' : 'no') + '" data-up="' + F.id + '">' + (max ? '已满级<small>章节推进后提升</small>' : (f.lv ? '升级' : '建造') + '<small data-ut="' + F.id + '">' + upTxt(F.id) + '</small>') + '</button>') +
     '</div></div>';
+}
+function upTxt(id) {
+  const c = upCost(id), need = c - S.res.soul, r = prodRate().soul;
+  return '🔥' + fmt(c) + (need > 0 && r > 0 ? ' · ' + fmtDur(need / r) : '');
 }
 function renderCastle() {
   const cracked = S.story.flags.crack;
   $('#main').innerHTML = '<div class="sky ' + (cracked ? 'cracked' : '') + '"><div class="moon"></div><div class="crack"></div><div class="spire serif">魔 王 城</div></div>' +
     '<div class="tower">' + FLOORS.filter((F, i) => S.ch >= F.ch && (F.id !== 'qindian' || S.story.flags.qindian) || FLOORS.findIndex(G => S.ch < G.ch || (G.id === 'qindian' && !S.story.flags.qindian)) === i).map(floorHtml).join('') + '</div>' +
     '<div class="sec">仆从</div><div class="card row"><div class="grow small">共雇了 ' + S.servHired + ' 名仆从，每名让所在楼层效率 +15%。每层能放的仆从随楼层等级增加。</div><button class="btn" id="bServ">🧹 管理</button></div>';
-  $$('[data-up]').forEach(b => b.onclick = () => upgradeFloor(b.dataset.up));
+  $$('[data-up]').forEach(b => { b.onclick = () => upgradeFloor(b.dataset.up); b.title = '长按可以连续升级'; });
   $$('[data-staff]').forEach(b => b.onclick = () => staffSheet(b.dataset.staff));
   $$('[data-sv]').forEach(b => b.onclick = () => servantSheet(b.dataset.sv));
   $('#bServ').onclick = () => servantSheet();
@@ -1664,14 +1819,14 @@ function renderCastle() {
 let popAcc = 0;
 function castleLive() {
   FLOORS.forEach(F => { const e = $('[data-p="' + F.id + '"]'); if (e && S.fl[F.id].lv && !(S.ch < F.ch)) { const t = floorProdText(F.id); if (e.textContent !== t) e.textContent = t; } });
-  $$('[data-up]').forEach(b => { const id = b.dataset.up, max = S.fl[id].lv >= floorMaxLv(); const can = !max && S.res.soul >= upCost(id); b.classList.toggle('pri', can); b.classList.toggle('no', !can); });
+  $$('[data-up]').forEach(b => { const id = b.dataset.up, max = S.fl[id].lv >= floorMaxLv(); const can = !max && S.res.soul >= upCost(id); b.classList.toggle('pri', can); b.classList.toggle('no', !can); const u = b.querySelector('[data-ut]'); if (u) { const t = upTxt(id); if (u.textContent !== t) u.textContent = t; } });
   popAcc += 0.25; if (popAcc >= 2.2 && SET.motion) { popAcc = 0; const fe = $('[data-f="hunhuo"] .fi'); if (fe && S.fl.hunhuo.lv) { const p = document.createElement('div'); p.className = 'pop'; p.textContent = '+' + fmt(prodRate().soul * 2.2); p.style.left = '8px'; p.style.top = '6px'; fe.appendChild(p); setTimeout(() => p.remove(), 1200); } }
 }
 function upgradeFloor(id) {
   const F = FL[id], f = S.fl[id];
   if (f.lv >= floorMaxLv()) return toast('已经到当前章节的上限（Lv' + floorMaxLv() + '），推进主线后可以继续升级');
   const c = upCost(id); if (S.res.soul < c) return toast('魂火不够：还差 ' + fmt(c - S.res.soul));
-  S.res.soul -= c; f.lv++; sfx('up'); toast(F.icon + ' ' + F.n + (f.lv === 1 ? ' 建好了！' : ' 升到 Lv' + f.lv));
+  S.res.soul -= c; f.lv++; sfx(f.lv === 1 ? 'unlock' : 'up'); toast(F.icon + ' ' + F.n + (f.lv === 1 ? ' 建好了！' : ' 升到 Lv' + f.lv));
   if (id === 'dilao' || id === 'denglong') S.story.flags['built_' + id] = 1;
   save(); storyCheck(); render();
 }
@@ -1759,7 +1914,7 @@ function renderPawn() {
     if (c.clues.length >= 3) return; if (c.pat <= 1) return toast('客人已经不耐烦了，再看就要走了');
     const K = CLUE_KINDS[c.clues.length], good = Math.random() < PGOOD[I.g]; c.clues.push({ k: K.k, good, t: pick(good ? K.good : K.bad) }); c.pat--; sfx('page'); save(); renderPawn();
   };
-  $('#pNo').onclick = () => { sfx('tap'); q.shift(); S.stats.customers++; save(); renderPawn(); };
+  $('#pNo').onclick = () => { sfx('door'); q.shift(); S.stats.customers++; save(); renderPawn(); };
   $$('[data-o]').forEach(b => b.onclick = () => offer(c, OFFERS[+b.dataset.o].m));
   pawnLive();
 }
@@ -1767,7 +1922,7 @@ function offer(c, m) {
   const I = c.item, price = Math.round(I.V * m);
   if (S.res.soul < price) return toast('魂火不够付这个价');
   if (price < c.min) {
-    c.pat--; c.tries++; sfx('fail');
+    c.pat--; c.tries++; sfx('grumble');
     if (c.pat <= 0) { S.pawn.q.shift(); S.stats.customers++; toast(c.name + ' 生气地走了'); save(); return renderPawn(); }
     c.msg = pick(['这也太低了吧！', '你在开玩笑吗？', '再加点，再加点。', '我可是诚心来的……']); save(); return renderPawn();
   }
@@ -1779,7 +1934,7 @@ function offer(c, m) {
     msg = '🥚 蛋孵出来了：<b>' + SPECIES[sp].n + '</b>！' + (p ? '' : '（魔物栏满了，送去了夜市）');
     if (!p) addRes('soul', sell);
   } else { addRes('soul', sell); S.pawn.profit += sell - price; msg = I.icon + ' ' + I.n + ' 是<b style="color:' + GRADES[I.g].c + '">' + GRADES[I.g].n + '</b>，转手卖了 🔥' + fmt(sell) + '（' + (sell - price >= 0 ? '赚 ' : '亏 ') + fmt(Math.abs(sell - price)) + '）'; }
-  sfx(sell >= price ? 'coin' : 'fail'); toast(msg);
+  sfx(sell >= price ? 'deal' : 'fail'); toast(msg);
   S.pawn.since = (S.pawn.since || 0) + 1;
   save(); storyCheck(); renderPawn();
 }
@@ -1878,17 +2033,25 @@ function partyHtml() {
 }
 function bindParty() { $$('[data-ph]').forEach(b => b.onclick = () => heroSheet(b.dataset.ph)); $$('[data-pp]').forEach(b => b.onclick = () => petSheet(+b.dataset.pp)); }
 let petSort = 'lv';
+const PET_SORT = { lv: '等级', sp: '种类', pw: '战力', el: '属性' };
+function petPower(p) { const s = petStats(p); return Math.round(s.hp / 4 + s.atk * 2 + s.def * 1.5 + s.spd); }
+function matchupTxt(e) {
+  const K = Object.keys(ELEM).filter(k => k !== 'none'), up = K.filter(k => elemMul(e, k) > 1), dn = K.filter(k => elemMul(k, e) > 1);
+  return up.length || dn.length ? '<div class="small" style="margin-top:4px">' + (up.length ? '克制 ' + up.map(elTag).join(' ') : '') + (dn.length ? '　怕 ' + dn.map(elTag).join(' ') : '') + '</div>' : '<div class="small dim" style="margin-top:4px">无属性：不克制也不怕谁</div>';
+}
 function renderPets() {
-  const L = S.pets.slice().sort((a, b) => petSort === 'lv' ? b.lv - a.lv : a.sp.localeCompare(b.sp) || b.lv - a.lv);
+  const L = S.pets.slice().sort((a, b) => petSort === 'lv' ? b.lv - a.lv : petSort === 'pw' ? petPower(b) - petPower(a) : petSort === 'el' ? SPECIES[a.sp].e.localeCompare(SPECIES[b.sp].e) || b.lv - a.lv : a.sp.localeCompare(b.sp) || b.lv - a.lv);
   let h = '<div class="sec">出战队伍（伙伴和魔物混编，最多 ' + BAL.partyMax + ' 位）</div>' + partyHtml() +
-    '<div class="sec">魔物 ' + S.pets.length + ' / ' + BAL.petMax + '<button class="btn sm" id="pSort" style="margin-left:auto">按' + (petSort === 'lv' ? '等级' : '种类') + '</button></div>';
+    '<div class="sec">魔物 ' + S.pets.length + ' / ' + BAL.petMax + '<button class="btn sm" id="pSort" style="margin-left:auto">按' + PET_SORT[petSort] + ' ⇅</button></div>';
   if (!S.pets.length) h += '<div class="card small dim" style="text-align:center;padding:24px">还没有魔物。<br>去「出征」把野生魔物打到残血，再丢一个契约灯笼 🪔 就能收服。<br>当铺偶尔也会收到魔物蛋。</div>';
-  else h += '<div class="grid">' + L.map(p => '<div class="pcard" data-p="' + p.uid + '">' + (inParty('p', p.uid) ? '<span class="pt">出战</span>' : '') + '<img src="' + petImg(p.sp, p.evo) + '"><div class="nm">' + elTag(SPECIES[p.sp].e) + ' ' + petName(p) + '</div><div class="lv">Lv' + p.lv + (canEvolve(p) ? ' <span class="gold">可进化</span>' : '') + '</div></div>').join('') + '</div>';
+  else h += '<div class="grid">' + L.map(p => '<div class="pcard" data-p="' + p.uid + '">' + (inParty('p', p.uid) ? '<span class="pt">出战</span>' : '') + (p.lock ? '<span class="lk">🔒</span>' : '') + '<img src="' + petImg(p.sp, p.evo) + '"><div class="nm">' + elTag(SPECIES[p.sp].e) + ' ' + petName(p) + '</div><div class="lv">Lv' + p.lv + (canEvolve(p) ? ' <span class="gold">可进化</span>' : '') + '</div></div>').join('') + '</div>';
   h += '<div class="sec">图鉴 ' + Object.keys(SPECIES).filter(k => S.story.flags['dex_' + k]).length + ' / ' + Object.keys(SPECIES).length + '</div><div class="grid" style="grid-template-columns:repeat(6,1fr)">' +
-    Object.keys(SPECIES).map(k => '<div class="pcard" style="padding:2px" title="' + SPECIES[k].n + '"><img src="' + petImg(k, 0) + '" style="' + (S.story.flags['dex_' + k] ? '' : 'filter:brightness(0) opacity(.4)') + '"></div>').join('') + '</div>';
+    Object.keys(SPECIES).map(k => '<div class="pcard" data-dx="' + k + '" style="padding:2px" title="' + SPECIES[k].n + '"><img src="' + petImg(k, 0) + '" style="' + (S.story.flags['dex_' + k] ? '' : 'filter:brightness(0) opacity(.4)') + '"></div>').join('') + '</div>';
   $('#main').innerHTML = h; bindParty();
   $$('[data-p]').forEach(b => b.onclick = () => petSheet(+b.dataset.p));
-  $('#pSort').onclick = () => { petSort = petSort === 'lv' ? 'sp' : 'lv'; renderPets(); };
+  $('#pSort').onclick = () => { const k = Object.keys(PET_SORT); petSort = k[(k.indexOf(petSort) + 1) % k.length]; sfx('tap'); renderPets(); };
+  $$('[data-dx]').forEach(b => b.onclick = () => { const k = b.dataset.dx, Sp = SPECIES[k], rs = REGIONS.filter(r => r.foes.includes(k)).map(r => r.n);
+    toast(S.story.flags['dex_' + k] ? elTag(Sp.e) + ' <b>' + Sp.n + '</b> · ' + (rs.length ? '出没：' + rs.join('、') : '只在当铺的蛋里见过') : '？？？ · ' + (rs.length ? '传闻出没于「' + rs[0] + '」' : '也许会从当铺的蛋里孵出来')); });
 }
 function petSheet(uid) {
   const p = S.pets.find(x => x.uid === uid); if (!p) return;
@@ -1897,17 +2060,19 @@ function petSheet(uid) {
   sheet(H(petName(p), elTag(Sp.e)) +
     '<div class="row"><img src="' + petImg(p.sp, p.evo) + '" style="width:120px;height:120px"><div class="grow small">' +
     '<div>Lv <b>' + p.lv + '</b> / ' + lvCap() + '</div><div class="bar"><i style="width:' + Math.round(p.xp / xpNeed(p.lv) * 100) + '%"></i></div>' +
-    '<div style="margin-top:6px">生命 ' + st.hp + ' · 攻击 ' + st.atk + '<br>防御 ' + st.def + ' · 速度 ' + st.spd + '</div><div class="dim" style="margin-top:4px">' + Sp.d + '</div></div></div>' +
+    '<div style="margin-top:6px">生命 ' + st.hp + ' · 攻击 ' + st.atk + '<br>防御 ' + st.def + ' · 速度 ' + st.spd + '</div><div class="dim" style="margin-top:4px">' + Sp.d + '</div>' + matchupTxt(Sp.e) + '</div></div>' +
     '<div class="card" style="margin-top:8px"><b>' + K.n + '</b> <span class="small dim">冷却 ' + K.cd + ' 回合</span><div class="small">' + K.d + '</div></div>' +
     '<div class="opts"><button class="btn ' + (ip ? 'red' : 'ok') + '" id="pParty">' + (ip ? '下阵' : '上阵') + '</button>' + ev +
-    '<div class="row"><button class="btn sm grow" id="pName">✎ 起名</button><button class="btn sm red grow" id="pFree">放生<small>得 🔥' + fmt(p.lv * 20 * (p.evo + 1)) + '</small></button></div></div>');
+    '<div class="row"><button class="btn sm grow" id="pName">✎ 起名</button><button class="btn sm grow ' + (p.lock ? 'ok' : '') + '" id="pLock">' + (p.lock ? '🔒 已锁定' : '🔓 锁定') + '</button><button class="btn sm red grow" id="pFree">放生<small>得 🔥' + fmt(p.lv * 20 * (p.evo + 1)) + '</small></button></div></div>');
   $('#pParty').onclick = () => { if (partyToggle('p', uid)) { sfx('tap'); save(); petSheet(uid); render(); } };
   if ($('#pEvo')) $('#pEvo').onclick = () => {
     if (!canEvolve(p)) return toast('要先升到 Lv' + EVO_LV[p.evo]); if (!spend({ gem: EVO_GEM[p.evo] })) return toast('魔晶不够：需要 ' + EVO_GEM[p.evo]);
-    p.evo++; sfx('catch'); toast('✨ 进化成了「' + Sp.evo[p.evo] + '」！'); save(); petSheet(uid); render();
+    p.evo++; sfx('evolve'); toast('✨ 进化成了「' + Sp.evo[p.evo] + '」！'); save(); petSheet(uid); render();
   };
-  $('#pName').onclick = () => { const n = prompt('给它起个名字（最多 6 个字）', petName(p)); if (n != null) { p.nick = n.trim().slice(0, 6) || undefined; save(); petSheet(uid); render(); } };
+  $('#pName').onclick = async () => { const n = await askText('给它起个名字', petName(p), 6); if (n != null) { p.nick = n || undefined; save(); render(); } petSheet(uid); };
+  $('#pLock').onclick = () => { p.lock = p.lock ? undefined : 1; sfx('tap'); save(); petSheet(uid); render(); };
   let arm = 0; $('#pFree').onclick = e => {
+    if (p.lock) return toast('它被锁定了，先解锁才能放生');
     if (ip && S.party.length <= 1) return toast('它是队里唯一的一位');
     if (!arm) { arm = 1; e.currentTarget.innerHTML = '再点一次确认'; return; }
     S.party = S.party.filter(x => !(x.k === 'p' && x.id === uid)); S.pets = S.pets.filter(x => x.uid !== uid); addRes('soul', p.lv * 20 * (p.evo + 1)); sfx('coin'); save(); closeSheet(); render();
@@ -1926,23 +2091,27 @@ function recruit(hid, silent) {
   S.heroes[hid] = { lv, xp: 0, bond: S.dungeon.find(d => d.id === hid)?.good || 0, sl: 1 };
   S.dungeon = S.dungeon.filter(d => d.id !== hid);
   if (S.party.length < BAL.partyMax) S.party.push({ k: 'h', id: hid });
-  if (!silent) { sfx('win'); toast('💃 <b>' + HEROES[hid].n + '</b> 成为了伙伴！'); }
+  if (!silent) { sfx('fanfare'); toast('💃 <b>' + HEROES[hid].n + '</b> 成为了伙伴！'); }
   storyCheck();
 }
 function imprison(hid) { if (S.heroes[hid] || S.dungeon.some(d => d.id === hid)) return; S.dungeon.push({ id: hid, p: 0, good: 0, next: now() }); }
 function persuadeCd() { return 15 * 60 / (1 + 0.12 * Math.max(0, S.fl.dilao.lv - 1)) / (1 + staffBonus('dilao')); }
+let heroSort = 'df';
+const HERO_SORT = { df: '默认', lv: '等级', bd: '羁绊', ch: '可聊天' };
 function renderHeroes() {
-  const own = HERO_ORDER.filter(id => S.heroes[id]), not = HERO_ORDER.filter(id => !S.heroes[id] && !S.dungeon.some(d => d.id === id));
+  const hk = { lv: id => -S.heroes[id].lv, bd: id => -(S.heroes[id].bond || 0), ch: id => now() >= (S.heroes[id].chat || 0) ? 0 : 1 }[heroSort];
+  const own = HERO_ORDER.filter(id => S.heroes[id]).sort((a, b) => hk ? hk(a) - hk(b) || HERO_ORDER.indexOf(a) - HERO_ORDER.indexOf(b) : 0), not = HERO_ORDER.filter(id => !S.heroes[id] && !S.dungeon.some(d => d.id === id));
   let h = '<div class="sec">出战队伍</div>' + partyHtml();
   if (S.dungeon.length) {
     h += '<div class="sec">⛓ 地牢</div><div class="opts">' + S.dungeon.map(d => { const rd = now() >= d.next;
       return '<div class="li"><img src="' + face(d.id, rd ? 'n' : 's') + '"><div class="grow"><b>' + HEROES[d.id].n + '</b> <span class="small dim">' + HEROES[d.id].t + '</span><div class="small">劝降 ' + d.p + ' / 3' + (rd ? '' : ' · ' + fmtDur((d.next - now()) / 1000) + '后可再去') + '</div></div><button class="btn ' + (rd ? 'pri' : 'no') + '" data-dg="' + d.id + '">去见她</button></div>'; }).join('') + '</div>';
   }
-  h += '<div class="sec">伙伴 ' + own.length + ' / ' + HERO_ORDER.length + '</div><div class="grid">' +
-    own.map(id => '<div class="hcard" data-h="' + id + '"><img src="' + face(id, 'n') + '"><span class="lv">Lv' + heroLv(id) + '</span>' + (inParty('h', id) ? '<span class="pt">出战</span>' : '') + '<div class="nm">' + elTag(HEROES[id].e) + HEROES[id].n + '</div></div>').join('') +
+  h += '<div class="sec">伙伴 ' + own.length + ' / ' + HERO_ORDER.length + '<button class="btn sm" id="hSort" style="margin-left:auto">按' + HERO_SORT[heroSort] + ' ⇅</button></div><div class="grid">' +
+    own.map(id => '<div class="hcard" data-h="' + id + '"><img src="' + face(id, 'n') + '"><span class="lv">Lv' + heroLv(id) + '</span>' + (inParty('h', id) ? '<span class="pt">出战</span>' : '') + (now() >= (S.heroes[id].chat || 0) ? '<span class="cm" title="可以聊天">💬</span>' : '') + (S.heroes[id].bond ? '<span class="hb">♥' + S.heroes[id].bond + '</span>' : '') + '<div class="nm">' + elTag(HEROES[id].e) + HEROES[id].n + '</div></div>').join('') +
     not.map(id => '<div class="hcard lock" data-lk="' + id + '"><img src="' + face(id, 'n') + '"><div class="nm">？？？</div></div>').join('') + '</div>';
   $('#main').innerHTML = h; bindParty();
   $$('[data-h]').forEach(b => b.onclick = () => heroSheet(b.dataset.h));
+  $('#hSort').onclick = () => { const k = Object.keys(HERO_SORT); heroSort = k[(k.indexOf(heroSort) + 1) % k.length]; sfx('tap'); renderHeroes(); };
   $$('[data-lk]').forEach(b => b.onclick = () => { const r = HEROES[b.dataset.lk].route; toast({ pawn: '也许哪天她会来当铺', boss: '听说她在「' + (RG[r.r] || {}).n + '」', raid: '也许会跟着勇者来', story: '主线推进后会遇见', start: '' }[r.k] || '还没遇见'); });
   $$('[data-dg]').forEach(b => b.onclick = () => visitDungeon(b.dataset.dg));
 }
@@ -1966,6 +2135,10 @@ const CHAT = {
   yingkui: ['围巾我又织长了一点！', '樱饼要配热茶，这是常识！', '神社的鸟居修好了，下次一起去吧。'],
   yanli: ['姐姐还是那么爱操心。', '天界的日出是金色的，这里的是红色的。我更喜欢红色。', '下次比试，我不会让你的。']
 };
+function bondHint(id) {
+  const b = S.heroes[id].bond || 0, nx = [3, 6, 9].find(l => b < l && SCENES['bond_' + id + '_' + l]);
+  return '<div class="small ' + (nx ? 'gold' : 'dim') + '" style="margin-top:2px">' + (nx ? '♥' + nx + ' 时，她有话想单独对你说' : '她的心事你都听过了') + '</div>';
+}
 function heroSheet(id) {
   const Hh = HEROES[id], h = S.heroes[id], st = heroStats(id), K = SKILLS[Hh.sk], ip = inParty('h', id);
   const sl = h.sl || 1, nextGem = SL_GEM[sl] || 0, chatOk = now() >= (h.chat || 0);
@@ -1974,23 +2147,19 @@ function heroSheet(id) {
     '<div class="row" style="align-items:flex-start"><img src="' + heroFull(id) + '" style="width:42%;max-height:300px;object-fit:contain;object-position:50% 0;filter:drop-shadow(0 6px 12px #000)">' +
     '<div class="grow small"><div>Lv <b>' + h.lv + '</b> / ' + lvCap() + ' · ' + Hh.role + '</div><div class="bar"><i style="width:' + Math.round(h.xp / xpNeed(h.lv) * 100) + '%"></i></div>' +
     '<div style="margin-top:6px">生命 ' + st.hp + ' · 攻击 ' + st.atk + '<br>防御 ' + st.def + ' · 速度 ' + st.spd + '</div>' +
-    '<div style="margin-top:6px">羁绊 <span class="gold">' + '♥'.repeat(Math.min(10, h.bond || 0)) + '</span><span class="dim">' + '♡'.repeat(Math.max(0, 10 - (h.bond || 0))) + '</span></div>' +
+    '<div style="margin-top:6px">羁绊 <span class="gold">' + '♥'.repeat(Math.min(10, h.bond || 0)) + '</span><span class="dim">' + '♡'.repeat(Math.max(0, 10 - (h.bond || 0))) + '</span></div>' + bondHint(id) + matchupTxt(Hh.e) +
     '<div class="dim" style="margin-top:6px">' + Hh.bio + '</div><div style="margin-top:4px">喜欢：' + Hh.like + '</div>' +
     '<div style="margin-top:4px">专长：<span class="gold">' + job.icon + job.n + ' +' + Math.round(Hh.job[1] * 100) + '%</span></div></div></div>' +
     '<div class="card" style="margin-top:8px"><b>' + K.n + '</b> <span class="small dim">Lv' + sl + ' · 冷却 ' + K.cd + ' 回合 · 威力 +' + (sl - 1) * 12 + '%</span><div class="small">' + K.d + '</div></div>' +
     '<div class="opts"><button class="btn ' + (ip ? 'red' : 'ok') + '" id="hParty">' + (ip ? '下阵' : '上阵') + '</button>' +
     (sl < 5 ? '<button class="btn ' + (S.res.gem >= nextGem ? 'pri' : 'no') + '" id="hSl">📖 修习技能 → Lv' + (sl + 1) + '<small>💎' + nextGem + '</small></button>' : '<span class="small gold" style="text-align:center">技能已修满</span>') +
-    '<button class="btn ' + (chatOk ? '' : 'no') + '" id="hChat">💬 聊聊天' + (chatOk ? '<small>羁绊 +1</small>' : '<small>' + fmtDur(((h.chat || 0) - now()) / 1000) + '后</small>') + '</button></div>');
+    '<button class="btn ' + (chatOk ? '' : 'no') + '" id="hChat">💬 聊聊天' + (chatOk ? '<small>羁绊 +1 · 也许会聊到心事</small>' : '<small>' + fmtDur(((h.chat || 0) - now()) / 1000) + '后</small>') + '</button></div>');
   $('#hParty').onclick = () => { if (partyToggle('h', id)) { sfx('tap'); save(); heroSheet(id); render(); } };
   if ($('#hSl')) $('#hSl').onclick = () => { if (!spend({ gem: nextGem })) return toast('魔晶不够：需要 ' + nextGem); h.sl = sl + 1; sfx('up'); save(); heroSheet(id); };
   $('#hChat').onclick = async () => {
-    if (!chatOk) return toast('她现在在忙，过一会儿再来');
-    closeSheet(); h.chat = now() + 25 * 60 * 1000;
-    const lines = CHAT[id] || ['……'];
-    const before = h.bond || 0; h.bond = Math.min(10, before + 1);
-    const bs = SCENES['bond_' + id + '_' + h.bond] ? 'bond_' + id + '_' + h.bond : null;
-    if (bs) await playScene(bs); else await playLines([[id, 'h', pick(lines)]]);
-    if (h.bond > before) toast('♥ 和' + Hh.n + '的羁绊加深了（' + h.bond + '/10）');
+    if (!chatOk) return toast('她现在在忙，' + fmtDur(((h.chat || 0) - now()) / 1000) + '后再来');
+    closeSheet(); const g = await heroChat(id);
+    if (g > 0) { sfx('heart'); toast('♥ 和' + Hh.n + '的羁绊加深了（' + h.bond + '/10）'); } else toast(Hh.n + ' 好像不太满意你的回答……');
     save(); render();
   };
 }
@@ -2015,7 +2184,7 @@ function renderExpe() {
   else if (S.story.flags.raidsOn) h += '<div class="small dim" style="margin:2px 4px 6px">下一支勇者小队大约 ' + fmtDur((S.raid.next - now()) / 1000) + '后到 · 守城战绩 ' + S.raid.won + ' 胜 ' + S.raid.lost + ' 负</div>';
   h += '<div class="sec">巡猎（挂机）</div>' + patrolHtml();
   h += '<div class="sec">出征</div>' + partyHtml();
-  h += '<div style="margin-top:8px">' + REGIONS.map(r => {
+  h += '<div class="regions" style="margin-top:8px">' + REGIONS.map(r => {
     const op = regOpen(r), c = regClear(r.id);
     return '<div class="region ' + (op ? '' : 'lock') + '" data-r="' + r.id + '" style="background:linear-gradient(120deg,' + r.bg[1] + ',' + r.bg[0] + ')"><div class="rn serif">' + r.n + '</div>' +
       '<div class="small dim">' + (op ? r.desc : (r.id === 'rift2' ? '主线推进后开启' : '第 ' + r.ch + ' 章开启')) + '</div><div class="small" style="margin-top:4px">' + (op ? '推荐等级 ' + r.lv + '+ · 进度 ' + c + ' / ' + r.stages + (c >= r.stages ? ' <span class="gold">已通关</span>' : '') : '') + '</div>' +
@@ -2147,7 +2316,7 @@ function effSpd(u) { return u.spd * (1 - stv(u, 'slow')); }
 function startBattle(cfg) {
   return new Promise(res => {
     const al = S.party.map(mkAlly).filter(Boolean);
-    B = { cfg, u: [...al, ...cfg.foes], round: 0, res, auto: SET.autoBattle, busy: false, tgt: null, log: '', caught: [], over: false, potUsed: 0 };
+    music('battle'); B = { cfg, u: [...al, ...cfg.foes], round: 0, res, auto: SET.autoBattle, busy: false, tgt: null, log: '', caught: [], over: false, potUsed: 0 };
     const bt = $('#bt'); bt.classList.add('on');
     bt.innerHTML = '<div class="bbg" style="background:radial-gradient(120% 70% at 50% 20%,' + (cfg.bg ? cfg.bg[1] : '#3a2458') + ',' + (cfg.bg ? cfg.bg[0] : '#120d1c') + ')"></div>' +
       '<div class="btop"><span class="t">' + esc(cfg.title) + '</span><span id="bRound" class="dim"></span><button class="btn sm" id="bAuto"></button>' + (cfg.flee !== false ? '<button class="btn sm" id="bFlee">撤退</button>' : '') + '</div>' +
@@ -2162,7 +2331,7 @@ function unitHtml(u, i) {
   const it = u.side === 'f' && u.hp > 0 && u.intent ? '<div class="it ' + (u.intent.big ? 'big' : '') + '">' + u.intent.txt + '</div>' : '';
   return '<div class="u ' + (u.side === 'a' ? 'ally' : 'foe') + (u.hp <= 0 ? ' dead' : '') + (B.cur === u && !B.over ? ' act' : '') + (B.tgt === u ? ' tgt' : '') + (cap ? ' cap' : '') + '" data-i="' + i + '">' + it +
     '<div class="pic"><img class="' + (u.por ? 'por' : '') + '" src="' + u.img + '"><div class="sts">' + u.st.filter(s => STN[s.k]).map(s => '<i>' + STN[s.k] + s.t + '</i>').join('') + '</div></div>' +
-    '<div class="nm">' + elTag(u.e) + '<b>' + esc(u.n) + '</b><span class="dim">' + u.lv + '</span></div>' +
+    '<div class="nm">' + elTag(u.e) + (u.side === 'f' && u.hp > 0 && B.waiting && B.cur && B.cur.side === 'a' ? (elemMul(B.cur.e, u.e) > 1 ? '<span class="adv">克</span>' : elemMul(B.cur.e, u.e) < 1 ? '<span class="dis">抗</span>' : '') : '') + '<b>' + esc(u.n) + '</b><span class="dim">' + u.lv + '</span></div>' +
     '<div class="hp"><i style="width:' + pct + '%"></i>' + (sh ? '<em style="width:' + Math.min(100, sh / u.max * 100) + '%"></em>' : '') + '</div><div class="ht"><span>' + Math.max(0, Math.ceil(u.hp)) + '/' + u.max + '</span>' + (u.side === 'a' && u.cd > 0 ? '<span>技 ' + u.cd + '</span>' : u.side === 'a' ? '<span class="gold">技 OK</span>' : '') + '</div></div>';
 }
 function drawBattle() {
@@ -2267,14 +2436,14 @@ function dmgCalc(a, d, m, pen = 0) {
 function hurt(d, v, src) {
   let sh = d.st.find(s => s.k === 'shield');
   if (sh) { const ab = Math.min(sh.v, v); sh.v -= ab; v -= ab; if (ab) float(d, '盾-' + ab, 's'); }
-  d.hp -= v; if (d.charging) { d.chargeDmg = (d.chargeDmg || 0) + v; if (d.chargeDmg >= d.max * 0.16) { d.charging = 0; d.chargeDmg = 0; d.cd = 3; float(d, '打断！', 'c'); banner('打断了蓄力！'); } }
+  d.hp -= v; if (d.charging) { d.chargeDmg = (d.chargeDmg || 0) + v; if (d.chargeDmg >= d.max * 0.16) { d.charging = 0; d.chargeDmg = 0; d.cd = 3; float(d, '打断！', 'c'); banner('打断了蓄力！'); sfx('interrupt'); } }
   shake(d); return v;
 }
 async function doAct(u, act) {
   const foes = alive(u.side === 'a' ? 'f' : 'a'), mates = alive(u.side);
   if (!foes.length) return;
   if (act.a === 'def') { addSt(u, 'def', 1, 1); setLog('🛡 ' + esc(u.n) + ' 摆好了防御架势'); float(u, '防御', 's'); return; }
-  if (act.a === 'charge') { u.charging = 1; u.chargeDmg = 0; setLog('<span class="w">⚠ ' + esc(u.n) + ' 正在蓄力「' + SKILLS[u.charge].n + '」！防御，或者在它出手前打出足够伤害打断</span>'); banner(u.n + ' 蓄力', 1); sfx('alarm'); return; }
+  if (act.a === 'charge') { u.charging = 1; u.chargeDmg = 0; setLog('<span class="w">⚠ ' + esc(u.n) + ' 正在蓄力「' + SKILLS[u.charge].n + '」！防御，或者在它出手前打出足够伤害打断</span>'); banner(u.n + ' 蓄力', 1); sfx('charge'); return; }
   if (act.a === 'release') { u.charging = 0; u.cd = 4; const K = SKILLS[u.charge]; banner(K.n, 1); sfx('crit'); let tot = 0;
     for (const d of foes) { const r = dmgCalc(u, d, K.m); tot += hurt(d, r.v); float(d, '-' + r.v, 'c'); }
     setLog('<span class="w">💥 ' + esc(u.n) + ' 释放「' + K.n + '」，共造成 ' + tot + ' 伤害</span>'); return; }
@@ -2302,7 +2471,7 @@ async function doAct(u, act) {
 }
 function capture(u, t) {
   if (!t || t.hp <= 0 || !S.res.lantern) return;
-  S.res.lantern--; sfx('lantern');
+  S.res.lantern--; sfx('throw'); sfx('lantern');
   const ok = Math.random() < capChance(t);
   if (ok) { t.hp = 0; t.caught = 1; B.caught.push(t); sfx('catch'); float(t, '收服！', 'c'); setLog('<span class="g">🪔 ' + esc(t.n) + ' 被收进了契约灯笼！</span>'); }
   else { float(t, '挣脱了', 'm'); setLog('🪔 灯笼晃了晃……' + esc(t.n) + ' 挣脱了'); }
@@ -2326,13 +2495,13 @@ async function endBattle(win, fled) {
     for (const c of caught) { addPet(c.sp, c.lv); }
     for (const f of cfg.foes) if (f.sp) S.story.flags['dex_' + f.sp] = 1;
   }
-  sfx(win ? 'win' : fled ? 'tap' : 'lose');
+  sfx(win ? 'win' : fled ? 'tap' : 'lose'); if (win && rw.ups && rw.ups.length) setTimeout(() => sfx('level'), 700);
   const card = '<div class="bres"><div class="card"><div style="font-size:1.6em;font-weight:800;color:' + (win ? 'var(--gold)' : '#ff9a8a') + '">' + (win ? '胜 利' : fled ? '撤 退' : '败 北') + '</div>' +
     (win ? '<p>🔥 +' + fmt(rw.soul) + (rw.gem ? ' · 💎 +' + rw.gem : '') + ' · 经验 +' + rw.xp + '</p>' + (rw.ups.length ? '<p class="okc">⬆ ' + rw.ups.join('、') + ' 升级了</p>' : '') + (caught.length ? '<p class="gold">🪔 收服：' + caught.map(c => c.n).join('、') + '</p>' : '') + (cfg.winNote || '')
       : fled ? '<p class="dim">队伍退回了城里。</p>' : '<p class="dim">队伍被打回了城里。升级伙伴、换上克制属性的魔物、带上回魂药再来。</p>' + (cfg.loseNote || '')) +
     '<button class="btn pri w" id="bOk" style="margin-top:8px">继续</button></div></div>';
   await sleep(400); $('#bt').insertAdjacentHTML('beforeend', card); save();
-  $('#bOk').onclick = () => { $('#bt').classList.remove('on'); $('#bt').innerHTML = ''; const r = B.res; const out = { win, fled, caught, rw }; B = null; r(out); };
+  $('#bOk').onclick = () => { music('castle'); $('#bt').classList.remove('on'); $('#bt').innerHTML = ''; const r = B.res; const out = { win, fled, caught, rw }; B = null; r(out); };
 }
 
 /* ===================== story engine: dialogue scenes, chapters, quest goals ===================== */
@@ -2345,13 +2514,14 @@ function spk(who) { if (!who) return null; if (HEROES[who]) return { n: HEROES[w
 let VN = null;
 function vnOpen() {
   const v = $('#vn'); v.classList.add('on');
-  v.innerHTML = '<div class="vbg"></div><div class="who"></div><div class="top"><button class="btn sm" id="vLog">记录</button><button class="btn sm" id="vSkip">跳过 ▶▶</button></div><div class="box"><div class="nm" hidden></div><div class="tx"></div><div class="ch"></div><div class="nx">点击继续 ▾</div></div>';
-  VN = { log: [], skip: false, cur: null, ex: null };
-  $('#vSkip').onclick = e => { e.stopPropagation(); VN.skip = true; VN.tap && VN.tap(); };
+  v.innerHTML = '<div class="vbg"></div><div class="who"></div><div class="top"><button class="btn sm" id="vLog">记录</button><button class="btn sm' + (SET.vnAuto ? ' ok' : '') + '" id="vAuto">自动</button><button class="btn sm" id="vSkip">跳过 ▶▶</button></div><div class="box"><div class="nm" hidden></div><div class="tx"></div><div class="ch"></div><div class="nx">点击继续 ▾</div></div>';
+  VN = { log: [], skip: false, cur: null, ex: null, last: null }; music('story');
+  $('#vSkip').onclick = e => { e.stopPropagation(); VN.skip = true; VN.done && VN.done(); VN.tap && VN.tap(); };
+  $('#vAuto').onclick = e => { e.stopPropagation(); SET.vnAuto = SET.vnAuto ? 0 : 1; saveSet(); e.currentTarget.classList.toggle('ok', !!SET.vnAuto); if (SET.vnAuto && VN.tap && !VN.typing) VN.tap(); };
   $('#vLog').onclick = e => { e.stopPropagation(); sheet(H('对话记录', '📜') + '<div class="small" style="line-height:1.8">' + VN.log.map(l => '<p>' + (l[0] ? '<b class="gold">' + l[0] + '</b>：' : '') + esc(l[1]) + '</p>').join('') + '</div>'); };
-  $('#vn .box').onclick = () => { if (VN.tap) { sfx('page'); VN.tap(); } };
+  $('#vn .box').onclick = () => { if (VN.typing) { VN.done(); return; } if (VN.tap) { sfx('page'); VN.tap(); } };
 }
-function vnClose() { $('#vn').classList.remove('on'); $('#vn').innerHTML = ''; VN = null; }
+function vnClose() { $('#vn').classList.remove('on'); $('#vn').innerHTML = ''; VN = null; music(B ? 'battle' : 'castle'); }
 const BGS = { hall: ['#3a2458', '#120d1c'], pawn: ['#5a3418', '#1a100c'], dungeon: ['#1e2a3a', '#06080c'], forest: ['#1d4a2a', '#08140c'], alley: ['#4a2418', '#120806'], frost: ['#24485e', '#0a1620'], tomb: ['#33244a', '#0c0812'], rift: ['#8a7020', '#1a1406'], night: ['#20305a', '#05060c'] };
 function vnBg(k) { const c = BGS[k] || BGS.hall; $('#vn .vbg').style.background = 'radial-gradient(90% 60% at 50% 30%,' + c[0] + ' 0%,' + c[1] + ' 75%)'; }
 async function vnShow(who, ex, text, nameOverride) {
@@ -2369,9 +2539,16 @@ async function vnShow(who, ex, text, nameOverride) {
   const name = nameOverride || (S2 && S2.n);
   if (name) { nm.hidden = false; nm.textContent = name; nm.style.background = (S2 && S2.c) || '#555'; } else nm.hidden = true;
   tx.className = 'tx' + (who ? '' : ' nar'); tx.textContent = text; $('#vn .ch').innerHTML = ''; $('#vn .nx').hidden = false;
-  VN.log.push([name || '', text]);
+  VN.log.push([name || '', text]); if (!VN.skip) { if (name && name !== VN.last) sfx('stamp'); else sfx('blip'); } VN.last = name;
   if (VN.skip) return sleep(0);
-  return new Promise(r => { VN.tap = () => { VN.tap = null; r(); }; });
+  const V = VN, sp = [0, 30, 14][SET.tw] || 0;
+  if (sp && SET.motion && text.length > 2) {
+    tx.textContent = ''; V.typing = true;
+    await new Promise(r => { let i = 0; const fin = () => { clearTimeout(V.tt); tx.textContent = text; V.typing = false; V.done = null; r(); };
+      V.done = fin; const step = () => { if (VN !== V) return r(); i++; tx.textContent = text.slice(0, i); if (i >= text.length) fin(); else V.tt = setTimeout(step, sp); }; step(); });
+    if (VN !== V || V.skip) return;
+  }
+  return new Promise(r => { V.tap = () => { V.tap = null; clearTimeout(V.at); r(); }; if (SET.vnAuto) V.at = setTimeout(() => V.tap && V.tap(), 1100 + text.length * 65); });
 }
 async function vnChoice(opts) {
   $('#vn .nx').hidden = true; VN.skip = false;
@@ -2406,8 +2583,9 @@ async function playScene(id, opts = {}) {
 }
 async function playLines(lines, name) { vnOpen(); vnBg('night'); for (const l of lines) await vnShow(l[0], l[1], l[2], name); vnClose(); }
 function memoirSheet() {
-  const ids = Object.keys(S.story.done).filter(k => SCENES[k] && SCENE_TITLE[k]);
-  sheet(H('回忆录', '📜') + (ids.length ? '<div class="opts">' + ids.map(k => '<button class="li" data-s="' + k + '"><div class="grow"><b>' + SCENE_TITLE[k] + '</b>' + (S.story.choices[k] ? '<div class="small dim">你选了：' + esc(S.story.choices[k]) + '</div>' : '') + '</div></button>').join('') + '</div>' : '<p class="dim">还没有看过剧情。</p>'));
+  const tt = k => SCENE_TITLE[k] || (k.startsWith('bond_') ? HEROES[k.split('_')[1]].n + ' · 羁绊 ' + k.split('_')[2] : null);
+  const ids = Object.keys(S.story.done).filter(k => SCENES[k] && tt(k));
+  sheet(H('回忆录', '📜') + (ids.length ? '<div class="opts">' + ids.map(k => '<button class="li" data-s="' + k + '"><div class="grow"><b>' + tt(k) + '</b>' + (S.story.choices[k] ? '<div class="small dim">你选了：' + esc(S.story.choices[k]) + '</div>' : '') + '</div></button>').join('') + '</div>' : '<p class="dim">还没有看过剧情。</p>'));
   $$('.sheet [data-s]').forEach(b => b.onclick = async () => { closeSheet(); const keep = JSON.stringify(S.story); await playScene(b.dataset.s); S.story = JSON.parse(keep); save(); });
 }
 /* ---------- main quest ---------- */
@@ -2665,6 +2843,174 @@ const SCENES = {
   bond_xuetuan_3: [{ bg: 'hall' }, ['xuetuan', 'n', '……第九条命还在你柜子里。'], ['xuetuan', 'h', '那我就一直不用它。喵。']]
 };
 
+/* ===================== companion chat: tiered lines by bond, topics with choices, bond scenes ===================== */
+/* TALK[id].t = [tier0 (bond 0-3), tier1 (4-6), tier2 (7-10)] lists of [expr, text];
+   TALK[id].q = topics: { a: [expr, question], o: [{ t, r: [[expr, reply]...], b: bond gain 0-2 }] } */
+const TALK = {
+  shuangli: {
+    t: [[['n', '巡城回来了？报告一下……我是说，你没受伤吧。'], ['a', '别老盯着我看。角上有东西吗？'], ['n', '梅子汤冰好了。我自己要喝的，多出来一碗而已。']],
+    [['h', '今天的城墙，我替你多巡了一圈。不用谢……好吧，谢就谢吧。'], ['s', '你不在的时候，城里太安静了。'], ['n', '手伸过来。冻疮药，你昨天在灯笼坊冻到了吧。']],
+    [['h', '……魔王大人回来以后，你会走吗？我只是问问。'], ['s', '一百年来，第一次有人等我一起吃夜宵。'], ['h', '今晚月亮很好。陪我在城垛上站一会儿，就一会儿。']]],
+    q: [{ a: ['n', '你觉得我……凶吗？'], o: [{ t: '凶，但很可靠。', r: [['h', '……这还差不多。']], b: 2 }, { t: '一点也不凶，很可爱。', r: [['a', '可、可爱？！不许再说了！'], ['h', '……说一次也不是不行。']], b: 2 }, { t: '凶得要命。', r: [['a', '那你还天天来找我？'], ['s', '……哼。']], b: 0 }] },
+      { a: ['s', '如果有一天我守不住这座城了，你会怪我吗？'], o: [{ t: '那天我会站在你前面。', r: [['u', '……笨蛋。'], ['h', '那说好了。']], b: 2 }, { t: '你不会守不住的。', r: [['h', '嗯。有你在，大概不会。']], b: 1 }, { t: '那就一起逃跑吧。', r: [['a', '魔将从不逃跑！'], ['h', '……不过要是和你一起的话，考虑一下。']], b: 1 }] }]
+  },
+  yanli: {
+    t: [[['h', '总管，来比试一场？输的人请喝酒。'], ['a', '别学姐姐板着脸，不适合你。'], ['n', '天界的规矩是不许看凡人的眼睛。我早就不守规矩了。']],
+    [['h', '我发现你看我和看姐姐的眼神不一样。哪里不一样？你自己想。'], ['n', '日出的时候来城楼，我给你看天界的金色。'], ['h', '你一紧张就摸耳朵，我数过了，今天三次。']],
+    [['h', '我回来，一半是为了姐姐。另一半……你猜？'], ['s', '在天界的一百年，我每天都在想城里的灯。'], ['h', '下次你要是赢了我，我就答应你一件事。什么事都行。']]],
+    q: [{ a: ['h', '你觉得我和姐姐，谁更厉害？'], o: [{ t: '各有各的厉害。', r: [['a', '狡猾的回答。'], ['h', '……不过我喜欢。']], b: 2 }, { t: '当然是你。', r: [['h', '哈！这话我要去说给姐姐听。']], b: 1 }, { t: '霜璃。', r: [['a', '……哼，下次比试我让你看清楚。']], b: 0 }] }]
+  },
+  feiye: {
+    t: [[['n', '第二遍的红茶，泡好了吗？'], ['h', '你的脖子……放心，我只是在看你的领子歪了。'], ['n', '吸血鬼也会怕无聊。你来得正好。']],
+    [['h', '坐近一点。我说话很轻，坐远了听不见。'], ['n', '我活了很久，见过很多人。你是最不怕我的那个。'], ['h', '今晚的血月很美——和你说话的时候，尤其美。']],
+    [['s', '如果哪天我渴得受不了，你会把手腕借给我吗？……开玩笑的。大概。'], ['h', '你知道吗，你的心跳在我旁边会变快。我听得见。'], ['n', '我被关了很久。出来以后最想做的事，现在就在做。']]],
+    q: [{ a: ['h', '你怕我吗？'], o: [{ t: '不怕，你泡的茶很好喝。', r: [['h', '用一杯茶就收买了你？可爱。']], b: 2 }, { t: '有一点。', r: [['n', '诚实。我允许你怕我一点点。']], b: 1 }, { t: '我怕你无聊。', r: [['u', '……'], ['h', '你这个人，真是让人头疼。']], b: 2 }] },
+      { a: ['n', '你觉得永生是好事吗？'], o: [{ t: '有人陪就是好事。', r: [['s', '……那你要活久一点。']], b: 2 }, { t: '听起来很累。', r: [['n', '是很累。所以要有喝不完的茶。']], b: 1 }, { t: '我想试试。', r: [['a', '别。这种东西，一个人有就够了。']], b: 1 }] }]
+  },
+  yeqiang: {
+    t: [[['n', '总管，你又把豆浆钱记成公款了。'], ['h', '别用那种眼神看我。我是会计，不是你想的那种魅魔。'], ['n', '利润报告在桌上。签字的时候，请看着我的眼睛。']],
+    [['h', '本月净利润上涨。按惯例，账房可以向老板提一个小要求——比如，一起吃个夜宵。'], ['n', '魅魔的魅惑对你好像不太管用。……这让我有点不服气。'], ['h', '你签字的样子挺好看的。这句不计入账目。']],
+    [['h', '我给自己记了一笔坏账：“对老板动心，无法回收。”'], ['s', '以前的东家都只把我当工具。你是第一个问我累不累的。'], ['h', '今晚算盘我不打了。陪我看看夜市的灯吧，老板。']]],
+    q: [{ a: ['h', '老板，你觉得我最迷人的地方是哪里？'], o: [{ t: '算账算对的那一刻。', r: [['u', '……你还真是会说。'], ['h', '加薪就免了，奖励你一个夜宵。']], b: 2 }, { t: '角。', r: [['h', '眼光不错。很多人都不敢看。']], b: 1 }, { t: '工资条上的数字。', r: [['a', '……我收回问题。']], b: 0 }] }]
+  },
+  rosalyn: {
+    t: [[['n', '我在为你祈祷。别笑，是认真的。'], ['h', '魔物食堂的厨子说我的歌好听，我高兴了一整天。'], ['s', '教会知道我在这里，一定会生气吧。']],
+    [['h', '你受伤的时候，我比自己受伤还慌。这对圣女来说，好像不太对。'], ['n', '我的祈祷里，现在会多一个名字。'], ['h', '你的手好冷。……我帮你暖一下，就一下。']],
+    [['s', '我向神发过誓要爱世人。可是现在，好像有一个人比世人更重要了。'], ['h', '如果这是罪，那我愿意多告解几次。'], ['n', '以后每个晚上，你都来听我唱一首歌吧。']]],
+    q: [{ a: ['n', '你相信神吗？'], o: [{ t: '我相信你。', r: [['u', '……这、这不是一回事！'], ['h', '……可是，听到了还是很高兴。']], b: 2 }, { t: '我相信魂火。', r: [['h', '好像也是一种信仰呢。']], b: 1 }, { t: '不信。', r: [['s', '那我就替你多信一点。']], b: 1 }] }]
+  },
+  shudeng: {
+    t: [[['n', '我在账本最后写了今天的天气。'], ['h', '你讲的客人故事，我都记下来了。'], ['s', '灯里的魂火，今天有点冷。']],
+    [['h', '我发现，我想记住的事情里，你出现得最多。'], ['n', '要是有一天我又忘了一切，你会再把我捡回来吗？'], ['h', '你看，我把你的名字写在了灯罩里面。']],
+    [['h', '就算灯里的记忆是别人的，现在这颗心是我自己的。'], ['s', '我好怕哪天醒来，不记得你笑起来的样子。'], ['h', '今晚别走了，给我讲故事吧。讲到我睡着为止。']]],
+    q: [{ a: ['n', '如果你只能保留一段记忆，你会选哪一段？'], o: [{ t: '你走进当铺的那晚。', r: [['u', '……'], ['h', '那我也选那一晚。']], b: 2 }, { t: '小时候的夏天。', r: [['h', '能讲给我听吗？']], b: 1 }, { t: '我一段也不想丢。', r: [['n', '贪心。不过，我也是。']], b: 1 }] }]
+  },
+  fule: {
+    t: [[['a', '哼，你又来了。我才没在等你。'], ['n', 'Mon dieu，你的领结又歪了。过来。'], ['h', '茶会的邀请函，只写了你一个人的名字。']],
+    [['h', '你叫我名字的时候，缎带会自己翘起来。很丢脸，不许笑。'], ['s', '以前的主人只把我放在柜子里。你会把我放在哪里？'], ['h', '今天的裙子是为你换的。……才怪。']],
+    [['h', '我不当掉名字了。因为有人一直在叫它。'], ['s', '人偶是不会心跳的。可是，这里好吵。'], ['h', '跳一支舞吧，总管。我领舞，你只要别踩我的脚。']]],
+    q: [{ a: ['h', '我今天好看吗？'], o: [{ t: '比昨天还好看。', r: [['u', '……油嘴滑舌。'], ['h', '再说一遍。']], b: 2 }, { t: '缎带很配你。', r: [['h', '算你有眼光。']], b: 1 }, { t: '和平时一样。', r: [['a', '你根本没在看我！']], b: 0 }] }]
+  },
+  ziyuan: {
+    t: [[['h', '免费八卦：灯笼坊的小鬼在偷吃糖。'], ['n', '老板，最近有人在打听你哦。消息费打八折。'], ['h', '我的欠条？早还清啦，托你的福。']],
+    [['h', '我发现一个秘密：你看我的时候比看账本久。这个情报不卖。'], ['n', '夜市的人都在猜我们是什么关系。我说“你猜”。'], ['h', '今晚我请你喝奶茶，第二杯半价的那种。']],
+    [['s', '我卖了一辈子别人的秘密，现在自己有了一个，不敢卖。'], ['h', '我的秘密是关于你的。想买？价钱是……陪我一个晚上逛夜市。'], ['n', '以后有人问我住哪，我就说住在老板心里。……太肉麻了，忘掉。']]],
+    q: [{ a: ['h', '猜猜我今天打听到了什么？'], o: [{ t: '关于我的？', r: [['h', '聪明！不过内容保密。']], b: 2 }, { t: '谁又欠钱了。', r: [['n', '……被你说中了，没意思。']], b: 1 }, { t: '不想知道。', r: [['a', '无聊的人！']], b: 0 }] }]
+  },
+  lizi: {
+    t: [[['h', '今天试了新口味：桂花栗子！'], ['n', '食堂的小鬼们吃得可开心了。'], ['h', '吃饱了才有力气守城嘛！']],
+    [['h', '这块做成了心形……不是故意的，是模具歪了！'], ['n', '你总是最后一个来吃饭，我就给你留着最热的那份。'], ['h', '你吃东西的样子，看着就很幸福。']],
+    [['h', '以后我想开一家只有我们两个人的小店。……我是说，你当老板，我当掌柜！'], ['s', '店被砸的那天，是你借我魂火。我一直记着。'], ['h', '张嘴——啊。最后一块，喂你。']]],
+    q: [{ a: ['n', '你最喜欢我做的哪道点心？'], o: [{ t: '你亲手递过来的那一块。', r: [['u', '……这、这算什么回答！'], ['h', '明天再给你递一块。']], b: 2 }, { t: '栗子糕。', r: [['h', '果然！祖传的方子。']], b: 1 }, { t: '都吃腻了。', r: [['s', '……那我研究新口味。']], b: 0 }] }]
+  },
+  qingteng: {
+    t: [[['n', '花园里的苔藓长出来了。'], ['n', '你身上有雨的味道。'], ['h', '城里的树，比我想的要健康。']],
+    [['h', '我种了一棵树，等它开花的时候，带你来看。'], ['n', '你走路的声音很轻，像下小雨。我喜欢这个声音。'], ['h', '把手给我。藤蔓说，它们想认识你。']],
+    [['h', '森林里的树，一辈子只认一个人的脚步声。我也是。'], ['s', '你要是哪天离开城，我的根会疼。'], ['h', '下雨了。一起躲在树下吧。']]],
+    q: [{ a: ['n', '你喜欢雨天还是晴天？'], o: [{ t: '有你的雨天。', r: [['u', '……'], ['h', '那以后每个雨天，我都在。']], b: 2 }, { t: '雨天。', r: [['h', '和我一样。']], b: 2 }, { t: '晴天。', r: [['n', '……晴天也不错。']], b: 1 }] }]
+  },
+  manao: {
+    t: [[['n', '我额头上的眼睛告诉我，你今天没说谎。'], ['n', '亡者也会做梦。'], ['h', '你点的蜡烛，火苗很稳。']],
+    [['h', '我的第三只眼睛看见，你想对我说什么又没说。'], ['n', '在你面前，我不需要用那只眼睛。'], ['h', '我替你念了一段平安经。不收钱。']],
+    [['h', '修女不该有私心。可是你的名字，我每晚都会多念一遍。'], ['s', '我看得见所有人的谎言，却看不清自己的心。'], ['h', '……我闭上额头的眼睛了。现在，我只用两只眼睛看你。']]],
+    q: [{ a: ['n', '告诉我一件你今天的真心话。'], o: [{ t: '和你说话的时候最安心。', r: [['h', '眼睛说，这是真的。']], b: 2 }, { t: '我今天很累。', r: [['n', '真话。去睡吧，我守着。']], b: 1 }, { t: '我今天一直很开心。', r: [['n', '……眼睛眨了一下。半真半假。']], b: 0 }] }]
+  },
+  moqiang: {
+    t: [[['n', '今天的子弹钱，记账上了吗？'], ['h', '“晚饭”今天很听话，一发没歪。'], ['n', '谁给钱多就替谁开枪。现在你给得最多。']],
+    [['h', '老实说，你不给钱我也会替你开枪了。别告诉别人。'], ['n', '我从不背对别人睡觉。在你旁边，可以。'], ['h', '下次去夜市，我请客。……这是我第一次请人。']],
+    [['h', '我把“晚饭”的名字改了。现在它叫“回家”。'], ['s', '以前我只想活下去。现在我想活久一点。'], ['h', '帮我擦枪吧。……手别抖，我又不咬人。']]],
+    q: [{ a: ['n', '你最欣赏我哪一点？'], o: [{ t: '你从不食言。', r: [['h', '……被你看穿了。']], b: 2 }, { t: '枪法。', r: [['h', '这是事实。']], b: 1 }, { t: '便宜。', r: [['a', '我涨价了。']], b: 0 }] }]
+  },
+  xi: {
+    t: [[['s', '……吵。'], ['n', '冰湖底下有会发光的东西。'], ['n', '我又睡了一觉，梦见你在算账。']],
+    [['h', '你说话的声音，不吵。'], ['n', '我把你的影子冻在冰湖里了。这样它就不会跑掉。'], ['h', '靠着我，凉快。']],
+    [['h', '睡着之前，想听你说晚安。'], ['s', '一百年的觉都没有你在旁边的一个午觉舒服。'], ['h', '……你别动，我在听你的心跳。很吵，但是不讨厌。']]],
+    q: [{ a: ['n', '你也喜欢发呆吗？'], o: [{ t: '和你一起发呆。', r: [['h', '……好。'], ['n', '……'], ['h', '很好。']], b: 2 }, { t: '偶尔。', r: [['n', '嗯。']], b: 1 }, { t: '我很忙。', r: [['s', '……吵。']], b: 0 }] }]
+  },
+  xuetuan: {
+    t: [[['a', '……再摸一下就咬你。'], ['n', '第九条命还在你柜子里吧？'], ['h', '太阳晒到第三格窗户的时候最舒服。']],
+    [['h', '你的膝盖借我睡一下。不是撒娇，是暖和。'], ['n', '喵。……没什么，就是想叫一声。'], ['h', '我给你抓了一只老鼠，放你枕头上了。不客气。']],
+    [['h', '九条命里，最喜欢现在这一条。'], ['n', '你不在的时候，我在门口等。只是刚好路过门口。'], ['h', '咕噜咕噜……别笑，喉咙自己响的。']]],
+    q: [{ a: ['n', '毛线球和小鱼干，你选哪个给我？'], o: [{ t: '都给你。', r: [['h', '喵！'], ['a', '……刚才那声不算。']], b: 2 }, { t: '小鱼干。', r: [['h', '懂我。']], b: 1 }, { t: '毛线球。', r: [['n', '……也行吧。']], b: 1 }] }]
+  },
+  tuling: {
+    t: [[['h', '信送到啦！这封是你的！'], ['u', '跑！跑！跑！……抱歉，习惯了。'], ['n', '月亮上的兔子都很忙的。']],
+    [['h', '我今天跑了九十九趟，第一百趟是来看你！'], ['n', '萝卜糕分你一半，不许嫌弃！'], ['h', '月宫的姐姐说我胖了，都是城里伙食太好！']],
+    [['h', '月宫来信问我什么时候回去，我回信说“再等等”。'], ['n', '要是我回月亮了，会每个月十五给你寄信。'], ['h', '我决定了，这里也是我的家！']]],
+    q: [{ a: ['h', '你猜我跑一圈城墙要多久？'], o: [{ t: '三秒！', r: [['h', '太看得起我啦！不过……谢谢！']], b: 2 }, { t: '一分钟？', r: [['n', '差不多！']], b: 1 }, { t: '不知道。', r: [['a', '至少猜一下嘛！']], b: 0 }] }]
+  },
+  lanjing: {
+    t: [[['n', '咕噜。头鱼说今天要下雨。'], ['n', '陆地上的风是甜的。'], ['s', '齿轮有点干……']],
+    [['h', '头鱼说，你是好人。头鱼很少夸人。'], ['n', '我学会了陆地上的歌，唱给你听：咕噜咕噜……'], ['h', '你给我上的齿轮油，是我收到过最好的礼物。']],
+    [['h', '我的雷达上，你的信号是最亮的。'], ['n', '沉船里的罗盘指着海。我的罗盘，现在指着你。'], ['h', '发条上满了。今天可以陪你走很远。']]],
+    q: [{ a: ['n', '你喜欢大海吗？'], o: [{ t: '喜欢，因为你从那里来。', r: [['h', '咕噜！头鱼在转圈了！']], b: 2 }, { t: '有点怕。', r: [['n', '我保护你。']], b: 1 }, { t: '太咸了。', r: [['s', '……咕。']], b: 0 }] }]
+  },
+  jiaoling: {
+    t: [[['h', '咩……数到第一百只羊我就睡着了。'], ['n', '云羊们一定在天上等我。'], ['h', '帽子借你戴？很暖和的。']],
+    [['h', '我给演武场旁边的草地起名叫“小云羊牧场”！'], ['n', '你身上有晒过太阳的味道，像我的羊。'], ['h', '咩哈哈，今天的你也很像一只好羊！']],
+    [['n', '就算找到回天上的路，我也会常回来的。'], ['h', '我把你登记成第一百零一只羊了。是最重要的那只！'], ['h', '冬天来了，我们一起窝在帽子里吧！']]],
+    q: [{ a: ['h', '如果你是羊，你想当什么颜色的？'], o: [{ t: '和你帽子一样的颜色。', r: [['h', '咩！那我们就是一群的了！']], b: 2 }, { t: '黑色的。', r: [['n', '黑羊很酷！']], b: 1 }, { t: '我不想当羊。', r: [['s', '咩……']], b: 0 }] }]
+  },
+  yingkui: {
+    t: [[['h', '围巾我又织长了一点！'], ['h', '樱饼要配热茶，这是常识！'], ['n', '神社的鸟居修好了！']],
+    [['h', '这条围巾够两个人围了！……我不是那个意思！'], ['n', '你说好看的那天，我回去织到了半夜。'], ['h', '下次祭典，一起去捞金鱼吧！']],
+    [['h', '我在御守里写了你的名字，保佑你平安！'], ['n', '樱花开的时候，我想和你一起看。'], ['h', '围巾的另一头给你，这样就不会走散了！']]],
+    q: [{ a: ['h', '祭典上你最想玩什么？'], o: [{ t: '和你一起放烟花。', r: [['u', '……好、好呀！'], ['h', '说定了！']], b: 2 }, { t: '捞金鱼。', r: [['h', '我可厉害了！']], b: 1 }, { t: '吃东西。', r: [['h', '那我请你吃樱饼！']], b: 1 }] }]
+  }
+};
+function talkTier(b) { return b >= 7 ? 2 : b >= 4 ? 1 : 0; }
+async function heroChat(id) {
+  const h = S.heroes[id], T = TALK[id], before = h.bond || 0;
+  h.chat = now() + chatCd() * 1000; h.chats = (h.chats || 0) + 1;
+  let gain = 1;
+  const used = h.qUsed || [];
+  const topics = T ? T.q.map((q, i) => i).filter(i => !used.includes(i)) : [];
+  if (T && topics.length && (h.chats % 2 === 0 || before >= 2)) {
+    const i = pick(topics), Q = T.q[i];
+    vnOpen(); vnBg(pick(['hall', 'night', 'pawn']));
+    await vnShow(id, Q.a[0], Q.a[1]);
+    const o = await vnChoice(Q.o.map(x => ({ t: x.t })));
+    const O = Q.o.find(x => x.t === o.t);
+    for (const [ex, tx] of O.r) await vnShow(id, ex, tx);
+    vnClose(); gain = Math.min(1, O.b); h.qUsed = used.concat(i); if (h.qUsed.length >= T.q.length) h.qUsed = [];
+  } else {
+    const L = T ? T.t[talkTier(before)] : [['h', (CHAT[id] || ['……'])[0]]];
+    const a = pick(L), b = pick(L.filter(x => x !== a).concat([a]));
+    await playLines(a === b ? [[id, a[0], a[1]]] : [[id, a[0], a[1]], [id, b[0], b[1]]]);
+  }
+  h.bond = Math.min(10, before + gain);
+  for (const lv of [3, 6, 9]) if (before < lv && h.bond >= lv && SCENES['bond_' + id + '_' + lv]) { await playScene('bond_' + id + '_' + lv); break; }
+  return h.bond - before;
+}
+function chatCd() { return 25 * 60; }
+Object.assign(SCENES, {
+  bond_shuangli_9: [{ bg: 'night' }, ['shuangli', 'n', '总管，城垛上风大，你站我旁边来。'], ['shuangli', 's', '一百年前，魔王大人走的那晚，我也站在这里。'], ['shuangli', 'h', '可是今天，我不是一个人在等了。'], { ch: [{ t: '牵住她的手。', lines: [['shuangli', 'u', '……！'], ['shuangli', 'h', '……手很暖。别放开。']] }, { t: '把外套披在她肩上。', lines: [['shuangli', 'h', '冰角魔将不怕冷。……不过，谢谢。']] }] }],
+  bond_feiye_6: [{ bg: 'night' }, ['feiye', 'n', '今夜血月。陪我在窗边坐着。'], ['feiye', 'h', '你知道吸血鬼为什么讨厌镜子吗？因为照不出想看的人。'], ['feiye', 'h', '不过现在不用照了。你就在这里。']],
+  bond_feiye_9: [{ bg: 'night' }, ['feiye', 's', '我活了几百年，第一次怕天亮。'], ['feiye', 'n', '因为天亮了，你就要去忙了。'], { ch: [{ t: '那我陪你等到下一个天黑。', lines: [['feiye', 'h', '……这句话，我会记很久很久。']] }, { t: '天亮也一起喝茶。', lines: [['feiye', 'h', '吸血鬼在白天喝茶？为你破一次例。']] }] }],
+  bond_yeqiang_3: [{ bg: 'pawn' }, ['yeqiang', 'n', '老板，这是今晚的账。还有一张单子，不在账上。'], ['yeqiang', 'h', '上面写着：“和老板吃夜宵一次。费用：账房自理。”'], ['yeqiang', 'n', '签不签，你自己决定。']],
+  bond_yeqiang_6: [{ bg: 'night' }, ['yeqiang', 's', '魅魔靠别人的心动活着。我已经很久没吃饱了。'], ['yeqiang', 'h', '……直到最近。'], ['yeqiang', 'n', '别误会，我说的是工作量。……好吧，不完全是。']],
+  bond_yeqiang_9: [{ bg: 'night' }, ['yeqiang', 'n', '我做了一份长期规划：一百年。'], ['yeqiang', 'h', '第一条：每晚和老板对一次账。第二条：对完账一起看月亮。'], ['yeqiang', 'h', '第三条，等你签字以后再告诉你。']],
+  bond_rosalyn_6: [{ bg: 'night' }, ['rosalyn', 's', '我今天去告解了。神父问我，最近在想谁。'], ['rosalyn', 'h', '我说了你的名字。然后……脸红了好久。'], ['rosalyn', 'n', '神会原谅我吧？']],
+  bond_rosalyn_9: [{ bg: 'hall' }, ['rosalyn', 'n', '我给你织了一条护身的发带。上面绣着祝福的经文。'], ['rosalyn', 'h', '戴上它，就算我不在你身边，祝福也在。'], ['rosalyn', 'h', '……不过，我会一直在的。']],
+  bond_fule_3: [{ bg: 'hall' }, ['fule', 'a', '茶会开始了，你迟到了三分钟。'], ['fule', 'h', '惩罚是……帮我把缎带重新系一遍。'], ['fule', 'n', '系紧一点。不许让它掉下来。']],
+  bond_fule_6: [{ bg: 'night' }, ['fule', 's', '以前的主人说我是“漂亮的摆设”。'], ['fule', 'h', '你从来没这么说过。你说我是芙勒。'], ['fule', 'h', '……再叫一次。']],
+  bond_ziyuan_3: [{ bg: 'alley' }, ['ziyuan', 'h', '夜市新开了一家奶茶，我排了一小时队买了两杯。'], ['ziyuan', 'n', '为什么是两杯？……当然是因为第二杯半价！']],
+  bond_ziyuan_6: [{ bg: 'night' }, ['ziyuan', 's', '我把我所有的情报都烧了。'], ['ziyuan', 'h', '从今天起，我只收集一个人的消息。'], ['ziyuan', 'n', '你今天吃了什么、几点睡、有没有想我——这些。']],
+  bond_lizi_6: [{ bg: 'hall' }, ['lizi', 'h', '我做了一个两人份的蛋糕！'], ['lizi', 'n', '上面写着……啊，不许看！等我把字刮掉！'], ['lizi', 'h', '……算了，你都看见了。']],
+  bond_shudeng_9: [{ bg: 'pawn' }, ['shudeng', 'n', '我开了一张当票。'], ['shudeng', 'h', '典当人：书灯。当物：一颗心。赎回人：你。'], ['shudeng', 'h', '不用急着赎。放在你这里，我很安心。']],
+  bond_yanli_3: [{ bg: 'rift' }, ['yanli', 'h', '比试我赢了。按约定，你请喝酒。'], ['yanli', 'n', '……不过你挡在姐姐前面那一下，我看见了。'], ['yanli', 'h', '下次也挡在我前面试试？']],
+  bond_yanli_6: [{ bg: 'night' }, ['yanli', 's', '在天界，我一个人看了一百次日出。'], ['yanli', 'h', '明天早上，陪我看第一百零一次。']],
+  bond_manao_6: [{ bg: 'tomb' }, ['manao', 'n', '我给离开的人点蜡烛，也给活着的人点。'], ['manao', 'h', '这一盏是给你的。火苗跳得很快，和我现在一样。']],
+  bond_moqiang_6: [{ bg: 'night' }, ['moqiang', 'n', '我把剩下的赏金全换成了一样东西。'], ['moqiang', 'h', '一个能挂在你腰上的护身符。别问为什么，戴着就是了。']],
+  bond_xi_6: [{ bg: 'frost' }, ['xi', 'n', '带你来冰湖底下。'], ['xi', 'h', '看，这些发光的东西，我数了一百年。'], ['xi', 'h', '今天开始，我数你。']],
+  bond_qingteng_6: [{ bg: 'forest' }, ['qingteng', 'h', '我种的那棵树开花了。'], ['qingteng', 'n', '花瓣落在你头上了……别动，我来拿。'], ['qingteng', 'h', '……其实我想让它多待一会儿。']],
+  bond_xuetuan_6: [{ bg: 'hall' }, ['xuetuan', 'n', '……今天允许你多摸一下。'], ['xuetuan', 'h', '就一下。……好吧，两下。喵。']],
+  bond_tuling_3: [{ bg: 'night' }, ['tuling', 'h', '月宫的姐姐们回信了！她们说城里的人对我好，可以多待一阵子！'], ['tuling', 'n', '所以……请多多关照！']],
+  bond_jiaoling_3: [{ bg: 'hall' }, ['jiaoling', 'h', '咩！小云羊牧场来了第一只真的羊！'], ['jiaoling', 'n', '是城里的哥布林从市场买回来的。我给它起名叫“总管”。']],
+  bond_lanjing_3: [{ bg: 'night' }, ['lanjing', 'n', '我修好了沉船里的音乐盒。'], ['lanjing', 'h', '它唱的歌，叫《陆地上的朋友》。']],
+  bond_yingkui_3: [{ bg: 'night' }, ['yingkui', 'h', '围巾织好了！整整二十米！'], ['yingkui', 'n', '一头我围着，另一头……给你。'], ['yingkui', 'h', '这样我们就不会走散啦！']]
+});
+
 /* ===================== start screen (shared TitleKit) + boot ===================== */
 const tkFree = () => { for (let n = 1; n <= SLOTS; n++) if (!slotInfo(n)) return n; return 0; };
 const CHN = ['序', '第一章', '第二章', '第三章', '第四章', '第五章', '第六章', '第一部完'];
@@ -2691,6 +3037,8 @@ const TK = TitleKit.create({
   sound: { get: () => !SET.snd, set: v => { SET.snd = v ? 0 : 1; saveSet(); } },
   settings: [
     { group: '声音', key: 'snd', label: '音效', type: 'toggle', get: () => !!SET.snd, set: v => { SET.snd = v ? 1 : 0; saveSet(); } },
+    { key: 'mus', label: '背景音乐', sub: '程序生成的夜曲', type: 'toggle', get: () => !!SET.mus, set: v => { SET.mus = v ? 1 : 0; saveSet(); } },
+    { key: 'musVol', label: '音乐音量', type: 'range', min: 0, max: 1, step: 0.05, get: () => SET.musVol, set: v => { SET.musVol = +v; saveSet(); } },
     { group: '画面', key: 'motion', label: '动画', sub: '关掉后不做界面动画，战斗数字照常显示', type: 'toggle', get: () => !!SET.motion, set: v => { SET.motion = v ? 1 : 0; saveSet(); applySet(); } },
     { key: 'font', label: '字号', type: 'seg', options: [{ v: 0, label: '标准' }, { v: 1, label: '大' }, { v: 2, label: '特大' }], get: () => SET.font, set: v => { SET.font = v; saveSet(); applySet(); } },
     { group: '云存档', key: 'cloudNote', type: 'note', text: () => cloudStatus() },
@@ -2725,7 +3073,10 @@ async function startGame() {
 function welcomeSheet(a) {
   sheet(H('欢迎回来', '🌙') + '<div class="welcome"><p class="dim">你离开了 ' + fmtDur(a.gap) + (a.capped ? '（魂火井只存得下 ' + fmtDur(a.dt) + ' 的量）' : '') + '</p>' +
     '<div class="big">🔥 +' + fmt(a.soul) + '</div>' + (a.gem >= 1 ? '<p>💎 魔晶 +' + Math.floor(a.gem) + '</p>' : '') + (a.lantern ? '<p>🪔 灯笼 +' + a.lantern + '</p>' : '') + (a.cust > 0 ? '<p>🏮 当铺门口排了 ' + a.cust + ' 位客人</p>' : '') +
-    (S.patrol && now() >= S.patrol.end ? '<p class="okc">🧭 巡猎队回来了</p>' : '') + (a.raid ? '<p class="redc">⚔ 勇者小队堵在城门口</p>' : '') + '<button class="btn pri w x">好</button></div>');
+    (S.patrol && now() >= S.patrol.end ? '<p class="okc">🧭 巡猎队回来了</p>' : '') + (a.raid ? '<p class="redc">⚔ 勇者小队堵在城门口</p>' : '') +
+    '<div class="row" style="gap:6px;flex-wrap:wrap">' + (S.pawn.q.length ? '<button class="btn grow" id="wPawn">🏮 去当铺</button>' : '') + (S.patrol && now() >= S.patrol.end ? '<button class="btn ok grow" id="wPat">🎁 领巡猎</button>' : '') + (a.raid ? '<button class="btn red grow" id="wRaid">⚔ 迎战</button>' : '') + '<button class="btn pri grow x">好</button></div></div>');
+  const w = (i, f) => { const b = $('#' + i); if (b) b.onclick = () => { closeSheet(); f(); }; };
+  w('wPawn', () => go('pawn')); w('wPat', () => patrolCollect()); w('wRaid', () => raidSheet());
 }
 function toTitle() { GAME_ON = false; clearInterval(tickT); clearInterval(saveT); save(); $('#app').classList.add('off'); closeSheet(); TK.show(); }
 document.addEventListener('visibilitychange', () => {
@@ -2741,9 +3092,94 @@ async function titleCloud(T) {
   setTimeout(() => bindConnect(document.querySelector('.tk-card'), msg => { T.toast('☁️ ' + msg); T.home(); }), 0);
 }
 applySet(); buildShell();
-if (S === null && window.__dbg) window.__dbg.api = { get S() { return S; }, set S(v) { S = v; }, render, go, simulate, storyCheck, recruit, imprison, addPet, playScene, startBattle, STEPS, SCENES, HEROES, catchUp, save, load, newGame };
+if (S === null && window.__dbg) window.__dbg.api = { get S() { return S; }, set S(v) { S = v; }, render, go, simulate, storyCheck, recruit, imprison, addPet, playScene, startBattle, STEPS, SCENES, HEROES, catchUp, save, load, newGame, heroChat, TALK };
 TK.show();
 if (cloudOn()) cloudPullAll().then(n => { if (n) { TK.refresh(); TK.toast('☁️ 从云端取回了 ' + n + ' 个更新的存档'); } });
+
+/* ===================== polish: keyboard, gestures, text input, recent log, error guard, power saving ===================== */
+const vnOn = () => $('#vn').classList.contains('on');
+const btOn = () => $('#bt').classList.contains('on');
+/* keyboard (desktop / iPad with keyboard) */
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || (e.target && e.target.matches && e.target.matches('input,textarea,select'))) return;
+  const k = e.key, kl = k.toLowerCase();
+  if (vnOn()) {
+    if (sheetOpen()) { if (k === 'Escape') closeSheet(); return; }
+    const chs = $$('#vn .ch button');
+    if (chs.length) { if (/^[1-9]$/.test(k) && chs[+k - 1]) { chs[+k - 1].click(); e.preventDefault(); } return; }
+    if (k === ' ' || k === 'Enter' || k === 'ArrowRight') { $('#vn .box').click(); e.preventDefault(); }
+    else if (kl === 'a' && $('#vAuto')) $('#vAuto').click();
+    else if (kl === 's' && $('#vSkip')) $('#vSkip').click();
+    return;
+  }
+  if (btOn()) {
+    if (sheetOpen()) { if (k === 'Escape') closeSheet(); return; }
+    if ((k === 'Enter' || k === ' ') && $('#bOk')) { $('#bOk').click(); e.preventDefault(); return; }
+    const a = { a: 'hit', '1': 'hit', s: 'sk', '2': 'sk', c: 'cap', '3': 'cap', p: 'pot', '4': 'pot' }[kl];
+    if (a) { const b = $('#bActs [data-a="' + a + '"]'); if (b) b.click(); return; }
+    if (k === ' ') { if ($('#bAuto')) $('#bAuto').click(); e.preventDefault(); }
+    return;
+  }
+  if (!GAME_ON) return;
+  if (k === 'Escape') { if (sheetOpen()) closeSheet(); else { sfx('tap'); openMenu(); } return; }
+  if (sheetOpen()) return;
+  if (/^[1-5]$/.test(k)) { sfx('tab'); go(TABS[+k - 1].id); return; }
+  if (TAB === 'pawn') {
+    const o = { q: 0, w: 1, e: 2 }[kl];
+    if (o != null) { const b = $('[data-o="' + o + '"]'); if (b) b.click(); }
+    else if (kl === 'l' && $('#pLook')) $('#pLook').click();
+    else if (kl === 'n' && $('#pNo')) $('#pNo').click();
+    else if (kl === 't' && $('#chTalk')) $('#chTalk').click();
+  }
+});
+setTimeout(() => $$('#nav button').forEach((b, i) => b.title = TABS[i].n + '（快捷键 ' + (i + 1) + '）'), 0);
+/* swipe down on a sheet's title bar to close it (phone) */
+(() => {
+  let y0 = null;
+  document.addEventListener('touchstart', e => { const h = e.target.closest && e.target.closest('#veil .sheet h3'); y0 = h ? e.touches[0].clientY : null; }, { passive: true });
+  document.addEventListener('touchmove', e => { if (y0 == null) return; const dy = e.touches[0].clientY - y0, s = $('#veil .sheet'); if (s && dy > 0) s.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
+  document.addEventListener('touchend', e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0, s = $('#veil .sheet'); y0 = null; if (dy > 90) closeSheet(); else if (s) s.style.transform = ''; });
+})();
+/* in-game text input (prompt() is blocked inside the tea-house iframe) */
+function askText(title, val, max) {
+  return new Promise(res => {
+    let done = false; const fin = v => { if (done) return; done = true; res(v); };
+    sheet(H(title, '✎') + '<input id="askT" maxlength="' + max + '" value="' + esc(val || '') + '" style="width:100%;box-sizing:border-box;font:inherit;font-size:1.1em;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#120d1c;color:var(--ink)">' +
+      '<div class="row" style="margin-top:10px"><button class="btn grow" id="askC">取消</button><button class="btn pri grow" id="askOk">确定</button></div><p class="small dim">最多 ' + max + ' 个字；留空则恢复原名。</p>', () => fin(null));
+    const i = $('#askT'); setTimeout(() => { i.focus(); i.select(); }, 60);
+    const ok = () => { const v = i.value.trim().slice(0, max); fin(v); closeSheet(); };
+    $('#askOk').onclick = ok; $('#askC').onclick = () => closeSheet();
+    i.onkeydown = e => { if (e.key === 'Enter') ok(); if (e.key === 'Escape') closeSheet(); };
+  });
+}
+/* recent activity (the desktop side panel shows it; phones get it from the menu) */
+function logSheet() {
+  sheet(H('最近动态', '🕯') + (LOG.length ? '<div class="small" style="line-height:1.9">' + LOG.map(([t, m]) => '<div><span class="dim">' + new Date(t).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) + '</span>　' + m + '</div>').join('') + '</div>' : '<p class="dim small">还没有动静。</p>'));
+}
+/* hold an upgrade button to keep upgrading */
+(() => {
+  let hold = null, iv = null, fired = false;
+  const stop = () => { clearTimeout(hold); clearInterval(iv); hold = iv = null; };
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest && e.target.closest('[data-up]'); if (!b) return;
+    const id = b.dataset.up; fired = false; stop();
+    hold = setTimeout(() => {
+      iv = setInterval(() => {
+        if (!S || vnOn() || sheetOpen() || S.fl[id].lv >= floorMaxLv() || S.res.soul < upCost(id)) return stop();
+        fired = true; upgradeFloor(id);
+      }, 160);
+    }, 450);
+  });
+  ['pointerup', 'pointercancel', 'blur'].forEach(t => window.addEventListener(t, stop));
+  document.addEventListener('click', e => { if (fired && e.target.closest && e.target.closest('[data-up]')) { e.stopPropagation(); e.preventDefault(); } fired = false; }, true);
+})();
+/* save guard: never lose progress to a script error */
+let errT = 0;
+function onErr(m) { if (now() - errT < 10000) return; errT = now(); try { if (S && GAME_ON) save(); } catch (e) { } try { toast('⚠ 出了点小问题，进度已保存。若界面异常请回到标题再进入。'); } catch (e) { } }
+window.addEventListener('error', e => onErr(e.message));
+window.addEventListener('unhandledrejection', e => onErr(String(e.reason)));
+/* power: pause the audio engine while the page is hidden */
+document.addEventListener('visibilitychange', () => { if (!AC) return; try { document.hidden ? AC.suspend() : AC.resume(); } catch (e) { } });
 
 </script>
 </body>

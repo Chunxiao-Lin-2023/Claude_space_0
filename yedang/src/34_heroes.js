@@ -10,23 +10,27 @@ function recruit(hid, silent) {
   S.heroes[hid] = { lv, xp: 0, bond: S.dungeon.find(d => d.id === hid)?.good || 0, sl: 1 };
   S.dungeon = S.dungeon.filter(d => d.id !== hid);
   if (S.party.length < BAL.partyMax) S.party.push({ k: 'h', id: hid });
-  if (!silent) { sfx('win'); toast('💃 <b>' + HEROES[hid].n + '</b> 成为了伙伴！'); }
+  if (!silent) { sfx('fanfare'); toast('💃 <b>' + HEROES[hid].n + '</b> 成为了伙伴！'); }
   storyCheck();
 }
 function imprison(hid) { if (S.heroes[hid] || S.dungeon.some(d => d.id === hid)) return; S.dungeon.push({ id: hid, p: 0, good: 0, next: now() }); }
 function persuadeCd() { return 15 * 60 / (1 + 0.12 * Math.max(0, S.fl.dilao.lv - 1)) / (1 + staffBonus('dilao')); }
+let heroSort = 'df';
+const HERO_SORT = { df: '默认', lv: '等级', bd: '羁绊', ch: '可聊天' };
 function renderHeroes() {
-  const own = HERO_ORDER.filter(id => S.heroes[id]), not = HERO_ORDER.filter(id => !S.heroes[id] && !S.dungeon.some(d => d.id === id));
+  const hk = { lv: id => -S.heroes[id].lv, bd: id => -(S.heroes[id].bond || 0), ch: id => now() >= (S.heroes[id].chat || 0) ? 0 : 1 }[heroSort];
+  const own = HERO_ORDER.filter(id => S.heroes[id]).sort((a, b) => hk ? hk(a) - hk(b) || HERO_ORDER.indexOf(a) - HERO_ORDER.indexOf(b) : 0), not = HERO_ORDER.filter(id => !S.heroes[id] && !S.dungeon.some(d => d.id === id));
   let h = '<div class="sec">出战队伍</div>' + partyHtml();
   if (S.dungeon.length) {
     h += '<div class="sec">⛓ 地牢</div><div class="opts">' + S.dungeon.map(d => { const rd = now() >= d.next;
       return '<div class="li"><img src="' + face(d.id, rd ? 'n' : 's') + '"><div class="grow"><b>' + HEROES[d.id].n + '</b> <span class="small dim">' + HEROES[d.id].t + '</span><div class="small">劝降 ' + d.p + ' / 3' + (rd ? '' : ' · ' + fmtDur((d.next - now()) / 1000) + '后可再去') + '</div></div><button class="btn ' + (rd ? 'pri' : 'no') + '" data-dg="' + d.id + '">去见她</button></div>'; }).join('') + '</div>';
   }
-  h += '<div class="sec">伙伴 ' + own.length + ' / ' + HERO_ORDER.length + '</div><div class="grid">' +
-    own.map(id => '<div class="hcard" data-h="' + id + '"><img src="' + face(id, 'n') + '"><span class="lv">Lv' + heroLv(id) + '</span>' + (inParty('h', id) ? '<span class="pt">出战</span>' : '') + '<div class="nm">' + elTag(HEROES[id].e) + HEROES[id].n + '</div></div>').join('') +
+  h += '<div class="sec">伙伴 ' + own.length + ' / ' + HERO_ORDER.length + '<button class="btn sm" id="hSort" style="margin-left:auto">按' + HERO_SORT[heroSort] + ' ⇅</button></div><div class="grid">' +
+    own.map(id => '<div class="hcard" data-h="' + id + '"><img src="' + face(id, 'n') + '"><span class="lv">Lv' + heroLv(id) + '</span>' + (inParty('h', id) ? '<span class="pt">出战</span>' : '') + (now() >= (S.heroes[id].chat || 0) ? '<span class="cm" title="可以聊天">💬</span>' : '') + (S.heroes[id].bond ? '<span class="hb">♥' + S.heroes[id].bond + '</span>' : '') + '<div class="nm">' + elTag(HEROES[id].e) + HEROES[id].n + '</div></div>').join('') +
     not.map(id => '<div class="hcard lock" data-lk="' + id + '"><img src="' + face(id, 'n') + '"><div class="nm">？？？</div></div>').join('') + '</div>';
   $('#main').innerHTML = h; bindParty();
   $$('[data-h]').forEach(b => b.onclick = () => heroSheet(b.dataset.h));
+  $('#hSort').onclick = () => { const k = Object.keys(HERO_SORT); heroSort = k[(k.indexOf(heroSort) + 1) % k.length]; sfx('tap'); renderHeroes(); };
   $$('[data-lk]').forEach(b => b.onclick = () => { const r = HEROES[b.dataset.lk].route; toast({ pawn: '也许哪天她会来当铺', boss: '听说她在「' + (RG[r.r] || {}).n + '」', raid: '也许会跟着勇者来', story: '主线推进后会遇见', start: '' }[r.k] || '还没遇见'); });
   $$('[data-dg]').forEach(b => b.onclick = () => visitDungeon(b.dataset.dg));
 }
@@ -50,6 +54,10 @@ const CHAT = {
   yingkui: ['围巾我又织长了一点！', '樱饼要配热茶，这是常识！', '神社的鸟居修好了，下次一起去吧。'],
   yanli: ['姐姐还是那么爱操心。', '天界的日出是金色的，这里的是红色的。我更喜欢红色。', '下次比试，我不会让你的。']
 };
+function bondHint(id) {
+  const b = S.heroes[id].bond || 0, nx = [3, 6, 9].find(l => b < l && SCENES['bond_' + id + '_' + l]);
+  return '<div class="small ' + (nx ? 'gold' : 'dim') + '" style="margin-top:2px">' + (nx ? '♥' + nx + ' 时，她有话想单独对你说' : '她的心事你都听过了') + '</div>';
+}
 function heroSheet(id) {
   const Hh = HEROES[id], h = S.heroes[id], st = heroStats(id), K = SKILLS[Hh.sk], ip = inParty('h', id);
   const sl = h.sl || 1, nextGem = SL_GEM[sl] || 0, chatOk = now() >= (h.chat || 0);
@@ -58,23 +66,19 @@ function heroSheet(id) {
     '<div class="row" style="align-items:flex-start"><img src="' + heroFull(id) + '" style="width:42%;max-height:300px;object-fit:contain;object-position:50% 0;filter:drop-shadow(0 6px 12px #000)">' +
     '<div class="grow small"><div>Lv <b>' + h.lv + '</b> / ' + lvCap() + ' · ' + Hh.role + '</div><div class="bar"><i style="width:' + Math.round(h.xp / xpNeed(h.lv) * 100) + '%"></i></div>' +
     '<div style="margin-top:6px">生命 ' + st.hp + ' · 攻击 ' + st.atk + '<br>防御 ' + st.def + ' · 速度 ' + st.spd + '</div>' +
-    '<div style="margin-top:6px">羁绊 <span class="gold">' + '♥'.repeat(Math.min(10, h.bond || 0)) + '</span><span class="dim">' + '♡'.repeat(Math.max(0, 10 - (h.bond || 0))) + '</span></div>' +
+    '<div style="margin-top:6px">羁绊 <span class="gold">' + '♥'.repeat(Math.min(10, h.bond || 0)) + '</span><span class="dim">' + '♡'.repeat(Math.max(0, 10 - (h.bond || 0))) + '</span></div>' + bondHint(id) + matchupTxt(Hh.e) +
     '<div class="dim" style="margin-top:6px">' + Hh.bio + '</div><div style="margin-top:4px">喜欢：' + Hh.like + '</div>' +
     '<div style="margin-top:4px">专长：<span class="gold">' + job.icon + job.n + ' +' + Math.round(Hh.job[1] * 100) + '%</span></div></div></div>' +
     '<div class="card" style="margin-top:8px"><b>' + K.n + '</b> <span class="small dim">Lv' + sl + ' · 冷却 ' + K.cd + ' 回合 · 威力 +' + (sl - 1) * 12 + '%</span><div class="small">' + K.d + '</div></div>' +
     '<div class="opts"><button class="btn ' + (ip ? 'red' : 'ok') + '" id="hParty">' + (ip ? '下阵' : '上阵') + '</button>' +
     (sl < 5 ? '<button class="btn ' + (S.res.gem >= nextGem ? 'pri' : 'no') + '" id="hSl">📖 修习技能 → Lv' + (sl + 1) + '<small>💎' + nextGem + '</small></button>' : '<span class="small gold" style="text-align:center">技能已修满</span>') +
-    '<button class="btn ' + (chatOk ? '' : 'no') + '" id="hChat">💬 聊聊天' + (chatOk ? '<small>羁绊 +1</small>' : '<small>' + fmtDur(((h.chat || 0) - now()) / 1000) + '后</small>') + '</button></div>');
+    '<button class="btn ' + (chatOk ? '' : 'no') + '" id="hChat">💬 聊聊天' + (chatOk ? '<small>羁绊 +1 · 也许会聊到心事</small>' : '<small>' + fmtDur(((h.chat || 0) - now()) / 1000) + '后</small>') + '</button></div>');
   $('#hParty').onclick = () => { if (partyToggle('h', id)) { sfx('tap'); save(); heroSheet(id); render(); } };
   if ($('#hSl')) $('#hSl').onclick = () => { if (!spend({ gem: nextGem })) return toast('魔晶不够：需要 ' + nextGem); h.sl = sl + 1; sfx('up'); save(); heroSheet(id); };
   $('#hChat').onclick = async () => {
-    if (!chatOk) return toast('她现在在忙，过一会儿再来');
-    closeSheet(); h.chat = now() + 25 * 60 * 1000;
-    const lines = CHAT[id] || ['……'];
-    const before = h.bond || 0; h.bond = Math.min(10, before + 1);
-    const bs = SCENES['bond_' + id + '_' + h.bond] ? 'bond_' + id + '_' + h.bond : null;
-    if (bs) await playScene(bs); else await playLines([[id, 'h', pick(lines)]]);
-    if (h.bond > before) toast('♥ 和' + Hh.n + '的羁绊加深了（' + h.bond + '/10）');
+    if (!chatOk) return toast('她现在在忙，' + fmtDur(((h.chat || 0) - now()) / 1000) + '后再来');
+    closeSheet(); const g = await heroChat(id);
+    if (g > 0) { sfx('heart'); toast('♥ 和' + Hh.n + '的羁绊加深了（' + h.bond + '/10）'); } else toast(Hh.n + ' 好像不太满意你的回答……');
     save(); render();
   };
 }

@@ -18,10 +18,12 @@ function newState() {
   };
 }
 function slotInfo(n) { const s = store.get(saveKey(n), null); if (!s) return null; return { ch: s.ch, soul: s.res.soul, heroes: Object.keys(s.heroes).length, pets: s.pets.length, at: s.t }; }
-function save() { if (!S) return; S.t = now(); store.set(saveKey(SLOT), S); store.set('slot', SLOT); if (typeof cloudQueue === 'function') cloudQueue(); }
+let prevT = 0;
+function save() { if (!S) return; S.t = now(); if (now() - prevT > 60000) { prevT = now(); const old = store.get(saveKey(SLOT), null); if (old && old.res) store.set('prev' + SLOT, old); } store.set(saveKey(SLOT), S); store.set('slot', SLOT); if (typeof cloudQueue === 'function') cloudQueue(); }
 function useSlot(n) { SLOT = n; store.set('slot', n); }
 function load(n) {
-  const s = store.get(saveKey(n), null); if (!s) return false;
+  let s = store.get(saveKey(n), null);
+  if (!s || !s.res || !s.fl) { const p = store.get('prev' + n, null); if (p && p.res && p.fl) { s = p; setTimeout(() => toast('⚠ 存档读取失败，已用一分钟前的备份恢复'), 800); } else return false; }
   const base = newState();
   for (const k in base) if (!(k in s)) s[k] = base[k];
   FLOORS.forEach(f => { if (!s.fl[f.id]) s.fl[f.id] = { lv: 0, staff: null, serv: 0 }; });
@@ -84,7 +86,7 @@ function simulate(dt, offline) {
   if (isFinite(le)) { S.lantMade = (S.lantMade || 0) + dt / le; const n = Math.floor(S.lantMade); if (n > 0) { S.lantMade -= n; const room = Math.max(0, lanternCap() - S.res.lantern); const add = Math.min(n, room); S.res.lantern += add; g.lantern = add; } }
   /* customers */
   if (S.fl.dangpu.lv && storyAllows('cust')) {
-    while (S.pawn.q.length < custMax() && now() >= S.pawn.next) { S.pawn.q.push(makeCustomer()); S.pawn.next = Math.max(S.pawn.next, now() - custEvery() * 1000 * 3) + custEvery() * 1000; g.cust++; }
+    while (S.pawn.q.length < custMax() && now() >= S.pawn.next) { S.pawn.q.push(makeCustomer()); if (!offline) sfx('bell'); S.pawn.next = Math.max(S.pawn.next, now() - custEvery() * 1000 * 3) + custEvery() * 1000; g.cust++; }
     if (S.pawn.q.length >= custMax() && S.pawn.next < now()) S.pawn.next = now() + custEvery() * 1000;
   }
   /* canteen / drill */
@@ -99,7 +101,8 @@ function tick() {
   if (!S || !GAME_ON) return;
   const t = now(); const dt = Math.min(5, (t - lastTick) / 1000); lastTick = t;
   if (dt > 0) simulate(dt, false);
-  hudUpdate(); if (TAB === 'castle') castleLive(); if (TAB === 'pawn') pawnLive(); if (TAB === 'expe') expeLive();
+  if (document.hidden) return;
+  hudUpdate(); if (now() - sideT > 2000) { sideT = now(); renderSide(); } if (TAB === 'castle') castleLive(); if (TAB === 'pawn') pawnLive(); if (TAB === 'expe') expeLive();
 }
 function catchUp() {
   const gap = (now() - S.t) / 1000; if (gap < 30) return null;

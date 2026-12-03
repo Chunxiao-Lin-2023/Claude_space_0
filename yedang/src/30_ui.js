@@ -4,15 +4,16 @@ const TABS = [
   { id: 'castle', n: '城堡', i: '🏰' }, { id: 'pawn', n: '当铺', i: '🏮' }, { id: 'pets', n: '魔物', i: '🐾' },
   { id: 'heroes', n: '伙伴', i: '💃' }, { id: 'expe', n: '出征', i: '⚔️' }
 ];
-function toast(msg) { const t = document.createElement('div'); t.className = 'tst'; t.innerHTML = msg; $('#toast').appendChild(t); setTimeout(() => t.remove(), 2700); while ($('#toast').children.length > 3) $('#toast').firstChild.remove(); }
+const LOG = [];
+function toast(msg) { LOG.unshift([now(), msg]); if (LOG.length > 40) LOG.pop(); const t = document.createElement('div'); t.className = 'tst'; t.innerHTML = msg; $('#toast').appendChild(t); setTimeout(() => t.remove(), 2700); while ($('#toast').children.length > 3) $('#toast').firstChild.remove(); }
 let sheetOnClose = null;
 function sheet(html, onClose) {
-  const v = $('#veil'); v.innerHTML = '<div class="sheet">' + html + '</div>'; v.classList.add('on'); sheetOnClose = onClose || null;
+  const v = $('#veil'); if (!v.classList.contains('on')) sfx('open'); v.innerHTML = '<div class="sheet">' + html + '</div>'; v.classList.add('on'); sheetOnClose = onClose || null;
   v.onclick = e => { if (e.target === v) closeSheet(); };
   $$('.x', v).forEach(b => b.onclick = closeSheet);
   return v.firstChild;
 }
-function closeSheet() { const v = $('#veil'); if (!v.classList.contains('on')) return; v.classList.remove('on'); v.innerHTML = ''; const f = sheetOnClose; sheetOnClose = null; f && f(); }
+function closeSheet() { const v = $('#veil'); if (!v.classList.contains('on')) return; sfx('close'); v.classList.remove('on'); v.innerHTML = ''; const f = sheetOnClose; sheetOnClose = null; f && f(); }
 const sheetOpen = () => $('#veil').classList.contains('on');
 function H(title, icon = '') { return '<h3>' + icon + ' ' + title + '<button class="x" aria-label="关闭">✕</button></h3>'; }
 function elTag(e) { const E = ELEM[e] || ELEM.none; return '<span class="el" style="background:' + E.c + '">' + E.n + '</span>'; }
@@ -21,7 +22,7 @@ function canPay(c) { for (const k in c) if ((S.res[k] || 0) < c[k]) return false
 
 function buildShell() {
   $('#nav').innerHTML = TABS.map(t => '<button data-t="' + t.id + '"><i>' + t.i + '</i>' + t.n + '<span class="bd" hidden></span></button>').join('');
-  $$('#nav button').forEach(b => b.onclick = () => { sfx('tap'); go(b.dataset.t); });
+  $$('#nav button').forEach(b => b.onclick = () => { sfx('tab'); go(b.dataset.t); });
   $('#bMenu').onclick = () => { sfx('tap'); openMenu(); };
   $('#goal').onclick = () => { sfx('tap'); goalSheet(); };
   $('#res').innerHTML = '<div class="chip soul"><i>🔥</i><b id="rSoul">0</b><small id="rRate"></small></div><div class="chip"><i>💎</i><b id="rGem">0</b></div><div class="chip"><i>🪔</i><b id="rLan">0</b></div><div class="chip"><i>🧪</i><b id="rPot">0</b></div>';
@@ -29,7 +30,7 @@ function buildShell() {
 }
 function go(tab) {
   TAB = tab; $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
-  const m = $('#main'); m.scrollTop = 0; render();
+  const m = $('#main'); m.dataset.tab = tab; m.scrollTop = 0; render();
 }
 function render() {
   if (!S) return;
@@ -44,11 +45,34 @@ function hudUpdate(force) {
   $('#rGem').textContent = fmt(S.res.gem); $('#rLan').textContent = fmt(S.res.lantern); $('#rPot').textContent = fmt(S.res.potion);
   /* badges */
   const bd = { pawn: S.pawn.q.length, expe: (S.patrol && now() >= S.patrol.end ? 1 : 0) + (S.raid.pending ? 1 : 0), heroes: S.dungeon.filter(d => now() >= d.next).length, castle: canUpgradeAny() ? '↑' : 0, pets: petsEvolvable() };
+  const todo = S.pawn.q.length + (bd.expe || 0) + bd.heroes; if (!EMBED) document.title = (todo ? '(' + todo + ') ' : '') + BASE_TITLE;
   const sig = JSON.stringify(bd) + goalSig() + alertSig();
   if (sig === hudSig && !force) return; hudSig = sig;
   $$('#nav button').forEach(b => { const n = bd[b.dataset.t], e = b.querySelector('.bd'); e.hidden = !n; e.textContent = n; });
-  renderGoal(); renderAlerts();
+  renderGoal(); renderAlerts(); renderSide();
 }
+const BASE_TITLE = document.title;
+const WIDE = matchMedia('(min-width:1100px)');
+let sideSig = '';
+let sideT = 0;
+function renderSide() {
+  if (!WIDE.matches || !S) return;
+  const q = S.pawn.q, r = prodRate();
+  const pm = S.party.map(m => { if (m.k === 'h') return '<div><img src="' + face(m.id, 'n') + '">' + HEROES[m.id].n + ' ' + heroLv(m.id) + '</div>'; const p = S.pets.find(x => x.uid === m.id); return p ? '<div><img class="pet" src="' + petImg(p.sp, p.evo) + '">' + petName(p) + ' ' + p.lv + '</div>' : ''; }).join('');
+  const html =
+    '<div class="sd"><h4>今夜</h4><div class="kv"><span>🔥 魂火</span><b>+' + fmtRate(r.soul) + '/秒</b></div><div class="kv"><span>💎 魔晶</span><b>+' + (r.gem * 3600).toFixed(1) + '/小时</b></div>' +
+    '<div class="kv"><span>🏮 门口排队</span><b>' + q.length + ' / ' + custMax() + '</b></div>' + (q.length ? '<div class="q" style="margin:4px 0">' + q.map(x => '<img src="' + face(x.face, 'n') + '" title="' + esc(x.name) + '">').join('') + '</div>' : '') +
+    '<div class="kv"><span>🧭 巡猎</span><b data-sd="pt"></b></div>' +
+    '<div class="kv"><span>⚔ 勇者</span><b data-sd="rd"></b></div>' +
+    '<div class="kv"><span>⛓ 地牢</span><b>' + S.dungeon.length + ' 人</b></div></div>' +
+    '<div class="sd"><h4>出战队伍</h4><div class="pm">' + pm + '</div></div>' +
+    '<div class="sd"><h4>最近</h4><div class="lg">' + (LOG.length ? LOG.slice(0, 14).map(([t, m]) => '<div>' + m + '</div>').join('') : '<span class="dim">还没有动静。</span>') + '</div></div>';
+  if (html !== sideSig) { sideSig = html; $('#side').innerHTML = html; }
+  const pt = $('[data-sd="pt"]'), rd = $('[data-sd="rd"]');
+  if (pt) pt.textContent = S.patrol ? (now() >= S.patrol.end ? '回来了' : fmtDur((S.patrol.end - now()) / 1000)) : '空闲';
+  if (rd) rd.textContent = S.raid.pending ? '在城门外！' : S.story.flags.raidsOn ? fmtDur((S.raid.next - now()) / 1000) + '后' : '还没来';
+}
+WIDE.addEventListener && WIDE.addEventListener('change', () => { hudSig = ''; hudUpdate(true); });
 function canUpgradeAny() { return FLOORS.some(f => S.ch >= f.ch && S.fl[f.id].lv < floorMaxLv() && S.res.soul >= upCost(f.id) && (f.id !== 'qindian' || S.story.flags.qindian)); }
 function alertSig() { return [!!S.raid.pending, S.patrol && now() >= S.patrol.end, S.dungeon.filter(d => now() >= d.next).length].join(); }
 function renderAlerts() {
@@ -74,6 +98,7 @@ function resSheet() {
 function openMenu() {
   sheet(H('菜单', '☰') + '<div class="opts">' +
     '<button class="li" id="mStory"><span style="font-size:24px">📜</span><div class="grow"><b>回忆录</b><div class="small dim">重读看过的剧情</div></div></button>' +
+    '<button class="li" id="mLog"><span style="font-size:24px">🕯</span><div class="grow"><b>最近动态</b><div class="small dim">刚才发生的事：客人、战斗、收获</div></div></button>' +
     '<button class="li" id="mServ"><span style="font-size:24px">🧹</span><div class="grow"><b>仆从</b><div class="small dim">雇佣并安排到各层</div></div></button>' +
     '<button class="li" id="mCloud"><span style="font-size:24px">☁️</span><div class="grow"><b>云存档</b><div class="small dim">' + esc(cloudStatus()) + '</div></div></button>' +
     '<button class="li" id="mSet"><span style="font-size:24px">⚙️</span><div class="grow"><b>设置</b><div class="small dim">声音、动画、战斗速度、字号</div></div></button>' +
@@ -82,6 +107,7 @@ function openMenu() {
     '</div><p class="small dim" style="text-align:center">' + (S ? '存档位 ' + SLOT + ' · 第 ' + S.ch + ' 章 · 上次保存 ' + new Date(S.t).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) : '') + '</p>');
   $('#mStory').onclick = () => memoirSheet();
   $('#mServ').onclick = () => servantSheet();
+  $('#mLog').onclick = () => logSheet();
   $('#mSet').onclick = () => settingsSheet();
   $('#mCloud').onclick = () => cloudSheet();
   $('#mTitle').onclick = () => { save(); closeSheet(); toTitle(); };
@@ -89,9 +115,13 @@ function openMenu() {
 }
 function settingsSheet() {
   const row = (k, n, sub) => '<div class="li" data-k="' + k + '"><div class="grow"><b>' + n + '</b><div class="small dim">' + sub + '</div></div><button class="btn sm ' + (SET[k] ? 'ok' : '') + '">' + (SET[k] ? '开' : '关') + '</button></div>';
-  sheet(H('设置', '⚙️') + '<div class="opts">' + row('snd', '音效', '合成音效，没有音频文件') + row('motion', '动画', '关掉后界面不做动画，战斗伤害数字照常显示') + row('fast', '战斗加速', '战斗动作间隔减半') +
+  sheet(H('设置', '⚙️') + '<div class="opts">' + row('snd', '音效', '合成音效，没有音频文件') + row('mus', '背景音乐', '程序生成的夜曲：城里安静、战斗激烈、剧情柔和') +
+    '<div class="li" data-v="1"><div class="grow"><b>音乐音量</b></div>' + [[0.25, '小'], [0.5, '中'], [0.85, '大']].map(([v, n]) => '<button class="btn sm ' + (Math.abs(SET.musVol - v) < 0.01 ? 'ok' : '') + '" data-mv="' + v + '">' + n + '</button>').join('') + '</div>' + row('motion', '动画', '关掉后界面不做动画，战斗伤害数字照常显示') + row('fast', '战斗加速', '战斗动作间隔减半') +
+    '<div class="li" data-tw="1"><div class="grow"><b>对话文字</b></div>' + ['瞬间', '逐字', '快速'].map((n, i) => '<button class="btn sm ' + (SET.tw === i ? 'ok' : '') + '" data-twv="' + i + '">' + n + '</button>').join('') + '</div>' +
     '<div class="li" data-f="1"><div class="grow"><b>字号</b></div>' + ['标准', '大', '特大'].map((n, i) => '<button class="btn sm ' + (SET.font === i ? 'ok' : '') + '" data-v="' + i + '">' + n + '</button>').join('') + '</div></div>');
   $$('.li[data-k]').forEach(li => li.querySelector('button').onclick = () => { const k = li.dataset.k; SET[k] = SET[k] ? 0 : 1; saveSet(); applySet(); settingsSheet(); });
   $$('.li[data-f] button').forEach(b => b.onclick = () => { SET.font = +b.dataset.v; saveSet(); applySet(); settingsSheet(); });
+  $$('[data-twv]').forEach(b => b.onclick = () => { SET.tw = +b.dataset.twv; saveSet(); settingsSheet(); });
+  $$('[data-mv]').forEach(b => b.onclick = () => { SET.musVol = +b.dataset.mv; saveSet(); settingsSheet(); });
 }
 function applySet() { document.body.classList.toggle('nomo', !SET.motion); document.body.classList.toggle('f1', SET.font === 1); document.body.classList.toggle('f2', SET.font === 2); }

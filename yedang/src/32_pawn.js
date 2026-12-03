@@ -55,7 +55,7 @@ function renderPawn() {
     if (c.clues.length >= 3) return; if (c.pat <= 1) return toast('客人已经不耐烦了，再看就要走了');
     const K = CLUE_KINDS[c.clues.length], good = Math.random() < PGOOD[I.g]; c.clues.push({ k: K.k, good, t: pick(good ? K.good : K.bad) }); c.pat--; sfx('page'); save(); renderPawn();
   };
-  $('#pNo').onclick = () => { sfx('tap'); q.shift(); S.stats.customers++; save(); renderPawn(); };
+  $('#pNo').onclick = () => { sfx('door'); q.shift(); S.stats.customers++; save(); renderPawn(); };
   $$('[data-o]').forEach(b => b.onclick = () => offer(c, OFFERS[+b.dataset.o].m));
   pawnLive();
 }
@@ -63,7 +63,7 @@ function offer(c, m) {
   const I = c.item, price = Math.round(I.V * m);
   if (S.res.soul < price) return toast('魂火不够付这个价');
   if (price < c.min) {
-    c.pat--; c.tries++; sfx('fail');
+    c.pat--; c.tries++; sfx('grumble');
     if (c.pat <= 0) { S.pawn.q.shift(); S.stats.customers++; toast(c.name + ' 生气地走了'); save(); return renderPawn(); }
     c.msg = pick(['这也太低了吧！', '你在开玩笑吗？', '再加点，再加点。', '我可是诚心来的……']); save(); return renderPawn();
   }
@@ -75,7 +75,7 @@ function offer(c, m) {
     msg = '🥚 蛋孵出来了：<b>' + SPECIES[sp].n + '</b>！' + (p ? '' : '（魔物栏满了，送去了夜市）');
     if (!p) addRes('soul', sell);
   } else { addRes('soul', sell); S.pawn.profit += sell - price; msg = I.icon + ' ' + I.n + ' 是<b style="color:' + GRADES[I.g].c + '">' + GRADES[I.g].n + '</b>，转手卖了 🔥' + fmt(sell) + '（' + (sell - price >= 0 ? '赚 ' : '亏 ') + fmt(Math.abs(sell - price)) + '）'; }
-  sfx(sell >= price ? 'coin' : 'fail'); toast(msg);
+  sfx(sell >= price ? 'deal' : 'fail'); toast(msg);
   S.pawn.since = (S.pawn.since || 0) + 1;
   save(); storyCheck(); renderPawn();
 }

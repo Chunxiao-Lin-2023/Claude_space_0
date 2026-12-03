@@ -8,13 +8,14 @@ function spk(who) { if (!who) return null; if (HEROES[who]) return { n: HEROES[w
 let VN = null;
 function vnOpen() {
   const v = $('#vn'); v.classList.add('on');
-  v.innerHTML = '<div class="vbg"></div><div class="who"></div><div class="top"><button class="btn sm" id="vLog">记录</button><button class="btn sm" id="vSkip">跳过 ▶▶</button></div><div class="box"><div class="nm" hidden></div><div class="tx"></div><div class="ch"></div><div class="nx">点击继续 ▾</div></div>';
-  VN = { log: [], skip: false, cur: null, ex: null };
-  $('#vSkip').onclick = e => { e.stopPropagation(); VN.skip = true; VN.tap && VN.tap(); };
+  v.innerHTML = '<div class="vbg"></div><div class="who"></div><div class="top"><button class="btn sm" id="vLog">记录</button><button class="btn sm' + (SET.vnAuto ? ' ok' : '') + '" id="vAuto">自动</button><button class="btn sm" id="vSkip">跳过 ▶▶</button></div><div class="box"><div class="nm" hidden></div><div class="tx"></div><div class="ch"></div><div class="nx">点击继续 ▾</div></div>';
+  VN = { log: [], skip: false, cur: null, ex: null, last: null }; music('story');
+  $('#vSkip').onclick = e => { e.stopPropagation(); VN.skip = true; VN.done && VN.done(); VN.tap && VN.tap(); };
+  $('#vAuto').onclick = e => { e.stopPropagation(); SET.vnAuto = SET.vnAuto ? 0 : 1; saveSet(); e.currentTarget.classList.toggle('ok', !!SET.vnAuto); if (SET.vnAuto && VN.tap && !VN.typing) VN.tap(); };
   $('#vLog').onclick = e => { e.stopPropagation(); sheet(H('对话记录', '📜') + '<div class="small" style="line-height:1.8">' + VN.log.map(l => '<p>' + (l[0] ? '<b class="gold">' + l[0] + '</b>：' : '') + esc(l[1]) + '</p>').join('') + '</div>'); };
-  $('#vn .box').onclick = () => { if (VN.tap) { sfx('page'); VN.tap(); } };
+  $('#vn .box').onclick = () => { if (VN.typing) { VN.done(); return; } if (VN.tap) { sfx('page'); VN.tap(); } };
 }
-function vnClose() { $('#vn').classList.remove('on'); $('#vn').innerHTML = ''; VN = null; }
+function vnClose() { $('#vn').classList.remove('on'); $('#vn').innerHTML = ''; VN = null; music(B ? 'battle' : 'castle'); }
 const BGS = { hall: ['#3a2458', '#120d1c'], pawn: ['#5a3418', '#1a100c'], dungeon: ['#1e2a3a', '#06080c'], forest: ['#1d4a2a', '#08140c'], alley: ['#4a2418', '#120806'], frost: ['#24485e', '#0a1620'], tomb: ['#33244a', '#0c0812'], rift: ['#8a7020', '#1a1406'], night: ['#20305a', '#05060c'] };
 function vnBg(k) { const c = BGS[k] || BGS.hall; $('#vn .vbg').style.background = 'radial-gradient(90% 60% at 50% 30%,' + c[0] + ' 0%,' + c[1] + ' 75%)'; }
 async function vnShow(who, ex, text, nameOverride) {
@@ -32,9 +33,16 @@ async function vnShow(who, ex, text, nameOverride) {
   const name = nameOverride || (S2 && S2.n);
   if (name) { nm.hidden = false; nm.textContent = name; nm.style.background = (S2 && S2.c) || '#555'; } else nm.hidden = true;
   tx.className = 'tx' + (who ? '' : ' nar'); tx.textContent = text; $('#vn .ch').innerHTML = ''; $('#vn .nx').hidden = false;
-  VN.log.push([name || '', text]);
+  VN.log.push([name || '', text]); if (!VN.skip) { if (name && name !== VN.last) sfx('stamp'); else sfx('blip'); } VN.last = name;
   if (VN.skip) return sleep(0);
-  return new Promise(r => { VN.tap = () => { VN.tap = null; r(); }; });
+  const V = VN, sp = [0, 30, 14][SET.tw] || 0;
+  if (sp && SET.motion && text.length > 2) {
+    tx.textContent = ''; V.typing = true;
+    await new Promise(r => { let i = 0; const fin = () => { clearTimeout(V.tt); tx.textContent = text; V.typing = false; V.done = null; r(); };
+      V.done = fin; const step = () => { if (VN !== V) return r(); i++; tx.textContent = text.slice(0, i); if (i >= text.length) fin(); else V.tt = setTimeout(step, sp); }; step(); });
+    if (VN !== V || V.skip) return;
+  }
+  return new Promise(r => { V.tap = () => { V.tap = null; clearTimeout(V.at); r(); }; if (SET.vnAuto) V.at = setTimeout(() => V.tap && V.tap(), 1100 + text.length * 65); });
 }
 async function vnChoice(opts) {
   $('#vn .nx').hidden = true; VN.skip = false;
@@ -69,8 +77,9 @@ async function playScene(id, opts = {}) {
 }
 async function playLines(lines, name) { vnOpen(); vnBg('night'); for (const l of lines) await vnShow(l[0], l[1], l[2], name); vnClose(); }
 function memoirSheet() {
-  const ids = Object.keys(S.story.done).filter(k => SCENES[k] && SCENE_TITLE[k]);
-  sheet(H('回忆录', '📜') + (ids.length ? '<div class="opts">' + ids.map(k => '<button class="li" data-s="' + k + '"><div class="grow"><b>' + SCENE_TITLE[k] + '</b>' + (S.story.choices[k] ? '<div class="small dim">你选了：' + esc(S.story.choices[k]) + '</div>' : '') + '</div></button>').join('') + '</div>' : '<p class="dim">还没有看过剧情。</p>'));
+  const tt = k => SCENE_TITLE[k] || (k.startsWith('bond_') ? HEROES[k.split('_')[1]].n + ' · 羁绊 ' + k.split('_')[2] : null);
+  const ids = Object.keys(S.story.done).filter(k => SCENES[k] && tt(k));
+  sheet(H('回忆录', '📜') + (ids.length ? '<div class="opts">' + ids.map(k => '<button class="li" data-s="' + k + '"><div class="grow"><b>' + tt(k) + '</b>' + (S.story.choices[k] ? '<div class="small dim">你选了：' + esc(S.story.choices[k]) + '</div>' : '') + '</div></button>').join('') + '</div>' : '<p class="dim">还没有看过剧情。</p>'));
   $$('.sheet [data-s]').forEach(b => b.onclick = async () => { closeSheet(); const keep = JSON.stringify(S.story); await playScene(b.dataset.s); S.story = JSON.parse(keep); save(); });
 }
 /* ---------- main quest ---------- */

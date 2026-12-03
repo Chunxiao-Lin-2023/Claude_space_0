@@ -35,7 +35,8 @@ const store = {
   set(k, v) { try { localStorage.setItem(PREFIX + k, JSON.stringify(v)); } catch (e) { } },
   del(k) { try { localStorage.removeItem(PREFIX + k); } catch (e) { } }
 };
-const SET = Object.assign({ snd: 1, motion: 1, fast: 0, font: 0, autoBattle: 1 }, store.get('set', {}));
+const SET = Object.assign({ snd: 1, motion: 1, fast: 0, font: 0, autoBattle: 1, tw: 1, vnAuto: 0 }, store.get('set', {}));
+if (!store.get('set', null)) { try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) SET.motion = 0; } catch (e) { } }
 const saveSet = () => store.set('set', SET);
 
 /* ---- synthesized sound (Web Audio, no files) ---- */

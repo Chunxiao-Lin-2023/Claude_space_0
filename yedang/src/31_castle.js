@@ -26,15 +26,19 @@ function floorHtml(F) {
     '<div class="fb"><div class="fn">' + F.n + (st ? ' <small>· ' + HEROES[st].n + ' 驻场 +' + Math.round(staffBonus(F.id) * 100) + '%</small>' : '') + '</div>' +
     '<div class="fp" data-p="' + F.id + '">' + (locked ? (S.ch < F.ch ? '第 ' + F.ch + ' 章解锁' : '封印中') : floorProdText(F.id)) + '</div><div class="fx">' + x + '</div></div>' +
     '<div class="fu">' + (locked ? '<span class="small dim" style="text-align:center">🔒</span>' :
-      '<button class="btn ' + (can ? 'pri' : 'no') + '" data-up="' + F.id + '">' + (max ? '已满级<small>章节推进后提升</small>' : (f.lv ? '升级' : '建造') + '<small>🔥' + fmt(cost) + '</small>') + '</button>') +
+      '<button class="btn ' + (can ? 'pri' : 'no') + '" data-up="' + F.id + '">' + (max ? '已满级<small>章节推进后提升</small>' : (f.lv ? '升级' : '建造') + '<small data-ut="' + F.id + '">' + upTxt(F.id) + '</small>') + '</button>') +
     '</div></div>';
+}
+function upTxt(id) {
+  const c = upCost(id), need = c - S.res.soul, r = prodRate().soul;
+  return '🔥' + fmt(c) + (need > 0 && r > 0 ? ' · ' + fmtDur(need / r) : '');
 }
 function renderCastle() {
   const cracked = S.story.flags.crack;
   $('#main').innerHTML = '<div class="sky ' + (cracked ? 'cracked' : '') + '"><div class="moon"></div><div class="crack"></div><div class="spire serif">魔 王 城</div></div>' +
     '<div class="tower">' + FLOORS.filter((F, i) => S.ch >= F.ch && (F.id !== 'qindian' || S.story.flags.qindian) || FLOORS.findIndex(G => S.ch < G.ch || (G.id === 'qindian' && !S.story.flags.qindian)) === i).map(floorHtml).join('') + '</div>' +
     '<div class="sec">仆从</div><div class="card row"><div class="grow small">共雇了 ' + S.servHired + ' 名仆从，每名让所在楼层效率 +15%。每层能放的仆从随楼层等级增加。</div><button class="btn" id="bServ">🧹 管理</button></div>';
-  $$('[data-up]').forEach(b => b.onclick = () => upgradeFloor(b.dataset.up));
+  $$('[data-up]').forEach(b => { b.onclick = () => upgradeFloor(b.dataset.up); b.title = '长按可以连续升级'; });
   $$('[data-staff]').forEach(b => b.onclick = () => staffSheet(b.dataset.staff));
   $$('[data-sv]').forEach(b => b.onclick = () => servantSheet(b.dataset.sv));
   $('#bServ').onclick = () => servantSheet();
@@ -42,14 +46,14 @@ function renderCastle() {
 let popAcc = 0;
 function castleLive() {
   FLOORS.forEach(F => { const e = $('[data-p="' + F.id + '"]'); if (e && S.fl[F.id].lv && !(S.ch < F.ch)) { const t = floorProdText(F.id); if (e.textContent !== t) e.textContent = t; } });
-  $$('[data-up]').forEach(b => { const id = b.dataset.up, max = S.fl[id].lv >= floorMaxLv(); const can = !max && S.res.soul >= upCost(id); b.classList.toggle('pri', can); b.classList.toggle('no', !can); });
+  $$('[data-up]').forEach(b => { const id = b.dataset.up, max = S.fl[id].lv >= floorMaxLv(); const can = !max && S.res.soul >= upCost(id); b.classList.toggle('pri', can); b.classList.toggle('no', !can); const u = b.querySelector('[data-ut]'); if (u) { const t = upTxt(id); if (u.textContent !== t) u.textContent = t; } });
   popAcc += 0.25; if (popAcc >= 2.2 && SET.motion) { popAcc = 0; const fe = $('[data-f="hunhuo"] .fi'); if (fe && S.fl.hunhuo.lv) { const p = document.createElement('div'); p.className = 'pop'; p.textContent = '+' + fmt(prodRate().soul * 2.2); p.style.left = '8px'; p.style.top = '6px'; fe.appendChild(p); setTimeout(() => p.remove(), 1200); } }
 }
 function upgradeFloor(id) {
   const F = FL[id], f = S.fl[id];
   if (f.lv >= floorMaxLv()) return toast('已经到当前章节的上限（Lv' + floorMaxLv() + '），推进主线后可以继续升级');
   const c = upCost(id); if (S.res.soul < c) return toast('魂火不够：还差 ' + fmt(c - S.res.soul));
-  S.res.soul -= c; f.lv++; sfx('up'); toast(F.icon + ' ' + F.n + (f.lv === 1 ? ' 建好了！' : ' 升到 Lv' + f.lv));
+  S.res.soul -= c; f.lv++; sfx(f.lv === 1 ? 'unlock' : 'up'); toast(F.icon + ' ' + F.n + (f.lv === 1 ? ' 建好了！' : ' 升到 Lv' + f.lv));
   if (id === 'dilao' || id === 'denglong') S.story.flags['built_' + id] = 1;
   save(); storyCheck(); render();
 }

@@ -24,6 +24,8 @@ const TK = TitleKit.create({
   sound: { get: () => !SET.snd, set: v => { SET.snd = v ? 0 : 1; saveSet(); } },
   settings: [
     { group: '声音', key: 'snd', label: '音效', type: 'toggle', get: () => !!SET.snd, set: v => { SET.snd = v ? 1 : 0; saveSet(); } },
+    { key: 'mus', label: '背景音乐', sub: '程序生成的夜曲', type: 'toggle', get: () => !!SET.mus, set: v => { SET.mus = v ? 1 : 0; saveSet(); } },
+    { key: 'musVol', label: '音乐音量', type: 'range', min: 0, max: 1, step: 0.05, get: () => SET.musVol, set: v => { SET.musVol = +v; saveSet(); } },
     { group: '画面', key: 'motion', label: '动画', sub: '关掉后不做界面动画，战斗数字照常显示', type: 'toggle', get: () => !!SET.motion, set: v => { SET.motion = v ? 1 : 0; saveSet(); applySet(); } },
     { key: 'font', label: '字号', type: 'seg', options: [{ v: 0, label: '标准' }, { v: 1, label: '大' }, { v: 2, label: '特大' }], get: () => SET.font, set: v => { SET.font = v; saveSet(); applySet(); } },
     { group: '云存档', key: 'cloudNote', type: 'note', text: () => cloudStatus() },
@@ -58,7 +60,10 @@ async function startGame() {
 function welcomeSheet(a) {
   sheet(H('欢迎回来', '🌙') + '<div class="welcome"><p class="dim">你离开了 ' + fmtDur(a.gap) + (a.capped ? '（魂火井只存得下 ' + fmtDur(a.dt) + ' 的量）' : '') + '</p>' +
     '<div class="big">🔥 +' + fmt(a.soul) + '</div>' + (a.gem >= 1 ? '<p>💎 魔晶 +' + Math.floor(a.gem) + '</p>' : '') + (a.lantern ? '<p>🪔 灯笼 +' + a.lantern + '</p>' : '') + (a.cust > 0 ? '<p>🏮 当铺门口排了 ' + a.cust + ' 位客人</p>' : '') +
-    (S.patrol && now() >= S.patrol.end ? '<p class="okc">🧭 巡猎队回来了</p>' : '') + (a.raid ? '<p class="redc">⚔ 勇者小队堵在城门口</p>' : '') + '<button class="btn pri w x">好</button></div>');
+    (S.patrol && now() >= S.patrol.end ? '<p class="okc">🧭 巡猎队回来了</p>' : '') + (a.raid ? '<p class="redc">⚔ 勇者小队堵在城门口</p>' : '') +
+    '<div class="row" style="gap:6px;flex-wrap:wrap">' + (S.pawn.q.length ? '<button class="btn grow" id="wPawn">🏮 去当铺</button>' : '') + (S.patrol && now() >= S.patrol.end ? '<button class="btn ok grow" id="wPat">🎁 领巡猎</button>' : '') + (a.raid ? '<button class="btn red grow" id="wRaid">⚔ 迎战</button>' : '') + '<button class="btn pri grow x">好</button></div></div>');
+  const w = (i, f) => { const b = $('#' + i); if (b) b.onclick = () => { closeSheet(); f(); }; };
+  w('wPawn', () => go('pawn')); w('wPat', () => patrolCollect()); w('wRaid', () => raidSheet());
 }
 function toTitle() { GAME_ON = false; clearInterval(tickT); clearInterval(saveT); save(); $('#app').classList.add('off'); closeSheet(); TK.show(); }
 document.addEventListener('visibilitychange', () => {
@@ -74,6 +79,6 @@ async function titleCloud(T) {
   setTimeout(() => bindConnect(document.querySelector('.tk-card'), msg => { T.toast('☁️ ' + msg); T.home(); }), 0);
 }
 applySet(); buildShell();
-if (S === null && window.__dbg) window.__dbg.api = { get S() { return S; }, set S(v) { S = v; }, render, go, simulate, storyCheck, recruit, imprison, addPet, playScene, startBattle, STEPS, SCENES, HEROES, catchUp, save, load, newGame };
+if (S === null && window.__dbg) window.__dbg.api = { get S() { return S; }, set S(v) { S = v; }, render, go, simulate, storyCheck, recruit, imprison, addPet, playScene, startBattle, STEPS, SCENES, HEROES, catchUp, save, load, newGame, heroChat, TALK };
 TK.show();
 if (cloudOn()) cloudPullAll().then(n => { if (n) { TK.refresh(); TK.toast('☁️ 从云端取回了 ' + n + ' 个更新的存档'); } });

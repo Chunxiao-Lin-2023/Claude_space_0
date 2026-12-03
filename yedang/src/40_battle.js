@@ -24,7 +24,7 @@ function effSpd(u) { return u.spd * (1 - stv(u, 'slow')); }
 function startBattle(cfg) {
   return new Promise(res => {
     const al = S.party.map(mkAlly).filter(Boolean);
-    B = { cfg, u: [...al, ...cfg.foes], round: 0, res, auto: SET.autoBattle, busy: false, tgt: null, log: '', caught: [], over: false, potUsed: 0 };
+    music('battle'); B = { cfg, u: [...al, ...cfg.foes], round: 0, res, auto: SET.autoBattle, busy: false, tgt: null, log: '', caught: [], over: false, potUsed: 0 };
     const bt = $('#bt'); bt.classList.add('on');
     bt.innerHTML = '<div class="bbg" style="background:radial-gradient(120% 70% at 50% 20%,' + (cfg.bg ? cfg.bg[1] : '#3a2458') + ',' + (cfg.bg ? cfg.bg[0] : '#120d1c') + ')"></div>' +
       '<div class="btop"><span class="t">' + esc(cfg.title) + '</span><span id="bRound" class="dim"></span><button class="btn sm" id="bAuto"></button>' + (cfg.flee !== false ? '<button class="btn sm" id="bFlee">撤退</button>' : '') + '</div>' +
@@ -39,7 +39,7 @@ function unitHtml(u, i) {
   const it = u.side === 'f' && u.hp > 0 && u.intent ? '<div class="it ' + (u.intent.big ? 'big' : '') + '">' + u.intent.txt + '</div>' : '';
   return '<div class="u ' + (u.side === 'a' ? 'ally' : 'foe') + (u.hp <= 0 ? ' dead' : '') + (B.cur === u && !B.over ? ' act' : '') + (B.tgt === u ? ' tgt' : '') + (cap ? ' cap' : '') + '" data-i="' + i + '">' + it +
     '<div class="pic"><img class="' + (u.por ? 'por' : '') + '" src="' + u.img + '"><div class="sts">' + u.st.filter(s => STN[s.k]).map(s => '<i>' + STN[s.k] + s.t + '</i>').join('') + '</div></div>' +
-    '<div class="nm">' + elTag(u.e) + '<b>' + esc(u.n) + '</b><span class="dim">' + u.lv + '</span></div>' +
+    '<div class="nm">' + elTag(u.e) + (u.side === 'f' && u.hp > 0 && B.waiting && B.cur && B.cur.side === 'a' ? (elemMul(B.cur.e, u.e) > 1 ? '<span class="adv">克</span>' : elemMul(B.cur.e, u.e) < 1 ? '<span class="dis">抗</span>' : '') : '') + '<b>' + esc(u.n) + '</b><span class="dim">' + u.lv + '</span></div>' +
     '<div class="hp"><i style="width:' + pct + '%"></i>' + (sh ? '<em style="width:' + Math.min(100, sh / u.max * 100) + '%"></em>' : '') + '</div><div class="ht"><span>' + Math.max(0, Math.ceil(u.hp)) + '/' + u.max + '</span>' + (u.side === 'a' && u.cd > 0 ? '<span>技 ' + u.cd + '</span>' : u.side === 'a' ? '<span class="gold">技 OK</span>' : '') + '</div></div>';
 }
 function drawBattle() {
@@ -144,14 +144,14 @@ function dmgCalc(a, d, m, pen = 0) {
 function hurt(d, v, src) {
   let sh = d.st.find(s => s.k === 'shield');
   if (sh) { const ab = Math.min(sh.v, v); sh.v -= ab; v -= ab; if (ab) float(d, '盾-' + ab, 's'); }
-  d.hp -= v; if (d.charging) { d.chargeDmg = (d.chargeDmg || 0) + v; if (d.chargeDmg >= d.max * 0.16) { d.charging = 0; d.chargeDmg = 0; d.cd = 3; float(d, '打断！', 'c'); banner('打断了蓄力！'); } }
+  d.hp -= v; if (d.charging) { d.chargeDmg = (d.chargeDmg || 0) + v; if (d.chargeDmg >= d.max * 0.16) { d.charging = 0; d.chargeDmg = 0; d.cd = 3; float(d, '打断！', 'c'); banner('打断了蓄力！'); sfx('interrupt'); } }
   shake(d); return v;
 }
 async function doAct(u, act) {
   const foes = alive(u.side === 'a' ? 'f' : 'a'), mates = alive(u.side);
   if (!foes.length) return;
   if (act.a === 'def') { addSt(u, 'def', 1, 1); setLog('🛡 ' + esc(u.n) + ' 摆好了防御架势'); float(u, '防御', 's'); return; }
-  if (act.a === 'charge') { u.charging = 1; u.chargeDmg = 0; setLog('<span class="w">⚠ ' + esc(u.n) + ' 正在蓄力「' + SKILLS[u.charge].n + '」！防御，或者在它出手前打出足够伤害打断</span>'); banner(u.n + ' 蓄力', 1); sfx('alarm'); return; }
+  if (act.a === 'charge') { u.charging = 1; u.chargeDmg = 0; setLog('<span class="w">⚠ ' + esc(u.n) + ' 正在蓄力「' + SKILLS[u.charge].n + '」！防御，或者在它出手前打出足够伤害打断</span>'); banner(u.n + ' 蓄力', 1); sfx('charge'); return; }
   if (act.a === 'release') { u.charging = 0; u.cd = 4; const K = SKILLS[u.charge]; banner(K.n, 1); sfx('crit'); let tot = 0;
     for (const d of foes) { const r = dmgCalc(u, d, K.m); tot += hurt(d, r.v); float(d, '-' + r.v, 'c'); }
     setLog('<span class="w">💥 ' + esc(u.n) + ' 释放「' + K.n + '」，共造成 ' + tot + ' 伤害</span>'); return; }
@@ -179,7 +179,7 @@ async function doAct(u, act) {
 }
 function capture(u, t) {
   if (!t || t.hp <= 0 || !S.res.lantern) return;
-  S.res.lantern--; sfx('lantern');
+  S.res.lantern--; sfx('throw'); sfx('lantern');
   const ok = Math.random() < capChance(t);
   if (ok) { t.hp = 0; t.caught = 1; B.caught.push(t); sfx('catch'); float(t, '收服！', 'c'); setLog('<span class="g">🪔 ' + esc(t.n) + ' 被收进了契约灯笼！</span>'); }
   else { float(t, '挣脱了', 'm'); setLog('🪔 灯笼晃了晃……' + esc(t.n) + ' 挣脱了'); }
@@ -203,11 +203,11 @@ async function endBattle(win, fled) {
     for (const c of caught) { addPet(c.sp, c.lv); }
     for (const f of cfg.foes) if (f.sp) S.story.flags['dex_' + f.sp] = 1;
   }
-  sfx(win ? 'win' : fled ? 'tap' : 'lose');
+  sfx(win ? 'win' : fled ? 'tap' : 'lose'); if (win && rw.ups && rw.ups.length) setTimeout(() => sfx('level'), 700);
   const card = '<div class="bres"><div class="card"><div style="font-size:1.6em;font-weight:800;color:' + (win ? 'var(--gold)' : '#ff9a8a') + '">' + (win ? '胜 利' : fled ? '撤 退' : '败 北') + '</div>' +
     (win ? '<p>🔥 +' + fmt(rw.soul) + (rw.gem ? ' · 💎 +' + rw.gem : '') + ' · 经验 +' + rw.xp + '</p>' + (rw.ups.length ? '<p class="okc">⬆ ' + rw.ups.join('、') + ' 升级了</p>' : '') + (caught.length ? '<p class="gold">🪔 收服：' + caught.map(c => c.n).join('、') + '</p>' : '') + (cfg.winNote || '')
       : fled ? '<p class="dim">队伍退回了城里。</p>' : '<p class="dim">队伍被打回了城里。升级伙伴、换上克制属性的魔物、带上回魂药再来。</p>' + (cfg.loseNote || '')) +
     '<button class="btn pri w" id="bOk" style="margin-top:8px">继续</button></div></div>';
   await sleep(400); $('#bt').insertAdjacentHTML('beforeend', card); save();
-  $('#bOk').onclick = () => { $('#bt').classList.remove('on'); $('#bt').innerHTML = ''; const r = B.res; const out = { win, fled, caught, rw }; B = null; r(out); };
+  $('#bOk').onclick = () => { music('castle'); $('#bt').classList.remove('on'); $('#bt').innerHTML = ''; const r = B.res; const out = { win, fled, caught, rw }; B = null; r(out); };
 }
