@@ -255,6 +255,7 @@ function endPtr(e) {
     // a quick tap marks the zombie under / near it (tap empty ground to clear); after aiming, the zombie you were on stays marked
     INP.tAim.id = null; INP.aim.t = performance.now();
     if (inGame()) { const me = W.p[ME], tap = !INP.tAim.far && e.timeStamp - INP.tAim.t0 < 350;
+      if (tap && me.zk) { const q = aimPick(e.clientX, e.clientY, 64); INP.kTap = { x: q.x, y: q.y, zb: q.zb || null }; } /* (round 82) the 尸王 on touch: a tap picks what the trap / 附身 buttons act on */
       // tap a zombie once = select it (blue ring); tap the SAME zombie again = shoot it, and keep shooting until it drops (red ring);
       // tap another zombie = select that one instead; tap empty ground = stop and clear
       const m = INP.mark, onMark = tap && zAlive(m) && (() => { const q = w2s(m.x, m.y, m.z + m.h * 0.55); return Math.hypot(q[0] - e.clientX, q[1] - e.clientY) < 60; })();

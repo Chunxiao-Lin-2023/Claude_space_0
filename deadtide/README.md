@@ -1398,3 +1398,10 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
 - `dtrap` on a thing that already holds a trap takes it back and returns the charge.
 - Snapping: trap target from the cursor 2.5 → 4.5, from the soul 3.5 → 6 (touch); `zkPosAt` for 附身 from the cursor 4 → 7, from the soul 10 (touch). The king sees a yellow mark on the trap target (red when picking it takes a trap back) and a purple ring on who 附身 would take.
 - The bar shows `charges/10 · seconds to the next · N 个在埋`.
+
+## Round 82 — trap / 附身 targets come only from where you point
+- (The user: don't tie the chosen target to where the soul is; choose only with the cursor or a tap.)
+- `zkSelPt(me)`: the cursor (`kingAimPt`) when the mouse is in use, otherwise `INP.kTap`, the last spot the 尸王 tapped on the map (set on a quick tap in the touch `pointerup`, with the zombie under the finger if any). `zkTrapAt` / `zkPosAt` read only that; the soul fallbacks (`trap.soul` 6, `pos.soul` 10) are gone.
+- On touch a tapped zombie stays the 附身 target as it walks; with nothing tapped the trap / 附身 buttons say to tap the thing first.
+- Help text: the touch flow; also dropped the stale "first day 3 traps" line and the old head-diamond description of the 强化 stages.
+- Test: `round81b.js` checks touch picks nothing near the soul until a tap, then goes where you tapped.

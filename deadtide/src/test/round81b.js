@@ -1,4 +1,4 @@
-// Round 81b / 81c (10 charges, one back every 30 s, live at once, pick again to take back, snapping for traps and 附身): the 尸王's day traps — placing one with the mouse (right click on the thing under the cursor), on touch (the thing nearest the soul),
+// Round 81b / 81c (10 charges, one back every 30 s, live at once, pick again to take back, snapping for traps and 附身): the 尸王's day traps — placing one with the mouse (right click on the thing under the cursor), on touch (round 82: only the spot you tapped, never the soul),
 // the king is told when one goes down / goes off / is wasted, and one opened before it is armed is given back.
 const { chromium } = require('playwright');
 (async () => {
@@ -27,8 +27,13 @@ const { chromium } = require('playwright');
   check('a trap is live at once: opening it straight away grabs the survivor', b2.fired && b2.grab && b2.tip.includes('抓住了'), JSON.stringify(b2));
   check('a used charge comes back after 30 s', b2.c1 === 9 && b2.trR > 29 && b2.c2 === 10, JSON.stringify(b2));
   check('附身 snaps to a 强化 zombie 6 cells from the cursor', b2.pos, JSON.stringify(b2));
-  const c2 = await p.evaluate(() => { const K = W.p[0], S = W.p[1], i = near(S.x, S.y, __ti); W.srch.add(__ti); INP.touch = true; INP.mouseT = 0; K.x = cx_(i) + 4.5; K.y = cy_(i) + 0.5; K.aimPt = { x: K.x + 30, y: K.y }; const pick = zkTrapAt(K); INP.touch = false; return { pick, i }; });
-  check('on touch the trap goes into the thing nearest the soul (within 6, not where the aim points)', c2.pick === c2.i, JSON.stringify(c2));
+  const c2 = await p.evaluate(() => { const K = W.p[0], S = W.p[1], i = near(S.x, S.y, __ti); W.srch.add(__ti); INP.touch = true; INP.mouseT = 0; INP.kTap = null; K.x = cx_(i) + 1.5; K.y = cy_(i) + 0.5; K.aimPt = { x: K.x + 30, y: K.y };
+    const none = zkTrapAt(K); INP.kTap = { x: cx_(i) + 1.2, y: cy_(i) + 0.4, zb: null }; K.x = cx_(i) + 10; const tapped = zkTrapAt(K);
+    const z = spawnZombie('walker', 0); z.x = K.x + 1; z.y = K.y; z.L = 0; z.z = surfZ(z.x, z.y, 0); z.evB = 1; zEvSet(z, 1); const posSoul = zkPosAt(K); INP.kTap = { x: 0, y: 0, zb: z }; z.x += 12; const posTap = zkPosAt(K) === z;
+    INP.touch = false; INP.kTap = null; return { none, tapped, i, posSoul: posSoul ? posSoul.id : null, posTap }; });
+  check('on touch nothing is picked near the soul until you tap', c2.none === -1 && c2.posSoul === null, JSON.stringify(c2));
+  check('on touch the trap goes where you tapped, wherever the soul is', c2.tapped === c2.i, JSON.stringify(c2));
+  check('on touch a tapped zombie stays the 附身 target as it walks', c2.posTap, JSON.stringify(c2));
   check('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(ok ? 'ALL PASS' : 'SOME FAILED'); await b.close(); process.exit(ok ? 0 : 1);
 })();
