@@ -33,7 +33,7 @@ def inline():
 def page(kind):
     pre = {'standalone': '', 'test': 'window.__dbg={};', 'artifact': 'window.__ARTIFACT__=1;'}[kind]
     pre += 'const ART_NAMES=' + json.dumps(names) + ';' + (inline() if kind == 'artifact' else '')
-    body = tpl.replace('__IOSMETA__', IOS if kind != 'artifact' else '').replace('__SCRIPTS__', '<script>\n' + pre + '\n' + src('vendor/titlekit.js') + '\n' + game + '\n</script>')
+    body = tpl.replace('__IOSMETA__', IOS if kind != 'artifact' else '').replace('__SCRIPTS__', '<script>\n' + pre + '\n' + src('vendor/titlekit.js') + '\n' + src('vendor/hubsync.js') + '\n' + game + '\n</script>')
     return '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>' + body.replace('<body', '</head>\n<body', 1) + '\n</body>\n</html>\n'
 out = os.path.join(D, 'out'); os.makedirs(out, exist_ok=True)
 js = os.path.join(out, '_check.js'); open(js, 'w', encoding='utf-8').write('const ART_NAMES=[];\n' + game)

@@ -24,6 +24,11 @@ Portrait-first (iPhone) idle / raising / life / battle game. Merges the 魔王�
 - Battle: enemy intents shown; bosses charge one turn (defend halves, ≥16% max HP during charge interrupts); potions are free actions; auto battle never throws lanterns.
 - No balance changes without telling the user old → new.
 
+## Cloud saves
+- `src/vendor/hubsync.js` = copy of `shared/hubsync/hubsync.js` (sync with `python3 shared/hubsync/sync.py`). Credentials: `hub.gh`, else 墨阅's `moyue.gh` (same origin). Files: `games/yedang/save1..3.json` in that private repo.
+- Push 6 s after each save and immediately (keepalive) on hide/pagehide; on boot pull every slot, newer `t` wins (replaced local copy kept as `yedang.bak<n>`); on return to a running game, a newer cloud copy asks before switching. Deleting a slot deletes the cloud copy. Off in the artifact build.
+- `node src/test/cloud.js` mocks api.github.com (two devices + connect form + artifact).
+
 ## Tests
 - `node src/test/smoke.js http://localhost:PORT` with the repo root served (`python3 -m http.server`): iPhone 393×852, new game → intro → all tabs → pawn → auto + manual battle → **every scene played to the end** → offline 3 h catch-up. Exit code ≠ 0 on page errors / HTTP ≥ 400.
 - Env: `PW=<path to playwright>`, `CHROME=<chromium path>`.

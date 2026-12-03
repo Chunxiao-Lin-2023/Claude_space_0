@@ -75,6 +75,7 @@ function openMenu() {
   sheet(H('菜单', '☰') + '<div class="opts">' +
     '<button class="li" id="mStory"><span style="font-size:24px">📜</span><div class="grow"><b>回忆录</b><div class="small dim">重读看过的剧情</div></div></button>' +
     '<button class="li" id="mServ"><span style="font-size:24px">🧹</span><div class="grow"><b>仆从</b><div class="small dim">雇佣并安排到各层</div></div></button>' +
+    '<button class="li" id="mCloud"><span style="font-size:24px">☁️</span><div class="grow"><b>云存档</b><div class="small dim">' + esc(cloudStatus()) + '</div></div></button>' +
     '<button class="li" id="mSet"><span style="font-size:24px">⚙️</span><div class="grow"><b>设置</b><div class="small dim">声音、动画、战斗速度、字号</div></div></button>' +
     '<button class="li" id="mTitle"><span style="font-size:24px">🏠</span><div class="grow"><b>回到标题</b><div class="small dim">进度已自动保存（每 10 秒，以及每次操作后）</div></div></button>' +
     (HUB ? '<button class="li" id="mHub"><span style="font-size:24px">🎮</span><div class="grow"><b>' + (EMBED ? '回到百戏茶馆' : '返回游戏厅') + '</b><div class="small dim">先存档再离开</div></div></button>' : '') +
@@ -82,6 +83,7 @@ function openMenu() {
   $('#mStory').onclick = () => memoirSheet();
   $('#mServ').onclick = () => servantSheet();
   $('#mSet').onclick = () => settingsSheet();
+  $('#mCloud').onclick = () => cloudSheet();
   $('#mTitle').onclick = () => { save(); closeSheet(); toTitle(); };
   if ($('#mHub')) $('#mHub').onclick = () => toHall();
 }

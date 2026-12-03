@@ -16,7 +16,8 @@ const TK = TitleKit.create({
     label: '存档', slots: SLOTS, newInSlot: n => newGame(n),
     list: () => Array.from({ length: SLOTS }, (_, i) => { const n = i + 1, s = slotInfo(n); return s ? { slot: n, title: tkLine(s), detail: '魂火 ' + fmt(s.soul), time: s.at || 0 } : { slot: n, empty: true, title: '空位' }; }),
     load: n => { if (load(n)) startGame(); },
-    remove: n => { store.del(saveKey(n)); if (n === SLOT) S = null; },
+    remove: n => { store.del(saveKey(n)); if (n === SLOT) S = null; if (cloudOn()) HubSync.del('yedang', slotName(n)).catch(() => {}); },
+    note: () => '☁️ ' + cloudStatus(),
     export: n => { const s = store.get(saveKey(n), null); if (!s) return ''; try { return 'YD1' + btoa(unescape(encodeURIComponent(JSON.stringify(s)))); } catch (e) { return ''; } },
     import: code => { const t = tkFree(); if (!t) return '3 个存档位都满了，先删一个再导入'; try { const s = JSON.parse(decodeURIComponent(escape(atob(String(code).trim().replace(/^YD1/, ''))))); if (!s.res || !s.fl) throw 0; store.set(saveKey(t), s); return { ok: true, msg: '已导入到 ' + t + ' 号存档' }; } catch (e) { return '这串存档码读不出来'; } }
   },
@@ -25,6 +26,8 @@ const TK = TitleKit.create({
     { group: '声音', key: 'snd', label: '音效', type: 'toggle', get: () => !!SET.snd, set: v => { SET.snd = v ? 1 : 0; saveSet(); } },
     { group: '画面', key: 'motion', label: '动画', sub: '关掉后不做界面动画，战斗数字照常显示', type: 'toggle', get: () => !!SET.motion, set: v => { SET.motion = v ? 1 : 0; saveSet(); applySet(); } },
     { key: 'font', label: '字号', type: 'seg', options: [{ v: 0, label: '标准' }, { v: 1, label: '大' }, { v: 2, label: '特大' }], get: () => SET.font, set: v => { SET.font = v; saveSet(); applySet(); } },
+    { group: '云存档', key: 'cloudNote', type: 'note', text: () => cloudStatus() },
+    { key: 'cloudBtn', type: 'button', label: '云存档：连接 / 立即同步', run: T => titleCloud(T) },
     { group: '战斗', key: 'fast', label: '战斗加速', type: 'toggle', get: () => !!SET.fast, set: v => { SET.fast = v ? 1 : 0; saveSet(); } }
   ],
   howto: `<p>魔王闭关了，你是她临走前挑的大总管。守住魔王城，经营城下的夜当铺，招揽伙伴、收服魔物，查清魔王到底去了哪里。为 iPhone 竖屏设计，单手就能玩。</p>
@@ -60,10 +63,17 @@ function welcomeSheet(a) {
 function toTitle() { GAME_ON = false; clearInterval(tickT); clearInterval(saveT); save(); $('#app').classList.add('off'); closeSheet(); TK.show(); }
 document.addEventListener('visibilitychange', () => {
   if (!S || !GAME_ON) return;
-  if (document.hidden) save();
-  else { const a = catchUp(); lastTick = now(); if (a && a.gap > 120) welcomeSheet(a); hudUpdate(true); }
+  if (document.hidden) { save(); cloudPush(SLOT, true); }
+  else { const a = catchUp(); lastTick = now(); if (a && a.gap > 120) welcomeSheet(a); hudUpdate(true); cloudCheckCurrent(); }
 });
-window.addEventListener('pagehide', () => save());
+window.addEventListener('pagehide', () => { if (S && GAME_ON) { save(); cloudPush(SLOT, true); } });
+async function titleCloud(T) {
+  if (typeof HubSync === 'undefined' || !HubSync.available()) return T.toast(cloudStatus());
+  if (HubSync.on()) { T.toast('☁️ 正在同步……'); const n = await cloudPullAll(); T.refresh(); return T.toast(HubSync.err ? '☁️ ' + HubSync.err : '☁️ 已同步' + (n ? '，取回 ' + n + ' 个更新的存档' : '')); }
+  T.custom({ title: '连接云存档', html: cloudConnectHtml() + '<button class="tk-btn tk-primary" id="cGo" style="width:100%;margin-top:6px"><span class="tk-l"><b>连接并同步</b></span></button>' });
+  setTimeout(() => bindConnect(document.querySelector('.tk-card'), msg => { T.toast('☁️ ' + msg); T.home(); }), 0);
+}
 applySet(); buildShell();
 if (S === null && window.__dbg) window.__dbg.api = { get S() { return S; }, set S(v) { S = v; }, render, go, simulate, storyCheck, recruit, imprison, addPet, playScene, startBattle, STEPS, SCENES, HEROES, catchUp, save, load, newGame };
 TK.show();
+if (cloudOn()) cloudPullAll().then(n => { if (n) { TK.refresh(); TK.toast('☁️ 从云端取回了 ' + n + ' 个更新的存档'); } });

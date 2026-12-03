@@ -805,6 +805,101 @@ const ART_NAMES=["adv0", "adv1", "adv10", "adv11", "adv12", "adv13", "adv14", "a
   window.TitleKit = { create, version: 1 };
 })();
 
+/* HubSync — cloud saves for the game hub, stored in the user's own private GitHub repo.
+   Credentials are shared hub-wide: games read `hub.gh` first, then the 墨阅 (reader) token `moyue.gh`.
+   All games and 墨阅 live on the same origin (chunxiao-lin-2023.github.io), so one token set up in 墨阅 or in any
+   game works everywhere on that device. Saves go to  games/<game>/<name>.json  in that repo, next to 墨阅's
+   library.json / books / state, which they never touch.
+   API (all async unless noted):
+     HubSync.available()            sync possible here (not in a claude.ai artifact, not file://)       — sync
+     HubSync.on()                   available + credentials found                                          — sync
+     HubSync.source()               'hub' | 'moyue' | null (where the credentials came from)               — sync
+     HubSync.repo()                 'owner/name' or ''                                                     — sync
+     HubSync.connect(repo, token)   check the repo is private + writable, store as hub.gh -> {ok, msg}
+     HubSync.disconnect()           forget hub.gh (the 墨阅 copy stays with 墨阅)                          — sync
+     HubSync.get(game, name)        -> data | null           (throws on network / auth errors)
+     HubSync.put(game, name, data, {keepalive})              (read sha, write, retry on conflict)
+     HubSync.del(game, name)
+     HubSync.last / HubSync.err     last success time, last error text
+   Token: fine-grained personal access token, only the one private repo, Contents read/write. */
+const HubSync = (function () {
+  const K = 'hub.gh', M = 'moyue.gh', API = 'https://api.github.com/repos/';
+  const ls = {
+    get(k) { try { const v = localStorage.getItem(k); return v == null ? null : JSON.parse(v); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { } }
+  };
+  const ok = c => c && typeof c.repo === 'string' && /^[\w.-]+\/[\w.-]+$/.test(c.repo) && typeof c.token === 'string' && c.token.length > 10;
+  function cfg() { const h = ls.get(K); if (ok(h)) return Object.assign({ from: 'hub' }, h); const m = ls.get(M); if (ok(m)) return { repo: m.repo, token: m.token, from: 'moyue' }; return null; }
+  const shas = {};
+  const T = {
+    last: 0, err: '',
+    available() { return !window.__ARTIFACT__ && /^https?:$/.test(location.protocol) && typeof fetch === 'function'; },
+    on() { return T.available() && !!cfg(); },
+    source() { const c = cfg(); return c ? c.from : null; },
+    repo() { const c = cfg(); return c ? c.repo : ''; },
+    newRepoUrl: 'https://github.com/new?name=moyue-library&visibility=private&description=' + encodeURIComponent('Moyue reader + game hub sync data'),
+    tokenUrl: 'https://github.com/settings/personal-access-tokens/new?name=hub-sync&description=' + encodeURIComponent('Game hub + Moyue sync (one private repo, contents read/write)') + '&expires_in=366&contents=write'
+  };
+  async function api(c, path, opt = {}) {
+    return fetch(path.startsWith('https:') ? path : API + c.repo + '/' + path, {
+      method: opt.method || 'GET', body: opt.body, cache: 'no-store', keepalive: !!opt.keepalive,
+      headers: Object.assign({ Authorization: 'Bearer ' + c.token, Accept: opt.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, opt.body ? { 'Content-Type': 'application/json' } : {})
+    });
+  }
+  function why(r, msg) { return r.status === 401 ? '令牌无效或已过期' : r.status === 403 ? 'GitHub 拒绝了请求（' + (msg || r.status) + '）' : r.status === 404 ? '找不到仓库，或令牌没有访问它的权限' : 'GitHub ' + r.status + ' ' + (msg || ''); }
+  async function fail(r) { let m = ''; try { m = (await r.json()).message || ''; } catch (e) { } const e = new Error(why(r, m)); e.status = r.status; T.err = e.message; return e; }
+  const enc = s => s.split('/').map(encodeURIComponent).join('/');
+  const p = (g, n) => 'contents/' + enc('games/' + g + '/' + n + '.json');
+  const b64 = s => { const u = new TextEncoder().encode(s); let o = ''; for (let i = 0; i < u.length; i += 0x8000) o += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(o); };
+  const unb64 = b => { const bin = atob(b.replace(/\s+/g, '')); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder().decode(u); };
+  T.get = async (g, n) => {
+    const c = cfg(); if (!c) return null;
+    const r = await api(c, p(g, n));
+    if (r.status === 404) { shas[g + n] = null; T.last = Date.now(); return null; }
+    if (!r.ok) throw await fail(r);
+    const j = await r.json(); shas[g + n] = j.sha; T.last = Date.now(); T.err = '';
+    let text = j.content && j.encoding === 'base64' ? unb64(j.content) : null;
+    if (text == null) { const r2 = await api(c, p(g, n), { raw: 1 }); text = await r2.text(); }
+    try { return JSON.parse(text); } catch (e) { return null; }
+  };
+  T.put = async (g, n, data, o = {}) => {
+    const c = cfg(); if (!c) return false;
+    const body = b64(JSON.stringify(data));
+    for (let a = 0; a < 3; a++) {
+      if (!(g + n in shas)) { try { await T.get(g, n); } catch (e) { throw e; } }
+      const sha = shas[g + n];
+      const r = await api(c, p(g, n), { method: 'PUT', keepalive: o.keepalive && body.length < 60000, body: JSON.stringify(Object.assign({ message: 'save ' + g + '/' + n, content: body }, sha ? { sha } : {})) });
+      if (r.ok) { shas[g + n] = (await r.json()).content.sha; T.last = Date.now(); T.err = ''; return true; }
+      if (r.status === 409 || r.status === 422) { delete shas[g + n]; continue; }
+      throw await fail(r);
+    }
+    T.err = '云端存档冲突，稍后再试'; return false;
+  };
+  T.del = async (g, n) => {
+    const c = cfg(); if (!c) return false;
+    if (!(g + n in shas)) await T.get(g, n);
+    const sha = shas[g + n]; if (!sha) return true;
+    const r = await api(c, p(g, n), { method: 'DELETE', body: JSON.stringify({ message: 'delete ' + g + '/' + n, sha }) });
+    if (!r.ok && r.status !== 404) throw await fail(r);
+    delete shas[g + n]; return true;
+  };
+  T.connect = async (repo, token) => {
+    repo = String(repo || '').trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, ''); token = String(token || '').trim();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || token.length < 10) return { ok: false, msg: '请填写仓库名（用户名/仓库名）和令牌' };
+    const c = { repo, token };
+    try {
+      const r = await api(c, API + repo); if (!r.ok) return { ok: false, msg: (await fail(r)).message };
+      const j = await r.json();
+      if (!j.private) return { ok: false, msg: '这个仓库是公开的。存档要放在私有仓库里' };
+      if (j.permissions && j.permissions.push === false) return { ok: false, msg: '令牌没有这个仓库的写入权限，请把 Contents 设为 Read and write' };
+    } catch (e) { return { ok: false, msg: '连不上 GitHub：' + e.message }; }
+    ls.set(K, c); T.err = ''; return { ok: true, msg: '已连接 ' + repo };
+  };
+  T.disconnect = () => { ls.del(K); for (const k in shas) delete shas[k]; };
+  return T;
+})();
+
 'use strict';
 /* ===================== core: helpers, storage, sound ===================== */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1264,7 +1359,7 @@ function newState() {
   };
 }
 function slotInfo(n) { const s = store.get(saveKey(n), null); if (!s) return null; return { ch: s.ch, soul: s.res.soul, heroes: Object.keys(s.heroes).length, pets: s.pets.length, at: s.t }; }
-function save() { if (!S) return; S.t = now(); store.set(saveKey(SLOT), S); store.set('slot', SLOT); }
+function save() { if (!S) return; S.t = now(); store.set(saveKey(SLOT), S); store.set('slot', SLOT); if (typeof cloudQueue === 'function') cloudQueue(); }
 function useSlot(n) { SLOT = n; store.set('slot', n); }
 function load(n) {
   const s = store.get(saveKey(n), null); if (!s) return false;
@@ -1355,6 +1450,78 @@ function catchUp() {
   return { gap, dt, soul: S.res.soul - before.soul, gem: S.res.gem - before.gem, lantern: S.res.lantern - before.lantern, cust: S.pawn.q.length - before.q, raid: !!S.raid.pending, capped: gap > dt };
 }
 
+/* ===================== cloud saves (shared/hubsync: the user's private GitHub repo, token shared with 墨阅) ===================== */
+const CLOUD = { busy: 0, t: 0, lastPull: 0, msg: '' };
+const cloudOn = () => typeof HubSync !== 'undefined' && HubSync.on();
+const slotName = n => 'save' + n;
+function cloudStatus() {
+  if (typeof HubSync === 'undefined' || !HubSync.available()) return '这个版本不能用云存档（请用游戏厅网页版）';
+  if (!HubSync.on()) return '没有连接。连接后，iPhone、iPad、电脑之间自动同步存档';
+  return '已连接 ' + HubSync.repo() + (HubSync.source() === 'moyue' ? '（用的是墨阅的令牌）' : '') + (HubSync.err ? ' · ⚠ ' + HubSync.err : HubSync.last ? ' · 上次同步 ' + new Date(HubSync.last).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) : '');
+}
+/* push the current slot a few seconds after a save; immediately (keepalive) when the page is hidden */
+function cloudQueue() { if (!cloudOn() || !S) return; clearTimeout(CLOUD.t); CLOUD.t = setTimeout(() => cloudPush(SLOT), 6000); }
+async function cloudPush(n, keepalive) {
+  if (!cloudOn()) return; clearTimeout(CLOUD.t);
+  const s = store.get(saveKey(n), null); if (!s) return;
+  try { await HubSync.put('yedang', slotName(n), s, { keepalive }); } catch (e) { CLOUD.msg = e.message; }
+}
+/* on boot: for every slot, keep whichever copy (local / cloud) was saved later; back up a replaced local copy */
+async function cloudPullAll() {
+  if (!cloudOn()) return 0; let got = 0;
+  for (let n = 1; n <= SLOTS; n++) {
+    try {
+      const r = await HubSync.get('yedang', slotName(n)), l = store.get(saveKey(n), null);
+      if (r && r.res && (!l || (r.t || 0) > (l.t || 0) + 3000)) { if (l) store.set('bak' + n, l); store.set(saveKey(n), r); got++; }
+      else if (l && (!r || (l.t || 0) > (r.t || 0) + 3000)) await HubSync.put('yedang', slotName(n), l);
+    } catch (e) { CLOUD.msg = e.message; break; }
+  }
+  CLOUD.lastPull = now(); return got;
+}
+/* back from another device while the game was open here */
+async function cloudCheckCurrent() {
+  if (!cloudOn() || !S || !GAME_ON || now() - CLOUD.lastPull < 20000) return;
+  CLOUD.lastPull = now();
+  let r; try { r = await HubSync.get('yedang', slotName(SLOT)); } catch (e) { return; }
+  if (!r || !r.res || (r.t || 0) <= (S.t || 0) + 3000 || !GAME_ON) return;
+  const when = new Date(r.t).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  sheet(H('另一台设备上有更新的进度', '☁️') + '<p>云端的 ' + SLOT + ' 号存档保存于 <b>' + when + '</b>，比这台设备上的新（' + (CHN[r.ch] || '第' + r.ch + '章') + ' · 魂火 ' + fmt(r.res.soul) + '）。</p>' +
+    '<div class="opts"><button class="btn pri w" id="cUse">换成云端的进度</button><button class="btn w" id="cKeep">保留这台设备的进度（会覆盖云端）</button></div>');
+  $('#cUse').onclick = () => { store.set('bak' + SLOT, S); store.set(saveKey(SLOT), r); closeSheet(); GAME_ON = false; load(SLOT); startGame(); toast('☁️ 已换成云端的进度'); };
+  $('#cKeep').onclick = () => { closeSheet(); save(); cloudPush(SLOT); };
+}
+function cloudConnectHtml() {
+  return '<div style="line-height:1.7;font-size:.92em">' +
+    '<p>存档会放进你自己的 <b>GitHub 私有仓库</b>（和墨阅阅读器用同一个），换设备打开就是同一份进度。' + (HubSync.source() === 'moyue' ? '这台设备上墨阅已经连过 GitHub，游戏会直接用它的令牌，不用再填。' : '') + '</p>' +
+    '<ol style="padding-left:1.2em;margin:6px 0"><li>还没有仓库：<a href="' + HubSync.newRepoUrl + '" target="_blank" rel="noopener">新建私有仓库 moyue-library</a>（墨阅用过的可以直接用）。</li>' +
+    '<li><a href="' + HubSync.tokenUrl + '" target="_blank" rel="noopener">生成令牌</a>：Repository access 选 Only select repositories 并勾上这个仓库，权限已填好（Contents 读写），点 Generate token 复制。</li>' +
+    '<li>把仓库名和令牌填在下面。每台设备填一次；游戏厅里其他接了云存档的游戏会自动共用。</li></ol>' +
+    '<input id="cRepo" placeholder="用户名/仓库名，例如 Chunxiao-Lin-2023/moyue-library" style="width:100%;font-size:16px;padding:9px;margin:4px 0;border-radius:8px;border:1px solid #4a3a66;background:#120d1c;color:#efe6f6" value="' + esc(HubSync.repo()) + '">' +
+    '<input id="cTok" type="password" placeholder="github_pat_…" autocomplete="off" style="width:100%;font-size:16px;padding:9px;margin:4px 0;border-radius:8px;border:1px solid #4a3a66;background:#120d1c;color:#efe6f6">' +
+    '<div id="cMsg" style="min-height:1.5em;color:#ff9a8a;font-size:.9em"></div>' +
+    '<p style="font-size:.82em;opacity:.75">令牌只保存在这台设备的浏览器里，只发给 GitHub。</p></div>';
+}
+function bindConnect(root, done) {
+  const go = root.querySelector('#cGo'); if (!go) return;
+  go.onclick = async () => {
+    go.disabled = true; root.querySelector('#cMsg').textContent = '正在检查仓库……'; if (S && GAME_ON) save();
+    const r = await HubSync.connect(root.querySelector('#cRepo').value, root.querySelector('#cTok').value);
+    go.disabled = false; root.querySelector('#cMsg').textContent = r.ok ? '' : r.msg;
+    if (r.ok) { const n = await cloudPullAll(); done(r.msg + (n ? '，取回了 ' + n + ' 个云端存档' : '，已上传本机存档')); }
+  };
+}
+function cloudSheet() {
+  if (typeof HubSync === 'undefined' || !HubSync.available()) return sheet(H('云存档', '☁️') + '<p>' + cloudStatus() + '</p>');
+  if (HubSync.on()) {
+    sheet(H('云存档', '☁️') + '<p class="small">' + cloudStatus() + '</p><div class="opts"><button class="btn pri w" id="cSync">立即同步</button>' + (HubSync.source() === 'hub' ? '<button class="btn red w" id="cOff">断开（这台设备）</button>' : '<p class="small dim">令牌来自墨阅。要断开，请在墨阅里断开 GitHub 同步。</p>') + '</div>');
+    $('#cSync').onclick = async () => { save(); await cloudPush(SLOT); const n = await cloudPullAll(); toast('☁️ 已同步' + (n ? '，取回 ' + n + ' 个更新的存档' : '')); cloudSheet(); };
+    if ($('#cOff')) $('#cOff').onclick = () => { HubSync.disconnect(); toast('已断开云存档'); cloudSheet(); };
+    return;
+  }
+  const el = sheet(H('连接云存档', '☁️') + cloudConnectHtml() + '<button class="btn pri w" id="cGo">连接并同步</button>');
+  bindConnect(el, msg => { toast('☁️ ' + msg); closeSheet(); if (S && GAME_ON) { load(SLOT); render(); } });
+}
+
 /* ===================== shell: HUD, nav, toasts, sheets ===================== */
 let TAB = 'castle', GAME_ON = false;
 const TABS = [
@@ -1432,6 +1599,7 @@ function openMenu() {
   sheet(H('菜单', '☰') + '<div class="opts">' +
     '<button class="li" id="mStory"><span style="font-size:24px">📜</span><div class="grow"><b>回忆录</b><div class="small dim">重读看过的剧情</div></div></button>' +
     '<button class="li" id="mServ"><span style="font-size:24px">🧹</span><div class="grow"><b>仆从</b><div class="small dim">雇佣并安排到各层</div></div></button>' +
+    '<button class="li" id="mCloud"><span style="font-size:24px">☁️</span><div class="grow"><b>云存档</b><div class="small dim">' + esc(cloudStatus()) + '</div></div></button>' +
     '<button class="li" id="mSet"><span style="font-size:24px">⚙️</span><div class="grow"><b>设置</b><div class="small dim">声音、动画、战斗速度、字号</div></div></button>' +
     '<button class="li" id="mTitle"><span style="font-size:24px">🏠</span><div class="grow"><b>回到标题</b><div class="small dim">进度已自动保存（每 10 秒，以及每次操作后）</div></div></button>' +
     (HUB ? '<button class="li" id="mHub"><span style="font-size:24px">🎮</span><div class="grow"><b>' + (EMBED ? '回到百戏茶馆' : '返回游戏厅') + '</b><div class="small dim">先存档再离开</div></div></button>' : '') +
@@ -1439,6 +1607,7 @@ function openMenu() {
   $('#mStory').onclick = () => memoirSheet();
   $('#mServ').onclick = () => servantSheet();
   $('#mSet').onclick = () => settingsSheet();
+  $('#mCloud').onclick = () => cloudSheet();
   $('#mTitle').onclick = () => { save(); closeSheet(); toTitle(); };
   if ($('#mHub')) $('#mHub').onclick = () => toHall();
 }
@@ -2514,7 +2683,8 @@ const TK = TitleKit.create({
     label: '存档', slots: SLOTS, newInSlot: n => newGame(n),
     list: () => Array.from({ length: SLOTS }, (_, i) => { const n = i + 1, s = slotInfo(n); return s ? { slot: n, title: tkLine(s), detail: '魂火 ' + fmt(s.soul), time: s.at || 0 } : { slot: n, empty: true, title: '空位' }; }),
     load: n => { if (load(n)) startGame(); },
-    remove: n => { store.del(saveKey(n)); if (n === SLOT) S = null; },
+    remove: n => { store.del(saveKey(n)); if (n === SLOT) S = null; if (cloudOn()) HubSync.del('yedang', slotName(n)).catch(() => {}); },
+    note: () => '☁️ ' + cloudStatus(),
     export: n => { const s = store.get(saveKey(n), null); if (!s) return ''; try { return 'YD1' + btoa(unescape(encodeURIComponent(JSON.stringify(s)))); } catch (e) { return ''; } },
     import: code => { const t = tkFree(); if (!t) return '3 个存档位都满了，先删一个再导入'; try { const s = JSON.parse(decodeURIComponent(escape(atob(String(code).trim().replace(/^YD1/, ''))))); if (!s.res || !s.fl) throw 0; store.set(saveKey(t), s); return { ok: true, msg: '已导入到 ' + t + ' 号存档' }; } catch (e) { return '这串存档码读不出来'; } }
   },
@@ -2523,6 +2693,8 @@ const TK = TitleKit.create({
     { group: '声音', key: 'snd', label: '音效', type: 'toggle', get: () => !!SET.snd, set: v => { SET.snd = v ? 1 : 0; saveSet(); } },
     { group: '画面', key: 'motion', label: '动画', sub: '关掉后不做界面动画，战斗数字照常显示', type: 'toggle', get: () => !!SET.motion, set: v => { SET.motion = v ? 1 : 0; saveSet(); applySet(); } },
     { key: 'font', label: '字号', type: 'seg', options: [{ v: 0, label: '标准' }, { v: 1, label: '大' }, { v: 2, label: '特大' }], get: () => SET.font, set: v => { SET.font = v; saveSet(); applySet(); } },
+    { group: '云存档', key: 'cloudNote', type: 'note', text: () => cloudStatus() },
+    { key: 'cloudBtn', type: 'button', label: '云存档：连接 / 立即同步', run: T => titleCloud(T) },
     { group: '战斗', key: 'fast', label: '战斗加速', type: 'toggle', get: () => !!SET.fast, set: v => { SET.fast = v ? 1 : 0; saveSet(); } }
   ],
   howto: `<p>魔王闭关了，你是她临走前挑的大总管。守住魔王城，经营城下的夜当铺，招揽伙伴、收服魔物，查清魔王到底去了哪里。为 iPhone 竖屏设计，单手就能玩。</p>
@@ -2558,13 +2730,20 @@ function welcomeSheet(a) {
 function toTitle() { GAME_ON = false; clearInterval(tickT); clearInterval(saveT); save(); $('#app').classList.add('off'); closeSheet(); TK.show(); }
 document.addEventListener('visibilitychange', () => {
   if (!S || !GAME_ON) return;
-  if (document.hidden) save();
-  else { const a = catchUp(); lastTick = now(); if (a && a.gap > 120) welcomeSheet(a); hudUpdate(true); }
+  if (document.hidden) { save(); cloudPush(SLOT, true); }
+  else { const a = catchUp(); lastTick = now(); if (a && a.gap > 120) welcomeSheet(a); hudUpdate(true); cloudCheckCurrent(); }
 });
-window.addEventListener('pagehide', () => save());
+window.addEventListener('pagehide', () => { if (S && GAME_ON) { save(); cloudPush(SLOT, true); } });
+async function titleCloud(T) {
+  if (typeof HubSync === 'undefined' || !HubSync.available()) return T.toast(cloudStatus());
+  if (HubSync.on()) { T.toast('☁️ 正在同步……'); const n = await cloudPullAll(); T.refresh(); return T.toast(HubSync.err ? '☁️ ' + HubSync.err : '☁️ 已同步' + (n ? '，取回 ' + n + ' 个更新的存档' : '')); }
+  T.custom({ title: '连接云存档', html: cloudConnectHtml() + '<button class="tk-btn tk-primary" id="cGo" style="width:100%;margin-top:6px"><span class="tk-l"><b>连接并同步</b></span></button>' });
+  setTimeout(() => bindConnect(document.querySelector('.tk-card'), msg => { T.toast('☁️ ' + msg); T.home(); }), 0);
+}
 applySet(); buildShell();
 if (S === null && window.__dbg) window.__dbg.api = { get S() { return S; }, set S(v) { S = v; }, render, go, simulate, storyCheck, recruit, imprison, addPet, playScene, startBattle, STEPS, SCENES, HEROES, catchUp, save, load, newGame };
 TK.show();
+if (cloudOn()) cloudPullAll().then(n => { if (n) { TK.refresh(); TK.toast('☁️ 从云端取回了 ' + n + ' 个更新的存档'); } });
 
 </script>
 </body>

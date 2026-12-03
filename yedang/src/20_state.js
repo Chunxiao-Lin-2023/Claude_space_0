@@ -18,7 +18,7 @@ function newState() {
   };
 }
 function slotInfo(n) { const s = store.get(saveKey(n), null); if (!s) return null; return { ch: s.ch, soul: s.res.soul, heroes: Object.keys(s.heroes).length, pets: s.pets.length, at: s.t }; }
-function save() { if (!S) return; S.t = now(); store.set(saveKey(SLOT), S); store.set('slot', SLOT); }
+function save() { if (!S) return; S.t = now(); store.set(saveKey(SLOT), S); store.set('slot', SLOT); if (typeof cloudQueue === 'function') cloudQueue(); }
 function useSlot(n) { SLOT = n; store.set('slot', n); }
 function load(n) {
   const s = store.get(saveKey(n), null); if (!s) return false;
