@@ -333,7 +333,7 @@ function zkDayAct(p, v) { const O = W.obj, z = zkKing(), D = VS.zk.day, deny = w
     if (had >= 0) { O.traps.splice(had, 1); O.trC = Math.min(D.trap.max, (O.trC | 0) + 1); objChanged(); emit({ k: 'ktip', p: p.i, why: '陷阱收回了（还有 ' + O.trC + ' 次）' }); emit({ k: 'sfx', n: 'swap', x: cx_(i) + 0.5, y: cy_(i) + 0.5, o: p.i }); return; } /* (round 81c) picking a trapped thing again takes the trap back */
     if ((O.trC | 0) <= 0) return deny('陷阱次数用完了：' + Math.ceil(Math.max(0, (O.trR || 0) - W.t)) + ' 秒后回一次'); if (O.traps.length >= D.trap.live) return deny('最多同时 ' + D.trap.live + ' 个陷阱（再选一次已经下的能收回）');
     if (!(i >= 0 && i < NC) || !W.blk[i] || !B[W.blk[i]].spot || W.srch.has(i)) return deny('那里没有能下陷阱的东西');
-    if ((O.trC | 0) >= D.trap.max) O.trR = W.t + D.trap.regen; O.trC = (O.trC | 0) - 1; O.traps.push({ i, at: r2(W.t + D.trap.arm) }); objChanged(); emit({ k: 'sfx', n: 'swap', x: cx_(i) + 0.5, y: cy_(i) + 0.5, o: p.i }); emit({ k: 'ktip', p: p.i, why: '陷阱布下了，立刻生效（还有 ' + O.trC + ' 次；再选一次能收回）' }); return; } /* (round 81b) say so */
+    if ((O.trC | 0) >= D.trap.max) O.trR = W.t + D.trap.regen; O.trC = (O.trC | 0) - 1; O.traps.push({ i, at: D.trap.arm ? r2(W.t + D.trap.arm) : 0 }); /* (round 83) live at once: rounding W.t up made an instant open count as early */ objChanged(); emit({ k: 'sfx', n: 'swap', x: cx_(i) + 0.5, y: cy_(i) + 0.5, o: p.i }); emit({ k: 'ktip', p: p.i, why: '陷阱布下了，立刻生效（还有 ' + O.trC + ' 次；再选一次能收回）' }); return; } /* (round 81b) say so */
 }
 // a possessed zombie's skill (host)
 function zkPosSkill(p, v) { const O = W.obj, m = O.pos && W.zs.find(q => q.id === O.pos && q.hp > 0); if (!m) return; if (O.posSkT > W.t) return emit({ k: 'deny', p: p.i, why: ZK_PSK[O.posSk] + '还要 ' + (O.posSkT - W.t).toFixed(1) + ' 秒' });

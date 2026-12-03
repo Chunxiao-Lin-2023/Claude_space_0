@@ -1405,3 +1405,15 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
 - On touch a tapped zombie stays the 附身 target as it walks; with nothing tapped the trap / 附身 buttons say to tap the thing first.
 - Help text: the touch flow; also dropped the stale "first day 3 traps" line and the old head-diamond description of the 强化 stages.
 - Test: `round81b.js` checks touch picks nothing near the soul until a tap, then goes where you tapped.
+
+## Round 83 — the computer survivor (you are the 尸王) fights, rides and searches properly
+- (The user: playing the king against the computer, the survivor is weak — can't kill zombies, never uses vehicles, doesn't run while still searching and getting stronger.)
+- Measured first with `test/probe83.js` (computer king vs computer survivor, `NL=1` logs every 5 s of the night with damage by source): after the first day-1 wave it stood in the crowd for 3 minutes (a zombie within 3 cells 75% of the time, ~2900 damage taken, 6 kills, no searches), never rode, and lost on night 1 in ~30 s.
+- `aiThreat(p, R)`: awake zombies near (bosses ×4, 强化 II+ / summoned ×1.5), their centre, the nearest, the count within 12. A swarm (weight ≥ 4, or ≥ 2 with one within 2.2 or below 45% hp) sets `A.esc` from `aiEscPt`: 16 directions ~34 cells out (18 on foot), scored away from the crowd and the king, few zombies at and on the way, outdoors; at dusk and at night pulled towards the camp unless the camp is overrun. Night re-plans every 4 s and before arriving so it keeps moving.
+- `aiRide(p, A, far, fight, pref)`: escapes on the motorbike (armoured car at night), searches on the 货运三轮 (swaps to it near a search), stays mounted while ≥ 2 zombies are within 12, gets on a bike indoors too when zombies are about (only `outdoor` vehicles need the open). `aiLoot` waits rather than holding use from a vehicle that can't search (it used to give the spot up).
+- `aiShop`: in a building / the camp with nobody within 6, every 20 s: installs found blueprints (`bpinst`), wears a completed armour set, `buyAll` medkits, ammo, grenades, fuel.
+- Heals once 5 cells clear or while riding fast; grenades into a crowd of ≥ 4; a lone zombie > 7 cells off no longer stops a search; the king within 10 is the target unless a zombie is within 2.5; flees the king at 9 (14 below half hp) instead of 14 / 20, 20 cells for 3.5 s — so it stands off and shoots first.
+- Dusk (`W.clock` < 50): back to the camp, sets turrets.
+- Measured after (two runs, day 1): hp 90–100 at dusk, 21–35 kills, riding 50–70%, zombie within 3 cells ~8–13%, searching continues, gear score 4 → 9–13. Night 1 is still lost in 20–40 s (mostly bites from the king's night waves; the computer can't build walls) — left as a balance question.
+- Fixed: a trap's `at` was `r2(W.t + arm)`; with arm 0 the rounding could put it after `W.t`, so a trap opened at once counted as "opened before it was ready". Now 0 when there's no arming time.
+- Tests: `round83.js`; `round79.js` (trap now goes off at once), `round81b.js` (test reset), `soak69.js` (survivor kills count as shooting back).

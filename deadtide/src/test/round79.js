@@ -53,7 +53,7 @@ const { chromium } = require('playwright');
   check('the soul glides fast (22 a second)', d.soul > 20 && d.soul < 23, d.soul);
   check('remote wave: not within 10 of the survivor; elsewhere 8 + 2n 强化 I rise 0.8 s later; 2 on the first day', d.close === 0 && d.wave.n >= d.wave.want && d.wave.ev === 1 && d.used === 2, JSON.stringify([d.close, d.wave, d.used]));
   check('the first day: no 现身, no possessing', d.day0.su === 0 && d.day0.pos === 0, JSON.stringify(d.day0));
-  check('a trap opened before it armed (5 s) fizzles', d.trapSpot >= 0 && d.traps === 1 && d.early === false && d.trapsAfterEarly === 0, JSON.stringify(d));
+  check('a trap opened right away goes off (live at once since round 81c)', d.trapSpot >= 0 && d.traps === 1 && d.early === true && d.trapsAfterEarly === 0, JSON.stringify(d));
   check('an armed trap: held 2 s (can\'t move), 5 强化 II climb out', d.trap.fired && d.trap.grab > 1.9 && d.trap.wave >= 5 && d.trap.ev === 2 && Math.abs(d.trap.moved) < 0.05, JSON.stringify(d.trap));
   check('day 2: 现身 for 20 s (visible), then back under the ground', d.surf.suT === 20 && !d.surf.hidden && !d.surf.lat && d.surf.back.lat && d.surf.back.hidden, JSON.stringify(d.surf));
   check('possessing a 强化 zombie: +1 stage, a random weakened skill (狂化 here enrages those near it, 6 s cooldown); when it dies, 10 s before the next', d.pos.pos && d.pos.ev === 1 && d.pos.sk >= 0 && d.pos.rage > 0 && d.pos.cd === 6 && d.pos.after.pos === 0 && d.pos.after.cd > 9, JSON.stringify(d.pos));

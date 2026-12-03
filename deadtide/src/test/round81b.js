@@ -29,7 +29,7 @@ const { chromium } = require('playwright');
   check('附身 snaps to a 强化 zombie 6 cells from the cursor', b2.pos, JSON.stringify(b2));
   const c2 = await p.evaluate(() => { const K = W.p[0], S = W.p[1], i = near(S.x, S.y, __ti); W.srch.add(__ti); INP.touch = true; INP.mouseT = 0; INP.kTap = null; K.x = cx_(i) + 1.5; K.y = cy_(i) + 0.5; K.aimPt = { x: K.x + 30, y: K.y };
     const none = zkTrapAt(K); INP.kTap = { x: cx_(i) + 1.2, y: cy_(i) + 0.4, zb: null }; K.x = cx_(i) + 10; const tapped = zkTrapAt(K);
-    const z = spawnZombie('walker', 0); z.x = K.x + 1; z.y = K.y; z.L = 0; z.z = surfZ(z.x, z.y, 0); z.evB = 1; zEvSet(z, 1); const posSoul = zkPosAt(K); INP.kTap = { x: 0, y: 0, zb: z }; z.x += 12; const posTap = zkPosAt(K) === z;
+    const z = spawnZombie('walker', 0); z.x = K.x + 1; z.y = K.y; z.L = 0; z.z = surfZ(z.x, z.y, 0); z.evB = 1; zEvSet(z, 1); INP.kTap = null; const posSoul = zkPosAt(K); INP.kTap = { x: 0, y: 0, zb: z }; z.x += 12; const posTap = zkPosAt(K) === z;
     INP.touch = false; INP.kTap = null; return { none, tapped, i, posSoul: posSoul ? posSoul.id : null, posTap }; });
   check('on touch nothing is picked near the soul until you tap', c2.none === -1 && c2.posSoul === null, JSON.stringify(c2));
   check('on touch the trap goes where you tapped, wherever the soul is', c2.tapped === c2.i, JSON.stringify(c2));

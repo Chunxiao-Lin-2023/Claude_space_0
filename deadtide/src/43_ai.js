@@ -130,15 +130,42 @@ function aiShoot(p, A, T, dt) {
   I.fire = 1; A.burst = (A.burst || 0) + dt; if (A.burst > K.burst * (w.rate > 0.5 ? 3 : 1)) { A.burst = 0; A.rest = K.rest * (0.6 + AIR() * 0.8); }
 }
 // medkit: low and nobody right on top of it
-function aiHeal(p, A, T) { if (p.meds > 0 && p.medT <= 0 && !p.down && p.hp < p.maxHp * (T ? 0.45 : 0.65) && (!T || !A.see || T.d > 12 || p.hp < p.maxHp * 0.25) && W.t > (A.mdT || 0)) { doAct(p, 'med'); A.mdT = W.t + 2; } }
+function aiHeal(p, A, T) { if (p.meds > 0 && p.medT <= 0 && !p.down && p.hp < p.maxHp * (T ? 0.45 : 0.65) && (!T || !A.see || T.d > 12 || p.hp < p.maxHp * 0.25 || (A.th && A.th.nd > 5) || (p.ride && Math.hypot(p.vx || 0, p.vy || 0) > 2.4)) && W.t > (A.mdT || 0)) { /* (round 83) also once clear of the crowd, or riding away */ doAct(p, 'med'); A.mdT = W.t + 2; } }
 function aiNade(p, A, x, y, z, d) { const K = aiK(); if (!(d > 4 && d < 13) || W.t < (A.ndT || 0) || p.ride) return; A.ndT = W.t + 4 + 6 * (1 - K.nade); if (AIR() > K.nade) return; const t = (p.gn || [0, 0, 0]).findIndex(n => n > 0); if (p.nades > 0) doAct(p, 'nade', { t: 0, x, y, z }); else if (t >= 0) doAct(p, 'nade', { t: t + 1, x, y, z }); }
 // get on (far to go, outdoors) / off (about to search, a fight on a bike)
-function aiRide(p, A, far, fight) {
+function aiRide(p, A, far, fight, pref) {
   if (W.t < (A.rdT || 0) || p.jmp || airborne(p) || p.mtr > 0) return;
-  if (!p.ride) { if (!far || fight || skyTop(p.x, p.y) > p.L) return; const v = AI_RIDE.find(k => ownsVeh(p, k)); if (v) { doAct(p, 'ride', v); A.rdT = W.t + 2; A.pT = 0; } return; }
+  if (!p.ride) { const inside = skyTop(p.x, p.y) > p.L, ok = k => ownsVeh(p, k) && !(inside && VEH[k].outdoor); if (!far || fight || (inside && !(W.vs === 'zk' && A.th && A.th.n12 >= 2))) return; /* (round 83) with zombies about it gets on a bike / motorbike indoors too */
+    const v = pref && ok(pref) ? pref : AI_RIDE.find(ok); if (v) { doAct(p, 'ride', v); A.rdT = W.t + 2; A.pT = 0; } return; }
   if (inMech(p)) return;
-  if ((fight && !vehGun(p) && !(VEH[p.veh] && VEH[p.veh].armor)) || (!far && !fight)) { doAct(p, 'ride'); A.rdT = W.t + 2; A.pT = 0; }
+  /* (round 83) the survivor stays on while zombies are about (moving fast, they can't bite); near a search it swaps to the 货运三轮 (searches from the seat),
+     else gets off once the nearest zombie is 7 cells away */
+  const zk = W.vs === 'zk', crowd = zk && A.th && A.th.n12 >= 2, near = zk && A.spot && Math.hypot(A.spot.x - p.x, A.spot.y - p.y) < 6;
+  if (!fight && near && p.veh !== 3 && ownsVeh(p, 3)) { doAct(p, 'ride', 3); A.rdT = W.t + 1.5; return; }
+  const srch = p.veh === 3 && A.spot, off = near && (!A.th || A.th.nd > 7);
+  if ((fight && !vehGun(p) && !(VEH[p.veh] && VEH[p.veh].armor) && !crowd) || (!far && !fight && (!crowd || off) && !srch)) { doAct(p, 'ride'); A.rdT = W.t + 2; A.pT = 0; }
 }
+/* ---------- (round 83) the 尸王夜袭 survivor reads the crowd, runs from it, and spends what it finds ---------- */
+// awake zombies within R (the king and high flyers aside); bosses and 强化 ones count for more
+function aiThreat(p, R) { let n = 0, sx = 0, sy = 0, nd = 1e9, n12 = 0; const pz = aiZ(p);
+  for (const z of W.zs) { if (z.hp <= 0 || z.sleep || z.k === 'zking' || z.hidden || z.ctl != null || z.bur) continue; if (ZT[z.k].fly && z.z - pz > 4) continue; const d = Math.hypot(z.x - p.x, z.y - p.y); if (d < 12) n12++; if (d > R) continue;
+    const w = ZT[z.k].boss || ZT[z.k].kaiju ? 4 : (z.ev | 0) >= 2 || z.kmin ? 1.5 : 1; n += w; sx += z.x * w; sy += z.y * w; if (d < nd) nd = d; }
+  return { n, cx: n ? sx / n : p.x, cy: n ? sy / n : p.y, nd, n12 }; }
+// somewhere to run to: away from the crowd and the king, through few zombies, outdoors; at night not too far from the camp
+function aiEscPt(p, th) { const k = zkKing(), night = W.phase === 'night', base = Math.atan2(p.y - th.cy, p.x - th.cx), R = groundVeh(p) || AI_RIDE.some(v => ownsVeh(p, v)) ? 34 : 18; let best = null, bs = -1e9, nc = 0; for (const z of W.zs) if (z.hp > 0 && !z.sleep && Math.abs(z.x - W.radio.x) < 10 && Math.abs(z.y - W.radio.y) < 10) nc++; const campOK = nc < 6;
+  for (let j = 0; j < 16; j++) { const a = base + (j - 7.5) * 0.39, x = clamp(p.x + Math.cos(a) * R, 4, MW - 5), y = clamp(p.y + Math.sin(a) * R, 4, MH - 5), gx = Math.floor(x), gy = Math.floor(y), L = gAt(gx, gy); if (!standable(gx, gy, L, 'p')) continue;
+    let s = Math.cos(a - base) * 10; for (const z of W.zs) if (z.hp > 0 && !z.sleep && Math.abs(z.x - x) < 10 && Math.abs(z.y - y) < 10) s -= 2;
+    for (let t = 0.25; t < 1; t += 0.25) { const qx = p.x + (x - p.x) * t, qy = p.y + (y - p.y) * t; for (const z of W.zs) if (z.hp > 0 && !z.sleep && Math.abs(z.x - qx) < 3 && Math.abs(z.y - qy) < 3) s -= 3; } /* a way out, not through them */
+    if (k && !k.hidden) s -= Math.max(0, 22 - Math.hypot(k.x - x, k.y - y)) * 2;
+    if (skyTop(gx, gy) > L) s -= 6; if ((night && campOK) || (!night && W.clock < 50)) s -= Math.max(0, Math.hypot(W.radio.x - x, W.radio.y - y) - (night ? 36 : 20)) * 0.8; /* dusk: running towards the camp */ /* the camp's turrets help, unless it's overrun */
+    if (s > bs) { bs = s; best = { x: gx + 0.5, y: gy + 0.5 }; } }
+  return best || { x: clamp(p.x + Math.cos(base) * R, 4, MW - 5), y: clamp(p.y + Math.sin(base) * R, 4, MH - 5) }; }
+// in a building or the camp with nobody close: install found blueprints, wear a full armour set, restock medkits and ammo
+const AI_BUY = ['med', 'rounds', 'shells', 'slugs', 'bolts', 'shells40', 'gfuel', 'nade', 'fuel'];
+function aiShop(p, A) { if (W.t < (A.shT || 0) || !canCraft(p) || (A.th && A.th.nd < 6)) return; A.shT = W.t + 20;
+  const bp = W.bps || []; for (let i = bp.length - 1; i >= 0; i--) if (bp[i] && bp[i][0] !== 'c') doAct(p, 'bpinst', i);
+  { const s = [0, 2, 1].find(s => armFullS(p, s) || [0, 1, 2].every(sl => armHas(p, s * 3 + sl))); if (s != null && !(p.armW && p.armW.every(v => v === s))) doAct(p, 'armset', s); }
+  buyAll(p, false, AI_BUY); }
 
 /* ---------- the fighter: 废城决斗 and the 尸王夜袭 survivor ---------- */
 // the nearest unsearched container within R of (cx, cy) the computer hasn't given up on
@@ -154,7 +181,7 @@ function aiSpot(p, A, R, cx, cy, Rc) {
 function aiLoot(p, A, S, dt) { /* walks up to the container and holds 'use' until it's done */
   const I = p.inp, done = () => W.blk[S.i] !== S.b || (!SPOTS[B[S.b].spot].vanish && W.srch.has(S.i));
   if (done()) { A.spot = null; I.use = 0; return; }
-  if (Math.hypot(S.x - p.x, S.y - p.y) < 1.2 && Math.abs(p.L - S.L) <= 0) { I.mx = I.my = 0; I.use = 1; A.useT = (A.useT || 0) + dt; if (A.useT > 4) { A.bad.add(S.i); A.spot = null; I.use = 0; } return; }
+  if (Math.hypot(S.x - p.x, S.y - p.y) < 1.2 && Math.abs(p.L - S.L) <= 0) { I.mx = I.my = 0; if (p.ride && !(VEH[p.veh] && VEH[p.veh].search)) { I.use = 0; return; } /* (round 83) still on a vehicle that can't search: wait to get off */ I.use = 1; A.useT = (A.useT || 0) + dt; if (A.useT > 4) { A.bad.add(S.i); A.spot = null; I.use = 0; } return; }
   I.use = 0; A.useT = 0;
   aiGo(p, A, S.x, S.y, S.L, 'spot' + S.i, 1.05, dt);
   if (A.fail > 2 || A.stk > 4) { A.bad.add(S.i); A.spot = null; A.fail = 0; A.stk = 0; }
@@ -172,11 +199,13 @@ function aiFighter(p, A, dt) {
   else {
     const k = zkKing(); if (k && !k.hidden && !(k.ck && Math.hypot(k.x - p.x, k.y - p.y) > 5)) { const d = Math.hypot(k.x - p.x, k.y - p.y); if (d < K.vis && los(p.x, p.y, aiZ(p) + 1.35, k.x, k.y, k.z + 1.4)) { T = { x: k.x, y: k.y, z: k.z + 1.4, vx: W.p[W.kp].vx || 0, vy: W.p[W.kp].vy || 0, d, king: 1 }; A.mem = { x: k.x, y: k.y, L: k.L, t: W.t }; } }
     if (!T || T.d > 14) { let bz = null, bd = 13; for (const z of W.zs) { if (z.hp <= 0 || z.sleep || z.ctl != null || z.hidden || ZT[z.k].fly && !(z.z - aiZ(p) < 4)) continue; const d = Math.hypot(z.x - p.x, z.y - p.y) - (z.kmin ? 2 : 0); if (d < bd && los(p.x, p.y, aiZ(p) + 1.35, z.x, z.y, z.z + 0.9)) { bd = d; bz = z; } }
-      if (bz && (!T || bd < 6)) T = { x: bz.x, y: bz.y, z: bz.z + 0.9, vx: 0, vy: 0, d: Math.hypot(bz.x - p.x, bz.y - p.y), z0: bz }; }
+      if (bz && (!T || (bd < 6 && !(T.d < 10 && bd > 2.5)))) T = { x: bz.x, y: bz.y, z: bz.z + 0.9, vx: 0, vy: 0, d: Math.hypot(bz.x - p.x, bz.y - p.y), z0: bz }; }
   }
   A.see = !!T; A.seen = T ? (A.seen || 0) + dt : Math.max(0, (A.seen || 0) - dt * 2);
   if (T) { aiPickGun(p, A, T.d); aiShoot(p, A, T, dt); } else if ((A.idleW = (A.idleW || 0) - dt) <= 0) { A.idleW = 2; aiPickGun(p, A, 14); }
-  aiHeal(p, A, T);
+  if (!duel) A.th = aiThreat(p, 8);
+  aiHeal(p, A, T); if (!duel) aiShop(p, A);
+  if (!duel && A.th && A.th.n >= 4 && !p.ride) aiNade(p, A, A.th.cx, A.th.cy, (p.z || 0) + 0.3, Math.hypot(A.th.cx - p.x, A.th.cy - p.y)); /* (round 83) a grenade into the crowd */
   if (!T && A.mem && W.t - A.mem.t < 3 && duel) { const d = Math.hypot(A.mem.x - p.x, A.mem.y - p.y); aiNade(p, A, A.mem.x, A.mem.y, (p.z || 0) + 0.5, d); }
   // 机甲: with a core, a fight is worth it
   if (duel && T && T.d < 26 && p.ride && !inMech(p) && !p.mtr && duelCore(p) && MECHS[p.veh] && W.t > (A.xfT || 0)) { A.xfT = W.t + 6; doAct(p, 'xform'); }
@@ -186,11 +215,20 @@ function aiFighter(p, A, dt) {
   if (outZ) goal = { x: Z.x, y: Z.y, k: 'zone', near: Math.max(4, Z.r * 0.5) };
   if (!duel) {
     const k = zkKing(), kd = k ? Math.hypot(k.x - p.x, k.y - p.y) : 1e9, kp = W.p[W.kp];
-    if (k && !k.hidden && (kd < (p.hp < p.maxHp * 0.5 ? 20 : 14) || (kp && kp.kChg && kd < 20)) && !(A.flee && W.t < A.flee.t - 2)) { /* it can't out-fight the king up close: run (on a bike if it can), shoot from range */ const cx = W.phase === 'night' ? W.radio.x - k.x : p.x - k.x, cy = W.phase === 'night' ? W.radio.y - k.y : p.y - k.y, ax = (p.x - k.x) / (kd || 1) + cx / (Math.hypot(cx, cy) || 1) * 0.5, ay = (p.y - k.y) / (kd || 1) + cy / (Math.hypot(cx, cy) || 1) * 0.5, d = Math.hypot(ax, ay) || 1; A.flee = { x: clamp(p.x + ax / d * 30, 3, MW - 4), y: clamp(p.y + ay / d * 30, 3, MH - 4), t: W.t + 5 }; }
+    if (k && !k.hidden && (kd < (p.hp < p.maxHp * 0.5 ? 14 : 9) || (kp && kp.kChg && kd < 20)) /* (round 83) 20 / 14 → 14 / 9: it stands off and shoots before it runs */ && !(A.flee && W.t < A.flee.t - 2)) { /* it can't out-fight the king up close: run (on a bike if it can), shoot from range */ const cx = W.phase === 'night' ? W.radio.x - k.x : p.x - k.x, cy = W.phase === 'night' ? W.radio.y - k.y : p.y - k.y, ax = (p.x - k.x) / (kd || 1) + cx / (Math.hypot(cx, cy) || 1) * 0.5, ay = (p.y - k.y) / (kd || 1) + cy / (Math.hypot(cx, cy) || 1) * 0.5, d = Math.hypot(ax, ay) || 1; A.flee = { x: clamp(p.x + ax / d * 20, 3, MW - 4), y: clamp(p.y + ay / d * 20, 3, MH - 4), t: W.t + 3.5 }; }
     if (A.flee && W.t < A.flee.t && kd < 30) goal = { x: A.flee.x, y: A.flee.y, k: 'flee' + Math.round(A.flee.t), near: 3, far: true };
+    /* (round 83) a crowd: it can't stand and fight a swarm, so it runs (on a vehicle if it has one, shooting back), then searches again somewhere quieter */
+    const th = A.th, swarm = th.n >= 4 || (th.n >= 2 && (th.nd < 2.2 || p.hp < p.maxHp * 0.45));
+    const night = W.phase === 'night', dE = A.esc ? Math.hypot(A.esc.x - p.x, A.esc.y - p.y) : 0;
+    if (A.esc && night && dE < 8 && th.n12 >= 2) A.esc = null; /* at night it keeps moving: a new way out before the old one is reached */
+    if (swarm && !(A.esc && W.t < A.esc.t)) { const e = aiEscPt(p, th); A.esc = { x: e.x, y: e.y, t: W.t + (night ? 4 : 8), id: (A.escN = (A.escN || 0) + 1) }; }
+    if (A.esc && (W.t >= A.esc.t || (dE < 5 && th.n < 2))) A.esc = null;
+    if (!goal && A.esc) goal = { x: A.esc.x, y: A.esc.y, k: 'esc' + A.esc.id, near: 4, far: true, pref: night && ownsVeh(p, 4) ? 4 : 2 }; /* the armoured car by night (takes less, rams), the motorbike by day */
+    if (!goal && !night && W.clock < 50 && Math.hypot(W.radio.x + 0.5 - p.x, W.radio.y + 0.5 - p.y) > 6) goal = { x: W.radio.x + 0.5, y: W.radio.y + 0.5, k: 'dusk', near: 5, far: true, pref: ownsVeh(p, 4) ? 4 : 2 }; /* dusk: back to the camp to restock and set turrets before dark */
+    if (!goal && !night && W.clock < 50) { aiFortify(p, A); }
   }
   // the fight itself: keep the gun's distance, sidestep
-  if (T && !goal) {
+  if (T && !goal && !(T.z0 && T.d > 7)) { /* (round 83) a lone zombie still far off doesn't stop the search: it shoots as it goes */
     const low = p.hp < p.maxHp * 0.35 && p.meds > 0, press = T.q && T.q.hp < T.q.maxHp * 0.4, keep = (T.king ? Math.max(10, AI_KEEP[p.wpn] || 10) : T.q ? AI_KEEP[p.wpn] || 10 : 5) * (low ? 2 : press ? 0.6 : 1), ux = (T.x - p.x) / (T.d || 1), uy = (T.y - p.y) / (T.d || 1);
     aiRide(p, A, false, true);
     if ((A.stT = (A.stT || 0) - dt) <= 0) { A.stT = 0.9 + AIR() * 1.4; A.str = AIR() < 0.5 ? -1 : 1; }
@@ -210,7 +248,7 @@ function aiFighter(p, A, dt) {
   if (!goal && !duel && W.phase === 'night') { const d = Math.hypot(W.radio.x + 0.5 - p.x, W.radio.y + 0.5 - p.y); if (d > 7) goal = { x: W.radio.x + 0.5, y: W.radio.y + 0.5, k: 'camp', near: 4 }; else { I.mx = I.my = 0; I.use = 0; aiFortify(p, A); return; } }
   if (!goal) { // search
     if (!A.spot || W.t > (A.spT || 0)) { A.spT = W.t + 8; const ns = duel ? aiSpot(p, A, hunt ? 10 : 26) || (hunt ? null : aiSpot(p, A, 48)) : aiSpot(p, A, 26, W.radio.x, W.radio.y, 75) || aiSpot(p, A, 50, W.radio.x, W.radio.y, 75); if (ns && (!A.spot || ns.i !== A.spot.i)) { A.spot = ns; A.useT = 0; } }
-    if (A.spot) { const far = Math.hypot(A.spot.x - p.x, A.spot.y - p.y) > 30; aiRide(p, A, far, false); aiLoot(p, A, A.spot, dt); return; }
+    if (A.spot) { const far = Math.hypot(A.spot.x - p.x, A.spot.y - p.y) > (duel ? 30 : 18); aiRide(p, A, far, false, duel ? 0 : 3); aiLoot(p, A, A.spot, dt); return; } /* (round 83) the survivor rides the 货运三轮 between searches */
   }
   if (!goal && duel) { // nothing near: towards the middle of the ring; after a long quiet spell it "hears" roughly where you are
     const q = duelFoe(p); if (q && !q.dead && W.t - (A.mem ? A.mem.t : -99) > 75) A.mem = { x: clamp(q.x + (AIR() - 0.5) * 50, 3, MW - 4), y: clamp(q.y + (AIR() - 0.5) * 50, 3, MH - 4), L: null, t: W.t - 3 };
@@ -219,7 +257,7 @@ function aiFighter(p, A, dt) {
   if (!goal) goal = { x: W.radio.x + 0.5, y: W.radio.y + 0.5, k: 'camp', near: 5 };
   I.use = 0;
   const gd = Math.hypot(goal.x - p.x, goal.y - p.y);
-  aiRide(p, A, gd > 26 || goal.far, false);
+  aiRide(p, A, gd > 26 || goal.far, false, goal.pref);
   if (goal.use != null) { if (gd < 1.3) { I.mx = I.my = 0; I.use = 1; A.useT = (A.useT || 0) + dt; if (A.useT > 5) { A.bad.add(goal.use); A.useT = 0; } return; } A.useT = 0; }
   if (aiGo(p, A, goal.x, goal.y, goal.L, goal.k, goal.near, dt) && goal.k.startsWith('hunt')) A.mem = null;
   if (A.fail > 3) { A.fail = 0; if (goal.use != null) A.bad.add(goal.use); if (goal.k.startsWith('hunt') || goal.k.startsWith('hunch')) A.mem = null; }
