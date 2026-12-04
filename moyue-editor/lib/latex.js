@@ -155,11 +155,12 @@ function parseLog(log, rootDir, rootFile) {
 let current = null;   // running build { proc, root }
 function stop() { if (current && current.proc) { try { current.proc.kill(); } catch { /* gone */ } } current = null; }
 
-function run(cmd, args, cwd, onOut, env, timeoutMs) {
+function run(cmd, args, cwd, onOut, env, timeoutMs, stdin) {
   return new Promise((resolve) => {
     // long log lines (TeX wraps them at 79 characters otherwise, which breaks file names and messages)
     const proc = spawn(cmd, args, { cwd, windowsHide: true, env: { ...process.env, max_print_line: '10000', error_line: '254', half_error_line: '238', ...env } });
     if (current) current.proc = proc;
+    if (stdin != null) { proc.stdin.end(stdin); } else proc.stdin.end();
     let out = '';
     const take = (d) => { const s = d.toString(); out += s; if (out.length > 4e6) out = out.slice(-2e6); onOut && onOut(s); };
     proc.stdout.on('data', take); proc.stderr.on('data', take);
@@ -193,10 +194,27 @@ async function compile({ file, text, engine = 'auto', onOutput, timeoutMs }) {
   const me = current;
   let res, cmdline;
   if (use === 'tectonic') {
-    const args = ['--synctex', '--keep-logs', '--chatter', 'minimal', path.basename(root)];
-    cmdline = 'tectonic ' + args.join(' ');
-    // Tectonic keeps its package cache in the user cache folder; nothing else is written outside the document folder
-    res = await run(eng.tectonic, args, dir, onOutput, undefined, timeoutMs);
+    // macOS: ctex picks the system Songti / Heiti .ttc fonts there, which Tectonic's PDF writer handles extremely slowly.
+    // Unless the document chooses a font set itself, use the bundled Fandol fonts (same as on Linux): the document is fed
+    // through a one-line wrapper on stdin and the outputs are renamed back to the document's name.
+    const ctex = /\\documentclass(\[[^\]]*\])?\{ctex(art|rep|book|beamer)\}|\\usepackage(\[[^\]]*\])?\{ctex\}/.test(rootText);
+    const wrap = process.platform === 'darwin' && ctex && !/fontset\s*=/.test(rootText);
+    if (wrap) {
+      const opt = 'fontset=fandol';
+      const pre = `\\PassOptionsToPackage{${opt}}{ctex}` + ['ctexart', 'ctexrep', 'ctexbook', 'ctexbeamer'].map(c => `\\PassOptionsToClass{${opt}}{${c}}`).join('') + `\\input{${path.basename(root)}}\n`;
+      const args = ['--synctex', '--keep-logs', '--chatter', 'minimal', '-'];
+      cmdline = 'tectonic ' + args.join(' ') + '   (stdin: fontset=fandol + \\input{' + path.basename(root) + '})';
+      res = await run(eng.tectonic, args, dir, onOutput, undefined, timeoutMs, pre);
+      for (const ext of ['pdf', 'synctex.gz', 'log']) {
+        const from = path.join(dir, 'texput.' + ext);
+        if (fs.existsSync(from)) { try { fs.renameSync(from, path.join(dir, `${base}.${ext}`)); } catch { /* in use */ } }
+      }
+    } else {
+      const args = ['--synctex', '--keep-logs', '--chatter', 'minimal', path.basename(root)];
+      cmdline = 'tectonic ' + args.join(' ');
+      // Tectonic keeps its package cache in the user cache folder; nothing else is written outside the document folder
+      res = await run(eng.tectonic, args, dir, onOutput, undefined, timeoutMs);
+    }
   } else {
     const kind = PROGRAMS[use] || 'pdf';
     const program = { pdf: 'pdflatex', xe: 'xelatex', lua: 'lualatex' }[kind];
