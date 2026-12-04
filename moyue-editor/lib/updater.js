@@ -32,12 +32,45 @@ function headers(cfg, accept = 'application/vnd.github+json') {
   return h;
 }
 
+// fallback when the REST API is rate-limited (60 requests / hour / IP without a token): the public Atom feed
+// lists the newest releases, and asset URLs are predictable
+async function checkViaAtom(cfg) {
+  const res = await net.fetch(`https://github.com/${cfg.repo}/releases.atom`, { headers: { 'User-Agent': 'MoyueEditor/' + app.getVersion() } });
+  if (!res.ok) throw new Error(`检查更新失败：HTTP ${res.status}`);
+  const xml = await res.text();
+  const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(m => m[1]);
+  const rels = [];
+  for (const e of entries) {
+    const tag = decodeURIComponent((/\/releases\/tag\/([^"<]+)/.exec(e) || [])[1] || '');
+    if (!tag.startsWith(cfg.tagPrefix)) continue;
+    const version = tag.slice(cfg.tagPrefix.length);
+    const body = ((/<content type="html">([\s\S]*?)<\/content>/.exec(e) || [])[1] || '')
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+      .replace(/<li>/g, '- ').replace(/<\/(p|li|h\d)>/g, '\n').replace(/<h\d[^>]*>/g, '### ').replace(/<[^>]+>/g, '').replace(/\n{3,}/g, '\n\n');
+    rels.push({ tag, version, title: ((/<title>([\s\S]*?)<\/title>/.exec(e) || [])[1] || tag), date: (/<updated>([^<]+)/.exec(e) || [])[1], body });
+  }
+  return rels;
+}
+
 async function check() {
   const cfg = getConfig();
   const url = `https://api.github.com/repos/${cfg.repo}/releases?per_page=40`;
   const res = await net.fetch(url, { headers: headers(cfg) });
-  if (res.status === 404) throw new Error(`找不到更新仓库 ${cfg.repo}（私有仓库需要在“更新设置”里填写访问令牌）`);
-  if (res.status === 403 || res.status === 429) throw new Error('GitHub 访问次数暂时受限，请稍后再试（填写访问令牌可提高上限）');
+  if (res.status === 404 && cfg.token) throw new Error(`找不到更新仓库 ${cfg.repo}（检查仓库名和访问令牌）`);
+  if (res.status === 403 || res.status === 429 || (res.status === 404 && !cfg.token)) {
+    const rels = await checkViaAtom(cfg);
+    if (!rels.length && res.status === 404) throw new Error(`找不到更新仓库 ${cfg.repo}（私有仓库需要在“更新设置”里填写访问令牌）`);
+    setConfig({ lastCheck: Date.now() });
+    const best = rels.sort((a, b) => cmpVer(b.version, a.version))[0];
+    const current = app.getVersion();
+    if (!best) return { available: false, current, latest: null };
+    const base = `https://github.com/${cfg.repo}/releases/download/${encodeURIComponent(best.tag)}/`;
+    const name = `MoyueEditor-Setup-${best.version}.exe`;
+    let size = 0;
+    try { const hd = await net.fetch(base + name, { method: 'HEAD', redirect: 'follow' }); size = Number(hd.headers.get('content-length')) || 0; if (!hd.ok) return { available: false, current, latest: best.version }; } catch { /* unknown size */ }
+    return { available: cmpVer(best.version, current) > 0, current, latest: best.version, skipped: cfg.skip === best.version, name: best.title, notes: best.body, date: best.date, page: `https://github.com/${cfg.repo}/releases/tag/${encodeURIComponent(best.tag)}`,
+      asset: { name, size, url: base + name, api: base + name }, sha: { url: base + name + '.sha256', api: base + name + '.sha256' } };
+  }
   if (!res.ok) throw new Error(`检查更新失败：HTTP ${res.status}`);
   const list = await res.json();
   setConfig({ lastCheck: Date.now() });
