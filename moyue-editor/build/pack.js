@@ -140,6 +140,7 @@ function finishMac(dir) {
     fs.writeFileSync(path.join(d, 'InfoPlist.strings'), '"CFBundleDisplayName" = "阅";\n"CFBundleName" = "阅";\n', 'utf8');
   }
   const out = [];
+  sh('chmod', ['-R', 'u+rwX,go+rX,go-w', app]);
   if (process.platform !== 'darwin') { console.log('(not on macOS: skipping signature, .dmg and update .zip)'); return out; }
   sh('codesign', ['--force', '--deep', '--sign', '-', app]);
   sh('codesign', ['--verify', '--deep', '--strict', app]);
@@ -167,6 +168,8 @@ function finishLinux(dir) {
   const opt = path.join(root, 'opt', 'MoyueEditor');
   fs.mkdirSync(path.dirname(opt), { recursive: true });
   sh('cp', ['-a', dir, opt]);
+  // the packager works in a private (0700) temp folder: make the program readable / runnable by every user
+  sh('chmod', ['-R', 'u+rwX,go+rX,go-w', opt]);
   fs.mkdirSync(path.join(root, 'usr', 'bin'), { recursive: true });
   fs.symlinkSync('/opt/MoyueEditor/moyue-editor', path.join(root, 'usr', 'bin', 'moyue-editor'));
   for (const [sz, src] of [[256, 'icon.png'], [512, 'icon-512.png']]) {
@@ -206,6 +209,7 @@ function finishLinux(dir) {
   const debFile = path.join(DIST, `moyue-editor_${VERSION}_${debArch}.deb`);
   sh('dpkg-deb', ['--root-owner-group', '-Zxz', '--build', root, debFile]);
   fs.rmSync(root, { recursive: true, force: true });
+  sh('chmod', ['-R', 'u+rwX,go+rX,go-w', dir]);
   const tgz = path.join(DIST, `MoyueEditor-${VERSION}-linux-${ARCH}.tar.gz`);
   sh('tar', ['-czf', tgz, '-C', path.dirname(dir), path.basename(dir)]);
   return [sha256File(debFile), sha256File(tgz)];
