@@ -1,0 +1,7 @@
+time.sleep(2)
+pg.evaluate("() => { window.__moyue.commands.new(); const t = window.__moyue.activeTab(); t.model.setValue('x'.repeat(1900000)); }"); time.sleep(2)
+a = pg.evaluate("() => (localStorage.getItem('moyue.session')||'').length")
+pg.evaluate("() => { window.__moyue.commands.new(); const t = window.__moyue.activeTab(); t.model.setValue('中'.repeat(1900000)); }"); time.sleep(2)
+pg.evaluate("() => window.__moyue.commands.openPath('/home/claude/moyue-editor/test/sample.py')"); time.sleep(2.5)
+b = pg.evaluate("() => localStorage.getItem('moyue.session')")
+print('after 1 big tab:', a, '| after 2 big tabs + sample.py, session mentions sample.py:', 'sample.py' in (b or ''))

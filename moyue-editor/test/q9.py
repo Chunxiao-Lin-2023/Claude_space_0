@@ -1,0 +1,11 @@
+time.sleep(5)
+V = "window.__moyue.activeTab().view"
+def ev(js): return pg.evaluate(js)
+ev(f"""() => {{ const v = {V}; v.ctx = {{ ...v.ctx, api: {{ ...window.api, openDialog: async () => ['/tmp/pdft/v27.pdf'] }} }}; }}""")
+ev(f"() => {{ window.__err = ''; {V}.insertFromPicker().then(r => window.__res = 'done ' + JSON.stringify(r && r.map ? 'map' : r)).catch(e => window.__err = e.stack); }}"); time.sleep(3)
+cells = pg.query_selector_all('.pick-cell'); print('cells', len(cells))
+cells[0].click(); cells[2].click(); time.sleep(0.3)
+print('info', ev("() => document.querySelector('.modal .modal-actions .muted').textContent"))
+pg.fill('.modal input[type=number]', '0'); pg.click('.modal .btn.primary'); time.sleep(4)
+print('res', ev("() => window.__res"), 'err', ev("() => window.__err"), 'pages', ev(f"() => {V}.pdfDoc.numPages"), ev("() => document.querySelector('#toast').textContent"))
+print([l for l in logs][-6:])

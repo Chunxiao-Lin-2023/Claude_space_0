@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' app: mfile: blob: data:; script-src 'self' app: blob: 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' app: 'unsafe-inline'; img-src 'self' app: mfile: data: blob: https: http:; media-src mfile: blob: data:; font-src 'self' app: data:; worker-src 'self' app: blob:; connect-src 'self' app: mfile: blob: data:; frame-src 'self' about: blob: data:">
+<title>墨阅编辑器</title>
+<link rel="stylesheet" href="style.css">
+<script src="../node_modules/monaco-editor/min/vs/nls/lang/zh-cn.js"></script>
+<script src="../node_modules/monaco-editor/min/vs/loader.js"></script>
+</head>
+<body>
+<div id="app">
+  <header id="toolbar">
+    <div class="brand" title="墨阅编辑器"><span class="logo">墨</span></div>
+    <button class="tbtn icon" data-cmd="new" title="新建 (Ctrl+N)">＋</button>
+    <button class="tbtn" data-cmd="open" title="打开文件 (Ctrl+O)">打开</button>
+    <button class="tbtn" data-cmd="openFolder" title="打开文件夹 (Ctrl+Shift+O)">文件夹</button>
+    <button class="tbtn" data-cmd="save" title="保存 (Ctrl+S)">保存</button>
+    <span class="tsep"></span>
+    <button class="tbtn icon" data-cmd="undo" title="撤销 (Ctrl+Z)">↶</button>
+    <button class="tbtn icon" data-cmd="redo" title="重做 (Ctrl+Y)">↷</button>
+    <button class="tbtn" data-cmd="find" title="查找 (Ctrl+F)">查找</button>
+    <button class="tbtn" data-cmd="replace" title="替换 (Ctrl+H)">替换</button>
+    <span class="tsep"></span>
+    <button class="tbtn" data-cmd="toggleWrap" title="自动换行 (Alt+Z)">换行</button>
+    <button class="tbtn" data-cmd="toggleWhitespace" title="显示空白字符（空格 · 与 Tab →）">¶</button>
+    <button class="tbtn icon" data-cmd="zoomOut" title="缩小 (Ctrl+-)">A−</button>
+    <button class="tbtn icon" data-cmd="zoomIn" title="放大 (Ctrl+=)">A+</button>
+    <span class="spacer"></span>
+    <button class="tbtn" data-cmd="quickOpen" title="快速打开 (Ctrl+P)">⌕ 快速打开</button>
+    <button class="tbtn" data-cmd="splitRight" title="向右拆分 (Ctrl+\\)">拆分</button>
+    <button class="tbtn" data-cmd="appPalette" title="命令 (Ctrl+Shift+P)">命令</button>
+    <button class="tbtn" data-cmd="exportPdf" title="把 Markdown / 代码导出为 PDF">导出 PDF</button>
+    <button class="tbtn icon" data-cmd="print" title="打印 (Ctrl+Alt+P)">⎙</button>
+    <button class="tbtn icon" data-cmd="settings" title="设置 (Ctrl+,)">⚙</button>
+  </header>
+  <div id="main">
+    <nav id="activity">
+      <button class="act-btn" data-panel="files" title="资源管理器 (Ctrl+Shift+E)">▤</button>
+      <button class="act-btn" data-panel="search" title="在文件中查找 (Ctrl+Shift+F)">⌕</button>
+      <button class="act-btn" data-panel="outline" title="大纲">☰</button>
+    </nav>
+    <aside id="sidebar">
+      <section class="side-panel" data-panel="files">
+        <div class="side-head">
+          <span class="side-title">资源管理器</span>
+          <span class="spacer"></span>
+          <button class="tbtn icon small" id="treeNewFile" title="新建文件">＋</button>
+          <button class="tbtn icon small" id="treeNewDir" title="新建文件夹">▰</button>
+          <button class="tbtn icon small" id="treeIgnore" title="隐藏 .gitignore 中忽略的文件">⦸</button>
+          <button class="tbtn icon small" id="treeCollapse" title="全部折叠">⊟</button>
+          <button class="tbtn icon small" id="treeRefresh" title="刷新">⟳</button>
+          <button class="tbtn icon small" id="treeOpen" title="打开文件夹">⊕</button>
+        </div>
+        <div id="folderName" class="folder-name">未打开文件夹</div>
+        <div id="tree" tabindex="0"><div class="tree-hint">打开一个文件夹，在这里浏览其中的文件。<br><button class="btn small" data-cmd="openFolder">打开文件夹</button></div></div>
+      </section>
+      <section class="side-panel" data-panel="search" style="display:none">
+        <div class="side-head"><span class="side-title">搜索</span><span class="spacer"></span><button class="tbtn icon small" id="searchToggleReplace" title="显示替换">⇄</button></div>
+        <div class="search-form">
+          <div class="search-row">
+            <input id="searchQuery" placeholder="搜索（Enter）">
+            <button class="opt" id="searchCase" title="区分大小写">Aa</button>
+            <button class="opt" id="searchWord" title="全字匹配">ab|</button>
+            <button class="opt" id="searchRegex" title="正则表达式">.*</button>
+          </div>
+          <div class="search-row replace" id="searchReplaceRow"><input id="searchReplace" placeholder="替换为（正则时可用 $1）"><button class="opt wide" id="searchReplaceAll" title="全部替换">全部替换</button></div>
+          <input id="searchInclude" placeholder="包含的文件，例如 *.v, rtl/**">
+          <input id="searchExclude" placeholder="排除的文件，例如 *.log, sim/**">
+          <button class="btn small" id="searchRun">搜索</button>
+          <div id="searchSummary" class="muted"></div>
+        </div>
+        <div id="searchResults"></div>
+      </section>
+      <section class="side-panel" data-panel="outline" style="display:none">
+        <div class="side-head"><span class="side-title">大纲</span></div>
+        <input id="outlineFilter" class="outline-filter" placeholder="筛选符号…">
+        <div id="outlineTree"></div>
+      </section>
+    </aside>
+    <div id="splitter"></div>
+    <section id="workspace">
+      <div id="tabbar"><div id="tabs"></div><button id="tabOverflow" class="tbtn icon small" title="所有标签页" style="display:none">⌄</button></div>
+      <div id="contentArea">
+        <div id="welcome">
+          <div class="welcome-inner">
+            <div class="welcome-logo">墨</div>
+            <h1>墨阅编辑器</h1>
+            <p class="muted">PDF 阅读与编辑 · 代码与文本编辑 · Markdown 预览</p>
+            <div class="welcome-actions">
+              <button class="btn primary" data-cmd="open">打开文件…</button>
+              <button class="btn" data-cmd="new">新建文本</button>
+              <button class="btn" data-cmd="openFolder">打开文件夹…</button>
+            </div>
+            <div class="welcome-cols">
+              <div>
+                <h3>最近打开</h3>
+                <div id="welcomeRecent"></div>
+              </div>
+              <div>
+                <h3>小提示</h3>
+                <ul class="tips">
+                  <li>把文件或文件夹直接拖进窗口即可打开</li>
+                  <li><kbd>Ctrl</kbd>+<kbd>P</kbd> 快速打开，<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> 在文件中查找</li>
+                  <li>Verilog：<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>I</kbd> 生成模块例化，输入 fsm / tb 补全模板</li>
+                  <li>乱码？点击右下角编码，选择「使用编码重新打开」</li>
+                  <li><kbd>Shift</kbd>+<kbd>Alt</kbd>+拖动 列选择；<kbd>Alt</kbd>+点击 多光标</li>
+                  <li>PDF：<kbd>H</kbd> 高亮 <kbd>T</kbd> 文字 <kbd>R</kbd> 替换文字 <kbd>S</kbd> 签名 <kbd>W</kbd> 遮盖</li>
+                  <li>Markdown：<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> 切换预览</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="editorWrap" style="display:none" data-mode="edit">
+          <div id="breadcrumbs"></div>
+          <div id="editorRow">
+            <div id="editorHost"></div>
+            <div id="mdSplitter"></div>
+            <div id="previewPane"><iframe id="previewFrame" sandbox="allow-same-origin" title="预览"></iframe></div>
+            <div id="splitPane">
+              <div id="splitHead"><select id="splitSelect" title="右侧显示的文件"></select><span class="spacer"></span><button class="tbtn icon small" id="splitClose" title="关闭拆分">×</button></div>
+              <div id="editorHost2"></div>
+            </div>
+          </div>
+          <div id="previewBar">
+            <button data-mode="edit" title="仅编辑">编辑</button>
+            <button data-mode="split" title="左右分屏">分屏</button>
+            <button data-mode="preview" title="仅预览">预览</button>
+          </div>
+        </div>
+        <div id="viewHost"></div>
+        <div id="dropHint">松开以打开文件</div>
+      </div>
+    </section>
+  </div>
+  <footer id="statusbar"><div id="sbLeft"></div><div id="sbRight"></div></footer>
+</div>
+<div id="modalRoot"></div>
+<div id="toast"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

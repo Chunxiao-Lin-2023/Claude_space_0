@@ -1,0 +1,78 @@
+# Builds 墨阅编辑器 (moyue-editor/) for Windows — installer + portable zip — and publishes them as a
+# GitHub Release tagged moyue-editor-v<version>. The editor's "检查更新" reads these releases.
+# Runs on every push to main that touches moyue-editor/; a version that is already released is skipped,
+# so bump "version" in moyue-editor/package.json (and add a section to CHANGELOG.md) to publish.
+name: moyue-editor
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['moyue-editor/**', '.github/workflows/moyue-editor.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: moyue-editor
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: moyue-editor
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        id: v
+        run: |
+          V=$(node -p "require('./package.json').version")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "moyue-editor-v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"; echo "moyue-editor-v$V is already released — nothing to do"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.v.outputs.exists == 'false'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: moyue-editor/package-lock.json
+
+      - name: Install NSIS
+        if: steps.v.outputs.exists == 'false'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis
+
+      - name: Install npm packages
+        if: steps.v.outputs.exists == 'false'
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'   # only the Windows build of Electron is needed (fetched by the packager)
+        run: npm ci
+
+      - name: Build Windows app, portable zip and installer
+        if: steps.v.outputs.exists == 'false'
+        run: node build/pack-win.js
+
+      - name: Release notes from CHANGELOG.md
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          V=${{ steps.v.outputs.version }}
+          awk -v v="## $V" '$0==v{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "墨阅编辑器 $V" > notes.md
+          printf '\n---\n**安装**：下载 `MoyueEditor-Setup-%s.exe` 运行（可选安装位置）。已安装的版本在软件里“帮助 → 检查更新”即可更新。\n安装包没有付费代码签名，首次运行如出现 SmartScreen，点“更多信息 → 仍要运行”。\n' "$V" >> notes.md
+
+      - name: Publish release
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          V=${{ steps.v.outputs.version }}
+          mv dist/MoyueEditor-win32-x64.zip "dist/MoyueEditor-$V-win32-x64-portable.zip"
+          gh release create "moyue-editor-v$V" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "墨阅编辑器 $V" --notes-file notes.md \
+            "dist/MoyueEditor-Setup-$V.exe" "dist/MoyueEditor-Setup-$V.exe.sha256" "dist/MoyueEditor-$V-win32-x64-portable.zip"

@@ -1,0 +1,10 @@
+time.sleep(5)
+def ev(js): return pg.evaluate(js)
+def aw(js, n=400):
+    return pg.evaluate(f"async () => {{ try {{ const r = await ({js}); return 'ok ' + (r === undefined ? '' : JSON.stringify(r)).slice(0, {n}); }} catch (e) {{ return 'ERR ' + String(e.message).slice(0, 400); }} }}")
+print('info', aw("window.api.updateInfo()"))
+print('check', aw("window.api.updateCheck()"))
+ev("() => window.__moyue.commands.checkUpdate()"); time.sleep(4)
+print('toast', ev("() => document.querySelector('#toast').textContent"))
+ev("() => window.__moyue.commands.updateSettings()"); time.sleep(1)
+pg.screenshot(path=f'{OUT}/95_updset.png')

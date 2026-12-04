@@ -1,0 +1,25 @@
+time.sleep(4)
+def ev(js): return pg.evaluate(js)
+C = "window.__moyue.commands"
+ev(f"() => {C}.new()"); time.sleep(1)
+ev("() => window.monaco.editor.getEditors()[0].getModel().setValue('module hot_exit_test;\\n// 未保存的内容\\nendmodule\\n')"); time.sleep(0.5)
+ev(f"() => {C}.openPath('/home/claude/moyue-editor/test/sample.v')"); time.sleep(1.5)
+ev("() => window.monaco.editor.getEditors()[0].getModel().applyEdits([{range:{startLineNumber:1,startColumn:1,endLineNumber:1,endColumn:1},text:'// dirty edit\\n'}])"); time.sleep(0.4)
+# instantiate verilog module command via command palette list
+cmds = ev("() => Object.keys(window.__moyue.commands).filter(k=>/inst|snip/i.test(k))"); print('verilog cmds', cmds)
+ev(f"() => {C}.openPath('/tmp/pdft/large.log')"); time.sleep(3)
+print('large view', ev("() => window.__moyue.activeTab().kind"), ev("() => document.querySelector('.view:not([style*=\"none\"])')?.className"))
+pg.screenshot(path=f'{OUT}/70_large.png')
+ev(f"() => {C}.openPath('/tmp/pdft/bin.dat', {{asHex:true}})"); time.sleep(1.5)
+print('hex kind', ev("() => window.__moyue.activeTab().kind"))
+ev(f"() => {C}.openPath('/tmp/pdft/t.xlsx')"); time.sleep(2)
+print('sheet kind', ev("() => window.__moyue.activeTab().kind"), ev("() => !!window.__moyue.activeTab().view.editable"))
+pg.screenshot(path=f'{OUT}/71_sheet.png')
+# theme light
+ev(f"() => {C}.theme && {C}.theme('light')"); time.sleep(1); print('theme', ev("() => document.documentElement.dataset.theme"))
+pg.screenshot(path=f'{OUT}/72_light.png')
+ev(f"() => {C}.theme && {C}.theme('dark')")
+time.sleep(3)  # let backups flush
+print('backups', ev("async () => (await window.api.backupList()).map(b => (b.path||b.title)+':'+b.text.length)"))
+ev("() => { try { window.__moyue.saveSession && window.__moyue.saveSession(); } catch(e){} }")
+print([l for l in logs if 'rror' in l][:6])

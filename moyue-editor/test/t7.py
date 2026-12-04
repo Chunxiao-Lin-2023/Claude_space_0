@@ -1,0 +1,6 @@
+time.sleep(1)
+pg.evaluate("() => { window.__r = 'pending'; window.__moyue.commands.openPath('/home/claude/moyue-editor/test/sample.png').then(()=>window.__r='done', e=>window.__r='err '+e); }")
+time.sleep(4)
+print('r', pg.evaluate('window.__r'))
+print(pg.eval_on_selector_all('.tab .tab-title', 'e=>e.map(x=>x.textContent)'))
+print('img', pg.eval_on_selector_all('.image-view img', 'e=>e.map(x=>[x.naturalWidth, x.complete, x.src])'))

@@ -1,0 +1,32 @@
+time.sleep(5)
+V = "window.__moyue.activeTab().view"
+def ev(js): return pg.evaluate(js)
+print('sig banner:', ev(f"() => {V}.banner.innerText")[:60])
+ev("() => window.__moyue.commands.openPath('/tmp/pdft/rot.pdf')"); time.sleep(4)
+ev(f"() => {V}.viewer.currentScaleValue = 'page-fit'"); time.sleep(2)
+print('active', ev("() => window.__moyue.activeTab().path"), ev(f"() => {V}.pdfDoc.numPages"))
+ev("() => document.querySelector('.view:not([style*=\"none\"]) .page[data-page-number=\"1\"]').scrollIntoView()"); time.sleep(1.5)
+b = pg.eval_on_selector('.view:not([style*="none"]) .page[data-page-number="1"] .canvasWrapper', 'e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]}')
+print('page1 box', b)
+ev(f"() => {V}.setTool('text')"); time.sleep(0.4)
+pg.mouse.click(b[0]+b[2]*0.15, b[1]+b[3]*0.2); time.sleep(0.6); pg.keyboard.type('旋转页文字 Rotated'); 
+pg.mouse.click(b[0]+b[2]*0.5, b[1]+b[3]*0.5); time.sleep(0.4)
+ev(f"() => {V}.setTool('cover')"); 
+pg.mouse.move(b[0]+b[2]*0.15, b[1]+b[3]*0.5); pg.mouse.down(); pg.mouse.move(b[0]+b[2]*0.35, b[1]+b[3]*0.6, steps=4); pg.mouse.up(); time.sleep(0.4)
+ev(f"() => {V}.setTool('note')"); time.sleep(1)
+pg.mouse.click(b[0]+b[2]*0.6, b[1]+b[3]*0.2); time.sleep(0.8); pg.keyboard.type('旋转页批注'); ev(f"() => {V}.setTool('select')"); time.sleep(0.8)
+pg.screenshot(path=f'{OUT}/67_rot.png')
+ev("async () => { await window.__moyue.commands.save(); }"); time.sleep(3)
+# print pipeline: intercept printHtml
+ev(f"""() => {{ const v={V}; v.ctx = {{...v.ctx, api: {{...window.api, printHtml: async (html) => {{ window.__printLen = html.length; window.__printImgs = (html.match(/<img/g)||[]).length; return {{ok:true}}; }} }} }}; v.print(); }}""")
+time.sleep(1); pg.fill('.modal input[type=text] >> nth=0', '1-3'); pg.click('.modal .btn.primary'); time.sleep(6)
+print('print imgs', ev("() => window.__printImgs"), 'len', ev("() => window.__printLen"))
+# hand tool pan
+ev(f"() => {V}.setTool('hand')"); st0 = ev(f"() => {V}.container.scrollTop")
+pg.mouse.move(800, 600); pg.mouse.down(); pg.mouse.move(800, 300, steps=5); pg.mouse.up(); time.sleep(0.3)
+print('hand pan dy', ev(f"() => {V}.container.scrollTop") - st0)
+ev(f"() => {V}.setTool('select')")
+ev(f"() => {V}.container.focus()"); pg.keyboard.press('Control+End'); time.sleep(1); print('ctrl+end page', ev(f"() => {V}.viewer.currentPageNumber"))
+pg.keyboard.press('Control+Home'); time.sleep(1); print('ctrl+home page', ev(f"() => {V}.viewer.currentPageNumber"))
+ev(f"() => {V}.viewer.scrollMode = 3"); time.sleep(1); pg.keyboard.press('ArrowRight'); time.sleep(0.8); print('single-page mode next ->', ev(f"() => {V}.viewer.currentPageNumber"))
+print([l for l in logs if 'rror' in l and 'Helv' not in l][:6])

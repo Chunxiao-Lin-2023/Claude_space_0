@@ -1,0 +1,5 @@
+time.sleep(6)
+def ev(js): return pg.evaluate(js)
+print('tabs', pg.eval_on_selector_all('.tab', 'e=>e.map(x=>x.className.replace("tab","").trim()+":"+x.textContent.trim())'))
+pg.screenshot(path=f'{OUT}/73_restored.png')
+print([l for l in logs if 'rror' in l][:6])

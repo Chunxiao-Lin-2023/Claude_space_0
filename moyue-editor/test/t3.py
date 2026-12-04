@@ -1,0 +1,25 @@
+time.sleep(3)
+pg.screenshot(path=f'{OUT}/10_pdf.png')
+print('status', pg.inner_text('#sbRight').replace('\n',' | '))
+print('pages', pg.eval_on_selector_all('.pdfViewer .page', 'e=>e.length'), 'thumbs', pg.eval_on_selector_all('.thumb', 'e=>e.length'), 'outline', pg.eval_on_selector_all('.ol-item', 'e=>e.length'))
+print('fonts', pg.eval_on_selector_all('.pdf-font option', 'e=>e.map(x=>x.value)'))
+# search
+pg.fill('.pdf-search', '中文'); pg.press('.pdf-search', 'Enter'); time.sleep(1.5)
+print('search', pg.inner_text('.pdf-search-count'))
+# text tool: click on page 1
+pg.click('.tool:has-text("文字")'); time.sleep(0.5)
+box = pg.eval_on_selector('.page[data-page-number="1"] .canvasWrapper', 'e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]}')
+print('box', box)
+x = box[0] + box[2]*0.15; y = box[1] + box[3]*0.12
+pg.mouse.click(x, y); time.sleep(0.8)
+print('ta', pg.eval_on_selector_all('.pdf-text-input', 'e=>e.length'))
+pg.keyboard.type('Hello 墨阅：中文写入测试 ①②③ ✓')
+pg.keyboard.press('Control+Enter'); time.sleep(3)
+print('dirty', pg.eval_on_selector_all('.tab.dirty', 'e=>e.length'))
+pg.screenshot(path=f'{OUT}/11_pdf_text.png')
+# cover tool
+pg.click('.tool:has-text("遮盖")'); time.sleep(0.3)
+box = pg.eval_on_selector('.page[data-page-number="1"] .canvasWrapper', 'e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]}')
+pg.mouse.move(box[0]+box[2]*0.1, box[1]+box[3]*0.45); pg.mouse.down(); pg.mouse.move(box[0]+box[2]*0.6, box[1]+box[3]*0.5, steps=5); pg.mouse.up(); time.sleep(3)
+pg.screenshot(path=f'{OUT}/12_pdf_cover.png')
+print(logs[-10:])
