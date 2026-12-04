@@ -1460,6 +1460,16 @@ async function init() {
   setInterval(() => checkForUpdates({ manual: false, confirmQuit: confirmQuitForUpdate }).catch(() => {}), 2 * 3600 * 1000);
   api.onOpenFiles(async (files) => { for (const f of files) await openPath(f); });
   api.onSystemTheme((dark) => { systemDark = dark; if (settings.theme === 'system') applySettings(); });
+  // full screen: Esc leaves it, and a button appears when the pointer touches the top edge
+  let fullScreen = false;
+  const fsBtn = h('button', { class: 'fs-exit', title: '退出全屏 (F11 / Esc)', onclick: () => api.setFullScreen(false) }, '⤡ 退出全屏');
+  document.body.append(fsBtn);
+  api.onFullScreen((on) => { fullScreen = on; document.body.classList.toggle('is-fullscreen', on); fsBtn.classList.remove('show'); if (on) toast('已进入全屏：按 F11 或 Esc 退出，或把鼠标移到屏幕最上沿点“退出全屏”', 'ok', 5000); });
+  document.addEventListener('mousemove', (e) => { if (fullScreen) fsBtn.classList.toggle('show', e.clientY < 8 || (fsBtn.classList.contains('show') && e.clientY < 60)); });
+  window.addEventListener('keydown', (e) => {
+    if (!fullScreen || e.key !== 'Escape' || e.defaultPrevented || document.fullscreenElement || document.querySelector('.modal-back, .ctx-menu')) return;
+    api.setFullScreen(false);
+  });
   api.onBeforeClose(async () => {
     saveSession();
     const dirty = state.tabs.filter(t => t.dirty);

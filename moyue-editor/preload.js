@@ -68,4 +68,6 @@ contextBridge.exposeInMainWorld('api', {
   onFileChanged: on('file-changed'),
   onDirChanged: on('dir-changed'),
   onSystemTheme: on('system-theme'),
+  onFullScreen: on('fullscreen'),
+  setFullScreen: (on) => ipcRenderer.invoke('win:fullscreen', on),
 });

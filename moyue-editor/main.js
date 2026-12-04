@@ -165,6 +165,9 @@ function createWindow() {
   });
   if (state.maximized) mainWindow.maximize();
   mainWindow.once('ready-to-show', () => mainWindow.show());
+  // full screen hides the menu bar: tell the page so it can offer a way back (Esc, a button at the top edge)
+  mainWindow.on('enter-full-screen', () => mainWindow.webContents.send('fullscreen', true));
+  mainWindow.on('leave-full-screen', () => mainWindow.webContents.send('fullscreen', false));
   // spell checking (PDF text boxes, form inputs): only English is checked; Chinese is ignored by the checker
   try { if (process.platform !== 'darwin') mainWindow.webContents.session.setSpellCheckerLanguages(['en-US']); } catch { /* unsupported */ }
   mainWindow.webContents.on('context-menu', (_e, params) => {
@@ -324,7 +327,7 @@ function buildMenu(state) {
       item('Markdown / CSV：编辑 / 分屏 / 预览', 'mdCycle', 'CmdOrCtrl+Shift+V'),
       item('设置…', 'settings', 'CmdOrCtrl+,'),
       { type: 'separator' },
-      { label: '全屏', role: 'togglefullscreen' },
+      { label: '全屏（F11 / Esc 退出）', accelerator: process.platform === 'darwin' ? 'Ctrl+Cmd+F' : 'F11', click: () => mainWindow && mainWindow.setFullScreen(!mainWindow.isFullScreen()) },
       { label: '开发者工具', role: 'toggleDevTools' },
     ] },
     { label: '编码(&N)', submenu: [
@@ -506,6 +509,7 @@ function registerIpc() {
   ipcMain.handle('media:allow', (_e, p) => { allowedFiles.add(p); return 'mfile://local/?p=' + encodeURIComponent(p); });
   ipcMain.handle('font:list', () => fonts.listFonts());
   ipcMain.handle('pdf:engine', (_e, op, args) => pdfEngine(op, args));
+  ipcMain.handle('win:fullscreen', (_e, on) => { if (mainWindow) mainWindow.setFullScreen(!!on); });
   ipcMain.handle('font:face', async (_e, fontPath) => toU8(await fonts.loadFontBuffer(fontPath)));
   ipcMain.handle('font:subset', async (_e, fontPath, text) => toU8(await fonts.subsetFont(fontPath, text)));
   ipcMain.handle('search:find', (_e, q) => search.findInFiles(q, buildIgnore(q.root, q.useGitignore)));

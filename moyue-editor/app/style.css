@@ -523,6 +523,10 @@ body:not(.ready) #app { opacity: .001; }
 .tc-code div { display: flex; gap: 4px; } .tc-code i { height: 5px; border-radius: 3px; display: block; }
 .tc-name { font-size: .85em; padding: 5px 6px; color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--bg2); border-radius: 0 0 7px 7px; }
 .theme-card.on .tc-name { color: var(--fg); font-weight: 600; }
+.fs-exit { position: fixed; top: -48px; left: 50%; transform: translateX(-50%); z-index: 300; padding: 6px 16px; border-radius: 0 0 10px 10px; border: 1px solid var(--border); border-top: 0;
+  background: var(--bg2); color: var(--fg); box-shadow: var(--shadow); cursor: pointer; transition: top .15s; display: none; }
+.is-fullscreen .fs-exit { display: block; }
+.fs-exit.show { top: 0; }
 .update-banner { position: fixed; right: 16px; bottom: 36px; z-index: 200; display: flex; align-items: center; gap: 8px; background: var(--bg2); border: 1px solid var(--accent); border-radius: 8px; box-shadow: var(--shadow); padding: 8px 12px; max-width: calc(100vw - 32px); flex-wrap: wrap; }
 .update-banner .ub-icon { color: var(--accent); font-weight: 700; }
 .update-banner .ub-text { display: flex; flex-direction: column; gap: 4px; min-width: 200px; flex: 1 1 260px; }
