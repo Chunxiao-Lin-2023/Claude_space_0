@@ -645,7 +645,7 @@ if (gotLock) {
             };
             for (const [name, src] of Object.entries(docs)) {
               fs.writeFileSync(path.join(dir, name), src);
-              const r = await latex.compile({ file: path.join(dir, name), engine: 'tectonic' });
+              const r = await latex.compile({ file: path.join(dir, name), engine: 'tectonic', timeoutMs: 240000, onOutput: (s) => process.stdout.write(s) });
               if (!r.ok) { console.error(r.output.slice(-3000)); throw new Error('engine: LaTeX ' + name + ' failed: ' + JSON.stringify(r.diagnostics.slice(0, 3))); }
               const fwd = synctex.forward(r.pdf, path.join(dir, name), 4);
               console.log('SMOKE TeX OK', name, (r.ms / 1000).toFixed(1) + 's', 'synctex page', fwd.page);
