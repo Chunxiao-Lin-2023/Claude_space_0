@@ -93,7 +93,7 @@ jobs:
   mac:
     needs: meta
     if: needs.meta.outputs.exists == 'false'
-    runs-on: macos-14
+    runs-on: macos-latest
     defaults: { run: { working-directory: moyue-editor } }
     steps:
       - uses: actions/checkout@v4
