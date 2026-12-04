@@ -31,7 +31,7 @@ contextBridge.exposeInMainWorld('api', {
   updateInstall: inv('update:install'),
   updateConfig: inv('update:config'),
   updateInfo: inv('update:info'),
-  onUpdateProgress: (fn) => ipcRenderer.on('update:progress', (_e, p) => fn(p)),
+  onUpdateProgress: (fn) => { const h = (_e, p) => fn(p); ipcRenderer.on('update:progress', h); return () => ipcRenderer.removeListener('update:progress', h); },
   appendBinary: inv('fs:appendBinary'),
   ocrAddLang: inv('ocr:addLang'),
   ocrUserLangs: inv('ocr:userLangs'),

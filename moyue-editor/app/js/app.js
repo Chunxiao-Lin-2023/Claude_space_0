@@ -1419,6 +1419,8 @@ async function init() {
 
   api.onMenu((id, arg) => { const fn = commands[id]; if (fn) fn(arg); });
   setTimeout(() => checkForUpdates({ manual: false, confirmQuit: confirmQuitForUpdate }).catch(() => {}), 8000);
+  // keep looking while the app stays open (each background check is throttled to once per 20 minutes)
+  setInterval(() => checkForUpdates({ manual: false, confirmQuit: confirmQuitForUpdate }).catch(() => {}), 2 * 3600 * 1000);
   api.onOpenFiles(async (files) => { for (const f of files) await openPath(f); });
   api.onSystemTheme((dark) => { systemDark = dark; if (settings.theme === 'system') applySettings(); });
   api.onBeforeClose(async () => {

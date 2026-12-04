@@ -43,6 +43,8 @@ VIAddVersionKey /LANG=2052 "LegalCopyright" "Chunxiao Lin"
 !macro AssocExt EXT
   WriteRegStr HKLM "Software\Classes\.${EXT}\OpenWithProgids" "${PROGID}" ""
   WriteRegStr HKLM "Software\Classes\Applications\${EXE}\SupportedTypes" ".${EXT}" ""
+  ; per-user copy written by older versions' "add to Explorer" menu (often pointing at a portable copy)
+  DeleteRegValue HKCU "Software\Classes\.${EXT}\OpenWithProgids" "${PROGID}"
 !macroend
 !macro UnAssocExt EXT
   DeleteRegValue HKLM "Software\Classes\.${EXT}\OpenWithProgids" "${PROGID}"
@@ -186,6 +188,12 @@ Section "桌面快捷方式" SecDesktop
 SectionEnd
 
 Section "右键菜单“用“阅”打开”和“打开方式”" SecShell
+  ; remove per-user registrations from older versions / portable copies: they override these machine-wide
+  ; entries, show up as extra "阅 / 墨阅编辑器" items in "Open with" and keep the old 墨 icon on files
+  DeleteRegKey HKCU "Software\Classes\*\shell\MoyueEditor"
+  DeleteRegKey HKCU "Software\Classes\Directory\shell\MoyueEditor"
+  DeleteRegKey HKCU "Software\Classes\${PROGID}"
+  DeleteRegKey HKCU "Software\Classes\Applications\${EXE}"
   WriteRegStr HKLM "Software\Classes\*\shell\MoyueEditor" "" "用“阅”打开"
   WriteRegStr HKLM "Software\Classes\*\shell\MoyueEditor" "Icon" '"$INSTDIR\${EXE}",0'
   WriteRegStr HKLM "Software\Classes\*\shell\MoyueEditor\command" "" '"$INSTDIR\${EXE}" "%1"'
@@ -196,6 +204,7 @@ Section "右键菜单“用“阅”打开”和“打开方式”" SecShell
   WriteRegStr HKLM "Software\Classes\${PROGID}\DefaultIcon" "" '"$INSTDIR\${EXE}",0'
   WriteRegStr HKLM "Software\Classes\${PROGID}\shell\open\command" "" '"$INSTDIR\${EXE}" "%1"'
   WriteRegStr HKLM "Software\Classes\Applications\${EXE}" "FriendlyAppName" "${APPNAME}"
+  WriteRegStr HKLM "Software\Classes\Applications\${EXE}\DefaultIcon" "" '"$INSTDIR\${EXE}",0'
   WriteRegStr HKLM "Software\Classes\Applications\${EXE}\shell\open\command" "" '"$INSTDIR\${EXE}" "%1"'
   !insertmacro AssocExt pdf
   !insertmacro AssocExt txt
@@ -231,6 +240,20 @@ Section "右键菜单“用“阅”打开”和“打开方式”" SecShell
   !insertmacro AssocExt docx
   !insertmacro AssocExt xlsx
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
+SectionEnd
+
+; the program name and icon changed (墨阅编辑器 → 阅): drop Explorer's cached name and refresh the icon cache
+Section "-refresh"
+  DeleteRegValue HKCU "Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache" "$INSTDIR\${EXE}.FriendlyAppName"
+  DeleteRegValue HKCU "Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache" "$INSTDIR\${EXE}.ApplicationCompany"
+  ${If} ${FileExists} "$WINDIR\Sysnative\ie4uinit.exe"
+    nsExec::Exec '"$WINDIR\Sysnative\ie4uinit.exe" -show'
+    Pop $0
+  ${ElseIf} ${FileExists} "$SYSDIR\ie4uinit.exe"
+    nsExec::Exec '"$SYSDIR\ie4uinit.exe" -show'
+    Pop $0
+  ${EndIf}
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0x1000, p 0, p 0)'
 SectionEnd
 
 ; silent update: start the editor again when done

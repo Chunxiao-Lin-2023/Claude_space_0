@@ -10,7 +10,8 @@ export async function checkForUpdates({ manual = false, confirmQuit } = {}) {
   const cfg = await api.updateConfig();
   if (!manual) {
     if (!cfg.auto) return;
-    if (Date.now() - (cfg.lastCheck || 0) < 6 * 3600 * 1000) return; // at most every 6 hours
+    if (Date.now() - (cfg.lastCheck || 0) < 20 * 60 * 1000) return; // background checks: at most every 20 minutes
+    if (document.querySelector('.update-banner')) return;
   }
   let info;
   try { info = await api.updateCheck(); }
@@ -21,14 +22,43 @@ export async function checkForUpdates({ manual = false, confirmQuit } = {}) {
   return showDialog(info, confirmQuit);
 }
 
-function showBanner(info, confirmQuit) {
+// banner: an installed copy downloads the new version in the background first, so one click restarts into it
+async function showBanner(info, confirmQuit) {
   document.querySelector('.update-banner')?.remove();
-  const bar = h('div', { class: 'update-banner' },
-    h('span', {}, `“阅” ${info.latest} 已发布（当前 ${info.current}）`),
-    h('button', { class: 'btn small primary', onclick: () => { bar.remove(); showDialog(info, confirmQuit); } }, '查看并更新'),
-    h('button', { class: 'btn small', onclick: () => bar.remove() }, '稍后'),
-    h('button', { class: 'btn small', onclick: async () => { await api.updateConfig({ skip: info.latest }); bar.remove(); toast('已跳过这个版本，可在“帮助 → 检查更新”中再次更新'); } }, '跳过此版本'));
+  const env = await api.updateInfo();
+  const msg = h('span', { class: 'ub-msg' }, `“阅” ${info.latest} 已发布（当前 ${info.current}）`);
+  const prog = h('div', { class: 'ub-prog', style: { display: 'none' } }, h('div', { class: 'bar' }));
+  const mainBtn = h('button', { class: 'btn small primary' }, env.installed ? '立即更新' : '下载安装程序');
+  const notesBtn = h('button', { class: 'btn small', title: '查看这个版本更新了什么', onclick: () => { bar.remove(); showDialog(info, confirmQuit); } }, '更新说明');
+  const laterBtn = h('button', { class: 'btn small', title: '下次启动时再提醒', onclick: () => bar.remove() }, '稍后');
+  const skipBtn = h('button', { class: 'btn small', onclick: async () => { await api.updateConfig({ skip: info.latest }); bar.remove(); toast('已跳过这个版本，可在“帮助 → 检查更新”中再次更新'); } }, '跳过此版本');
+  const bar = h('div', { class: 'update-banner' }, h('span', { class: 'ub-icon' }, '⬆'), h('div', { class: 'ub-text' }, msg, prog), mainBtn, notesBtn, laterBtn, skipBtn);
   document.body.append(bar);
+  let file = null, dl = null;
+  const off = api.onUpdateProgress((p) => { if (p.total) prog.querySelector('.bar').style.width = (p.received / p.total * 100).toFixed(1) + '%'; });
+  const download = () => (dl ||= (async () => {
+    busy = true;
+    prog.style.display = '';
+    try { file = await api.updateDownload(info); return file; }
+    finally { busy = false; prog.style.display = 'none'; off && off(); }
+  })());
+  const ready = () => { msg.textContent = `“阅” ${info.latest} 已下载好，点“立即重启更新”即可完成（当前 ${info.current}）`; mainBtn.textContent = '立即重启更新'; mainBtn.disabled = false; };
+  mainBtn.onclick = async () => {
+    mainBtn.disabled = true;
+    try {
+      if (!file) { msg.textContent = `正在下载 ${info.latest}…`; await download(); }
+      if (!env.installed) { await install(file, null); bar.remove(); return; }
+      msg.textContent = '正在更新，完成后会自动重新打开…';
+      await install(file, confirmQuit);
+      ready();
+    } catch (e) { toast('更新失败：' + e.message, 'error', 8000); dl = null; mainBtn.disabled = false; mainBtn.textContent = '重试'; msg.textContent = `“阅” ${info.latest} 下载失败，可以重试或稍后再试`; }
+  };
+  // installed copies: fetch it right away in the background (verified by SHA-256), then offer the restart
+  if (env.installed) {
+    mainBtn.disabled = true; mainBtn.textContent = '正在下载…';
+    msg.textContent = `“阅” ${info.latest} 已发布，正在后台下载…`;
+    download().then(ready).catch(() => { dl = null; mainBtn.disabled = false; mainBtn.textContent = '立即更新'; msg.textContent = `“阅” ${info.latest} 已发布（当前 ${info.current}）`; });
+  }
 }
 
 async function showDialog(info, confirmQuit) {

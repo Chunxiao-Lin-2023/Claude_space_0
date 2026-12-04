@@ -118,6 +118,26 @@ async function shellIntegration(register) {
     });
   });
 }
+// installed copies: the installer owns the machine-wide entries; remove per-user leftovers of older versions /
+// portable copies (extra "Open with" items, old 墨 icon on files) and refresh Explorer's name + icon caches
+function installedHere() { return process.platform === 'win32' && fs.existsSync(path.join(path.dirname(process.execPath), 'Uninstall MoyueEditor.exe')); }
+function cleanShellLeftovers() {
+  if (!installedHere()) return Promise.resolve({ ok: false, msg: '仅安装版可用' });
+  const { execFile } = require('child_process');
+  const run = (cmd, args) => new Promise((res) => execFile(cmd, args, { windowsHide: true }, () => res()));
+  const C = 'HKCU\\Software\\Classes';
+  const jobs = [`${C}\\*\\shell\\MoyueEditor`, `${C}\\Directory\\shell\\MoyueEditor`, `${C}\\${PROGID}`, `${C}\\Applications\\MoyueEditor.exe`]
+    .map(k => run('reg', ['delete', k, '/f']));
+  for (const e of ASSOC_EXTS) jobs.push(run('reg', ['delete', `${C}\\.${e}\\OpenWithProgids`, '/v', PROGID, '/f']));
+  const mui = `${C}\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\MuiCache`;
+  jobs.push(run('reg', ['delete', mui, '/v', process.execPath + '.FriendlyAppName', '/f']), run('reg', ['delete', mui, '/v', process.execPath + '.ApplicationCompany', '/f']));
+  return Promise.all(jobs).then(() => run(path.join(process.env.WINDIR || 'C:\\Windows', 'System32', 'ie4uinit.exe'), ['-show'])).then(() => ({ ok: true }));
+}
+async function repairShell() {
+  const r = await cleanShellLeftovers();
+  dialog.showMessageBox(mainWindow, { type: r.ok ? 'info' : 'error', title: APP_NAME, message: r.ok ? '已修复文件图标和“打开方式”' : '操作失败',
+    detail: r.ok ? '已清除旧版本 / 免安装版留下的重复条目，并刷新了图标缓存。文件图标如果还没变，注销或重启一次电脑即可。' : r.msg });
+}
 async function registerShell(on) {
   const r = await shellIntegration(on);
   dialog.showMessageBox(mainWindow, {
@@ -316,8 +336,9 @@ function buildMenu(state) {
       item('自动生成目录（Markdown 插入目录 / PDF 智能书签）', 'mdToc', 'CmdOrCtrl+Alt+T'),
     ] },
     { label: '帮助(&H)', submenu: [
-      { label: '添加到资源管理器右键菜单和“打开方式”', visible: isWin, click: () => registerShell(true) },
-      { label: '从资源管理器移除', visible: isWin, click: () => registerShell(false) },
+      { label: '修复文件图标和“打开方式”（清除重复条目）', visible: isWin && installedHere(), click: () => repairShell() },
+      { label: '添加到资源管理器右键菜单和“打开方式”', visible: isWin && !installedHere(), click: () => registerShell(true) },
+      { label: '从资源管理器移除', visible: isWin && !installedHere(), click: () => registerShell(false) },
       { type: 'separator', visible: isWin },
       item('快捷键一览', 'shortcuts'),
       { type: 'separator' },
@@ -553,6 +574,12 @@ if (gotLock) {
     registerProtocols();
     registerIpc();
     createWindow();
+    // first start of a new version on an installed copy: clear per-user leftovers once (old name / icon / duplicates)
+    try {
+      const mark = path.join(app.getPath('userData'), 'shell-clean.json');
+      let done = ''; try { done = JSON.parse(fs.readFileSync(mark, 'utf8')).version; } catch { /* first time */ }
+      if (installedHere() && done !== app.getVersion()) cleanShellLeftovers().then(() => fs.writeFileSync(mark, JSON.stringify({ version: app.getVersion() }))).catch(() => {});
+    } catch { /* ignore */ }
   });
   app.on('window-all-closed', () => app.quit());
 }

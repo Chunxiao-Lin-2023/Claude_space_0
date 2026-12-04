@@ -137,7 +137,7 @@ async function download(info, onProgress) {
 }
 
 function installDir() { return path.dirname(process.execPath); }
-function isInstalled() { return process.platform === 'win32' && fs.existsSync(path.join(installDir(), 'Uninstall MoyueEditor.exe')); }
+function isInstalled() { if (process.env.MOYUE_FAKE_INSTALLED === '1') return true; return process.platform === 'win32' && fs.existsSync(path.join(installDir(), 'Uninstall MoyueEditor.exe')); }
 
 // returns { mode: 'silent' | 'interactive' } once the installer has been started; the caller then quits the app
 async function install(file) {
