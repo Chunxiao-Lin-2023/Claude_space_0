@@ -367,7 +367,7 @@ const KF_CD = [['跃斩', O => O.lsC], ['冲锋', O => O.ce && O.ce[3]], ['窜�
 function kfCdTag(z, f, mine, cl) {
   let el = KF.tag; if (!el) { el = KF.tag = document.createElement('div'); el.id = 'kCdTag'; el.style.cssText = 'position:fixed;pointer-events:none;z-index:6;transform:translate(-50%,-100%);font:700 12px/1.2 system-ui,sans-serif;padding:2px 7px;border-radius:9px;white-space:nowrap;text-shadow:0 1px 2px #000'; document.body.appendChild(el); setInterval(() => { if (performance.now() - (KF.tagSeen || 0) > 300) el.style.display = 'none'; }, 250); } /* off the screen or out of the game: gone */
   const O = W.obj || {}; if (mine || cl < 1 || z.hidden || !KF.g.visible) { el.style.display = 'none'; return; }
-  const [n, get] = KF_CD[f], t = (get(O) || 0) - W.t, [sx, sy] = w2s(z.x, z.y, z.z + (VS.zk.forms[f].h || 1.5) * (KF_SCALE[f] || 1) + 0.4); KF.tagSeen = performance.now();
+  const [n, get] = f === 1 && W.phase === 'night' && !VS.zk.sqOff ? ['扑咬', O => O.lsC] : KF_CD[f], /* (round 88) the wolf's 扑咬 at night */ t = (get(O) || 0) - W.t, [sx, sy] = w2s(z.x, z.y, z.z + (VS.zk.forms[f].h || 1.5) * (KF_SCALE[f] || 1) + 0.4); KF.tagSeen = performance.now();
   if (!(sx > -50 && sx < VW + 50 && sy > -50 && sy < VH + 50)) { el.style.display = 'none'; return; }
   const st = O.stg > W.t ? '破绽 ×1.5' : t > 0.05 ? n + ' ' + t.toFixed(1) + 's' : n + ' 就绪';
   el.style.display = 'block'; el.style.left = sx + 'px'; el.style.top = sy + 'px'; el.textContent = st;

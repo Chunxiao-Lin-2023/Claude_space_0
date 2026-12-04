@@ -152,6 +152,26 @@ function stgEyeTick(dt) { const me = W.p[ME], C = VS.zk.day.eye, L = RND.eyes ||
     if (e.sc === 1 && !e.snd && T > 0.55) { e.snd = 1; sfx('gaze'); }
     if (T > 4.6 && T < 5.6 && Math.random() < dt * 9 * e.sc) { const s = frnd(-0.4, 0.4) * w; addP({ x: e.x + rx * s, y: e.y + ry * s, z: e.z + frnd(-0.2, 0.2) * w * 0.6, vx: rx * s * 0.3, vy: ry * s * 0.3, vz: frnd(0.1, 0.4), g: -0.05, col: Math.random() < 0.7 ? '#2a0c26' : '#6a1838', s: frnd(0.16, 0.28) * k * e.sc, life: frnd(0.9, 1.3), smoke: 1, floor: -99 }); } /* it breaks up into smoke */
     return true; }); }
+/* (round 88) the king's swamp (腐沼 / 尸潭, W.cz kind 6): a painted patch of sludge on the ground — a ragged edge, scum, bubbles —
+   bubbling as it lasts and fading as it dries (it was a flat blue disc with a rim) */
+function stgSwampMake(c) { const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'), R = Math.random, m = N / 2, rr = m * 0.9;
+  const pts = []; const ph = [R() * 6, R() * 6, R() * 6]; for (let k = 0; k < 36; k++) { const a = k / 36 * 6.283, f = 0.84 + 0.07 * Math.sin(a * 3 + ph[0]) + 0.05 * Math.sin(a * 5 + ph[1]) + 0.04 * Math.sin(a * 9 + ph[2]); pts.push([m + Math.cos(a) * rr * f, m + Math.sin(a) * rr * f]); }
+  const blob = () => { g.beginPath(); for (let k = 0; k <= pts.length; k++) { const p = pts[k % pts.length], q = pts[(k + 1) % pts.length], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2; if (!k) g.moveTo(mx, my); else g.quadraticCurveTo(p[0], p[1], mx, my); } g.closePath(); };
+  g.save(); blob(); g.clip();
+  { const gr = g.createRadialGradient(m, m, 4, m, m, rr); gr.addColorStop(0, 'rgba(22,30,12,0.95)'); gr.addColorStop(0.55, 'rgba(34,44,18,0.93)'); gr.addColorStop(0.85, 'rgba(52,54,24,0.85)'); gr.addColorStop(1, 'rgba(70,62,30,0.6)'); g.fillStyle = gr; g.fillRect(0, 0, N, N); }
+  for (let k = 0; k < 22; k++) { const a = R() * 6.283, d = R() * rr * 0.8, x = m + Math.cos(a) * d, y = m + Math.sin(a) * d, s = 6 + R() * 18, gr = g.createRadialGradient(x, y, 0, x, y, s); gr.addColorStop(0, 'rgba(104,124,46,0.42)'); gr.addColorStop(1, 'rgba(104,124,46,0)'); g.fillStyle = gr; g.fillRect(x - s, y - s, 2 * s, 2 * s); } /* scum */
+  for (let k = 0; k < 9; k++) { const a = R() * 6.283, d = R() * rr * 0.75, x = m + Math.cos(a) * d, y = m + Math.sin(a) * d; g.strokeStyle = 'rgba(16,20,8,0.5)'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(x, y, 10 + R() * 14, 5 + R() * 6, R() * 3, 0, 6.283); g.stroke(); } /* slow ripples */
+  for (let k = 0; k < 26; k++) { const a = R() * 6.283, d = R() * rr * 0.82, x = m + Math.cos(a) * d, y = m + Math.sin(a) * d, s = 1.5 + R() * 4.5; g.fillStyle = 'rgba(10,14,6,0.7)'; g.beginPath(); g.arc(x, y, s, 0, 6.283); g.fill(); g.strokeStyle = 'rgba(170,190,96,0.55)'; g.lineWidth = 1; g.beginPath(); g.arc(x - s * 0.15, y - s * 0.15, s, 3.6, 5.6); g.stroke(); } /* bubbles */
+  g.restore(); blob(); g.strokeStyle = 'rgba(26,30,12,0.55)'; g.lineWidth = 7; g.stroke(); g.strokeStyle = 'rgba(120,128,60,0.3)'; g.lineWidth = 2; g.stroke(); /* a wet dark rim */
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }), mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), mat); mesh.renderOrder = 2; SCN.add(mesh);
+  return { tex, mat, mesh }; }
+function stgSwampDraw(dt) { const L = RND.swp || (RND.swp = []); for (const s of L) s.seen = 0;
+  for (const c of W.cz || []) { if (c.k !== 6) continue; const key = c.x.toFixed(1) + ',' + c.y.toFixed(1) + ',' + c.r; let s = L.find(q => q.key === key); if (!s) { s = Object.assign(stgSwampMake(c), { key, t0: W.t }); L.push(s); }
+    s.seen = 1; const grow = Math.min(1, (W.t - s.t0) / 0.5), fade = clamp(c.t / 1.2, 0, 1), r = c.r * (0.6 + 0.4 * grow); s.mesh.position.set(c.x, c.z + 0.05, c.y); s.mesh.scale.set(r, 1, r); s.mat.opacity = fade;
+    if (Math.random() < dt * 5 * c.r * fade) { const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * c.r * 0.8; addP({ x: c.x + Math.cos(a) * d, y: c.y + Math.sin(a) * d, z: c.z + 0.08, vx: frnd(-0.1, 0.1), vy: frnd(-0.1, 0.1), vz: frnd(0.4, 0.9), g: 2.5, col: Math.random() < 0.6 ? '#4a5a26' : '#8a9a4a', s: frnd(0.04, 0.08), life: 0.35, floor: c.z }); } /* bubbles popping */
+    if (Math.random() < dt * 1.2 * c.r * fade) { const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * c.r * 0.7; addP({ x: c.x + Math.cos(a) * d, y: c.y + Math.sin(a) * d, z: c.z + 0.15, vx: 0, vy: 0, vz: frnd(0.15, 0.35), g: -0.05, col: '#3a4a22', s: frnd(0.2, 0.32), life: 1.4, smoke: 1 }); } } /* a little foul vapour */
+  RND.swp = L.filter(s => { if (s.seen) return true; SCN.remove(s.mesh); s.mesh.geometry.dispose(); s.mat.dispose(); s.tex.dispose(); return false; }); }
 function stgDraw(dt) {
   if (!SD.zone) stgScene();
   let nz = 0, ne = 0; const vl = typeof VIEW !== 'undefined' && VIEW.L != null ? VIEW.L : 9;
@@ -175,6 +195,7 @@ function stgDraw(dt) {
   let nr = 0;
   for (const p of W.p) { if (p.gone || p.dead) continue; const px = p.rx != null ? p.rx : p.x, py = p.ry != null ? p.ry : p.y, pz = p.zv != null ? p.zv : p.z;
     if (p._grabT > W.t && nr < 90) { const f = Math.min(1, (p._grabT - W.t) * 4); for (let k = 0; k < 3; k++) { const a = k / 3 * 6.283 + p.i * 0.7 + 0.4, x = px + Math.cos(a) * 0.34, y = py + Math.sin(a) * 0.34; tmpQ.setFromAxisAngle(UPV, Math.PI - a); _q2.setFromAxisAngle(_za, -(0.55 + 0.1 * Math.sin(W.t * 11 + k))); tmpQ.multiply(_q2); tmpV.set(x, pz - 0.7 * (1 - f), y); tmpS.set(1.4, 1.4, 1.4); _m2.compose(tmpV, tmpQ, tmpS); SD.root.setMatrixAt(nr, _m2); SD.root.setColorAt(nr, tmpC.set('#ffffff')); nr++; } } /* (round 86b) hands gripping the ankles */
+    if (p._kMkV > W.t && !p.down) { const f = Math.min(1, (p._kMkV - W.t) / 0.6); if (Math.random() < dt * 70 * f) addP({ x: px + frnd(-0.32, 0.32), y: py + frnd(-0.32, 0.32), z: pz + frnd(0.1, 1.6), vx: frnd(-0.2, 0.2), vy: frnd(-0.2, 0.2), vz: frnd(0.6, 1.3), g: -0.3, col: Math.random() < 0.5 ? '#4a1468' : '#7a32b0', s: frnd(0.16, 0.28), life: 0.9, smoke: 1 }); if (Math.random() < dt * 26 * f) addP({ x: px + frnd(-0.3, 0.3), y: py + frnd(-0.3, 0.3), z: pz + frnd(0.4, 1.7), vx: frnd(-0.3, 0.3), vy: frnd(-0.3, 0.3), vz: frnd(0.8, 1.6), g: -0.5, col: '#d89aff', s: frnd(0.03, 0.05), life: 0.6 }); } /* (round 88) 猎印: violet smoke and sparks coming off them */
     const D = p.dot || p.dotV; if (D && !p.down) for (let k = 0; k < 3; k++) if (D[k] > W.t && Math.random() < dt * 10) addP({ x: px + frnd(-0.2, 0.2), y: py + frnd(-0.2, 0.2), z: pz + frnd(0.3, 1.2), vx: frnd(-0.2, 0.2), vy: frnd(-0.2, 0.2), vz: k === 2 ? -0.5 : frnd(0.5, 1.2), g: k === 2 ? 6 : -0.3, col: STG.dot.col[k], s: k === 1 ? 0.1 : 0.07, life: 0.6, smoke: k === 0 ? 1 : 0 });
   }
   const ntm = stgTrapDraw(dt); /* (round 86) */
@@ -183,6 +204,7 @@ function stgDraw(dt) {
   for (const m of [SD.zone, SD.edge, SD.tok, SD.mound, SD.root, SD.aura, SD.auraR]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   SD.edge.material.opacity = 0.45 + Math.sin(W.t * 4) * 0.15;
   stgEyeTick(dt); /* (round 87) */
+  stgSwampDraw(dt); /* (round 88) */
 }
 /* the events */
 function stgFx(e) {
@@ -196,6 +218,9 @@ function stgFx(e) {
     case 'trapw': { (RND.trw = RND.trw || []).push({ x: e.x, y: e.y, z: e.z, R: e.R, core: e.core, band: e.band, gaps: e.gaps, m: e.m, t0: W.t, tE: W.t + e.t, sd: Math.random() * 6.283 }); sfx('smash', e.x, e.y);
       if (me && W.p[ME]) { W.p[ME]._twT = W.t + e.t; shake(e.x, e.y, 0.25); if (thr('trapwTip', 90)) uiMsg('尸王的陷阱：裂开的一圈和中间会伸出手抓人，没裂开的缺口能跑出去；刚钻出来的丧尸 0.6 秒不能咬、挨打更疼', '#ff8a5a'); }
       for (let k = 0; k < 14; k++) addP({ x: e.x + frnd(-0.5, 0.5), y: e.y + frnd(-0.5, 0.5), z: e.z + 0.05, vx: frnd(-1.5, 1.5), vy: frnd(-1.5, 1.5), vz: frnd(0.6, 2), col: '#6a5236', s: 0.08, life: 0.6, floor: e.z }); break; }
+    case 'kmark': { const q = W.p[e.p]; if (q) q._kMkV = W.t + e.t; /* (round 88) 猎印 */
+      if (e.p === ME && thr('kmarkTip', 120)) uiMsg('被尸王的小队咬中，身上冒紫烟：3 秒内尸王能从更远扑到你身上——赶紧拉开距离', '#c87aff');
+      else if (typeof zkMe === 'function' && zkMe() && thr('kmarkTipK', 120)) uiMsg('小队咬中了幸存者（猎印 3 秒）：瞄着他，跃斩 / 扑咬 / 窜咬 / 俯冲够得更远、直接扑到他身上，毒舌自动勾他', '#c87aff'); break; }
     case 'trape': { const set = new Set(e.ids || []); for (const z of W.zs) if (set.has(z.id)) z.riseT = W.t + e.t; for (const q of RND.trw || []) if (Math.hypot(q.x - e.x, q.y - e.y) < 0.5 && q.burst == null) q.burst = W.t; /* (round 86b) the cracks flare and cool; hands clutch */
       shake(e.x, e.y, 0.35); for (let k = 0; k < 24; k++) { const a = Math.random() * 6.283, r = 3 * Math.sqrt(Math.random()); addP({ x: e.x + Math.cos(a) * r, y: e.y + Math.sin(a) * r, z: e.z + 0.05, vx: Math.cos(a) * 1.5, vy: Math.sin(a) * 1.5, vz: frnd(1.5, 3.5), col: '#5a4430', s: 0.1, life: 0.7, floor: e.z }); } break; }
     case 'lsteal': if (me) RND.floats.push({ x: e.x + frnd(-0.3, 0.3), y: e.y, z: e.z + 1.6, text: '+' + e.d, col: '#6aff8a', t: 0 }); break;
