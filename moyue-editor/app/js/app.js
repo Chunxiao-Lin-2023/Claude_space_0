@@ -4,6 +4,7 @@ import { registerLanguages, languageFor, LANG_LABELS, detectLanguage } from './l
 import { registerLanguageFeatures, symbolPath, symbolsForModel, parseVerilogModules, instantiationTemplate, symbolKindIcon } from './symbols.js';
 import * as views from './views.js';
 import { THEMES, themeById, uiVars, monacoThemeData } from './themes.js';
+import { initLatex } from './latex.js';
 import * as side from './sidebar.js';
 import { checkForUpdates, updateFromFile, updateSettings } from './update.js';
 
@@ -16,7 +17,7 @@ const FONT_PRESETS = {
   wenkai: "'LXGW WenKai Mono', 'Cascadia Mono', Consolas, monospace",
 };
 const DEFAULTS = {
-  theme: 'dark', themeDark: 'dark', themeLight: 'light', fontSize: 15, uiFontSize: 13, fontPreset: 'default', fontFamily: FONT_PRESETS.default,
+  theme: 'dark', themeDark: 'dark', themeLight: 'light', latexEngine: 'auto', latexAutoCompile: true, fontSize: 15, uiFontSize: 13, fontPreset: 'default', fontFamily: FONT_PRESETS.default,
   tabSize: 4, insertSpaces: true, detectIndentation: true, wordWrap: false, whitespace: 'selection', minimap: true,
   lineNumbers: 'on', stickyScroll: true, bracketColors: true, rulers: '', smoothScroll: true, cursorStyle: 'line',
   fontLigatures: false, restoreSession: true, autoSave: 'off', sidebar: true, sidebarWidth: 280, sidePanel: 'files',
@@ -393,7 +394,7 @@ async function saveTab(tab, saveAs = false) {
       saveAs = true;
     }
     if (!p || saveAs) {
-      const ext = { markdown: '.md', python: '.py', c: '.c', cpp: '.cpp', verilog: '.v', systemverilog: '.sv', vhdl: '.vhd', tcl: '.tcl', json: '.json', html: '.html', csv: '.csv' }[tab.model.getLanguageId()] || '.txt';
+      const ext = { latex: '.tex', markdown: '.md', python: '.py', c: '.c', cpp: '.cpp', verilog: '.v', systemverilog: '.sv', vhdl: '.vhd', tcl: '.tcl', json: '.json', html: '.html', csv: '.csv' }[tab.model.getLanguageId()] || '.txt';
       p = await api.saveDialog({ defaultPath: tab.path || (tab.title.includes('.') ? tab.title : tab.title + ext), filters: [{ name: '所有文件', extensions: ['*'] }] });
       if (!p) return false;
     }
@@ -427,6 +428,7 @@ async function saveTab(tab, saveAs = false) {
     renderTabs(); updateStatus(); saveSession();
     api.setTitle(tab.path);
     if (settings.lintOnSave) runLint(tab, true);
+    if (tex) tex.afterSave(tab);
     return true;
   }
   if (tab.view && tab.view.save) {
@@ -514,8 +516,9 @@ async function restoreBackups() {
 }
 
 // ---------------------------------------------------------------- markdown / html / csv preview
-const PREVIEW_LANGS = ['markdown', 'html', 'csv', 'tsv'];
-const hasPreview = (tab) => isText(tab) && PREVIEW_LANGS.includes(tab.model.getLanguageId());
+const PREVIEW_LANGS = ['markdown', 'html', 'csv', 'tsv', 'latex'];
+const hasPreview = (tab) => isText(tab) && PREVIEW_LANGS.includes(tab.model.getLanguageId()) && !(tab.model.getLanguageId() === 'latex' && /\.(bib|sty|cls)$/i.test(tab.path || ''));
+let tex = null;   // LaTeX support (latex.js)
 function applyPreviewLayout(tab) {
   const wrap = $('#editorWrap');
   if (!tab || tab !== activeTab()) return;
@@ -526,6 +529,7 @@ function applyPreviewLayout(tab) {
   const mode = pv ? def : 'edit';
   wrap.dataset.mode = mode;
   $$('#previewBar button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+  if (tex) tex.applyLayout(tab, mode);
   if (pv && mode !== 'edit') renderPreview(tab);
   editor.layout();
 }
@@ -539,6 +543,7 @@ let syncing = 0;
 async function renderPreview(tab) {
   const frame = $('#previewFrame');
   const lang = tab.model.getLanguageId();
+  if (lang === 'latex') return;   // the compiled PDF is shown by latex.js
   const theme = effectiveTheme();
   await views.ensurePreviewFrame(frame, theme);
   const doc = frame.contentDocument;
@@ -572,7 +577,7 @@ function onPreviewScroll() {
   editor.setScrollTop(editor.getTopForLineNumber(Math.floor(line)) + (line % 1) * editor.getOption(monaco.editor.EditorOption.lineHeight));
 }
 function setMdMode(mode) {
-  const tab = activeTab(); if (!hasPreview(tab)) return toast('仅 Markdown / HTML / CSV 文件支持预览', 'warn');
+  const tab = activeTab(); if (!hasPreview(tab)) return toast('仅 Markdown / HTML / CSV / LaTeX 文件支持预览', 'warn');
   if (['csv', 'tsv'].includes(tab.model.getLanguageId())) tab.csvMode = mode; else tab.mdMode = mode;
   applyPreviewLayout(tab);
 }
@@ -948,6 +953,8 @@ function toggleSetting(key, on, off) {
 
 async function openSettings() {
   const r = await form('设置', [
+    { key: 'latexEngine', label: 'LaTeX 编译引擎', type: 'select', value: settings.latexEngine || 'auto', options: [{ label: '自动（优先内置 Tectonic）', value: 'auto' }, { label: '内置 Tectonic', value: 'tectonic' }, { label: '电脑上的 pdfLaTeX', value: 'pdflatex' }, { label: '电脑上的 XeLaTeX', value: 'xelatex' }, { label: '电脑上的 LuaLaTeX', value: 'lualatex' }] },
+    { key: 'latexAutoCompile', label: '保存 .tex 时自动编译', type: 'checkbox', value: settings.latexAutoCompile !== false },
     { key: 'theme', label: '主题', type: 'select', value: settings.theme, options: [{ label: '跟随系统（深色 / 浅色自动切换）', value: 'system' }, ...THEMES.map(t => ({ label: `${t.group} · ${t.name}`, value: t.id }))], button: { label: '预览挑选…', action: (set) => themePicker().then(() => set(settings.theme)) } },
     { key: 'fontSize', label: '编辑器字号', type: 'number', value: settings.fontSize, min: 8, max: 48 },
     { key: 'uiFontSize', label: '界面字号', type: 'number', value: settings.uiFontSize, min: 11, max: 20 },
@@ -1187,7 +1194,7 @@ const APP_COMMANDS = [
   ['语法检查', 'lintNow', 'F8'], ['从模块声明生成例化模板', 'instantiate', 'Ctrl+Alt+I'], ['检测外部工具', 'toolsInfo'],
   ['设置', 'settings', 'Ctrl+,'], ['切换侧边栏', 'toggleSidebar', 'Ctrl+B'], ['切换自动换行', 'toggleWrap', 'Alt+Z'],
   ['切换空白字符显示', 'toggleWhitespace'], ['切换小地图', 'toggleMinimap'], ['选择语言模式', 'pickLanguage'], ['选择编码', 'pickEncoding'],
-  ['换行符改为 CRLF', 'eol:CRLF'], ['换行符改为 LF', 'eol:LF'], ['选择主题（预览）', 'themePicker'], ['跟随系统主题', 'theme:system'], ...THEMES.map(t => [`主题：${t.name}`, 'theme:' + t.id]),
+  ['换行符改为 CRLF', 'eol:CRLF'], ['换行符改为 LF', 'eol:LF'], ['选择主题（预览）', 'themePicker'], ['LaTeX：编译', 'latexCompile'], ['LaTeX：定位到 PDF', 'latexSync'], ['LaTeX：问题和日志', 'latexLog'], ['LaTeX：新建文档…', 'latexNew'], ['LaTeX：字数统计', 'latexWordCount'], ['LaTeX：清理辅助文件', 'latexClean'], ['跟随系统主题', 'theme:system'], ...THEMES.map(t => [`主题：${t.name}`, 'theme:' + t.id]),
   ['预览：编辑', 'md:edit'], ['预览：分屏', 'md:split'], ['预览：仅预览', 'md:preview'], ['Markdown 粘贴剪贴板图片', 'pasteImage'], ['Markdown：插入 / 更新目录', 'mdToc'], ['格式化文档', 'format', 'Shift+Alt+F'],
   ['去除行尾空格', 'trimTrailing'], ['删除空行', 'removeEmptyLines'], ['删除重复行', 'dedupLines'], ['升序排列行', 'sortAsc'], ['缩进转换为空格', 'indentToSpaces'],
   ['缩进转换为 Tab', 'indentToTabs'], ['转为大写', 'upper'], ['转为小写', 'lower'], ['重新从磁盘加载', 'reload'], ['在资源管理器中显示', 'reveal'],
@@ -1269,6 +1276,13 @@ const commands = {
   zoomIn: () => zoom(1), zoomOut: () => zoom(-1), zoomReset: () => zoom(0),
   theme: (t) => { settings.theme = t; saveSettings(); applySettings(); },
   themePicker: () => themePicker(),
+  latexCompile: () => tex && tex.compile(),
+  latexSync: () => tex && tex.syncToPdf(),
+  latexLog: () => tex && tex.toggleDrawer(),
+  latexNew: () => tex && tex.newDocument(),
+  latexWordCount: () => tex && tex.wordCount(),
+  latexClean: () => tex && tex.cleanAux(),
+  latexStop: () => tex && tex.stop(),
   mdCycle: () => { const t = activeTab(); if (!hasPreview(t)) return; const order = ['edit', 'split', 'preview']; const cur = ['csv', 'tsv'].includes(t.model.getLanguageId()) ? (t.csvMode || 'edit') : (t.mdMode || 'split'); setMdMode(order[(order.indexOf(cur) + 1) % 3]); },
   settings: openSettings,
   reopenEnc: (e) => reopenWithEncoding(activeTab(), e),
@@ -1415,6 +1429,10 @@ async function init() {
   registerLanguageFeatures(monaco);
   registerExternalFormatters();
   editor = monaco.editor.create($('#editorHost'), { model: null, theme: monacoTheme(), ...editorOptions() });
+  tex = initLatex({
+    api, monaco, settings, saveSettings, activeTab, isText, ed, openPath, saveTab, viewCtx, newUntitled, $, contextMenu,
+    tabs: () => state.tabs, confirm: (t, m, b) => confirmBox(t, m, b), setMode: (m) => setMdMode(m), layout: () => { editor.layout(); editor2 && editor2.layout(); },
+  });
   lastFocused = editor;
   editor.onDidFocusEditorText(() => { lastFocused = editor; updateStatus(); updateBreadcrumbs(); });
   editor.onDidChangeCursorSelection(() => { if (lastFocused === editor) { updateStatus(); updateBreadcrumbsSoon(); side.refreshOutlineSoon(); } });

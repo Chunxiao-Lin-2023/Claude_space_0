@@ -12,6 +12,8 @@ const fsu = require('./lib/fsutil');
 const fonts = require('./lib/fonts');
 const search = require('./lib/search');
 const tools = require('./lib/tools');
+const latex = require('./lib/latex');
+const synctex = require('./lib/synctex');
 const updater = require('./lib/updater');
 const { Worker } = require('worker_threads');
 
@@ -232,6 +234,7 @@ function buildMenu(state) {
     ] }] : []),
     { label: '文件(&F)', submenu: [
       item('新建', 'new', 'CmdOrCtrl+N'),
+      item('新建 LaTeX 文档…', 'latexNew'),
       item('打开文件…', 'open', 'CmdOrCtrl+O'),
       item('打开文件夹…', 'openFolder', 'CmdOrCtrl+Alt+O'),
       { label: '最近打开', submenu: s.recent.length ? [
@@ -356,6 +359,16 @@ function buildMenu(state) {
       item('从模块声明生成例化模板', 'instantiate', 'CmdOrCtrl+Alt+I', { local: true }),
       item('Markdown：粘贴剪贴板图片', 'pasteImage', null),
       item('自动生成目录（Markdown 插入目录 / PDF 智能书签）', 'mdToc', 'CmdOrCtrl+Alt+T'),
+      { label: 'LaTeX', submenu: [
+        item('编译', 'latexCompile', 'CmdOrCtrl+Alt+B'),
+        item('停止编译', 'latexStop'),
+        item('定位到 PDF（SyncTeX）', 'latexSync', 'CmdOrCtrl+Alt+J'),
+        item('问题和日志', 'latexLog', 'CmdOrCtrl+Alt+L'),
+        { type: 'separator' },
+        item('新建 LaTeX 文档…', 'latexNew'),
+        item('字数统计', 'latexWordCount'),
+        item('清理辅助文件', 'latexClean'),
+      ] },
     ] },
     { label: '帮助(&H)', submenu: [
       { label: '修复文件图标和“打开方式”（清除重复条目）', visible: isWin && installedHere(), click: () => repairShell() },
@@ -509,6 +522,14 @@ function registerIpc() {
   ipcMain.handle('media:allow', (_e, p) => { allowedFiles.add(p); return 'mfile://local/?p=' + encodeURIComponent(p); });
   ipcMain.handle('font:list', () => fonts.listFonts());
   ipcMain.handle('pdf:engine', (_e, op, args) => pdfEngine(op, args));
+  // LaTeX: compile with the built-in Tectonic or the system TeX, SyncTeX lookups, cleaning build files
+  ipcMain.handle('latex:engines', (_e, refresh) => latex.engines(refresh));
+  ipcMain.handle('latex:compile', (e, opts) => latex.compile({ ...opts, onOutput: (s) => { if (!e.sender.isDestroyed()) e.sender.send('latex:output', s); } }));
+  ipcMain.handle('latex:stop', () => latex.stop());
+  ipcMain.handle('latex:clean', (_e, file) => latex.clean(file));
+  ipcMain.handle('latex:root', (_e, file, text) => latex.findRoot(file, text));
+  ipcMain.handle('latex:forward', (_e, pdf, file, line) => synctex.forward(pdf, file, line));
+  ipcMain.handle('latex:inverse', (_e, pdf, page, x, y) => synctex.inverse(pdf, page, x, y));
   ipcMain.handle('win:fullscreen', (_e, on) => { if (mainWindow) mainWindow.setFullScreen(!!on); });
   ipcMain.handle('font:face', async (_e, fontPath) => toU8(await fonts.loadFontBuffer(fontPath)));
   ipcMain.handle('font:subset', async (_e, fontPath, text) => toU8(await fonts.subsetFont(fontPath, text)));
@@ -598,7 +619,7 @@ if (gotLock) {
     registerIpc();
     createWindow();
     if (process.argv.includes('--smoke-test')) {
-      const fail = setTimeout(() => { console.error('SMOKE FAIL: renderer not ready'); app.exit(1); }, 90000);
+      const fail = setTimeout(() => { console.error('SMOKE FAIL: timeout'); app.exit(1); }, process.env.MOYUE_SMOKE_TEX === '1' ? 600000 : 90000);
       const poll = setInterval(async () => {
         try {
           const ok = await mainWindow.webContents.executeJavaScript("document.body.classList.contains('ready') && !!window.monaco");
@@ -610,7 +631,27 @@ if (gotLock) {
           const { pages } = await pdfEngine('chars', { key: 'smoke', pages: [0] });
           const text = pages[0].text.join('');
           if (!/Smoke/.test(text)) throw new Error('engine text: ' + text);
-          clearTimeout(fail); console.log('SMOKE OK', app.getVersion(), process.platform, process.arch, 'engine:', text.trim()); forceQuit = true; app.exit(0);
+          console.log('SMOKE engine OK:', text.trim());
+          // MOYUE_SMOKE_TEX=1: compile an English and a Chinese document with the built-in Tectonic (needs the network once)
+          if (process.env.MOYUE_SMOKE_TEX === '1') {
+            const eng = latex.engines();
+            if (!eng.tectonic) throw new Error('engine: built-in Tectonic missing');
+            console.log('SMOKE tectonic:', eng.tectonic, eng.tectonicVersion);
+            const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'yue-tex-'));
+            const docs = {
+              'en.tex': '\\documentclass{article}\n\\usepackage{amsmath,graphicx,hyperref}\n\\begin{document}\n\\section{Intro}\nHello $E=mc^2$, see Eq.~\\eqref{e}.\n\\begin{equation}a^2+b^2=c^2\\label{e}\\end{equation}\n\\end{document}\n',
+              'zh.tex': '\\documentclass[UTF8]{ctexart}\n\\begin{document}\n\\section{引言}\n中文测试，阅。\n\\end{document}\n',
+              'ieee.tex': '\\documentclass[conference]{IEEEtran}\n\\begin{document}\n\\title{T}\\author{\\IEEEauthorblockN{A}}\\maketitle\n\\section{Introduction}\nText.\n\\end{document}\n',
+            };
+            for (const [name, src] of Object.entries(docs)) {
+              fs.writeFileSync(path.join(dir, name), src);
+              const r = await latex.compile({ file: path.join(dir, name), engine: 'tectonic' });
+              if (!r.ok) { console.error(r.output.slice(-3000)); throw new Error('engine: LaTeX ' + name + ' failed: ' + JSON.stringify(r.diagnostics.slice(0, 3))); }
+              const fwd = synctex.forward(r.pdf, path.join(dir, name), 4);
+              console.log('SMOKE TeX OK', name, (r.ms / 1000).toFixed(1) + 's', 'synctex page', fwd.page);
+            }
+          }
+          clearTimeout(fail); console.log('SMOKE OK', app.getVersion(), process.platform, process.arch); forceQuit = true; app.exit(0);
         } catch (e) { if (String(e && e.message).startsWith('engine')) { console.error('SMOKE FAIL', e.message); app.exit(1); } }
       }, 500);
       return;

@@ -527,6 +527,41 @@ body:not(.ready) #app { opacity: .001; }
   background: var(--bg2); color: var(--fg); box-shadow: var(--shadow); cursor: pointer; transition: top .15s; display: none; }
 .is-fullscreen .fs-exit { display: block; }
 .fs-exit.show { top: 0; }
+/* LaTeX */
+.tex-pdf .pdf-toolbar .tgroup.tools, .tex-pdf .pdf-toolbar .tgroup.opts { display: none; }
+#texBar, #texDrawer, #texPane { display: none; }
+#editorWrap.tex #texBar { display: flex; flex: none; align-items: center; gap: 4px; padding: 3px 8px; background: var(--bg2); border-bottom: 1px solid var(--border); flex-wrap: wrap; row-gap: 2px; }
+#editorWrap.tex #previewBar, #editorWrap.tex #previewFrame { display: none !important; }
+#editorWrap.tex #texPane { display: block; position: relative; width: 100%; height: 100%; }
+#texPane > .view { position: absolute; inset: 0; }
+#texBar .tex-build { font-weight: 600; }
+#texBar.building .tex-build { opacity: .55; pointer-events: none; }
+#texBar .tex-engine { background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 4px; padding: 1px 4px; font-size: .88em; max-width: 170px; }
+#texBar .tex-modes { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-left: 4px; }
+#texBar .tex-mode { border: 0; background: none; padding: 2px 9px; color: var(--fg2); cursor: pointer; font-size: .88em; }
+#texBar .tex-mode.on { background: var(--accent); color: var(--accent-fg); }
+#texBar .tex-status { font-size: .86em; margin-left: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+#texBar .tex-status.ok { color: var(--ok, #3fb950); } #texBar .tex-status.bad { color: var(--danger, #f85149); }
+#texBar.building .tex-status::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: texspin .8s linear infinite; vertical-align: -1px; }
+@keyframes texspin { to { transform: rotate(360deg); } }
+#texBar .tbtn.bad { color: var(--danger, #f85149); }
+#editorWrap.tex #texDrawer { display: flex; flex-direction: column; flex: none; height: 190px; border-top: 1px solid var(--border); background: var(--panel); }
+#texDrawer[style*="display: none"] { display: none !important; }
+.tex-dhead { display: flex; align-items: center; gap: 2px; padding: 2px 6px; border-bottom: 1px solid var(--border); }
+.tex-dtab { border: 0; background: none; color: var(--fg2); padding: 3px 10px; cursor: pointer; border-bottom: 2px solid transparent; }
+.tex-dtab.on { color: var(--fg); border-bottom-color: var(--accent); }
+.tex-problems { overflow: auto; flex: 1; }
+.tex-prob { display: flex; gap: 8px; padding: 3px 10px; cursor: pointer; font-size: .9em; align-items: baseline; }
+.tex-prob:hover { background: var(--hover); }
+.tex-prob .ic { flex: none; width: 14px; } .tex-prob.error .ic { color: var(--danger, #f85149); } .tex-prob.warning .ic { color: #d29922; } .tex-prob.info .ic { color: var(--muted); }
+.tex-prob .msg { flex: 1; min-width: 0; } .tex-prob .loc { flex: none; font-size: .9em; }
+.tex-output { flex: 1; overflow: auto; margin: 0; padding: 6px 10px; font: 12px/1.45 var(--mono, Consolas, monospace); white-space: pre-wrap; user-select: text; }
+.tex-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--fg2); background: var(--pdf-bg, var(--bg3)); }
+.tex-ph-icon { font-size: 40px; opacity: .6; }
+.synctex-hl { position: absolute; z-index: 30; background: rgba(255, 200, 0, .32); outline: 2px solid rgba(255, 170, 0, .8); border-radius: 2px; pointer-events: none; animation: synfade 2.6s ease-in forwards; }
+@keyframes synfade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+.synctex-line { background: rgba(255, 200, 0, .22); }
+.tex-inv-hint { position: absolute; right: 14px; bottom: 12px; z-index: 40; background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font-size: .85em; color: var(--fg2); box-shadow: var(--shadow); pointer-events: none; }
 .update-banner { position: fixed; right: 16px; bottom: 36px; z-index: 200; display: flex; align-items: center; gap: 8px; background: var(--bg2); border: 1px solid var(--accent); border-radius: 8px; box-shadow: var(--shadow); padding: 8px 12px; max-width: calc(100vw - 32px); flex-wrap: wrap; }
 .update-banner .ub-icon { color: var(--accent); font-weight: 700; }
 .update-banner .ub-text { display: flex; flex-direction: column; gap: 4px; min-width: 200px; flex: 1 1 260px; }

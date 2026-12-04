@@ -70,4 +70,12 @@ contextBridge.exposeInMainWorld('api', {
   onSystemTheme: on('system-theme'),
   onFullScreen: on('fullscreen'),
   setFullScreen: (on) => ipcRenderer.invoke('win:fullscreen', on),
+  latexEngines: (refresh) => ipcRenderer.invoke('latex:engines', refresh),
+  latexCompile: (opts) => ipcRenderer.invoke('latex:compile', opts),
+  latexStop: () => ipcRenderer.invoke('latex:stop'),
+  latexClean: (file) => ipcRenderer.invoke('latex:clean', file),
+  latexRoot: (file, text) => ipcRenderer.invoke('latex:root', file, text),
+  latexForward: (pdf, file, line) => ipcRenderer.invoke('latex:forward', pdf, file, line),
+  latexInverse: (pdf, page, x, y) => ipcRenderer.invoke('latex:inverse', pdf, page, x, y),
+  onLatexOutput: on('latex:output'),
 });

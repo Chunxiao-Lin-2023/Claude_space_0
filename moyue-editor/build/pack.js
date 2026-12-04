@@ -39,7 +39,7 @@ const RENDERER_DEPS = ['@highlightjs/cdn-assets', '@pdf-lib/fontkit', 'katex', '
   '@tesseract.js-data/kor', '@tesseract.js-data/deu', '@tesseract.js-data/fra', 'xlsx', 'lxgw-wenkai-webfont', 'monaco-editor', 'docx'];
 const ALLOWED = new Set([...MAIN_DEPS, ...RENDERER_DEPS]);
 const DROP = [
-  /^\/test($|\/)/, /^\/dist($|\/)/, /^\/build\/(pack(-win)?\.js|README\.txt|icon\.(ico|icns)|installer\.nsi|linux($|\/)|mac($|\/))/,
+  /^\/test($|\/)/, /^\/dist($|\/)/, /^\/build\/(pack(-win)?\.js|README\.txt|icon\.(ico|icns)|installer\.nsi|linux($|\/)|mac($|\/)|vendor($|\/))/,
   /\.map$/, /\.d\.ts$/, /\.d\.mts$/, /\/(CHANGELOG|HISTORY)(\.md)?$/i,
   /^\/node_modules\/monaco-editor\/(esm|dev)($|\/)/,
   /^\/node_modules\/pdfjs-dist\/(legacy|types|image_decoders)($|\/)/,
@@ -103,8 +103,34 @@ const LINUX_MIME = ['application/pdf', 'text/plain', 'text/markdown', 'text/x-ma
   'application/x-yaml', 'text/x-matlab', 'application/x-shellscript', 'text/html', 'image/png', 'image/jpeg', 'image/svg+xml',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'inode/directory'];
 
+// ---------------------------------------------------------------- built-in LaTeX engine (Tectonic, MIT licence)
+const TECTONIC_VERSION = '0.15.0';
+function tectonicTarget() {
+  if (PLATFORM === 'win32') return 'x86_64-pc-windows-msvc';
+  if (PLATFORM === 'darwin') return ARCH === 'arm64' ? 'aarch64-apple-darwin' : 'x86_64-apple-darwin';
+  return ARCH === 'arm64' ? 'aarch64-unknown-linux-musl' : 'x86_64-unknown-linux-musl';
+}
+function fetchTectonic() {
+  const target = tectonicTarget(), exe = PLATFORM === 'win32' ? 'tectonic.exe' : 'tectonic';
+  const dir = path.join(__dirname, 'vendor', `tectonic-${TECTONIC_VERSION}-${target}`);
+  const bin = path.join(dir, exe);
+  if (fs.existsSync(bin)) return bin;
+  fs.mkdirSync(dir, { recursive: true });
+  const archive = `tectonic-${TECTONIC_VERSION}-${target}.${PLATFORM === 'win32' ? 'zip' : 'tar.gz'}`;
+  const url = `https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%40${TECTONIC_VERSION}/${archive}`;
+  const file = path.join(dir, archive);
+  console.log('downloading', url);
+  sh('curl', ['-fsSL', '--retry', '3', '-o', file, url]);
+  if (archive.endsWith('.zip')) sh('unzip', ['-o', '-q', file, '-d', dir]); else sh('tar', ['-xzf', file, '-C', dir]);
+  fs.rmSync(file, { force: true });
+  if (!fs.existsSync(bin)) throw new Error('Tectonic binary missing after extracting ' + archive);
+  fs.chmodSync(bin, 0o755);
+  return bin;
+}
+
 function packOptions() {
   const base = {
+    extraResource: [fetchTectonic()],
     dir: path.join(__dirname, '..'), out: DIST, platform: PLATFORM, arch: ARCH, overwrite: true, prune: true,
     // the PDF engine runs in a worker_thread, which must load from real files: unpack it with its dependencies
     asar: { unpackDir: '{lib,node_modules/harfbuzzjs,node_modules/mupdf,node_modules/@neslinesli93,node_modules/pdf-lib,node_modules/@pdf-lib,node_modules/pako,node_modules/tslib,node_modules/@signpdf,node_modules/node-forge}' },
@@ -143,6 +169,9 @@ function finishMac(dir) {
   const out = [];
   sh('chmod', ['-R', 'u+rwX,go+rX,go-w', app]);
   if (process.platform !== 'darwin') { console.log('(not on macOS: skipping signature, .dmg and update .zip)'); return out; }
+  // loose executables in Resources are not covered by --deep: sign the LaTeX engine first
+  const tec = path.join(app, 'Contents', 'Resources', 'tectonic');
+  if (fs.existsSync(tec)) sh('codesign', ['--force', '--sign', '-', tec]);
   sh('codesign', ['--force', '--deep', '--sign', '-', app]);
   sh('codesign', ['--verify', '--deep', '--strict', app]);
   const zip = path.join(DIST, `MoyueEditor-${VERSION}-mac-${ARCH}.zip`);

@@ -2,6 +2,19 @@
 
 每个版本一节，标题为 `## 版本号`，与 package.json 的 version 一致；发布时这一节会作为 Release 说明。
 
+## 1.5.0
+
+### LaTeX：写论文、编译 PDF
+- **内置 LaTeX 引擎（Tectonic）**：不用另外安装 TeX，打开 .tex 就能编译。第一次编译某类文档时会联网下载用到的宏包和字体，之后离线可用。电脑上装了 TeX Live / MiKTeX / MacTeX 的，也可以在编译栏或设置里改用 pdfLaTeX / XeLaTeX / LuaLaTeX（有 latexmk 时自动处理参考文献和多次编译）
+- **源码和 PDF 左右分屏**：保存（Ctrl+S）自动编译，PDF 自动刷新并停在原来的位置；也可以只看源码或只看 PDF
+- **双向跳转（SyncTeX）**：Ctrl+Alt+J 在 PDF 中高亮光标所在的句子；在 PDF 上 Ctrl+单击跳回对应的源码行（支持 \input / \include 拆分的多文件）
+- **错误定位**：从编译日志里找出错误和警告，标在对应行上；“问题”面板点一下就跳过去；另有完整的输出和日志
+- **自动补全**：命令和环境（含 figure / table / equation 模板）、\ref 列出文中所有 \label、\cite 列出 .bib 文献（显示标题、作者、年份）、\includegraphics 和 \input 的文件路径、\usepackage 常用宏包、文档中自定义的命令
+- 自动识别主文件（\input 的章节文件也能直接编译），支持 `% !TEX root` 和 `% !TEX program = xelatex`
+- 新建 LaTeX 文档模板：英文文章、中文（ctexart）、IEEE 会议论文、Beamer 幻灯片
+- 字数统计（中英文分开计）、清理辅助文件、停止编译
+- 菜单“工具 → LaTeX”，快捷键：编译 Ctrl+Alt+B，定位 Ctrl+Alt+J，问题面板 Ctrl+Alt+L
+
 ## 1.4.2
 
 - 修复软件内更新：1.2.2 – 1.4.1 中下载新版本时可能一直停在“正在下载…”（下载文件夹在开始前被误删）。**从这些版本升级请手动安装一次 1.4.2**，之后即可正常一键更新

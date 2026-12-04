@@ -80,7 +80,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb
           sudo apt-get install -y -qq ./dist/moyue-editor_*_amd64.deb
-          xvfb-run -a /opt/MoyueEditor/moyue-editor --smoke-test
+          MOYUE_SMOKE_TEX=1 xvfb-run -a /opt/MoyueEditor/moyue-editor --smoke-test
       - uses: actions/upload-artifact@v4
         with:
           name: linux
@@ -104,8 +104,8 @@ jobs:
         run: |
           node build/pack.js --platform darwin --arch arm64
           node build/pack.js --platform darwin --arch x64
-      - name: Smoke test (Apple Silicon build)
-        run: ./dist/Yue-darwin-arm64/Yue.app/Contents/MacOS/Yue --smoke-test
+      - name: Smoke test (Apple Silicon build, incl. LaTeX with the built-in Tectonic)
+        run: MOYUE_SMOKE_TEX=1 ./dist/Yue-darwin-arm64/Yue.app/Contents/MacOS/Yue --smoke-test
       - uses: actions/upload-artifact@v4
         with:
           name: mac
@@ -115,8 +115,26 @@ jobs:
             moyue-editor/dist/*-mac-*.zip
             moyue-editor/dist/*-mac-*.zip.sha256
 
+  # run the Windows build on real Windows: app starts, PDF engine works, LaTeX compiles with the built-in Tectonic
+  windows-smoke:
+    needs: [meta, windows]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: windows, path: win }
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem win -Filter *-portable.zip | Select-Object -First 1
+          Expand-Archive $zip.FullName -DestinationPath app
+          $exe = Get-ChildItem app -Recurse -Filter MoyueEditor.exe | Select-Object -First 1
+          $env:MOYUE_SMOKE_TEX = '1'
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList '--smoke-test' -Wait -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+          Get-Content out.txt; Get-Content err.txt | Select-Object -Last 40
+          if ($p.ExitCode -ne 0) { throw "smoke test failed: $($p.ExitCode)" }
+
   release:
-    needs: [meta, windows, linux, mac]
+    needs: [meta, windows, windows-smoke, linux, mac]
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
