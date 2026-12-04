@@ -67,6 +67,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .counter .cbg{position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 20%,#6a3a1a55,transparent),repeating-linear-gradient(90deg,#2a1a12 0 40px,#24160f 40px 80px)}
 .counter .lamps{position:absolute;top:6px;left:0;right:0;display:flex;justify-content:space-around;font-size:22px;filter:drop-shadow(0 0 8px #ff8a3d)}
 .cust{position:relative;height:250px;display:flex;justify-content:flex-end;align-items:flex-end;padding-right:6%}
+.cust img.px{image-rendering:pixelated;max-height:200px;border-radius:12px}
 .cust img{max-height:240px;max-width:72%;object-fit:contain;filter:drop-shadow(0 6px 14px #000);animation:cin .45s ease-out}@keyframes cin{from{transform:translateY(16px);opacity:0}}
 .desk{position:relative;height:16px;background:linear-gradient(#6a4224,#3a2414);border-top:2px solid #9a6a3a}
 .bubble{position:absolute;z-index:3;left:10px;top:36px;background:#f6efdf;color:#2a1a10;border-radius:12px;padding:7px 11px;font-size:.88em;box-shadow:0 4px 14px #0008;max-width:74%;animation:cin .3s}
@@ -84,6 +85,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hcard .lv{position:absolute;top:4px;left:4px;font-size:.7em;background:#000a;border-radius:6px;padding:0 5px}.hcard .pt{position:absolute;top:4px;right:4px;font-size:.7em;background:var(--gold);color:#1a1008;border-radius:6px;padding:0 5px;font-weight:700}
 .hcard.lock img{filter:brightness(0) opacity(.55)}.hcard.lock .nm{color:var(--dim)}
 .pcard{position:relative;border-radius:12px;border:1px solid var(--line);background:radial-gradient(#2a2040,#16111f);padding:4px 4px 6px;text-align:center;cursor:pointer}
+.grid.dex{grid-template-columns:repeat(6,1fr)}.grid.dex .pcard{padding:2px}.pager{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:.9em}.pager b{min-width:42px;text-align:center;font-weight:500;color:var(--ink)}.pager .btn[disabled]{opacity:.35}
 .pcard img{width:100%;aspect-ratio:1;display:block}.pcard .nm{font-size:.78em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcard .lv{font-size:.7em;color:var(--dim)}
 .pcard .pt{position:absolute;top:4px;right:4px;font-size:.66em;background:var(--gold);color:#1a1008;border-radius:6px;padding:0 4px;font-weight:700}
 .party{display:flex;gap:6px}.pslot{flex:1;aspect-ratio:3/4;border-radius:12px;border:1px dashed #6a5a80;background:#160f22;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:.8em;cursor:pointer}
@@ -196,7 +198,7 @@ body.nomo *{animation-duration:.01ms!important;transition-duration:.01ms!importa
   .floor{min-height:112px}
   /* pawn: a big counter, the deal panel beside it */
   #main[data-tab=pawn]{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0 18px}
-  .counter{min-height:min(64vh,640px)}.cust{height:min(58vh,580px);padding-right:8%}.cust img{height:100%;max-height:none;max-width:88%}
+  .counter{min-height:min(64vh,640px)}.cust{height:min(58vh,580px);padding-right:8%}.cust img{height:100%;max-height:none;max-width:88%}.cust img.px{height:auto;width:min(42vh,400px);max-width:70%;max-height:none;align-self:center;margin-bottom:6%}
   .bubble{font-size:1.02em;top:50px;left:20px;max-width:60%}.counter .lamps{font-size:28px}
   /* rosters */
   .party{max-width:540px}.grid{grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:12px}
@@ -211,7 +213,21 @@ body.nomo *{animation-duration:.01ms!important;transition-duration:.01ms!importa
   .u{max-width:230px}.u .pic{height:min(27vh,280px)}.u .pic img{max-height:100%}.u .nm{font-size:.95em}
   .blog{font-size:1.08em}.bacts .rw .btn{min-height:62px;font-size:1.02em}.bacts .who{font-size:.9em}
 }
-@media (min-width:1500px){.tower{grid-template-columns:1fr 1fr 1fr}.grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
+/* ---------- desktop compact (round 8): every tab fits one screen ---------- */
+@media (min-width:1100px){
+  #main{padding:10px 20px 12px}#main .sec{margin-top:10px}#main>.sec:first-child{margin-top:0}
+  .sky{height:64px;margin-bottom:6px}.tower{gap:8px}.floor{min-height:0;padding:8px 10px}.floor .fi{width:62px;font-size:30px}.slot{width:34px;height:34px}
+  .party{max-width:none;gap:8px}.pslot{flex:none;width:88px;height:104px;aspect-ratio:auto}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+  .grid .pcard{padding:3px 3px 5px}.grid .pcard img{width:78%;margin:0 auto}
+  .grid.dex{grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:4px}.grid.dex .pcard img{width:100%}
+  .sd .pm div{flex:0 0 calc((100% - 12px)/3)}.sd .pm img{aspect-ratio:auto;height:min(96px,12vh)}.sd .q img{width:36px;height:36px}
+  #side{display:flex;flex-direction:column;overflow:hidden}#side>.sd{flex:none}#side>.sd:last-child{flex:1 1 auto;min-height:64px;overflow:hidden}#side .lg{max-height:none}
+  .grid[data-pg=heroes]{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.hcard .nm{font-size:.74em}
+  .pager .btn{min-width:34px;min-height:28px;font-size:1em}
+}
+@media (min-width:1500px){.grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}}
+@media (min-width:1500px){.tower{grid-template-columns:1fr 1fr 1fr}}
 @media (hover:hover){.btn:hover{filter:brightness(1.15)}#nav button:hover{color:var(--ink)}.li:hover,.region:hover,.hcard:hover,.pcard:hover{border-color:#7a6a9a}}
 
 /* polish */

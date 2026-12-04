@@ -62,10 +62,10 @@ for k in range(24):
 n = 0
 for f in sorted(glob.glob(os.path.join(RAW, 'x_cyber_copperhill', '*.png'))):
     im = Image.open(f).convert('RGBA')
-    for y in range(0, im.height, 48):
-        for x in range(0, im.width, 48):
-            t = im.crop((x, y, x + 48, y + 48))
-            if t.getbbox() and n < 18: save(t.resize((96, 96), Image.NEAREST), f'px{n}', 90); n += 1
+    for y in range(0, im.height, 96):  # each sheet is 4 x 2 faces of 96 px
+        for x in range(0, im.width, 96):
+            t = im.crop((x, y, x + 96, y + 96))
+            if t.getbbox() and n < 18: save(t, f'px{n}', 90); n += 1
 json.dump(man, open(os.path.join(OUT, 'manifest.json'), 'w'), indent=0, sort_keys=True)
 json.dump(sorted(hdn), open(os.path.join(HD, 'manifest.json'), 'w'), indent=0)
 print(len(man), 'images,', sum(man.values()) // 1024, 'KB')

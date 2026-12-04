@@ -82,3 +82,35 @@ window.addEventListener('error', e => onErr(e.message));
 window.addEventListener('unhandledrejection', e => onErr(String(e.reason)));
 /* power: pause the audio engine while the page is hidden */
 document.addEventListener('visibilitychange', () => { if (!AC) return; try { document.hidden ? AC.suspend() : AC.resume(); } catch (e) { } });
+
+/* ---------- desktop: rosters fit one screen, extra cards go to pages (round 8) ---------- */
+const PG = {};
+const isDesk = () => matchMedia('(min-width:1100px)').matches;
+function fitGrid() {
+  const m = $('#main'), g = m && m.querySelector('.grid[data-pg]'); if (!g) return;
+  const key = g.dataset.pg, cards = [...g.children]; cards.forEach(c => c.style.display = '');
+  const old = m.querySelector('.pager'); if (old) old.remove();
+  if (!isDesk() || cards.length < 2 || m.scrollHeight <= m.clientHeight + 1) return;
+  const top0 = cards[0].offsetTop, cols = cards.filter(c => c.offsetTop === top0).length;
+  const rowH = cards[cols] ? cards[cols].offsetTop - top0 : cards[0].offsetHeight + 12, rows = Math.ceil(cards.length / cols);
+  let fit = Math.max(1, rows - Math.ceil((m.scrollHeight - m.clientHeight + 2) / rowH));
+  const apply = () => {
+    const per = fit * cols, pages = Math.ceil(cards.length / per), p = PG[key] = Math.max(0, Math.min(PG[key] || 0, pages - 1));
+    cards.forEach((c, i) => c.style.display = i >= p * per && i < (p + 1) * per ? '' : 'none');
+    let pg = m.querySelector('.pager'); if (!pg) { pg = document.createElement('span'); pg.className = 'pager'; g.previousElementSibling.appendChild(pg); }
+    pg.innerHTML = '<button class="btn sm" data-pv' + (p ? '' : ' disabled') + '>‹</button><b>' + (p + 1) + ' / ' + pages + '</b><button class="btn sm" data-nx' + (p < pages - 1 ? '' : ' disabled') + '>›</button>';
+    pg.querySelector('[data-pv]').onclick = () => { PG[key]--; sfx('tap'); apply(); };
+    pg.querySelector('[data-nx]').onclick = () => { PG[key]++; sfx('tap'); apply(); };
+    return pages;
+  };
+  apply();
+  while (fit > 1 && m.scrollHeight > m.clientHeight + 1) { fit--; apply(); }
+}
+let wheelT = 0;
+document.addEventListener('wheel', e => {
+  const pg = document.querySelector('#main .pager'); if (!pg || !isDesk() || Math.abs(e.deltaY) < 20 || e.target.closest('#side,#veil,#vn,#bt')) return;
+  const t = performance.now(); if (t - wheelT < 350) return; wheelT = t;
+  const b = pg.querySelector(e.deltaY > 0 ? '[data-nx]' : '[data-pv]'); if (b && !b.disabled) b.click();
+}, { passive: true });
+let fitT = 0;
+addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => { if (S && (TAB === 'pets' || TAB === 'heroes')) render(); }, 150); });

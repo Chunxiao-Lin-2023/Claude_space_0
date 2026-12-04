@@ -1396,7 +1396,8 @@
     ]
    }
   },
-  "pose2": "chest"
+  "pose2": "chest",
+  "noArms": 1
  },
  "zongguan": {
   "parts": [

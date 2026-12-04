@@ -45,7 +45,7 @@ function renderPawn() {
   }
   const I = c.item;
   h += '<div class="counter"><div class="cbg"></div><div class="lamps"><span>🏮</span><span>🏮</span><span>🏮</span></div><div class="bubble"><b>' + esc(c.name) + '</b>：' + esc(c.msg || c.line) + '</div>' +
-    '<div class="cust"><img src="' + face(c.face, 'n') + '"></div><div class="desk"></div></div>';
+    '<div class="cust"><img' + (/^px/.test(c.face) ? ' class="px"' : '') + ' src="' + face(c.face, 'n') + '"></div><div class="desk"></div></div>';
   h += '<div class="card" style="margin-top:8px"><div class="item"><div class="ic">' + I.icon + '</div><div class="grow"><b>' + I.n + '</b><div class="small dim">市面上的寻常货大约值 🔥' + fmt(I.V) + '</div><div class="small">客人耐心 ' + '❤'.repeat(c.pat) + '<span class="dim">' + '♡'.repeat(Math.max(0, 4 - c.pat)) + '</span></div></div></div>' +
     c.clues.map(x => '<div class="clue" style="border-color:' + (x.good ? '#6fdc8c' : '#e0503a') + '">' + x.k + '：' + x.t + '</div>').join('') + appraiserHint(c) +
     '<div class="offers">' + OFFERS.map((o, i) => '<button class="btn ' + (i === 1 ? 'pri' : '') + '" data-o="' + i + '">' + o.n + '<small>🔥' + fmt(I.V * o.m) + '</small></button>').join('') + '</div>' +

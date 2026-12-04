@@ -9,8 +9,9 @@ function ART(name) {
 }
 const hasArt = n => ART_SET.has(n);
 /* portrait of a companion / npc with an expression; falls back to _n. */
-function face(id, ex = 'n') { const k = id + '_' + ex; return ART(hasArt(k) ? k : ex === 'y' && hasArt(id + '_h') ? id + '_h' : (hasArt(id + '_n') ? id + '_n' : id)); }
-const EMOTE = { h: '♪', a: '💢', s: '💧', u: '❗', y: '💗' };
+const FACE_FB = { y: ['h'], w: ['h'], l: ['y', 'h'], p: ['y', 'h'] };
+function face(id, ex = 'n') { const k = id + '_' + ex; if (hasArt(k)) return ART(k); for (const f of FACE_FB[ex] || []) if (hasArt(id + '_' + f)) return ART(id + '_' + f); return ART(hasArt(id + '_n') ? id + '_n' : id); }
+const EMOTE = { h: '♪', a: '💢', s: '💧', u: '❗', y: '💗', w: '✨', l: '💕', p: '💋' };
 /* full-body picture; from bond ♥6 a companion's second (bond) portrait can be shown — S.heroes[id].pic picks it */
 const hasFull2 = id => hasArt(id + '_full2');
 function heroFull(id, alt) {

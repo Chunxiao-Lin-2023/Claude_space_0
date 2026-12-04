@@ -68,3 +68,14 @@ Portrait-first (iPhone) idle / raising / life / battle game. Merges the 魔王�
 ## Tests
 - `node src/test/smoke.js http://localhost:PORT` with the repo root served (`python3 -m http.server`): iPhone 393×852, new game → intro → all tabs → pawn → auto + manual battle → **every scene played to the end** → offline 3 h catch-up. Exit code ≠ 0 on page errors / HTTP ≥ 400.
 - Env: `PW=<path to playwright>`, `CHROME=<chromium path>`.
+
+## Round 8 — one-screen desktop, more expressions, closeness choices
+- Desktop (>=1100px) must fit every tab in one screen with no page scroll. Test: `ytest/fit.js` measures `#main` overflow at 1280x720 … 1920x1080 (expect 0).
+  Compact block in template.html ("desktop compact (round 8)"): 64px sky, tight floors, 88x104 party slots, dense grids, side panel is a flex column whose last card (log) clips.
+- Rosters page instead of scrolling: a `.grid[data-pg=<key>]` is measured by `fitGrid()` (70_polish.js) after render; overflowing cards go to pages (‹ n/m ›, mouse wheel flips). Call `fitGrid()` at the end of any render that has such a grid.
+- Expressions: tags n h a s u y + new w (wink), l (tender, hand on chest), p (pout/kiss) + k blink; poses live in `tools/expr_poses.json`, merged in `tools/shoot_kit.js`.
+  `face()` falls back w→h, l→y→h, p→y→h. Design flag `noArms` (manao: huge sleeves tear when arms rise) keeps arms down for every tag.
+- After an ordinary chat at bond >=1 the heroine asks a one-line prompt and offers closeness choices (摸头 b1 / 牵手 b3 / 凑近 b5 / 靠肩 b7, last three shown + 聊到这里).
+  Reactions come from 6 archetypes (`ARCH`, `TOUCH_R` in 52_talk.js). No bond change — balance stays: +1 max per chat, 25 min cooldown.
+- Desktop hover on a hero card swaps to a bond-dependent look (h/u → h/w/y → w/l/p/y).
+- Content line unchanged: swimsuit-level max, chest covered, adults only; cute-coded heroines get innocent reactions.

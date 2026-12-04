@@ -46,14 +46,15 @@ function renderPets() {
   let h = '<div class="sec">出战队伍（伙伴和魔物混编，最多 ' + BAL.partyMax + ' 位）</div>' + partyHtml() +
     '<div class="sec">魔物 ' + S.pets.length + ' / ' + BAL.petMax + '<button class="btn sm" id="pSort" style="margin-left:auto">按' + PET_SORT[petSort] + ' ⇅</button></div>';
   if (!S.pets.length) h += '<div class="card small dim" style="text-align:center;padding:24px">还没有魔物。<br>去「出征」把野生魔物打到残血，再丢一个契约灯笼 🪔 就能收服。<br>当铺偶尔也会收到魔物蛋。</div>';
-  else h += '<div class="grid">' + L.map(p => '<div class="pcard" data-p="' + p.uid + '">' + (inParty('p', p.uid) ? '<span class="pt">出战</span>' : '') + (p.lock ? '<span class="lk">🔒</span>' : '') + '<img src="' + petImg(p.sp, p.evo) + '"><div class="nm">' + elTag(SPECIES[p.sp].e) + ' ' + petName(p) + '</div><div class="lv">Lv' + p.lv + (canEvolve(p) ? ' <span class="gold">可进化</span>' : '') + '</div></div>').join('') + '</div>';
-  h += '<div class="sec">图鉴 ' + Object.keys(SPECIES).filter(k => S.story.flags['dex_' + k]).length + ' / ' + Object.keys(SPECIES).length + '</div><div class="grid" style="grid-template-columns:repeat(6,1fr)">' +
+  else h += '<div class="grid" data-pg="pets">' + L.map(p => '<div class="pcard" data-p="' + p.uid + '">' + (inParty('p', p.uid) ? '<span class="pt">出战</span>' : '') + (p.lock ? '<span class="lk">🔒</span>' : '') + '<img src="' + petImg(p.sp, p.evo) + '"><div class="nm">' + elTag(SPECIES[p.sp].e) + ' ' + petName(p) + '</div><div class="lv">Lv' + p.lv + (canEvolve(p) ? ' <span class="gold">可进化</span>' : '') + '</div></div>').join('') + '</div>';
+  h += '<div class="sec">图鉴 ' + Object.keys(SPECIES).filter(k => S.story.flags['dex_' + k]).length + ' / ' + Object.keys(SPECIES).length + '</div><div class="grid dex">' +
     Object.keys(SPECIES).map(k => '<div class="pcard" data-dx="' + k + '" style="padding:2px" title="' + SPECIES[k].n + '"><img src="' + petImg(k, 0) + '" style="' + (S.story.flags['dex_' + k] ? '' : 'filter:brightness(0) opacity(.4)') + '"></div>').join('') + '</div>';
   $('#main').innerHTML = h; bindParty();
   $$('[data-p]').forEach(b => b.onclick = () => petSheet(+b.dataset.p));
   $('#pSort').onclick = () => { const k = Object.keys(PET_SORT); petSort = k[(k.indexOf(petSort) + 1) % k.length]; sfx('tap'); renderPets(); };
   $$('[data-dx]').forEach(b => b.onclick = () => { const k = b.dataset.dx, Sp = SPECIES[k], rs = REGIONS.filter(r => r.foes.includes(k)).map(r => r.n);
     toast(S.story.flags['dex_' + k] ? elTag(Sp.e) + ' <b>' + Sp.n + '</b> · ' + (rs.length ? '出没：' + rs.join('、') : '只在当铺的蛋里见过') : '？？？ · ' + (rs.length ? '传闻出没于「' + rs[0] + '」' : '也许会从当铺的蛋里孵出来')); });
+  fitGrid();
 }
 function petSheet(uid) {
   const p = S.pets.find(x => x.uid === uid); if (!p) return;

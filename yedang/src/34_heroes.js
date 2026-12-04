@@ -25,14 +25,19 @@ function renderHeroes() {
     h += '<div class="sec">⛓ 地牢</div><div class="opts">' + S.dungeon.map(d => { const rd = now() >= d.next;
       return '<div class="li"><img src="' + face(d.id, rd ? 'n' : 's') + '"><div class="grow"><b>' + HEROES[d.id].n + '</b> <span class="small dim">' + HEROES[d.id].t + '</span><div class="small">劝降 ' + d.p + ' / 3' + (rd ? '' : ' · ' + fmtDur((d.next - now()) / 1000) + '后可再去') + '</div></div><button class="btn ' + (rd ? 'pri' : 'no') + '" data-dg="' + d.id + '">去见她</button></div>'; }).join('') + '</div>';
   }
-  h += '<div class="sec">伙伴 ' + own.length + ' / ' + HERO_ORDER.length + '<button class="btn sm" id="hSort" style="margin-left:auto">按' + HERO_SORT[heroSort] + ' ⇅</button></div><div class="grid">' +
+  h += '<div class="sec">伙伴 ' + own.length + ' / ' + HERO_ORDER.length + '<button class="btn sm" id="hSort" style="margin-left:auto">按' + HERO_SORT[heroSort] + ' ⇅</button></div><div class="grid" data-pg="heroes">' +
     own.map(id => '<div class="hcard" data-h="' + id + '"><img src="' + face(id, 'n') + '"><span class="lv">Lv' + heroLv(id) + '</span>' + (inParty('h', id) ? '<span class="pt">出战</span>' : '') + (now() >= (S.heroes[id].chat || 0) ? '<span class="cm" title="可以聊天">💬</span>' : '') + (S.heroes[id].bond ? '<span class="hb">♥' + S.heroes[id].bond + '</span>' : '') + '<div class="nm">' + elTag(HEROES[id].e) + HEROES[id].n + '</div></div>').join('') +
     not.map(id => '<div class="hcard lock" data-lk="' + id + '"><img src="' + face(id, 'n') + '"><div class="nm">？？？</div></div>').join('') + '</div>';
   $('#main').innerHTML = h; bindParty();
   $$('[data-h]').forEach(b => b.onclick = () => heroSheet(b.dataset.h));
+  /* desktop hover: she reacts with a random look */
+  $$('.hcard[data-h]').forEach(b => { const i = b.querySelector('img'), id = b.dataset.h;
+    b.onmouseenter = () => { const bd = S.heroes[id].bond || 0, L = bd >= 6 ? ['w', 'l', 'p', 'y'] : bd >= 3 ? ['h', 'w', 'y'] : ['h', 'u']; i.src = face(id, pick(L)); };
+    b.onmouseleave = () => { i.src = face(id, 'n'); }; });
   $('#hSort').onclick = () => { const k = Object.keys(HERO_SORT); heroSort = k[(k.indexOf(heroSort) + 1) % k.length]; sfx('tap'); renderHeroes(); };
   $$('[data-lk]').forEach(b => b.onclick = () => { const r = HEROES[b.dataset.lk].route; toast({ pawn: '也许哪天她会来当铺', boss: '听说她在「' + (RG[r.r] || {}).n + '」', raid: '也许会跟着勇者来', story: '主线推进后会遇见', start: '' }[r.k] || '还没遇见'); });
   $$('[data-dg]').forEach(b => b.onclick = () => visitDungeon(b.dataset.dg));
+  fitGrid();
 }
 const CHAT = {
   shuangli: ['魔王大人闭关前说过，城里交给你。我……只是负责盯着你别把城拆了。', '梅子汤冰好了，别误会，是我自己要喝的。', '你今天又在当铺坐了一整晚吧？去睡觉。'],

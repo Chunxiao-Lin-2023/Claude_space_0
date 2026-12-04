@@ -160,6 +160,7 @@ async function heroChat(id) {
     const L = T ? T.t[talkTier(before)] : [['h', (CHAT[id] || ['……'])[0]]];
     const a = pick(L), b = pick(L.filter(x => x !== a).concat([a]));
     await playLines(a === b ? [[id, a[0], a[1]]] : [[id, a[0], a[1]], [id, b[0], b[1]]]);
+    if (before >= 1) await touchChoice(id, before);
   }
   h.bond = Math.min(10, before + gain);
   for (const lv of [3, 6, 9]) if (before < lv && h.bond >= lv && SCENES['bond_' + id + '_' + lv]) { await playScene('bond_' + id + '_' + lv); break; }
@@ -167,6 +168,28 @@ async function heroChat(id) {
   return h.bond - before;
 }
 function chatCd() { return 25 * 60; }
+/* round 8: a small closeness choice after ordinary chats (no extra bond; purely for mood) */
+const ARCH = { shuangli: 'tsun', fule: 'tsun', xuetuan: 'tsun', yanli: 'tsun', shudeng: 'gentle', rosalyn: 'gentle', yisha: 'gentle', manao: 'gentle', xi: 'gentle',
+  ziyuan: 'play', lizi: 'play', jiaoling: 'play', yingkui: 'play', qingteng: 'play', feiye: 'cool', moqiang: 'cool', lanjing: 'cool', tuling: 'shy',
+  yeqiang: 'sultry', dainiang: 'sultry', suwan: 'sultry', feiluo: 'sultry' };
+const TOUCH = [
+  { k: 'pat', t: '摸摸她的头', b: 1 }, { k: 'hand', t: '牵起她的手', b: 3 }, { k: 'near', t: '凑近一点', b: 5 }, { k: 'lean', t: '让她靠在你肩上', b: 7 }];
+const TOUCH_R = {
+  tsun: { pat: [['a', '谁、谁准你摸的？'], ['y', '……再一下。就一下。']], hand: [['u', '你的手怎么这么凉。'], ['y', '我只是帮你暖一下，别多想。']], near: [['y', '靠这么近干什么……'], ['p', '……想看就看吧，笨蛋。']], lean: [['y', '肩膀借我一会儿。'], ['l', '不许动。也不许告诉别人。']] },
+  gentle: { pat: [['y', '呵呵，像在哄小孩子。'], ['l', '……不过，我很喜欢。']], hand: [['y', '你的手好暖。'], ['l', '就这样，再待一会儿吧。']], near: [['y', '你的眼睛里……有我的影子呢。'], ['l', '那我就不躲开了。']], lean: [['l', '听得见你的心跳。'], ['l', '好安心。今晚就这样，好不好？']] },
+  play: { pat: [['h', '嘿嘿，奖励吗？'], ['w', '那下次换我摸你！']], hand: [['w', '抓到你啦，不许松开！'], ['y', '……其实我心跳得好快。']], near: [['w', '这么近，是想偷看我？'], ['p', '要收费的哦——一个拥抱。']], lean: [['y', '好舒服……我要睡着啦。'], ['l', '醒来的时候你还要在。']] },
+  cool: { pat: [['u', '……你胆子不小。'], ['l', '算了，今晚准你放肆一次。']], hand: [['n', '我的手很冷，你不怕？'], ['l', '……那就一直握着吧。']], near: [['w', '靠这么近，不怕我咬你？'], ['p', '……开玩笑的。大概。']], lean: [['l', '几百年来，第一次愿意闭上眼睛。'], ['l', '别走开。']] },
+  shy: { pat: [['u', '呀……！'], ['y', '耳、耳朵也可以……摸一下。']], hand: [['y', '手、手心出汗了……对不起……'], ['y', '可、可以不放开吗？']], near: [['y', '太、太近了……'], ['l', '……但是，不讨厌。']], lean: [['y', '我、我可以靠着吗……'], ['l', '嗯……好暖。']] },
+  sultry: { pat: [['w', '摸头？总管把我当小姑娘了？'], ['l', '……不过，偶尔当一次也不错。']], hand: [['w', '只牵手？胆子比我想的小呢。'], ['l', '手指扣紧一点……对，就这样。']], near: [['p', '再近一点，我就要收利息了。'], ['l', '……算你赚到了。']], lean: [['l', '今晚的酒有点烈，借你肩膀靠一靠。'], ['w', '别乱动，不然我可不保证只是靠着。']] } };
+async function touchChoice(id, bond) {
+  const R = TOUCH_R[ARCH[id] || 'gentle'], opts = TOUCH.filter(o => bond >= o.b).slice(-3);
+  const ASK = { tsun: ['a', '还、还有事？'], gentle: ['h', '嗯？你想说什么？'], play: ['w', '盯——你在打什么主意？'], cool: ['n', '……你还不走？'], shy: ['u', '那、那个……'], sultry: ['w', '怎么，舍不得走？'] }[ARCH[id] || 'gentle'];
+  vnOpen(); vnBg(pick(['hall', 'night'])); await vnShow(id, ASK[0], ASK[1]);
+  const o = await vnChoice(opts.map(x => ({ t: x.t })).concat([{ t: '今天就聊到这里' }]));
+  const T = opts.find(x => x.t === o.t);
+  if (T) { sfx('heart'); for (const [ex, tx] of R[T.k]) await vnShow(id, ex, tx); }
+  vnClose();
+}
 Object.assign(SCENES, {
   bond_shuangli_9: [{ bg: 'night' }, ['shuangli', 'n', '总管，城垛上风大，你站我旁边来。'], ['shuangli', 's', '一百年前，魔王大人走的那晚，我也站在这里。'], ['shuangli', 'h', '可是今天，我不是一个人在等了。'], { ch: [{ t: '牵住她的手。', lines: [['shuangli', 'y', '……！'], ['shuangli', 'h', '……手很暖。别放开。']] }, { t: '把外套披在她肩上。', lines: [['shuangli', 'h', '冰角魔将不怕冷。……不过，谢谢。']] }] }],
   bond_feiye_6: [{ bg: 'night' }, ['feiye', 'n', '今夜血月。陪我在窗边坐着。'], ['feiye', 'h', '你知道吸血鬼为什么讨厌镜子吗？因为照不出想看的人。'], ['feiye', 'h', '不过现在不用照了。你就在这里。']],
