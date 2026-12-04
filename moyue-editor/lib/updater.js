@@ -121,7 +121,7 @@ async function cleanDownloads(keep) {
     if (!keep && m && !name.endsWith('.part') && cmpVer(m[1], app.getVersion()) > 0) continue; // a newer one, downloaded but not installed yet
     try { await fsp.rm(full, { force: true, recursive: true }); n++; } catch { /* in use */ }
   }
-  try { if (!(await fsp.readdir(dir)).length) await fsp.rmdir(dir); } catch { /* ignore */ }
+  if (!keep) { try { if (!(await fsp.readdir(dir)).length) await fsp.rmdir(dir); } catch { /* ignore */ } }
   return n;
 }
 
@@ -131,9 +131,9 @@ async function download(info, onProgress) {
   downloading = (async () => {
     const cfg = getConfig();
     const dir = path.join(os.tmpdir(), 'moyue-update');
-    await fsp.mkdir(dir, { recursive: true });
     const file = path.join(dir, info.asset.name);
     await cleanDownloads(file);
+    await fsp.mkdir(dir, { recursive: true });
     let expect = null;
     if (info.sha) { try { expect = (await (await fetchAsset(cfg, info.sha)).text()).trim().split(/\s+/)[0].toLowerCase(); } catch { /* no checksum */ } }
     // already downloaded and verified?
@@ -145,16 +145,20 @@ async function download(info, onProgress) {
     const total = Number(res.headers.get('content-length')) || info.asset.size || 0;
     const hash = crypto.createHash('sha256');
     const out = fs.createWriteStream(file + '.part');
+    let streamErr = null;
+    const failed = new Promise((_, j) => out.once('error', (e) => { streamErr = e; j(new Error('无法保存安装包：' + e.message)); }));
+    failed.catch(() => {});
     let received = 0, lastSent = 0;
     const reader = res.body.getReader();
     for (;;) {
+      if (streamErr) throw new Error('无法保存安装包：' + streamErr.message);
       const { done, value } = await reader.read();
       if (done) break;
       hash.update(value); received += value.length;
-      if (!out.write(Buffer.from(value))) await new Promise(r => out.once('drain', r));
+      if (!out.write(Buffer.from(value))) await Promise.race([new Promise(r => out.once('drain', r)), failed]);
       if (onProgress && Date.now() - lastSent > 150) { lastSent = Date.now(); onProgress({ received, total }); }
     }
-    await new Promise((r, j) => out.end((e) => (e ? j(e) : r())));
+    await Promise.race([new Promise((r, j) => out.end((e) => (e ? j(e) : r()))), failed]);
     const got = hash.digest('hex');
     if (expect && got !== expect) { await fsp.unlink(file + '.part').catch(() => {}); throw new Error('下载的安装包校验失败（SHA-256 不一致），已删除，请重试'); }
     await fsp.rename(file + '.part', file);
