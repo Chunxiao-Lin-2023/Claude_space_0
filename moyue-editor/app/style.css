@@ -339,8 +339,7 @@ table.sheet td.formula { color: #4ec9b0; }
 .ol-twisty { width: 12px; flex: none; color: var(--muted); transition: transform .12s; }
 .ol-item.open > .ol-twisty { transform: rotate(90deg); }
 .ol-title { overflow: hidden; text-overflow: ellipsis; }
-.pdf-main { flex: 1; position: relative; min-width: 0; background: var(--bg3); }
-[data-theme="dark"] .pdf-main { background: #3a3c40; }
+.pdf-main { flex: 1; position: relative; min-width: 0; background: var(--pdf-bg, var(--bg3)); }
 .pdf-container { position: absolute; inset: 0; overflow: auto; outline: none; }
 .pdf-container .pdfViewer { padding: 12px 0 40px; }
 .pdf-container .pdfViewer .page { margin: 8px auto 14px; box-shadow: 0 2px 14px rgba(0,0,0,.35); border: 0; }
@@ -507,6 +506,23 @@ body:not(.ready) #app { opacity: .001; }
 .pdf-container[data-tool="select"] .textLayer, .pdf-container[data-tool="highlight"] .textLayer, .pdf-container[data-tool="markup"] .textLayer { cursor: text; }
 .pdf-container .textLayer ::selection { background: rgba(47,129,247,.3); }
 /* updates */
+.theme-picker { width: min(980px, 94vw); }
+.theme-sys { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.theme-sys select { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 2px 4px; }
+.theme-tip { font-size: .85em; margin-bottom: 8px; }
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; max-height: 60vh; overflow: auto; padding: 2px 4px 6px 2px; }
+.theme-group { grid-column: 1 / -1; font-weight: 600; color: var(--fg2); margin-top: 6px; }
+.theme-card { border: 2px solid transparent; border-radius: 9px; padding: 0; background: none; cursor: pointer; text-align: left; }
+.theme-card:hover { border-color: var(--border); }
+.theme-card.on { border-color: var(--accent); }
+.tc-mock { height: 86px; border-radius: 7px 7px 0 0; overflow: hidden; display: flex; flex-direction: column; box-shadow: inset 0 0 0 1px rgba(127,127,127,.25); }
+.tc-bar { height: 13px; display: flex; align-items: center; padding-left: 6px; } .tc-bar b { width: 14px; height: 5px; border-radius: 3px; }
+.tc-body { flex: 1; display: flex; }
+.tc-side { width: 26%; padding: 7px 5px; display: flex; flex-direction: column; gap: 5px; } .tc-side i { height: 4px; border-radius: 2px; display: block; }
+.tc-code { flex: 1; padding: 8px 7px; display: flex; flex-direction: column; gap: 7px; }
+.tc-code div { display: flex; gap: 4px; } .tc-code i { height: 5px; border-radius: 3px; display: block; }
+.tc-name { font-size: .85em; padding: 5px 6px; color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--bg2); border-radius: 0 0 7px 7px; }
+.theme-card.on .tc-name { color: var(--fg); font-weight: 600; }
 .update-banner { position: fixed; right: 16px; bottom: 36px; z-index: 200; display: flex; align-items: center; gap: 8px; background: var(--bg2); border: 1px solid var(--accent); border-radius: 8px; box-shadow: var(--shadow); padding: 8px 12px; max-width: calc(100vw - 32px); flex-wrap: wrap; }
 .update-banner .ub-icon { color: var(--accent); font-weight: 700; }
 .update-banner .ub-text { display: flex; flex-direction: column; gap: 4px; min-width: 200px; flex: 1 1 260px; }

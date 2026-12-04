@@ -297,10 +297,14 @@ function buildMenu(state) {
       item('重置缩放', 'zoomReset', 'CmdOrCtrl+0', { local: true }),
       { type: 'separator' },
       { label: '主题', submenu: [
+        item('选择主题…（预览）', 'themePicker'),
+        { type: 'separator' },
         item('跟随系统', 'theme', null, { arg: 'system', type: 'radio', checked: s.theme === 'system' }),
-        item('深色', 'theme', null, { arg: 'dark', type: 'radio', checked: s.theme === 'dark' }),
-        item('浅色', 'theme', null, { arg: 'light', type: 'radio', checked: s.theme === 'light' }),
-        item('高对比度', 'theme', null, { arg: 'hc', type: 'radio', checked: s.theme === 'hc' }),
+        ...['深色', '浅色', '高对比度'].flatMap((g, gi) => [
+          ...(gi ? [{ type: 'separator' }] : []),
+          ...(s.themes || [{ id: 'dark', name: '深色', group: '深色' }, { id: 'light', name: '浅色', group: '浅色' }, { id: 'hc', name: '高对比度', group: '高对比度' }])
+            .filter(t => t.group === g).map(t => item(t.name, 'theme', null, { arg: t.id, type: 'radio', checked: s.theme === t.id })),
+        ]),
       ] },
       item('Markdown / CSV：编辑 / 分屏 / 预览', 'mdCycle', 'CmdOrCtrl+Shift+V'),
       item('设置…', 'settings', 'CmdOrCtrl+,'),

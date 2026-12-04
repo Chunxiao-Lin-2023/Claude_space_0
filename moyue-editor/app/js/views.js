@@ -1,4 +1,5 @@
 // Non-text viewers (image, media, docx, spreadsheet, binary) + markdown/html preview helpers
+import { themeById, previewVars } from './themes.js';
 import { h, escapeHtml, loadUMD, formatSize, basename, joinPath, extname } from './util.js';
 
 const NM = 'app://moyue/node_modules/';
@@ -82,10 +83,11 @@ export async function renderMarkdown(text) {
 const mermaidCache = new Map();
 let mermaidSeq = 0;
 export async function renderMermaid(doc, theme) {
+  const darkTheme = themeById(theme).dark;
   const pend = [...doc.querySelectorAll('.mermaid-pending')];
   if (!pend.length) return;
   const mermaid = await loadUMD(NM + 'mermaid/dist/mermaid.min.js', 'mermaid');
-  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: theme === 'light' ? 'default' : 'dark', fontFamily: 'Microsoft YaHei, sans-serif' });
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: darkTheme ? 'dark' : 'default', fontFamily: 'Microsoft YaHei, sans-serif' });
   for (const el of pend) {
     const src = el.getAttribute('data-src');
     const key = theme + '\u0000' + src;
@@ -205,21 +207,15 @@ kbd{border:1px solid var(--border);border-bottom-width:2px;border-radius:4px;pad
 .csv-table .c0{color:#61afef}.csv-table .c1{color:#e5c07b}.csv-table .c2{color:#98c379}.csv-table .c3{color:#c678dd}
 .csv-table .c4{color:#56b6c2}.csv-table .c5{color:#e06c75}.csv-table .c6{color:#d19a66}.csv-table .c7{color:#abb2bf}
 `;
-const THEME_VARS = {
-  dark: '--scheme:dark;--fg:#d7dae0;--bg:#1e1f22;--border:#3a3d43;--link:#61afef;--code-bg:#2e3036;--pre-bg:#25272b;--quote:#4c9be8;--quote-bg:#23262b;--muted:#9aa0a6;--stripe:#222429',
-  light: '--scheme:light;--fg:#1f2328;--bg:#ffffff;--border:#d0d7de;--link:#0969da;--code-bg:#eff1f3;--pre-bg:#f6f8fa;--quote:#4c9be8;--quote-bg:#f6f8fa;--muted:#656d76;--stripe:#f8f9fb',
-};
-THEME_VARS.hc = THEME_VARS.dark.replace('#1e1f22', '#000000');
-
 export async function ensurePreviewFrame(frame, theme) {
   if (frame.dataset.ready === theme && frame.contentDocument && frame.contentDocument.getElementById('pv-style')) return;
   await new Promise((resolve) => {
     frame.onload = () => resolve();
-    const hl = theme === 'light' ? 'github' : 'github-dark';
+    const hl = themeById(theme).dark ? 'github-dark' : 'github';
     frame.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank">
       <link rel="stylesheet" href="app://moyue/node_modules/@highlightjs/cdn-assets/styles/${hl}.min.css">
       <link rel="stylesheet" href="app://moyue/node_modules/katex/dist/katex.min.css">
-      <style id="pv-style">:root{${THEME_VARS[theme] || THEME_VARS.dark}}${PREVIEW_CSS}</style></head><body></body></html>`;
+      <style id="pv-style">:root{${previewVars(themeById(theme))}}${PREVIEW_CSS}</style></head><body></body></html>`;
   });
   frame.dataset.ready = theme;
   const doc = frame.contentDocument;
@@ -262,7 +258,7 @@ export async function exportCss() {
     } catch { /* ignore */ }
   }
   kx = kx.replace(/,url\(fonts\/[^)]+\.(woff|ttf)\) format\("(woff|truetype)"\)/g, '');
-  exportCssCache = `:root{${THEME_VARS.light}}${PREVIEW_CSS}\nbody{padding:0}\n@page{margin:16mm}\npre{white-space:pre-wrap}\n.md-blk{break-inside:auto}\n${hl}\n${kx}`;
+  exportCssCache = `:root{${previewVars(themeById("light"))}}${PREVIEW_CSS}\nbody{padding:0}\n@page{margin:16mm}\npre{white-space:pre-wrap}\n.md-blk{break-inside:auto}\n${hl}\n${kx}`;
   return exportCssCache;
 }
 // Inline local images (relative / absolute paths) as data: URLs so exported HTML/PDF keep them

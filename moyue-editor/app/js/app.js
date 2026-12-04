@@ -1,8 +1,9 @@
 // 阅 — renderer core: tabs, Monaco editors (with split), preview, status bar, commands, session & crash recovery
-import { $, $$, h, basename, dirname, extname, joinPath, debounce, toast, prompt, confirmBox, pick, form, infoBox, contextMenu, escapeHtml, formatSize } from './util.js';
+import { $, $$, h, basename, dirname, extname, joinPath, debounce, toast, prompt, confirmBox, pick, form, infoBox, contextMenu, escapeHtml, formatSize, modal } from './util.js';
 import { registerLanguages, languageFor, LANG_LABELS, detectLanguage } from './languages.js';
 import { registerLanguageFeatures, symbolPath, symbolsForModel, parseVerilogModules, instantiationTemplate, symbolKindIcon } from './symbols.js';
 import * as views from './views.js';
+import { THEMES, themeById, uiVars, monacoThemeData } from './themes.js';
 import * as side from './sidebar.js';
 import { checkForUpdates, updateFromFile, updateSettings } from './update.js';
 
@@ -15,7 +16,7 @@ const FONT_PRESETS = {
   wenkai: "'LXGW WenKai Mono', 'Cascadia Mono', Consolas, monospace",
 };
 const DEFAULTS = {
-  theme: 'dark', fontSize: 15, uiFontSize: 13, fontPreset: 'default', fontFamily: FONT_PRESETS.default,
+  theme: 'dark', themeDark: 'dark', themeLight: 'light', fontSize: 15, uiFontSize: 13, fontPreset: 'default', fontFamily: FONT_PRESETS.default,
   tabSize: 4, insertSpaces: true, detectIndentation: true, wordWrap: false, whitespace: 'selection', minimap: true,
   lineNumbers: 'on', stickyScroll: true, bracketColors: true, rulers: '', smoothScroll: true, cursorStyle: 'line',
   fontLigatures: false, restoreSession: true, autoSave: 'off', sidebar: true, sidebarWidth: 280, sidePanel: 'files',
@@ -28,7 +29,14 @@ const settings = (() => {
 const saveSettings = () => localStorage.setItem('moyue.settings', JSON.stringify(settings));
 let recent = (() => { try { return JSON.parse(localStorage.getItem('moyue.recent') || '[]'); } catch { return []; } })();
 let systemDark = true;
-const effectiveTheme = () => (settings.theme === 'system' ? (systemDark ? 'dark' : 'light') : settings.theme);
+// theme id in use (system mode picks the preferred dark / light theme); kind = dark | light | hc for theme-specific CSS
+const effectiveTheme = () => themeById(settings.theme === 'system' ? (systemDark ? settings.themeDark : settings.themeLight) : settings.theme).id;
+const themeKind = (id = effectiveTheme()) => { const t = themeById(id); return t.id === 'hc' ? 'hc' : t.dark ? 'dark' : 'light'; };
+function paintTheme(id = effectiveTheme()) {
+  const t = themeById(id), root = document.documentElement;
+  root.dataset.theme = themeKind(id);
+  for (const [k, v] of Object.entries(uiVars(t))) root.style.setProperty(k, v);
+}
 
 // ---------------------------------------------------------------- state
 const state = { tabs: [], active: null, folder: null, untitledN: 1, nextId: 1, closed: [], split: null };
@@ -75,32 +83,12 @@ function loadMonaco() {
     window.require(['vs/editor/editor.main'], (m) => resolve(m && m.editor ? m : window.monaco));
   });
 }
-function defineThemes() {
-  const csv = (dark) => ['61afef', 'e5c07b', '98c379', 'c678dd', '56b6c2', 'e06c75', 'd19a66', dark ? 'abb2bf' : '5c6370']
-    .map((c, i) => ({ token: `csv${i}`, foreground: dark ? c : { '61afef': '0b62c4', e5c07b: '9a6700', '98c379': '2e7d32', c678dd: '8e44ad', '56b6c2': '00838f', e06c75: 'c62828', d19a66: 'a0522d' }[c] || c }));
-  monaco.editor.defineTheme('moyue-dark', {
-    base: 'vs-dark', inherit: true,
-    rules: [
-      { token: 'comment', foreground: '7f8c98', fontStyle: 'italic' },
-      { token: 'keyword', foreground: 'c678dd' }, { token: 'type', foreground: '4ec9b0' },
-      { token: 'number', foreground: 'd19a66' }, { token: 'string', foreground: '98c379' },
-      { token: 'annotation', foreground: 'e5c07b' }, { token: 'variable', foreground: '61afef' },
-      { token: 'invalid', foreground: 'ff6b6b' }, ...csv(true),
-    ],
-    colors: {
-      'editor.background': '#1e1f22', 'editor.lineHighlightBackground': '#2a2c31', 'editorLineNumber.foreground': '#5c6370',
-      'editorLineNumber.activeForeground': '#d7dae0', 'editorIndentGuide.background1': '#33363c', 'editorIndentGuide.activeBackground1': '#6b717d',
-      'editorGutter.background': '#1e1f22', 'minimap.background': '#1e1f22', 'editorWhitespace.foreground': '#3e4249',
-      'editorRuler.foreground': '#33363c', 'scrollbarSlider.background': '#4a4f5850', 'editorStickyScroll.background': '#232428',
-    },
-  });
-  monaco.editor.defineTheme('moyue-light', {
-    base: 'vs', inherit: true,
-    rules: [{ token: 'comment', foreground: '6a737d', fontStyle: 'italic' }, { token: 'invalid', foreground: 'd73a49' }, { token: 'annotation', foreground: 'b08800' }, ...csv(false)],
-    colors: { 'editor.background': '#ffffff', 'editor.lineHighlightBackground': '#f3f5f8', 'editorIndentGuide.background1': '#e4e7eb', 'editorIndentGuide.activeBackground1': '#9aa3ad', 'editorRuler.foreground': '#e4e7eb' },
-  });
-}
-const monacoTheme = () => ({ dark: 'moyue-dark', light: 'moyue-light', hc: 'hc-black' }[effectiveTheme()] || 'moyue-dark');
+const definedThemes = new Set();
+const monacoTheme = (id = effectiveTheme()) => {
+  const name = 'yue-' + id;
+  if (monaco && !definedThemes.has(name)) { monaco.editor.defineTheme(name, monacoThemeData(themeById(id))); definedThemes.add(name); }
+  return name;
+};
 
 function editorOptions() {
   const rulers = String(settings.rulers || '').split(/[,\s]+/).map(Number).filter(n => n > 0);
@@ -933,9 +921,9 @@ function zoom(dir) {
 let wenkaiLoaded = false;
 function applySettings() {
   const theme = effectiveTheme();
-  document.documentElement.dataset.theme = theme;
+  paintTheme(theme);
   document.documentElement.style.setProperty('--ui-font-size', settings.uiFontSize + 'px');
-  api.setTheme(settings.theme === 'hc' ? 'dark' : settings.theme);
+  api.setTheme(settings.theme === 'system' ? 'system' : themeKind(theme) === 'light' ? 'light' : 'dark');
   if (settings.fontPreset === 'wenkai' && !wenkaiLoaded) {
     wenkaiLoaded = true;
     document.head.append(h('link', { rel: 'stylesheet', href: '../node_modules/lxgw-wenkai-webfont/lxgwwenkaimono-regular.css' }));
@@ -951,7 +939,7 @@ function applySettings() {
   syncMenu(); updateStatus(); updateBreadcrumbs();
 }
 function syncMenu() {
-  api.setMenuState({ recent, wordWrap: settings.wordWrap, minimap: settings.minimap, whitespace: settings.whitespace === 'all', sidebar: settings.sidebar, theme: settings.theme, stickyScroll: settings.stickyScroll, lintOnSave: settings.lintOnSave });
+  api.setMenuState({ recent, wordWrap: settings.wordWrap, minimap: settings.minimap, whitespace: settings.whitespace === 'all', sidebar: settings.sidebar, theme: settings.theme, themes: THEMES.map(t => ({ id: t.id, name: t.name, group: t.group })), stickyScroll: settings.stickyScroll, lintOnSave: settings.lintOnSave });
 }
 function toggleSetting(key, on, off) {
   if (on !== undefined) settings[key] = settings[key] === on ? off : on; else settings[key] = !settings[key];
@@ -960,7 +948,7 @@ function toggleSetting(key, on, off) {
 
 async function openSettings() {
   const r = await form('设置', [
-    { key: 'theme', label: '主题', type: 'select', value: settings.theme, options: [{ label: '跟随系统', value: 'system' }, { label: '深色', value: 'dark' }, { label: '浅色', value: 'light' }, { label: '高对比度', value: 'hc' }] },
+    { key: 'theme', label: '主题', type: 'select', value: settings.theme, options: [{ label: '跟随系统（深色 / 浅色自动切换）', value: 'system' }, ...THEMES.map(t => ({ label: `${t.group} · ${t.name}`, value: t.id }))], button: { label: '预览挑选…', action: (set) => themePicker().then(() => set(settings.theme)) } },
     { key: 'fontSize', label: '编辑器字号', type: 'number', value: settings.fontSize, min: 8, max: 48 },
     { key: 'uiFontSize', label: '界面字号', type: 'number', value: settings.uiFontSize, min: 11, max: 20 },
     { key: 'fontPreset', label: '编辑器字体方案', type: 'select', value: settings.fontPreset, options: [{ label: 'Cascadia / Consolas + 微软雅黑（默认）', value: 'default' }, { label: '霞鹜文楷等宽（中文严格占 2 个英文宽，注释表格对齐）', value: 'wenkai' }, { label: '自定义（使用下一项）', value: 'custom' }] },
@@ -1141,6 +1129,55 @@ function updateMdToc(tab, silent) {
   if (!silent) toast(`已${a >= 0 ? '更新' : '插入'}目录（${toc.count} 项，保存时会自动更新）`, 'ok');
 }
 
+// ---------------------------------------------------------------- theme picker (hover to preview, click to choose)
+function themeCard(t, onPick, onHover) {
+  const s = t.syn, line = (w, c) => h('i', { style: { width: w + '%', background: '#' + c } });
+  const card = h('button', { class: 'theme-card', title: t.name, 'data-id': t.id, onclick: () => onPick(t), onmouseenter: () => onHover(t), onfocus: () => onHover(t) },
+    h('div', { class: 'tc-mock', style: { background: t.bg } },
+      h('div', { class: 'tc-bar', style: { background: t.bar } }, h('b', { style: { background: t.accent } })),
+      h('div', { class: 'tc-body' },
+        h('div', { class: 'tc-side', style: { background: t.side } }, h('i', { style: { background: t.accent } }), h('i', { style: { background: t.fg, opacity: .35 } }), h('i', { style: { background: t.fg, opacity: .35 } })),
+        h('div', { class: 'tc-code' },
+          h('div', {}, line(18, s.k), line(30, s.v), line(22, s.s)),
+          h('div', {}, line(12, s.k), line(26, s.t), line(14, s.n)),
+          h('div', {}, line(55, s.c)),
+          h('div', {}, line(20, s.a), line(34, s.v))))),
+    h('div', { class: 'tc-name' }, t.name));
+  return card;
+}
+function themePicker() {
+  const before = { theme: settings.theme, themeDark: settings.themeDark, themeLight: settings.themeLight };
+  let chosen = false;
+  const preview = (id) => { paintTheme(id); monaco.editor.setTheme(monacoTheme(id)); };
+  const restore = () => { paintTheme(); monaco.editor.setTheme(monacoTheme()); };
+  return modal((box, close) => {
+    box.classList.add('theme-picker');
+    const mark = () => box.querySelectorAll('.theme-card').forEach(c => c.classList.toggle('on', settings.theme !== 'system' && c.dataset.id === settings.theme));
+    const pick = (t) => { settings.theme = t.id; if (t.dark) settings.themeDark = t.id; else settings.themeLight = t.id; sys.checked = false; saveSettings(); applySettings(); chosen = true; mark(); };
+    const grid = h('div', { class: 'theme-grid' });
+    for (const g of ['深色', '浅色', '高对比度']) {
+      grid.append(h('div', { class: 'theme-group' }, g));
+      for (const t of THEMES.filter(x => x.group === g)) grid.append(themeCard(t, pick, (x) => preview(x.id)));
+    }
+    grid.addEventListener('mouseleave', restore);
+    const opt = (list, val) => list.map(t => h('option', { value: t.id, selected: t.id === val }, t.name));
+    const selD = h('select', { onchange: () => { settings.themeDark = selD.value; saveSettings(); applySettings(); } }, ...opt(THEMES.filter(t => t.dark), settings.themeDark));
+    const selL = h('select', { onchange: () => { settings.themeLight = selL.value; saveSettings(); applySettings(); } }, ...opt(THEMES.filter(t => !t.dark), settings.themeLight));
+    const sys = h('input', { type: 'checkbox', checked: settings.theme === 'system', onchange: () => { settings.theme = sys.checked ? 'system' : effectiveTheme(); saveSettings(); applySettings(); mark(); } });
+    box.append(
+      h('div', { class: 'modal-title' }, '选择主题'),
+      h('div', { class: 'modal-body' },
+        h('div', { class: 'theme-sys' }, h('label', {}, sys, ' 跟随系统：深色时用 '), selD, h('span', {}, ' ，浅色时用 '), selL),
+        h('div', { class: 'muted theme-tip' }, '鼠标移到主题上即可预览，点击选用。主题只是几组颜色，不占内存，也不增加软件大小。'),
+        grid),
+      h('div', { class: 'modal-actions' },
+        h('button', { class: 'btn', onclick: () => { Object.assign(settings, before); saveSettings(); applySettings(); close(false); } }, '还原'),
+        h('span', { class: 'spacer' }),
+        h('button', { class: 'btn primary', onclick: () => close(true) }, '完成')));
+    mark();
+  }).then((r) => { if (r === undefined && !chosen) restore(); return r; });
+}
+
 const APP_COMMANDS = [
   ['新建文件', 'new', 'Ctrl+N'], ['打开文件', 'open', 'Ctrl+O'], ['打开文件夹', 'openFolder', 'Ctrl+Alt+O'], ['保存', 'save', 'Ctrl+S'],
   ['另存为', 'saveAs', 'Ctrl+Shift+S'], ['全部保存', 'saveAll'], ['关闭标签页', 'closeTab', 'Ctrl+W'], ['重新打开关闭的标签页', 'reopenClosed', 'Ctrl+Shift+T'],
@@ -1150,7 +1187,7 @@ const APP_COMMANDS = [
   ['语法检查', 'lintNow', 'F8'], ['从模块声明生成例化模板', 'instantiate', 'Ctrl+Alt+I'], ['检测外部工具', 'toolsInfo'],
   ['设置', 'settings', 'Ctrl+,'], ['切换侧边栏', 'toggleSidebar', 'Ctrl+B'], ['切换自动换行', 'toggleWrap', 'Alt+Z'],
   ['切换空白字符显示', 'toggleWhitespace'], ['切换小地图', 'toggleMinimap'], ['选择语言模式', 'pickLanguage'], ['选择编码', 'pickEncoding'],
-  ['换行符改为 CRLF', 'eol:CRLF'], ['换行符改为 LF', 'eol:LF'], ['跟随系统主题', 'theme:system'], ['深色主题', 'theme:dark'], ['浅色主题', 'theme:light'],
+  ['换行符改为 CRLF', 'eol:CRLF'], ['换行符改为 LF', 'eol:LF'], ['选择主题（预览）', 'themePicker'], ['跟随系统主题', 'theme:system'], ...THEMES.map(t => [`主题：${t.name}`, 'theme:' + t.id]),
   ['预览：编辑', 'md:edit'], ['预览：分屏', 'md:split'], ['预览：仅预览', 'md:preview'], ['Markdown 粘贴剪贴板图片', 'pasteImage'], ['Markdown：插入 / 更新目录', 'mdToc'], ['格式化文档', 'format', 'Shift+Alt+F'],
   ['去除行尾空格', 'trimTrailing'], ['删除空行', 'removeEmptyLines'], ['删除重复行', 'dedupLines'], ['升序排列行', 'sortAsc'], ['缩进转换为空格', 'indentToSpaces'],
   ['缩进转换为 Tab', 'indentToTabs'], ['转为大写', 'upper'], ['转为小写', 'lower'], ['重新从磁盘加载', 'reload'], ['在资源管理器中显示', 'reveal'],
@@ -1231,6 +1268,7 @@ const commands = {
   toggleSticky: () => toggleSetting('stickyScroll'),
   zoomIn: () => zoom(1), zoomOut: () => zoom(-1), zoomReset: () => zoom(0),
   theme: (t) => { settings.theme = t; saveSettings(); applySettings(); },
+  themePicker: () => themePicker(),
   mdCycle: () => { const t = activeTab(); if (!hasPreview(t)) return; const order = ['edit', 'split', 'preview']; const cur = ['csv', 'tsv'].includes(t.model.getLanguageId()) ? (t.csvMode || 'edit') : (t.mdMode || 'split'); setMdMode(order[(order.indexOf(cur) + 1) % 3]); },
   settings: openSettings,
   reopenEnc: (e) => reopenWithEncoding(activeTab(), e),
@@ -1360,9 +1398,9 @@ async function restoreSession() {
 async function init() {
   // the shell is interactive before Monaco finishes loading
   bindUi();
-  document.documentElement.dataset.theme = settings.theme === 'system' ? 'dark' : settings.theme;
+  paintTheme();
   systemDark = await api.systemDark().catch(() => true);
-  document.documentElement.dataset.theme = effectiveTheme();
+  paintTheme();
   syncSidebarUi();
   $('#sidebar').style.width = settings.sidebarWidth + 'px';
   renderWelcome();
@@ -1376,7 +1414,6 @@ async function init() {
   registerLanguages(monaco);
   registerLanguageFeatures(monaco);
   registerExternalFormatters();
-  defineThemes();
   editor = monaco.editor.create($('#editorHost'), { model: null, theme: monacoTheme(), ...editorOptions() });
   lastFocused = editor;
   editor.onDidFocusEditorText(() => { lastFocused = editor; updateStatus(); updateBreadcrumbs(); });
