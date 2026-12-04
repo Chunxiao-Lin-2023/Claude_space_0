@@ -12,10 +12,11 @@ require('fs').mkdirSync(OUT, { recursive: true });
     me.x = at.x; me.y = at.y; me.L = 0; me.z = surfZ(me.x, me.y, 0); window.__at = at; CAM.zoom = 4; CAM.rot = 0;
     const C = VS.zk.day.trap, gaps = [1, 5], m = []; for (const g of gaps) for (const o of [-0.62, 0.62]) { const a = (g + o) / 8 * 6.283; m.push([at.x + Math.cos(a) * (C.R - 0.4), at.y + Math.sin(a) * (C.R - 0.4), me.z]); }
     window.__tw = { k: 'trapw', p: 0, x: at.x, y: at.y, z: me.z, R: C.R, core: C.core, band: C.band, gaps, m, t: 1 }; stgFx(__tw); const q = RND.trw[RND.trw.length - 1]; q.t0 = W.t - 3; q.tE = W.t + 0.7; });
-  const shot = async n => { await p.evaluate(() => { INP.mx = VW / 2; INP.my = VH / 2; INP.mouseT = performance.now(); }); await p.waitForTimeout(700); await p.screenshot({ path: OUT + '/s86_' + n + '.png' }); };
+  const shot = async n => { await p.evaluate(() => { INP.mx = VW / 2; INP.my = VH / 2; INP.mouseT = performance.now(); }); await p.waitForTimeout(1500); await p.screenshot({ path: OUT + '/s86_' + n + '.png' }); };
   await shot('crack');
-  await p.evaluate(() => { const C = VS.zk.day.trap, me = W.p[0], at = __at; RND.trw.length = 0; VS.zk.day.trap.rise = 10;
-    for (const mm of __tw.m) { const z = spawnZombie('walker', 0); z.x = mm[0]; z.y = mm[1]; z.L = 0; z.z = mm[2]; z.face = Math.atan2(at.y - z.y, at.x - z.x); z.riseT = W.t + 5; z.ev = 1; }
+  await p.evaluate(() => { const C = VS.zk.day.trap, me = W.p[0], at = __at; VS.zk.day.trap.rise = 10; VS.zk.day.trap.hold = 30;
+    const ids = []; for (const mm of __tw.m) { const z = spawnZombie('walker', 0); z.x = mm[0]; z.y = mm[1]; z.L = 0; z.z = mm[2]; z.face = Math.atan2(at.y - z.y, at.x - z.x); z.ev = 1; ids.push(z.id); }
+    stgFx({ k: 'trape', x: __tw.x, y: __tw.y, z: __tw.z, ids, t: 5 }); for (const z of W.zs) if (ids.includes(z.id)) z.riseT = W.t + 5;
     for (let s = 0; s < 8; s++) if (!__tw.gaps.includes(s)) { const a = s / 8 * 6.283; zoneAdd(at.x + Math.cos(a) * C.R, at.y + Math.sin(a) * C.R, me.z, 5, C.band * 1.05, 99); } zoneAdd(at.x, at.y, me.z, 5, C.core * 0.95, 99); me._grabT = W.t + 99; });
   await shot('burst');
   console.log('errs', errs.slice(0, 5)); await b.close();

@@ -1439,3 +1439,10 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
 - The computer survivor waits its reaction time, then runs out through the nearest gap.
 - Measured (`round86.js`, the computer survivor's ×0.5 damage): through a gap in time — 0; held in the middle then out through the gap past the flanking zombies — 12–16 hp; standing still — knocked down; the computer survivor got out 4/4.
 - Tests: `round86.js`, `look86.js` (screenshots); `round79.js`, `round81b.js` updated; `round85.js` removed (that trap is gone).
+
+## Round 86b — the trap's look: real cracks, hands, soil (no flat markers)
+- (The user: in the real game, no crude markers like the ones in the screenshot — red sticks, brown discs with rims, smooth blobs, black spikes.)
+- `stgTrapCracks(q)`: one decal per trap — a 512² canvas on a ground plane: jagged fissures along the ring in each cracked sector (one main, sometimes a second shorter one, one cross crack; rare short branches), a 5-arm star fracture in the middle, none across the gaps. `stgTrapPaint` redraws it in 6 steps as it spreads: a faint darkened soil wash, a dark rim and a light core; the material tint takes the core from dark red to glowing orange as the burst nears (flickering), then cools to dark brown and fades after the hold. Embers / grit come off the cracks.
+- The clutching ground (zone kind 5) is no longer drawn as a splat with a rim — the decal is it.
+- `stgClodGeo`: heaved soil (lumpy heap, clods, stones; vertex colours) for the mounds — also used for a burrowing crawler III. `stgHandGeo`: a torn sleeve, forearm, palm, spread curled fingers and a thumb (pale zombie skin) — used round a held person (3, leaning in, gripping) instead of the black cones, and in the cracked ground after a burst (one per cracked sector + 2 in the middle, rising, clutching, sinking back).
+- `khand` no longer draws purple beams and a ring; the floating "地面裂开" text is gone (the top-of-screen message says it).
