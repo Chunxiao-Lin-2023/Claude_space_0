@@ -115,7 +115,7 @@ function packOptions() {
   if (PLATFORM === 'darwin') return { ...base, name: 'Yue', executableName: 'Yue', icon: path.join(__dirname, 'icon.icns'),
     appBundleId: 'io.github.chunxiaolin.yue', appCategoryType: 'public.app-category.productivity', darwinDarkModeSupport: true,
     extendInfo: {
-      CFBundleDisplayName: '阅', CFBundleName: '阅', LSHasLocalizedDisplayName: true, NSHumanReadableCopyright: 'Chunxiao Lin',
+      CFBundleDisplayName: '阅', LSHasLocalizedDisplayName: true, NSHumanReadableCopyright: 'Chunxiao Lin',
       CFBundleDocumentTypes: [
         { CFBundleTypeName: '文档', CFBundleTypeRole: 'Editor', LSHandlerRank: 'Alternate', LSItemContentTypes: MAC_UTIS },
         { CFBundleTypeName: '源代码 / 文本', CFBundleTypeRole: 'Editor', LSHandlerRank: 'Alternate', CFBundleTypeExtensions: EXTRA_EXTS },
@@ -131,7 +131,8 @@ function finishMac(dir) {
   // the packager sets the bundle name from the (ASCII) app name: show 阅 in the Dock, menu bar and Finder
   const plist = path.join(app, 'Contents', 'Info.plist');
   let xml = fs.readFileSync(plist, 'utf8');
-  for (const k of ['CFBundleDisplayName', 'CFBundleName']) xml = xml.replace(new RegExp(`(<key>${k}</key>\\s*<string>)[^<]*(</string>)`), '$1阅$2');
+  // (CFBundleName stays "Yue": Electron finds its "Yue Helper" apps by that name; Finder / Dock use the display name)
+  for (const k of ['CFBundleDisplayName']) xml = xml.replace(new RegExp(`(<key>${k}</key>\\s*<string>)[^<]*(</string>)`), '$1阅$2');
   fs.writeFileSync(plist, xml);
   // Finder shows "阅" for the bundle in every language
   for (const lp of ['zh_CN', 'zh-Hans', 'en', 'Base']) {
