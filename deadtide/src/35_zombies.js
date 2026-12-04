@@ -168,7 +168,7 @@ function stepZombies(dt) {
     // bite players in reach — (round 38g) on foot / in a vehicle it has to hold on for a moment first (z.wu), so just brushing past or driving through a crowd costs nothing; mechs are clawed at once
     let touch = false;
     for (const p of W.p) {
-      if (p.gone || p.dead || Math.abs(p.z - z.z) > 0.8 || z.conf > 0) continue;
+      if (p.gone || p.dead || Math.abs(p.z - z.z) > 0.8 || z.conf > 0 || z.riseT > W.t) continue; /* (round 86) still climbing out of a trap: no bite */
       const d = d2(p.x, p.y, z.x, z.y);
       if (d < p.r + z.r + 0.28 + (inMech(p) ? 0.7 : 0)) { /* (round 34) a mech is big: they claw at its legs */
         const mech = inMech(p), dv = paxVeh(p) ? W.p[p.pass] : p.ride ? p : null, fast = dv && Math.hypot(dv.vx || 0, dv.vy || 0) > BAL.biteDrive; if (fast && !mech && !z.kmin) continue; /* a moving vehicle just goes through (round 65: not the king's zombies) */

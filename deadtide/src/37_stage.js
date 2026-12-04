@@ -10,6 +10,7 @@ const STG = {
     { slow: 0.7, dot: 0, col: '#c8f03a', n: '酸池' },               // 2 acid
     { slow: 1, dot: 0, col: '#6adf5a', n: '毒雾', gas: 1 },          // 3 a poison cloud
     { slow: 1, dot: 1, col: '#ff7a2a', n: '火', fire: 1 },           // 4 fire
+    { slow: 0.55, dot: -1, col: '#6a4a2a', n: '抓地的手' },          // 5 (round 86) a burst trap's cracked ground, hands still clutching
   ],
   zoneCap: 30, trailCap: 16, dotZoneCap: 10,
   dot: { dps: [3, 4, 2], T: 3, cap: 6, tick: 0.5, kps: 1.5, name: ['中毒', '着火', '流血'], col: ['#8aff5a', '#ff9a3a', '#ff5a5a'] }, // kps: the 尸王's 尸毒, per stack

@@ -1429,3 +1429,13 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
 - Before: held 2 s, and 0.3 s later 5 强化 II rose 0.5–3.4 cells round the survivor, so the first bite landed ~0.8 s in, while still held — no way out.
 - Now `VS.zk.day.trap`: `grab` 2 → 1.5 s, `wave` 5 → 4, and `r0` / `r1` 4–7 cells (the pending wave carries them to `zkWave`, which falls back to 3–4 cells if no spot is found). First bite ~3 s in for someone who stands still (still knocked down within 10 s on day 2); the computer survivor, which runs when released, got away untouched 3 times in 4 (12 hp the 4th).
 - Help text updated. Tests: `round85.js`; `round79.js` (1.5 s, 4 zombies).
+
+## Round 86 — traps: crack, gaps, burst (a read-and-react instead of hold-or-not)
+- (The user: survivors now escape easily, but there's no play in it — if it doesn't hold you the zombies can't reach you, if it holds you they always do. Chose "裂地预警 + 找缺口突围".)
+- `zkTrapFire` no longer holds at once. `zkTrapRing(p)` cracks a ring of 8 sectors round where you stand: 1–2 gaps that lead somewhere open (rays of standable cells past the ring; 2+ sectors apart when it can), 4 mounds flanking the gaps first, then on the cracked ring — in line of sight of the centre (not through a wall). Queued in `W.tq`; `zkPendTick` bursts it after `warn` (1 s).
+- `zkTrapBurst`: whoever is in the middle (`core` 2) or on the cracked ring (`R` 3.4 ± `band` 1.2, outside the gaps) — `zkTrapCaught` — is held `grab` 1.2 s (and pulled off a vehicle); the cracked ground and the middle become zone kind 5 「抓地的手」 (×0.55, `hold` 2 s; the gaps stay clean); 4 强化 I (`ev` 1, was II) rise at the mounds: `riseT` / `stun` 0.6 s — no bite, ×1.5 damage taken (`hurtZombie`), drawn sinking out of the ground. While it cracks, a vehicle is ×0.4 (`p._twT`, also set on a guest from the event).
+- Walking 4.4/s covers 4.4 cells in the 1 s, so only a gap gets you clear of the ring's outer edge (4.6); you must leave the middle (2 cells) through a gap within ~0.55 s.
+- Events: `trapw` (ring, gaps, mounds; cracks drawn by `stgTrapDraw`: dark → glowing red as it nears the burst, mounds growing, dust) and `trape` (the rising ids, a dust burst). The king is told whether it held anyone.
+- The computer survivor waits its reaction time, then runs out through the nearest gap.
+- Measured (`round86.js`, the computer survivor's ×0.5 damage): through a gap in time — 0; held in the middle then out through the gap past the flanking zombies — 12–16 hp; standing still — knocked down; the computer survivor got out 4/4.
+- Tests: `round86.js`, `look86.js` (screenshots); `round79.js`, `round81b.js` updated; `round85.js` removed (that trap is gone).

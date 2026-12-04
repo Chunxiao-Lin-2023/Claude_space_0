@@ -18,14 +18,14 @@ const { chromium } = require('playwright');
   check('a right click puts a trap in the thing under the cursor, and the king is told', a.traps[0] === r0.i && a.tips.some(t => t.includes('陷阱布下了')), JSON.stringify(a));
   const b2 = await p.evaluate(() => { STATE.paused = true; const K = W.p[0], S = W.p[1], O = W.obj, i = __ti, out = { c0: O.trC };
     zkAct(K, { s: 'dtrap', i }); out.cancel = { left: O.traps.length, c: O.trC, tip: __KT.slice(-1)[0] };       // picked again: taken back
-    zkAct(K, { s: 'dtrap', i }); out.fired = zkTrapFire(S, i); out.grab = S._grabT > W.t; out.tip = __KT.slice(-2).join(' | ');   // live at once
+    zkAct(K, { s: 'dtrap', i }); out.fired = zkTrapFire(S, i); out.crack = !!(W.tq && W.tq.length); window.__AF0 = aiFighter; window.aiFighter = q => { q.inp = { mx: 0, my: 0 }; }; for (let k = 0; k < 66; k++) simStep(1 / 60); window.aiFighter = __AF0; out.grab = S._grabT > W.t; out.tip = __KT.slice(-3).join(' | ');   // live at once (round 86: it cracks for 1 s, then holds whoever stood still)
     out.c1 = O.trC; out.trR = +(O.trR - W.t).toFixed(1); for (let k = 0; k < 60 * 31; k++) simStep(1 / 60); out.c2 = O.trC;
     // 附身: the cursor 6 cells from a 强化 zombie still takes it
     const z = spawnZombie('walker', 0); z.x = K.x + 6; z.y = K.y; z.L = 0; z.z = surfZ(z.x, z.y, 0); z.evB = 1; zEvSet(z, 1); K.aimPt = { x: K.x, y: K.y }; INP.mouseT = performance.now(); out.pos = zkPosAt(K) === z;
     return out; });
   check('10 charges; picking a trapped thing again takes the trap back (charge returned)', b2.c0 === 9 && b2.cancel.left === 0 && b2.cancel.c === 10 && String(b2.cancel.tip).includes('收回'), JSON.stringify(b2));
-  check('a trap is live at once: opening it straight away grabs the survivor', b2.fired && b2.grab && b2.tip.includes('抓住了'), JSON.stringify(b2));
-  check('a used charge comes back after 30 s', b2.c1 === 9 && b2.trR > 29 && b2.c2 === 10, JSON.stringify(b2));
+  check('a trap is live at once: opening it straight away cracks the ground, and 1 s later holds a survivor who stood still', b2.fired && b2.crack && b2.grab && b2.tip.includes('抓住了'), JSON.stringify(b2));
+  check('a used charge comes back after 30 s (1 s of it spent on the crack)', b2.c1 === 9 && b2.trR > 28 && b2.c2 === 10, JSON.stringify(b2));
   check('附身 snaps to a 强化 zombie 6 cells from the cursor', b2.pos, JSON.stringify(b2));
   const c2 = await p.evaluate(() => { const K = W.p[0], S = W.p[1], i = near(S.x, S.y, __ti); W.srch.add(__ti); INP.touch = true; INP.mouseT = 0; INP.kTap = null; K.x = cx_(i) + 1.5; K.y = cy_(i) + 0.5; K.aimPt = { x: K.x + 30, y: K.y };
     const none = zkTrapAt(K); INP.kTap = { x: cx_(i) + 1.2, y: cy_(i) + 0.4, zb: null }; K.x = cx_(i) + 10; const tapped = zkTrapAt(K);

@@ -105,7 +105,8 @@ function drawZombies(vl, dt) {
     if (ZT[z.k] && ZT[z.k].kaiju && !ZT[z.k].fly) { drawKaiju(z, corpse, dt); continue; } // (round 34)
     if (ZT[z.k] && ZT[z.k].fly) { drawFlyer(z, corpse, dt); continue; } // (round 35) birds / bats
     if (ZT[z.k] && ZT[z.k].elite && !corpse) { drawElite(z, dt); if (z.ck || z.ckF) continue; } // (round 35) aura etc.; cloaked: only the shimmer
-    rigZombie(z, corpse, dt, dk);
+    if (!corpse && z.riseT > W.t) { const z0 = z.z; z.z -= (z.riseT - W.t) / VS.zk.day.trap.rise * (ZT[z.k].h || 1.6) * 0.85; rigZombie(z, corpse, dt, dk); z.z = z0; } /* (round 86) climbing out of a trap */
+    else rigZombie(z, corpse, dt, dk);
   }
   kaijuSweep(); flySweep(); eliteSweep(dt); kingSweep(); stgDraw(dt); /* (round 80) */
   for (const k in ZPOOL) { const q = ZPOOL[k]; q.m.count = q.n; q.m.instanceMatrix.needsUpdate = true; if (q.m.instanceColor) q.m.instanceColor.needsUpdate = true; }

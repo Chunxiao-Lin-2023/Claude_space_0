@@ -212,6 +212,11 @@ function aiFighter(p, A, dt) {
   if (duel && T && T.d < 26 && p.ride && !inMech(p) && !p.mtr && duelCore(p) && MECHS[p.veh] && W.t > (A.xfT || 0)) { A.xfT = W.t + 6; doAct(p, 'xform'); }
   // where to go
   const Z = duel ? vsZone() : null, outZ = Z && W.t >= (O.go || 0) && Math.hypot(p.x - Z.x, p.y - Z.y) > Z.r * 0.85 && (W.t > O.zone.t0 - 30);
+  /* (round 86) a trap cracking open under it: a moment's start (its reaction time), then it runs out through the nearest gap */
+  { const Q = !duel && (W.tq || []).find(q => q.p === p.i); if (Q) { const C = VS.zk.day.trap; I.use = 0; A.spot = null; A.path = null;
+      if (W.t - (Q.tE - C.warn) < K.react) { I.mx = I.my = 0; return; }
+      const a0 = Math.atan2(p.y - Q.y, p.x - Q.x); let ga = 0, bd = 9; for (const s of Q.gaps) { const a = s / 8 * Math.PI * 2, dd = Math.abs(Math.atan2(Math.sin(a - a0), Math.cos(a - a0))); if (dd < bd) { bd = dd; ga = a; } }
+      const tx = Q.x + Math.cos(ga) * (C.R + C.band + 1), ty = Q.y + Math.sin(ga) * (C.R + C.band + 1), dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy) || 1; I.mx = dx / d; I.my = dy / d; return; } }
   let goal = null;
   if (outZ) goal = { x: Z.x, y: Z.y, k: 'zone', near: Math.max(4, Z.r * 0.5) };
   if (!duel) {
