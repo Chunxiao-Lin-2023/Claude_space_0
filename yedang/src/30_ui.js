@@ -58,6 +58,7 @@ let sideT = 0;
 function renderSide() {
   if (!WIDE.matches || !S) return;
   const q = S.pawn.q, r = prodRate();
+  const talk = HERO_ORDER.filter(id => S.heroes[id] && now() >= (S.heroes[id].chat || 0));
   const pm = S.party.map(m => { if (m.k === 'h') return '<div><img src="' + face(m.id, 'n') + '">' + HEROES[m.id].n + ' ' + heroLv(m.id) + '</div>'; const p = S.pets.find(x => x.uid === m.id); return p ? '<div><img class="pet" src="' + petImg(p.sp, p.evo) + '">' + petName(p) + ' ' + p.lv + '</div>' : ''; }).join('');
   const html =
     '<div class="sd"><h4>今夜</h4><div class="kv"><span>🔥 魂火</span><b>+' + fmtRate(r.soul) + '/秒</b></div><div class="kv"><span>💎 魔晶</span><b>+' + (r.gem * 3600).toFixed(1) + '/小时</b></div>' +
@@ -65,13 +66,19 @@ function renderSide() {
     '<div class="kv"><span>🧭 巡猎</span><b data-sd="pt"></b></div>' +
     '<div class="kv"><span>⚔ 勇者</span><b data-sd="rd"></b></div>' +
     '<div class="kv"><span>⛓ 地牢</span><b>' + S.dungeon.length + ' 人</b></div></div>' +
-    '<div class="sd"><h4>出战队伍</h4><div class="pm">' + pm + '</div></div>' +
+    '<div class="sd" data-go="heroes"><h4>出战队伍</h4><div class="pm">' + pm + '</div></div>' +
+    (talk.length ? '<div class="sd"><h4>💬 想和你聊聊（' + talk.length + '）</h4><div class="q">' + talk.slice(0, 12).map(id => '<img src="' + face(id, 'n') + '" title="' + HEROES[id].n + '" data-sh="' + id + '">').join('') + '</div></div>' : '') +
     '<div class="sd"><h4>最近</h4><div class="lg">' + (LOG.length ? LOG.slice(0, 14).map(([t, m]) => '<div>' + m + '</div>').join('') : '<span class="dim">还没有动静。</span>') + '</div></div>';
   if (html !== sideSig) { sideSig = html; $('#side').innerHTML = html; }
   const pt = $('[data-sd="pt"]'), rd = $('[data-sd="rd"]');
   if (pt) pt.textContent = S.patrol ? (now() >= S.patrol.end ? '回来了' : fmtDur((S.patrol.end - now()) / 1000)) : '空闲';
   if (rd) rd.textContent = S.raid.pending ? '在城门外！' : S.story.flags.raidsOn ? fmtDur((S.raid.next - now()) / 1000) + '后' : '还没来';
 }
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('#side [data-sh], #side [data-go], #side .q img');
+  if (!t || !S) return; sfx('tap');
+  if (t.dataset.sh) heroSheet(t.dataset.sh); else if (t.dataset.go) go(t.dataset.go); else go('pawn');
+});
 WIDE.addEventListener && WIDE.addEventListener('change', () => { hudSig = ''; hudUpdate(true); });
 function canUpgradeAny() { return FLOORS.some(f => S.ch >= f.ch && S.fl[f.id].lv < floorMaxLv() && S.res.soul >= upCost(f.id) && (f.id !== 'qindian' || S.story.flags.qindian)); }
 function alertSig() { return [!!S.raid.pending, S.patrol && now() >= S.patrol.end, S.dungeon.filter(d => now() >= d.next).length].join(); }

@@ -1,9 +1,11 @@
 /* ===================== art: portraits (WebP) + procedural monsters / servants ===================== */
 /* ART_INLINE is injected by build.py for the artifact build; the standalone page loads art/<name>.webp from its own folder. */
 const ART_SET = new Set(typeof ART_NAMES !== 'undefined' ? ART_NAMES : []);
+/* the web build also has art/hd/<name>.webp (native render resolution) for big / retina screens */
+const HD_SET = new Set(typeof HD_NAMES !== 'undefined' ? HD_NAMES : []);
 function ART(name) {
   if (typeof ART_INLINE !== 'undefined' && ART_INLINE[name]) return ART_INLINE[name];
-  return 'art/' + name + '.webp';
+  return (HD_SET.has(name) ? 'art/hd/' : 'art/') + name + '.webp';
 }
 const hasArt = n => ART_SET.has(n);
 /* portrait of a companion / npc with an expression; falls back to _n. */

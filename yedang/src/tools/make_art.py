@@ -9,6 +9,9 @@ RENDERS = os.environ.get('RENDERS', '/home/claude/vrmrender/out_h')
 RAW = os.environ.get('RAW', '/home/claude/assets_raw/oga')
 os.makedirs(OUT, exist_ok=True)
 for _f in glob.glob(os.path.join(OUT, '*.webp')): os.remove(_f)
+HD = os.path.join(OUT, 'hd'); os.makedirs(HD, exist_ok=True)
+for _f in glob.glob(os.path.join(HD, '*.webp')): os.remove(_f)
+hdn = []
 man = {}
 def save(im, name, q=72):
     p = os.path.join(OUT, name + '.webp'); im.save(p, 'WEBP', quality=q, method=6); man[name] = os.path.getsize(p)
@@ -23,6 +26,11 @@ for f in sorted(glob.glob(os.path.join(RENDERS, '*__*.png'))):
     cid, tag = os.path.basename(f)[:-4].split('__')
     if tag in ('full', 'full2'): save(fit_h(trim(Image.open(f)), 480), f'{cid}_{tag}')
     else: save(half_from_render(f, 0.86 if cid == 'fule' else 0.9), f'{cid}_{tag}', 62 if tag == 'k' else 72)
+    # HD copy for the web build (large screens / retina): native render resolution, never upscaled
+    im = trim(Image.open(f))
+    if tag in ('full', 'full2'): hd = fit_h(im, min(960, im.height))
+    else: c = 0.86 if cid == 'fule' else 0.9; hd = im.crop((0, 0, im.width, int(im.height * c))); hd = fit_w(hd, min(620, hd.width))
+    hd.save(os.path.join(HD, f'{cid}_{tag}.webp'), 'WEBP', quality=62 if tag == 'k' else 70, method=4); hdn.append(f'{cid}_{tag}')
 # --- VN sprites (character_5, CC0) ---
 # k = blink frame of n (same crop), y = shy, full2 = bond portrait (full body); qingteng's is her awakened (vine) form
 def blush(im, pts, r):
@@ -59,4 +67,5 @@ for f in sorted(glob.glob(os.path.join(RAW, 'x_cyber_copperhill', '*.png'))):
             t = im.crop((x, y, x + 48, y + 48))
             if t.getbbox() and n < 18: save(t.resize((96, 96), Image.NEAREST), f'px{n}', 90); n += 1
 json.dump(man, open(os.path.join(OUT, 'manifest.json'), 'w'), indent=0, sort_keys=True)
+json.dump(sorted(hdn), open(os.path.join(HD, 'manifest.json'), 'w'), indent=0)
 print(len(man), 'images,', sum(man.values()) // 1024, 'KB')

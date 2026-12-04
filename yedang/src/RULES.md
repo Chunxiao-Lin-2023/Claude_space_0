@@ -60,6 +60,11 @@ Portrait-first (iPhone) idle / raising / life / battle game. Merges the 魔王�
 - Cute-coded companions (雪团, 栗子, 角铃, 兔铃, 樱葵…) got adult proportions but no extra exposure; all were screened by the user in four galleries.
 - Monsters: drawn at 288 px; every filled part gets top-left light / bottom-right core shadow, a species surface texture (`TEXF`: stone speckle + cracks, dragon scales, feather scallops, bubbles, fur, paper fibres, ribs, gills…) drawn with Path2D so the part's own path survives for the outline, a soft inner highlight line, gradient irises with two catch-lights and a lash line, and a soft radial ground shadow.
 
+## Large screens (round 7)
+- ≥1100 px: app up to 1600 px wide on a starry backdrop; HUD chips no longer stretch, menu at the far right; castle floors in a 2-column grid (3 columns ≥1500 px, highest floor first via `--o`); pawn counter fills ~60 % of the height with the customer scaled up; hero sheet 860 px wide with a 620 px portrait; VN portrait fills the stage above a 1040 px box with larger text; battle is truly full-screen (the old `#bt{max-width:1060px}` + padding squeezed it to ~200 px) with 230 px cards.
+- Side panel adds 「想和你聊聊」 (companions whose chat is ready, click → sheet); the queue opens the pawnshop, the party opens 伙伴.
+- HD portraits: `make_art.py` also writes `art/hd/<name>.webp` at the render's native resolution (half ≤ 620 px wide, full ≤ 960 px tall) plus `art/hd/manifest.json`; the web/test builds get `HD_NAMES` and `ART()` prefers `art/hd/`. The artifact keeps the 1× inlined set (size).
+
 ## Tests
 - `node src/test/smoke.js http://localhost:PORT` with the repo root served (`python3 -m http.server`): iPhone 393×852, new game → intro → all tabs → pawn → auto + manual battle → **every scene played to the end** → offline 3 h catch-up. Exit code ≠ 0 on page errors / HTTP ≥ 400.
 - Env: `PW=<path to playwright>`, `CHROME=<chromium path>`.

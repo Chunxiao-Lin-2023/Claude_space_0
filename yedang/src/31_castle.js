@@ -21,7 +21,7 @@ function floorHtml(F) {
     x += '<button class="slot" data-staff="' + F.id + '" title="驻场伙伴">' + (st ? '<img src="' + face(st, 'h') + '">' : '＋') + '</button>';
     for (let i = 0; i < sv; i++) x += '<button class="slot sv" data-sv="' + F.id + '">' + (i < f.serv ? '<img src="' + servImg(F.sv) + '">' : '·') + '</button>';
   }
-  return '<div class="floor ' + (locked ? 'lock ' : '') + (F.top ? 'top' : '') + '" style="--h:' + F.hue + '" data-f="' + F.id + '">' +
+  return '<div class="floor ' + (locked ? 'lock ' : '') + (F.top ? 'top' : '') + '" style="--h:' + F.hue + ';--o:' + (-FLOORS.indexOf(F)) + '" data-f="' + F.id + '">' +
     '<div class="fi">' + F.icon + '<small>' + (f.lv ? 'Lv' + f.lv : '') + '</small></div>' +
     '<div class="fb"><div class="fn">' + F.n + (st ? ' <small>· ' + HEROES[st].n + ' 驻场 +' + Math.round(staffBonus(F.id) * 100) + '%</small>' : '') + '</div>' +
     '<div class="fp" data-p="' + F.id + '">' + (locked ? (S.ch < F.ch ? '第 ' + F.ch + ' 章解锁' : '封印中') : floorProdText(F.id)) + '</div><div class="fx">' + x + '</div></div>' +

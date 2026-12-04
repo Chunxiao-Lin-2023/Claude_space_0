@@ -28,11 +28,14 @@ if errs: sys.exit('build check failed:\n  ' + '\n  '.join(errs))
 tpl = src('template.html'); assert tpl.count('</style>') == 1
 tpl = tpl.replace('</style>', '</style>\n<style>\n' + src('vendor/titlekit.css') + '</style>')
 IOS = '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="魔城夜当"><meta name="theme-color" content="#120d1c">'
+hdp = os.path.join(D, 'art', 'hd', 'manifest.json')
+hdnames = json.load(open(hdp)) if os.path.exists(hdp) else []
 def inline():
     return 'const ART_INLINE={' + ','.join('"%s":"data:image/webp;base64,%s"' % (n, base64.b64encode(open(os.path.join(D, 'art', n + '.webp'), 'rb').read()).decode()) for n in names) + '};'
 def page(kind):
     pre = {'standalone': '', 'test': 'window.__dbg={};', 'artifact': 'window.__ARTIFACT__=1;'}[kind]
     pre += 'const ART_NAMES=' + json.dumps(names) + ';' + (inline() if kind == 'artifact' else '')
+    if kind != 'artifact': pre += 'const HD_NAMES=' + json.dumps(hdnames) + ';'
     body = tpl.replace('__IOSMETA__', IOS if kind != 'artifact' else '').replace('__SCRIPTS__', '<script>\n' + pre + '\n' + src('vendor/titlekit.js') + '\n' + src('vendor/hubsync.js') + '\n' + game + '\n</script>')
     return '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>' + body.replace('<body', '</head>\n<body', 1) + '\n</body>\n</html>\n'
 out = os.path.join(D, 'out'); os.makedirs(out, exist_ok=True)
@@ -49,7 +52,11 @@ if '--deploy' in sys.argv:
     ad = os.path.join(G, 'art'); os.makedirs(ad, exist_ok=True)
     keep = set(n + '.webp' for n in names)
     for f in os.listdir(ad):
-        if f not in keep: os.remove(os.path.join(ad, f))
+        if f not in keep and os.path.isfile(os.path.join(ad, f)): os.remove(os.path.join(ad, f))
     for n in names: shutil.copyfile(os.path.join(D, 'art', n + '.webp'), os.path.join(ad, n + '.webp'))
+    hd = os.path.join(ad, 'hd'); os.makedirs(hd, exist_ok=True)
+    for f in os.listdir(hd):
+        if f[:-5] not in hdnames: os.remove(os.path.join(hd, f))
+    for n in hdnames: shutil.copyfile(os.path.join(D, 'art', 'hd', n + '.webp'), os.path.join(hd, n + '.webp'))
     print('deployed ../index.html + ../art (%d files)' % len(names))
 print('built', len(ORDER), 'files ·', len(scenes), 'scenes ·', len(heroes), 'heroes · test', os.path.getsize(os.path.join(out, 'test.html')) // 1024, 'KB · artifact', os.path.getsize(os.path.join(out, 'artifact.html')) // 1024, 'KB')

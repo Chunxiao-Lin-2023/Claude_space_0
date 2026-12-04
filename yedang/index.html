@@ -166,8 +166,8 @@ body.nomo *{animation-duration:.01ms!important;transition-duration:.01ms!importa
   .counter{min-height:380px}.cust{height:330px}.cust img{max-height:320px}
   #main[data-tab=expe] .regions{display:grid;grid-template-columns:1fr 1fr;gap:10px}#main[data-tab=expe] .region{margin:0}
   #veil{align-items:center;padding:20px}.sheet{max-width:600px;border-radius:18px;border-bottom:1px solid var(--line);max-height:calc(100dvh - 40px)}
-  #vn,#bt{max-width:none}#bt{padding:0 max(0px,calc((100vw - 1060px)/2))}#vn .who{bottom:calc(220px + var(--sab))}#vn .box{left:50%;right:auto;transform:translateX(-50%);width:min(820px,calc(100% - 24px));min-height:190px;font-size:1.08em}
-  #bt{max-width:1060px}.side{gap:12px;padding:6px 14px}.u{max-width:210px}.u .pic{height:170px}.u .pic img{max-height:170px}.bacts{max-width:820px;margin:0 auto;width:100%}.blog{font-size:.95em}
+  #vn,#bt{max-width:none}#bt{padding:0}#bt>.btop,#bt>.side,#bt>.bmid,#bt>.bacts{width:100%;max-width:1100px;margin-left:auto;margin-right:auto;position:relative;z-index:1}#vn .who{bottom:calc(220px + var(--sab))}#vn .box{left:50%;right:auto;transform:translateX(-50%);width:min(820px,calc(100% - 24px));min-height:190px;font-size:1.08em}
+  .side{gap:12px;padding:6px 14px}.u{max-width:210px}.u .pic{height:170px}.u .pic img{max-height:170px}.bacts{max-width:820px;margin:0 auto;width:100%}.blog{font-size:.95em}
 }
 /* ---------- desktop: right column with tonight's status, party and log ---------- */
 @media (min-width:1000px){
@@ -180,11 +180,40 @@ body.nomo *{animation-duration:.01ms!important;transition-duration:.01ms!importa
   #topx{padding:4px 14px 0 4px}#side{grid-area:side;display:block;overflow-y:auto;padding:4px 14px 18px 4px}
   #main{border-right:1px solid var(--line)}
   .sd{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}.sd h4{margin:0 0 6px;font-size:.84em;color:var(--dim);font-weight:500}
-  .sd .q{display:flex;gap:6px;flex-wrap:wrap}.sd .q img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 10%;border:2px solid #6a4a24}
+  .sd .q{display:flex;gap:6px;flex-wrap:wrap}.sd [data-go],.sd .q img{cursor:pointer}.sd .q img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 10%;border:2px solid #6a4a24}
   .sd .pm{display:flex;gap:6px}.sd .pm div{flex:1;text-align:center;font-size:.72em}.sd .pm img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 8%;border-radius:10px;background:#0e0a16}.sd .pm img.pet{object-fit:contain}
   .sd .lg{font-size:.78em;color:#cdbfe0;line-height:1.6;max-height:240px;overflow:hidden}.sd .lg div{border-bottom:1px dashed #2a2040;padding:2px 0}
   .sd .kv{display:flex;justify-content:space-between;font-size:.82em;padding:2px 0}
 }
+
+/* ---------- large screens (round 7): use the width, bigger art, full-screen battle ---------- */
+@media (min-width:1100px){
+  html,body{background:radial-gradient(1400px 700px at 50% -12%,#34204f 0%,transparent 62%),radial-gradient(900px 600px at 88% 112%,#26123c 0%,transparent 60%),radial-gradient(700px 500px at 6% 100%,#1c1030 0%,transparent 60%),#07050c}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(1px 1px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 28% 62%,#fff6,transparent),radial-gradient(1.5px 1.5px at 44% 9%,#fffa,transparent),radial-gradient(1px 1px at 63% 33%,#fff6,transparent),radial-gradient(1.5px 1.5px at 79% 14%,#fff9,transparent),radial-gradient(1px 1px at 91% 48%,#fff6,transparent),radial-gradient(1px 1px at 7% 81%,#fff5,transparent),radial-gradient(1px 1px at 52% 88%,#fff5,transparent),radial-gradient(1.5px 1.5px at 96% 86%,#fff7,transparent)}
+  #app{max-width:1600px;grid-template-columns:108px minmax(0,1fr) 360px;background:linear-gradient(#170f25ee,#0d0916f2);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  #hud{padding:8px 18px;gap:10px}#hud .res{max-width:none;gap:8px;overflow:visible}#hud .chip{flex:none;font-size:.95em;padding:4px 14px 4px 8px;border-radius:16px}#hud .chip.soul{min-width:180px}#bMenu{margin-left:auto}
+  #main{padding:16px 22px 28px}
+  /* castle: floors in two columns, highest floor first */
+  .sky{max-width:none;height:150px}.tower{max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}.tower .floor{order:var(--o)}
+  .floor{min-height:112px}
+  /* pawn: a big counter, the deal panel beside it */
+  #main[data-tab=pawn]{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0 18px}
+  .counter{min-height:min(64vh,640px)}.cust{height:min(58vh,580px);padding-right:8%}.cust img{height:100%;max-height:none;max-width:88%}
+  .bubble{font-size:1.02em;top:50px;left:20px;max-width:60%}.counter .lamps{font-size:28px}
+  /* rosters */
+  .party{max-width:540px}.grid{grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:12px}
+  #main[data-tab=expe] .regions{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+  /* sheets */
+  #veil{padding:28px}.sheet{max-width:860px;padding:18px 20px}.sheet .hfull{width:38%}.sheet .hfull img{max-height:min(66vh,620px)}
+  /* story: portraits fill the stage, wider box, larger text */
+  #vn .who{top:calc(12px + var(--sat));bottom:calc(236px + var(--sab))}#vn .who img{height:100%;max-height:100%;max-width:70%}
+  #vn .box{width:min(1040px,calc(100% - 48px));min-height:200px;font-size:1.18em;padding:22px 24px 12px}#vn .nm{font-size:1.05em;padding:4px 18px}#vn .top .btn{font-size:.95em}
+  /* battle: full screen, big cards */
+  .btop{font-size:1em;padding-top:14px}.btop .t{font-size:1.1em}
+  .u{max-width:230px}.u .pic{height:min(27vh,280px)}.u .pic img{max-height:100%}.u .nm{font-size:.95em}
+  .blog{font-size:1.08em}.bacts .rw .btn{min-height:62px;font-size:1.02em}.bacts .who{font-size:.9em}
+}
+@media (min-width:1500px){.tower{grid-template-columns:1fr 1fr 1fr}.grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
 @media (hover:hover){.btn:hover{filter:brightness(1.15)}#nav button:hover{color:var(--ink)}.li:hover,.region:hover,.hcard:hover,.pcard:hover{border-color:#7a6a9a}}
 
 /* polish */
@@ -411,7 +440,7 @@ body.nomo .breathe,body.nomo #vn .who img,body.nomo .pcard img,body.nomo .pslot 
 <div id="bt"></div>
 <div id="toast"></div>
 <script>
-const ART_NAMES=["adv0", "adv1", "adv10", "adv11", "adv12", "adv13", "adv14", "adv15", "adv16", "adv17", "adv18", "adv19", "adv2", "adv20", "adv21", "adv22", "adv23", "adv3", "adv4", "adv5", "adv6", "adv7", "adv8", "adv9", "baiyan_a", "baiyan_full", "baiyan_h", "baiyan_n", "baiyan_s", "baiyan_u", "c_anime1_n", "c_anime2_n", "c_anime3_n", "c_anime4_n", "c_anime5_n", "c_anime6_n", "c_anime7_n", "c_anime8_n", "c_bone_n", "c_catgirl_n", "c_catpink_n", "c_devil_n", "c_dino_n", "c_gasmask_n", "c_marigold_n", "c_mask_n", "c_pumpkin_n", "c_stitch_n", "c_teary_n", "c_violet_n", "dainiang_a", "dainiang_full", "dainiang_full2", "dainiang_h", "dainiang_k", "dainiang_n", "dainiang_s", "dainiang_u", "dainiang_y", "feiluo_a", "feiluo_full", "feiluo_full2", "feiluo_h", "feiluo_k", "feiluo_n", "feiluo_s", "feiluo_u", "feiluo_y", "feiye_a", "feiye_full", "feiye_full2", "feiye_h", "feiye_k", "feiye_n", "feiye_s", "feiye_u", "feiye_y", "fule_a", "fule_full", "fule_full2", "fule_h", "fule_k", "fule_n", "fule_s", "fule_u", "fule_y", "huxian_a", "huxian_full", "huxian_h", "huxian_n", "huxian_s", "huxian_u", "jiaoling_a", "jiaoling_full", "jiaoling_full2", "jiaoling_h", "jiaoling_k", "jiaoling_n", "jiaoling_s", "jiaoling_u", "jiaoling_y", "lanjing_a", "lanjing_full", "lanjing_full2", "lanjing_h", "lanjing_k", "lanjing_n", "lanjing_s", "lanjing_u", "lanjing_y", "lizi_a", "lizi_full", "lizi_full2", "lizi_h", "lizi_k", "lizi_n", "lizi_s", "lizi_u", "lizi_y", "manao_a", "manao_full", "manao_full2", "manao_h", "manao_k", "manao_n", "manao_s", "manao_u", "manao_y", "moqiang_a", "moqiang_full", "moqiang_full2", "moqiang_h", "moqiang_k", "moqiang_n", "moqiang_s", "moqiang_u", "moqiang_y", "px0", "px1", "px10", "px11", "px12", "px13", "px14", "px15", "px16", "px17", "px2", "px3", "px4", "px5", "px6", "px7", "px8", "px9", "qingteng_a", "qingteng_full", "qingteng_full2", "qingteng_h", "qingteng_k", "qingteng_n", "qingteng_s", "qingteng_u", "qingteng_y", "rosalyn_a", "rosalyn_full", "rosalyn_full2", "rosalyn_h", "rosalyn_k", "rosalyn_n", "rosalyn_s", "rosalyn_u", "rosalyn_y", "shuangli_a", "shuangli_full", "shuangli_full2", "shuangli_h", "shuangli_k", "shuangli_n", "shuangli_s", "shuangli_u", "shuangli_y", "shudeng_a", "shudeng_full", "shudeng_full2", "shudeng_h", "shudeng_k", "shudeng_n", "shudeng_s", "shudeng_u", "shudeng_y", "suwan_a", "suwan_full", "suwan_full2", "suwan_h", "suwan_k", "suwan_n", "suwan_s", "suwan_u", "suwan_y", "tuling_a", "tuling_full", "tuling_full2", "tuling_h", "tuling_k", "tuling_n", "tuling_s", "tuling_u", "tuling_y", "xi_a", "xi_full", "xi_full2", "xi_h", "xi_k", "xi_n", "xi_s", "xi_u", "xi_y", "xuetuan_a", "xuetuan_full", "xuetuan_full2", "xuetuan_h", "xuetuan_k", "xuetuan_n", "xuetuan_s", "xuetuan_u", "xuetuan_y", "yanli_a", "yanli_full", "yanli_full2", "yanli_h", "yanli_k", "yanli_n", "yanli_s", "yanli_u", "yanli_y", "yeqiang_a", "yeqiang_full", "yeqiang_full2", "yeqiang_h", "yeqiang_k", "yeqiang_n", "yeqiang_s", "yeqiang_u", "yeqiang_y", "yingkui_a", "yingkui_full", "yingkui_full2", "yingkui_h", "yingkui_k", "yingkui_n", "yingkui_s", "yingkui_u", "yingkui_y", "yisha_a", "yisha_full", "yisha_full2", "yisha_h", "yisha_k", "yisha_n", "yisha_s", "yisha_u", "yisha_y", "yongzhe_a", "yongzhe_full", "yongzhe_h", "yongzhe_n", "yongzhe_u", "ziyuan_a", "ziyuan_full", "ziyuan_full2", "ziyuan_h", "ziyuan_k", "ziyuan_n", "ziyuan_s", "ziyuan_u", "ziyuan_y", "zongguan_a", "zongguan_full", "zongguan_h", "zongguan_n", "zongguan_u"];
+const ART_NAMES=["adv0", "adv1", "adv10", "adv11", "adv12", "adv13", "adv14", "adv15", "adv16", "adv17", "adv18", "adv19", "adv2", "adv20", "adv21", "adv22", "adv23", "adv3", "adv4", "adv5", "adv6", "adv7", "adv8", "adv9", "baiyan_a", "baiyan_full", "baiyan_h", "baiyan_n", "baiyan_s", "baiyan_u", "c_anime1_n", "c_anime2_n", "c_anime3_n", "c_anime4_n", "c_anime5_n", "c_anime6_n", "c_anime7_n", "c_anime8_n", "c_bone_n", "c_catgirl_n", "c_catpink_n", "c_devil_n", "c_dino_n", "c_gasmask_n", "c_marigold_n", "c_mask_n", "c_pumpkin_n", "c_stitch_n", "c_teary_n", "c_violet_n", "dainiang_a", "dainiang_full", "dainiang_full2", "dainiang_h", "dainiang_k", "dainiang_n", "dainiang_s", "dainiang_u", "dainiang_y", "feiluo_a", "feiluo_full", "feiluo_full2", "feiluo_h", "feiluo_k", "feiluo_n", "feiluo_s", "feiluo_u", "feiluo_y", "feiye_a", "feiye_full", "feiye_full2", "feiye_h", "feiye_k", "feiye_n", "feiye_s", "feiye_u", "feiye_y", "fule_a", "fule_full", "fule_full2", "fule_h", "fule_k", "fule_n", "fule_s", "fule_u", "fule_y", "huxian_a", "huxian_full", "huxian_h", "huxian_n", "huxian_s", "huxian_u", "jiaoling_a", "jiaoling_full", "jiaoling_full2", "jiaoling_h", "jiaoling_k", "jiaoling_n", "jiaoling_s", "jiaoling_u", "jiaoling_y", "lanjing_a", "lanjing_full", "lanjing_full2", "lanjing_h", "lanjing_k", "lanjing_n", "lanjing_s", "lanjing_u", "lanjing_y", "lizi_a", "lizi_full", "lizi_full2", "lizi_h", "lizi_k", "lizi_n", "lizi_s", "lizi_u", "lizi_y", "manao_a", "manao_full", "manao_full2", "manao_h", "manao_k", "manao_n", "manao_s", "manao_u", "manao_y", "moqiang_a", "moqiang_full", "moqiang_full2", "moqiang_h", "moqiang_k", "moqiang_n", "moqiang_s", "moqiang_u", "moqiang_y", "px0", "px1", "px10", "px11", "px12", "px13", "px14", "px15", "px16", "px17", "px2", "px3", "px4", "px5", "px6", "px7", "px8", "px9", "qingteng_a", "qingteng_full", "qingteng_full2", "qingteng_h", "qingteng_k", "qingteng_n", "qingteng_s", "qingteng_u", "qingteng_y", "rosalyn_a", "rosalyn_full", "rosalyn_full2", "rosalyn_h", "rosalyn_k", "rosalyn_n", "rosalyn_s", "rosalyn_u", "rosalyn_y", "shuangli_a", "shuangli_full", "shuangli_full2", "shuangli_h", "shuangli_k", "shuangli_n", "shuangli_s", "shuangli_u", "shuangli_y", "shudeng_a", "shudeng_full", "shudeng_full2", "shudeng_h", "shudeng_k", "shudeng_n", "shudeng_s", "shudeng_u", "shudeng_y", "suwan_a", "suwan_full", "suwan_full2", "suwan_h", "suwan_k", "suwan_n", "suwan_s", "suwan_u", "suwan_y", "tuling_a", "tuling_full", "tuling_full2", "tuling_h", "tuling_k", "tuling_n", "tuling_s", "tuling_u", "tuling_y", "xi_a", "xi_full", "xi_full2", "xi_h", "xi_k", "xi_n", "xi_s", "xi_u", "xi_y", "xuetuan_a", "xuetuan_full", "xuetuan_full2", "xuetuan_h", "xuetuan_k", "xuetuan_n", "xuetuan_s", "xuetuan_u", "xuetuan_y", "yanli_a", "yanli_full", "yanli_full2", "yanli_h", "yanli_k", "yanli_n", "yanli_s", "yanli_u", "yanli_y", "yeqiang_a", "yeqiang_full", "yeqiang_full2", "yeqiang_h", "yeqiang_k", "yeqiang_n", "yeqiang_s", "yeqiang_u", "yeqiang_y", "yingkui_a", "yingkui_full", "yingkui_full2", "yingkui_h", "yingkui_k", "yingkui_n", "yingkui_s", "yingkui_u", "yingkui_y", "yisha_a", "yisha_full", "yisha_full2", "yisha_h", "yisha_k", "yisha_n", "yisha_s", "yisha_u", "yisha_y", "yongzhe_a", "yongzhe_full", "yongzhe_h", "yongzhe_n", "yongzhe_u", "ziyuan_a", "ziyuan_full", "ziyuan_full2", "ziyuan_h", "ziyuan_k", "ziyuan_n", "ziyuan_s", "ziyuan_u", "ziyuan_y", "zongguan_a", "zongguan_full", "zongguan_h", "zongguan_n", "zongguan_u"];const HD_NAMES=["baiyan_a", "baiyan_full", "baiyan_h", "baiyan_n", "baiyan_s", "baiyan_u", "c_catpink_n", "c_dino_n", "c_gasmask_n", "c_mask_n", "c_stitch_n", "c_teary_n", "dainiang_a", "dainiang_full", "dainiang_full2", "dainiang_h", "dainiang_k", "dainiang_n", "dainiang_s", "dainiang_u", "dainiang_y", "feiluo_a", "feiluo_full", "feiluo_full2", "feiluo_h", "feiluo_k", "feiluo_n", "feiluo_s", "feiluo_u", "feiluo_y", "feiye_a", "feiye_full", "feiye_full2", "feiye_h", "feiye_k", "feiye_n", "feiye_s", "feiye_u", "feiye_y", "fule_a", "fule_full", "fule_full2", "fule_h", "fule_k", "fule_n", "fule_s", "fule_u", "fule_y", "huxian_a", "huxian_full", "huxian_h", "huxian_n", "huxian_s", "huxian_u", "jiaoling_a", "jiaoling_full", "jiaoling_full2", "jiaoling_h", "jiaoling_k", "jiaoling_n", "jiaoling_s", "jiaoling_u", "jiaoling_y", "lanjing_a", "lanjing_full", "lanjing_full2", "lanjing_h", "lanjing_k", "lanjing_n", "lanjing_s", "lanjing_u", "lanjing_y", "lizi_a", "lizi_full", "lizi_full2", "lizi_h", "lizi_k", "lizi_n", "lizi_s", "lizi_u", "lizi_y", "manao_a", "manao_full", "manao_full2", "manao_h", "manao_k", "manao_n", "manao_s", "manao_u", "manao_y", "moqiang_a", "moqiang_full", "moqiang_full2", "moqiang_h", "moqiang_k", "moqiang_n", "moqiang_s", "moqiang_u", "moqiang_y", "qingteng_a", "qingteng_full", "qingteng_full2", "qingteng_h", "qingteng_k", "qingteng_n", "qingteng_s", "qingteng_u", "qingteng_y", "rosalyn_a", "rosalyn_full", "rosalyn_full2", "rosalyn_h", "rosalyn_k", "rosalyn_n", "rosalyn_s", "rosalyn_u", "rosalyn_y", "shuangli_a", "shuangli_full", "shuangli_full2", "shuangli_h", "shuangli_k", "shuangli_n", "shuangli_s", "shuangli_u", "shuangli_y", "shudeng_a", "shudeng_full", "shudeng_full2", "shudeng_h", "shudeng_k", "shudeng_n", "shudeng_s", "shudeng_u", "shudeng_y", "suwan_a", "suwan_full", "suwan_full2", "suwan_h", "suwan_k", "suwan_n", "suwan_s", "suwan_u", "suwan_y", "tuling_a", "tuling_full", "tuling_full2", "tuling_h", "tuling_k", "tuling_n", "tuling_s", "tuling_u", "tuling_y", "xi_a", "xi_full", "xi_full2", "xi_h", "xi_k", "xi_n", "xi_s", "xi_u", "xi_y", "xuetuan_a", "xuetuan_full", "xuetuan_full2", "xuetuan_h", "xuetuan_k", "xuetuan_n", "xuetuan_s", "xuetuan_u", "xuetuan_y", "yanli_a", "yanli_full", "yanli_full2", "yanli_h", "yanli_k", "yanli_n", "yanli_s", "yanli_u", "yanli_y", "yeqiang_a", "yeqiang_full", "yeqiang_full2", "yeqiang_h", "yeqiang_k", "yeqiang_n", "yeqiang_s", "yeqiang_u", "yeqiang_y", "yingkui_a", "yingkui_full", "yingkui_full2", "yingkui_h", "yingkui_k", "yingkui_n", "yingkui_s", "yingkui_u", "yingkui_y", "yisha_a", "yisha_full", "yisha_full2", "yisha_h", "yisha_k", "yisha_n", "yisha_s", "yisha_u", "yisha_y", "yongzhe_a", "yongzhe_full", "yongzhe_h", "yongzhe_n", "yongzhe_u", "ziyuan_a", "ziyuan_full", "ziyuan_full2", "ziyuan_h", "ziyuan_k", "ziyuan_n", "ziyuan_s", "ziyuan_u", "ziyuan_y", "zongguan_a", "zongguan_full", "zongguan_h", "zongguan_n", "zongguan_u"];
 /* TitleKit v1 — one start screen for every game in the Claude_space_0 hub.
    Canonical copy: shared/titlekit/  (README.md there documents the API; sync.py copies it into each <game>/src/vendor/).
 
@@ -1325,9 +1354,11 @@ const CUST_LINES = [
 /* ===================== art: portraits (WebP) + procedural monsters / servants ===================== */
 /* ART_INLINE is injected by build.py for the artifact build; the standalone page loads art/<name>.webp from its own folder. */
 const ART_SET = new Set(typeof ART_NAMES !== 'undefined' ? ART_NAMES : []);
+/* the web build also has art/hd/<name>.webp (native render resolution) for big / retina screens */
+const HD_SET = new Set(typeof HD_NAMES !== 'undefined' ? HD_NAMES : []);
 function ART(name) {
   if (typeof ART_INLINE !== 'undefined' && ART_INLINE[name]) return ART_INLINE[name];
-  return 'art/' + name + '.webp';
+  return (HD_SET.has(name) ? 'art/hd/' : 'art/') + name + '.webp';
 }
 const hasArt = n => ART_SET.has(n);
 /* portrait of a companion / npc with an expression; falls back to _n. */
@@ -1848,6 +1879,7 @@ let sideT = 0;
 function renderSide() {
   if (!WIDE.matches || !S) return;
   const q = S.pawn.q, r = prodRate();
+  const talk = HERO_ORDER.filter(id => S.heroes[id] && now() >= (S.heroes[id].chat || 0));
   const pm = S.party.map(m => { if (m.k === 'h') return '<div><img src="' + face(m.id, 'n') + '">' + HEROES[m.id].n + ' ' + heroLv(m.id) + '</div>'; const p = S.pets.find(x => x.uid === m.id); return p ? '<div><img class="pet" src="' + petImg(p.sp, p.evo) + '">' + petName(p) + ' ' + p.lv + '</div>' : ''; }).join('');
   const html =
     '<div class="sd"><h4>今夜</h4><div class="kv"><span>🔥 魂火</span><b>+' + fmtRate(r.soul) + '/秒</b></div><div class="kv"><span>💎 魔晶</span><b>+' + (r.gem * 3600).toFixed(1) + '/小时</b></div>' +
@@ -1855,13 +1887,19 @@ function renderSide() {
     '<div class="kv"><span>🧭 巡猎</span><b data-sd="pt"></b></div>' +
     '<div class="kv"><span>⚔ 勇者</span><b data-sd="rd"></b></div>' +
     '<div class="kv"><span>⛓ 地牢</span><b>' + S.dungeon.length + ' 人</b></div></div>' +
-    '<div class="sd"><h4>出战队伍</h4><div class="pm">' + pm + '</div></div>' +
+    '<div class="sd" data-go="heroes"><h4>出战队伍</h4><div class="pm">' + pm + '</div></div>' +
+    (talk.length ? '<div class="sd"><h4>💬 想和你聊聊（' + talk.length + '）</h4><div class="q">' + talk.slice(0, 12).map(id => '<img src="' + face(id, 'n') + '" title="' + HEROES[id].n + '" data-sh="' + id + '">').join('') + '</div></div>' : '') +
     '<div class="sd"><h4>最近</h4><div class="lg">' + (LOG.length ? LOG.slice(0, 14).map(([t, m]) => '<div>' + m + '</div>').join('') : '<span class="dim">还没有动静。</span>') + '</div></div>';
   if (html !== sideSig) { sideSig = html; $('#side').innerHTML = html; }
   const pt = $('[data-sd="pt"]'), rd = $('[data-sd="rd"]');
   if (pt) pt.textContent = S.patrol ? (now() >= S.patrol.end ? '回来了' : fmtDur((S.patrol.end - now()) / 1000)) : '空闲';
   if (rd) rd.textContent = S.raid.pending ? '在城门外！' : S.story.flags.raidsOn ? fmtDur((S.raid.next - now()) / 1000) + '后' : '还没来';
 }
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('#side [data-sh], #side [data-go], #side .q img');
+  if (!t || !S) return; sfx('tap');
+  if (t.dataset.sh) heroSheet(t.dataset.sh); else if (t.dataset.go) go(t.dataset.go); else go('pawn');
+});
 WIDE.addEventListener && WIDE.addEventListener('change', () => { hudSig = ''; hudUpdate(true); });
 function canUpgradeAny() { return FLOORS.some(f => S.ch >= f.ch && S.fl[f.id].lv < floorMaxLv() && S.res.soul >= upCost(f.id) && (f.id !== 'qindian' || S.story.flags.qindian)); }
 function alertSig() { return [!!S.raid.pending, S.patrol && now() >= S.patrol.end, S.dungeon.filter(d => now() >= d.next).length].join(); }
@@ -1939,7 +1977,7 @@ function floorHtml(F) {
     x += '<button class="slot" data-staff="' + F.id + '" title="驻场伙伴">' + (st ? '<img src="' + face(st, 'h') + '">' : '＋') + '</button>';
     for (let i = 0; i < sv; i++) x += '<button class="slot sv" data-sv="' + F.id + '">' + (i < f.serv ? '<img src="' + servImg(F.sv) + '">' : '·') + '</button>';
   }
-  return '<div class="floor ' + (locked ? 'lock ' : '') + (F.top ? 'top' : '') + '" style="--h:' + F.hue + '" data-f="' + F.id + '">' +
+  return '<div class="floor ' + (locked ? 'lock ' : '') + (F.top ? 'top' : '') + '" style="--h:' + F.hue + ';--o:' + (-FLOORS.indexOf(F)) + '" data-f="' + F.id + '">' +
     '<div class="fi">' + F.icon + '<small>' + (f.lv ? 'Lv' + f.lv : '') + '</small></div>' +
     '<div class="fb"><div class="fn">' + F.n + (st ? ' <small>· ' + HEROES[st].n + ' 驻场 +' + Math.round(staffBonus(F.id) * 100) + '%</small>' : '') + '</div>' +
     '<div class="fp" data-p="' + F.id + '">' + (locked ? (S.ch < F.ch ? '第 ' + F.ch + ' 章解锁' : '封印中') : floorProdText(F.id)) + '</div><div class="fx">' + x + '</div></div>' +
