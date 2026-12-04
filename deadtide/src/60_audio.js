@@ -67,6 +67,7 @@ function sfx(n, x, y) {
     case 'thunk': noise(0.08, 0.22 * v, 'lowpass', 900 * r, 250, 1.2); tone('triangle', 240 * r, 150, 0.08, 0.12 * v); break; // (round 36f) something landing in the trike's bed / 工蜂's rack
     case 'mdash': noise(0.35, 0.35 * v, 'bandpass', 700 * r, 2600, 1); tone('sawtooth', 160, 420, 0.25, 0.04 * v, 0, 1500); break;
     case 'jump': noise(0.12, 0.14, 'bandpass', 900, 1600, 1.5); break;
+    case 'gaze': tone('sine', 58, 50, 2.4, 0.2); tone('sawtooth', 116, 96, 2.2, 0.035, 0.1, 380); noise(1.8, 0.07, 'bandpass', 420, 240, 3, 0.2); tone('triangle', 190, 90, 0.35, 0.06, 0.75); break; // (round 87) an evil eye opens over you
     case 'heart': tone('sine', 70, 45, 0.11, 0.32); tone('sine', 62, 40, 0.12, 0.26, 0.17); break; // (round 34d) low-health heartbeat
     case 'vault': noise(0.2, 0.18, 'bandpass', 700, 1300, 1.2); tone('triangle', 200, 160, 0.08, 0.06, 0.1); break;
     case 'trap': tone('square', 1200 * r, 300, 0.06, 0.3 * v); noise(0.1, 0.3 * v, 'highpass', 3000, 3000, 1); break;

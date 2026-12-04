@@ -75,6 +75,83 @@ function stgHands(nr) { const C = VS.zk.day.trap, put = (x, y, z, a, s, lean, co
       put(x, y, q.z - 0.8 * (1 - up), Math.atan2(y - q.y, x - q.x) + Math.PI + Math.sin(W.t * 7 + s * 3 + j) * 0.5, 1.5 + 0.3 * hash2(s, j), 0.25 + 0.2 * Math.sin(W.t * 9 + s + j * 2), '#ffffff'); } }
     for (let k = 0; k < 2; k++) { const a = k / 2 * 6.283 + q.sd, r = q.core * 0.6, x = q.x + Math.cos(a) * r, y = q.y + Math.sin(a) * r; put(x, y, q.z - 0.8 * (1 - up), a + Math.PI, 1.5, 0.3 + 0.2 * Math.sin(W.t * 8 + k), '#ffffff'); } }
   return nr; }
+/* (round 87) the king under the ground leaves no mark on the survivor's screen; now and then an evil eye opens in the sky over them and stares
+   down for a few seconds (this screen only: it says nothing about where the king is or what it is doing) */
+const EYE = { W: 320, H: 200, cx: 160, cy: 106, A: 116, B: 48 };
+function stgEyeMake(sc, delay, side, up) { const R = Math.random, { W: EW, H: EH, cx, cy, A, B } = EYE;
+  const cv = document.createElement('canvas'); cv.width = EW; cv.height = EH; const g = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }) /* in the sky: nothing covers it */, sp = new THREE.Sprite(mat); sp.renderOrder = 9; sp.visible = false; SCN.add(sp);
+  // the smoke it opens in (drawn once): soft dark blobs round the eye, a few red embers, a dark heart
+  const au = document.createElement('canvas'); au.width = EW; au.height = EH; const ag = au.getContext('2d');
+  const blob = (x, y, s, c) => { s = Math.min(s, x - 2, EW - 2 - x, y - 2, EH - 2 - y); if (s < 6) return; const gr = ag.createRadialGradient(x, y, 0, x, y, s); gr.addColorStop(0, c); gr.addColorStop(1, c.replace(/[\d.]+\)$/, '0)')); ag.fillStyle = gr; ag.fillRect(x - s, y - s, 2 * s, 2 * s); };
+  ag.save(); ag.translate(cx, cy); ag.scale(1, 0.56); { const gr = ag.createRadialGradient(0, 0, 0, 0, 0, 150); gr.addColorStop(0, 'rgba(12,0,10,0.85)'); gr.addColorStop(0.6, 'rgba(18,2,16,0.5)'); gr.addColorStop(1, 'rgba(18,2,16,0)'); ag.fillStyle = gr; ag.fillRect(-160, -180, 320, 360); } ag.restore();
+  for (let k = 0; k < 34; k++) { const a = R() * 6.283, rr = 0.6 + 0.45 * R(); blob(cx + Math.cos(a) * A * rr, cy + Math.sin(a) * 66 * rr, 22 + R() * 30, 'rgba(22,4,20,0.62)'); }
+  for (let k = 0; k < 7; k++) { let a = k / 7 * 6.283 + R() * 0.6, x = cx + Math.cos(a) * A * 0.85, y = cy + Math.sin(a) * 52, s = 22, cu = (R() - 0.5) * 0.7; /* wisps curling off */
+    for (let j = 0; j < 9 && s > 4; j++) { blob(x, y, s, 'rgba(26,6,24,0.5)'); a += cu; x += Math.cos(a) * s * 0.55; y += Math.sin(a) * s * 0.35; s *= 0.84; } }
+  for (let k = 0; k < 7; k++) { const a = R() * 6.283, rr = 0.75 + 0.3 * R(); blob(cx + Math.cos(a) * A * rr, cy + Math.sin(a) * 58 * rr, 8 + R() * 12, 'rgba(210,30,60,0.3)'); }
+  // veins from the corners and the rims in toward the iris (eyeball units: x × A, y × B)
+  const veins = []; for (let k = 0; k < 18; k++) { const a = (k % 2 ? 0 : Math.PI) + (R() - 0.5) * 2.2, pts = []; let x = Math.cos(a) * (0.9 + 0.1 * R()), y = Math.sin(a) * (0.95 + 0.2 * R());
+    for (let j = 0; j < 6; j++) { pts.push([x, y]); x *= 0.84 - 0.04 * R(); y = y * 0.84 + (R() - 0.5) * 0.18; } veins.push({ pts, w: 0.8 + R() * 1.6, br: R() < 0.6 ? 1 + ((R() * 3) | 0) : -1 }); }
+  const fib = []; for (let k = 0; k < 70; k++) fib.push({ a: R() * 6.283, l: R(), d: R() < 0.5 });
+  return { cv, g, tex, mat, sp, au, veins, fib, sc, d: delay, side, up, t: 0, bT: 2.5 + R() * 0.9, px: 0, py: 0.6, sx: 0, sy: 0, sT: 0, snd: 0, x: null };
+}
+// o: how open (0-1), au: the smoke (0-1), (px, py): where it looks (-1..1, down is +), sl: the slit's width (× the iris)
+function stgEyePaint(e, o, au, px, py, sl) { const g = e.g, { W: EW, H: EH, cx, cy, A, B } = EYE; g.clearRect(0, 0, EW, EH);
+  if (au > 0) { g.save(); g.globalAlpha = au; g.translate(cx, cy); g.rotate(Math.sin(e.t * 0.9) * 0.04); g.scale(1 + 0.04 * Math.sin(e.t * 1.7), 1 + 0.06 * Math.cos(e.t * 1.3)); g.drawImage(e.au, -cx, -cy); g.restore(); }
+  if (o > 0.02) { const ub = B * o, P = [[cx - A, cy + 6], [cx - A * 0.5, cy - ub * 1.55], [cx + A * 0.3, cy - ub * 1.45], [cx + A, cy - 8]], Q = [[cx + A * 0.45, cy + ub * 1.2], [cx - A * 0.45, cy + ub * 1.25]];
+    const lid = () => { g.beginPath(); g.moveTo(P[0][0], P[0][1]); g.bezierCurveTo(P[1][0], P[1][1], P[2][0], P[2][1], P[3][0], P[3][1]); g.bezierCurveTo(Q[0][0], Q[0][1], Q[1][0], Q[1][1], P[0][0], P[0][1]); g.closePath(); };
+    g.save(); g.globalAlpha = Math.min(1, au * 1.4); lid(); g.shadowColor = 'rgba(255,30,60,0.95)'; g.shadowBlur = 34 * o; g.fillStyle = '#2a0008'; g.fill(); g.fill(); g.restore();
+    g.save(); lid(); g.clip();
+    { g.save(); g.translate(cx, cy + 4); g.scale(1, 0.55); const sg = g.createRadialGradient(0, 0, 4, 0, 0, A * 1.02); sg.addColorStop(0, '#f2e3bd'); sg.addColorStop(0.42, '#dcbd86'); sg.addColorStop(0.72, '#a2633a'); sg.addColorStop(0.9, '#561c12'); sg.addColorStop(1, '#260806'); g.fillStyle = sg; g.fillRect(-A - 10, -B * 4, 2 * A + 20, B * 8); g.restore(); }
+    g.lineCap = g.lineJoin = 'round';
+    for (const v of e.veins) { g.strokeStyle = 'rgba(150,12,26,0.7)'; g.lineWidth = v.w; g.beginPath(); v.pts.forEach(([x, y], i) => i ? g.lineTo(cx + x * A, cy + y * B) : g.moveTo(cx + x * A, cy + y * B)); g.stroke();
+      if (v.br > 0) { const [x, y] = v.pts[v.br]; g.lineWidth = v.w * 0.6; g.beginPath(); g.moveTo(cx + x * A, cy + y * B); g.lineTo(cx + x * A * 0.86, cy + (y + (y > 0 ? -0.22 : 0.22)) * B); g.stroke(); } }
+    const ri = B * 0.98, ix = cx + px * A * 0.3, iy = cy + py * B * 0.36;
+    { const ig = g.createRadialGradient(ix, iy, 0, ix, iy, ri); ig.addColorStop(0, '#fff4b0'); ig.addColorStop(0.2, '#ffc23a'); ig.addColorStop(0.46, '#ee4e1c'); ig.addColorStop(0.76, '#8a0c1c'); ig.addColorStop(0.93, '#2e020a'); ig.addColorStop(1, '#140004'); g.fillStyle = ig; g.beginPath(); g.arc(ix, iy, ri, 0, 6.283); g.fill(); }
+    for (const f of e.fib) { const c = Math.cos(f.a), s = Math.sin(f.a), r0 = ri * 0.22, r1 = ri * (0.5 + 0.42 * f.l); g.strokeStyle = f.d ? 'rgba(70,0,10,0.42)' : 'rgba(255,214,120,0.3)'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(ix + c * r0, iy + s * r0); g.lineTo(ix + c * r1, iy + s * r1); g.stroke(); }
+    { const pg = g.createRadialGradient(ix, iy, 0, ix, iy, ri * 0.5); pg.addColorStop(0, 'rgba(255,240,170,0.55)'); pg.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = pg; g.fillRect(ix - ri, iy - ri, ri * 2, ri * 2); }
+    g.fillStyle = '#040002'; g.beginPath(); g.ellipse(ix, iy, Math.max(1.5, ri * sl), ri * 0.88, 0, 0, 6.283); g.fill();
+    g.strokeStyle = 'rgba(255,110,40,0.35)'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = 'rgba(255,255,255,0.85)'; g.beginPath(); g.ellipse(ix - ri * 0.38, iy - ri * 0.44, ri * 0.13, ri * 0.08, -0.5, 0, 6.283); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.45)'; g.beginPath(); g.arc(ix + ri * 0.3, iy + ri * 0.22, ri * 0.05, 0, 6.283); g.fill();
+    { const lg = g.createLinearGradient(0, cy - ub * 1.25, 0, cy - ub * 0.05); lg.addColorStop(0, 'rgba(22,0,4,0.9)'); lg.addColorStop(1, 'rgba(22,0,4,0)'); g.fillStyle = lg; g.fillRect(0, 0, EW, EH);
+      const bg = g.createLinearGradient(0, cy + ub * 1.0, 0, cy + ub * 0.55); bg.addColorStop(0, 'rgba(110,14,20,0.55)'); bg.addColorStop(1, 'rgba(110,14,20,0)'); g.fillStyle = bg; g.fillRect(0, 0, EW, EH); }
+    g.fillStyle = 'rgba(150,36,48,0.85)'; g.beginPath(); g.ellipse(cx - A * 0.92, cy + 5, 9, 6 * o + 1, 0.1, 0, 6.283); g.fill();
+    g.restore();
+    // the lids: a dark rim, a fold above, a bag below
+    g.lineCap = 'round';
+    g.strokeStyle = '#14030a'; g.lineWidth = 7; g.beginPath(); g.moveTo(P[0][0], P[0][1]); g.bezierCurveTo(P[1][0], P[1][1], P[2][0], P[2][1], P[3][0], P[3][1]); g.stroke();
+    g.strokeStyle = '#1e060c'; g.lineWidth = 4; g.beginPath(); g.moveTo(P[3][0], P[3][1]); g.bezierCurveTo(Q[0][0], Q[0][1], Q[1][0], Q[1][1], P[0][0], P[0][1]); g.stroke();
+    g.strokeStyle = 'rgba(120,40,56,0.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(P[0][0] + 8, P[0][1] - 6); g.bezierCurveTo(P[1][0], P[1][1] - 7, P[2][0], P[2][1] - 7, P[3][0] - 6, P[3][1] - 6); g.stroke();
+    g.strokeStyle = 'rgba(30,6,14,0.75)'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx - A * 0.8, cy - 4 - 6 * o); g.bezierCurveTo(cx - A * 0.4, cy - ub * 1.55 - 22, cx + A * 0.3, cy - ub * 1.45 - 20, cx + A * 0.92, cy - 18 - 4 * o); g.stroke();
+    g.strokeStyle = 'rgba(30,6,14,0.4)'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - A * 0.6, cy + ub * 0.95 + 12); g.bezierCurveTo(cx - A * 0.2, cy + ub * 1.2 + 16, cx + A * 0.3, cy + ub * 1.15 + 14, cx + A * 0.62, cy + ub * 0.75 + 10); g.stroke();
+  }
+  e.tex.needsUpdate = true; }
+function stgEyeTick(dt) { const me = W.p[ME], C = VS.zk.day.eye, L = RND.eyes || (RND.eyes = []);
+  const on = !!(C && me && W.vs === 'zk' && !W.over && !me.zk && !me.gone && !me.dead && zkLat() && W.phase !== 'night');
+  if (!on) RND.eyeOn = 0; else { if (!RND.eyeOn) { RND.eyeOn = 1; RND.eyeT = frnd(C.first[0], C.first[1]); }
+    if ((RND.eyeT -= dt) <= 0) { RND.eyeT = frnd(C.every[0], C.every[1]); L.push(stgEyeMake(1, 0, 0, 0)); if (Math.random() < C.pair) { L.push(stgEyeMake(0.5, 0.55, -1, -0.6)); L.push(stgEyeMake(0.5, 0.9, 1, -0.4)); }
+      if (thr('eyeTip', 900)) uiMsg('被盯着……白天尸王在地下：你看不到它在哪，它却一直看得见你', '#c87aff'); } }
+  if (!L.length) return;
+  const k = clamp(CAM.zoom / 9, 0.6, 1.8), yaw = CAM.yaw, rx = Math.cos(yaw), ry = -Math.sin(yaw);
+  RND.eyes = L.filter(e => { e.t += dt; let T = e.t - e.d;
+    if ((!on || !me) && T < 4.4) { e.d = e.t - (T < 0.7 ? 5 : 4.4); T = e.t - e.d; } /* the king came up / night fell: it shuts now */
+    if (T > 5.7 || !me) { SCN.remove(e.sp); e.mat.dispose(); e.tex.dispose(); return false; }
+    if (T < 0) return true;
+    const hx = me.rx != null ? me.rx : me.x, hy = me.ry != null ? me.ry : me.y, hz = me.zv != null ? me.zv : me.z, sd = e.side * 3.4 * k, tx = hx + rx * sd, ty = hy + ry * sd, tz = hz + (3.9 + e.up) * k; /* clear of your head, below the top panel */
+    if (e.x == null) { e.x = tx; e.y = ty; e.z = tz; } else { const f = Math.min(1, dt * 1.6); e.x += (tx - e.x) * f; e.y += (ty - e.y) * f; e.z += (tz - e.z) * f; } /* it drifts after you */
+    const w = 4.4 * k * e.sc; e.sp.scale.set(w, w * EYE.H / EYE.W, 1); e.sp.position.set(e.x, e.z, e.y); e.sp.visible = true;
+    const au = Math.min(1, T / 0.7) * Math.max(0, Math.min(1, (5.7 - T) / 0.7)), eo = x => 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2;
+    let o = T < 0.7 ? 0 : T < 1.5 ? eo((T - 0.7) / 0.8) : T < 4.4 ? 1 : T < 5 ? 1 - ((T - 4.4) / 0.6) ** 2 : 0;
+    if (T > e.bT && T < e.bT + 0.26) o *= 1 - 0.95 * Math.sin((T - e.bT) / 0.26 * Math.PI); /* one slow blink */
+    if ((e.sT -= dt) <= 0) { e.sT = frnd(0.5, 1.1); e.sx = frnd(-0.25, 0.25); e.sy = frnd(-0.12, 0.12); } /* small darting looks, always back to you */
+    const a = w2s(e.x, e.y, e.z), b = w2s(hx, hy, hz + 1.2), dx = b[0] - a[0], dy = b[1] - a[1], dl = Math.hypot(dx, dy) || 1, lx = clamp(dx / dl * 0.9 + e.sx, -0.9, 0.9), ly = clamp(dy / dl * 0.8 + e.sy, -0.6, 0.85), fp = Math.min(1, dt * 7);
+    e.px += (lx - e.px) * fp; e.py += (ly - e.py) * fp;
+    const sl = 0.4 - 0.29 * clamp((T - 1.1) / 1.0, 0, 1) + (T > e.bT + 0.26 && T < e.bT + 0.8 ? 0.06 : 0);
+    stgEyePaint(e, o, au, e.px, e.py, sl);
+    if (e.sc === 1 && !e.snd && T > 0.55) { e.snd = 1; sfx('gaze'); }
+    if (T > 4.6 && T < 5.6 && Math.random() < dt * 9 * e.sc) { const s = frnd(-0.4, 0.4) * w; addP({ x: e.x + rx * s, y: e.y + ry * s, z: e.z + frnd(-0.2, 0.2) * w * 0.6, vx: rx * s * 0.3, vy: ry * s * 0.3, vz: frnd(0.1, 0.4), g: -0.05, col: Math.random() < 0.7 ? '#2a0c26' : '#6a1838', s: frnd(0.16, 0.28) * k * e.sc, life: frnd(0.9, 1.3), smoke: 1, floor: -99 }); } /* it breaks up into smoke */
+    return true; }); }
 function stgDraw(dt) {
   if (!SD.zone) stgScene();
   let nz = 0, ne = 0; const vl = typeof VIEW !== 'undefined' && VIEW.L != null ? VIEW.L : 9;
@@ -105,6 +182,7 @@ function stgDraw(dt) {
   SD.zone.count = nz; SD.edge.count = ne; SD.tok.count = nt; SD.mound.count = ntm ? 24 + ntm : nm; if (ntm) for (let k = nm; k < 24; k++) setInst(SD.mound, k, 0, -99, 0, 0, 0.001, 0.001, 0.001, '#000000'); SD.root.count = nr; SD.aura.count = 0; SD.auraR.count = na;
   for (const m of [SD.zone, SD.edge, SD.tok, SD.mound, SD.root, SD.aura, SD.auraR]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
   SD.edge.material.opacity = 0.45 + Math.sin(W.t * 4) * 0.15;
+  stgEyeTick(dt); /* (round 87) */
 }
 /* the events */
 function stgFx(e) {
