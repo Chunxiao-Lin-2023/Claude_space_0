@@ -38,7 +38,7 @@ function methods(prev) {
         { label: '提取页面为新 PDF…', action: () => this.extractPages() },
         { label: '拆分为单页 PDF…', action: () => this.splitAll() },
         { label: '按书签拆分…', disabled: !this.outline || !this.outline.length, action: () => this.splitByBookmarks() },
-        { label: '根据标题自动生成书签…', action: () => this.autoBookmarks() },
+        { label: '智能生成目录（书签）…', action: () => this.smartOutline({ interactive: true }) },
         { label: '页码标签（i, ii, 1, 2…）…', action: () => this.editPageLabels() },
         { label: '批量处理多个 PDF…', action: () => this.batchDialog() },
         head('识别与优化'),
@@ -656,7 +656,7 @@ function methods(prev) {
         if (r.breaks && pg !== pages[pages.length - 1]) children.push(new docx.Paragraph({ children: [new docx.PageBreak()] }));
       }
       const info = this.info || {};
-      const d = new docx.Document({ creator: info.Author || '墨阅编辑器', title: info.Title || basename(this.tab.path), styles: { default: { document: { run: { font: 'Times New Roman', size: body * 2 } } } }, sections: [{ children }] });
+      const d = new docx.Document({ creator: info.Author || '阅', title: info.Title || basename(this.tab.path), styles: { default: { document: { run: { font: 'Times New Roman', size: body * 2 } } } }, sections: [{ children }] });
       const blob = await docx.Packer.toBlob(d);
       await this.ctx.api.writeBinary(p, new Uint8Array(await blob.arrayBuffer()));
       if ((await confirmBox('已导出 Word', p + '\n\n说明：版面按段落、标题、表格、图片重建；复杂排版（双栏、公式）会转为单栏文字。', ['打开', '关闭'])) === 0) this.ctx.api.openPath(p);

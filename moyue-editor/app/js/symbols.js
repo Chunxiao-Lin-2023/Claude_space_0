@@ -1,3 +1,4 @@
+import { numbering } from './pdftoc.js';
 // Document symbols (outline / breadcrumbs / sticky scroll / Ctrl+Shift+O), snippets, and Verilog instantiation
 let K; // monaco.languages.SymbolKind
 
@@ -254,14 +255,19 @@ function cSymbols(text) {
 }
 
 // ---------------------------------------------------------------- misc languages
-function headingSymbols(text, re, levelOf) {
+function headingSymbols(text, re, levelOf, setext) {
   const lines = text.split(/\r?\n/);
   const heads = [];
   let inFence = false;
   lines.forEach((ln, i) => {
-    if (/^```|^~~~/.test(ln)) inFence = !inFence;
+    if (/^\s{0,3}(```|~~~)/.test(ln)) inFence = !inFence;
     if (inFence) return;
-    const m = re.exec(ln); if (m) heads.push({ level: levelOf(m), name: m[m.length - 1].trim(), line: i });
+    const m = re.exec(ln);
+    if (m) heads.push({ level: levelOf(m), name: m[m.length - 1].replace(/\s+#+\s*$/, '').trim(), line: i });
+    else if (setext && i + 1 < lines.length && ln.trim() && !/^\s*([-*+>|]|\d+[.)])\s/.test(ln) && (lines[i - 1] === undefined || !lines[i - 1].trim() || heads.length && heads[heads.length - 1].line === i - 2)) {
+      if (/^=+\s*$/.test(lines[i + 1])) heads.push({ level: 1, name: ln.trim(), line: i });
+      else if (/^-{2,}\s*$/.test(lines[i + 1])) heads.push({ level: 2, name: ln.trim(), line: i });
+    }
   });
   const out = heads.map((hd, k) => {
     let end = lines.length - 1;
@@ -276,6 +282,39 @@ function matlabSymbols(text) {
   return nest(lines.flatMap((ln, i) => { const m = /^\s*function\s+(?:\[?[\w,\s]*\]?\s*=\s*)?([A-Za-z_]\w*)/.exec(ln); return m ? [sym(m[1], 'function', K.Function, i + 1, ln.indexOf(m[1]) + 1, i + 1, 1)] : []; }));
 }
 
+// plain text (notes, novels, exported reports): chapter / numbered / short stand-alone title lines
+function textSymbols(text) {
+  if (text.length > 4e6) return [];
+  const lines = text.split(/\r?\n/);
+  const heads = [];
+  const blank = (i) => i < 0 || i >= lines.length || !lines[i].trim();
+  lines.forEach((ln, i) => {
+    const t = ln.trim();
+    if (!t || t.length > 60) return;
+    const nb = numbering(t);
+    const special = /^(摘\s*要|前\s*言|序\s*言?|引\s*言|绪\s*论|结\s*论|总\s*结|附\s*录|参考文献|致\s*谢|abstract|introduction|conclusions?|references|appendix|preface|summary|epilogue|prologue|尾声|楔子)$/i.test(t);
+    const underline = i + 1 < lines.length && /^\s*(={3,}|-{3,}|\*{3,})\s*$/.test(lines[i + 1]) && t.length <= 50;
+    const sentence = /[。！？；;，,!?]$|[^.]\.$/.test(t) && !nb;
+    let level = 0;
+    if (nb && (nb.kind === 'chapter' || nb.kind === 'cn' || nb.kind === 'cn-part' || nb.kind === 'part' || nb.kind === 'appendix')) level = Math.max(1, nb.depth);
+    else if (nb && (blank(i - 1) || blank(i + 1)) && !sentence && t.length <= 40 && !/^\d+[.)]\s+\S.{25,}/.test(t)) level = Math.min(4, nb.depth + (nb.kind === 'cn-list' || nb.kind === 'roman' ? 0 : 0));
+    else if (special && blank(i + 1)) level = 1;
+    else if (underline) level = /^=/.test(lines[i + 1].trim()) ? 1 : 2;
+    else if (/^[A-Z0-9][A-Z0-9 ,:&'’\-–—]{3,}$/.test(t) && /[A-Z]{3}/.test(t) && blank(i - 1) && blank(i + 1)) level = 1;
+    if (level) heads.push({ level, name: t, line: i });
+  });
+  if (heads.length < 2) return [];
+  // shift so the top level is 1
+  const min = Math.min(...heads.map(h => h.level));
+  const out = heads.map((hd, k) => {
+    let end = lines.length - 1;
+    for (let j = k + 1; j < heads.length; j++) if (heads[j].level <= hd.level) { end = heads[j].line - 1; break; }
+    return sym(hd.name, '', K.String, hd.line + 1, 1, end + 1, (lines[end] || '').length + 1, lines[hd.line].length);
+  });
+  void min;
+  return nest(out);
+}
+
 export function computeSymbols(langId, text) {
   switch (langId) {
     case 'verilog': case 'systemverilog': return verilogSymbols(text);
@@ -284,7 +323,8 @@ export function computeSymbols(langId, text) {
     case 'c': case 'cpp': return cSymbols(text);
     case 'tcl': return tclSymbols(text);
     case 'matlab': return matlabSymbols(text);
-    case 'markdown': return headingSymbols(text, /^(#{1,6})\s+(.+)$/, (m) => m[1].length);
+    case 'markdown': return headingSymbols(text, /^ {0,3}(#{1,6})\s+(.+)$/, (m) => m[1].length, true);
+    case 'plaintext': return textSymbols(text);
     case 'latex': return headingSymbols(text, /^\s*\\(part|chapter|section|subsection|subsubsection|paragraph)\*?\{(.+?)\}/, (m) => ['part', 'chapter', 'section', 'subsection', 'subsubsection', 'paragraph'].indexOf(m[1]));
     default: return null;
   }
@@ -345,9 +385,9 @@ SNIP.systemverilog.push(...SNIP.verilog.filter(([k]) => !['always_comb'].include
 
 export function registerLanguageFeatures(monaco) {
   K = monaco.languages.SymbolKind;
-  const langs = ['verilog', 'systemverilog', 'vhdl', 'python', 'c', 'cpp', 'tcl', 'matlab', 'markdown', 'latex'];
+  const langs = ['verilog', 'systemverilog', 'vhdl', 'python', 'c', 'cpp', 'tcl', 'matlab', 'markdown', 'latex', 'plaintext'];
   for (const lang of langs) {
-    monaco.languages.registerDocumentSymbolProvider(lang, { displayName: '墨阅大纲', provideDocumentSymbols: (model) => symbolsForModel(model) });
+    monaco.languages.registerDocumentSymbolProvider(lang, { displayName: '阅·大纲', provideDocumentSymbols: (model) => symbolsForModel(model) });
   }
   for (const lang of Object.keys(SNIP)) {
     monaco.languages.registerCompletionItemProvider(lang, {

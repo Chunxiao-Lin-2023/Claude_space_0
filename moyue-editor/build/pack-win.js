@@ -98,7 +98,7 @@ function makeInstaller(dir) {
     asar: { unpackDir: '{lib,node_modules/harfbuzzjs,node_modules/mupdf,node_modules/@neslinesli93,node_modules/pdf-lib,node_modules/@pdf-lib,node_modules/pako,node_modules/tslib,node_modules/@signpdf,node_modules/node-forge}' },
     icon: path.join(__dirname, 'icon.ico'),
     appCopyright: 'Chunxiao Lin',
-    win32metadata: { CompanyName: 'Moyue', FileDescription: '墨阅编辑器', ProductName: '墨阅编辑器', InternalName: 'MoyueEditor' },
+    win32metadata: { CompanyName: 'Moyue', FileDescription: '阅', ProductName: '阅', InternalName: 'MoyueEditor' },
     ignore: shouldIgnore,
   });
   for (const dir of out) {

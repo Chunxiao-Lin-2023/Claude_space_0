@@ -1,7 +1,7 @@
 {
   "name": "moyue-editor",
-  "version": "1.1.1",
-  "description": "墨阅编辑器 — PDF 阅读编辑与代码文本编辑器",
+  "version": "1.2.0",
+  "description": "阅 — PDF 阅读编辑与代码文本编辑器",
   "main": "main.js",
   "scripts": {
     "start": "electron .",

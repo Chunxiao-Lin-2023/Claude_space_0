@@ -11,16 +11,17 @@ export async function readOutline(pdfDoc) {
   const resolve = async (dest) => {
     try {
       if (typeof dest === 'string') dest = await pdfDoc.getDestination(dest);
-      if (!Array.isArray(dest)) return null;
+      if (!Array.isArray(dest)) return {};
       const ref = dest[0];
-      if (ref && typeof ref === 'object') return await pdfDoc.getPageIndex(ref);
-      if (Number.isInteger(ref)) return ref;
+      const top = dest[1] && dest[1].name === 'XYZ' && typeof dest[3] === 'number' ? dest[3] : dest[1] && /^FitB?H$/.test(dest[1].name) && typeof dest[2] === 'number' ? dest[2] : null;
+      if (ref && typeof ref === 'object') return { page: await pdfDoc.getPageIndex(ref), top };
+      if (Number.isInteger(ref)) return { page: ref, top };
     } catch { /* broken dest */ }
-    return null;
+    return {};
   };
   const walk = async (items) => {
     const out = [];
-    for (const it of items) out.push({ title: it.title || '', page: it.dest ? await resolve(it.dest) : null, url: it.url || null, bold: it.bold, italic: it.italic, open: !!(it.count && it.count > 0), children: await walk(it.items || []) });
+    for (const it of items) { const d = it.dest ? await resolve(it.dest) : {}; out.push({ title: it.title || '', page: d.page ?? null, top: d.top ?? null, url: it.url || null, bold: it.bold, italic: it.italic, open: !!(it.count && it.count > 0), children: await walk(it.items || []) }); }
     return out;
   };
   return walk(raw);
@@ -46,7 +47,7 @@ export function writeOutline(doc, items) {
       d.set(PDFName.of('Parent'), parentRef);
       if (i > 0) d.set(PDFName.of('Prev'), refs[i - 1]);
       if (i < list.length - 1) d.set(PDFName.of('Next'), refs[i + 1]);
-      if (it.page != null && pages[it.page]) d.set(PDFName.of('Dest'), ctx.obj([pages[it.page].ref, PDFName.of('XYZ'), PDFNull, PDFNull, PDFNull]));
+      if (it.page != null && pages[it.page]) d.set(PDFName.of('Dest'), ctx.obj([pages[it.page].ref, PDFName.of('XYZ'), PDFNull, it.top != null ? PDFNumber.of(Math.round(it.top)) : PDFNull, PDFNull]));
       else if (it.url) d.set(PDFName.of('A'), ctx.obj({ S: 'URI', URI: L.PDFString.of(it.url) }));
       if (it.bold || it.italic) d.set(PDFName.of('F'), PDFNumber.of((it.italic ? 1 : 0) | (it.bold ? 2 : 0)));
       if (kids.length) {
@@ -241,7 +242,7 @@ export async function makePdfA(doc, iccBytes) {
   const ctx = doc.context;
   const now = new Date();
   const iso = now.toISOString().replace(/\.\d+Z$/, 'Z');
-  const title = doc.getTitle() || '', author = doc.getAuthor() || '', producer = doc.getProducer() || '墨阅编辑器';
+  const title = doc.getTitle() || '', author = doc.getAuthor() || '', producer = doc.getProducer() || '阅';
   const esc = (s) => String(s).replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
   const xmp = `<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
@@ -249,7 +250,7 @@ export async function makePdfA(doc, iccBytes) {
 <rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:format>application/pdf</dc:format>
 <dc:title><rdf:Alt><rdf:li xml:lang="x-default">${esc(title)}</rdf:li></rdf:Alt></dc:title>
 <dc:creator><rdf:Seq><rdf:li>${esc(author)}</rdf:li></rdf:Seq></dc:creator></rdf:Description>
-<rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/"><xmp:CreateDate>${iso}</xmp:CreateDate><xmp:ModifyDate>${iso}</xmp:ModifyDate><xmp:MetadataDate>${iso}</xmp:MetadataDate><xmp:CreatorTool>墨阅编辑器</xmp:CreatorTool></rdf:Description>
+<rdf:Description rdf:about="" xmlns:xmp="http://ns.adobe.com/xap/1.0/"><xmp:CreateDate>${iso}</xmp:CreateDate><xmp:ModifyDate>${iso}</xmp:ModifyDate><xmp:MetadataDate>${iso}</xmp:MetadataDate><xmp:CreatorTool>阅</xmp:CreatorTool></rdf:Description>
 <rdf:Description rdf:about="" xmlns:pdf="http://ns.adobe.com/pdf/1.3/"><pdf:Producer>${esc(producer)}</pdf:Producer></rdf:Description>
 </rdf:RDF></x:xmpmeta>
 <?xpacket end="w"?>`;

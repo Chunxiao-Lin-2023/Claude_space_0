@@ -4,6 +4,7 @@
 // scrollbar marks, colour-preserving night mode.
 import { h, toast, prompt, confirmBox, form, contextMenu, basename, debounce, escapeHtml } from './util.js';
 import * as T from './pdftext.js';
+import { smartToc, flatten as flattenToc } from './pdftoc.js';
 
 let S; // shared helpers from pdfview.js
 const tcCache = new WeakMap(); // pdfDoc → Map(pageIndex → textContent)
@@ -11,7 +12,7 @@ const tcCache = new WeakMap(); // pdfDoc → Map(pageIndex → textContent)
 export function installRead(PdfView, shared) {
   S = shared;
   const P = PdfView.prototype;
-  const orig = { setSide: P.setSide, makeViewer: P.makeViewer, viewMenu: P.viewMenu, runSearch: P.runSearch, onKey: P.onKey, gotoResult: P.gotoResult, setColorMode: P.setColorMode, markThumb: P.markThumb, thumbClick: P.thumbClick };
+  const orig = { setSide: P.setSide, makeViewer: P.makeViewer, viewMenu: P.viewMenu, runSearch: P.runSearch, onKey: P.onKey, gotoResult: P.gotoResult, setColorMode: P.setColorMode, markThumb: P.markThumb, thumbClick: P.thumbClick, renderOutline: P.renderOutline, loadOutline: P.loadOutline };
   Object.assign(P, methods);
   P._orig = Object.assign(P._orig || {}, orig);
   PdfView.hooks.ui.push(function () { this.initReadUi(); });
@@ -36,7 +37,37 @@ const methods = {
     const tabs = this.side.querySelector('.side-tabs');
     tabs.innerHTML = '';
     const TABS = [['thumbs', '▦', '缩略图'], ['outline', '☰', '书签'], ['search', '⌕', '搜索'], ['annots', '✎', '批注列表'], ['attach', '📎', '附件'], ['layers', '◫', '图层'], ['history', '↺', '编辑历史'], ['diff', '⇄', '比较结果']];
-    for (const [id, icon, title] of TABS) tabs.append(h('button', { class: 'side-tab icon' + (id === this.sideMode ? ' on' : ''), 'data-id': id, title, onclick: () => this.setSide(id) }, icon));
+    for (const [id, icon, title] of TABS) tabs.append(h('button', { class: 'side-tab icon' + (id === this.sideMode ? ' on' : ''), 'data-id': id, title: title + '（再次点击隐藏侧栏）',
+      onclick: () => (id === this.sideMode && !this.el.classList.contains('no-side') ? this.toggleSide(false) : this.setSide(id)) }, icon));
+    tabs.append(h('button', { class: 'side-tab icon side-collapse', title: '隐藏侧栏（工具栏 ☰ 或左边缘可再打开）', onclick: () => this.toggleSide(false) }, '«'));
+    // resizable side panel; drag to the far left hides it, a thin edge handle brings it back
+    const sw = Number(localStorage.getItem('moyue.pdf.sideW')) || 0;
+    if (sw >= 140) this.el.style.setProperty('--side-w', sw + 'px');
+    this.sideGrip = h('div', { class: 'pdf-side-grip', title: '拖动调整宽度；拖到最窄即隐藏；双击 显示/隐藏' });
+    this.side.after(this.sideGrip);
+    this.sideGrip.addEventListener('dblclick', () => this.toggleSide());
+    this.sideGrip.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      const x0 = this.side.parentNode.getBoundingClientRect().left, wasOpen = !this.el.classList.contains('no-side');
+      let moved = false;
+      document.body.classList.add('col-resizing');
+      const move = (ev) => {
+        if (Math.abs(ev.clientX - e.clientX) > 3) moved = true;
+        if (!moved) return;
+        const w = ev.clientX - x0;
+        if (w < 100) { if (!this.el.classList.contains('no-side')) this.toggleSide(false); return; }
+        if (this.el.classList.contains('no-side')) this.toggleSide(true);
+        const v = Math.max(140, Math.min(600, w));
+        this.el.style.setProperty('--side-w', v + 'px'); localStorage.setItem('moyue.pdf.sideW', v);
+      };
+      const up = () => {
+        document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up);
+        document.body.classList.remove('col-resizing');
+        if (!moved && !wasOpen) this.toggleSide(true);
+      };
+      document.addEventListener('mousemove', move); document.addEventListener('mouseup', up);
+    });
     tabs.querySelector('[data-id=diff]').style.display = 'none';
     // grid view + thumbnail size controls on top of the thumbnails
     this.thumbBar = h('div', { class: 'ol-toolbar thumb-bar' },
@@ -72,6 +103,12 @@ const methods = {
     this.el.addEventListener('keydown', (e) => this.onReadKey(e), true);
     this.setSide(this.sideMode || 'thumbs');
     document.addEventListener('fullscreenchange', this._fsHandler = () => { if (!document.fullscreenElement && this.presenting) this.exitPresentation(); });
+  },
+  toggleSide(show) {
+    const open = typeof show === 'boolean' ? show : this.el.classList.contains('no-side');
+    if (open) return this.setSide(this.sideMode || 'thumbs');
+    this.el.classList.add('no-side');
+    if (this.el.classList.contains('grid-view')) this.toggleGrid(false);
   },
   setSide(id) {
     if (id === 'history' && this.renderHistory) this.renderHistory();
@@ -179,6 +216,7 @@ const methods = {
     if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"],[contenteditable="plaintext-only"]')) return;
     if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); e.stopPropagation(); this.navGo(e.key === 'ArrowLeft' ? -1 : 1); return; }
     if (e.key === 'F5') { e.preventDefault(); this.startPresentation(); return; }
+    if (e.key === 'F4' && !this.presenting) { e.preventDefault(); e.stopPropagation(); this.toggleSide(); return; }
     if (this.presenting) {
       if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); this.viewer.nextPage(); }
       else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); this.viewer.previousPage(); }
@@ -271,23 +309,136 @@ const methods = {
     e.stopImmediatePropagation(); // pdf.js' own copy handler would overwrite our cleaned text
   },
 
-  // ================================================================== automatic bookmarks from headings
-  async autoBookmarks() {
-    toast('正在分析标题…');
-    const pages = [];
-    for (let i = 0; i < this.pdfDoc.numPages; i++) {
-      const page = await this.pdfDoc.getPage(i + 1);
-      pages.push({ page: i, width: page.view[2], lines: await this.pageLines(i) });
+  // ================================================================== smart table of contents
+  // glyph data (text, boxes, sizes, fonts with bold/italic flags) for every page, fetched from the engine in batches
+  async tocGlyphs(onProgress) {
+    const key = await this.ensureEngineDoc();
+    const doc = this.pdfDoc, n = doc.numPages, out = [];
+    for (let s = 0; s < n; s += 12) {
+      const pages = Array.from({ length: Math.min(12, n - s) }, (_, k) => s + k);
+      const { pages: got } = await this.ctx.api.pdfEngine('chars', { key, pages });
+      for (const pg of got) { pg.view = (await doc.getPage(pg.page + 1)).view; out.push(pg); }
+      if (doc !== this.pdfDoc) return null;
+      onProgress && onProgress(Math.min(n, s + 12), n);
     }
-    const { items, count } = T.detectHeadings(pages);
-    if (!count) return toast('没有识别出标题（可手动添加书签）', 'warn');
-    const preview = (list, d = 0) => list.map(it => '　'.repeat(d) + it.title + `  (p${it.page + 1})` + '\n' + preview(it.children || [], d + 1)).join('');
-    const r = await confirmBox(`识别出 ${count} 个标题`, preview(items).slice(0, 2500), this.outline && this.outline.length ? ['替换现有书签', '追加到现有书签后', '取消'] : ['生成书签', '取消']);
-    const n = this.outline && this.outline.length ? 3 : 2;
-    if (r === n - 1) return;
-    this.editOutline(() => { if (r === 1 && n === 3) this.outline.push(...items); else this.outline = items; });
+    return out;
+  },
+  async computeSmartToc(onProgress) {
+    const ver = this.docVersion, doc = this.pdfDoc;
+    try {
+      const glyphs = await this.tocGlyphs(onProgress);
+      if (!glyphs || doc !== this.pdfDoc || ver !== this.docVersion) return null;
+      return smartToc(glyphs);
+    } catch (e) {
+      console.warn('smart toc via engine failed, falling back to text content', e);
+      const pages = [];
+      for (let i = 0; i < doc.numPages; i++) { const page = await doc.getPage(i + 1); pages.push({ page: i, width: page.view[2], lines: await this.pageLines(i) }); }
+      const { items, count } = T.detectHeadings(pages);
+      return { source: 'basic', tree: items, count, items: [] };
+    }
+  },
+  tocSourceText(r) {
+    if (!r) return '';
+    if (r.source === 'toc') return `根据文档里的目录页识别（第 ${r.tocPages.map(x => x + 1).join('、')} 页${r.offset ? `，页码偏移 ${r.offset > 0 ? '+' : ''}${r.offset}` : ''}）`;
+    if (r.source === 'style') return '根据标题的字号、粗细、编号和位置识别';
+    return '根据标题编号和字号识别';
+  },
+  // interactive: from the toolbar / menu → becomes editable bookmarks; auto: shown as a preview when the PDF has no bookmarks
+  async smartOutline({ interactive = false, auto = false } = {}) {
+    if (this.tocBusy) return;
+    const doc = this.pdfDoc;
+    if (auto && doc.numPages > 600) return;
+    this.tocBusy = true;
+    if (auto) { this.autoToc = { pending: true }; if (this.sideMode === 'outline') this.renderOutline(); }
+    let r;
+    try {
+      r = await this.computeSmartToc((k, n) => {
+        const el = this.outlineBox.querySelector('.toc-progress');
+        if (el) el.textContent = `正在识别目录… ${k}/${n} 页`;
+        else if (interactive && n > 40 && k % 48 === 0) toast(`正在识别目录… ${k}/${n} 页`);
+      });
+    } finally { this.tocBusy = false; }
+    if (doc !== this.pdfDoc) return;
+    if (!r || !r.count) {
+      this.autoToc = { none: true };
+      if (this.sideMode === 'outline' || interactive) this.renderOutline();
+      if (interactive) toast('没有识别出标题（扫描件请先做 OCR，或在“书签”面板手动添加）', 'warn');
+      return;
+    }
+    if (auto) { this.autoToc = { result: r }; this.renderOutline(); return; }
+    if (!interactive) return r;
+    if (this.encrypted) { this.autoToc = { result: r }; this.setSide('outline'); this.renderOutline(); toast('加密 PDF 不能写入书签，目录仅在此显示', 'warn'); return; }
+    let mode = 0;
+    if (this.outline && this.outline.length) {
+      const preview = flattenToc(r.tree).map(it => '　'.repeat(it.level - 1) + it.title + `  (p${it.page + 1})`).join('\n');
+      mode = await confirmBox(`识别出 ${r.count} 个标题`, this.tocSourceText(r) + '\n\n' + preview.slice(0, 2500), ['替换现有书签', '追加到现有书签后', '取消']);
+      if (mode === 2 || mode < 0) return;
+    }
+    this.applyToc(r, mode === 1);
+  },
+  applyToc(r, append) {
+    const strip = (list) => list.map(it => ({ title: it.title, page: it.page, top: it.top ?? null, open: it.open, children: strip(it.children || []) }));
+    const tree = strip(r.tree);
+    this.editOutline(() => { if (append) this.outline.push(...tree); else this.outline = tree; });
+    this.autoToc = null;
     this.setSide('outline');
-    toast(`已生成 ${count} 个书签，可在“书签”面板继续调整，保存后写入文件`, 'ok');
+    toast(`已生成 ${r.count} 项目录：${this.tocSourceText(r)}。可在“书签”面板拖改层级，保存后写入文件`, 'ok');
+  },
+  autoBookmarks() { return this.smartOutline({ interactive: true }); },
+  // jump to a bookmark: exact heading position when known
+  gotoOutline(it) {
+    if (it.page == null) { if (it.url) this.ctx.api.openExternal(it.url); return; }
+    this.pushNav && this.pushNav();
+    if (it.top != null) this.viewer.scrollPageIntoView({ pageNumber: it.page + 1, destArray: [null, { name: 'XYZ' }, null, it.top, null] });
+    else this.viewer.currentPageNumber = it.page + 1;
+  },
+  outlineText(list = this.outline, d = 0) {
+    return list.map(it => '    '.repeat(d) + it.title + (it.page != null ? '\t' + (it.page + 1) : '') + '\n' + this.outlineText(it.children || [], d + 1)).join('');
+  },
+  async loadOutline() {
+    await this._orig.loadOutline.call(this);
+    this.autoToc = null;
+    // no bookmarks: recognise a table of contents in the background and show it in the panel
+    if (!this.outline.length && this.pdfDoc.numPages >= 2) {
+      const doc = this.pdfDoc;
+      setTimeout(() => { if (doc === this.pdfDoc && !this.outline.length && !this.autoToc) this.smartOutline({ auto: true }).catch(e => console.warn('auto toc', e)); }, 1200);
+    }
+  },
+  renderOutline() {
+    this._orig.renderOutline.call(this);
+    const box = this.outlineBox, bar = box.querySelector('.ol-toolbar');
+    if (bar) {
+      bar.insertBefore(h('button', { class: 'tbtn small toc-smart', title: '智能识别目录：优先解析文档自带的目录页，否则按标题字号 / 粗体 / 编号识别 (Ctrl+Alt+T)', onclick: () => this.smartOutline({ interactive: true }) }, '✨ 智能目录'), bar.firstChild);
+      if (this.outline.length) bar.append(h('button', { class: 'tbtn small', title: '复制目录（缩进 + 页码），可粘贴到 Word / 邮件', onclick: () => navigator.clipboard.writeText(this.outlineText()).then(() => toast('目录已复制', 'ok')) }, '复制'));
+    }
+    if (this.outline.length || !this.autoToc) return;
+    const msg = box.querySelector('.muted.pad');
+    const a = this.autoToc;
+    let panel;
+    if (a.pending) panel = h('div', { class: 'muted pad toc-progress' }, '正在识别目录…');
+    else if (a.none) panel = h('div', { class: 'muted pad' }, '此文档没有书签，也没有识别出标题。可点“添加”在当前页手动创建。');
+    else {
+      const r = a.result;
+      panel = h('div', { class: 'auto-toc' },
+        h('div', { class: 'auto-toc-head' },
+          h('div', { class: 'auto-toc-title' }, `自动识别的目录 · ${r.count} 项`),
+          h('div', { class: 'auto-toc-src muted' }, this.tocSourceText(r) + '。尚未写入文件。'),
+          h('div', { class: 'auto-toc-btns' },
+            this.encrypted ? null : h('button', { class: 'btn small primary', title: '变成可编辑的书签，保存时写入 PDF', onclick: () => this.applyToc(r, false) }, '保存为书签'),
+            h('button', { class: 'btn small', onclick: () => navigator.clipboard.writeText(flattenToc(r.tree).map(it => '    '.repeat(it.level - 1) + it.title + '\t' + (it.page + 1)).join('\n')).then(() => toast('目录已复制', 'ok')) }, '复制'),
+            h('button', { class: 'btn small', title: '重新识别', onclick: () => { this.autoToc = null; this.smartOutline({ auto: true }); } }, '重新识别'))));
+      const build = (items, depth) => {
+        const g = h('div', { class: 'ol-group' });
+        for (const it of items) {
+          g.append(h('div', { class: 'ol-item auto', style: { paddingLeft: (6 + depth * 14) + 'px' }, title: `${it.title} · 第 ${it.page + 1} 页`, onclick: () => this.gotoOutline(it) },
+            h('span', { class: 'ol-twisty' }, ''), h('span', { class: 'ol-title', style: { fontWeight: depth === 0 ? '600' : '' } }, it.title), h('span', { class: 'ol-page' }, String(it.page + 1))));
+          if (it.children && it.children.length) g.append(build(it.children, depth + 1));
+        }
+        return g;
+      };
+      panel.append(build(r.tree, 0));
+    }
+    if (msg) msg.replaceWith(panel); else box.append(panel);
   },
 
   // ================================================================== link / citation / figure preview

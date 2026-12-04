@@ -1,4 +1,4 @@
-; 墨阅编辑器 Windows installer (NSIS 3, Unicode)
+; 阅 Windows installer (NSIS 3, Unicode)
 ;  • choose the install folder (default: Program Files\MoyueEditor); a previous install location is remembered
 ;  • components: program, Start menu shortcut, desktop shortcut, Explorer "Open with" / right-click entries
 ;  • silent in-place update used by the in-app updater:  Setup.exe /S /UPDATE /D=<folder>
@@ -13,8 +13,9 @@ SetCompressorDictSize 64
 !ifndef VERSION
   !define VERSION "1.0.0"
 !endif
-!define APPNAME "墨阅编辑器"
-!define APPNAME_EN "Moyue Editor"
+!define APPNAME "阅"
+!define APPNAME_EN "Yue"
+!define OLDNAME "墨阅编辑器"   ; name used up to 1.1.x — its shortcuts are replaced on upgrade
 !define EXE "MoyueEditor.exe"
 !define UNINST "Uninstall MoyueEditor.exe"
 !define REGKEY "Software\MoyueEditor"
@@ -151,6 +152,15 @@ Section "!${APPNAME}（必需）" SecMain
   WriteRegStr HKLM "${REGKEY}" "InstallDir" "$INSTDIR"
   WriteRegStr HKLM "${REGKEY}" "Version" "${VERSION}"
   WriteRegStr HKLM "${UNKEY}" "DisplayName" "${APPNAME} (${APPNAME_EN})"
+  ; renamed from 墨阅编辑器: move existing shortcuts to the new name
+  ${If} ${FileExists} "$SMPROGRAMS\${OLDNAME}.lnk"
+    Delete "$SMPROGRAMS\${OLDNAME}.lnk"
+    CreateShortcut "$SMPROGRAMS\${APPNAME}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0
+  ${EndIf}
+  ${If} ${FileExists} "$DESKTOP\${OLDNAME}.lnk"
+    Delete "$DESKTOP\${OLDNAME}.lnk"
+    CreateShortcut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0
+  ${EndIf}
   WriteRegStr HKLM "${UNKEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKLM "${UNKEY}" "Publisher" "Chunxiao Lin"
   WriteRegStr HKLM "${UNKEY}" "DisplayIcon" "$INSTDIR\${EXE},0"
@@ -175,14 +185,14 @@ Section "桌面快捷方式" SecDesktop
   CreateShortcut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0
 SectionEnd
 
-Section "右键菜单“用墨阅编辑器打开”和“打开方式”" SecShell
-  WriteRegStr HKLM "Software\Classes\*\shell\MoyueEditor" "" "用墨阅编辑器打开"
+Section "右键菜单“用“阅”打开”和“打开方式”" SecShell
+  WriteRegStr HKLM "Software\Classes\*\shell\MoyueEditor" "" "用“阅”打开"
   WriteRegStr HKLM "Software\Classes\*\shell\MoyueEditor" "Icon" '"$INSTDIR\${EXE}",0'
   WriteRegStr HKLM "Software\Classes\*\shell\MoyueEditor\command" "" '"$INSTDIR\${EXE}" "%1"'
-  WriteRegStr HKLM "Software\Classes\Directory\shell\MoyueEditor" "" "用墨阅编辑器打开文件夹"
+  WriteRegStr HKLM "Software\Classes\Directory\shell\MoyueEditor" "" "用“阅”打开文件夹"
   WriteRegStr HKLM "Software\Classes\Directory\shell\MoyueEditor" "Icon" '"$INSTDIR\${EXE}",0'
   WriteRegStr HKLM "Software\Classes\Directory\shell\MoyueEditor\command" "" '"$INSTDIR\${EXE}" "%1"'
-  WriteRegStr HKLM "Software\Classes\${PROGID}" "" "墨阅编辑器文档"
+  WriteRegStr HKLM "Software\Classes\${PROGID}" "" "“阅”文档"
   WriteRegStr HKLM "Software\Classes\${PROGID}\DefaultIcon" "" '"$INSTDIR\${EXE}",0'
   WriteRegStr HKLM "Software\Classes\${PROGID}\shell\open\command" "" '"$INSTDIR\${EXE}" "%1"'
   WriteRegStr HKLM "Software\Classes\Applications\${EXE}" "FriendlyAppName" "${APPNAME}"
@@ -234,7 +244,7 @@ SectionEnd
   !insertmacro MUI_DESCRIPTION_TEXT ${SecMain} "程序文件。用户设置、最近文件和未保存内容的恢复数据保存在 %APPDATA%\MoyueEditor，更新时不会改动。"
   !insertmacro MUI_DESCRIPTION_TEXT ${SecStart} "在开始菜单中添加快捷方式。"
   !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "在桌面添加快捷方式。"
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecShell} "任意文件右键出现“用墨阅编辑器打开”；PDF、代码、Markdown 等文件的“打开方式”中出现墨阅编辑器（勾选“始终使用此应用”即可设为默认程序）。"
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecShell} "任意文件右键出现“用“阅”打开”；PDF、代码、Markdown 等文件的“打开方式”中出现阅（勾选“始终使用此应用”即可设为默认程序）。"
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 ; ------------------------------------------------------------------ uninstall

@@ -132,7 +132,7 @@ export class PdfView {
 
     this.toolbar = h('div', { class: 'pdf-toolbar' },
       h('div', { class: 'tgroup' },
-        tb('☰', '侧边栏：缩略图 / 目录 / 搜索', () => this.el.classList.toggle('no-side')),
+        tb('☰', '侧边栏：缩略图 / 目录 / 搜索 (F4)', () => (this.toggleSide ? this.toggleSide() : this.el.classList.toggle('no-side'))),
         tb('‹', '上一页', () => this.viewer.previousPage()), this.pageInput, this.pageCount, tb('›', '下一页', () => this.viewer.nextPage())),
       h('div', { class: 'tgroup' },
         tb('−', '缩小 (Ctrl+-)', () => this.zoom(-1)), this.scaleSel, tb('+', '放大 (Ctrl+=)', () => this.zoom(1)),
@@ -518,14 +518,14 @@ export class PdfView {
           h('span', { class: 'ol-twisty', onclick: (e) => { e.stopPropagation(); if (kids) { kids.style.display = kids.style.display === 'none' ? '' : 'none'; row.classList.toggle('open'); } } }, kids ? '›' : ''),
           h('span', { class: 'ol-title', style: { fontWeight: it.bold ? '600' : '', fontStyle: it.italic ? 'italic' : '' } }, it.title),
           it.page != null ? h('span', { class: 'ol-page' }, String(it.page + 1)) : null);
-        row.addEventListener('click', () => { if (it.page != null) this.viewer.currentPageNumber = it.page + 1; else if (it.url) this.ctx.api.openExternal(it.url); });
+        row.addEventListener('click', () => { if (this.gotoOutline) return this.gotoOutline(it); if (it.page != null) this.viewer.currentPageNumber = it.page + 1; else if (it.url) this.ctx.api.openExternal(it.url); });
         row.addEventListener('dblclick', () => this.renameBookmark(it));
         row.addEventListener('contextmenu', (e) => {
           e.preventDefault();
           const list = parent ? parent.children : this.outline;
           contextMenu(e.clientX, e.clientY, [
             { label: '重命名…', action: () => this.renameBookmark(it) },
-            { label: '设为当前页', action: () => this.editOutline(() => { it.page = this.viewer.currentPageNumber - 1; }) },
+            { label: '设为当前页', action: () => this.editOutline(() => { it.page = this.viewer.currentPageNumber - 1; it.top = null; }) },
             { label: '在其下添加子书签（当前页）', action: () => this.addBookmark(it) },
             { label: '上移', disabled: idx === 0, action: () => this.editOutline(() => { list.splice(idx - 1, 0, list.splice(idx, 1)[0]); }) },
             { label: '下移', disabled: idx === list.length - 1, action: () => this.editOutline(() => { list.splice(idx + 1, 0, list.splice(idx, 1)[0]); }) },

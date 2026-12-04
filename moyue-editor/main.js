@@ -1,5 +1,5 @@
 'use strict';
-// 墨阅编辑器 Moyue Editor — Electron main process
+// 阅 (Yue) — Electron main process
 const { app, BrowserWindow, Menu, ipcMain, dialog, shell, protocol, nativeTheme } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -31,7 +31,7 @@ function pdfEngine(op, args) {
   return new Promise((resolve, reject) => { enginePending.set(id, { resolve, reject }); engine.postMessage({ id, op, args }); });
 }
 
-const APP_NAME = '墨阅编辑器';
+const APP_NAME = '阅';
 const ROOT = __dirname;
 
 protocol.registerSchemesAsPrivileged([
@@ -93,14 +93,14 @@ async function shellIntegration(register) {
   const C = 'HKEY_CURRENT_USER\\Software\\Classes';
   const L = ['Windows Registry Editor Version 5.00', ''];
   if (register) {
-    L.push(`[${C}\\*\\shell\\MoyueEditor]`, '@="用墨阅编辑器打开"', `"Icon"="${icon}"`, '');
+    L.push(`[${C}\\*\\shell\\MoyueEditor]`, '@="用“阅”打开"', `"Icon"="${icon}"`, '');
     L.push(`[${C}\\*\\shell\\MoyueEditor\\command]`, `@="${cmdLine}"`, '');
-    L.push(`[${C}\\Directory\\shell\\MoyueEditor]`, '@="用墨阅编辑器打开文件夹"', `"Icon"="${icon}"`, '');
+    L.push(`[${C}\\Directory\\shell\\MoyueEditor]`, '@="用“阅”打开文件夹"', `"Icon"="${icon}"`, '');
     L.push(`[${C}\\Directory\\shell\\MoyueEditor\\command]`, `@="${cmdLine}"`, '');
-    L.push(`[${C}\\${PROGID}]`, '@="墨阅编辑器文档"', '');
+    L.push(`[${C}\\${PROGID}]`, '@="“阅”文档"', '');
     L.push(`[${C}\\${PROGID}\\DefaultIcon]`, `@="${icon}"`, '');
     L.push(`[${C}\\${PROGID}\\shell\\open\\command]`, `@="${cmdLine}"`, '');
-    L.push(`[${C}\\Applications\\MoyueEditor.exe]`, '"FriendlyAppName"="墨阅编辑器"', '');
+    L.push(`[${C}\\Applications\\MoyueEditor.exe]`, '"FriendlyAppName"="阅"', '');
     L.push(`[${C}\\Applications\\MoyueEditor.exe\\shell\\open\\command]`, `@="${cmdLine}"`, '');
     L.push(`[${C}\\Applications\\MoyueEditor.exe\\SupportedTypes]`, ...ASSOC_EXTS.map(e => `".${e}"=""`), '');
     for (const e of ASSOC_EXTS) L.push(`[${C}\\.${e}\\OpenWithProgids]`, `"${PROGID}"=""`, '');
@@ -123,7 +123,7 @@ async function registerShell(on) {
   dialog.showMessageBox(mainWindow, {
     type: r.ok ? 'info' : 'error', title: APP_NAME,
     message: r.ok ? (on ? '已添加到资源管理器' : '已从资源管理器移除') : '操作失败',
-    detail: r.ok ? (on ? '现在可以在任意文件上右键选择“用墨阅编辑器打开”，或在“打开方式”中选择墨阅编辑器（勾选“始终使用此应用”即可设为默认程序）。\n\n如果之后移动了程序所在文件夹，请重新执行一次。' : '右键菜单与打开方式中的墨阅编辑器条目已删除。') : r.msg,
+    detail: r.ok ? (on ? '现在可以在任意文件上右键选择“用“阅”打开”，或在“打开方式”中选择阅（勾选“始终使用此应用”即可设为默认程序）。\n\n如果之后移动了程序所在文件夹，请重新执行一次。' : '右键菜单与打开方式中的阅条目已删除。') : r.msg,
   });
 }
 
@@ -313,6 +313,7 @@ function buildMenu(state) {
       { type: 'separator' },
       item('从模块声明生成例化模板', 'instantiate', 'CmdOrCtrl+Alt+I', { local: true }),
       item('Markdown：粘贴剪贴板图片', 'pasteImage', null),
+      item('自动生成目录（Markdown 插入目录 / PDF 智能书签）', 'mdToc', 'CmdOrCtrl+Alt+T'),
     ] },
     { label: '帮助(&H)', submenu: [
       { label: '添加到资源管理器右键菜单和“打开方式”', visible: isWin, click: () => registerShell(true) },
@@ -324,7 +325,7 @@ function buildMenu(state) {
       item('从安装包更新…', 'updateFromFile'),
       item('更新设置…', 'updateSettings'),
       { type: 'separator' },
-      item('关于墨阅编辑器', 'about'),
+      item('关于“阅”', 'about'),
     ] },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));

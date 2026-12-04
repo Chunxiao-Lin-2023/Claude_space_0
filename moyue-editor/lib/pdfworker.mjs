@@ -66,7 +66,7 @@ const ops = {
       const det = a * d - b * c;
       const inv = (X, Y) => [(d * (X - e) - c * (Y - f)) / det, (-b * (X - e) + a * (Y - f)) / det];
       const text = [], box = [], line = [], block = [], size = [], font = [], color = [];
-      const fonts = [], fontIdx = new Map();
+      const fonts = [], fontIdx = new Map(), fontBold = [], fontItalic = [];
       let li = -1, bi = -1;
       const st = page.toStructuredText('preserve-whitespace,preserve-ligatures,dehyphenate');
       st.walk({
@@ -78,14 +78,21 @@ const ops = {
           text.push(ch); box.push(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys));
           line.push(li); block.push(bi); size.push(sz);
           const fname = fnt ? fnt.getName() : '';
-          if (!fontIdx.has(fname)) { fontIdx.set(fname, fonts.length); fonts.push(fname); }
+          if (!fontIdx.has(fname)) {
+            fontIdx.set(fname, fonts.length); fonts.push(fname);
+            let b = false, it = false;
+            try { b = !!fnt.isBold(); it = !!fnt.isItalic(); } catch { /* flags unavailable */ }
+            const bare = fname.replace(/^[A-Z]{6}\+/, '');
+            fontBold.push(b || /bold|black|heavy|semibold|demi|medi(um)?\b|cmbx|-bd\b|粗|黑体|simhei/i.test(bare));
+            fontItalic.push(it || /italic|oblique|cmti|-it\b/i.test(bare));
+          }
           font.push(fontIdx.get(fname));
           const cc = Array.isArray(col) ? col : [0];
           const rgb = cc.length >= 3 ? cc.slice(0, 3) : cc.length === 4 ? [(1 - cc[0]) * (1 - cc[3]), (1 - cc[1]) * (1 - cc[3]), (1 - cc[2]) * (1 - cc[3])] : [cc[0], cc[0], cc[0]];
           color.push(((Math.round(rgb[0] * 255) & 255) << 16) | ((Math.round(rgb[1] * 255) & 255) << 8) | (Math.round(rgb[2] * 255) & 255));
         },
       });
-      out.push({ page: pi, text, box: new Float32Array(box), line: new Int32Array(line), block: new Int32Array(block), size: new Float32Array(size), font: new Int32Array(font), color: new Uint32Array(color), fonts });
+      out.push({ page: pi, text, box: new Float32Array(box), line: new Int32Array(line), block: new Int32Array(block), size: new Float32Array(size), font: new Int32Array(font), color: new Uint32Array(color), fonts, fontBold, fontItalic, view: page.getBounds() });
     }
     return { pages: out };
   },

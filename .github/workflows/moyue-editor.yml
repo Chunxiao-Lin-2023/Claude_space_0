@@ -1,4 +1,4 @@
-# Builds 墨阅编辑器 (moyue-editor/) for Windows — installer + portable zip — and publishes them as a
+# Builds 阅 (moyue-editor/) for Windows — installer + portable zip — and publishes them as a
 # GitHub Release tagged moyue-editor-v<version>. The editor's "检查更新" reads these releases.
 # Runs on every push to main that touches moyue-editor/; a version that is already released is skipped,
 # so bump "version" in moyue-editor/package.json (and add a section to CHANGELOG.md) to publish.
@@ -65,7 +65,7 @@ jobs:
         run: |
           V=${{ steps.v.outputs.version }}
           awk -v v="## $V" '$0==v{f=1;next} /^## /{if(f)exit} f' CHANGELOG.md > notes.md
-          [ -s notes.md ] || echo "墨阅编辑器 $V" > notes.md
+          [ -s notes.md ] || echo "阅 $V" > notes.md
           printf '\n---\n**安装**：下载 `MoyueEditor-Setup-%s.exe` 运行（可选安装位置）。已安装的版本在软件里“帮助 → 检查更新”即可更新。\n安装包没有付费代码签名，首次运行如出现 SmartScreen，点“更多信息 → 仍要运行”。\n' "$V" >> notes.md
 
       - name: Publish release
@@ -74,5 +74,5 @@ jobs:
           V=${{ steps.v.outputs.version }}
           mv dist/MoyueEditor-win32-x64.zip "dist/MoyueEditor-$V-win32-x64-portable.zip"
           gh release create "moyue-editor-v$V" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "墨阅编辑器 $V" --notes-file notes.md \
+            --title "阅 $V" --notes-file notes.md \
             "dist/MoyueEditor-Setup-$V.exe" "dist/MoyueEditor-Setup-$V.exe.sha256" "dist/MoyueEditor-$V-win32-x64-portable.zip"

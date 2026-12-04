@@ -1,4 +1,4 @@
-// 墨阅编辑器 — renderer core: tabs, Monaco editors (with split), preview, status bar, commands, session & crash recovery
+// 阅 — renderer core: tabs, Monaco editors (with split), preview, status bar, commands, session & crash recovery
 import { $, $$, h, basename, dirname, extname, joinPath, debounce, toast, prompt, confirmBox, pick, form, infoBox, contextMenu, escapeHtml, formatSize } from './util.js';
 import { registerLanguages, languageFor, LANG_LABELS, detectLanguage } from './languages.js';
 import { registerLanguageFeatures, symbolPath, symbolsForModel, parseVerilogModules, instantiationTemplate, symbolKindIcon } from './symbols.js';
@@ -223,7 +223,7 @@ async function closeTab(tab, { skipConfirm = false } = {}) {
   if (tab.view && tab.view.busy) { toast('PDF 正在处理，请稍候再关闭', 'warn'); return false; }
   if (tab.dirty && !skipConfirm) {
     await activate(tab);
-    const r = await api.messageBox({ type: 'warning', title: '墨阅编辑器', message: `是否保存对“${tab.title}”的修改？`, detail: '如果不保存，你的修改将会丢失。', buttons: ['保存', '不保存', '取消'], defaultId: 0, cancelId: 2 });
+    const r = await api.messageBox({ type: 'warning', title: '阅', message: `是否保存对“${tab.title}”的修改？`, detail: '如果不保存，你的修改将会丢失。', buttons: ['保存', '不保存', '取消'], defaultId: 0, cancelId: 2 });
     if (r === 2) return false;
     if (r === 0 && !(await saveTab(tab))) return false;
   }
@@ -409,6 +409,7 @@ async function saveTab(tab, saveAs = false) {
       p = await api.saveDialog({ defaultPath: tab.path || (tab.title.includes('.') ? tab.title : tab.title + ext), filters: [{ name: '所有文件', extensions: ['*'] }] });
       if (!p) return false;
     }
+    if (tab.model.getLanguageId() === 'markdown' && TOC_START.test(tab.model.getValue())) updateMdToc(tab, true);
     const text = tab.model.getValue();
     if (!(await api.canEncode(text, tab.encoding))) {
       const r = await confirmBox('编码无法表示部分字符', `当前编码 ${encLabel(tab)} 无法表示文档中的某些字符（例如中文或特殊符号）。`, ['改用 UTF-8 保存', '仍按原编码保存（字符会丢失）', '取消']);
@@ -795,8 +796,14 @@ async function openFolder(dir) {
 function toggleSidebar(force) {
   settings.sidebar = typeof force === 'boolean' ? force : !settings.sidebar;
   saveSettings();
-  $('#app').classList.toggle('no-sidebar', !settings.sidebar);
+  syncSidebarUi();
   syncMenu();
+}
+function syncSidebarUi() {
+  $('#app').classList.toggle('no-sidebar', !settings.sidebar);
+  const b = $('#sideToggle');
+  if (b) { b.textContent = settings.sidebar ? '«' : '»'; b.title = (settings.sidebar ? '隐藏' : '显示') + '侧边栏 (Ctrl+B)'; }
+  requestAnimationFrame(() => { editor && editor.layout(); editor2 && editor2.layout(); });
 }
 async function revealInFile(target, line, col, len) {
   const tab = typeof target === 'string' ? await openPath(target) : target;
@@ -937,7 +944,7 @@ function applySettings() {
   monaco.editor.setTheme(monacoTheme());
   editor.updateOptions(editorOptions());
   if (editor2) editor2.updateOptions(editorOptions());
-  $('#app').classList.toggle('no-sidebar', !settings.sidebar);
+  syncSidebarUi();
   $('#sidebar').style.width = settings.sidebarWidth + 'px';
   for (const t of state.tabs) if (t.view && t.view.onTheme) t.view.onTheme(theme);
   const tab = activeTab(); if (hasPreview(tab)) { views.resetPreviewFrame($('#previewFrame')); $('#previewFrame').dataset.scrollHooked = ''; applyPreviewLayout(tab); }
@@ -1026,7 +1033,7 @@ async function exportPdf() {
   const html = await documentHtml(tab);
   const bytes = await api.exportPdf(html, { baseDir: tab.path ? dirname(tab.path) : null, pageNumbers: true });
   await api.writeBinary(out, bytes);
-  const r = await confirmBox('导出完成', out, ['在墨阅中打开', '关闭']);
+  const r = await confirmBox('导出完成', out, ['用“阅”打开', '关闭']);
   if (r === 0) openPath(out);
 }
 async function exportHtml() {
@@ -1075,6 +1082,65 @@ async function toolsInfo() {
     ${row('clang-format', 'C/C++ 格式化')}${row('ruff', 'Python 格式化')}${row('black', 'Python 格式化')}</table>`);
 }
 
+// ---------------------------------------------------------------- Markdown table of contents
+const TOC_START = /^[ \t]*<!--\s*toc\s*-->[ \t]*$/im, TOC_END = /^[ \t]*<!--\s*tocstop\s*-->[ \t]*$/im;
+function mdHeadings(lines) {
+  const heads = [];
+  let fence = false, inToc = false;
+  lines.forEach((ln, i) => {
+    if (/^\s{0,3}(```|~~~)/.test(ln)) { fence = !fence; return; }
+    if (fence) return;
+    if (TOC_START.test(ln)) { inToc = true; return; }
+    if (TOC_END.test(ln)) { inToc = false; return; }
+    if (inToc) return;
+    let m = /^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$/.exec(ln);
+    if (m) { heads.push({ level: m[1].length, name: m[2], line: i }); return; }
+    if (ln.trim() && i + 1 < lines.length && (i === 0 || !lines[i - 1].trim()) && !/^\s*([-*+>|]|\d+[.)])\s/.test(ln)) {
+      if (/^=+\s*$/.test(lines[i + 1])) heads.push({ level: 1, name: ln.trim(), line: i });
+      else if (/^-{2,}\s*$/.test(lines[i + 1])) heads.push({ level: 2, name: ln.trim(), line: i });
+    }
+  });
+  return heads;
+}
+function buildMdToc(text, eol, maxDepth = 3) {
+  const lines = text.split(/\r?\n/);
+  const heads = mdHeadings(lines);
+  const seen = new Map();
+  for (const hd of heads) hd.slug = views.uniqueSlug(hd.name, seen);   // same order as the preview → same anchors
+  let list = heads.filter(hd => !/^(目\s*录|contents|table of contents|toc)$/i.test(views.plainHeading(hd.name)));
+  // a single leading H1 is the document title, not a TOC entry
+  if (list.length > 1 && list[0].level === 1 && list.filter(hd => hd.level === 1).length === 1) list = list.slice(1);
+  if (!list.length) return null;
+  const min = Math.min(...list.map(hd => hd.level));
+  list = list.filter(hd => hd.level < min + maxDepth);
+  const body = list.map(hd => '  '.repeat(hd.level - min) + `- [${views.plainHeading(hd.name).replace(/([[\]])/g, '\\$1')}](#${hd.slug})`);
+  return { text: ['<!-- toc -->', ...body, '<!-- tocstop -->'].join(eol), count: list.length };
+}
+function updateMdToc(tab, silent) {
+  tab = tab || activeTab();
+  if (!isText(tab) || tab.model.getLanguageId() !== 'markdown') { if (!silent) toast('目录生成适用于 Markdown 文件；PDF 请在“书签”面板点“智能目录”', 'warn'); return; }
+  const model = tab.model, text = model.getValue(), eol = model.getEOL();
+  const toc = buildMdToc(text, eol);
+  if (!toc) { if (!silent) toast('文档里还没有标题（# 标题）', 'warn'); return; }
+  const lines = text.split(/\r?\n/);
+  const a = lines.findIndex(l => TOC_START.test(l));
+  const b = a >= 0 ? lines.findIndex((l, i) => i > a && TOC_END.test(l)) : -1;
+  let range;
+  if (a >= 0 && b > a) {
+    const cur = lines.slice(a, b + 1).join(eol);
+    if (cur === toc.text) { if (!silent) toast('目录已是最新', 'ok'); return; }
+    range = new monaco.Range(a + 1, 1, b + 1, lines[b].length + 1);
+  } else {
+    if (silent) return;
+    const e = ed(), pos = e.getPosition() || { lineNumber: 1 };
+    const ln = pos.lineNumber, cur = model.getLineContent(ln);
+    range = cur.trim() ? new monaco.Range(ln, cur.length + 1, ln, cur.length + 1) : new monaco.Range(ln, 1, ln, 1);
+    toc.text = cur.trim() ? eol + eol + toc.text : toc.text + eol;
+  }
+  model.pushEditOperations([], [{ range, text: toc.text }], () => null);
+  if (!silent) toast(`已${a >= 0 ? '更新' : '插入'}目录（${toc.count} 项，保存时会自动更新）`, 'ok');
+}
+
 const APP_COMMANDS = [
   ['新建文件', 'new', 'Ctrl+N'], ['打开文件', 'open', 'Ctrl+O'], ['打开文件夹', 'openFolder', 'Ctrl+Alt+O'], ['保存', 'save', 'Ctrl+S'],
   ['另存为', 'saveAs', 'Ctrl+Shift+S'], ['全部保存', 'saveAll'], ['关闭标签页', 'closeTab', 'Ctrl+W'], ['重新打开关闭的标签页', 'reopenClosed', 'Ctrl+Shift+T'],
@@ -1085,7 +1151,7 @@ const APP_COMMANDS = [
   ['设置', 'settings', 'Ctrl+,'], ['切换侧边栏', 'toggleSidebar', 'Ctrl+B'], ['切换自动换行', 'toggleWrap', 'Alt+Z'],
   ['切换空白字符显示', 'toggleWhitespace'], ['切换小地图', 'toggleMinimap'], ['选择语言模式', 'pickLanguage'], ['选择编码', 'pickEncoding'],
   ['换行符改为 CRLF', 'eol:CRLF'], ['换行符改为 LF', 'eol:LF'], ['跟随系统主题', 'theme:system'], ['深色主题', 'theme:dark'], ['浅色主题', 'theme:light'],
-  ['预览：编辑', 'md:edit'], ['预览：分屏', 'md:split'], ['预览：仅预览', 'md:preview'], ['Markdown 粘贴剪贴板图片', 'pasteImage'], ['格式化文档', 'format', 'Shift+Alt+F'],
+  ['预览：编辑', 'md:edit'], ['预览：分屏', 'md:split'], ['预览：仅预览', 'md:preview'], ['Markdown 粘贴剪贴板图片', 'pasteImage'], ['Markdown：插入 / 更新目录', 'mdToc'], ['格式化文档', 'format', 'Shift+Alt+F'],
   ['去除行尾空格', 'trimTrailing'], ['删除空行', 'removeEmptyLines'], ['删除重复行', 'dedupLines'], ['升序排列行', 'sortAsc'], ['缩进转换为空格', 'indentToSpaces'],
   ['缩进转换为 Tab', 'indentToTabs'], ['转为大写', 'upper'], ['转为小写', 'lower'], ['重新从磁盘加载', 'reload'], ['在资源管理器中显示', 'reveal'],
   ['快捷键一览', 'shortcuts'], ['关于', 'about'],
@@ -1157,6 +1223,7 @@ const commands = {
   toggleLint: () => { settings.lintOnSave = !settings.lintOnSave; saveSettings(); syncMenu(); toast(settings.lintOnSave ? '保存时自动检查：开' : '保存时自动检查：关'); },
   toolsInfo, instantiate: instantiateModule,
   pasteImage: () => pasteImageFromClipboard(),
+  mdToc: () => { const t = activeTab(); if (t && t.kind === 'pdf' && t.view && t.view.smartOutline) return t.view.smartOutline({ interactive: true }); updateMdToc(); },
   toggleSidebar: () => toggleSidebar(),
   toggleWrap: () => toggleSetting('wordWrap'),
   toggleWhitespace: () => toggleSetting('whitespace', 'all', 'selection'),
@@ -1183,7 +1250,7 @@ const commands = {
   updateSettings: () => updateSettings(),
   about: async () => {
     const i = await api.info();
-    infoBox('关于墨阅编辑器', `<p><b>墨阅编辑器 Moyue Editor</b> v${i.version}（帮助 → 检查更新）</p>
+    infoBox('关于“阅”', `<p><b>阅 (Yue)</b> v${i.version}（帮助 → 检查更新）</p>
       <p>文本 / 代码编辑基于 Monaco（VS Code 编辑器内核），PDF 阅读与编辑基于 PDF.js、pdf-lib、HarfBuzz 与 Tesseract。</p>
       <p>支持 UTF-8 / GBK / GB18030 / Big5 / UTF-16 等编码自动识别与转换，支持 Verilog、SystemVerilog、VHDL、Tcl/XDC、Python、C/C++、Markdown 等语法高亮、大纲与片段。</p>
       <p class="muted">Electron ${i.electron} · ${i.platform}</p>`);
@@ -1249,7 +1316,7 @@ async function confirmQuitForUpdate() {
   }
   const other = state.tabs.filter(t => t.dirty && !isText(t));
   if (other.length) {
-    const r = await api.messageBox({ type: 'warning', title: '墨阅编辑器', message: `更新前需要处理 ${other.length} 个未保存的文档`, detail: other.map(t => t.path || t.title).join('\n') + '\n\n（未保存的文本文件会在更新后自动恢复）', buttons: ['全部保存', '不保存', '取消'], defaultId: 0, cancelId: 2 });
+    const r = await api.messageBox({ type: 'warning', title: '阅', message: `更新前需要处理 ${other.length} 个未保存的文档`, detail: other.map(t => t.path || t.title).join('\n') + '\n\n（未保存的文本文件会在更新后自动恢复）', buttons: ['全部保存', '不保存', '取消'], defaultId: 0, cancelId: 2 });
     if (r === 2) return false;
     if (r === 0) { for (const t of other) if (!(await saveTab(t))) return false; }
   }
@@ -1296,7 +1363,7 @@ async function init() {
   document.documentElement.dataset.theme = settings.theme === 'system' ? 'dark' : settings.theme;
   systemDark = await api.systemDark().catch(() => true);
   document.documentElement.dataset.theme = effectiveTheme();
-  $('#app').classList.toggle('no-sidebar', !settings.sidebar);
+  syncSidebarUi();
   $('#sidebar').style.width = settings.sidebarWidth + 'px';
   renderWelcome();
   document.body.classList.add('ready');
@@ -1360,7 +1427,7 @@ async function init() {
     if (state.tabs.some(t => t.view && t.view.busy)) { toast('PDF 正在处理，请稍候再关闭', 'warn'); return; }
     if (!dirty.length) return api.closeConfirmed();
     if (closeForUpdate) return api.closeConfirmed();
-    const r = await api.messageBox({ type: 'warning', title: '墨阅编辑器', message: `有 ${dirty.length} 个文件尚未保存`, detail: dirty.map(t => t.path || t.title).join('\n'), buttons: ['全部保存', '不保存', '取消'], defaultId: 0, cancelId: 2 });
+    const r = await api.messageBox({ type: 'warning', title: '阅', message: `有 ${dirty.length} 个文件尚未保存`, detail: dirty.map(t => t.path || t.title).join('\n'), buttons: ['全部保存', '不保存', '取消'], defaultId: 0, cancelId: 2 });
     if (r === 2) return;
     if (r === 0) { for (const t of dirty) if (!(await saveTab(t))) return; }
     else for (const t of dirty) await api.backupDelete(backupId(t));
@@ -1413,11 +1480,30 @@ function bindUi() {
   $('#splitSelect').addEventListener('change', (e) => { const t = state.tabs.find(x => x.id === Number(e.target.value)); if (t && editor2) { state.split.tab = t; editor2.setModel(t.model); editor2.focus(); } });
 
   const sp = $('#splitter');
+  sp.title = '拖动调整宽度；拖到最窄即隐藏，从左边缘拖出即显示；双击 显示/隐藏';
+  sp.addEventListener('dblclick', () => toggleSidebar());
   sp.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
     e.preventDefault();
-    const x0 = $('#sidebar').getBoundingClientRect().left;
-    const move = (ev) => { settings.sidebarWidth = Math.max(180, Math.min(700, ev.clientX - x0)); $('#sidebar').style.width = settings.sidebarWidth + 'px'; };
-    const up = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); saveSettings(); editor && editor.layout(); };
+    const x0 = $('#activity').getBoundingClientRect().right;
+    const wasOpen = settings.sidebar;
+    let moved = false;
+    document.body.classList.add('col-resizing');
+    const move = (ev) => {
+      const w = ev.clientX - x0;
+      if (Math.abs(ev.clientX - e.clientX) > 3) moved = true;
+      if (!moved) return;
+      if (w < 120) { if (settings.sidebar) toggleSidebar(false); return; }
+      if (!settings.sidebar) toggleSidebar(true);
+      settings.sidebarWidth = Math.max(180, Math.min(700, w)); $('#sidebar').style.width = settings.sidebarWidth + 'px';
+      editor && editor.layout();
+    };
+    const up = () => {
+      document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up);
+      document.body.classList.remove('col-resizing');
+      if (!moved && !wasOpen) toggleSidebar(true);   // a click on the collapsed edge reopens it
+      saveSettings(); editor && editor.layout();
+    };
     document.addEventListener('mousemove', move); document.addEventListener('mouseup', up);
   });
   const ms = $('#mdSplitter');

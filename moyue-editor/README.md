@@ -1,4 +1,4 @@
-# 墨阅编辑器 Moyue Editor
+# 阅 (Yue)
 
 Windows 文档阅读 / 编辑器：Monaco 内核的代码与文本编辑（Verilog、Python、C、Markdown…），以及完整的 PDF 阅读、批注、编辑与文件处理（PDF.js、pdf-lib、MuPDF、qpdf、Tesseract）。
 

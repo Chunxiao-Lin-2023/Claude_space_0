@@ -24,7 +24,7 @@ export async function checkForUpdates({ manual = false, confirmQuit } = {}) {
 function showBanner(info, confirmQuit) {
   document.querySelector('.update-banner')?.remove();
   const bar = h('div', { class: 'update-banner' },
-    h('span', {}, `墨阅编辑器 ${info.latest} 已发布（当前 ${info.current}）`),
+    h('span', {}, `“阅” ${info.latest} 已发布（当前 ${info.current}）`),
     h('button', { class: 'btn small primary', onclick: () => { bar.remove(); showDialog(info, confirmQuit); } }, '查看并更新'),
     h('button', { class: 'btn small', onclick: () => bar.remove() }, '稍后'),
     h('button', { class: 'btn small', onclick: async () => { await api.updateConfig({ skip: info.latest }); bar.remove(); toast('已跳过这个版本，可在“帮助 → 检查更新”中再次更新'); } }, '跳过此版本'));
@@ -81,7 +81,7 @@ async function install(file, confirmQuit) {
 }
 
 export async function updateFromFile(confirmQuit) {
-  const f = await api.openDialog({ title: '选择墨阅编辑器安装包', single: true, filters: [{ name: '安装包', extensions: ['exe'] }] });
+  const f = await api.openDialog({ title: '选择“阅”的安装包', single: true, filters: [{ name: '安装包', extensions: ['exe'] }] });
   if (!f.length) return;
   if (!/MoyueEditor-Setup/i.test(f[0])) { toast('请选择 MoyueEditor-Setup-x.y.z.exe', 'warn'); return; }
   await install(f[0], confirmQuit);

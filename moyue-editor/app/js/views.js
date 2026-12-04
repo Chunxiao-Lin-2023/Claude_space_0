@@ -28,6 +28,10 @@ async function getMarked() {
         renderer: (t) => tex(t.text, false) },
     ],
     renderer: {
+      heading(tok) {
+        const id = uniqueSlug(plainHeading(tok.text), slugSeen);
+        return `<h${tok.depth} id="${escapeHtml(id)}">${this.parser.parseInline(tok.tokens)}</h${tok.depth}>\n`;
+      },
       code(tok) {
         const lang = (tok.lang || '').trim().split(/\s+/)[0].toLowerCase();
         if (lang === 'mermaid') return `<div class="mermaid-pending" data-src="${escapeHtml(tok.text)}"><pre>${escapeHtml(tok.text)}</pre></div>\n`;
@@ -44,6 +48,17 @@ async function getMarked() {
   });
   return markedInst;
 }
+// GitHub-compatible heading anchors (shared by the preview and the Markdown TOC generator)
+export const plainHeading = (s) => String(s).replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/<[^>]+>/g, '').replace(/[*_`~]/g, '').replace(/\s+#+\s*$/, '').trim();
+export const slugify = (s) => plainHeading(s).toLowerCase().replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '').replace(/\s/g, '-');
+export function uniqueSlug(text, seen) {
+  const base = slugify(text) || 'section';
+  let id = base, n = seen.get(base) || 0;
+  if (n) id = base + '-' + n;
+  seen.set(base, n + 1);
+  return id;
+}
+let slugSeen = new Map();
 const countNl = (s) => { let n = 0; for (let i = 0; i < s.length; i++) if (s.charCodeAt(i) === 10) n++; return n; };
 // Each top-level block is wrapped with its source line so editor ⇄ preview scrolling can follow by line
 export async function renderMarkdown(text) {
@@ -51,6 +66,7 @@ export async function renderMarkdown(text) {
   let fm = '', line = 1;
   const fmMatch = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(text);
   if (fmMatch) { fm = `<pre class="front-matter" data-line="1">${escapeHtml(fmMatch[1])}</pre>`; text = text.slice(fmMatch[0].length); line += countNl(fmMatch[0]); }
+  slugSeen = new Map();
   const tokens = m.lexer(text.replace(/\r\n?/g, '\n'));
   let html = '';
   for (const tok of tokens) {

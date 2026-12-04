@@ -5,14 +5,18 @@ import { symbolsForModel, symbolKindIcon } from './symbols.js';
 let app; // host API injected from app.js
 export function initSidebar(host) {
   app = host;
-  $$('.act-btn').forEach(b => b.addEventListener('click', () => showPanel(b.dataset.panel)));
+  $$('.act-btn[data-panel]').forEach(b => b.addEventListener('click', () => {
+    if (app.settings.sidebar && app.settings.sidePanel === b.dataset.panel) app.toggleSidebar(false);
+    else showPanel(b.dataset.panel);
+  }));
+  $('#sideToggle').addEventListener('click', () => app.toggleSidebar());
   initExplorer();
   initSearch();
   initOutline();
 }
 export function showPanel(name) {
   if (!app.settings.sidebar) app.toggleSidebar(true);
-  $$('.act-btn').forEach(b => b.classList.toggle('on', b.dataset.panel === name));
+  $$('.act-btn[data-panel]').forEach(b => b.classList.toggle('on', b.dataset.panel === name));
   $$('.side-panel').forEach(p => { p.style.display = p.dataset.panel === name ? '' : 'none'; });
   app.settings.sidePanel = name; app.saveSettings();
   if (name === 'search') setTimeout(() => { $('#searchQuery').focus(); $('#searchQuery').select(); }, 0);
@@ -267,9 +271,10 @@ export function refreshOutline() {
   if (!box || $('.side-panel[data-panel="outline"]').style.display === 'none') return;
   const tab = app.activeTab();
   box.innerHTML = '';
+  if (tab && tab.kind === 'pdf') { box.append(h('div', { class: 'tree-hint' }, 'PDF 的目录在文档左侧的“书签”面板（☰）；没有书签的 PDF 会自动识别目录，也可以按 Ctrl+Alt+T 智能生成。')); return; }
   if (!tab || !tab.model) { box.append(h('div', { class: 'tree-hint' }, '当前文件没有大纲')); return; }
   const syms = symbolsForModel(tab.model);
-  if (!syms.length) { box.append(h('div', { class: 'tree-hint' }, '未找到符号（支持 Verilog/SV、VHDL、Python、C/C++、Tcl、MATLAB、Markdown、LaTeX）')); return; }
+  if (!syms.length) { box.append(h('div', { class: 'tree-hint' }, '未找到大纲（支持 Markdown、纯文本章节、LaTeX、Verilog/SV、VHDL、Python、C/C++、Tcl、MATLAB）')); return; }
   const filter = $('#outlineFilter').value.trim().toLowerCase();
   const pos = app.editor().getPosition();
   const walk = (list, depth) => {

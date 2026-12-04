@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' app: mfile: blob: data:; script-src 'self' app: blob: 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' app: 'unsafe-inline'; img-src 'self' app: mfile: data: blob: https: http:; media-src mfile: blob: data:; font-src 'self' app: data:; worker-src 'self' app: blob:; connect-src 'self' app: mfile: blob: data:; frame-src 'self' about: blob: data:">
-<title>墨阅编辑器</title>
+<title>阅</title>
 <link rel="stylesheet" href="style.css">
 <script src="../node_modules/monaco-editor/min/vs/nls/lang/zh-cn.js"></script>
 <script src="../node_modules/monaco-editor/min/vs/loader.js"></script>
@@ -11,7 +11,7 @@
 <body>
 <div id="app">
   <header id="toolbar">
-    <div class="brand" title="墨阅编辑器"><span class="logo">墨</span></div>
+    <div class="brand" title="阅"><span class="logo">阅</span></div>
     <button class="tbtn icon" data-cmd="new" title="新建 (Ctrl+N)">＋</button>
     <button class="tbtn" data-cmd="open" title="打开文件 (Ctrl+O)">打开</button>
     <button class="tbtn" data-cmd="openFolder" title="打开文件夹 (Ctrl+Shift+O)">文件夹</button>
@@ -36,9 +36,11 @@
   </header>
   <div id="main">
     <nav id="activity">
-      <button class="act-btn" data-panel="files" title="资源管理器 (Ctrl+Shift+E)">▤</button>
-      <button class="act-btn" data-panel="search" title="在文件中查找 (Ctrl+Shift+F)">⌕</button>
-      <button class="act-btn" data-panel="outline" title="大纲">☰</button>
+      <button class="act-btn" data-panel="files" title="资源管理器 (Ctrl+Shift+E)，再次点击隐藏侧边栏">▤</button>
+      <button class="act-btn" data-panel="search" title="在文件中查找 (Ctrl+Shift+F)，再次点击隐藏侧边栏">⌕</button>
+      <button class="act-btn" data-panel="outline" title="大纲，再次点击隐藏侧边栏">☰</button>
+      <span class="spacer"></span>
+      <button class="act-btn act-toggle" id="sideToggle" title="隐藏侧边栏 (Ctrl+B)">«</button>
     </nav>
     <aside id="sidebar">
       <section class="side-panel" data-panel="files">
@@ -84,8 +86,8 @@
       <div id="contentArea">
         <div id="welcome">
           <div class="welcome-inner">
-            <div class="welcome-logo">墨</div>
-            <h1>墨阅编辑器</h1>
+            <div class="welcome-logo">阅</div>
+            <h1>阅</h1>
             <p class="muted">PDF 阅读与编辑 · 代码与文本编辑 · Markdown 预览</p>
             <div class="welcome-actions">
               <button class="btn primary" data-cmd="open">打开文件…</button>

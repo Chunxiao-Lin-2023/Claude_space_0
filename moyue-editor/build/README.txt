@@ -1,4 +1,4 @@
-﻿墨阅编辑器 Moyue Editor (Windows x64)
+﻿阅 (Yue) (Windows x64)
 =====================================================
 
 安装：运行 MoyueEditor-Setup-x.y.z.exe，可选择安装位置、开始菜单/桌面快捷方式、右键菜单与“打开方式”。
@@ -7,7 +7,7 @@
   https://github.com/Chunxiao-Lin-2023/Claude_space_0/releases （标签 moyue-editor-vX.Y.Z）
   已安装的版本会在原位置一键更新（需允许一次管理员权限），未保存的文本会在重启后自动恢复。
   也可以用“帮助 → 从安装包更新”选择手动下载的安装包。
-卸载：Windows 设置 → 应用 → 墨阅编辑器。用户设置保存在 %APPDATA%\MoyueEditor，不会被删除。
+卸载：Windows 设置 → 应用 → 阅。用户设置保存在 %APPDATA%\MoyueEditor，不会被删除。
 免安装版：解压 MoyueEditor-win32-x64.zip 后直接运行 MoyueEditor.exe；检查更新时会打开安装程序。
 
 支持格式：
