@@ -74,9 +74,7 @@ async function showDialog(info, confirmQuit) {
       h('div', { class: 'modal-body' },
         h('p', {}, `当前版本 ${info.current} → 新版本 ${info.latest}${info.date ? `（${new Date(info.date).toLocaleDateString('zh-CN')} 发布）` : ''}，安装包 ${formatSize(info.asset.size)}。`),
         h('div', { class: 'update-notes', html: renderNotes(info.notes) }),
-        h('p', { class: 'muted' }, env.installed
-          ? `将下载安装包并在原位置（${env.dir}）更新。需要允许一次管理员权限；更新完成后自动重新打开，未保存的文本会自动恢复。`
-          : '当前是免安装版：下载后会打开安装程序，可以选择安装位置。之后的版本就能在软件里一键更新。'),
+        h('p', { class: 'muted' }, updateHint(env)),
         prog),
       h('div', { class: 'modal-actions' }, skipBtn, h('span', { class: 'spacer' }), laterBtn, okBtn));
     const off = api.onUpdateProgress((p) => {
@@ -101,12 +99,24 @@ async function showDialog(info, confirmQuit) {
   });
 }
 
+function updateHint(env) {
+  if (env.platform === 'darwin') return env.installed
+    ? `将下载新版本并替换 ${env.dir}，完成后自动重新打开，未保存的文本会自动恢复。`
+    : '“阅”还没有放进“应用程序”文件夹（或正在从下载文件夹 / 磁盘映像运行）：下载后会在访达中显示新版本，请把它拖到“应用程序”。之后的版本就能一键更新。';
+  if (env.platform === 'linux') return env.installed
+    ? '将下载新的 .deb 安装包并安装，需要输入一次系统密码；完成后自动重新打开，未保存的文本会自动恢复。'
+    : '当前是免安装版（tar.gz）：下载后会在文件管理器中显示新版本。用 .deb 安装后即可一键更新。';
+  return env.installed
+    ? `将下载安装包并在原位置（${env.dir}）更新。需要允许一次管理员权限；更新完成后自动重新打开，未保存的文本会自动恢复。`
+    : '当前是免安装版：下载后会打开安装程序，可以选择安装位置。之后的版本就能在软件里一键更新。';
+}
+
 async function install(file, confirmQuit) {
   if (confirmQuit && !(await confirmQuit())) return;
   try {
     const r = await api.updateInstall(file);
     if (r.mode === 'silent') toast('正在更新，完成后会自动重新打开…', 'ok', 10000);
-    else if (r.mode === 'manual') toast('安装包已下载：' + file, 'ok', 10000);
+    else if (r.mode === 'manual') toast('新版本已下载，已在文件夹中显示：' + file, 'ok', 10000);
   } catch (e) { toast(e.message, 'error', 8000); }
 }
 

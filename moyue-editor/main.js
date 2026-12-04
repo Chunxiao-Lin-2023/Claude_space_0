@@ -66,6 +66,13 @@ app.on('second-instance', (_e, argv) => {
     if (files.length) mainWindow.webContents.send('open-files', files);
   }
 });
+// macOS: files opened from Finder / the Dock arrive as events, before or after the window exists
+let initialFilesTaken = false;
+app.on('open-file', (e, p) => {
+  e.preventDefault();
+  if (mainWindow && initialFilesTaken) { mainWindow.webContents.send('open-files', [p]); if (mainWindow.isMinimized()) mainWindow.restore(); mainWindow.focus(); }
+  else pendingFiles.push(p);
+});
 function filesFromArgv(argv) {
   const out = [];
   for (const a of argv) {
@@ -210,8 +217,16 @@ function buildMenu(state) {
     ['UTF-16 LE', 'utf-16le'], ['UTF-16 BE', 'utf-16be'], ['Shift_JIS（日文）', 'shift_jis'], ['EUC-KR（韩文）', 'euc-kr'],
     ['Windows-1252（西欧）', 'windows-1252'], ['ISO-8859-1', 'iso-8859-1'],
   ];
-  const isWin = process.platform === 'win32';
+  const isWin = process.platform === 'win32', isMac = process.platform === 'darwin';
   const template = [
+    // macOS: the first menu is the application menu
+    ...(isMac ? [{ label: '阅', submenu: [
+      item('关于“阅”', 'about'), { type: 'separator' },
+      item('设置…', 'settings', 'Cmd+,'), item('检查更新…', 'checkUpdate'), { type: 'separator' },
+      { role: 'services', label: '服务' }, { type: 'separator' },
+      { role: 'hide', label: '隐藏“阅”' }, { role: 'hideOthers', label: '隐藏其他' }, { role: 'unhide', label: '全部显示' }, { type: 'separator' },
+      { role: 'quit', label: '退出“阅”' },
+    ] }] : []),
     { label: '文件(&F)', submenu: [
       item('新建', 'new', 'CmdOrCtrl+N'),
       item('打开文件…', 'open', 'CmdOrCtrl+O'),
@@ -347,7 +362,7 @@ function buildMenu(state) {
       item('快捷键一览', 'shortcuts'),
       { type: 'separator' },
       item('检查更新…', 'checkUpdate'),
-      item('从安装包更新…', 'updateFromFile'),
+      ...(isWin ? [item('从安装包更新…', 'updateFromFile')] : []),
       item('更新设置…', 'updateSettings'),
       { type: 'separator' },
       item('关于“阅”', 'about'),
@@ -508,7 +523,7 @@ function registerIpc() {
   ipcMain.handle('shell:openPath', (_e, p) => shell.openPath(p));
   ipcMain.handle('shell:reveal', (_e, p) => shell.showItemInFolder(p));
   ipcMain.handle('shell:external', (_e, url) => { if (/^(https?|mailto):/i.test(url)) shell.openExternal(url); });
-  ipcMain.handle('app:initialFiles', () => { const f = pendingFiles; pendingFiles = []; return f; });
+  ipcMain.handle('app:initialFiles', () => { const f = pendingFiles; pendingFiles = []; initialFilesTaken = true; return f; });
   ipcMain.handle('app:info', () => ({ version: app.getVersion(), platform: process.platform, electron: process.versions.electron, home: os.homedir(), userData }));
   ipcMain.on('app:setTitle', (_e, t) => { if (mainWindow) mainWindow.setTitle(t ? `${t} - ${APP_NAME}` : APP_NAME); });
   ipcMain.on('app:menuState', (_e, st) => buildMenu(st));
@@ -573,11 +588,29 @@ function buildIgnore(root, enabled) {
 
 // ---------- lifecycle ----------
 if (gotLock) {
-  pendingFiles = filesFromArgv(process.argv.slice(app.isPackaged ? 1 : 2));
+  pendingFiles = [...pendingFiles, ...filesFromArgv(process.argv.slice(app.isPackaged ? 1 : 2))];
   app.whenReady().then(() => {
     registerProtocols();
     registerIpc();
     createWindow();
+    if (process.argv.includes('--smoke-test')) {
+      const fail = setTimeout(() => { console.error('SMOKE FAIL: renderer not ready'); app.exit(1); }, 90000);
+      const poll = setInterval(async () => {
+        try {
+          const ok = await mainWindow.webContents.executeJavaScript("document.body.classList.contains('ready') && !!window.monaco");
+          if (!ok) return;
+          clearInterval(poll);
+          // the PDF engine worker (MuPDF / qpdf wasm, unpacked from the asar) must load on this platform too
+          const pdf = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]/Contents 4 0 R/Resources<</Font<</F1<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>>>>>>>endobj 4 0 obj<</Length 36>>stream\nBT /F1 24 Tf 20 100 Td (Smoke) Tj ET\nendstream endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n');
+          await pdfEngine('openDoc', { key: 'smoke', bytes: new Uint8Array(pdf), password: '' });
+          const { pages } = await pdfEngine('chars', { key: 'smoke', pages: [0] });
+          const text = pages[0].text.join('');
+          if (!/Smoke/.test(text)) throw new Error('engine text: ' + text);
+          clearTimeout(fail); console.log('SMOKE OK', app.getVersion(), process.platform, process.arch, 'engine:', text.trim()); forceQuit = true; app.exit(0);
+        } catch (e) { if (String(e && e.message).startsWith('engine')) { console.error('SMOKE FAIL', e.message); app.exit(1); } }
+      }, 500);
+      return;
+    }
     setTimeout(() => updater.cleanDownloads().catch(() => {}), 15000);
     // first start of a new version on an installed copy: clear per-user leftovers once (old name / icon / duplicates)
     try {

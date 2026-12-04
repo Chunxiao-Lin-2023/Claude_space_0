@@ -1,8 +1,10 @@
 // In-app updates from GitHub Releases.
 //  • releases are tagged  <prefix><version>  (default prefix "moyue-editor-v") in the configured repository
-//  • the release carries MoyueEditor-Setup-<version>.exe and MoyueEditor-Setup-<version>.exe.sha256
-//  • installed copies update silently in place (installer /S /UPDATE /D=<install dir>, one UAC prompt);
-//    portable copies open the installer so the user can choose where to install
+//  • every asset has a .sha256 next to it; which asset is used depends on the platform:
+//      Windows  MoyueEditor-Setup-<v>.exe        silent in-place update (installer /S /UPDATE /D=<dir>, one UAC prompt)
+//      macOS    MoyueEditor-<v>-mac-<arch>.zip   the .app bundle is replaced after the app quits, then reopened
+//      Linux    moyue-editor_<v>_<arch>.deb      installed with pkexec (one password prompt), then reopened
+//  • portable copies get the package downloaded and shown, so the user can install it where they like
 const { app, net, shell } = require('electron');
 const fs = require('fs');
 const fsp = fs.promises;
@@ -52,6 +54,13 @@ async function checkViaAtom(cfg) {
   return rels;
 }
 
+const debArch = () => (process.arch === 'arm64' ? 'arm64' : 'amd64');
+function assetName(v) {
+  if (process.platform === 'darwin') return `MoyueEditor-${v}-mac-${process.arch === 'arm64' ? 'arm64' : 'x64'}.zip`;
+  if (process.platform === 'linux') return isInstalled() ? `moyue-editor_${v}_${debArch()}.deb` : `MoyueEditor-${v}-linux-${process.arch === 'arm64' ? 'arm64' : 'x64'}.tar.gz`;
+  return `MoyueEditor-Setup-${v}.exe`;
+}
+
 async function check() {
   const cfg = getConfig();
   const url = `https://api.github.com/repos/${cfg.repo}/releases?per_page=40`;
@@ -65,7 +74,7 @@ async function check() {
     const current = app.getVersion();
     if (!best) return { available: false, current, latest: null };
     const base = `https://github.com/${cfg.repo}/releases/download/${encodeURIComponent(best.tag)}/`;
-    const name = `MoyueEditor-Setup-${best.version}.exe`;
+    const name = assetName(best.version);
     let size = 0;
     try { const hd = await net.fetch(base + name, { method: 'HEAD', redirect: 'follow' }); size = Number(hd.headers.get('content-length')) || 0; if (!hd.ok) return { available: false, current, latest: best.version }; } catch { /* unknown size */ }
     return { available: cmpVer(best.version, current) > 0, current, latest: best.version, skipped: cfg.skip === best.version, name: best.title, notes: best.body, date: best.date, page: `https://github.com/${cfg.repo}/releases/tag/${encodeURIComponent(best.tag)}`,
@@ -79,7 +88,7 @@ async function check() {
     .sort((a, b) => cmpVer(b.version, a.version))[0];
   const current = app.getVersion();
   if (!rel) return { available: false, current, latest: null };
-  const exe = rel.r.assets.find(a => /^MoyueEditor-Setup-.*\.exe$/i.test(a.name));
+  const exe = rel.r.assets.find(a => a.name === assetName(rel.version));
   const sha = rel.r.assets.find(a => exe && a.name === exe.name + '.sha256');
   return {
     available: !!exe && cmpVer(rel.version, current) > 0, current, latest: rel.version, skipped: cfg.skip === rel.version,
@@ -108,7 +117,7 @@ async function cleanDownloads(keep) {
   for (const name of names) {
     const full = path.join(dir, name);
     if (keep && (full === keep || full === keep + '.part')) continue;
-    const m = /MoyueEditor-Setup-(\d+\.\d+\.\d+)/.exec(name);
+    const m = /^(?:MoyueEditor|moyue-editor)\D*?(\d+\.\d+\.\d+)/.exec(name);
     if (!keep && m && !name.endsWith('.part') && cmpVer(m[1], app.getVersion()) > 0) continue; // a newer one, downloaded but not installed yet
     try { await fsp.rm(full, { force: true, recursive: true }); n++; } catch { /* in use */ }
   }
@@ -155,11 +164,61 @@ async function download(info, onProgress) {
   try { return await downloading; } finally { downloading = null; }
 }
 
-function installDir() { return path.dirname(process.execPath); }
-function isInstalled() { if (process.env.MOYUE_FAKE_INSTALLED === '1') return true; return process.platform === 'win32' && fs.existsSync(path.join(installDir(), 'Uninstall MoyueEditor.exe')); }
+// macOS: the .app bundle; elsewhere the program folder
+function installDir() {
+  if (process.platform === 'darwin') { const m = /^(.*?\.app)\/Contents\/MacOS\//.exec(process.execPath); if (m) return m[1]; }
+  return path.dirname(process.execPath);
+}
+function isInstalled() {
+  if (process.env.MOYUE_FAKE_INSTALLED === '1') return true;
+  if (process.platform === 'win32') return fs.existsSync(path.join(installDir(), 'Uninstall MoyueEditor.exe'));
+  if (process.platform === 'darwin') {
+    const appDir = installDir();
+    // a quarantined app run from the Downloads folder / the dmg runs from a read-only translocated copy
+    if (!/\.app$/.test(appDir) || /AppTranslocation|^\/Volumes\//.test(appDir)) return false;
+    try { fs.accessSync(path.dirname(appDir), fs.constants.W_OK); return true; } catch { return false; }
+  }
+  return process.execPath.startsWith('/opt/MoyueEditor/');
+}
+// run a helper script after this process exits (it replaces the program and starts it again)
+function runDetached(script, args) {
+  const file = path.join(os.tmpdir(), 'moyue-update', 'apply-update.sh');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, script, { mode: 0o755 });
+  spawn('/bin/sh', [file, String(process.pid), ...args], { detached: true, stdio: 'ignore' }).unref();
+}
+const MAC_SCRIPT = `#!/bin/sh
+PID="$1"; ZIP="$2"; APP="$3"
+while kill -0 "$PID" 2>/dev/null; do sleep 0.3; done
+TMP=$(mktemp -d)
+if /usr/bin/ditto -x -k "$ZIP" "$TMP" && NEW=$(ls -d "$TMP"/*.app | head -n 1) && [ -d "$NEW" ]; then
+  rm -rf "$APP.old"
+  if mv "$APP" "$APP.old" && /usr/bin/ditto "$NEW" "$APP"; then rm -rf "$APP.old"; else rm -rf "$APP"; mv "$APP.old" "$APP"; fi
+  /usr/bin/xattr -dr com.apple.quarantine "$APP" 2>/dev/null
+fi
+rm -rf "$TMP"
+/usr/bin/open "$APP"
+`;
+const LINUX_SCRIPT = `#!/bin/sh
+PID="$1"; DEB="$2"
+while kill -0 "$PID" 2>/dev/null; do sleep 0.3; done
+ok=1
+if command -v pkexec >/dev/null 2>&1; then
+  if command -v apt-get >/dev/null 2>&1; then pkexec /usr/bin/env DEBIAN_FRONTEND=noninteractive apt-get install -y --allow-downgrades "$DEB" && ok=0
+  else pkexec /usr/bin/dpkg -i "$DEB" && ok=0; fi
+fi
+[ $ok -ne 0 ] && command -v xdg-open >/dev/null 2>&1 && xdg-open "$DEB" >/dev/null 2>&1 &
+nohup /opt/MoyueEditor/moyue-editor >/dev/null 2>&1 &
+`;
 
 // returns { mode: 'silent' | 'interactive' } once the installer has been started; the caller then quits the app
 async function install(file) {
+  if (process.platform === 'darwin' || process.platform === 'linux') {
+    if (!isInstalled()) { shell.showItemInFolder(file); return { mode: 'manual' }; }
+    if (process.platform === 'darwin') runDetached(MAC_SCRIPT, [file, installDir()]);
+    else runDetached(LINUX_SCRIPT, [file]);
+    return { mode: 'silent' };
+  }
   if (process.platform !== 'win32') { shell.showItemInFolder(file); return { mode: 'manual' }; }
   if (!isInstalled()) { const err = await shell.openPath(file); if (err) throw new Error(err); return { mode: 'interactive' }; }
   // silent in-place update; Start-Process -Verb RunAs shows the UAC prompt (the install folder may be under Program Files)

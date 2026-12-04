@@ -1,6 +1,6 @@
 # 阅 (Yue)
 
-Windows 文档阅读 / 编辑器：Monaco 内核的代码与文本编辑（Verilog、Python、C、Markdown…），以及完整的 PDF 阅读、批注、编辑与文件处理（PDF.js、pdf-lib、MuPDF、qpdf、Tesseract）。
+Windows / macOS / Ubuntu 文档阅读 / 编辑器：Monaco 内核的代码与文本编辑（Verilog、Python、C、Markdown…），以及完整的 PDF 阅读、批注、编辑与文件处理（PDF.js、pdf-lib、MuPDF、qpdf、Tesseract）。
 
 ## 下载
 在本仓库的 [Releases](https://github.com/Chunxiao-Lin-2023/Claude_space_0/releases) 中下载 `MoyueEditor-Setup-x.y.z.exe`（标签 `moyue-editor-vX.Y.Z`）。安装后在软件里“帮助 → 检查更新”即可更新。

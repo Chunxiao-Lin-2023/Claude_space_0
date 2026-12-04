@@ -739,7 +739,7 @@ function methods(prev) {
       body.onkeydown = (e) => {
         e.stopPropagation();
         if (e.key === 'Escape') { e.preventDefault(); this.commitEditing(); this.selectObj(null); }
-        else if (e.key === 'Enter' && e.ctrlKey) { e.preventDefault(); this.commitEditing(); }
+        else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); this.commitEditing(); }
         else if ((e.ctrlKey || e.metaKey) && ['b', 'i', 'u'].includes(e.key.toLowerCase())) { e.preventDefault(); document.execCommand({ b: 'bold', i: 'italic', u: 'underline' }[e.key.toLowerCase()]); }
         else if ((e.ctrlKey || e.metaKey) && (e.key === '=' || e.key === '+')) { e.preventDefault(); document.execCommand(e.shiftKey ? 'superscript' : 'subscript'); }
       };

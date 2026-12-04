@@ -452,7 +452,7 @@ export class PdfView {
   thumbClick(idx, e) {
     if (e.shiftKey && this.lastSel != null) {
       const [a, b] = [Math.min(this.lastSel, idx), Math.max(this.lastSel, idx)];
-      const s = e.ctrlKey ? new Set(this.selPages) : new Set();
+      const s = (e.ctrlKey || e.metaKey) ? new Set(this.selPages) : new Set();
       for (let i = a; i <= b; i++) s.add(i);
       this.selectPages([...s], true);
     } else if (e.ctrlKey || e.metaKey) {
@@ -1005,7 +1005,7 @@ export class PdfView {
     body.onkeydown = (e) => {
       e.stopPropagation();
       if (e.key === 'Escape') { e.preventDefault(); this.commitEditing(); this.selectObj(null); }
-      else if (e.key === 'Enter' && e.ctrlKey) { e.preventDefault(); this.commitEditing(); }
+      else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); this.commitEditing(); }
     };
     body.oninput = () => { o.text = body.innerText.replace(/\n$/, ''); };
   }

@@ -96,7 +96,7 @@ export function prompt(title, value = '', opts = {}) {
     const input = h(opts.multiline ? 'textarea' : 'input', { class: 'modal-input', type: opts.password ? 'password' : 'text', autofocus: true, placeholder: opts.placeholder || '' });
     input.value = value;
     input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && (!opts.multiline || e.ctrlKey)) { e.preventDefault(); close(input.value); }
+      if (e.key === 'Enter' && (!opts.multiline || e.ctrlKey || e.metaKey)) { e.preventDefault(); close(input.value); }
     });
     box.append(
       h('div', { class: 'modal-title' }, title),
