@@ -148,6 +148,15 @@ Section "!${APPNAME}（必需）" SecMain
   ${If} ${FileExists} "$INSTDIR\${EXE}"
     RMDir /r "$INSTDIR\resources"
     RMDir /r "$INSTDIR\locales"
+    ; runtime files of the previous version (a newer Electron may drop or rename some): removed, then copied fresh
+    Delete "$INSTDIR\*.dll"
+    Delete "$INSTDIR\*.pak"
+    Delete "$INSTDIR\*.bin"
+    Delete "$INSTDIR\*.dat"
+    Delete "$INSTDIR\vk_swiftshader_icd.json"
+    Delete "$INSTDIR\LICENSE*"
+    Delete "$INSTDIR\version"
+    Delete "$INSTDIR\README.txt"
   ${EndIf}
   File /r "${SRCDIR}/*.*"
   WriteUninstaller "$INSTDIR\${UNINST}"

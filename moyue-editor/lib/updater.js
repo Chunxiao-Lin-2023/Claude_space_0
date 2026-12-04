@@ -98,6 +98,24 @@ async function fetchAsset(cfg, asset) {
   return res;
 }
 
+// downloaded installers live in %TEMP%\moyue-update. They can't be removed while the installer runs, so the next
+// start clears them: everything older than the running version (and stray .part files) goes; with keep, only that file stays
+async function cleanDownloads(keep) {
+  const dir = path.join(os.tmpdir(), 'moyue-update');
+  let names = [];
+  try { names = await fsp.readdir(dir); } catch { return 0; }
+  let n = 0;
+  for (const name of names) {
+    const full = path.join(dir, name);
+    if (keep && (full === keep || full === keep + '.part')) continue;
+    const m = /MoyueEditor-Setup-(\d+\.\d+\.\d+)/.exec(name);
+    if (!keep && m && !name.endsWith('.part') && cmpVer(m[1], app.getVersion()) > 0) continue; // a newer one, downloaded but not installed yet
+    try { await fsp.rm(full, { force: true, recursive: true }); n++; } catch { /* in use */ }
+  }
+  try { if (!(await fsp.readdir(dir)).length) await fsp.rmdir(dir); } catch { /* ignore */ }
+  return n;
+}
+
 let downloading = null;
 async function download(info, onProgress) {
   if (downloading) return downloading;
@@ -106,6 +124,7 @@ async function download(info, onProgress) {
     const dir = path.join(os.tmpdir(), 'moyue-update');
     await fsp.mkdir(dir, { recursive: true });
     const file = path.join(dir, info.asset.name);
+    await cleanDownloads(file);
     let expect = null;
     if (info.sha) { try { expect = (await (await fetchAsset(cfg, info.sha)).text()).trim().split(/\s+/)[0].toLowerCase(); } catch { /* no checksum */ } }
     // already downloaded and verified?
@@ -156,4 +175,4 @@ async function install(file) {
   return { mode: 'silent' };
 }
 
-module.exports = { getConfig, setConfig, check, download, install, isInstalled, installDir, cmpVer };
+module.exports = { getConfig, setConfig, check, download, install, isInstalled, installDir, cmpVer, cleanDownloads };

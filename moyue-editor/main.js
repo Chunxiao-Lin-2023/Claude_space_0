@@ -574,6 +574,7 @@ if (gotLock) {
     registerProtocols();
     registerIpc();
     createWindow();
+    setTimeout(() => updater.cleanDownloads().catch(() => {}), 15000);
     // first start of a new version on an installed copy: clear per-user leftovers once (old name / icon / duplicates)
     try {
       const mark = path.join(app.getPath('userData'), 'shell-clean.json');
