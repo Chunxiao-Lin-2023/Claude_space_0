@@ -411,7 +411,7 @@ body.nomo .breathe,body.nomo #vn .who img,body.nomo .pcard img,body.nomo .pslot 
 <div id="bt"></div>
 <div id="toast"></div>
 <script>
-const ART_NAMES=["adv0", "adv1", "adv10", "adv11", "adv12", "adv13", "adv14", "adv15", "adv16", "adv17", "adv18", "adv19", "adv2", "adv20", "adv21", "adv22", "adv23", "adv3", "adv4", "adv5", "adv6", "adv7", "adv8", "adv9", "baiyan_a", "baiyan_full", "baiyan_h", "baiyan_n", "baiyan_s", "baiyan_u", "c_anime1_n", "c_anime2_n", "c_anime3_n", "c_anime4_n", "c_anime5_n", "c_anime6_n", "c_anime7_n", "c_anime8_n", "c_bone_n", "c_catgirl_n", "c_catpink_n", "c_devil_n", "c_dino_n", "c_gasmask_n", "c_marigold_n", "c_mask_n", "c_pumpkin_n", "c_stitch_n", "c_teary_n", "c_violet_n", "dainiang_a", "dainiang_full", "dainiang_full2", "dainiang_h", "dainiang_k", "dainiang_n", "dainiang_s", "dainiang_u", "dainiang_y", "feiluo_a", "feiluo_full", "feiluo_full2", "feiluo_h", "feiluo_k", "feiluo_n", "feiluo_s", "feiluo_u", "feiluo_y", "feiye_a", "feiye_full", "feiye_full2", "feiye_h", "feiye_k", "feiye_n", "feiye_s", "feiye_u", "feiye_y", "fule_a", "fule_full", "fule_full2", "fule_h", "fule_k", "fule_n", "fule_s", "fule_u", "fule_y", "huxian_n", "jiaoling_a", "jiaoling_full", "jiaoling_full2", "jiaoling_h", "jiaoling_k", "jiaoling_n", "jiaoling_s", "jiaoling_u", "jiaoling_y", "lanjing_a", "lanjing_full", "lanjing_full2", "lanjing_h", "lanjing_k", "lanjing_n", "lanjing_s", "lanjing_u", "lanjing_y", "lizi_a", "lizi_full", "lizi_full2", "lizi_h", "lizi_k", "lizi_n", "lizi_s", "lizi_u", "lizi_y", "manao_a", "manao_full", "manao_full2", "manao_h", "manao_k", "manao_n", "manao_s", "manao_u", "manao_y", "moqiang_a", "moqiang_full", "moqiang_full2", "moqiang_h", "moqiang_k", "moqiang_n", "moqiang_s", "moqiang_u", "moqiang_y", "px0", "px1", "px10", "px11", "px12", "px13", "px14", "px15", "px16", "px17", "px2", "px3", "px4", "px5", "px6", "px7", "px8", "px9", "qingteng_a", "qingteng_full", "qingteng_full2", "qingteng_h", "qingteng_k", "qingteng_n", "qingteng_s", "qingteng_u", "qingteng_y", "rosalyn_a", "rosalyn_full", "rosalyn_full2", "rosalyn_h", "rosalyn_k", "rosalyn_n", "rosalyn_s", "rosalyn_u", "rosalyn_y", "shuangli_a", "shuangli_full", "shuangli_full2", "shuangli_h", "shuangli_k", "shuangli_n", "shuangli_s", "shuangli_u", "shuangli_y", "shudeng_a", "shudeng_full", "shudeng_full2", "shudeng_h", "shudeng_k", "shudeng_n", "shudeng_s", "shudeng_u", "shudeng_y", "suwan_a", "suwan_full", "suwan_full2", "suwan_h", "suwan_k", "suwan_n", "suwan_s", "suwan_u", "suwan_y", "tuling_a", "tuling_full", "tuling_full2", "tuling_h", "tuling_k", "tuling_n", "tuling_s", "tuling_u", "tuling_y", "xi_a", "xi_full", "xi_full2", "xi_h", "xi_k", "xi_n", "xi_s", "xi_u", "xi_y", "xuetuan_a", "xuetuan_full", "xuetuan_full2", "xuetuan_h", "xuetuan_k", "xuetuan_n", "xuetuan_s", "xuetuan_u", "xuetuan_y", "yanli_a", "yanli_full", "yanli_full2", "yanli_h", "yanli_k", "yanli_n", "yanli_s", "yanli_u", "yanli_y", "yeqiang_full", "yeqiang_n", "yeqiang_y", "yingkui_a", "yingkui_full", "yingkui_full2", "yingkui_h", "yingkui_k", "yingkui_n", "yingkui_s", "yingkui_u", "yingkui_y", "yisha_a", "yisha_full", "yisha_full2", "yisha_h", "yisha_k", "yisha_n", "yisha_s", "yisha_u", "yisha_y", "yongzhe_a", "yongzhe_h", "yongzhe_n", "yongzhe_u", "ziyuan_a", "ziyuan_full", "ziyuan_full2", "ziyuan_h", "ziyuan_k", "ziyuan_n", "ziyuan_s", "ziyuan_u", "ziyuan_y", "zongguan_a", "zongguan_h", "zongguan_n", "zongguan_u"];
+const ART_NAMES=["adv0", "adv1", "adv10", "adv11", "adv12", "adv13", "adv14", "adv15", "adv16", "adv17", "adv18", "adv19", "adv2", "adv20", "adv21", "adv22", "adv23", "adv3", "adv4", "adv5", "adv6", "adv7", "adv8", "adv9", "baiyan_a", "baiyan_full", "baiyan_h", "baiyan_n", "baiyan_s", "baiyan_u", "c_anime1_n", "c_anime2_n", "c_anime3_n", "c_anime4_n", "c_anime5_n", "c_anime6_n", "c_anime7_n", "c_anime8_n", "c_bone_n", "c_catgirl_n", "c_catpink_n", "c_devil_n", "c_dino_n", "c_gasmask_n", "c_marigold_n", "c_mask_n", "c_pumpkin_n", "c_stitch_n", "c_teary_n", "c_violet_n", "dainiang_a", "dainiang_full", "dainiang_full2", "dainiang_h", "dainiang_k", "dainiang_n", "dainiang_s", "dainiang_u", "dainiang_y", "feiluo_a", "feiluo_full", "feiluo_full2", "feiluo_h", "feiluo_k", "feiluo_n", "feiluo_s", "feiluo_u", "feiluo_y", "feiye_a", "feiye_full", "feiye_full2", "feiye_h", "feiye_k", "feiye_n", "feiye_s", "feiye_u", "feiye_y", "fule_a", "fule_full", "fule_full2", "fule_h", "fule_k", "fule_n", "fule_s", "fule_u", "fule_y", "huxian_a", "huxian_full", "huxian_h", "huxian_n", "huxian_s", "huxian_u", "jiaoling_a", "jiaoling_full", "jiaoling_full2", "jiaoling_h", "jiaoling_k", "jiaoling_n", "jiaoling_s", "jiaoling_u", "jiaoling_y", "lanjing_a", "lanjing_full", "lanjing_full2", "lanjing_h", "lanjing_k", "lanjing_n", "lanjing_s", "lanjing_u", "lanjing_y", "lizi_a", "lizi_full", "lizi_full2", "lizi_h", "lizi_k", "lizi_n", "lizi_s", "lizi_u", "lizi_y", "manao_a", "manao_full", "manao_full2", "manao_h", "manao_k", "manao_n", "manao_s", "manao_u", "manao_y", "moqiang_a", "moqiang_full", "moqiang_full2", "moqiang_h", "moqiang_k", "moqiang_n", "moqiang_s", "moqiang_u", "moqiang_y", "px0", "px1", "px10", "px11", "px12", "px13", "px14", "px15", "px16", "px17", "px2", "px3", "px4", "px5", "px6", "px7", "px8", "px9", "qingteng_a", "qingteng_full", "qingteng_full2", "qingteng_h", "qingteng_k", "qingteng_n", "qingteng_s", "qingteng_u", "qingteng_y", "rosalyn_a", "rosalyn_full", "rosalyn_full2", "rosalyn_h", "rosalyn_k", "rosalyn_n", "rosalyn_s", "rosalyn_u", "rosalyn_y", "shuangli_a", "shuangli_full", "shuangli_full2", "shuangli_h", "shuangli_k", "shuangli_n", "shuangli_s", "shuangli_u", "shuangli_y", "shudeng_a", "shudeng_full", "shudeng_full2", "shudeng_h", "shudeng_k", "shudeng_n", "shudeng_s", "shudeng_u", "shudeng_y", "suwan_a", "suwan_full", "suwan_full2", "suwan_h", "suwan_k", "suwan_n", "suwan_s", "suwan_u", "suwan_y", "tuling_a", "tuling_full", "tuling_full2", "tuling_h", "tuling_k", "tuling_n", "tuling_s", "tuling_u", "tuling_y", "xi_a", "xi_full", "xi_full2", "xi_h", "xi_k", "xi_n", "xi_s", "xi_u", "xi_y", "xuetuan_a", "xuetuan_full", "xuetuan_full2", "xuetuan_h", "xuetuan_k", "xuetuan_n", "xuetuan_s", "xuetuan_u", "xuetuan_y", "yanli_a", "yanli_full", "yanli_full2", "yanli_h", "yanli_k", "yanli_n", "yanli_s", "yanli_u", "yanli_y", "yeqiang_a", "yeqiang_full", "yeqiang_full2", "yeqiang_h", "yeqiang_k", "yeqiang_n", "yeqiang_s", "yeqiang_u", "yeqiang_y", "yingkui_a", "yingkui_full", "yingkui_full2", "yingkui_h", "yingkui_k", "yingkui_n", "yingkui_s", "yingkui_u", "yingkui_y", "yisha_a", "yisha_full", "yisha_full2", "yisha_h", "yisha_k", "yisha_n", "yisha_s", "yisha_u", "yisha_y", "yongzhe_a", "yongzhe_full", "yongzhe_h", "yongzhe_n", "yongzhe_u", "ziyuan_a", "ziyuan_full", "ziyuan_full2", "ziyuan_h", "ziyuan_k", "ziyuan_n", "ziyuan_s", "ziyuan_u", "ziyuan_y", "zongguan_a", "zongguan_full", "zongguan_h", "zongguan_n", "zongguan_u"];
 /* TitleKit v1 — one start screen for every game in the Claude_space_0 hub.
    Canonical copy: shared/titlekit/  (README.md there documents the API; sync.py copies it into each <game>/src/vendor/).
 
@@ -1241,23 +1241,23 @@ const HEROES = {
     bio: '夜市点心铺的老板娘，店被地痞砸了，只好来当祖传的栗子糕方子。', like: '揉面、看人吃得开心' },
   fule: { n: '芙勒', t: '西洋雏神', e: 'dark', role: '诅咒', st: [120, 22, 8, 12], sk: 'doll_curse', job: ['denglong', 0.3], style: '3d', exp: 5, route: { k: 'pawn' },
     bio: '从西边漂来的人偶神，任性又多变。想当掉“主人给她起的名字”。', like: '缎带、茶会、被人夸好看' },
-  yeqiang: { n: '夜蔷', t: '魅魔账房', e: 'dark', role: '控制', st: [125, 19, 9, 14], sk: 'allure', job: ['dangpu', 0.45], style: 'paint', exp: 1, route: { k: 'pawn' },
+  yeqiang: { n: '夜蔷', t: '魅魔账房', e: 'dark', role: '控制', st: [125, 19, 9, 14], sk: 'allure', job: ['dangpu', 0.45], style: '3d', exp: 5, route: { k: 'pawn' },
     bio: '算盘打得比谁都精的魅魔。她来当铺不是为了当东西，是来应聘的。', like: '对得上的账、昂贵的口红' },
-  qingteng: { n: '青藤', t: '森之藤妖', e: 'wood', role: '控制', st: [150, 19, 13, 9], sk: 'vine_bind', job: ['shitang', 0.35], style: 'vn', exp: 5, route: { k: 'boss', r: 'forest' },
+  qingteng: { n: '青藤', t: '森之藤妖', e: 'wood', role: '控制', st: [150, 19, 13, 9], sk: 'vine_bind', job: ['shitang', 0.35], style: '3d', exp: 5, route: { k: 'boss', r: 'forest' },
     bio: '魔境之森的守林人。森林生病了，她以为是魔王城干的。', like: '下雨、苔藓、安静的鸟' },
-  manao: { n: '玛瑙', t: '独眼修女', e: 'dark', role: '坦克', st: [190, 15, 17, 7], sk: 'confess', job: ['dilao', 0.35], style: 'flat', exp: 3, route: { k: 'boss', r: 'tomb' },
+  manao: { n: '玛瑙', t: '独眼修女', e: 'dark', role: '坦克', st: [190, 15, 17, 7], sk: 'confess', job: ['dilao', 0.35], style: '3d', exp: 5, route: { k: 'boss', r: 'tomb' },
     bio: '骨墓园里替亡者念经的修女，额头上那只眼睛能看见人说谎。', like: '蜡烛、旧经文、诚实的人' },
-  tuling: { n: '兔铃', t: '月兔信使', e: 'light', role: '连击', st: [120, 19, 8, 19], sk: 'moon_combo', job: ['hunhuo', 0.25], style: 'flat', exp: 3, route: { k: 'boss', r: 'alley' },
+  tuling: { n: '兔铃', t: '月兔信使', e: 'light', role: '连击', st: [120, 19, 8, 19], sk: 'moon_combo', job: ['hunhuo', 0.25], style: '3d', exp: 5, route: { k: 'boss', r: 'alley' },
     bio: '月宫来的送信兔，信送错了地址，被妖市恶霸扣下了。', like: '萝卜糕、跑得快、准时' },
-  lanjing: { n: '鲸歌', t: '深海机关少女', e: 'water', role: '法术', st: [130, 20, 10, 11], sk: 'tide', job: ['mojing', 0.35], style: 'flat', exp: 3, route: { k: 'pawn' },
+  lanjing: { n: '鲸歌', t: '深海机关少女', e: 'water', role: '法术', st: [130, 20, 10, 11], sk: 'tide', job: ['mojing', 0.35], style: '3d', exp: 5, route: { k: 'pawn' },
     bio: '从海底沉船里爬出来的机关人，头顶的小鱼是她的雷达。', like: '咸咸的风、齿轮油' },
-  moqiang: { n: '墨枪', t: '枪械魔女', e: 'fire', role: '狙击', st: [120, 25, 8, 13], sk: 'pierce', job: ['mojing', 0.3], style: 'flat', exp: 3, route: { k: 'raid' },
+  moqiang: { n: '墨枪', t: '枪械魔女', e: 'fire', role: '狙击', st: [120, 25, 8, 13], sk: 'pierce', job: ['mojing', 0.3], style: '3d', exp: 5, route: { k: 'raid' },
     bio: '跟着勇者队混饭吃的赏金猎人，谁出钱多就替谁开枪。', like: '火药味、现结' },
-  xi: { n: '汐', t: '霜原水灵', e: 'water', role: '护盾', st: [135, 17, 11, 12], sk: 'bubble_shield', job: ['denglong', 0.3], style: 'vn', exp: 5, route: { k: 'boss', r: 'frost' },
+  xi: { n: '汐', t: '霜原水灵', e: 'water', role: '护盾', st: [135, 17, 11, 12], sk: 'bubble_shield', job: ['denglong', 0.3], style: '3d', exp: 5, route: { k: 'boss', r: 'frost' },
     bio: '霜原冰湖里的水灵，冻了一百年刚醒，脾气不太好。', like: '冰湖、发呆、听别人吵架' },
-  jiaoling: { n: '角铃', t: '羊角牧灵', e: 'fire', role: '重击', st: [160, 21, 12, 9], sk: 'horn_ram', job: ['xunlian', 0.35], style: 'vn', exp: 5, route: { k: 'boss', r: 'rift' },
+  jiaoling: { n: '角铃', t: '羊角牧灵', e: 'fire', role: '重击', st: [160, 21, 12, 9], sk: 'horn_ram', job: ['xunlian', 0.35], style: '3d', exp: 5, route: { k: 'boss', r: 'rift' },
     bio: '替天界放牧云羊的牧灵，从裂隙里摔下来，回不去了。', like: '暖和的帽子、数羊' },
-  yingkui: { n: '樱葵', t: '樱火巫女', e: 'fire', role: '群攻', st: [125, 22, 9, 12], sk: 'sakura_fire', job: ['hunhuo', 0.3], style: 'vn', exp: 5, route: { k: 'pawn' },
+  yingkui: { n: '樱葵', t: '樱火巫女', e: 'fire', role: '群攻', st: [125, 22, 9, 12], sk: 'sakura_fire', job: ['hunhuo', 0.3], style: '3d', exp: 5, route: { k: 'pawn' },
     bio: '樱花神社的见习巫女，来当掉一条“不想要的围巾”。', like: '樱饼、热闹、长长的围巾' },
   yanli: { n: '曜璃', t: '曜角魔将', e: 'light', role: '暴击', st: [150, 25, 11, 13], sk: 'sun_slash', job: ['xunlian', 0.4], style: '3d', exp: 5, route: { k: 'boss', r: 'rift2' },
     bio: '霜璃的双胞胎妹妹。百年前投向天界，如今带着天界的命令回来了。', like: '日出、赢' },
@@ -1360,27 +1360,68 @@ function darken(hex, k) { const n = parseInt(hex.slice(1), 16); let r = n >> 16,
 const PET_CACHE = {};
 function petImg(sp, evo = 0) {
   const k = sp + evo; if (PET_CACHE[k]) return PET_CACHE[k];
-  const c = document.createElement('canvas'); c.width = c.height = 192; const g = c.getContext('2d');
-  g.scale(1.92, 1.92); drawPet(g, sp, evo);
+  const c = document.createElement('canvas'); c.width = c.height = 288; const g = c.getContext('2d');
+  g.scale(2.88, 2.88); drawPet(g, sp, evo);
   return PET_CACHE[k] = c.toDataURL('image/png');
 }
 function drawPet(g, sp, evo) {
   let [base, dark, hi] = PAL[sp] || PAL.slime;
   const L = 3, ol = darken(dark, 0.35);
-  const fillS = (grad) => { g.fillStyle = grad; g.fill(); g.lineWidth = L; g.strokeStyle = ol; g.lineJoin = 'round'; g.stroke(); };
+  /* every filled part gets soft light from the top-left, a core shadow bottom-right and the species' surface texture, then a coloured outline */
+  let sd = 7; for (const ch of sp) sd = (sd * 31 + ch.charCodeAt(0)) >>> 0; const R = () => (sd = (sd * 1103515245 + 12345) >>> 0) / 4294967296;
+  const fillS = (grad) => {
+    g.fillStyle = grad; g.fill();
+    g.save(); g.clip();
+    const sh = g.createLinearGradient(22, 14, 84, 96); sh.addColorStop(0, 'rgba(255,255,255,.2)'); sh.addColorStop(0.45, 'rgba(255,255,255,0)'); sh.addColorStop(0.7, 'rgba(20,0,40,0)'); sh.addColorStop(1, 'rgba(20,0,40,.26)');
+    g.fillStyle = sh; g.fillRect(0, 0, 100, 100);
+    if (TEXF[sp]) TEXF[sp]();
+    g.restore();
+    g.lineWidth = L; g.strokeStyle = ol; g.lineJoin = 'round'; g.stroke();
+    g.lineWidth = 0.8; g.strokeStyle = 'rgba(255,255,255,.18)'; g.stroke();
+  };
+  let p = null; /* texture strokes use Path2D so the part's own path survives for the outline */
+  const TEXF = {
+    gargoyle() { const s0 = sd; for (let i = 0; i < 70; i++) { const x = R() * 100, y = R() * 100, r = 0.4 + R() * 1.1; p = new Path2D(); p.arc(x, y, r, 0, 7); g.fillStyle = R() < 0.5 ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.16)'; g.fill(p); }
+      g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 0.7; for (let i = 0; i < 4; i++) { let x = 30 + R() * 40, y = 40 + R() * 40; p = new Path2D(); p.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (R() - 0.5) * 8; y += 2 + R() * 4; p.lineTo(x, y); } g.stroke(p); } sd = s0; },
+    dragon() { g.strokeStyle = 'rgba(120,70,0,.22)'; g.lineWidth = 0.6; for (let y = 20; y < 96; y += 4.2) for (let x = (y / 4.2 % 2) * 2.5; x < 100; x += 5) { p = new Path2D(); p.arc(x, y, 2.5, 0.15, Math.PI - 0.15); g.stroke(p); } },
+    bird() { g.strokeStyle = 'rgba(80,60,100,.2)'; g.lineWidth = 0.6; for (let y = 34; y < 96; y += 3.6) for (let x = (y / 3.6 % 2) * 2.2; x < 100; x += 4.4) { p = new Path2D(); p.arc(x, y, 2.2, 0, Math.PI); g.stroke(p); } },
+    slime() { const s0 = sd; for (let i = 0; i < 9; i++) { const x = 25 + R() * 50, y = 40 + R() * 45, r = 1 + R() * 2.6; p = new Path2D(); p.arc(x, y, r, 0, 7); g.fillStyle = 'rgba(255,255,255,.22)'; g.fill(p); p = new Path2D(); p.arc(x - r * 0.3, y - r * 0.3, r * 0.35, 0, 7); g.fillStyle = 'rgba(255,255,255,.5)'; g.fill(p); } sd = s0; },
+    jelly() { const q = g.createRadialGradient(50, 44, 2, 50, 44, 30); q.addColorStop(0, 'rgba(255,255,255,.35)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 100, 100); },
+    snow() { const s0 = sd; for (let i = 0; i < 26; i++) { const x = R() * 100, y = R() * 100; p = new Path2D(); p.arc(x, y, 0.5 + R() * 0.6, 0, 7); g.fillStyle = 'rgba(160,210,255,.55)'; g.fill(p); } sd = s0; },
+    cat() { g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 0.6; const s0 = sd; for (let i = 0; i < 60; i++) { const x = R() * 100, y = 30 + R() * 65; p = new Path2D(); p.moveTo(x, y); p.lineTo(x + (R() - 0.5) * 2, y + 2.5); g.stroke(p); } sd = s0; },
+    dog() { g.strokeStyle = 'rgba(90,70,50,.25)'; g.lineWidth = 0.7; [[36, 40], [62, 38], [44, 74], [58, 80]].forEach(([x, y]) => { p = new Path2D(); p.moveTo(x, y); p.lineTo(x + 3, y + 3); p.lineTo(x + 1, y + 6); g.stroke(p); }); },
+    umbrella() { g.strokeStyle = 'rgba(255,240,220,.12)'; g.lineWidth = 0.5; for (let i = 0; i < 30; i++) { const x = 15 + i * 2.4; p = new Path2D(); p.moveTo(x, 10); p.lineTo(x + 6, 75); g.stroke(p); } },
+    pumpkin() { g.strokeStyle = 'rgba(120,50,0,.22)'; g.lineWidth = 0.8; for (const x of [26, 38, 50, 62, 74]) { p = new Path2D(); p.moveTo(x, 36); p.quadraticCurveTo(x + (x - 50) * 0.25, 62, x, 90); g.stroke(p); } },
+    mush() { g.strokeStyle = 'rgba(120,40,40,.18)'; g.lineWidth = 0.5; for (let x = 16; x < 86; x += 3) { p = new Path2D(); p.moveTo(x, 58); p.lineTo(50 + (x - 50) * 0.6, 63); g.stroke(p); } },
+    imp() { const q = g.createRadialGradient(50, 58, 4, 50, 58, 26); q.addColorStop(0, 'rgba(255,200,120,.18)'); q.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = q; g.fillRect(0, 0, 100, 100); },
+    wisp() { const q = g.createRadialGradient(50, 62, 2, 50, 62, 28); q.addColorStop(0, 'rgba(255,255,230,.45)'); q.addColorStop(1, 'rgba(255,255,230,0)'); g.fillStyle = q; g.fillRect(0, 0, 100, 100); },
+    foxfire() { const q = g.createRadialGradient(50, 60, 2, 50, 60, 30); q.addColorStop(0, 'rgba(255,255,255,.3)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 100, 100); },
+    lantern() { const q = g.createRadialGradient(50, 56, 2, 50, 56, 26); q.addColorStop(0, 'rgba(255,250,200,.4)'); q.addColorStop(1, 'rgba(255,250,200,0)'); g.fillStyle = q; g.fillRect(0, 0, 100, 100); }
+  };
+  const IRIS = darken(base, 0.3);
   const rg = (x, y, r, a = base, b = dark) => { const q = g.createRadialGradient(x - r * 0.35, y - r * 0.45, r * 0.1, x, y, r * 1.1); q.addColorStop(0, lighten(a, 0.35)); q.addColorStop(0.55, a); q.addColorStop(1, b); return q; };
   const ell = (x, y, rx, ry, rot = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); };
   const eye = (x, y, r, glow) => {
-    ell(x, y, r, r * 1.15); g.fillStyle = glow || '#fff'; g.fill(); g.lineWidth = 2; g.strokeStyle = ol; g.stroke();
-    if (!glow) { ell(x + r * 0.12, y + r * 0.15, r * 0.62, r * 0.78); g.fillStyle = '#1b1426'; g.fill(); }
-    ell(x - r * 0.18, y - r * 0.25, r * 0.28, r * 0.28); g.fillStyle = '#fff'; g.fill();
+    ell(x, y, r, r * 1.15); g.fillStyle = glow ? glow : '#fff'; g.fill();
+    g.save(); ell(x, y, r, r * 1.15); g.clip();
+    if (!glow) {
+      ell(x, y - r * 1.05, r * 1.4, r * 0.7); g.fillStyle = 'rgba(80,60,120,.22)'; g.fill();
+      const ir = g.createRadialGradient(x + r * 0.1, y + r * 0.4, r * 0.05, x + r * 0.12, y + r * 0.15, r * 0.8); ir.addColorStop(0, lighten(IRIS, 0.55)); ir.addColorStop(0.55, IRIS); ir.addColorStop(1, darken(IRIS, 0.6));
+      ell(x + r * 0.12, y + r * 0.15, r * 0.66, r * 0.82); g.fillStyle = ir; g.fill();
+      ell(x + r * 0.12, y + r * 0.18, r * 0.3, r * 0.4); g.fillStyle = '#120a1c'; g.fill();
+    } else { const q = g.createRadialGradient(x, y, 0, x, y, r * 1.1); q.addColorStop(0, '#fff'); q.addColorStop(0.5, glow); q.addColorStop(1, darken(glow, 0.35)); g.fillStyle = q; g.fillRect(x - r * 2, y - r * 2, r * 4, r * 4); }
+    g.restore();
+    ell(x, y, r, r * 1.15); g.lineWidth = 1.6; g.strokeStyle = ol; g.stroke();
+    g.beginPath(); g.ellipse(x, y, r * 1.02, r * 1.17, 0, Math.PI * 1.08, Math.PI * 1.92); g.lineWidth = 2.6; g.strokeStyle = darken(ol, 0.3); g.stroke();
+    ell(x - r * 0.22, y - r * 0.28, r * 0.3, r * 0.3); g.fillStyle = '#fff'; g.fill();
+    ell(x + r * 0.32, y + r * 0.42, r * 0.13, r * 0.13); g.fillStyle = 'rgba(255,255,255,.85)'; g.fill();
   };
   const blush = (x, y) => { ell(x, y, 5, 3); g.fillStyle = 'rgba(255,110,140,.45)'; g.fill(); };
   const smile = (x, y, w, open) => { g.beginPath(); if (open) { g.moveTo(x - w, y); g.quadraticCurveTo(x, y + w * 1.4, x + w, y); g.closePath(); g.fillStyle = '#5a1a2a'; g.fill(); g.strokeStyle = ol; g.lineWidth = 2; g.stroke(); } else { g.moveTo(x - w, y); g.quadraticCurveTo(x, y + w, x + w, y); g.strokeStyle = ol; g.lineWidth = 2.2; g.stroke(); } };
   const fang = (x, y) => { g.beginPath(); g.moveTo(x - 2, y); g.lineTo(x, y + 4); g.lineTo(x + 2, y); g.fillStyle = '#fff'; g.fill(); };
   const E = (typeof SPECIES !== 'undefined' && SPECIES[sp]) ? SPECIES[sp].e : 'none', EC = ELC[E] || ELC.none;
   /* ground shadow (bigger monsters cast a bigger one) */
-  ell(50, 92, 22 + evo * 4, 4 + evo); g.fillStyle = 'rgba(0,0,0,.28)'; g.fill();
+  { const q = g.createRadialGradient(50, 92, 1, 50, 92, 24 + evo * 4); q.addColorStop(0, 'rgba(0,0,0,.42)'); q.addColorStop(1, 'rgba(0,0,0,0)'); ell(50, 92, 24 + evo * 4, 5 + evo); g.fillStyle = q; g.fill(); }
   if (evo === 2) { ell(50, 54, 47, 44); const a = g.createRadialGradient(50, 54, 8, 50, 54, 48); a.addColorStop(0, EC[0] + '00'); a.addColorStop(0.62, EC[0] + '40'); a.addColorStop(1, EC[0] + '00'); g.fillStyle = a; g.fill(); }
   const hue = (EVO_HUE_SP[sp] || EVO_HUE)[evo];
   const FIL = evo ? 'hue-rotate(' + hue + 'deg) saturate(' + (1 + evo * 0.15) + ')' : 'none';

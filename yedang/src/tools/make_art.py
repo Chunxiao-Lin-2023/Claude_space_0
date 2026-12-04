@@ -34,30 +34,12 @@ def blush(im, pts, r):
         for i in (-1, 0, 1): d.line((x + i * r * 0.32 - r * 0.1, y + r * 0.15, x + i * r * 0.32 + r * 0.1, y - r * 0.15), fill=(225, 60, 90, 170), width=max(1, round(r * 0.08)))
     lay.putalpha(ImageChops.multiply(lay.split()[3], im.split()[3]))
     return Image.alpha_composite(im, lay)
-VN = {'qingteng': ('1', dict(n='concept', h='happy', a='angry', s='sad', u='surprise', k='blink', full2='whappy')),
-      'xi': ('2', dict(n='concept', h='happy', a='angry', s='sad', u='surprise', k='blink', y='shy', full2='happy')),
-      'jiaoling': ('3', dict(n='concept', h='happy', a='plot', s='sad', u='surprise', k='blink', y='shy', full2='happy')),
-      'yingkui': ('4', dict(n='normal', h='happy', a='angry', s='sad', u='surprise', k='blink', y='shy', full2='happy')),
-      'baiyan': ('5', dict(n='doubt', h='shy', a='hate', s='sad', u='surprise'))}
-for cid, (p, mp) in VN.items():
-    base = os.path.join(RAW, 'x_character_5', f'cha {p}', 'image')
-    for tag, nm in mp.items():
-        im = trim(Image.open(os.path.join(base, f'pl{p} {nm}.png')))
-        if tag == 'full2': save(fit_h(im, 480), f'{cid}_full2'); continue
-        if tag == 'n': save(fit_h(im, 480), f'{cid}_full')
-        half = fit_w(im.crop((0, 0, im.width, int(im.width * 1.25))), 300)
-        if tag == 'k':  # only keep a blink frame that lines up with the neutral one
-            nim = trim(Image.open(os.path.join(base, f'pl{p} {mp["n"]}.png')))
-            if nim.size != im.size: print('skip blink', cid, nim.size, im.size); continue
-        save(half, f'{cid}_{tag}', 62 if tag == 'k' else 72)
-        if cid == 'qingteng' and tag == 'h': save(blush(half, [(108, 168), (196, 166)], 22), 'qingteng_y')
+# (round 6) every companion and the named NPCs are 3D renders now; the character_5 / succubus sprites are no longer used.
 # --- single 2D characters ---
 def single(src, cid, cut=None, full=False):
     im = trim(Image.open(os.path.join(RAW, src)))
     if full: save(fit_h(im, 480), f'{cid}_full')
     save(fit_w(im.crop((0, 0, im.width, min(im.height, int(im.width * (cut or 1.25))))), 300), f'{cid}_n')
-single('succubus.png', 'yeqiang', full=True)
-save(blush(Image.open(os.path.join(OUT, 'yeqiang_n.webp')).convert('RGBA'), [(78, 252), (152, 250)], 20), 'yeqiang_y')
 for s, cid in [('x_dastashiart/ks.png', 'c_bone'), ('x_dastashiart/p.png', 'c_pumpkin'), ('x_dastashiart/dn.png', 'c_catgirl'),
                ('x_dastashiart/vk.png', 'c_devil'), ('x_dastashiart/dm.png', 'c_marigold'), ('chica_pmorado_3.png', 'c_violet')]:
     single(s, cid)

@@ -86,9 +86,9 @@ window.pose=(o={})=>{
 const vis=(v,show,hide)=>{const S=new RegExp(show||'.','i'),Hd=new RegExp(hide||'^$','i');v.scene.traverse(m=>{if(!m.isMesh)return;const n=(Array.isArray(m.material)?m.material:[m.material]).map(x=>x.name).join(' ');m.visible=S.test(n)&&!Hd.test(n);});};
 const rcOn=(v,f,inc,exc)=>{const keep=cur;cur=v;const n=window.recolor(f,inc,exc);cur=keep;return n;};
 window.kit=async(list)=>{
-  const meta=await window.load(list[0].url); vis(cur,list[0].show,list[0].hide); if(list[0].tex) await window.setBodyTex(list[0].tex); for(const [re,u] of Object.entries(list[0].texs||{})) await window.setMatTex(re,u); if(list[0].noGlow) window.noGlow(list[0].noGlow); if(list[0].cutout) window.cutout(list[0].cutout); for(const r of list[0].rc||[])rcOn(cur,...r);
+  const meta=await window.load(list[0].url); vis(cur,list[0].show,list[0].hide); if(list[0].tex) await window.setBodyTex(list[0].tex); for(const [re,u] of Object.entries(list[0].texs||{})) await window.setMatTex(re,u); if(list[0].noGlow) window.noGlow(list[0].noGlow); if(list[0].cutout) window.cutout(list[0].cutout); for(const t of list[0].tint||[]) window.tint(...t); for(const r of list[0].rc||[])rcOn(cur,...r);
   for(const p of list.slice(1)){const loader=new GLTFLoader();loader.register(q=>new VRMLoaderPlugin(q));const g=await loader.loadAsync(p.url);const v=g.userData.vrm;VRMUtils.rotateVRM0(v);scene.add(v.scene);extras.push(v);
-    vis(v,p.show,p.hide);for(const r of p.rc||[])rcOn(v,...r);if(p.dy)v.scene.position.y=p.dy;if(p.sc)v.scene.scale.setScalar(p.sc);v.__align=!!p.align;}
+    vis(v,p.show,p.hide);for(const r of p.rc||[])rcOn(v,...r);if(p.tint){const keep=cur;cur=v;for(const t of p.tint)window.tint(...t);cur=keep;}if(p.dy)v.scene.position.y=p.dy;if(p.sc)v.scene.scale.setScalar(p.sc);v.__align=!!p.align;}
   return meta;};
 const bodyMats=v=>{const L=[];v.scene.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(x=>{if(/Body_00_SKIN/.test(x.name)&&!/Outline/.test(x.name))L.push(x);});});return L;};
 window.bodyTexURL=()=>{for(const x of bodyMats(cur)){const t=(x.uniforms&&x.uniforms.map&&x.uniforms.map.value)||x.map;if(t&&t.image){const c=document.createElement('canvas');c.width=t.image.width;c.height=t.image.height;c.getContext('2d').drawImage(t.image,0,0);return c.toDataURL('image/png');}}return null;};
@@ -104,6 +104,11 @@ window.noGlow=(re)=>{const R=new RegExp(re);let n=0;cur.scene.traverse(o=>{if(!o
   if(x.uniforms){if(x.uniforms.emissive)x.uniforms.emissive.value.setRGB(0,0,0);if(x.uniforms.emissiveMap)x.uniforms.emissiveMap.value=null;if(x.uniforms.rimColorFactor)x.uniforms.rimColorFactor.value.setRGB(0,0,0);if(x.uniforms.matcapFactor)x.uniforms.matcapFactor.value.setRGB(0,0,0);}
   if(x.emissive)x.emissive.setRGB(0,0,0);if('emissiveMap' in x)x.emissiveMap=null;if(x.rimColorFactor)x.rimColorFactor.setRGB(0,0,0);if(x.matcapFactor)x.matcapFactor.setRGB(0,0,0);x.needsUpdate=true;});});return n;};
 window.cutout=(re)=>{const R=new RegExp(re);cur.scene.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(x=>{if(!R.test(x.name))return;x.alphaTest=0.5;x.transparent=false;if(x.uniforms&&x.uniforms.alphaTest)x.uniforms.alphaTest.value=0.5;if(/Outline/.test(x.name))o.visible=false;x.needsUpdate=true;});});};
+/* tint: grey the texture, then set the MToon lit/shade colour factors (hair colour often lives in the factor, not the texture) */
+window.tint=(re,hex,shade)=>{const R=new RegExp(re,'i');window.recolor('grayscale(1) brightness(1.15)',re,'Outline');let n=0;cur.scene.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(x=>{if(!R.test(x.name))return;n++;
+  const c=new THREE.Color(hex),sc=new THREE.Color(shade||hex).multiplyScalar(shade?1:0.72);
+  if(x.uniforms){if(x.uniforms.litFactor)x.uniforms.litFactor.value.copy(c);if(x.uniforms.shadeColorFactor)x.uniforms.shadeColorFactor.value.copy(sc);if(x.uniforms.diffuse)x.uniforms.diffuse.value.copy(c);}
+  if(x.color)x.color.copy(c);if(x.shadeColorFactor)x.shadeColorFactor.copy(sc);x.needsUpdate=true;});});return n;};
 window.mats=()=>{const o=[];cur.scene.traverse(m=>{if(m.isMesh)(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>o.push(x.name))});return [...new Set(o)]};
 window.exprs=()=>{const em=cur.expressionManager;return em?Object.keys(em._expressionMap||{}):[]};
 const recolorTex=(tex,f)=>{if(!tex||!tex.image)return tex;const im=tex.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.filter=f;g.drawImage(im,0,0);const t=new THREE.CanvasTexture(c);t.colorSpace=tex.colorSpace;t.flipY=tex.flipY;t.wrapS=tex.wrapS;t.wrapT=tex.wrapT;t.needsUpdate=true;return t;};

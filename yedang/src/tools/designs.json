@@ -266,5 +266,1298 @@
    }
   },
   "pose2": "chest"
+ },
+ "shuangli": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vita.vrm",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_shuangli.png"
+    }
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "J_Sec_L_Bust1": [
+     1.15,
+     1.15,
+     1.15
+    ],
+    "J_Sec_R_Bust1": [
+     1.15,
+     1.15,
+     1.15
+    ],
+    "J_Bip_C_Hips": [
+     1.06,
+     1,
+     1.1024
+    ],
+    "J_Bip_C_Spine": [
+     0.943,
+     1,
+     0.907
+    ]
+   }
+  }
+ },
+ "yanli": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vita.vrm",
+    "tex": "/vrmrender/tex/t_yanli.png",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_yanli.png"
+    },
+    "rc": [
+     [
+      "sepia(0.6) hue-rotate(-30deg) saturate(2.2)",
+      "HAIR|CLOTH|EyeIris"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "J_Sec_L_Bust1": [
+     1.15,
+     1.15,
+     1.15
+    ],
+    "J_Sec_R_Bust1": [
+     1.15,
+     1.15,
+     1.15
+    ],
+    "J_Bip_C_Hips": [
+     1.06,
+     1,
+     1.1024
+    ],
+    "J_Bip_C_Spine": [
+     0.943,
+     1,
+     0.907
+    ]
+   }
+  }
+ },
+ "feiye": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm",
+    "hide": "Tops",
+    "tex": "/vrmrender/tex/t_feiye.png",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_feiye.png"
+    }
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "J_Sec_L_Bust1": [
+     1.2,
+     1.2,
+     1.2
+    ],
+    "J_Sec_R_Bust1": [
+     1.2,
+     1.2,
+     1.2
+    ],
+    "J_Bip_C_Hips": [
+     1.08,
+     1,
+     1.1232000000000002
+    ],
+    "J_Bip_C_Spine": [
+     0.926,
+     1,
+     0.89
+    ],
+    "J_Bip_C_Neck": [
+     0.95,
+     1.08,
+     0.95
+    ]
+   }
+  },
+  "pose2": "chest"
+ },
+ "rosalyn": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_rosalyn.png"
+    }
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "J_Sec_L_Bust1": [
+     1.12,
+     1.12,
+     1.12
+    ],
+    "J_Sec_R_Bust1": [
+     1.12,
+     1.12,
+     1.12
+    ]
+   }
+  },
+  "pose2": "chest"
+ },
+ "ziyuan": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_ziyuan.png"
+    }
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "J_Sec_L_Bust1": [
+     1.12,
+     1.12,
+     1.12
+    ],
+    "J_Sec_R_Bust1": [
+     1.12,
+     1.12,
+     1.12
+    ],
+    "J_Bip_C_Hips": [
+     1.05,
+     1,
+     1.092
+    ],
+    "J_Bip_C_Spine": [
+     0.952,
+     1,
+     0.916
+    ]
+   }
+  }
+ },
+ "xuetuan": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/HairSample_Female.vrm",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_xuetuan.png"
+    }
+   },
+   {
+    "url": "/assets_raw/shiki/VULPEK_V2.vrm",
+    "show": "CatEar",
+    "align": true,
+    "rc": [
+     [
+      "grayscale(1) brightness(1.6)",
+      "CatEar"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.95,
+     0.95,
+     0.95
+    ]
+   }
+  }
+ },
+ "lizi": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vivi.vrm",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_lizi.png"
+    }
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.94,
+     0.94,
+     0.94
+    ],
+    "J_Sec_L_Bust1": [
+     1.12,
+     1.12,
+     1.12
+    ],
+    "J_Sec_R_Bust1": [
+     1.12,
+     1.12,
+     1.12
+    ]
+   }
+  }
+ },
+ "shudeng": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_A.vrm",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_shudeng.png"
+    }
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.94,
+     0.94,
+     0.94
+    ]
+   }
+  },
+  "pose2": "chest"
+ },
+ "fule": {
+  "parts": [
+   {
+    "url": "/assets_raw/shiki/FLEUR_V2.vrm"
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.95,
+     0.95,
+     0.95
+    ]
+   }
+  }
+ },
+ "yeqiang": {
+  "parts": [
+   {
+    "url": "/assets_raw/shiki/YUEJI.vrm",
+    "hide": "blinn2SG|材質0|Silk|Onepiece|Bottoms|HAIR",
+    "tex": "/vrmrender/tex/t_yeqiang.png",
+    "noGlow": ".",
+    "texs": {
+     "EyeIris": "/vrmrender/tex/vic_EyeIris.png",
+     "EyeWhite": "/vrmrender/tex/vic_EyeWhite.png"
+    },
+    "rc": [
+     [
+      "sepia(1) saturate(4) hue-rotate(-60deg) brightness(0.8)",
+      "EyeIris"
+     ],
+     [
+      "grayscale(1) brightness(0.18)",
+      "FaceEyeline|FaceEyelash|FaceBrow"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sendagaya_Shino.vrm",
+    "show": "HAIR",
+    "align": true,
+    "rc": [
+     [
+      "sepia(1) saturate(1.6) hue-rotate(-20deg) brightness(0.5)",
+      "HAIR"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm",
+    "show": "Bottoms",
+    "align": false,
+    "rc": [
+     [
+      "grayscale(1) brightness(0.3)",
+      "Bottoms"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "show": "Shoes",
+    "align": false,
+    "rc": [
+     [
+      "grayscale(1) brightness(0.3)",
+      "Shoes"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "J_Sec_L_Bust1": [
+     1.25,
+     1.25,
+     1.25
+    ],
+    "J_Sec_R_Bust1": [
+     1.25,
+     1.25,
+     1.25
+    ],
+    "J_Bip_C_Hips": [
+     1.1,
+     1,
+     1.1440000000000001
+    ],
+    "J_Bip_C_Spine": [
+     0.909,
+     1,
+     0.874
+    ]
+   }
+  }
+ },
+ "qingteng": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sendagaya_Shibu.vrm",
+    "hide": "Tops|Bottoms|AccessoryNeck|HAIR|Shoes",
+    "tex": "/vrmrender/tex/t_qingteng.png",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_qingteng.png"
+    },
+    "rc": [
+     [
+      "sepia(1) saturate(3) hue-rotate(60deg) brightness(0.9)",
+      "EyeIris"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sendagaya_Shino.vrm",
+    "show": "HAIR",
+    "align": true,
+    "rc": [
+     [
+      "sepia(1) saturate(2.5) hue-rotate(50deg) brightness(0.9)",
+      "HAIR"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vivi.vrm",
+    "show": "Shoes",
+    "align": false,
+    "rc": [
+     [
+      "sepia(1) brightness(0.6)",
+      "Shoes"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "J_Sec_L_Bust1": [
+     1.1,
+     1.1,
+     1.1
+    ],
+    "J_Sec_R_Bust1": [
+     1.1,
+     1.1,
+     1.1
+    ]
+   }
+  }
+ },
+ "xi": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/HairSample_Female.vrm",
+    "hide": "Tops|HAIR",
+    "tex": "/vrmrender/tex/t_xi.png",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_xi.png"
+    },
+    "rc": [
+     [
+      "sepia(1) saturate(2) hue-rotate(170deg) brightness(1.2)",
+      "EyeIris"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sendagaya_Shino.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#e4f4ff",
+      "#9ec4dc"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "expr": "relaxed",
+   "exprW": 0.4,
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "J_Sec_L_Bust1": [
+     1.1,
+     1.1,
+     1.1
+    ],
+    "J_Sec_R_Bust1": [
+     1.1,
+     1.1,
+     1.1
+    ]
+   }
+  }
+ },
+ "jiaoling": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_A.vrm",
+    "hide": "Tops|Bottoms|HAIR",
+    "tex": "/vrmrender/tex/t_jiaoling.png",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_jiaoling.png"
+    },
+    "rc": [
+     [
+      "sepia(1) saturate(2) hue-rotate(-10deg)",
+      "EyeIris"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vivi.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#f2e6d0",
+      "#c8b090"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm",
+    "show": "Bottoms",
+    "align": false,
+    "rc": [
+     [
+      "grayscale(1) brightness(1.5) sepia(0.5)",
+      "Bottoms"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.95,
+     0.95,
+     0.95
+    ]
+   }
+  }
+ },
+ "yingkui": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm",
+    "hide": "Tops|HAIR",
+    "tex": "/vrmrender/tex/t_yingkui.png",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_yingkui.png"
+    },
+    "rc": [
+     [
+      "sepia(1) saturate(3) hue-rotate(-40deg) brightness(1.1)",
+      "EyeIris"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#ff9cc4",
+      "#d0608c"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm",
+    "show": "Bottoms",
+    "align": false,
+    "rc": [
+     [
+      "sepia(1) saturate(6) hue-rotate(-40deg) brightness(0.75)",
+      "Bottoms"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.94,
+     0.94,
+     0.94
+    ]
+   }
+  }
+ },
+ "tuling": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vivi.vrm",
+    "hide": "Tops|HAIR",
+    "tex": "/vrmrender/tex/t_tuling.png",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_tuling.png"
+    },
+    "rc": [
+     [
+      "sepia(1) saturate(3) hue-rotate(-40deg)",
+      "EyeIris"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm",
+    "show": "HAIR",
+    "align": true,
+    "rc": [
+     [
+      "grayscale(1) brightness(2.2)",
+      "HAIR"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.95,
+     0.95,
+     0.95
+    ]
+   }
+  }
+ },
+ "lanjing": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vita.vrm",
+    "hide": "HAIR",
+    "tex": "/vrmrender/tex/t_lanjing.png",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_lanjing.png"
+    },
+    "rc": [
+     [
+      "sepia(1) saturate(3) hue-rotate(160deg)",
+      "EyeIris"
+     ],
+     [
+      "sepia(1) saturate(2) hue-rotate(-20deg) brightness(0.8)",
+      "CLOTH"
+     ]
+    ]
+   },
+   {
+    "url": "/assets_raw/shiki/VANASYA_V1.vrm",
+    "show": "HAIR",
+    "align": true,
+    "rc": [
+     [
+      "sepia(1) saturate(2.5) hue-rotate(170deg) brightness(0.9)",
+      "HAIR"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "J_Sec_L_Bust1": [
+     1.1,
+     1.1,
+     1.1
+    ],
+    "J_Sec_R_Bust1": [
+     1.1,
+     1.1,
+     1.1
+    ]
+   }
+  }
+ },
+ "moqiang": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/HairSample_Female.vrm",
+    "hide": "Tops|HAIR",
+    "tex": "/vrmrender/tex/t_moqiang.png",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_moqiang.png"
+    },
+    "rc": [
+     [
+      "sepia(1) saturate(4) hue-rotate(-50deg)",
+      "EyeIris"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vita.vrm",
+    "show": "HAIR",
+    "align": true,
+    "rc": [
+     [
+      "grayscale(1) brightness(0.25)",
+      "HAIR"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vita.vrm",
+    "show": "Shoes",
+    "align": false,
+    "rc": [
+     [
+      "grayscale(1) brightness(0.3)",
+      "Shoes"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "J_Sec_L_Bust1": [
+     1.18,
+     1.18,
+     1.18
+    ],
+    "J_Sec_R_Bust1": [
+     1.18,
+     1.18,
+     1.18
+    ],
+    "J_Bip_C_Hips": [
+     1.08,
+     1,
+     1.1232000000000002
+    ],
+    "J_Bip_C_Spine": [
+     0.926,
+     1,
+     0.89
+    ]
+   }
+  }
+ },
+ "manao": {
+  "parts": [
+   {
+    "url": "/assets_raw/shiki/VANASYA_V1.vrm",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_manao.png"
+    }
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.94,
+     0.94,
+     0.94
+    ]
+   }
+  },
+  "pose2": "chest"
+ },
+ "zongguan": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_C.vrm"
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ]
+   }
+  },
+  "tags": "n,h,a,u"
+ },
+ "yongzhe": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/HairSample_Male.vrm",
+    "rc": [
+     [
+      "sepia(1) saturate(4) hue-rotate(170deg) brightness(0.8)",
+      "CLOTH"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.92,
+     0.92,
+     0.92
+    ]
+   }
+  },
+  "tags": "n,h,a,u"
+ },
+ "huxian": {
+  "parts": [
+   {
+    "url": "/assets_raw/shiki/VULPEK_V2.vrm"
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ]
+   }
+  },
+  "tags": "n,h,a,s,u"
+ },
+ "baiyan": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sakurada_Fumiriya.vrm",
+    "rc": [],
+    "tint": [
+     [
+      "HAIR",
+      "#ececf2",
+      "#a8a8b8"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ]
+   }
+  },
+  "tags": "n,h,a,s,u"
  }
 }

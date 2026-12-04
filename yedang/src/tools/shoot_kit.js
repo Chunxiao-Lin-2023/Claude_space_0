@@ -12,7 +12,8 @@ for(const [id,d] of Object.entries(D)){if(only&&!only.includes(id))continue;
    k:{shot:'half',expr:be,exprW:bw,ex:Object.assign({},base.ex||{},{blink:1})},
    y:{shot:'half',expr:'happy',exprW:0.35,ex:{relaxed:0.3},nod:0.1,tilt:-0.12,roll:0.05,blush:1},
    full2:Object.assign({},P2[d.pose2||'default'])};
-  for(const [k,p] of Object.entries(ALL)){
+  const TG=d.tags?d.tags.split(','):null;
+  for(const [k,p] of Object.entries(ALL)){ if(TG&&!TG.includes(k)&&k!=='full')continue;
     await pg.evaluate(l=>window.kit(l),d.parts);
     const o=Object.assign({},base,p,{scale:base.scale});
     const url=await pg.evaluate(o=>window.pose(o),o);fs.writeFileSync(`${out}/${id}__${k}.png`,Buffer.from(url.split(',')[1],'base64'));}

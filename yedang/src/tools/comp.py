@@ -17,7 +17,10 @@ def build(spec):
     base=L(spec['base']).copy()
     for layer in spec['layers']:
         don=L(layer['from']); ref=L(layer.get('ref',spec['base']))
-        m=garment(don,ref,layer.get('thr',70))
+        if layer.get('mode')=='dw':   # garment = very dark or near-white pixels (donor skin tone differs from the base)
+            px0=don[...,:3]/255.0; lum=0.3*px0[...,0]+0.59*px0[...,1]+0.11*px0[...,2]; mx=px0.max(-1); mn=px0.min(-1); sat=(mx-mn)/np.maximum(mx,1e-3)
+            m=(lum<layer.get('dark',0.3))|((sat<0.13)&(lum>0.78)) if layer.get('white',True) else (lum<layer.get('dark',0.3))
+        else: m=garment(don,ref,layer.get('thr',70))
         if 'region' in layer:  # restrict to [x0,y0,x1,y1] fractions
             x0,y0,x1,y1=layer['region']; R=np.zeros_like(m); R[int(y0*2048):int(y1*2048),int(x0*2048):int(x1*2048)]=True; m&=R
         if layer.get('only')=='gold': m&=(don[...,0]>150)&(don[...,1]>95)&(don[...,2]<140)&(don[...,0]-don[...,2]>70)
