@@ -95,7 +95,7 @@ function banner(t, s, col) { $('bnT').textContent = t; $('bnT').style.color = co
 /* (round 89) a long mode message: the title up to its first ！ (or before a（…）/ ——), the rest as the line under it */
 function bannerSplit(t) {
   let k = t.indexOf('！'); if (k > 0 && k < t.length - 1) return [t.slice(0, k + 1), t.slice(k + 1).replace(/^（(.*)）$/, '$1')];
-  const m = t.match(/^(.{4,}?)(——|（)(.*)$/); if (m) return [m[1], (m[2] === '（' ? m[3].replace(/）$/, '') : m[3])];
+  const m = t.match(/^(.{4,}?)(——|（)(.*)$/); if (m) return [m[1], (m[2] === '（' ? m[3].replace('）', '') : m[3])];
   return [t, ''];
 }
 function uiMute() { $('muteBtn').textContent = SET.mute ? '🔇' : '🔊'; $('pMute').textContent = '声音：' + (SET.mute ? '关' : '开'); if ($('pQual') && typeof qualLabel === 'function') $('pQual').textContent = qualLabel(); if ($('pFps') && typeof fpsLabel === 'function') $('pFps').textContent = fpsLabel(); }
