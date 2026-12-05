@@ -14,6 +14,7 @@ import heapq
 import math
 import random
 import re
+import os
 import sys
 import time
 
@@ -3229,21 +3230,35 @@ class World(PlushWorld, LifeWorld, TV.TVWorld, HomeWorld, HC.CatCareWorld, HPL.P
     def set_remote_layout(self, rows):
         old = {it.id: it for it in self.items}
         items = []
+        unknown = set()
         for r in rows:
             try:
                 iid, typ, f, x, y, rot = int(r[0]), str(r[1]), int(r[2]), float(r[3]), float(r[4]), int(r[5])
             except (TypeError, ValueError, IndexError):
                 continue
-            if typ not in H.CATALOG or f not in (0, 1, 2):
+            if f not in (0, 1, 2):
                 continue
+            real = typ
+            if typ not in H.CATALOG or typ == "_unknown":
+                typ = "_unknown"                 # (7.8) from a newer PawPals: a wrapped parcel until this one is updated
+                unknown.add(real)
             it = old.get(iid)
             if it is None or it.type != typ:
                 it = Item(typ, f, x, y, rot)
                 it.id = iid
+            it.real_type = real
             it.f, it.x, it.y, it.rot = f, x, y, rot % 4
             items.append(it)
         self.items = items + list(getattr(self, "place_items", []))
         self.rebuild_nav()
+        if unknown and not unknown <= getattr(self, "unknown_told", set()):
+            self.unknown_told = getattr(self, "unknown_told", set()) | unknown
+            h = getattr(self, "house", None)
+            if h is not None:
+                n = sum(1 for it in items if it.type == "_unknown")
+                from PySide6.QtCore import QTimer
+                QTimer.singleShot(6000, lambda: h.flash(
+                    "房主的小屋里有 %d 件新家具，你的版本还画不出来（先用礼物盒代替），更新后就能看到" % n, 6))
 
     def set_remote_people(self, rows):
         old = {p.uid: p for p in self.people}
@@ -5929,6 +5944,51 @@ class HouseWindow(QWidget):
         return out
 
     def paint_drawable(self, p, d, f, oy, t, lamps, dt_anim, bt):
+        """(7.8) Guarded: something this version can not draw (a pose, a prop or a state sent by a newer PawPals in a
+        shared room) must not spoil the whole frame. A character is tried once more in a plain pose; whatever
+        still fails is left out of the picture and noted once in runtime_errors.log."""
+        try:
+            self._paint_drawable(p, d, f, oy, t, lamps, dt_anim, bt)
+            return
+        except Exception as ex:
+            self.paint_failed(d, ex)
+        if d.kind == "agent":
+            a = d.obj
+            saved = {k: getattr(a, k, None) for k in ("pose", "state", "act", "prop", "fanim", "rig", "view")}
+            try:
+                if a.is_cat:
+                    a.set_pose("stand")
+                else:
+                    a.pose, a.act, a.prop = "stand", "idle", None
+                a.state, a.fanim, a.rig = "idle", None, None
+                self._paint_drawable(p, d, f, oy, t, lamps, dt_anim, bt)
+            except Exception:
+                pass
+            finally:
+                for k, v in saved.items():
+                    try:
+                        setattr(a, k, v)
+                    except Exception:
+                        pass
+
+    def paint_failed(self, d, ex):
+        o = d.obj
+        key = (d.kind, getattr(o, "type", None) or getattr(o, "pose", None), type(ex).__name__)
+        told = self.__dict__.setdefault("_paint_errors", set())
+        if key in told or len(told) > 50:
+            return
+        told.add(key)
+        import traceback
+        text = "paint %s: %s" % (key, traceback.format_exc())
+        print(text, file=sys.stderr)
+        try:
+            from .config import DATA_DIR
+            with open(os.path.join(DATA_DIR, "runtime_errors.log"), "a", encoding="utf-8") as fh:
+                fh.write(time.strftime("%Y-%m-%d %H:%M:%S ") + text + "\n")
+        except Exception:
+            pass
+
+    def _paint_drawable(self, p, d, f, oy, t, lamps, dt_anim, bt):
         """One thing of a storey's scene: a piece of furniture, a wall, a character..."""
         if d.kind == "item":
             it = d.obj
@@ -7851,12 +7911,17 @@ class HouseWindow(QWidget):
     def add_menu(self):
         app = self.app
         m = app.styled_menu()
+        net = self.net
+        host_items = None
+        if net is not None and net.is_client and isinstance(getattr(net, "host_caps", None), dict):
+            host_items = set(net.host_caps.get("items") or ())       # (7.8) only what the host's version has
         for g in H.GROUPS:
             sm = app.styled_menu(g, m)
             for typ, c in H.CATALOG.items():
-                if c["group"] == g:
+                if c["group"] == g and (host_items is None or typ in host_items):
                     app.add(sm, c["name"], lambda t=typ: self.add_item(t))
-            m.addMenu(sm)
+            if not sm.isEmpty():
+                m.addMenu(sm)
         r = self.button_rects()["add"]
         m.exec(self.mapToGlobal(QPointF(r.left() * self.k, r.bottom() * self.k).toPoint()))
 

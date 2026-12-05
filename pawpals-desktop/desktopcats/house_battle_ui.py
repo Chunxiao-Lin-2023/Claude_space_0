@@ -9,6 +9,21 @@ from . import house_pals as PL
 
 
 class BattleDialog(QDialog):
+    def mark_missing(self):
+        """(7.8) In a shared room: arenas / games somebody's older PawPals does not have can not be chosen."""
+        house = getattr(self.world, "house", None)
+        if house is None:
+            return
+        from . import house_net as HN
+        model = self.arena.model()
+        for i in range(self.arena.count()):
+            af = self.arena.itemData(i)
+            game = AA.ARENAS[af].get("game", "melee")
+            miss = list(dict.fromkeys(HN.peers_missing(house, "arenas", af) + HN.peers_missing(house, "games", game)))
+            if miss:
+                self.arena.setItemText(i, self.arena.itemText(i) + "　（%s 要更新后才能玩）" % "、".join(miss))
+                model.item(i).setEnabled(False)
+
     def __init__(self, parent, world, f=None, mode=None):
         super().__init__(parent)
         self.setWindowTitle("开始对战")
@@ -21,8 +36,14 @@ class BattleDialog(QDialog):
         for af, d in AA.ARENAS.items():
             g = HG.GAMES[d.get("game", "melee")]
             self.arena.addItem("%s %s · %s %s" % (d["icon"], d["name"], g["icon"], g["name"]), af)
-        if f in AA.ARENAS:
+        self.mark_missing()
+        if f in AA.ARENAS and self.arena.model().item(list(AA.ARENAS).index(f)).isEnabled():
             self.arena.setCurrentIndex(list(AA.ARENAS).index(f))
+        elif not self.arena.model().item(self.arena.currentIndex()).isEnabled():
+            for i in range(self.arena.count()):
+                if self.arena.model().item(i).isEnabled():
+                    self.arena.setCurrentIndex(i)
+                    break
         self.desc = QLabel()
         self.desc.setWordWrap(True)
         self.desc.setStyleSheet("color:#7a6a5a")

@@ -1,0 +1,167 @@
+# Builds 猫猫咕咕 PawPals (pawpals-desktop/) for Windows and macOS plus the run.bat / run.command source package, and
+# publishes them as one GitHub Release tagged pawpals-v<version>. PawPals' in-app updater (desktopcats/updater.py)
+# reads these releases. Runs on every push to main that touches pawpals-desktop/; a version that is already
+# released is skipped, so bump VERSION in pawpals-desktop/desktopcats/config.py (and add a section to
+# pawpals-desktop/CHANGELOG.md) to publish.
+name: pawpals-desktop
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['pawpals-desktop/**', '.github/workflows/pawpals-desktop.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pawpals-desktop
+  cancel-in-progress: false
+
+env:
+  PYTHON: '3.12'
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      exists: ${{ steps.v.outputs.exists }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          V=$(python3 -c "import re;print(re.search(r'^VERSION = \"([^\"]+)\"', open('pawpals-desktop/desktopcats/config.py', encoding='utf-8').read(), re.M).group(1))")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "pawpals-v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"; echo "pawpals-v$V is already released - nothing to do"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # the run.bat / run.command package (also what source copies update from), after a smoke test on Linux
+  source:
+    needs: meta
+    if: needs.meta.outputs.exists == 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '${{ env.PYTHON }}' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 fonts-noto-cjk
+      - run: python -m pip install --upgrade PySide6-Essentials
+      - name: Smoke test (source copy)
+        env: { QT_QPA_PLATFORM: offscreen, PAWPALS_SMOKE_NET: '1', PAWPALS_SMOKE_OUT: smoke.json }
+        run: |
+          python pawpals-desktop/desktop_cats.pyw --smoke-test || (cat smoke.json; exit 1)
+          cat smoke.json
+      - run: python pawpals-desktop/packaging/build.py source
+      - uses: actions/upload-artifact@v4
+        with:
+          name: source
+          path: pawpals-desktop/dist/PawPals-*-source.zip*
+
+  windows:
+    needs: meta
+    if: needs.meta.outputs.exists == 'false'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '${{ env.PYTHON }}' }
+      - run: python -m pip install --upgrade PySide6-Essentials pyinstaller
+      - name: NSIS
+        shell: pwsh
+        run: |
+          if (-not (Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) { choco install nsis -y --no-progress }
+      - name: Build PawPals.exe and the installer
+        run: python pawpals-desktop/packaging/build.py win
+      - name: Smoke test (the built program)
+        shell: pwsh
+        run: |
+          $env:PAWPALS_SMOKE_NET = '1'; $env:PAWPALS_SMOKE_OUT = "$PWD\smoke1.json"
+          $p = Start-Process -FilePath 'pawpals-desktop\dist\pyi\PawPals\PawPals.exe' -ArgumentList '--smoke-test' -Wait -PassThru
+          Get-Content smoke1.json
+          if ($p.ExitCode -ne 0) { throw "smoke test failed: $($p.ExitCode)" }
+      - name: Install silently, smoke-test the installed copy, then update it in place (/S /UPDATE)
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem pawpals-desktop\dist -Filter 'PawPals-Setup-*.exe' | Select-Object -First 1
+          $dir = "$env:LOCALAPPDATA\Programs\PawPalsCI"
+          $p = Start-Process -FilePath $setup.FullName -ArgumentList "/S /D=$dir" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "install failed: $($p.ExitCode)" }
+          if (-not (Test-Path "$dir\PawPals.exe") -or -not (Test-Path "$dir\Uninstall PawPals.exe")) { Get-ChildItem $dir; throw 'files missing after install' }
+          $env:PAWPALS_SMOKE_OUT = "$PWD\smoke2.json"; Remove-Item Env:PAWPALS_SMOKE_NET -ErrorAction SilentlyContinue
+          $p = Start-Process -FilePath "$dir\PawPals.exe" -ArgumentList '--smoke-test' -Wait -PassThru
+          Get-Content smoke2.json
+          if ($p.ExitCode -ne 0) { throw "installed copy failed: $($p.ExitCode)" }
+          $j = Get-Content smoke2.json -Raw | ConvertFrom-Json
+          if ($j.kind -ne 'win' -or -not $j.can_apply[0]) { throw "installed copy can not update itself: $($j.kind) $($j.can_apply)" }
+          $p = Start-Process -FilePath $setup.FullName -ArgumentList "/S /UPDATE /D=$dir" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "update install failed: $($p.ExitCode)" }
+          if (-not (Test-Path "$dir\_internal")) { throw '_internal missing after update' }
+          $p = Start-Process -FilePath "$dir\Uninstall PawPals.exe" -ArgumentList '/S' -Wait -PassThru
+          Start-Sleep -Seconds 3
+          Write-Host "uninstalled: $(-not (Test-Path "$dir\PawPals.exe"))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            pawpals-desktop/dist/PawPals-Setup-*.exe
+            pawpals-desktop/dist/PawPals-Setup-*.exe.sha256
+
+  mac:
+    needs: meta
+    if: needs.meta.outputs.exists == 'false'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, arch: arm64 }
+          - { os: macos-15-intel, arch: x64 }
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.arch == 'x64' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '${{ env.PYTHON }}' }
+      - run: python -m pip install --upgrade PySide6-Essentials pyinstaller
+      - name: Build PawPals.app (.zip for updates, .dmg for the first install)
+        run: python pawpals-desktop/packaging/build.py mac
+      - name: Smoke test
+        env: { PAWPALS_SMOKE_NET: '1', PAWPALS_SMOKE_OUT: smoke.json }
+        run: |
+          pawpals-desktop/dist/pyi/PawPals.app/Contents/MacOS/PawPals --smoke-test || (cat smoke.json; exit 1)
+          cat smoke.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-${{ matrix.arch }}
+          path: |
+            pawpals-desktop/dist/PawPals-*-mac-*.zip
+            pawpals-desktop/dist/PawPals-*-mac-*.zip.sha256
+            pawpals-desktop/dist/PawPals-*-mac-*.dmg
+            pawpals-desktop/dist/PawPals-*-mac-*.dmg.sha256
+
+  release:
+    needs: [meta, source, windows, mac]
+    if: always() && needs.meta.outputs.exists == 'false' && needs.source.result == 'success' && needs.windows.result == 'success' && needs.mac.result == 'success'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - name: Release notes from CHANGELOG.md
+        run: |
+          V=${{ needs.meta.outputs.version }}
+          awk -v v="## $V" '$0==v{f=1;next} /^## /{if(f)exit} f' pawpals-desktop/CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "猫猫咕咕 PawPals $V" > notes.md
+          ls -la out
+      - name: Publish
+        run: |
+          V=${{ needs.meta.outputs.version }}
+          gh release create "pawpals-v$V" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "猫猫咕咕 PawPals $V" --notes-file notes.md out/*

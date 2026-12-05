@@ -30,6 +30,10 @@ from . import art
 from . import house_art as H
 
 PROTO = "pawpals-house-1"
+# (7.8) Rooms work across versions: both sides send their version and what they have ("caps": furniture types,
+# places, arenas, games) and each side leaves out or stands in for what it does not know. PROTO only changes when
+# the messages themselves change in a way the other side can not read; COMPAT_PROTOS are the ones still accepted.
+COMPAT_PROTOS = (PROTO,)
 DEFAULT_PORT = 47650
 GUEST_PIDS = ("guest", "guest2", "guest3")      # up to three guests in one room
 SNAP_HZ = 15.0
@@ -478,6 +482,76 @@ def snapshot(world, last_items):
             "bt": world.battle_to_net() if hasattr(world, "battle_to_net") else None}
 
 
+def my_version():
+    from .config import VERSION
+    return VERSION
+
+
+def my_caps():
+    """What this version knows, so the other side can leave out what we could not show."""
+    caps = {"items": sorted(k for k in H.CATALOG if not k.startswith("_"))}
+    try:
+        from . import house_places_art as PA
+        caps["places"] = sorted(int(k) for k in PA.PLACES)
+    except Exception:
+        pass
+    try:
+        from . import house_arena_art as AA
+        from . import house_games as HG
+        caps["arenas"] = sorted(int(k) for k in AA.ARENAS)
+        caps["games"] = sorted(HG.GAMES)
+    except Exception:
+        pass
+    return caps
+
+
+def known_floors():
+    fl = {0, 1, 2}
+    try:
+        from . import house_places_art as PA
+        fl |= set(PA.PLACES)
+    except Exception:
+        pass
+    try:
+        from . import house_arena_art as AA
+        fl |= set(AA.ARENAS)
+    except Exception:
+        pass
+    return fl
+
+
+def peers(house):
+    """[(name, version or None, caps or None)] of the other side(s) of my room / the room I am in."""
+    net = getattr(house, "net", None)
+    if net is None:
+        return []
+    if net.is_client:
+        return [(net.host_name or "房主", net.host_ver, net.host_caps)] if net.joined else []
+    return [(g["name"], g.get("ver"), g.get("caps")) for g in net.guests.values()]
+
+
+def peers_missing(house, what, key):
+    """Names (with versions) of the people in the room whose PawPals lacks `key` in caps[what]
+    (an old version that sends no caps is assumed to have everything it might need: nothing is held back)."""
+    out = []
+    for name, ver, caps in peers(house):
+        if isinstance(caps, dict) and what in caps and key not in caps[what]:
+            out.append("%s（%s）" % (name, ver or "旧版本"))
+    return out
+
+
+def version_note(theirs, who):
+    """'' when both run the same version, else a short note for the join message."""
+    mine = my_version()
+    if theirs == mine:
+        return ""
+    def vt(v):
+        return tuple(int(x) if x.isdigit() else -1 for x in re.split(r"[.\-]", str(v)))
+    if theirs and vt(theirs) > vt(mine):
+        return "（%s用的是 %s，比你的新：有些新内容要你更新后才看得到）" % (who, theirs)
+    return "（%s用的是%s，比你的旧：你这版新加的内容在这个房间里先用不了）" % (who, (" " + theirs) if theirs else "旧版本")
+
+
 class RemoteCatSrc:
     """Stands in for a desktop cat on the guest's computer: the host's cat as the host sees it."""
 
@@ -523,75 +597,112 @@ def apply_snapshot(world, s):
         except (TypeError, ValueError):
             pass
     seen = set()
+    floors = known_floors()
     for row in s.get("a", []):
-        a = world.agent_by_uid(row.get("u"))
+        a = world.agent_by_uid(row.get("u")) if isinstance(row, dict) else None
         if a is None:
             continue
         seen.add(a.uid)
-        a.hidden = row.get("st") == "hiding" and a.is_cat       # (v24) tucked away in the furniture
-        a.traveling = row.get("tr")
-        a.trip_k = row.get("tk")
-        a.ride = row.get("rd")
-        a.in_tent = row.get("tn")
-        a.guardian = row.get("gd")
-        f = int(row["f"])
-        x, y = float(row["x"]), float(row["y"])
-        snap = f != a.f or row.get("sp") or math.hypot(x - a.x, y - a.y) > 160 or row.get("su") is not None
-        a.f = f
-        a._tx, a._ty = x, y
-        if snap:
-            a.x, a.y = x, y
-        a.h = float(row["h"])
-        a.stairs_u = row.get("su")
-        a.facing = 1 if row.get("fc", 1) >= 0 else -1
-        a.state = row.get("st", "idle")
-        a.away = bool(row.get("aw"))
-        a.spot = tuple(row["sp"]) if row.get("sp") else None
-        a.path = [{"t": "remote"}] if row.get("pa") else []
-        a.ctrl = row.get("c")
-        a.fanim = row.get("fa")
-        a.fu = float(row.get("fu", 0.0) or 0.0)
-        a.fk = int(row.get("fk", 0) or 0)
-        a.rig = row.get("rg")
-        b = row.get("b")
-        if b:
-            if not a.bubble or a.bubble.get("text") != b[0]:
-                a.bubble = {"text": b[0], "t0": now, "until": now + float(b[1]), "host": True}
-        elif a.bubble and a.bubble.get("host"):
-            a.bubble = None
-        if a.is_cat:
-            a.set_pose(row.get("po") or "stand")
-            a.data["pose"] = row.get("dp")
-            a.swing = float(row.get("sw", 0.0))
-            ji = row.get("ji")
-            a.jump_info = (float(ji[0]), float(ji[1])) if isinstance(ji, list) and len(ji) == 2 else None
-            cb = row.get("cb")
-            if isinstance(cb, list) and len(cb) == 2:
-                a.data["by"], a.data["mode"] = str(cb[0]), str(cb[1])
-            tk = row.get("tk")
-            if isinstance(tk, list) and len(tk) == 2:
-                if not getattr(a, "think", None) or a.think[0] != tk[0] or a.think[1] < now:
-                    a.think = (str(tk[0]), now + float(tk[1]))
-            else:
-                a.think = None
+        try:
+            _apply_agent(world, a, row, now, floors)
+        except Exception as ex:
+            print("snapshot agent %s: %r" % (a.uid, ex), file=sys.stderr)
+    _apply_rest(world, s, now, seen)
+
+
+def _apply_agent(world, a, row, now, floors):
+    """One character row of a snapshot."""
+    tr = row.get("tr")
+    trips = tr if isinstance(tr, (list, tuple)) else [tr]
+    if int(row["f"]) not in floors or any(isinstance(x, int) and x not in floors for x in trips):
+        # (7.8) somewhere this version does not have (a new place or arena): out of sight, shown as away
+        a.away = True
+        a.hidden = True
+        a.traveling = None
+        return
+    a.hidden = row.get("st") == "hiding" and a.is_cat       # (v24) tucked away in the furniture
+    a.traveling = row.get("tr")
+    a.trip_k = row.get("tk")
+    a.ride = row.get("rd")
+    a.in_tent = row.get("tn")
+    a.guardian = row.get("gd")
+    f = int(row["f"])
+    x, y = float(row["x"]), float(row["y"])
+    snap = f != a.f or row.get("sp") or math.hypot(x - a.x, y - a.y) > 160 or row.get("su") is not None
+    a.f = f
+    a._tx, a._ty = x, y
+    if snap:
+        a.x, a.y = x, y
+    a.h = float(row["h"])
+    a.stairs_u = row.get("su")
+    a.facing = 1 if row.get("fc", 1) >= 0 else -1
+    a.state = row.get("st", "idle")
+    a.away = bool(row.get("aw"))
+    a.spot = tuple(row["sp"]) if row.get("sp") else None
+    a.path = [{"t": "remote"}] if row.get("pa") else []
+    a.ctrl = row.get("c")
+    a.fanim = row.get("fa")
+    a.fu = float(row.get("fu", 0.0) or 0.0)
+    a.fk = int(row.get("fk", 0) or 0)
+    a.rig = row.get("rg")
+    b = row.get("b")
+    if b:
+        if not a.bubble or a.bubble.get("text") != b[0]:
+            a.bubble = {"text": b[0], "t0": now, "until": now + float(b[1]), "host": True}
+    elif a.bubble and a.bubble.get("host"):
+        a.bubble = None
+    if a.is_cat:
+        a.set_pose(row.get("po") or "stand")
+        a.data["pose"] = row.get("dp")
+        a.swing = float(row.get("sw", 0.0))
+        ji = row.get("ji")
+        a.jump_info = (float(ji[0]), float(ji[1])) if isinstance(ji, list) and len(ji) == 2 else None
+        cb = row.get("cb")
+        if isinstance(cb, list) and len(cb) == 2:
+            a.data["by"], a.data["mode"] = str(cb[0]), str(cb[1])
+        tk = row.get("tk")
+        if isinstance(tk, list) and len(tk) == 2:
+            if not getattr(a, "think", None) or a.think[0] != tk[0] or a.think[1] < now:
+                a.think = (str(tk[0]), now + float(tk[1]))
         else:
-            a.pose = row.get("po") or "stand"
-            a.view = row.get("vw") or "side"
-            a.prop = row.get("pr")
-            a.seat = float(row.get("se", 0.0))
-            a.act = row.get("ac") or "idle"
-            sd = row.get("sd") or [0, -1]
-            a.sleep_dir = (float(sd[0]), float(sd[1]))
-            if row.get("bl"):
-                a.P["_blanket"] = row["bl"]
-            ho = row.get("ho")
-            a.hold = {"uid": str(ho[0]), "mode": str(ho[1])} if isinstance(ho, list) and len(ho) == 2 else None
+            a.think = None
+    else:
+        a.pose = row.get("po") or "stand"
+        a.view = row.get("vw") or "side"
+        a.prop = row.get("pr")
+        a.seat = float(row.get("se", 0.0))
+        a.act = row.get("ac") or "idle"
+        sd = row.get("sd") or [0, -1]
+        a.sleep_dir = (float(sd[0]), float(sd[1]))
+        if row.get("bl"):
+            a.P["_blanket"] = row["bl"]
+        ho = row.get("ho")
+        a.hold = {"uid": str(ho[0]), "mode": str(ho[1])} if isinstance(ho, list) and len(ho) == 2 else None
+
+
+def _apply_rest(world, s, now, seen):
+    """Everything but the characters, each part on its own so one part a newer host sends differently does
+    not stop the rest."""
+    for part in (_rest_places, _rest_battle, _rest_items, _rest_misc, _rest_play):
+        try:
+            part(world, s, now, seen)
+        except Exception as ex:
+            print("snapshot %s: %r" % (part.__name__, ex), file=sys.stderr)
+
+
+def _rest_places(world, s, now, seen):
     for n in getattr(world, "npcs", []):
         n.hidden = n.uid not in seen
     if s.get("px") and hasattr(world, "places_from_net"):
         world.places_from_net(s["px"])
+
+
+def _rest_battle(world, s, now, seen):
     if hasattr(world, "battle_from_net"):
         world.battle_from_net(s.get("bt"))
+
+
+def _rest_items(world, s, now, seen):
     for iid, st in (s.get("it") or {}).items():
         it = world.item_by_id(int(iid))
         if it is not None and isinstance(st, list) and len(st) >= 5:
@@ -604,6 +715,9 @@ def apply_snapshot(world, s):
                 for k, v in st[-1].items():
                     if k in NET_STATE:
                         it.state[k] = v
+
+
+def _rest_misc(world, s, now, seen):
     for uid, kind, n in s.get("fx", []):
         a = world.agent_by_uid(uid)
         if a is not None and kind in ("heart", "z", "q", "ex", "note", "drop"):
@@ -611,6 +725,9 @@ def apply_snapshot(world, s):
     world.plush_bubbles = {k: {"text": v[0], "t0": now, "until": now + float(v[1])} for k, v in (s.get("pb") or {}).items()}
     world.butterflies = [{"x": b[0], "y": b[1], "z": b[2], "ph": b[3], "col": b[4]} for b in s.get("bf", [])]
     world.birds = [dict(b, w=tuple(b["w"]), vx=0.0) for b in s.get("bd", [])]
+
+
+def _rest_play(world, s, now, seen):
     world.play.from_net(s.get("pl") or {})
     if "pp" in s:
         world.plush_from_net(s["pp"])
@@ -691,7 +808,8 @@ class NetHost(QObject):
 
     def welcome(self):
         w = self.house.world
-        return {"t": "welcome", "proto": PROTO, "host": self.house.my_name(), "mirror": bool(H.MIRROR),
+        return {"t": "welcome", "proto": PROTO, "ver": my_version(), "caps": my_caps(),
+                "host": self.house.my_name(), "mirror": bool(H.MIRROR),
                 "layout": layout_info(w), "people": people_info(w), "cats": cats_info(w), "look": look_of(w.app)}
 
     def _msg(self, c, m):
@@ -700,8 +818,10 @@ class NetHost(QObject):
             if t != "join":
                 return
             self.pending.remove(c)
-            if m.get("proto") != PROTO:
-                c.close("版本不一样：请两边都更新到同一个版本")
+            if m.get("proto") not in COMPAT_PROTOS:
+                theirs = str(m.get("ver") or "较旧的版本")[:16]
+                c.close("版本差得太多，连不上：房主是 %s，你是 %s。请两边都更新到最新版（托盘菜单 → 检查更新）"
+                        % (my_version(), theirs))
                 return
             if str(m.get("code", "")).upper() != self.code:
                 c.close("房间码不对")
@@ -715,7 +835,9 @@ class NetHost(QObject):
             if name in self.guest_names() or name == self.house.my_name():
                 name = (name + str(GUEST_PIDS.index(pid) + 1))[:12]
             items = {}
-            self.guests[pid] = {"conn": c, "name": name, "items": items}
+            ver = str(m.get("ver"))[:16] if m.get("ver") else None
+            caps = m.get("caps") if isinstance(m.get("caps"), dict) else None
+            self.guests[pid] = {"conn": c, "name": name, "items": items, "ver": ver, "caps": caps}
             w = self.house.world
             w.play.add_player(pid, name)
             wel = self.welcome()
@@ -726,7 +848,7 @@ class NetHost(QObject):
                 self.sent_people = self.people_sig()
                 self.sent_look = json.dumps(look_of(w.app), sort_keys=True)
             c.send(snapshot(w, items))
-            self.house.flash("%s 加入了小屋！" % name, 4)
+            self.house.flash("%s 加入了小屋！%s" % (name, version_note(ver, "TA")), 5 if ver != my_version() else 4)
             for a in w.cats:
                 if a.ctrl is None:
                     a.say("有客人来啦～", 3)
@@ -846,6 +968,8 @@ class NetClient(QObject):
         self.joined = False
         self.refused = False
         self.host_name = ""
+        self.host_ver = None                # (7.8) the host's version and caps, from its welcome
+        self.host_caps = None
         self.pending_layout = None
         self.ping_t = 0.0
         self.sock = self.conn = None
@@ -907,15 +1031,19 @@ class NetClient(QObject):
 
     def _connected(self):
         self.got_tcp = True
-        self.conn.send({"t": "join", "proto": PROTO, "code": self.code, "name": self.name})
+        self.conn.send({"t": "join", "proto": PROTO, "ver": my_version(), "caps": my_caps(), "code": self.code,
+                        "name": self.name})
 
     def _msg(self, c, m):
         t = m.get("t")
         if t == "welcome":
             self.joined = True
             self.host_name = str(m.get("host") or "房主")[:12]
+            self.host_ver = str(m.get("ver"))[:16] if m.get("ver") else None
+            self.host_caps = m.get("caps") if isinstance(m.get("caps"), dict) else None
             self.house.enter_remote(m)
-            self.house.flash("来到了 %s 的小屋！双击猫或家人就能控制TA" % self.host_name, 5)
+            note = version_note(self.host_ver, "房主")
+            self.house.flash("来到了 %s 的小屋！双击猫或家人就能控制TA%s" % (self.host_name, note), 7 if note else 5)
         elif not self.joined:
             if t == "bye":
                 self.refused = True

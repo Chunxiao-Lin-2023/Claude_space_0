@@ -2093,6 +2093,20 @@ class BattleWorld:
                     fi.a.rig = None
             self.battle = None
             return
+        try:
+            f, gm = int(d.get("f", 9)), str(d.get("gm", "melee"))
+        except (TypeError, ValueError):
+            f, gm = -1, "?"
+        if f not in AA.ARENAS or gm not in HG.GAMES:
+            # (7.8) a game / arena from a newer PawPals: this version can not show it
+            if isinstance(self.battle, RemoteBattle):
+                self.battle = None
+            if not getattr(self, "_unknown_game_told", False):
+                self._unknown_game_told = True
+                h = getattr(self, "house", None)
+                if h is not None:
+                    h.flash("房主在玩一个新的小游戏，你的版本还没有，更新后就能一起玩（托盘菜单 → 检查更新）", 6)
+            return
         if isinstance(self.battle, RemoteBattle):
             self.battle.update(d)
         else:

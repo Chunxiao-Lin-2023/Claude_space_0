@@ -5443,6 +5443,17 @@ CATALOG["castle"] = dict(name="城堡玩具架", group="卧室", w=124, d=34, h=
                                 S("play", 34, -48, 0, "person", face=(0, 1))])
 _RAW_LAYOUT.append(("castle", 1, 300, 456, 0))
 
+
+def p_unknown(it):
+    """(7.8) A piece of furniture from a newer PawPals: a wrapped parcel with a ribbon, until this copy is updated."""
+    paper, top, band = "#d8c7ef", "#e6daf6", "#f2a6b6"
+    return [B(-20, -16, 0, 20, 16, 30, paper, top, r=2), B(-3, -16, 0, 3, 16, 31, band, "#f6bcc8"),
+            B(-20, -3, 0, 20, 3, 31, band, "#f6bcc8"), B(-7, -4, 31, 7, 4, 37, band, "#f6bcc8", r=2)]
+
+
+# not in GROUPS: never offered in 添加家具; set_remote_layout uses it for types this version does not know
+CATALOG["_unknown"] = dict(name="新家具（更新后可见）", group="_hidden", w=40, d=32, h=36, parts=p_unknown, spots=[])
+
 configure(False)
 
 
