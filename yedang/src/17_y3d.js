@@ -77,81 +77,122 @@ const Y3 = (() => {
   }
   const _q = () => new L.T.Quaternion(), _e = () => new L.T.Euler();
   /* ---------- poses: [x,y,z] euler on normalized bones; left side mirrors right by (x, -y, -z) ---------- */
-  const IDLE = { leftUpperArm: [0, 0, 1.22], rightUpperArm: [0, 0, -1.22], leftLowerArm: [0, 0.25, 0], rightLowerArm: [0, -0.25, 0], leftUpperLeg: [0, 0, 0.04], rightUpperLeg: [0, 0, -0.04] };
+  /* ---------- round 14 pose helpers ----------
+     Calibrated with arms hanging: upper arm x+ = raise FORWARD (both sides); right z = -1.22 hangs, towards 0 lifts sideways, > 0 goes over the head;
+     right forearm y+ = elbow flex (y- hyper-extends: never), z+ = swing the forearm towards the body; left side mirrors (x, -y, -z).
+     Fingers (proximal+intermediate): right z- curls, left z+.  arm(o): r raise, t twist, up lift from hanging, f flex, fz, fx forearm roll, w wrist [x,y,z], c curl 0..1, pt index straight, th thumb */
+  const FING = ['Index', 'Middle', 'Ring', 'Little'];
+  function arm(o, side) {
+    const m = side === 'l' ? -1 : 1, S = side === 'l' ? 'left' : 'right', b = {};
+    b[S + 'UpperArm'] = [o.r || 0, m * (o.t || 0), m * (-1.22 + (o.up || 0))];
+    b[S + 'LowerArm'] = [o.fx || 0, m * (o.f || 0), m * (o.fz || 0)];
+    const w = o.w || [0, 0, 0]; b[S + 'Hand'] = [w[0], m * w[1], m * w[2]];
+    const c = o.c ?? 0.5;
+    FING.forEach((f, i) => { const k = (f === 'Index' && o.pt) ? 0.05 : c * (0.8 + 0.22 * i); b[S + f + 'Proximal'] = [0, 0, -m * 0.75 * k]; b[S + f + 'Intermediate'] = [0, 0, -m * 0.9 * k]; });
+    const th = o.th ?? 0.25; b[S + 'ThumbProximal'] = [0, -m * th, 0]; b[S + 'ThumbIntermediate'] = [0, -m * th * 0.8, 0];
+    return b;
+  }
+  const arms = (l, r) => Object.assign(arm(l, 'l'), arm(r || l, 'r'));
+  const lerpB = (A, B, k) => { const o = {}; for (const n of new Set([...Object.keys(A), ...Object.keys(B)])) { const a = A[n] || [0, 0, 0], b = B[n] || [0, 0, 0]; o[n] = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; } return o; };
+  /* ---------- round 14: anime-style poses built from arm()/pose() keyframes (all arm values in the right-arm frame, mirrored for the left) ---------- */
+  const REL = { r: 0.08, t: 0.15, up: -0.05, f: 0.35, fz: 0.1, w: [0, 0, -0.25] },          /* relaxed: elbows soft, hands by the thighs, fingers curled */
+    HIP = { up: 0.45, r: -0.1, t: 0, f: 1.75, fz: -0.5, w: [0, 0, 0.6], c: 0.35 },            /* hand on hip */
+    BHEAD = { up: 2.5, r: -0.3, t: 0, f: 0.6, fz: 2.0, c: 0.4 },                               /* hand behind the head, elbow up */
+    OVER = { up: 2.85, r: 0.1, t: 1.0, f: 0.6, c: 0.4 },                                       /* arms over the head, wrists crossed */
+    PEEK = { r: 1.2, t: 0.6, up: -0.4, f: 1.9, fz: 0.2, w: [0.4, 0, 0], c: 0.3 },              /* hands over the face, peeking through the fingers */
+    CHEEK = { r: 1.0, t: 0.8, up: -0.3, f: 1.8, fz: 0.5, w: [0, 0, 0.4], c: 0.35 },            /* palms on the cheeks */
+    LIPS = { r: 0.95, t: 0.55, up: -0.4, f: 1.85, fz: 0.25, w: [0.2, 0, 0.2], c: 0.8, pt: 1 }, /* index finger on the lips */
+    KISSH = { r: 0.95, t: 0.55, up: -0.4, f: 1.9, fz: 0.25, w: [0.3, 0, 0.2], c: 0.45 },       /* fingertips to the lips */
+    BLOW = { r: 1.4, up: 0.1, f: 0.3, c: 0.12, w: [-0.2, 0, 0] },                              /* arm out to the viewer, palm open */
+    CLASP = { r: -0.3, t: 0.8, up: -0.1, f: 1.4, fz: 0.3, c: 0.45 },                           /* hands clasped in front, low */
+    PLEAD = { r: 0.8, t: 0.5, up: -0.25, f: 1.3, fz: 0.2, w: [0, 0, 0.3], c: 0.6 },            /* hands together at the chest */
+    CHEST = { r: 0.6, t: 0.5, up: -0.35, f: 1.8, c: 0.4 },                                     /* hand on the chest */
+    WAVE = { up: 1.9, r: 0.15, t: 0, f: 1.0, c: 0.15 },
+    FISTUP = { up: 2.8, r: 0.2, f: 0.2, c: 1.1, th: 0.6 };
+  const pose = (l, r, extra) => Object.assign(arm(l, 'l'), arm(r || l, 'r'), extra || {});
+  const LEGS = { hips: [0, 0, 0.03], leftUpperLeg: [0, 0.04, 0.02], rightUpperLeg: [0.07, -0.08, -0.01], leftLowerLeg: [-0.03, 0, 0], rightLowerLeg: [-0.2, 0, 0], rightFoot: [0.1, 0, 0] };
+  const KNEESIN = { leftUpperLeg: [0.05, 0.15, -0.03], rightUpperLeg: [0.05, -0.15, 0.03], leftLowerLeg: [-0.22, 0, 0], rightLowerLeg: [-0.22, 0, 0] };
+  const REST = pose(REL, REL, LEGS), IDLE = REST;
+  const IDLE0 = REST;
+  const P = (l, r, extra) => Object.assign({}, LEGS, pose(l, r, extra));
+  const mixP = (A, k) => lerpB(REST, A, k);
+  const add = (B, D) => { for (const [n, v] of Object.entries(D)) { const a = B[n] || [0, 0, 0]; B[n] = [a[0] + v[0], a[1] + v[1], a[2] + v[2]]; } return B; };
   const sin = Math.sin, cos = Math.cos, ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), env = (t, a, b) => ease(t / a) * ease((1 - t) / b);
-  /* each anim: (u = 0..1 progress, s = seconds) → {b: bones, hy: hips drop, hz: forward, hx: sideways, ex: expressions}.
-     Calibrated on this rig: spine/chest/neck x+ = lean/look BACK (x− = forward/down); right arm y+ = forward (left arm y−);
-     right forearm y− bends forward, z+ lifts it up; upper leg x+ = forward; lower leg x− = knee bend. */
+  /* pre-built key poses */
+  const K = {
+    shy: P(PEEK, PEEK, Object.assign({ spine: [-0.1, 0.12, 0], neck: [-0.22, 0, 0.12] }, KNEESIN)),
+    cheeks: P(CHEEK, CHEEK, Object.assign({ neck: [-0.05, 0, 0.15] }, KNEESIN)),
+    kissA: P(REL, KISSH, { spine: [0, 0.1, 0], neck: [0.02, 0, 0.1] }),
+    kissB: P(REL, BLOW, { spine: [-0.08, -0.12, 0], chest: [-0.05, 0, 0], neck: [0, 0, 0.14], rightUpperLeg: [0.1, -0.1, -0.02], rightLowerLeg: [-0.5, 0, 0] }),
+    pin: P(HIP, BHEAD, { hips: [0, 0.15, 0.1], spine: [0.04, -0.1, -0.1], chest: [0.05, 0, -0.03], neck: [0.06, 0.1, -0.16], leftUpperLeg: [0, 0, 0.0], rightUpperLeg: [0.18, -0.12, -0.04], rightLowerLeg: [-0.42, 0, 0] }),
+    pin2: P(BHEAD, BHEAD, { hips: [0, 0, 0.08], spine: [0.08, 0, -0.06], chest: [0.08, 0, 0], neck: [0.12, 0, -0.1], rightUpperLeg: [0.16, -0.1, -0.03], rightLowerLeg: [-0.38, 0, 0] }),
+    hips: P(HIP, HIP, { neck: [0.03, 0, 0.08] }),
+    clasp: P(CLASP, CLASP, Object.assign({ neck: [-0.03, 0, 0.12] }, KNEESIN)),
+    plead: P(PLEAD, PLEAD, Object.assign({ spine: [-0.34, 0, 0], chest: [-0.12, 0, 0], neck: [0.48, 0, 0.14], hips: [0, 0, 0] }, KNEESIN)),
+    look: P(REL, CHEST, { hips: [0, 0.95, 0.04], spine: [0.04, -0.3, -0.06], chest: [0, -0.22, 0], neck: [0.04, -0.42, -0.12], leftUpperLeg: [0.12, 0, 0.04], leftLowerLeg: [-0.35, 0, 0] }),
+    stretch: P(OVER, OVER, { spine: [0.12, 0, 0], chest: [0.12, 0, 0], neck: [0.22, 0, 0], leftUpperLeg: [0, 0, 0.03], rightUpperLeg: [0, 0, -0.03], rightLowerLeg: [0, 0, 0], leftFoot: [-0.35, 0, 0], rightFoot: [-0.35, 0, 0] }),
+    stretchC: P({ up: 2.6, r: 0.2, t: 0.2, f: 0.5, c: 0.3 }, { up: 2.6, r: 0.2, t: 0.2, f: 0.5, c: 0.3 }, { spine: [0.08, 0, 0], neck: [0.15, 0, 0], leftFoot: [-0.35, 0, 0], rightFoot: [-0.35, 0, 0] }),
+    shh: P(HIP, LIPS, { spine: [-0.08, 0.1, 0.04], neck: [0, 0.06, 0.16], hips: [0, 0.1, 0.06], rightUpperLeg: [0.15, -0.12, -0.03], rightLowerLeg: [-0.4, 0, 0] }),
+    shhC: P(REL, Object.assign({}, CHEEK, { pt: 1 }), Object.assign({ neck: [0, 0, 0.18] }, KNEESIN)),
+    heart: P(PLEAD, PLEAD, { spine: [-0.06, 0, 0], neck: [0, 0, 0.14] }),
+    kickF: P(HIP, LIPS, { rightUpperLeg: [-0.18, 0, -0.06], rightLowerLeg: [-2.15, 0, 0], leftLowerLeg: [-0.06, 0, 0], hips: [0, -0.15, 0.07], spine: [-0.12, 0.1, -0.05], neck: [0.06, -0.1, 0.16] }),
+    kickC: P(CHEEK, CHEEK, { rightUpperLeg: [-0.12, 0, -0.04], rightLowerLeg: [-1.9, 0, 0], leftLowerLeg: [-0.08, 0, 0], spine: [-0.08, 0, 0.06], neck: [0, 0.05, 0.2] }),
+    wave: P(REL, WAVE, { neck: [0, 0, -0.1] }),
+    win: P(HIP, FISTUP, { spine: [0.08, 0, 0.06], neck: [0.1, 0, -0.1] }),
+    atkA: P({ r: 0.5, t: 0.4, up: -0.2, f: 1.6, c: 0.9 }, { up: 1.8, r: -0.5, t: 0, f: 1.3, c: 1.0, th: 0.6 }, { spine: [0, 0.35, 0], chest: [0, 0.15, 0] }),
+    atkB: P({ r: 0.4, t: 0.4, up: -0.2, f: 1.5, c: 0.9 }, { r: 1.45, up: 0.25, f: 0.1, c: 0.95, th: 0.6 }, { spine: [-0.15, -0.35, 0], chest: [-0.08, -0.15, 0], rightUpperLeg: [0.35, 0, -0.04], rightLowerLeg: [-0.3, 0, 0] }),
+    skill: P({ r: 1.2, up: 0.1, f: 0.35, t: 0.1, w: [-0.6, 0, 0], c: 0.15 }, { r: 1.2, up: 0.1, f: 0.35, t: 0.1, w: [-0.6, 0, 0], c: 0.15 }, { spine: [0.06, 0, 0], neck: [0.06, 0, 0] }),
+    hit: P({ r: 0.7, t: 0.6, up: -0.3, f: 1.7, c: 0.6 }, { r: 0.7, t: 0.6, up: -0.3, f: 1.7, c: 0.6 }, Object.assign({ spine: [0.3, 0.12, 0], chest: [0.15, 0, 0], neck: [0.25, 0, 0.12] }, KNEESIN)),
+    ko: P({ r: 0.45, up: -0.1, f: 0.5, c: 0.4 }, { r: 0.45, up: -0.1, f: 0.5, c: 0.4 }, { spine: [-0.35, 0, 0.1], neck: [-0.35, 0, 0.1], leftUpperLeg: [1.4, 0, 0.1], rightUpperLeg: [1.4, 0, -0.1], leftLowerLeg: [-2.3, 0, 0], rightLowerLeg: [-2.3, 0, 0] })
+  };
+  /* each anim: (u = 0..1 progress, s = seconds, c = cute) → {b: bones, hy: hips drop, hz: forward, hx: sideways, ex: expressions} */
   const ANIM = {
-    idle: { d: 0, f: (u, s) => ({ b: { spine: [-0.02 * sin(s * 1.6), 0.05 * sin(s * 0.5), 0], chest: [-0.015 * sin(s * 1.6 + 0.6), 0, 0], neck: [-0.04, 0.08 * sin(s * 0.37), 0.04 * sin(s * 0.53)], hips: [0, 0, 0.025 * sin(s * 0.8)],
-      leftUpperArm: [0, 0, 1.22 + 0.03 * sin(s * 1.6)], rightUpperArm: [0, 0, -1.22 - 0.03 * sin(s * 1.6)] }, ex: {} }) },
-    /* ---- extra idle actions (round 12): flirty for most, a cute version for the cute-coded ones (c = cute) ---- */
+    idle: { d: 0, f: (u, s) => ({ b: add(Object.assign({}, REST), { spine: [-0.02 * sin(s * 1.6), 0.05 * sin(s * 0.5), 0], chest: [-0.015 * sin(s * 1.6 + 0.6), 0, 0], neck: [-0.04, 0.08 * sin(s * 0.37), 0.06 + 0.04 * sin(s * 0.53)], hips: [0, 0, 0.02 * sin(s * 0.8)],
+      leftUpperArm: [0, 0, 0.03 * sin(s * 1.6)], rightUpperArm: [0, 0, -0.03 * sin(s * 1.6)] }), hx: 0.006 * sin(s * 0.8), ex: {} }) },
     stretch: { d: 3.8, f: (u, s, c) => { const k = env(u, 0.22, 0.25), sb = sin(u * Math.PI * 2) * ease((u - 0.25) / 0.15) * ease((0.9 - u) / 0.15), yawn = env((u - 0.18) / 0.4, 0.3, 0.4) * (u > 0.18 && u < 0.58 ? 1 : 0);
-      return { b: { leftUpperArm: [0, -0.35 * k, 1.22 - 2.75 * k], rightUpperArm: [0, 0.35 * k, -1.22 + 2.75 * k], leftLowerArm: [0, 0.25 + 0.75 * k, 0], rightLowerArm: [0, -0.25 - 0.75 * k, 0],
-        spine: [0.1 * k, 0, 0.2 * sb], chest: [0.12 * k, 0, 0.08 * sb], neck: [0.2 * k, 0, -0.1 * sb], hips: [0, 0, (c ? 0 : -0.07) * sb],
-        leftUpperLeg: [0, 0, 0.04 + (c ? 0 : 0.04) * sb], rightUpperLeg: [0, 0, -0.04 + (c ? 0 : 0.04) * sb], rightLowerLeg: [(c ? 0 : -0.12) * k * (0.5 + 0.5 * sb), 0, 0] },
-        hy: (c ? 0.025 : 0.012) * k, hx: (c ? 0 : 0.03) * sb, ex: { blink: 0.9 * k, aa: 0.7 * yawn, relaxed: 0.5 * k * (1 - yawn), happy: (c ? 0.5 : 0.2) * ease((u - 0.75) / 0.15) } }; } },
-    legs: { d: 4.4, f: (u, s, c) => { const k = env(u, 0.2, 0.22), bob = sin(s * 4.2), wk = env((u - 0.35) / 0.4, 0.2, 0.3) * (u > 0.35 && u < 0.75 ? 1 : 0);
-      if (c) return { b: { rightUpperLeg: [-0.12 * k, 0, -0.04], rightLowerLeg: [(-1.9 - 0.25 * bob) * k, 0, 0], leftLowerLeg: [-0.08 * k, 0, 0],
-          rightUpperArm: [0, 0.55 * k, -1.22 + 0.1 * k], leftUpperArm: [0, -0.55 * k, 1.22 - 0.1 * k], rightLowerArm: [0, 1.25 * k, 0.35 * k], leftLowerArm: [0, -1.25 * k, -0.35 * k],
-          spine: [-0.08 * k, 0, 0.06 * k], neck: [0, 0.05 * k, 0.2 * k] }, hy: -0.01 * k, ex: { happy: 0.85 * k, blinkLeft: wk } };
-      return { b: { rightUpperLeg: [-0.18 * k, 0, -0.06 * k], rightLowerLeg: [(-2.15 - 0.2 * bob) * k, 0, 0], leftLowerLeg: [-0.06 * k, 0, 0], leftUpperLeg: [0, 0, 0.04 + 0.03 * k],
-        hips: [0, -0.18 * k, 0.07 * k], spine: [-0.14 * k, 0.12 * k, -0.05 * k], chest: [-0.04 * k, 0.06 * k, 0], neck: [0.06 * k, -0.1 * k, 0.16 * k],
-        rightUpperArm: [0, -0.7 * k, -1.22 + 0.05 * k], rightLowerArm: [0, -0.25 - 0.5 * k, 0],
-        leftUpperArm: [0, -1.15 * k, 1.22 - 0.75 * k], leftLowerArm: [0, 0.25 * (1 - k), -2.3 * k * (1 - 0.15 * wk)] },
-        hx: 0.03 * k, hy: -0.012 * k, ex: { happy: 0.35 * k, relaxed: 0.3 * k, blinkRight: wk, ou: 0.5 * k * (1 - wk) } }; } },
+      return { b: add(mixP(c ? K.stretchC : K.stretch, k), { spine: [0, 0, 0.18 * sb], chest: [0, 0, 0.08 * sb], neck: [0, 0, -0.1 * sb], hips: [0, 0, (c ? 0 : -0.06) * sb] }), hy: 0.02 * k, hx: (c ? 0 : 0.025) * sb,
+        ex: { blink: 0.9 * k, aa: 0.7 * yawn, relaxed: 0.5 * k * (1 - yawn), happy: (c ? 0.5 : 0.2) * ease((u - 0.75) / 0.15) } }; } },
+    legs: { d: 4.2, f: (u, s, c) => { const k = env(u, 0.2, 0.22), bob = sin(s * 4.2), wk = env((u - 0.35) / 0.4, 0.2, 0.3) * (u > 0.35 && u < 0.75 ? 1 : 0);
+      return { b: add(mixP(c ? K.kickC : K.kickF, k), { rightLowerLeg: [-0.22 * bob * k, 0, 0], neck: [0, 0, 0.04 * bob * k] }), hy: -0.01 * k, hx: c ? 0 : 0.025 * k,
+        ex: c ? { happy: 0.85 * k, blinkLeft: wk } : { relaxed: 0.35 * k, happy: 0.3 * k, blinkRight: wk } }; } },
     sway: { d: 4.0, f: (u, s, c) => { const k = env(u, 0.18, 0.2), w = sin(s * 3.4), wk = Math.max(0, w) ** 6 * k;
-      if (c) return { b: { hips: [0, 0, 0.1 * k * w], spine: [0, 0, -0.14 * k * w], neck: [0, 0, 0.18 * k * w],
-          rightUpperArm: [0, 0.45 * k, -1.22 + 0.05 * k], leftUpperArm: [0, -0.45 * k, 1.22 - 0.05 * k], rightLowerArm: [0, 1.35 * k, 0.15 * k], leftLowerArm: [0, -1.35 * k, -0.15 * k],
-          rightUpperLeg: [0, 0, -0.04 + 0.06 * k * w], leftUpperLeg: [0, 0, 0.04 + 0.06 * k * w] }, hy: 0.018 * k * Math.abs(sin(s * 6.8)), hx: 0.02 * k * w, ex: { happy: 0.8 * k } };
-      return { b: { hips: [0, 0.2 * k * w, 0.13 * k * w], spine: [0, -0.15 * k * w, -0.13 * k * w], chest: [0, -0.05 * k * w, -0.03 * k * w], neck: [0.04 * k, 0.06 * k * w, 0.1 * k],
-        rightUpperArm: [0.15 * k, 0, -1.22 + 0.27 * k], leftUpperArm: [0.15 * k, 0, 1.22 - 0.27 * k], rightLowerArm: [0, -0.25 - 1.25 * k, 0], leftLowerArm: [0, 0.25 + 1.25 * k, 0],
-        leftUpperLeg: [0, 0, 0.04 + 0.05 * k * w], rightUpperLeg: [0.08 * k * (0.5 - 0.5 * w), 0, -0.04 + 0.05 * k * w], rightLowerLeg: [-0.3 * k * (0.5 - 0.5 * w), 0, 0], leftLowerLeg: [-0.3 * k * (0.5 + 0.5 * w), 0, 0] },
-        hx: 0.04 * k * w, hy: -0.01 * k, ex: { relaxed: 0.45 * k, happy: 0.3 * k, blinkRight: wk } }; } },
-    hair: { d: 3.6, f: (u, s, c) => { const k = env(u, 0.22, 0.25), fl = ease((u - 0.2) / 0.3) * (1 - ease((u - 0.6) / 0.3));
-      if (c) return { b: { rightUpperArm: [0, 1.15 * k, -1.22 + 0.85 * k], leftUpperArm: [0, -1.15 * k, 1.22 - 0.85 * k], rightLowerArm: [0, -0.25 * (1 - k), 2.0 * k], leftLowerArm: [0, 0.25 * (1 - k), -2.0 * k],
-          neck: [0, 0, 0.22 * k * sin(s * 2.6)], spine: [-0.05 * k, 0, 0.05 * k * sin(s * 2.6)] }, hy: 0.015 * k * Math.abs(sin(s * 5.2)), ex: { happy: 0.9 * k } };
-      return { b: { rightUpperArm: [0, 0.35 * k, -1.22 + 2.35 * k], rightLowerArm: [0, 1.95 * k, 0.2 * k], leftUpperArm: [0.15 * k, 0, 1.22 - 0.27 * k], leftLowerArm: [0, 0.25 + 1.25 * k, 0],
-        hips: [0, 0.1 * k, -0.1 * k], spine: [0.04 * k, -0.08 * k, 0.1 * k], chest: [0.05 * k, 0, 0.04 * k], neck: [0.1 * k - 0.08 * fl, 0.15 * fl, -0.14 * k],
-        leftUpperLeg: [0, 0, 0.04 - 0.04 * k], rightUpperLeg: [0.12 * k, 0, -0.04 - 0.04 * k], rightLowerLeg: [-0.35 * k, 0, 0] },
-        hx: -0.035 * k, ex: { relaxed: 0.6 * k, blink: 0.35 * k, happy: 0.2 * k } }; } },
-    kiss: { d: 3.0, f: (u, s, c) => { const k = env(u, 0.15, 0.25), a = ease(u / 0.25) * (1 - ease((u - 0.42) / 0.12)), t = ease((u - 0.42) / 0.15) * (1 - ease((u - 0.8) / 0.2));
-      return { b: { leftUpperArm: [0, -1.15 * a - 1.3 * t, 1.22 - 0.75 * a - 1.0 * t], leftLowerArm: [0, 0.25 * (1 - a - t), -2.35 * a - 0.35 * t], rightUpperArm: [c ? 0 : 0.15 * k, c ? -0.4 * k : 0, -1.22 + (c ? 0.15 : 0.27) * k], rightLowerArm: [0, -0.25 - (c ? 0.6 : 1.25) * k, 0],
-        spine: [-0.06 * t, 0.1 * a - 0.1 * t, 0], neck: [0.05 * a, 0, (c ? 0.2 : 0.12) * k], hips: [0, 0, (c ? 0 : 0.06) * k] },
-        hx: (c ? 0 : 0.02) * k, hy: (c ? 0.02 * t : 0), ex: { ou: 0.85 * a, blinkRight: a + t, happy: (c ? 0.9 : 0.6) * t, relaxed: 0.3 * a } }; } },
+      if (c) return { b: add(mixP(K.clasp, k), { hips: [0, 0, 0.08 * k * w], spine: [0, 0, -0.12 * k * w], neck: [0, 0, 0.16 * k * w] }), hy: 0.016 * k * Math.abs(sin(s * 6.8)), hx: 0.02 * k * w, ex: { happy: 0.8 * k } };
+      return { b: add(mixP(K.hips, k), { hips: [0, 0.18 * k * w, 0.12 * k * w], spine: [0, -0.14 * k * w, -0.12 * k * w], chest: [0, -0.05 * k * w, -0.03 * k * w], neck: [0, 0.06 * k * w, 0.04 * k * w],
+        rightUpperLeg: [0.08 * k * (0.5 - 0.5 * w), 0, 0], rightLowerLeg: [-0.25 * k * (0.5 - 0.5 * w), 0, 0], leftLowerLeg: [-0.25 * k * (0.5 + 0.5 * w), 0, 0] }), hx: 0.04 * k * w, hy: -0.01 * k, ex: { relaxed: 0.45 * k, happy: 0.3 * k, blinkRight: wk } }; } },
+    hair: { d: 3.8, f: (u, s, c) => { const k = env(u, 0.22, 0.25);
+      if (c) return { b: add(mixP(K.cheeks, k), { neck: [0, 0, 0.2 * k * sin(s * 2.6)], spine: [0, 0, 0.05 * k * sin(s * 2.6)] }), hy: 0.012 * k * Math.abs(sin(s * 5.2)), ex: { happy: 0.9 * k } };
+      const fl = env((u - 0.25) / 0.5, 0.3, 0.3) * (u > 0.25 && u < 0.75 ? 1 : 0);
+      return { b: add(mixP(K.pin, k), { neck: [-0.06 * fl, 0.12 * fl, 0], rightUpperArm: [0, 0, 0.12 * fl] }), hx: -0.03 * k, ex: { relaxed: 0.6 * k, blink: 0.35 * k, happy: 0.2 * k } }; } },
+    kiss: { d: 3.0, f: (u, s, c) => { const a = ease(u / 0.22) * (1 - ease((u - 0.4) / 0.14)), t = ease((u - 0.4) / 0.14) * (1 - ease((u - 0.78) / 0.22)), k = Math.max(a, t);
+      const b = lerpB(REST, lerpB(K.kissA, K.kissB, t / (a + t || 1)), k);
+      return { b, hx: (c ? 0 : 0.02) * t, hy: (c ? 0.02 * t : 0), ex: { ou: 0.85 * a, blinkRight: a + t, happy: (c ? 0.9 : 0.6) * t, relaxed: 0.3 * a } }; } },
     lookback: { d: 3.6, f: (u, s, c) => { const k = env(u, 0.25, 0.28), wk = env((u - 0.4) / 0.35, 0.25, 0.3) * (u > 0.4 && u < 0.75 ? 1 : 0);
-      return { b: { hips: [0, 0.95 * k, 0.04 * k], spine: [0.04 * k, -0.3 * k, -0.06 * k], chest: [0, -0.22 * k, 0], neck: [0.04 * k, -0.42 * k, -0.12 * k], head: [0, -0.1 * k, 0],
-        rightUpperArm: [c ? 0 : 0.15 * k, c ? -0.4 * k : 0, -1.22 + (c ? 0.2 : 0.27) * k], rightLowerArm: [0, -0.25 - (c ? 0.7 : 1.25) * k, 0], leftUpperArm: [0, c ? 0.4 * k : -0.2 * k, 1.22 - 0.1 * k], leftLowerArm: [0, 0.25 - (c ? 1.0 : 0.6) * k, 0],
-        leftUpperLeg: [0.1 * k, 0, 0.04], leftLowerLeg: [-0.3 * k, 0, 0] },
-        hy: -0.008 * k, ex: { happy: (c ? 0.8 : 0.4) * k, relaxed: c ? 0 : 0.3 * k, blinkLeft: c ? 0 : wk } }; } },
-    lean: { d: 3.8, f: (u, s, c) => { const k = env(u, 0.22, 0.25), bob = sin(s * 3);
-      if (c) return { b: { spine: [-0.32 * k, 0, 0.05 * k * bob], chest: [-0.1 * k, 0, 0], neck: [0.45 * k, 0, 0.15 * k],
-          rightUpperArm: [0, 0.5 * k, -1.22 + 0.05 * k], leftUpperArm: [0, -0.5 * k, 1.22 - 0.05 * k], rightLowerArm: [0, 1.35 * k, 0.15 * k], leftLowerArm: [0, -1.35 * k, -0.15 * k],
-          rightUpperLeg: [-0.05 * k, 0, -0.04], rightLowerLeg: [-0.9 * k * (0.5 + 0.5 * bob), 0, 0] }, hz: -0.03 * k, ex: { happy: 0.85 * k } };
-      return { b: { spine: [-0.36 * k, 0.06 * k, 0], chest: [-0.12 * k, 0, 0], neck: [0.5 * k, 0, 0.12 * k], hips: [0, -0.12 * k, 0.03 * k],
-        rightUpperArm: [0, 0.75 * k, -1.22 + 0.1 * k], leftUpperArm: [0, -0.75 * k, 1.22 - 0.1 * k], rightLowerArm: [0, 0.3 * k, 0], leftLowerArm: [0, -0.3 * k, 0],
-        rightUpperLeg: [0.18 * k, 0, -0.04], rightLowerLeg: [-0.4 * k, 0, 0], leftLowerLeg: [-0.12 * k, 0, 0] },
-        hz: -0.04 * k, hy: -0.03 * k, ex: { ou: 0.55 * k * (u < 0.6 ? 1 : 0), relaxed: 0.35 * k, happy: 0.5 * k * (u >= 0.6 ? 1 : 0), blinkLeft: u > 0.62 && u < 0.85 ? k : 0 } }; } },
-    cal: { d: 0, f: () => ({ b: (typeof window !== 'undefined' && window.CALB) || {} }) },
-    wave: { d: 2.6, f: (u, s) => { const k = env(u, 0.2, 0.25); return { b: { rightUpperArm: [0, 0.25 * k, -1.22 + 1.5 * k], rightLowerArm: [0, -0.25 * (1 - k), (1.5 + 0.35 * sin(s * 9)) * k], neck: [0, 0, -0.08 * k] }, ex: { happy: 0.8 * k } }; } },
+      return { b: mixP(K.look, k), hy: -0.008 * k, ex: { happy: (c ? 0.8 : 0.4) * k, relaxed: c ? 0 : 0.3 * k, blinkLeft: c ? 0 : wk } }; } },
+    lean: { d: 3.8, f: (u, s, c) => { const k = env(u, 0.22, 0.25), bob = sin(s * (c ? 5 : 3));
+      return { b: add(mixP(K.plead, k), { spine: [0, 0, 0.05 * k * bob], neck: [0, 0, 0.06 * k * bob], rightLowerLeg: [(c ? -0.5 : -0.2) * k * (0.5 + 0.5 * bob), 0, 0] }), hz: -0.03 * k, hy: -0.02 * k,
+        ex: c ? { happy: 0.85 * k } : { ou: 0.55 * k * (u < 0.6 ? 1 : 0), relaxed: 0.35 * k, happy: 0.5 * k * (u >= 0.6 ? 1 : 0), blinkLeft: u > 0.62 && u < 0.85 ? k : 0 } }; } },
+    shh: { d: 3.2, f: (u, s, c) => { const k = env(u, 0.2, 0.25), wk = env((u - 0.3) / 0.45, 0.2, 0.3) * (u > 0.3 && u < 0.75 ? 1 : 0);
+      return { b: mixP(c ? K.shhC : K.shh, k), hx: c ? 0 : 0.02 * k, ex: c ? { happy: 0.8 * k, blinkLeft: wk } : { relaxed: 0.45 * k, ou: 0.3 * k, blinkRight: wk } }; } },
+    pinup: { d: 4.0, f: (u, s, c) => { const k = env(u, 0.22, 0.25), w = sin(s * 2.4);
+      if (c) return { b: add(mixP(K.heart, k), { neck: [0, 0, 0.12 * k * w], spine: [0, 0, 0.04 * k * w] }), hy: 0.012 * k * Math.abs(sin(s * 4.8)), ex: { happy: 0.9 * k, blinkRight: env((u - 0.4) / 0.3, 0.3, 0.3) * (u > 0.4 && u < 0.7 ? 1 : 0) } };
+      return { b: add(mixP(K.pin2, k), { hips: [0, 0.1 * k * w, 0.06 * k * w], spine: [0, -0.06 * k * w, -0.05 * k * w] }), hx: 0.02 * k * w, ex: { relaxed: 0.55 * k, blink: 0.45 * k } }; } },
+    heart: { d: 3.0, f: (u, s, c) => { const k = env(u, 0.2, 0.25), wk = env((u - 0.35) / 0.35, 0.25, 0.3) * (u > 0.35 && u < 0.7 ? 1 : 0);
+      return { b: add(mixP(K.heart, k), { neck: [0, 0, 0.06 * k * sin(s * 3)] }), hy: (c ? 0.015 : 0) * k * Math.abs(sin(s * 6)), ex: { happy: 0.85 * k, blinkRight: wk } }; } },
+    cal: { d: 0, f: () => ({ b: Object.assign({}, REST, (typeof window !== 'undefined' && window.CALB) || {}) }) },
+    wave: { d: 2.6, f: (u, s) => { const k = env(u, 0.2, 0.25); return { b: add(mixP(K.wave, k), { rightLowerArm: [0, 0, 0.35 * sin(s * 9) * k], rightHand: [0, 0, 0.2 * sin(s * 9) * k] }), ex: { happy: 0.8 * k } }; } },
     attack: { d: 0.8, f: u => { const a = ease(u / 0.35), b = ease((u - 0.35) / 0.2), r = ease((u - 0.65) / 0.35), w = a * (1 - b), st = b * (1 - r);
-      return { b: { rightUpperArm: [0, -0.6 * w + 1.15 * st, -1.22 + 2.1 * w + 1.0 * st], rightLowerArm: [0, -0.25 - 1.2 * w, 1.0 * w], spine: [-0.15 * st, 0.3 * w - 0.35 * st, 0], chest: [-0.08 * st, 0.15 * w - 0.15 * st, 0],
-        leftUpperArm: [0, -0.4 * (w + st), 1.22 - 0.5 * (w + st)], rightUpperLeg: [0.35 * st, 0, -0.04], rightLowerLeg: [-0.3 * st, 0, 0] }, hz: 0.32 * st, hy: -0.05 * st, ex: { angry: 0.75 * (w + st) } }; } },
-    skill: { d: 1.15, f: u => { const k = env(u, 0.25, 0.3); return { b: { leftUpperArm: [0, -1.2 * k, 1.22 - 1.1 * k], rightUpperArm: [0, 1.2 * k, -1.22 + 1.1 * k], leftLowerArm: [0, 0.25 * (1 - k), 0], rightLowerArm: [0, -0.25 * (1 - k), 0], spine: [0.06 * k, 0, 0], neck: [0.06 * k, 0, 0] },
-      hy: 0.02 * k, ex: { angry: 0.4 * k, surprised: 0.2 * k } }; } },
-    hit: { d: 0.6, f: u => { const k = u < 0.15 ? ease(u / 0.15) : 1 - ease((u - 0.15) / 0.85); return { b: { spine: [0.3 * k, 0.12 * k, 0], chest: [0.15 * k, 0, 0], neck: [0.3 * k, 0, 0.1 * k], leftUpperArm: [0, 0.4 * k, 1.22 - 0.4 * k], rightUpperArm: [0, -0.4 * k, -1.22 + 0.4 * k], leftLowerArm: [0, 0.25 + 0.8 * k, 0], rightLowerArm: [0, -0.25 - 0.8 * k, 0] },
-      hz: -0.18 * k, ex: { sad: 0.4 * k, blink: 0.6 * k, angry: 0.3 * k } }; } },
-    ko: { d: 1.2, hold: 1, f: u => { const k = ease(u); return { b: { spine: [-0.35 * k, 0, 0.1 * k], neck: [-0.35 * k, 0, 0.1 * k], leftUpperLeg: [1.4 * k, 0, 0.1], rightUpperLeg: [1.4 * k, 0, -0.1], leftLowerLeg: [-2.3 * k, 0, 0], rightLowerLeg: [-2.3 * k, 0, 0], leftUpperArm: [0, -0.3 * k, 1.22], rightUpperArm: [0, 0.3 * k, -1.22], leftLowerArm: [0, 0.8 * k, 0], rightLowerArm: [0, -0.8 * k, 0] },
-      hy: -0.44 * k, ex: { sad: 0.6 * k, blink: k } }; } },
-    win: { d: 2.4, f: (u, s) => { const k = env(u, 0.15, 0.25); return { b: { rightUpperArm: [0, 0.1 * k, -1.22 + 2.5 * k], rightLowerArm: [0, -0.25 - 0.3 * k, 0], leftUpperArm: [0, -0.3 * k, 1.22 - 0.2 * k], leftLowerArm: [0, 0.25 + 1.3 * k, 0], spine: [0.08 * k, 0, 0.06 * k], neck: [0.1 * k, 0, -0.1 * k] },
-      hy: 0.05 * k * Math.abs(sin(u * 9)), ex: { happy: k } }; } },
-    shy: { d: 3.0, f: (u, s) => { const k = env(u, 0.2, 0.25); return { b: { rightUpperArm: [0, 1.2 * k, -1.22 + 0.72 * k], rightLowerArm: [0, -0.25 * (1 - k), 2.2 * k], leftUpperArm: [0, -1.2 * k, 1.22 - 0.72 * k], leftLowerArm: [0, 0.25 * (1 - k), -2.2 * k], neck: [-0.12 * k, 0.15 * k * sin(s * 2), 0.1 * k], spine: [-0.06 * k, 0, 0] },
+      return { b: lerpB(lerpB(REST, K.atkA, w), K.atkB, st), hz: 0.32 * st, hy: -0.05 * st, ex: { angry: 0.75 * (w + st) } }; } },
+    skill: { d: 1.15, f: u => { const k = env(u, 0.25, 0.3); return { b: mixP(K.skill, k), hy: 0.02 * k, ex: { angry: 0.4 * k, surprised: 0.2 * k } }; } },
+    hit: { d: 0.6, f: u => { const k = u < 0.15 ? ease(u / 0.15) : 1 - ease((u - 0.15) / 0.85); return { b: mixP(K.hit, k), hz: -0.18 * k, ex: { sad: 0.4 * k, blink: 0.6 * k, angry: 0.3 * k } }; } },
+    ko: { d: 1.2, hold: 1, f: u => { const k = ease(u); return { b: mixP(K.ko, k), hy: -0.44 * k, ex: { sad: 0.6 * k, blink: k } }; } },
+    win: { d: 2.4, f: (u, s) => { const k = env(u, 0.15, 0.25); return { b: mixP(K.win, k), hy: 0.05 * k * Math.abs(sin(u * 9)), ex: { happy: k } }; } },
+    shy: { d: 3.2, f: (u, s, c) => { const k = env(u, 0.2, 0.25); return { b: add(mixP(c ? K.cheeks : K.shy, k), { neck: [0, 0.14 * k * sin(s * 2.2), 0], spine: [0, 0.05 * k * sin(s * 2.2), 0] }), hy: -0.012 * k,
       ex: { happy: 0.35 * k, relaxed: 0.3 * k } }; } }
   };
   const CUTE = new Set(['xuetuan', 'lizi', 'jiaoling', 'tuling', 'yingkui']);
   /* 玛瑙's huge sleeves tear when the arms rise: her arms keep only a little of any motion */
   const NOARMS = new Set(['manao']);
-  const EXTRA = ['stretch', 'legs', 'sway', 'hair', 'kiss', 'lookback', 'lean'];
+  const EXTRA = ['stretch', 'legs', 'sway', 'hair', 'kiss', 'lookback', 'lean', 'shh', 'pinup', 'heart'];
   const EXMAP = { n: {}, h: { happy: 0.7 }, a: { angry: 0.7 }, s: { sad: 0.7 }, u: { surprised: 0.8 }, y: { happy: 0.35, relaxed: 0.3 }, w: { happy: 0.55, blinkRight: 1 }, l: { relaxed: 0.55, happy: 0.25 }, p: { relaxed: 0.3, ou: 0.8, blinkLeft: 1 } };
   const FACE = { front: 0, side: Math.PI / 2, sideL: -Math.PI / 2, back: Math.PI, back3: Math.PI * 0.8, back3L: -Math.PI * 0.8, three: Math.PI / 5, threeL: -Math.PI / 5 };
   class Actor {
@@ -253,5 +294,5 @@ const Y3 = (() => {
     return s;
   }
   function stageOf(el) { for (const s of stages) if (s.el === el) return s; return null; }
-  return { mount, stageOf, has, load, lib, ANIM, EXMAP, EXTRA, pause(b) { paused = !!b; if (!b) kick(); }, get stages() { return stages; } };
+  return { mount, stageOf, has, load, lib, ANIM, EXMAP, EXTRA, H: { arm, arms, lerpB }, pause(b) { paused = !!b; if (!b) kick(); }, get stages() { return stages; } };
 })();

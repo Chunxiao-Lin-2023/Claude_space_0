@@ -124,3 +124,8 @@ stage stars (win / nobody down / ≤5 rounds, boss ≤7) with +2 gems on first 3
 - Do NOT re-export a whole heroine to add a prim: the committed GLBs don't always match `designs.json` any more (夜蔷 re-exported differently). Export the design, then `node graft.mjs old.glb new_raw.glb out.glb` (needs @gltf-transform 4 + meshoptimizer) copies only the PRIM meshes onto the committed model under the same-named bone.
 - Card art `<id>_full` for the horned three is re-rendered from the live GLB (`src/test/cards.js`), so cards match the 3D model.
 - Pawn-shop customers (user: "精致的2D", not real-time 3D): `tools/customers.json` → `node tools/shoot_cust.js tools/customers.json` (half-body renders to /tmp/cust) → `python3 tools/make_cust.py` (art/<id>_n.webp 300 px + art/hd, crop to width×1.15). Each customer reuses VRoid sample bodies with recolours/hair swaps; never a heroine's body base (玛瑙/伊莎/芙勒/狐先生 use the shiki models). The four pixel customers became c_iron/c_gear/c_cyber/c_neon; px*.webp stay for old saves.
+
+## Round 14 — anime-style poses
+- Old anims bent the elbows backwards (forearm y sign was wrong) and kept fingers flat. Now every pose is built with `arm(o, side)` / `pose(l, r, extra)` in `17_y3d.js` (calibration in the comment there: upper arm x+ raises forward, right forearm y+ flexes, fingers curl right z- / left z+). Key poses live in `K`; anims lerp `REST` → key pose. Never write raw forearm y values by hand.
+- New extra actions: `shh` (嘘 / cute 戳脸), `pinup` (抱头, not for cute), `heart` (比心). Shy = hands over the face peeking through the fingers (cute: palms on cheeks).
+- Check poses with `src/test/calib.js` (big-cell renders, `js` cells can call `Y3.H.arm`).

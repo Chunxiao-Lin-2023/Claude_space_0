@@ -33,7 +33,7 @@ function renderHeroes() {
   /* hover (desktop) or touch-mode: the card comes alive in 3D for a moment */
   $$('.hcard[data-h]').forEach(b => { const id = b.dataset.h; if (!Y3.has(id)) return;
     b.onmouseenter = () => { if (b._st) return; const box = document.createElement('div'); box.className = 'y3box hov'; b.prepend(box); const st = Y3.mount(box, id, { face: 'front', still: ' ' }); b._st = st;
-      if (st) st.ready.then(() => { const bd = S.heroes[id].bond || 0; st.actor.setEx(bd >= 6 ? pick(['w', 'l', 'p']) : bd >= 3 ? pick(['h', 'y']) : 'h'); st.play(pick(bd >= 6 ? ['sway', 'kiss', 'lookback', 'legs', 'hair'] : bd >= 3 ? ['wave', 'lean', 'stretch', 'shy'] : ['wave', 'stretch'])); }).catch(() => { }); };
+      if (st) st.ready.then(() => { const bd = S.heroes[id].bond || 0; st.actor.setEx(bd >= 6 ? pick(['w', 'l', 'p']) : bd >= 3 ? pick(['h', 'y']) : 'h'); st.play(pick(bd >= 6 ? ['sway', 'kiss', 'lookback', 'legs', 'hair', 'shh', 'pinup'] : bd >= 3 ? ['wave', 'lean', 'stretch', 'shy', 'heart'] : ['wave', 'stretch'])); }).catch(() => { }); };
     b.onmouseleave = () => { if (b._st) { b._st.destroy(); b._st = null; } const x = b.querySelector('.y3box.hov'); if (x) x.remove(); }; });
   $('#hSort').onclick = () => { const k = Object.keys(HERO_SORT); heroSort = k[(k.indexOf(heroSort) + 1) % k.length]; sfx('tap'); renderHeroes(); };
   $$('[data-lk]').forEach(b => b.onclick = () => { const r = HEROES[b.dataset.lk].route; toast({ pawn: '也许哪天她会来当铺', boss: '听说她在「' + (RG[r.r] || {}).n + '」', raid: '也许会跟着勇者来', story: '主线推进后会遇见', start: '' }[r.k] || '还没遇见'); });
@@ -70,7 +70,7 @@ function heroSheet(id) {
   const sl = h.sl || 1, nextGem = SL_GEM[sl] || 0, chatOk = now() >= (h.chat || 0);
   const job = FL[Hh.job[0]];
   sheet(H(Hh.n + ' <span class="small dim">' + Hh.t + '</span>', elTag(Hh.e)) +
-    '<div class="row" style="align-items:flex-start"><div class="hfull"><div class="y3box" id="hStage"></div>' + (Y3.has(id) ? '<div class="y3act">' + [['stretch', '伸懒腰'], ['legs', '压腿'], ['sway', '扭腰'], ['hair', CUTE.has(id) ? '捧脸' : '撩发'], ['kiss', '飞吻'], ['lookback', '回眸'], ['lean', '撒娇'], ['wave', '挥手'], ['shy', '害羞']].map(([a, n]) => '<button class="btn sm" data-ya="' + a + '">' + n + '</button>').join('') +
+    '<div class="row" style="align-items:flex-start"><div class="hfull"><div class="y3box" id="hStage"></div>' + (Y3.has(id) ? '<div class="y3act">' + [['stretch', '伸懒腰'], ['legs', '压腿'], ['sway', '扭腰'], ['hair', CUTE.has(id) ? '捧脸' : '撩发'], ['kiss', '飞吻'], ['lookback', '回眸'], ['lean', '撒娇'], ['shh', CUTE.has(id) ? '戳脸' : '嘘'], ['heart', '比心']].concat(CUTE.has(id) ? [] : [['pinup', '抱头']]).concat([['wave', '挥手'], ['shy', '害羞']]).map(([a, n]) => '<button class="btn sm" data-ya="' + a + '">' + n + '</button>').join('') +
       '<span class="y3f">' + [['front', '正'], ['side', '侧'], ['back', '背']].map(([f, n]) => '<button class="btn sm" data-yf="' + f + '">' + n + '</button>').join('') + '</span></div>' : '') + (hasFull2(id) ? ((h.bond || 0) >= 6 ? '<button class="btn sm" id="hPic">' + (h.pic ? '原本的样子' : '♥ 羁绊立绘') + '</button>' : '<span class="small dim">♥6 解锁羁绊立绘</span>') : '') + '</div>' +
     '<div class="grow small"><div>Lv <b>' + h.lv + '</b> / ' + lvCap() + ' · ' + Hh.role + '</div><div class="bar"><i style="width:' + Math.round(h.xp / xpNeed(h.lv) * 100) + '%"></i></div>' +
     '<div style="margin-top:6px">生命 ' + st.hp + ' · 攻击 ' + st.atk + '<br>防御 ' + st.def + ' · 速度 ' + st.spd + '</div>' +
@@ -83,7 +83,7 @@ function heroSheet(id) {
     '<button class="btn ' + (chatOk ? '' : 'no') + '" id="hChat">💬 聊聊天' + (chatOk ? '<small>羁绊 +1 · 也许会聊到心事</small>' : '<small>' + fmtDur(((h.chat || 0) - now()) / 1000) + '后</small>') + '</button></div>');
   const hs = $('#hStage'), stg = Y3.has(id) && !(h.pic && (h.bond || 0) >= 6) ? Y3.mount(hs, id, { face: 'front', fidget: 1 }) : (hs.innerHTML = '<img class="y3s breathe" src="' + heroFull(id) + '">', null);
   if (stg) { stg.ready.then(() => stg.play(pick(['wave', 'stretch', 'sway', 'kiss', 'hair']))).catch(() => { });
-    $$('[data-ya]').forEach(b => b.onclick = () => { sfx('tap'); stg.play(b.dataset.ya); if (['shy', 'sway', 'kiss', 'lean', 'lookback', 'hair'].includes(b.dataset.ya)) sfx('heart'); });
+    $$('[data-ya]').forEach(b => b.onclick = () => { sfx('tap'); stg.play(b.dataset.ya); if (['shy', 'sway', 'kiss', 'lean', 'lookback', 'hair', 'shh', 'pinup', 'heart'].includes(b.dataset.ya)) sfx('heart'); });
     $$('[data-yf]').forEach(b => b.onclick = () => { sfx('tap'); if (stg.actor) { stg.actor.setFace(b.dataset.yf); stg.wake(4); } });
     hs.onclick = () => { if (stg.actor && stg.actor.anim === 'idle') stg.play(pick(['shy', 'wave', ...Y3.EXTRA])); }; }
   if ($('#hPic')) $('#hPic').onclick = () => { h.pic = h.pic ? 0 : 1; sfx('heart'); save(); heroSheet(id); render(); };

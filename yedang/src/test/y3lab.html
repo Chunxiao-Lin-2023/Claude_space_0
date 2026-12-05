@@ -5,7 +5,7 @@
 window.lab=async(cells)=>{const g=document.getElementById('g');g.innerHTML='';Y3.pause(true);const S=[];
  for(const c of cells){const d=document.createElement('div');d.className='st';d.innerHTML='<div class="lb">'+c.label+'</div>';g.appendChild(d);const s=Y3.mount(d,c.id,{face:c.face||'front'});await s.ready;S.push([s,c]);}
  for(const [s,c] of S){s.actor.yaw=({front:0,side:Math.PI/2,sideL:-Math.PI/2,back:Math.PI,three:Math.PI/5,threeL:-Math.PI/5,back3:Math.PI*0.8,back3L:-Math.PI*0.8})[c.face||'front'];
-   if(c.ex)s.actor.setEx(c.ex); window.CALB=c.calb||{}; if(c.anim&&c.anim!=='idle'){s.actor.play(c.anim);s.actor.t0=0;} s.actor.blinkAt=1e9;
-   window.CALB=c.calb||{};const d=c.anim&&Y3.ANIM[c.anim]?Y3.ANIM[c.anim].d:1; s.draw((c.u||0)*d+0.0001,1/30);}
+   if(c.ex)s.actor.setEx(c.ex); if(c.anim&&c.anim!=='idle'){s.actor.play(c.anim);s.actor.t0=0;} s.actor.blinkAt=1e9;
+   window.CALB=c.js?(new Function('H','return '+c.js))(Y3.H):(c.calb||{});const d=c.anim&&Y3.ANIM[c.anim]?Y3.ANIM[c.anim].d:1; s.draw((c.u||0)*d+0.0001,1/30);}
  return S.length;};
 </script></body></html>
