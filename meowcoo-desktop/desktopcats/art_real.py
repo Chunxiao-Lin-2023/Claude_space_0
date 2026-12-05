@@ -139,6 +139,114 @@ def tapered(points, w0, w1, tip_round=True):
     return union(pieces)
 
 
+def catmull(pts, n=12):
+    """Smooth curve through the joints (Catmull-Rom), so bends are round, not hinged."""
+    if len(pts) < 3:
+        (x0, y0), (x1, y1) = pts
+        return [(x0 + (x1 - x0) * i / float(n), y0 + (y1 - y0) * i / float(n)) for i in range(n + 1)]
+    P = [pts[0]] + list(pts) + [pts[-1]]
+    out = []
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        for k in range(n):
+            t = k / float(n)
+            t2, t3 = t * t, t * t * t
+            out.append(tuple(0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2
+                                    + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3) for j in (0, 1)))
+    out.append(tuple(P[-2]))
+    return out
+
+
+def _prof(profile, u):
+    """Width at u from knots [(u, a, b), ...] with smooth (cosine) easing between them."""
+    for (u0, a0, b0), (u1, a1, b1) in zip(profile, profile[1:]):
+        if u <= u1:
+            t = 0.0 if u1 == u0 else (u - u0) / (u1 - u0)
+            t = 0.5 - 0.5 * math.cos(PI * max(0.0, min(1.0, t)))
+            return a0 + (a1 - a0) * t, b0 + (b1 - b0) * t
+    return profile[-1][1], profile[-1][2]
+
+
+def limb_shape(joints, profile, n=12):
+    """(fill path, side A polyline, side B polyline, centre line) of a limb through joints whose half-widths
+    follow profile [(u, widthA, widthB)] along its length (u = 0 at the first joint, 1 at the last)."""
+    c = catmull(joints, n)
+    L = [0.0]
+    for (x0, y0), (x1, y1) in zip(c, c[1:]):
+        L.append(L[-1] + math.hypot(x1 - x0, y1 - y0))
+    tot = max(1e-6, L[-1])
+    A, B = [], []
+    for i, (x, y) in enumerate(c):
+        j0, j1 = max(0, i - 1), min(len(c) - 1, i + 1)
+        dx, dy = c[j1][0] - c[j0][0], c[j1][1] - c[j0][1]
+        d = max(1e-6, math.hypot(dx, dy))
+        nx, ny = -dy / d, dx / d
+        wa, wb = _prof(profile, L[i] / tot)
+        A.append((x + nx * wa, y + ny * wa))
+        B.append((x - nx * wb, y - ny * wb))
+    path = QPainterPath()
+    path.moveTo(*A[0])
+    for q in A[1:]:
+        path.lineTo(*q)
+    # round end cap
+    ex, ey = c[-1]
+    dx, dy = c[-1][0] - c[-2][0], c[-1][1] - c[-2][1]
+    d = max(1e-6, math.hypot(dx, dy))
+    r = (math.hypot(A[-1][0] - B[-1][0], A[-1][1] - B[-1][1])) / 2
+    path.quadTo(ex + dx / d * r * 1.3, ey + dy / d * r * 1.3, *B[-1])
+    for q in reversed(B):
+        path.lineTo(*q)
+    path.closeSubpath()
+    return path, A, B, c
+
+
+def draw_limb(p, C, joints, profile, brush, from_a=0.0, from_b=0.0, alpha=235, width=LW):
+    """Fill the limb; outline only its sides from from_a / from_b (0..1 along it) to the end, so where it grows
+    out of the body there is no seam."""
+    path, A, B, c = limb_shape(joints, profile)
+    p.setPen(Qt.NoPen)
+    p.setBrush(brush)
+    p.drawPath(path)
+    pen = QPen(qc(C["outline"], alpha), width)
+    pen.setCapStyle(Qt.RoundCap)
+    pen.setJoinStyle(Qt.RoundJoin)
+    p.setPen(pen)
+    p.setBrush(Qt.NoBrush)
+    n = len(A)
+    ia, ib = int(from_a * (n - 1)), int(from_b * (n - 1))
+    edge = QPainterPath()
+    edge.moveTo(*A[ia])
+    for q in A[ia + 1:]:
+        edge.lineTo(*q)
+    ex, ey = c[-1]
+    dx, dy = c[-1][0] - c[-2][0], c[-1][1] - c[-2][1]
+    d = max(1e-6, math.hypot(dx, dy))
+    r = (math.hypot(A[-1][0] - B[-1][0], A[-1][1] - B[-1][1])) / 2
+    edge.quadTo(ex + dx / d * r * 1.3, ey + dy / d * r * 1.3, *B[-1])
+    for q in reversed(B[ib:-1]):
+        edge.lineTo(*q)
+    p.drawPath(edge)
+    return path
+
+
+def draw_paw(p, C, x, y, w, h, angle=0.0, col=None, toes=True):
+    p.save()
+    p.translate(x, y)
+    p.rotate(angle)
+    paw = QPainterPath()
+    paw.moveTo(-w / 2, 0)
+    paw.cubicTo(-w / 2, -h * 1.05, w / 2, -h * 1.05, w / 2, 0)
+    paw.cubicTo(w / 2, h * 0.32, -w / 2, h * 0.32, -w / 2, 0)
+    fill(p, paw, body_brush(C, 0, -h, 0, h * 0.3, col or lt(C["base"], 0.04).name()), C)
+    if toes:
+        pen = QPen(qc(C["outline"], 140), 0.9)
+        pen.setCapStyle(Qt.RoundCap)
+        p.setPen(pen)
+        for f in (-0.18, 0.04, 0.26):
+            p.drawLine(pt(f * w, -h * 0.42), pt(f * w * 1.06, h * 0.12))
+    p.restore()
+
+
 def outline_pen(C, w=LW):
     pen = QPen(qc(C["outline"], 235), w)
     pen.setJoinStyle(Qt.RoundJoin)
@@ -605,35 +713,50 @@ def _front_back(p, C, kind, q, br, lean):
                "mood": q["mood"], "mouth": q["mouth"]})
 
 
+FRONT_LEG = [(0.0, 10.5, 10.5), (0.42, 8.6, 8.2), (0.80, 6.2, 6.0), (1.0, 5.8, 5.8)]
+
+
 def _front_legs(p, C, kind, q, lean):
-    # front legs: shoulder -> elbow -> paw (IK), a little apart, long and straight when resting
+    """Front legs: shoulder (inside the chest) -> elbow -> wrist, then the paw. Resting they stand straight
+    under the chest; a raised paw bends the wrist so the pads face down, the elbow swings out."""
     for side, key in ((-1, "paw_l"), (1, "paw_r")):
-        sx, sy = side * 13 + lean * 0.4, -96
+        sx, sy = side * 13 + lean * 0.4, -100
         tx, ty = q[key]
-        ex, ey = ik2((sx, sy), (tx, ty - 6), 46, 46, -side * 0.0001 if ty > -20 else -side)
-        pts = [(sx, sy), (ex, ey), (tx, ty - 6)]
-        leg = capsule_chain(pts, [8.6, 7.0, 6.4])
-        resting = ty > -16 and abs(tx - side * 12) < 10
-        p.setPen(QPen(qc(C["outline"], 95 if resting else 235), 1.0 if resting else LW))
-        p.setBrush(body_brush(C, 0, sy, 0, ty))
-        p.drawPath(leg)
-        x0 = min(a for a, b in pts) - 8
-        x1 = max(a for a, b in pts) + 8
-        patches(p, leg, kind, C, "leg_l" if side < 0 else "leg_r", (x0, sy, x1, ty))
+        resting = ty > -16 and abs(tx - side * 12) < 12
+        wx, wy = tx - side * 0.5, ty - 7.0                    # wrist just above the paw
+        if resting:
+            ex, ey = sx + side * 1.5, -60
+        else:
+            # a raised paw comes towards you: the arm is foreshortened, the elbow stays by the body and only
+            # bows out a little (no long noodle across the chest)
+            mx, my = sx + (wx - sx) * 0.42, sy + (wy - sy) * 0.42
+            dx, dy = wx - sx, wy - sy
+            d = max(1e-6, math.hypot(dx, dy))
+            nx, ny = -dy / d, dx / d
+            if nx * side < 0:
+                nx, ny = -nx, -ny
+            bow = 5.0 + 4.0 * min(1.0, d / 90.0)
+            ex, ey = mx + nx * bow, my + ny * bow
+        joints = [(sx, sy), (ex, ey), (wx, wy)]
+        x0 = min(a for a, b in joints) - 10
+        x1 = max(a for a, b in joints) + 10
+        g = QRadialGradient(-6, -80, 70)                     # the same light as the body: no seam at the chest
+        g.setColorAt(0, lt(C["base"], 0.10))
+        g.setColorAt(0.65, QColor(C["base"]))
+        g.setColorAt(1, dk(C["base"], 0.14))
+        brush = QBrush(g)
+        leg = draw_limb(p, C, joints, FRONT_LEG, brush, 0.30 if resting else 0.08, 0.30 if resting else 0.08,
+                        120 if resting else 235, 1.1 if resting else LW)
+        patches(p, leg, kind, C, "leg_l" if side < 0 else "leg_r", (x0, sy + 0.45 * (ty - sy), x1, ty))
         if kind == "calico" and side > 0:
             p.save()
             p.setClipPath(leg)
             p.setPen(Qt.NoPen)
             p.setBrush(QColor(C["black"]))
-            p.drawEllipse(QPointF(sx + 2, sy + 8), 10, 14)
+            p.drawEllipse(QPointF(sx + 2, sy + 10), 11, 16)
             p.restore()
-        # paw
-        paw = QPainterPath()
-        paw.addEllipse(QRectF(tx - 9, ty - 9.5, 18, 11))
-        fill(p, paw, body_brush(C, 0, ty - 10, 0, ty + 2, lt(C["base"], 0.05).name()), C)
-        p.setPen(QPen(qc(C["outline"], 150), 0.9))
-        for dx in (-3.2, 0.4, 3.8):
-            p.drawLine(pt(tx + dx, ty - 3.8), pt(tx + dx * 1.05, ty + 0.8))
+        ang = 0.0 if resting else max(-25.0, min(25.0, (tx - ex) * 0.6))
+        draw_paw(p, C, tx, ty - 1.5, 17.5, 9.0, ang)
 
 
 # ---------------------------------------------------------------------------------------------- side: standing / walking
@@ -670,23 +793,27 @@ def draw_side(p, C, kind, pose=None, facing=1):
     def leg(joint, paw_rel, front, near, ground=0.0):
         jx, jy = joint
         tx, ty = jx + paw_rel[0], ground + paw_rel[1]
-        col = C["base"] if near else dk(C["base"], 0.16).name()
+        col = C["base"] if near else dk(C["base"], 0.18).name()
+        brush = body_brush(C, 0, jy, 0, ty, col)
         if front:
-            ex, ey = ik2((jx, jy), (tx, ty - 5), 31 - 3 * arch, 29, -1)
-            pts = [(jx, jy), (ex, ey), (tx, ty - 5)]
-            widths = [10.5 + puff, 6.8, 6.0]
+            # shoulder -> elbow (tucked back against the chest) -> wrist -> paw
+            wx, wy = tx - 1.5, ty - 8
+            ex, ey = ik2((jx, jy), (wx, wy), 25 - 2 * arch, 26, -1)
+            joints = [(jx, jy), (ex, ey), (wx, wy)]
+            prof = [(0.0, 14 + puff, 13 + puff), (0.40, 8.4, 9.2), (0.62, 6.4, 6.8), (0.92, 5.4, 5.6), (1.0, 5.6, 5.6)]
+            path = draw_limb(p, C, joints, prof, brush, 0.30, 0.42 if near else 0.30)
+            draw_paw(p, C, tx + 2.5, ty - 1.2, 14.5, 7.6, 0, col if not near else None, toes=near)
         else:
-            # hind leg: thigh forward, the hock back (a "Z")
-            kx, ky = ik2((jx, jy), (tx - 7, ty - 17), 27, 22, 1)
-            pts = [(jx, jy), (kx, ky), (tx - 7, ty - 17), (tx, ty - 5)]
-            widths = [16 + puff, 8.5, 6.0, 5.8]
-        path = capsule_chain(pts, widths)
-        fill(p, path, body_brush(C, 0, jy, 0, ty, col), C)
-        x0, x1 = min(a for a, b in pts) - 10, max(a for a, b in pts) + 10
-        patches(p, path, kind, C, "leg", (x0, jy + 10, x1, ty))
-        paw = QPainterPath()
-        paw.addEllipse(QRectF(tx - 7.5 + (2 if front else 3), ty - 9, 15, 9.5))
-        fill(p, paw, body_brush(C, 0, ty - 9, 0, ty + 1, col if not near else lt(C["base"], 0.04).name()), C)
+            # hip -> knee (forward) -> hock (the heel, back and up) -> paw: thick thigh, thin long foot
+            hx_, hy_ = tx - 9, ty - 19
+            kx, ky = ik2((jx, jy), (hx_, hy_), 24, 23, 1)
+            joints = [(jx, jy), (kx, ky), (hx_, hy_), (tx - 1, ty - 6)]
+            prof = [(0.0, 20 + puff, 20 + puff), (0.24, 15, 13), (0.42, 8.4, 7.8), (0.60, 6.0, 7.4), (0.70, 5.4, 6.2),
+                    (0.92, 5.0, 5.0), (1.0, 5.3, 5.3)]
+            path = draw_limb(p, C, joints, prof, brush, 0.36, 0.22 if near else 0.30)
+            draw_paw(p, C, tx + 1.5, ty - 1.2, 14.5, 7.6, 0, col if not near else None, toes=near)
+        xs = [a for a, b in joints]
+        patches(p, path, kind, C, "leg", (min(xs) - 10, jy + 12, max(xs) + 10, ty))
 
     # far legs first
     leg(sh, legs.get("ff", (2.0, 0.0)), True, False)
@@ -714,8 +841,8 @@ def draw_side(p, C, kind, pose=None, facing=1):
     body.cubicTo(sh[0] + 2, top - 4, bx + 4, top - 2, bx - 10, top)        # back
     body.cubicTo(hip[0] - 4, top + 1 + 6 * arch, hip[0] - 18, by - 12, hip[0] - 20, by + 2)    # rump
     body.cubicTo(hip[0] - 20, by + 14, hip[0] - 6, by + 20, hip[0] + 8, by + 18)              # thigh
-    body.cubicTo(bx - 2, by + 16 - 4 * arch, bx + 10, by + 20 - 4 * arch, sh[0] - 2, by + 20)  # belly
-    body.cubicTo(sh[0] + 12, by + 20, sh[0] + 20, by + 4, sh[0] + 14, by - 14)                # chest
+    body.cubicTo(bx - 2, by + 18 - 4 * arch, bx + 10, by + 23 - 4 * arch, sh[0] - 2, by + 23)  # belly
+    body.cubicTo(sh[0] + 13, by + 23, sh[0] + 22, by + 4, sh[0] + 14, by - 14)                # chest
     body.closeSubpath()
     g = QLinearGradient(0, top, 0, by + 22)
     g.setColorAt(0, lt(C["base"], 0.08))
