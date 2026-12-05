@@ -118,13 +118,14 @@ function drawPlanRcr(c, round) {
   x.arc(bx + 34 * u, by + 14 * u, 9 * u, 0, 7); x.moveTo(bx + 26 * u, by + 10 * u); x.lineTo(bx - 20 * u, by - 6 * u); x.lineTo(bx - 52 * u, by - 2 * u); x.moveTo(bx - 20 * u, by - 6 * u); x.lineTo(bx - 50 * u, by - 22 * u);
   x.moveTo(bx + 20 * u, by + 6 * u); x.lineTo(bx + 6 * u, by + 30 * u); x.moveTo(bx + 4 * u, by - 2 * u); x.lineTo(bx + 30 * u, by - 22 * u); x.stroke();
   /* 墙上弹孔 */
-  x.fillStyle = 'rgba(232,240,232,.9)'; [[.06, .26], [.065, .33], [.058, .38], [.07, .21]].forEach(([px, py]) => { x.beginPath(); x.arc(px * W, py * H, 2.5 * u, 0, 7); x.fill(); });
+  x.fillStyle = 'rgba(232,240,232,.9)'; [[.585, .22], [.578, .3], [.588, .36], [.575, .43]].forEach(([px, py]) => { x.beginPath(); x.arc(px * W, py * H, 2.5 * u, 0, 7); x.fill(); });
   /* 床（第二轮：床板掀开、露出地洞） */
   const open = round === 2 && G && G.pub.includes('c_cellar');
   chalk(2, .75); x.strokeRect(.68 * W, .2 * H, .2 * W, .32 * H);
   if (open) { x.fillStyle = '#050808'; x.fillRect(.7 * W, .24 * H, .16 * W, .24 * H); chalk(1.2, .6); for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(.7 * W, (.27 + i * .055) * H); x.lineTo(.86 * W, (.27 + i * .055) * H); x.stroke(); } x.fillStyle = 'rgba(232,240,232,.7)'; x.font = `${12 * u}px sans-serif`; x.fillText('地洞', .75 * W, .38 * H); }
   else { chalk(1.2, .5); x.beginPath(); x.moveTo(.68 * W, .28 * H); x.lineTo(.88 * W, .28 * H); x.stroke(); }
-  x.fillStyle = 'rgba(232,240,232,.55)'; x.font = `${11 * u}px sans-serif`; x.fillText('衣物 · 食物 · 矿泉水', .62 * W, .66 * H);
+  /* 墙角的衣物、食物、矿泉水箱（热点“卧室：衣物、食物、矿泉水”） */
+  chalk(1.2, .5); x.strokeRect(.86 * W, .58 * H, .06 * W, .07 * H); x.strokeRect(.87 * W, .66 * H, .05 * W, .06 * H);
   /* 村内地图图标 */
   chalk(1.5, .6); x.strokeRect(.85 * W, .8 * H, .08 * W, .1 * H); x.beginPath(); x.moveTo(.87 * W, .83 * H); x.lineTo(.91 * W, .87 * H); x.moveTo(.89 * W, .82 * H); x.lineTo(.89 * W, .88 * H); x.stroke();
 }
