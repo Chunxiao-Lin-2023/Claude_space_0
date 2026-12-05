@@ -58,7 +58,7 @@ function zAround(k, x, y, rmin, rmax) {
 const modeKind = n => { const r = rand(); return n >= 3 && r < 0.25 ? 'runner' : n >= 4 && r < 0.33 ? 'dog' : n >= 5 && r < 0.4 ? 'armored' : r < 0.55 ? 'crawler' : 'walker'; };
 const alivePl = () => W.p.filter(p => !p.gone && !p.dead);
 const nearPl = (x, y, r) => alivePl().some(p => Math.hypot(p.x - x, p.y - y) < r);
-function modeSay(text, col, big) { say(text, col || '#ffd76a'); if (big) emit({ k: 'mbanner', t: text, c: col || '#ffd76a' }); }
+function modeSay(text, col, big) { say(text, col || '#ffd76a'); if (big) emit({ k: 'mbanner', t: text, c: col || '#ffd76a', all: big === 'all' ? 1 : 0 }); } /* (round 89) 'all': a versus message for both screens; anything else is the survivors' news (the 尸王's screen skips the big banner) */
 function giveAmmo(mul) { for (const p of activeP()) WPN.forEach((w, k) => { if (p.owned[k] && !w.inf) p.ammo[k] += Math.round(w.mag * mul); }); }
 const fmtT = s => Math.floor(Math.max(0, s) / 60) + ':' + String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0');
 

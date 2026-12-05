@@ -840,7 +840,7 @@ function fxEvent(e) {
     case 'say': uiMsg(e.text, e.col); break;
     case 'elx': eliteEvent(e); break; // (round 35) 能力者 skill moments
     case 'fdive': fxAdd({ kind: 'ring', x: e.x, y: e.y, z: e.z + 0.05, s0: 0.75, s1: 0.45, life: 0.9, col: '#ff4a3a', op: 0.85 }); fxAdd({ kind: 'shock', x: e.x, y: e.y, z: e.z + 0.04, s0: 1.2, s1: 0.4, life: 0.9, col: '#ff2a1a', op: 0.6 }); break; /* (round 42) */ // (round 36) where a bird is about to dive
-    case 'mbanner': banner(e.t, '', e.c); sfx('ready'); break;
+    case 'mbanner': if (zkMe() && !e.all) break; /* (round 89) the 尸王 doesn't get the survivor's blueprint / task banners */ banner(e.t, '', e.c); sfx('ready'); break;
     case 'dig': if (e.big) { fxShock(e.x, e.y, e.z, 2, '#c8a878', '#5a4530'); addDecal && addDecal(e.x, e.y, e.z, 0.8, '#2a2016'); for (let k = 0; k < 8; k++) addP({ x: e.x + frnd(-0.5, 0.5), y: e.y + frnd(-0.5, 0.5), z: e.z + 0.2, vx: frnd(-0.8, 0.8), vy: frnd(-0.8, 0.8), vz: frnd(0.8, 2), g: -0.4, col: '#7a6448', s: 0.2, life: 1.1, smoke: 1 }); } /* (round 42) */ for (let k = 0; k < (e.big ? 14 : 4); k++) addP({ x: e.x + frnd(-0.4, 0.4), y: e.y + frnd(-0.4, 0.4), z: e.z + 0.05, vx: frnd(-1.2, 1.2), vy: frnd(-1.2, 1.2), vz: frnd(1, 3), col: k % 2 ? '#6a5236' : '#4a3a28', s: frnd(0.08, 0.16), life: 0.8, floor: e.z }); if (e.big) sfx('collapse', e.x, e.y); break;
     case 'craft': if (e.p === ME) { sfx('craft'); toast('制作完成：' + e.name); } break;
     case 'deny': if (e.p === ME && thr('deny', 0.3)) { sfx('deny'); toast(e.why, '#ff8a7a'); } break;

@@ -8,9 +8,9 @@
    - 尸王夜袭, computer king: walks the zombies' flow field to the survivor, smashes walls in the way, claws + 尸气刃, and casts its 8 skills.
    Difficulty (the game's 简单 / 普通 / 困难) sets aim error, reaction, burst length, skill use. */
 const AIK = {
-  easy: { err: 0.16, react: 0.8, burst: 0.7, rest: 0.7, think: 0.7, nade: 0.12, sk: 0.45, vis: 26, hear: 32, svT: 0.7 },
-  normal: { err: 0.085, react: 0.45, burst: 1.2, rest: 0.45, think: 0.45, nade: 0.3, sk: 0.75, vis: 32, hear: 42, svT: 0.5 },
-  hard: { err: 0.045, react: 0.25, burst: 2, rest: 0.25, think: 0.3, nade: 0.5, sk: 1, vis: 38, hear: 55, svT: 0.35 },
+  easy: { err: 0.16, react: 0.8, burst: 0.7, rest: 0.7, think: 0.7, nade: 0.12, sk: 0.45, vis: 26, hear: 32, svT: 0.7, svTN: 0.7 },
+  normal: { err: 0.085, react: 0.45, burst: 1.2, rest: 0.45, think: 0.45, nade: 0.3, sk: 0.75, vis: 32, hear: 42, svT: 0.5, svTN: 0.45 },
+  hard: { err: 0.045, react: 0.25, burst: 2, rest: 0.25, think: 0.3, nade: 0.5, sk: 1, vis: 38, hear: 55, svT: 0.35, svTN: 0.4 },
   /* svT: the computer survivor can't build a base, so it takes less damage (harder = tougher) */
 };
 const aiK = () => AIK[W.diff] || AIK.normal;
@@ -227,9 +227,10 @@ function aiFighter(p, A, dt) {
     const th = A.th, swarm = th.n >= 4 || (th.n >= 2 && (th.nd < 2.2 || p.hp < p.maxHp * 0.45));
     const night = W.phase === 'night', dE = A.esc ? Math.hypot(A.esc.x - p.x, A.esc.y - p.y) : 0;
     if (A.esc && night && dE < 8 && th.n12 >= 2) A.esc = null; /* at night it keeps moving: a new way out before the old one is reached */
+    { const pw = !night && (O.pend || []).find(w => Math.hypot(w.x - p.x, w.y - p.y) < 13); if (pw && !(A.esc && A.esc.w === pw.t)) { const e = aiEscPt(p, { cx: pw.x, cy: pw.y, n: 6, nd: 3, n12: 4 }); A.esc = { x: e.x, y: e.y, t: W.t + 6, id: (A.escN = (A.escN || 0) + 1), w: pw.t }; A.spot = null; I.use = 0; } } /* (round 89) a purple ring on the ground near it (a wave about to climb out): it leaves before they're up */
     if (swarm && !(A.esc && W.t < A.esc.t)) { const e = aiEscPt(p, th); A.esc = { x: e.x, y: e.y, t: W.t + (night ? 4 : 8), id: (A.escN = (A.escN || 0) + 1) }; }
     if (A.esc && (W.t >= A.esc.t || (dE < 5 && th.n < 2))) A.esc = null;
-    if (!goal && A.esc) goal = { x: A.esc.x, y: A.esc.y, k: 'esc' + A.esc.id, near: 4, far: true, pref: night && ownsVeh(p, 4) ? 4 : 2 }; /* the armoured car by night (takes less, rams), the motorbike by day */
+    if (!goal && A.esc) goal = { x: A.esc.x, y: A.esc.y, k: 'esc' + A.esc.id, near: 4, far: true, pref: 2 }; /* (round 89) the motorbike day and night: in the armoured car the night squads caught and ate it (dogs grab a vehicle) */
     if (!goal && !night && W.clock < 50 && Math.hypot(W.radio.x + 0.5 - p.x, W.radio.y + 0.5 - p.y) > 6) goal = { x: W.radio.x + 0.5, y: W.radio.y + 0.5, k: 'dusk', near: 5, far: true, pref: ownsVeh(p, 4) ? 4 : 2 }; /* dusk: back to the camp to restock and set turrets before dark */
     if (!goal && !night && W.clock < 50) { aiFortify(p, A); }
   }
