@@ -378,6 +378,12 @@ class Host(QObject):
 
     def on_update_ready(self, info):
         """A new version is downloaded and verified: the cats say so (or the to-do tray, without cats)."""
+        if os.environ.get("PAWPALS_UPDATE_AUTOAPPLY") == "1":     # release workflow: the whole update, unattended
+            ok, why = self.updater.apply(self.relaunch_args())
+            print("autoapply:", ok, why, file=sys.stderr)
+            if ok:
+                QTimer.singleShot(200, self.quit_for_update)
+            return
         if info.get("manual") and self.update_dialog is not None:
             return                                   # the 更新 window is open and shows it
         if self.cats is not None:

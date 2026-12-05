@@ -104,6 +104,8 @@ jobs:
           $p = Start-Process -FilePath $setup.FullName -ArgumentList "/S /UPDATE /D=$dir" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "update install failed: $($p.ExitCode)" }
           if (-not (Test-Path "$dir\_internal")) { throw '_internal missing after update' }
+          python pawpals-desktop/packaging/e2e_update.py win "$dir\PawPals.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'in-app update end to end failed' }
           $p = Start-Process -FilePath "$dir\Uninstall PawPals.exe" -ArgumentList '/S' -Wait -PassThru
           Start-Sleep -Seconds 3
           Write-Host "uninstalled: $(-not (Test-Path "$dir\PawPals.exe"))"
@@ -137,6 +139,11 @@ jobs:
         run: |
           pawpals-desktop/dist/pyi/PawPals.app/Contents/MacOS/PawPals --smoke-test || (cat smoke.json; exit 1)
           cat smoke.json
+      - name: In-app update end to end (copy in ~/Applications updates itself from the package just built)
+        run: |
+          mkdir -p ~/Applications && rm -rf ~/Applications/PawPals.app
+          ditto pawpals-desktop/dist/pyi/PawPals.app ~/Applications/PawPals.app
+          python pawpals-desktop/packaging/e2e_update.py mac ~/Applications/PawPals.app
       - uses: actions/upload-artifact@v4
         with:
           name: mac-${{ matrix.arch }}

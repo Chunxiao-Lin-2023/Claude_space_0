@@ -528,6 +528,7 @@ class Updater(QObject):
         if self.state != "ready" or not self.file or not os.path.exists(self.file):
             return False, "更新包还没准备好"
         k = kind()
+        self._forget_test_env()
         try:
             if k == "win":
                 self._apply_win(relaunch_args)
@@ -540,6 +541,12 @@ class Updater(QObject):
             return False, "无法开始更新：%s" % ex
         log("applying %s (%s), relaunch %s" % (self.info["version"], k, relaunch_args))
         return True, ""
+
+    @staticmethod
+    def _forget_test_env():
+        """The test switches must not reach the helper or the restarted PawPals (it would update again)."""
+        for k in ("PAWPALS_UPDATE_API", "PAWPALS_UPDATE_VERSION", "PAWPALS_UPDATE_AUTOAPPLY", "PAWPALS_UPDATE_DELAY"):
+            os.environ.pop(k, None)
 
     def _helper(self, name, text):
         os.makedirs(DL_DIR, exist_ok=True)
