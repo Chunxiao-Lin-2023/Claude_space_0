@@ -70,6 +70,7 @@ function bark(u, k) {
 }
 function onDown(u) {
   if (u.downed) return; u.downed = 1;
+  { const S0 = unitStage(u); if (S0 && S0.stage.actor.anim !== 'ko') { S0.stage.actor.setFace('front'); S0.stage.play('ko'); } }
   if (u.side === 'a') { gain(10); bark(u, 'ko'); for (const x of alive('a')) if (x.tr && x.tr.loyal && !x.loyalOn) { x.loyalOn = 1; addSt(x, 'rage', 99, x.tr.loyal * x.tp); float(x, '忠犬之怒', 'c'); } }
 }
 async function doUlt(u) {
@@ -126,3 +127,40 @@ function partyInfoHtml() {
   const P = partyBonus(partyUnits());
   return '<div class="pinfo small">' + (P.leadN ? '<div>👑 队长技：' + P.leadN + '</div>' : '<div class="dim">👑 第一位是伙伴时，她的队长技生效</div>') + (P.res.length ? '<div>🔗 共鸣：' + P.res.join('；') + '</div>' : '<div class="dim">🔗 两个同属性、三种不同属性或光暗同行会触发共鸣</div>') + '</div>';
 }
+/* ---------- round 11: 3D full-body units, attack / hit animations, effects ---------- */
+const u3d = u => { const id = u.k === 'h' ? u.id : u.hid; return id && Y3.has(id) ? id : null; };
+function attachStages() {
+  B.st = B.st || {};
+  $$('#bt .pic.y3p').forEach(p => {
+    const i = +p.dataset.pi, u = B.u[i], id = u3d(u); if (!id) return;
+    let S0 = B.st[i];
+    if (!S0) { const box = document.createElement('div'); box.className = 'y3box'; const allies = B.u.filter(x => x.side === 'a'), k = allies.indexOf(u);
+      const home = u.side === 'a' ? ['back3L', 'back', 'back3'][k % 3] : 'front';
+      S0 = B.st[i] = { box, home, stage: null }; p.prepend(box); S0.stage = Y3.mount(box, id, { face: home, home, still: heroFull(id), top: 1.08 }); }
+    else if (S0.box.parentNode !== p) p.prepend(S0.box);
+  });
+}
+const unitEl = u => $('.u[data-i="' + B.u.indexOf(u) + '"]');
+const unitStage = u => { const S0 = B.st && B.st[B.u.indexOf(u)]; return S0 && S0.stage && S0.stage.actor ? S0 : null; };
+async function actAnim(u, kind) {
+  const el = unitEl(u); if (el && SET.motion) { el.classList.remove('atk', 'cast'); void el.offsetWidth; el.classList.add(kind === 'attack' ? 'atk' : 'cast'); setTimeout(() => el && el.classList.remove('atk', 'cast'), 650); }
+  const S0 = unitStage(u);
+  if (S0) { const st = S0.stage, a = kind === 'attack' ? 'attack' : 'skill'; st.actor.setFace(kind === 'attack' ? (u.side === 'a' ? 'side' : 'sideL') : 'front'); st.play(a);
+    setTimeout(() => { if (st.actor && st.actor.anim !== 'ko') st.actor.setFace(S0.home); }, (Y3.ANIM[a].d * 1000 + 150) / bSpd()); }
+  if (kind !== 'attack') fx(u, 'aura', u.e);
+  await wait(kind === 'attack' ? 300 : 420);
+}
+function hitAnim(d, crit, el, sk) {
+  fx(d, sk ? 'magic' : 'slash', el, crit); sfx(crit ? 'impact2' : 'impact');
+  const e = unitEl(d); if (e && SET.motion) { e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash'); }
+  const S0 = unitStage(d); if (!S0) return;
+  if (d.hp <= 0) { S0.stage.actor.setFace('front'); S0.stage.play('ko'); }
+  else { S0.stage.actor.setFace('front'); S0.stage.play('hit', { onEnd: () => S0.stage.actor && S0.stage.actor.setFace(S0.home) }); }
+}
+function fx(u, kind, el, big) {
+  const p = $('.u[data-i="' + B.u.indexOf(u) + '"] .pic'); if (!p || !SET.motion) return;
+  const c = (ELEM[el] || ELEM.none).c, f = document.createElement('div');
+  f.className = 'fx ' + kind + (big ? ' big' : ''); f.style.setProperty('--c', c); f.style.setProperty('--r', (Math.random() * 50 - 25) + 'deg');
+  p.appendChild(f); setTimeout(() => f.remove(), 700);
+}
+function winPose() { if (!B || !B.st) return; for (const [i, S0] of Object.entries(B.st)) { const u = B.u[i]; if (u && u.side === 'a' && u.hp > 0 && S0.stage && S0.stage.actor) { S0.stage.actor.setFace('front'); S0.stage.actor.setEx('h'); S0.stage.play('win'); } } }

@@ -28,6 +28,11 @@ if errs: sys.exit('build check failed:\n  ' + '\n  '.join(errs))
 tpl = src('template.html'); assert tpl.count('</style>') == 1
 tpl = tpl.replace('</style>', '</style>\n<style>\n' + src('vendor/titlekit.css') + '</style>')
 IOS = '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="魔城夜当"><meta name="theme-color" content="#120d1c">'
+MD = os.path.join(D, '..', 'models')
+mnames = sorted(f[:-4] for f in os.listdir(MD) if f.endswith('.glb')) if os.path.isdir(MD) else []
+def model_ref():
+    try: return subprocess.run(['git', 'log', '-1', '--format=%H', '--', 'yedang/models'], cwd=os.path.join(D, '..', '..'), capture_output=True, text=True).stdout.strip() or 'main'
+    except Exception: return 'main'
 hdp = os.path.join(D, 'art', 'hd', 'manifest.json')
 hdnames = json.load(open(hdp)) if os.path.exists(hdp) else []
 def inline():
@@ -36,10 +41,12 @@ def page(kind):
     pre = {'standalone': '', 'test': 'window.__dbg={};', 'artifact': 'window.__ARTIFACT__=1;'}[kind]
     pre += 'const ART_NAMES=' + json.dumps(names) + ';' + (inline() if kind == 'artifact' else '')
     if kind != 'artifact': pre += 'const HD_NAMES=' + json.dumps(hdnames) + ';'
+    base = {'standalone': 'models/', 'test': '../../models/', 'artifact': 'https://cdn.jsdelivr.net/gh/Chunxiao-Lin-2023/Claude_space_0@' + model_ref() + '/yedang/models/'}[kind]
+    pre += 'const MODEL_BASE=' + json.dumps(base) + ';const MODEL_NAMES=' + json.dumps(mnames) + ';'
     body = tpl.replace('__IOSMETA__', IOS if kind != 'artifact' else '').replace('__SCRIPTS__', '<script>\n' + pre + '\n' + src('vendor/titlekit.js') + '\n' + src('vendor/hubsync.js') + '\n' + game + '\n</script>')
     return '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>' + body.replace('<body', '</head>\n<body', 1) + '\n</body>\n</html>\n'
 out = os.path.join(D, 'out'); os.makedirs(out, exist_ok=True)
-js = os.path.join(out, '_check.js'); open(js, 'w', encoding='utf-8').write('const ART_NAMES=[];\n' + game)
+js = os.path.join(out, '_check.js'); open(js, 'w', encoding='utf-8').write('const ART_NAMES=[];const MODEL_NAMES=[];\n' + game)
 r = subprocess.run(['node', '--check', js], capture_output=True, text=True)
 if r.returncode: sys.exit('syntax error:\n' + r.stderr)
 os.remove(js)

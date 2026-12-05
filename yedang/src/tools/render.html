@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {VRMLoaderPlugin, VRMUtils} from '@pixiv/three-vrm';
+import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js';
 const W=600,H=900;
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
 renderer.setPixelRatio(1);renderer.setSize(W,H);renderer.setClearColor(0,0);
@@ -115,5 +116,43 @@ const recolorTex=(tex,f)=>{if(!tex||!tex.image)return tex;const im=tex.image,c=d
 window.recolor=(f,inc,exc)=>{const I=new RegExp(inc,'i'),E=new RegExp(exc||'^$','i');let n=0;cur.scene.traverse(m=>{if(!m.isMesh)return;(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{if(x.__rc||!I.test(x.name)||E.test(x.name))return;x.__rc=1;n++;
  if(x.map)x.map=recolorTex(x.map,f);if(x.uniforms){for(const k of ['map','shadeMultiplyTexture','emissiveMap']){const u=x.uniforms[k];if(u&&u.value&&u.value.image)u.value=recolorTex(u.value,f);}}
  if(x.shadeMultiplyTexture)x.shadeMultiplyTexture=recolorTex(x.shadeMultiplyTexture,f);x.needsUpdate=true;})});return n};
+/* export the kitbashed character (rest pose, design bone scales baked) as one GLB for the game's real-time 3D */
+const HB=['hips','spine','chest','upperChest','neck','head','leftEye','rightEye','jaw','leftShoulder','leftUpperArm','leftLowerArm','leftHand','rightShoulder','rightUpperArm','rightLowerArm','rightHand',
+ 'leftUpperLeg','leftLowerLeg','leftFoot','leftToes','rightUpperLeg','rightLowerLeg','rightFoot','rightToes',
+ 'leftThumbProximal','leftThumbIntermediate','leftIndexProximal','leftIndexIntermediate','leftMiddleProximal','leftMiddleIntermediate','leftRingProximal','leftRingIntermediate','leftLittleProximal','leftLittleIntermediate',
+ 'rightThumbProximal','rightThumbIntermediate','rightIndexProximal','rightIndexIntermediate','rightMiddleProximal','rightMiddleIntermediate','rightRingProximal','rightRingIntermediate','rightLittleProximal','rightLittleIntermediate'];
+window.exportKit=async(d)=>{
+  await window.kit(d.parts);
+  const sc=(d.pose||{}).scale||{};
+  for(const v of [cur,...extras])for(const [n,s] of Object.entries(sc)){const k=v.scene.getObjectByName(n);if(k)k.scale.set(s[0],s[1],s[2]);}
+  for(const v of [cur,...extras]){v.humanoid.resetNormalizedPose();v.humanoid.update();}
+  scene.updateMatrixWorld(true);
+  for(const v of extras) if(v.__align){const hp=cur.humanoid.getRawBoneNode('head').getWorldPosition(new THREE.Vector3()),dp=v.humanoid.getRawBoneNode('head').getWorldPosition(new THREE.Vector3());v.scene.position.add(hp.sub(dp));}
+  scene.updateMatrixWorld(true);
+  const root=new THREE.Group();root.name='kit';
+  const conv=x=>{
+    if(x.isOutline||/Outline/i.test(x.name)){const c=x.outlineColorFactor?x.outlineColorFactor.clone():new THREE.Color(0,0,0);return new THREE.MeshBasicMaterial({name:'OUTLINE',color:c});}
+    const map=x.map||(x.uniforms&&x.uniforms.map&&x.uniforms.map.value)||null;
+    const m=new THREE.MeshStandardMaterial({name:x.name,map,color:x.color?x.color.clone():new THREE.Color(1,1,1),transparent:!!x.transparent,alphaTest:x.alphaTest||0,side:x.side,roughness:1,metalness:0});
+    if(x.depthWrite===false)m.depthWrite=false;
+    const em=x.emissiveMap||null; if(em&&x.emissive&&(x.emissive.r+x.emissive.g+x.emissive.b)>0.05){m.emissiveMap=em;m.emissive=x.emissive.clone();}
+    m.userData={shade:x.shadeColorFactor?'#'+x.shadeColorFactor.getHexString():null,ow:x.outlineWidthFactor||0};
+    return m;};
+  const all=[cur,...extras];
+  all.forEach((v,i)=>{
+    const hum={};for(const b of HB){const n=v.humanoid.getRawBoneNode(b);if(n)hum[b]=n.name;}
+    let k=0;v.scene.traverse(o=>{if(o.isMesh){o.name='p'+i+'m'+(k++);}});
+    const ex={};
+    if(v.expressionManager)for(const e of v.expressionManager.expressions){const L=[];for(const b of (e._binds||[]))if(b.primitives)for(const pm of b.primitives)if(pm.visible!==false)L.push([pm.name,b.index,b.weight]);if(L.length)ex[e.expressionName]=L;}
+    v.scene.traverse(o=>{if(!o.isMesh||!o.visible)return;const ms=Array.isArray(o.material)?o.material:[o.material];const out=ms.map(conv);o.material=Array.isArray(o.material)?out:out[0];});
+    v.scene.name='part'+i;v.scene.userData={hum,ex,align:!!v.__align,body:i===0};
+  });
+  for(const v of all){scene.remove(v.scene);root.add(v.scene);}
+  root.userData={id:d.id||'',ver:1};
+  const buf=await new GLTFExporter().parseAsync(root,{binary:true,onlyVisible:true,maxTextureSize:1024});
+  const b=new Uint8Array(buf);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));
+  for(const v of all){root.remove(v.scene);VRMUtils.deepDispose(v.scene);} cur=null;extras=[];
+  return btoa(s);
+};
 window.ready=true;
 </script></body></html>

@@ -28,7 +28,7 @@ function partyHtml() {
   for (let i = 0; i < BAL.partyMax; i++) {
     const m = S.party[i];
     if (!m) { h += '<div class="pslot">空位</div>'; continue; }
-    if (m.k === 'h') h += '<div class="pslot" data-ph="' + m.id + '"><img src="' + face(m.id, 'n') + '"><div class="nm">' + HEROES[m.id].n + ' Lv' + heroLv(m.id) + '</div></div>';
+    if (m.k === 'h') h += '<div class="pslot full" data-ph="' + m.id + '"><img src="' + heroFull(m.id) + '"><div class="nm">' + HEROES[m.id].n + ' Lv' + heroLv(m.id) + '</div></div>';
     else { const p = S.pets.find(x => x.uid === m.id); if (!p) continue; h += '<div class="pslot" data-pp="' + p.uid + '"><img class="pet" src="' + petImg(p.sp, p.evo) + '"><div class="nm">' + petName(p) + ' Lv' + p.lv + '</div></div>'; }
   }
   return h + '<button class="pslot rec" data-rec="1">⚡<div class="nm">一键编队</div></button></div>' + partyInfoHtml();

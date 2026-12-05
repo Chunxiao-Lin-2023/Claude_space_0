@@ -35,7 +35,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(PREFIX + k, JSON.stringify(v)); } catch (e) { } },
   del(k) { try { localStorage.removeItem(PREFIX + k); } catch (e) { } }
 };
-const SET = Object.assign({ snd: 1, motion: 1, fast: 0, font: 0, autoBattle: 1, tw: 1, vnAuto: 0 }, store.get('set', {}));
+const SET = Object.assign({ snd: 1, motion: 1, fast: 0, font: 0, autoBattle: 1, tw: 1, vnAuto: 0, anim: (typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches) ? 2 : 3 }, store.get('set', {}));
 if (!store.get('set', null)) { try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) SET.motion = 0; } catch (e) { } }
 const saveSet = () => store.set('set', SET);
 
@@ -75,6 +75,8 @@ const SFX = {
   fail() { tone('sawtooth', 300, 120, 0.3, 0.12, 0, 900); },
   win() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone('triangle', f, f, 0.2, 0.14, i * 0.08)); },
   lose() { [392, 330, 262, 196].forEach((f, i) => tone('triangle', f, f * 0.98, 0.25, 0.12, i * 0.12)); },
+  impact() { tone('sine', 140, 55, 0.16, 0.22); noise(0.08, 0.16, 'lowpass', 900, 300); },
+  impact2() { tone('square', 220, 60, 0.18, 0.12); tone('sine', 110, 40, 0.25, 0.25); noise(0.12, 0.22, 'bandpass', 1600, 500); },
   heart() { [659, 784].forEach((f, i) => tone('sine', f, f * 1.03, 0.22, 0.09, i * 0.16)); },
   page() { noise(0.08, 0.08, 'highpass', 2500, 4000, 0.5); },
   alarm() { [0, 0.25, 0.5].forEach(d => tone('square', 660, 440, 0.18, 0.1, d)); }

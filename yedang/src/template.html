@@ -264,6 +264,31 @@ body.nomo *{animation-duration:.01ms!important;transition-duration:.01ms!importa
 @keyframes cut{0%{transform:translateX(-100%)}15%{transform:none}85%{transform:none;opacity:1}100%{transform:translateX(30%);opacity:0}}
 .stars{font-size:1.6em;letter-spacing:.15em;color:#ffd75a;margin:2px 0}.stars i{font-style:normal;color:#4a3a66}
 .mvp{display:flex;gap:10px;align-items:center;text-align:left;margin:8px 0;padding:8px;border-radius:10px;background:#1e1730;border:1px solid #6a4a24}.mvp img{width:64px;height:64px;border-radius:10px;object-fit:contain;background:#120d1c}.mvp img.por{object-fit:cover;object-position:50% 6%}
+
+/* ---------- round 11: real-time 3D full-body companions ---------- */
+.y3box{position:relative;width:100%;height:100%}.y3box .y3c{position:absolute;inset:0;width:100%;height:100%;display:block}.y3box .y3s{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}.y3box.y3on .y3s{visibility:hidden}
+.sheet .hfull .y3box{height:min(56vh,460px);cursor:pointer}.y3act{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:4px}.y3act .btn.sm{min-height:28px;padding:2px 8px}.y3f{display:inline-flex;gap:2px;margin-left:4px}
+#vn .who .y3box{height:100%;max-width:min(90%,520px);margin:0 auto}#vn .who .y3box.fade{opacity:0;transition:opacity .35s}#vn .who .y3box.fade.in{opacity:1}
+.hcard{aspect-ratio:9/16}.hcard img{object-fit:contain;object-position:50% 100%}.hcard .y3box.hov{position:absolute;inset:0;z-index:1}.hcard .y3box.hov~img{visibility:hidden}
+.pslot.full img{object-fit:contain;object-position:50% 100%}.sd .pm img.full{object-fit:contain;object-position:50% 100%}
+/* battle: 3D units, attack lunges, hit flash, effects */
+.u .pic.y3p{height:150px}.u .pic.y3p .y3box{position:absolute;inset:0}
+@media (min-width:1100px){.u .pic.y3p{height:min(26vh,280px)}}
+@media (min-width:1100px) and (max-height:940px){.u .pic.y3p{height:min(21vh,220px)}}
+@media (min-width:1100px) and (max-height:780px){.u .pic.y3p{height:17vh}}
+@media (max-height:700px){.u .pic.y3p{height:118px}}
+.u.ally.atk{animation:lungeUp .55s}.u.foe.atk{animation:lungeDn .55s}.u.cast .pic{animation:castGlow .65s}
+@keyframes lungeUp{0%,100%{transform:none}40%{transform:translateY(-26px) scale(1.04)}}@keyframes lungeDn{0%,100%{transform:none}40%{transform:translateY(26px) scale(1.04)}}
+@keyframes castGlow{0%,100%{filter:none}40%{filter:drop-shadow(0 0 14px #fff) brightness(1.25)}}
+.u.flash .pic{animation:hitFlash .32s}@keyframes hitFlash{0%{filter:brightness(2.6) saturate(.2)}100%{filter:none}}
+.fx{position:absolute;left:50%;top:45%;pointer-events:none;z-index:4}
+.fx.slash{width:120%;height:10px;margin-left:-60%;border-radius:50%;background:linear-gradient(90deg,transparent,#fff 45%,var(--c) 60%,transparent);transform:rotate(var(--r)) scaleX(0);animation:slash .38s ease-out forwards;box-shadow:0 0 14px var(--c)}
+.fx.slash.big{height:16px;box-shadow:0 0 24px var(--c),0 0 6px #fff}
+@keyframes slash{0%{transform:rotate(var(--r)) scaleX(0);opacity:1}60%{transform:rotate(var(--r)) scaleX(1);opacity:1}100%{transform:rotate(var(--r)) scaleX(1.1);opacity:0}}
+.fx.magic{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid var(--c);box-shadow:0 0 18px var(--c),inset 0 0 12px var(--c);animation:burst .55s ease-out forwards}
+.fx.magic.big{border-width:5px}@keyframes burst{0%{transform:scale(.3);opacity:1}100%{transform:scale(6);opacity:0}}
+.fx.aura{left:0;right:0;top:auto;bottom:0;height:70%;background:radial-gradient(60% 50% at 50% 100%,var(--c),transparent 70%);opacity:0;animation:aura .65s ease-out forwards;mix-blend-mode:screen}
+@keyframes aura{0%{opacity:0;transform:scaleY(.4)}40%{opacity:.9}100%{opacity:0;transform:scaleY(1.2)}}
 @media (hover:hover){.btn:hover{filter:brightness(1.15)}#nav button:hover{color:var(--ink)}.li:hover,.region:hover,.hcard:hover,.pcard:hover{border-color:#7a6a9a}}
 
 /* polish */

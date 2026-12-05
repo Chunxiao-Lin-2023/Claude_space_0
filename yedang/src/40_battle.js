@@ -41,7 +41,7 @@ function unitHtml(u, i) {
   const pct = Math.max(0, u.hp / u.max * 100), sh = stv(u, 'shield'), cap = B.cfg.capture && u.side === 'f' && u.wild && u.hp > 0 && u.hp / u.max <= 0.5;
   const it = u.side === 'f' && u.hp > 0 && u.intent ? '<div class="it ' + (u.intent.big ? 'big' : '') + '">' + u.intent.txt + '</div>' : '';
   return '<div class="u ' + (u.side === 'a' ? 'ally' : 'foe') + (u.hp <= 0 ? ' dead' : '') + (B.cur === u && !B.over ? ' act' : '') + (B.tgt === u ? ' tgt' : '') + (cap ? ' cap' : '') + '" data-i="' + i + '">' + it +
-    '<div class="pic"><img class="' + (u.por ? 'por' : '') + '" src="' + u.img + '"><div class="sts">' + u.st.filter(s => STN[s.k]).map(s => '<i>' + STN[s.k] + s.t + '</i>').join('') + '</div></div>' +
+    '<div class="pic' + (u3d(u) ? ' y3p' : '') + '" data-pi="' + i + '">' + (u3d(u) ? '' : '<img class="' + (u.por ? 'por' : '') + '" src="' + u.img + '">') + '<div class="sts">' + u.st.filter(s => STN[s.k]).map(s => '<i>' + STN[s.k] + s.t + '</i>').join('') + '</div></div>' +
     '<div class="nm">' + elTag(u.e) + (u.elite ? '<span class="eli">' + u.elite.n + '</span>' : '') + (u.side === 'f' && u.hp > 0 && B.waiting && B.cur && B.cur.side === 'a' ? (elemMul(B.cur.e, u.e) > 1 ? '<span class="adv">克</span>' : elemMul(B.cur.e, u.e) < 1 ? '<span class="dis">抗</span>' : '') : '') + '<b>' + esc(u.n) + '</b><span class="dim">' + u.lv + '</span></div>' +
     '<div class="hp"><i style="width:' + pct + '%"></i>' + (sh ? '<em style="width:' + Math.min(100, sh / u.max * 100) + '%"></em>' : '') + '</div>' + (u.side === 'f' && u.hp > 0 ? '<div class="brk"><i style="width:' + Math.min(100, (u.brk || 0) / brkMax(u) * 100) + '%"></i></div>' : '') + '<div class="ht"><span>' + Math.max(0, Math.ceil(u.hp)) + '/' + u.max + '</span>' + (u.side === 'a' && u.cd > 0 ? '<span>技 ' + u.cd + '</span>' : u.side === 'a' ? '<span class="gold">技 OK</span>' : '') + '</div></div>';
 }
@@ -49,6 +49,7 @@ function drawBattle() {
   if (!B) return;
   $('#sF').innerHTML = B.u.map((u, i) => u.side === 'f' ? unitHtml(u, i) : '').join('');
   $('#sA').innerHTML = B.u.map((u, i) => u.side === 'a' ? unitHtml(u, i) : '').join('');
+  attachStages();
   $('#bRound').textContent = '第 ' + Math.max(1, B.round) + ' 回合'; $('#bAuto').textContent = B.auto ? '⏸ 手动' : '▶ 自动'; $('#bSpd').textContent = '⏩ ' + bSpd() + '×';
   const rest = B.order.slice(B.oi).filter(x => x.hp > 0); $('#bTl').innerHTML = '<span class="dim">出手</span>' + rest.slice(0, 7).map((x, i) => '<img class="' + (x.side === 'a' ? 'a' : 'f') + (i === 0 && B.cur === x ? ' now' : '') + '" src="' + x.img + '">').join('');
   $('#bAuto').classList.toggle('ok', B.auto);
@@ -190,7 +191,9 @@ async function doAct(u, act) {
   if (useSk) { u.cd = Math.max(1, K.cd + 1 - (u.cdm || 0)); banner(K.n, u.side === 'f'); sfx('magic'); await wait(250); }
   const k = K.kind;
   const applySt = d => { if (K.st) { const [sk, tt, v] = K.st; if (sk === 'burn' || sk === 'curse') { addSt(d, sk, tt, v); d.st.find(s => s.k === sk).dmg = Math.round(u.atk * v * u.slm); } else if (sk === 'rage') addSt(d, sk, tt, v); else addSt(d, sk, tt, v); } };
-  const hitOne = (d, m, pen) => { const r = dmgCalc(u, d, m, pen); const v = hurt(d, r.v, u); if (!v) return 0; float(d, '-' + v + (r.el > 1 ? ' 克制' : ''), r.crit ? 'c' : ''); sfx(r.crit ? 'crit' : 'hit'); afterHit(u, d, v, r, useSk); return v; };
+  if (['dmg', 'aoe', 'multi', 'dot', 'debuff', 'stun', 'drain', 'taunt'].includes(k)) await actAnim(u, useSk ? 'skill' : 'attack');
+  else if (useSk) await actAnim(u, 'cast');
+  const hitOne = (d, m, pen) => { const r = dmgCalc(u, d, m, pen); const v = hurt(d, r.v, u); if (!v) return 0; float(d, '-' + v + (r.el > 1 ? ' 克制' : ''), r.crit ? 'c' : ''); sfx(r.crit ? 'crit' : 'hit'); hitAnim(d, r.crit, u.e, useSk); afterHit(u, d, v, r, useSk); return v; };
   if (k === 'dmg') { const v = hitOne(t, K.m, K.pen || 0); setLog(esc(u.n) + (useSk ? ' 使出「' + K.n + '」' : ' 攻击') + ' → ' + esc(t.n) + ' ' + v); }
   else if (k === 'aoe') { let tot = 0; for (const d of foes) { tot += hitOne(d, K.m); applySt(d); } if (K.heal) for (const m of mates) { const h = Math.round(m.max * K.heal * 0.4); m.hp = Math.min(m.max, m.hp + h); float(m, '+' + h, 'h'); } setLog(esc(u.n) + ' 的「' + K.n + '」打中全体，共 ' + tot); }
   else if (k === 'multi') { let tot = 0; for (let i = 0; i < (K.n2 || 3); i++) { const pool = alive(u.side === 'a' ? 'f' : 'a'); if (!pool.length) break; const d = pick(pool); tot += hitOne(d, K.m); await wait(140); } setLog(esc(u.n) + ' 「' + K.n + '」连击，共 ' + tot); }
@@ -218,7 +221,7 @@ function checkEnd() {
   return false;
 }
 async function endBattle(win, fled) {
-  if (!B || B.over) return; B.over = 1; B.waiting = null; drawBattle();
+  if (!B || B.over) return; B.over = 1; B.waiting = null; drawBattle(); if (win) winPose();
   const cfg = B.cfg, caught = B.caught; S.stats.battles++; if (win) S.stats.wins++;
   let rw = { soul: 0, gem: 0, xp: 0 };
   if (win) {

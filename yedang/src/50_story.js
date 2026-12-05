@@ -32,15 +32,20 @@ const SHY_RE = /喜欢你|心跳|脸红|陪我|晚安|别放开|不讨厌|想你
 async function vnShow(who, ex, text, nameOverride) {
   const S2 = spk(who), w = $('#vn .who'); if (!w || !VN) return;
   if (ex === 'h' && HEROES[who] && hasArt(who + '_y') && SHY_RE.test(text)) ex = 'y';
-  if (who && who !== 'you' && who !== 'zongguan' && (HEROES[who] || hasArt(who + '_n') || hasArt(who + '_a'))) {
+  if (who && who !== 'you' && Y3.has(who)) {
+    let box = w.querySelector('.y3box');
+    if (!box || box.dataset.who !== who) { w.innerHTML = '<div class="y3box vn fade" data-who="' + who + '"></div>'; box = w.firstChild; VN.st = Y3.mount(box, who, { face: 'front', still: heroFull(who) }); requestAnimationFrame(() => box.classList.add('in')); }
+    box.style.opacity = 1; const st = VN.st, e0 = w.querySelector('.emo'); if (e0) e0.remove();
+    if (st) st.ready.then(() => { if (!st.actor) return; st.actor.setEx(ex || 'n'); const g = { h: 'wave', y: 'shy', p: 'shy', w: 'sway', u: 'hit' }[ex]; if (g && Math.random() < 0.55 && st.actor.anim === 'idle') st.play(g); else st.wake(4); }).catch(() => { });
+  } else if (who && who !== 'you' && who !== 'zongguan' && (HEROES[who] || hasArt(who + '_n') || hasArt(who + '_a'))) {
     const src = face(who, ex || 'n'), style = HEROES[who] ? HEROES[who].style : 'flat';
     const old = w.querySelector('img');
     if (!old || old.dataset.who !== who) { if (hasArt(who + '_k')) new Image().src = ART(who + '_k'); w.innerHTML = '<img class="fade" data-who="' + who + '" src="' + src + '">'; requestAnimationFrame(() => { const i = w.querySelector('img'); if (i) i.classList.remove('fade'); }); }
     else if (old.getAttribute('src') !== src) old.src = src;
     const e = w.querySelector('.emo'); if (e) e.remove();
     if (ex && ex !== 'n' && !hasArt(who + '_' + ex) && EMOTE[ex]) w.insertAdjacentHTML('beforeend', '<div class="emo">' + EMOTE[ex] + '</div>');
-  } else if (!who) { /* narration keeps the last portrait dimmed */ const i = w.querySelector('img'); if (i) i.style.opacity = .35; }
-  if (who) { const i = w.querySelector('img'); if (i) i.style.opacity = who === 'you' ? .55 : 1; }
+  } else if (!who) { /* narration keeps the last portrait dimmed */ const i = w.querySelector('img,.y3box'); if (i) i.style.opacity = .35; }
+  if (who) { const i = w.querySelector('img,.y3box'); if (i) i.style.opacity = who === 'you' ? .55 : 1; }
   const nm = $('#vn .nm'), tx = $('#vn .tx');
   const name = nameOverride || (S2 && S2.n);
   if (name) { nm.hidden = false; nm.textContent = name; nm.style.background = (S2 && S2.c) || '#555'; } else nm.hidden = true;

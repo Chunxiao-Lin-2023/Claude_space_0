@@ -60,7 +60,7 @@ function renderSide() {
   if (!WIDE.matches || !S) return;
   const q = S.pawn.q, r = prodRate();
   const talk = HERO_ORDER.filter(id => S.heroes[id] && now() >= (S.heroes[id].chat || 0));
-  const pm = S.party.map(m => { if (m.k === 'h') return '<div><img src="' + face(m.id, 'n') + '">' + HEROES[m.id].n + ' ' + heroLv(m.id) + '</div>'; const p = S.pets.find(x => x.uid === m.id); return p ? '<div><img class="pet" src="' + petImg(p.sp, p.evo) + '">' + petName(p) + ' ' + p.lv + '</div>' : ''; }).join('');
+  const pm = S.party.map(m => { if (m.k === 'h') return '<div><img class="full" src="' + heroFull(m.id) + '">' + HEROES[m.id].n + ' ' + heroLv(m.id) + '</div>'; const p = S.pets.find(x => x.uid === m.id); return p ? '<div><img class="pet" src="' + petImg(p.sp, p.evo) + '">' + petName(p) + ' ' + p.lv + '</div>' : ''; }).join('');
   const html =
     '<div class="sd"><h4>今夜</h4><div class="kv"><span>🔥 魂火</span><b>+' + fmtRate(r.soul) + '/秒</b></div><div class="kv"><span>💎 魔晶</span><b>+' + (r.gem * 3600).toFixed(1) + '/小时</b></div>' +
     '<div class="kv"><span>🏮 门口排队</span><b>' + q.length + ' / ' + custMax() + '</b></div>' + (q.length ? '<div class="q" style="margin:4px 0">' + q.map(x => '<img src="' + face(x.face, 'n') + '" title="' + esc(x.name) + '">').join('') + '</div>' : '') +
@@ -130,10 +130,12 @@ function settingsSheet() {
   const row = (k, n, sub) => '<div class="li" data-k="' + k + '"><div class="grow"><b>' + n + '</b><div class="small dim">' + sub + '</div></div><button class="btn sm ' + (SET[k] ? 'ok' : '') + '">' + (SET[k] ? '开' : '关') + '</button></div>';
   sheet(H('设置', '⚙️') + '<div class="opts">' + row('snd', '音效', '合成音效，没有音频文件') + row('mus', '背景音乐', '程序生成的夜曲：城里安静、战斗激烈、剧情柔和') +
     '<div class="li" data-v="1"><div class="grow"><b>音乐音量</b></div>' + [[0.25, '小'], [0.5, '中'], [0.85, '大']].map(([v, n]) => '<button class="btn sm ' + (Math.abs(SET.musVol - v) < 0.01 ? 'ok' : '') + '" data-mv="' + v + '">' + n + '</button>').join('') + '</div>' + row('motion', '动画', '关掉后界面不做动画，战斗伤害数字照常显示') + row('fast', '战斗加速', '战斗动作间隔减半') +
+    '<div class="li" data-an="1"><div class="grow"><b>角色动画</b><div class="small dim">3D 全身角色。手机发热就选省电或点到才动</div></div>' + ['关闭', '点到才动', '省电', '流畅'].map((n, i) => '<button class="btn sm ' + ((SET.anim || 0) === i ? 'ok' : '') + '" data-anv="' + i + '">' + n + '</button>').join('') + '</div>' +
     '<div class="li" data-tw="1"><div class="grow"><b>对话文字</b></div>' + ['瞬间', '逐字', '快速'].map((n, i) => '<button class="btn sm ' + (SET.tw === i ? 'ok' : '') + '" data-twv="' + i + '">' + n + '</button>').join('') + '</div>' +
     '<div class="li" data-f="1"><div class="grow"><b>字号</b></div>' + ['标准', '大', '特大'].map((n, i) => '<button class="btn sm ' + (SET.font === i ? 'ok' : '') + '" data-v="' + i + '">' + n + '</button>').join('') + '</div></div>');
   $$('.li[data-k]').forEach(li => li.querySelector('button').onclick = () => { const k = li.dataset.k; SET[k] = SET[k] ? 0 : 1; saveSet(); applySet(); settingsSheet(); });
   $$('.li[data-f] button').forEach(b => b.onclick = () => { SET.font = +b.dataset.v; saveSet(); applySet(); settingsSheet(); });
+  $$('[data-anv]').forEach(b => b.onclick = () => { SET.anim = +b.dataset.anv; saveSet(); settingsSheet(); render(); });
   $$('[data-twv]').forEach(b => b.onclick = () => { SET.tw = +b.dataset.twv; saveSet(); settingsSheet(); });
   $$('[data-mv]').forEach(b => b.onclick = () => { SET.musVol = +b.dataset.mv; saveSet(); settingsSheet(); });
 }
