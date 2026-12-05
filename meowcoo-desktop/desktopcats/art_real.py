@@ -199,6 +199,7 @@ def draw_head(p, C, kind, cx, cy, s=1.0, turn=0.0, tilt=0.0, pose=None, outline_
     look (dx, dy) -1..1, ears (0 up .. 1 flat back), mood ('', 'angry', 'happy'), mouth ('' / 'open')."""
     pose = pose or {}
     t = max(-1.0, min(1.0, turn))
+    fxm = -1 if pose.get("flip") else 1            # drawn mirrored (turned the other way): keep the patches put
     p.save()
     p.translate(cx, cy)
     p.rotate(tilt)
@@ -208,7 +209,7 @@ def draw_head(p, C, kind, cx, cy, s=1.0, turn=0.0, tilt=0.0, pose=None, outline_
     for side, e in ear_shapes(t, pose.get("ears", 0.0)):
         col = base
         if kind == "calico":
-            col = C["orange"] if side < 0 else C["black"]
+            col = C["orange"] if side * fxm < 0 else C["black"]
         g = QLinearGradient(0, -HEAD_H - 30, 0, -HEAD_H * 0.4)
         if kind == "tabby":
             g.setColorAt(0, dk(base, 0.35))
@@ -231,8 +232,8 @@ def draw_head(p, C, kind, cx, cy, s=1.0, turn=0.0, tilt=0.0, pose=None, outline_
     p.setClipPath(face)
     off = 12.0 * t
     if kind == "calico":
-        soft_spot(p, -22 + off * 0.3, -20, 26, 22, C["orange"], 255, 0.62, -15)
-        soft_spot(p, 26 + off * 0.3, -26, 18, 14, C["black"], 255, 0.6, 20)
+        soft_spot(p, fxm * -22 + off * 0.3, -20, 26, 22, C["orange"], 255, 0.62, -15 * fxm)
+        soft_spot(p, fxm * 26 + off * 0.3, -26, 18, 14, C["black"], 255, 0.6, 20 * fxm)
     elif kind == "tabby":
         for dx in (-7, 0, 7):                                          # soft "M" on the forehead
             soft_stroke(p, [(dx + off * 0.4, -31), (dx * 1.1 + off * 0.4, -17)], 2.4, C["stripe"], 105)
@@ -519,9 +520,10 @@ def _front_back(p, C, kind, q):
     p.save()
     p.setClipPath(body)
     if kind == "calico":
-        soft_spot(p, 30, -84, 22, 30, C["black"], 255, 0.62, 12)       # black down the right shoulder
-        soft_spot(p, -44, -34, 24, 40, C["orange"], 255, 0.62, -6)     # orange along the left side
-        soft_spot(p, 48, -26, 14, 22, C["orange"], 255, 0.55, 8)       # a little orange on the right hip
+        fxm = -1 if q.get("flip") else 1
+        soft_spot(p, fxm * 30, -84, 22, 30, C["black"], 255, 0.62, 12 * fxm)       # black down the right shoulder
+        soft_spot(p, fxm * -44, -34, 24, 40, C["orange"], 255, 0.62, -6 * fxm)     # orange along the left side
+        soft_spot(p, fxm * 48, -26, 14, 22, C["orange"], 255, 0.55, 8 * fxm)       # a little orange on the right hip
     elif kind == "tabby":
         soft_spot(p, 0, -78, 17, 40, C["belly"], 175, 0.15)             # lighter chest, a soft vertical bib
         for side in (-1, 1):
@@ -549,9 +551,13 @@ def _front_back(p, C, kind, q):
         draw_paw(p, C, side * 37 + q["lean"] * 0.2, 1.5, 23, 9)
     for key, (x, y) in rest.items():
         draw_paw(p, C, x, y + 2)
+        if y < -8:                                   # a kneading paw lifted: its pink pad shows
+            p.setPen(Qt.NoPen)
+            p.setBrush(qc(C["pad"], 200))
+            p.drawEllipse(QPointF(x, y - 2.5), 3.4, 2.4)
     draw_head(p, C, kind, hx + q["lean"] * 0.5, hy, 1.0, q["turn"], q["tilt"],
               {"eyes": q["eyes"], "look": q["look"] if q["look"] is not None else (q["turn"] * 0.7, 0.0),
-               "ears": q["ears"], "mood": q["mood"], "mouth": q["mouth"]}, outline_chin=False)
+               "ears": q["ears"], "mood": q["mood"], "mouth": q["mouth"], "flip": q.get("flip")}, outline_chin=False)
 
 
 def _head_at(x, y, turn=0.0, tilt=0.0):
@@ -572,7 +578,7 @@ def _front_arms(p, C, kind, q):
             continue
         tx, ty = target
         held = ty < -70                 # a paw held up at the chest / face: the forearm rises from the lower chest
-        sx, sy = (side * 14, -40) if held else ((side * 21, -92) if ty < -36 else (side * 17, -82))
+        sx, sy = (side * 13, -56) if held else ((side * 21, -92) if ty < -36 else (side * 17, -82))
         # rubber-hose: the leg is as long as it needs to be (a paw curled up at the chest, or stretched far out to
         # the mouse); it keeps its volume, so it gets a little thinner when stretched and plumper when short
         L = max(1.0, math.hypot(tx - sx, ty - sy))
@@ -604,7 +610,7 @@ def _front_arms(p, C, kind, q):
         clip = clip.subtracted(_shoulder_mask(sx, sy) if not held else _shoulder_mask(sx, sy - 10))
         p.setClipPath(clip)
         # a forearm held up in front of the chest is the chest's own colour: only a soft edge, no hard line
-        p.setPen(outline(C) if not held else QPen(qc(dk(C["base"], 0.35).name(), 38), 1.0))
+        p.setPen(outline(C) if not held else Qt.NoPen)
         p.setBrush(Qt.NoBrush)
         p.drawPath(path)
         p.restore()
@@ -1120,7 +1126,7 @@ def draw_loaf(p, C, kind, pose=None):
         draw_paw(p, C, x, 1, 17, 8)
     draw_head(p, C, kind, 40, -78 - br, 0.95, q["turn"], q["tilt"],
               {"eyes": q["eyes"], "look": q["look"] if q["look"] is not None else (0.3, 0.1), "ears": q["ears"],
-               "mood": q["mood"], "mouth": q["mouth"]})
+               "mood": q["mood"], "mouth": q["mouth"], "flip": q.get("flip")})
     p.restore()
 
 
@@ -1136,7 +1142,7 @@ def draw_sleep(p, C, kind, pose=None):
     # ears and head on the right front, turned towards you, chin on the paws
     draw_head(p, C, kind, 24, -34 - br * 0.6, 0.86, q["turn"], 18 + q["tilt"],
               {"eyes": min(q["eyes"], 0.0) if q["eyes"] < 0.5 else q["eyes"], "look": (0.0, 0.3),
-               "ears": q["ears"], "mood": q["mood"], "mouth": q["mouth"]})
+               "ears": q["ears"], "mood": q["mood"], "mouth": q["mouth"], "flip": q.get("flip")})
     tail, tc = tube([(-56, -14), (-44, 2), (0, 4), (30 + 4 * q["tail"], -4)], 7.0, 6.4)
     _coat_tail(p, C, kind, tail, tc)
     p.restore()
@@ -1157,14 +1163,14 @@ def draw_belly(p, C, kind, pose=None):
     _coat_tail(p, C, kind, tail, tc)
     paws = q["paws"] or {}
     kick, hug = q["kick"], q["hug"]
-    far = dk(C["base"], 0.12)
+    far = dk(C["base"], 0.12) if QColor(C["base"]).lightness() <= 200 else QColor(mix(C["base"], "#b8b6bd", 0.22))
     # (joint, knee / elbow, paw): front legs bent at the wrist, paws flopped towards the face (or hugging the hand,
     # pointing back over the belly); hind legs knees up, paws up and apart (kicking: pumping out and in)
     k1, k2 = kick, -kick
     legs = {
-        "hf": ((-36, -44), (-30 + 10 * k2, -80 + 6 * k2), (-48 - 14 * k2, -96 - 6 * k2)),
+        "hf": ((-36, -44), (-30 + 16 * k2, -80 + 8 * k2), (-48 - 24 * k2, -96 - 4 * k2)),
         "ff": ((18, -52), (22 - 4 * hug, -90), (32 - 22 * hug, -84 + 6 * hug)),
-        "hn": ((-24, -46), (-14 + 10 * k1, -84 + 6 * k1), (-36 - 14 * k1, -104 - 6 * k1)),
+        "hn": ((-24, -46), (-14 + 16 * k1, -84 + 8 * k1), (-36 - 24 * k1, -104 - 4 * k1)),
         "fn": ((30, -50), (38 - 6 * hug, -90), (48 - 26 * hug, -80 + 6 * hug)),
     }
     for key, v in paws.items():

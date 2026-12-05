@@ -95,8 +95,8 @@ def a_happy(t, c=None):
     k = (t / 0.9) % 1.0
     left = k < 0.5
     press = tri(k * 2.0)
-    pl = (-13, -2 - 15 * press) if left else None
-    pr = (13, -2 - 15 * press) if not left else None
+    pl = (-13, -2 - 19 * press) if left else None
+    pr = (13, -2 - 19 * press) if not left else None
     return [("front", {"mood": "happy", "paw_l": pl, "paw_r": pr, "squash": 0.35 * (1.0 - press),
                        "lean": (-5 if left else 5) * press, "tail": sway(t, 2.2, 0.8), "tail_up": 0.4,
                        "breathe": sway(t, 3.0), "tilt": sway(t, 1.8, 3.0)})]
@@ -159,7 +159,7 @@ def a_greet(t, c=None):
     """Says hello (the old greet): a front paw up beside the face, waving; happy squint, a meow, tail straight up."""
     u = (t % 2.0) / 2.0
     wave = math.sin(2 * PI * t / 0.45)
-    return [("front", {"paw_r": (40 + 5 * wave, -112 - 3 * math.cos(2 * PI * t / 0.45)), "tail_up": 1.0,
+    return [("front", {"paw_r": (44 + 12 * wave, -114 - 5 * math.cos(2 * PI * t / 0.45)), "tail_up": 1.0,
                        "tail": sway(t, 1.0, 0.5), "mouth": "open" if 0.15 < u < 0.4 else "",
                        "mood": "happy" if u > 0.45 else "", "lean": 4, "tilt": -5 + sway(t, 2.0, 4.0)})]
 
@@ -216,7 +216,7 @@ def a_annoyed(t, c=None):
 def a_lick(t, c=None):
     """Licking a treat held up: neck stretched up, tongue going."""
     k = (t / 0.5) % 1.0
-    return [("front", {"squash": -1.2, "head": (0, -132 - 3 * tri(k)), "tilt": 6, "look": (0.2, -0.8),
+    return [("front", {"squash": -1.8, "head": (0, -134 - 5 * tri(k)), "tilt": 6, "look": (0.2, -0.9), "ears": 0.1,
                        "mouth": "tongue" if tri(k) > 0.35 else "", "eyes": 0.6,
                        "tail_up": 0.6, "tail": sway(t, 1.4, 0.5)})]
 
@@ -231,15 +231,15 @@ def a_type(t, c=None, keys=((-34, -6), (30, -7), (-16, -4), (40, -8), (-40, -6),
     side = -1 if k % 2 == 0 else 1
     kx, ky = keys[k]
     rest = (side * 15.0, -17.0)
-    curl = (side * 12, -52)
+    curl = (side * 14, -32)                     # just above the keys (not up at the chest)
     if u < 0.4:
         e = ease(u / 0.4)
-        tgt, sq = (rest[0] + (curl[0] - rest[0]) * e, rest[1] + (curl[1] - rest[1]) * e), -0.4 * e
+        tgt, sq = (rest[0] + (curl[0] - rest[0]) * e, rest[1] + (curl[1] - rest[1]) * e), -0.15 * e
     elif u < 0.55:
         e = ease((u - 0.4) / 0.15)
-        tgt, sq = (curl[0] + (kx - curl[0]) * e, curl[1] + (ky - curl[1]) * e), -0.4 + 1.4 * e
+        tgt, sq = (curl[0] + (kx - curl[0]) * e, curl[1] + (ky - curl[1]) * e), -0.15 + 0.5 * e
     elif u < 0.8:
-        tgt, sq = (kx, ky), 1.0 - ease((u - 0.55) / 0.25)
+        tgt, sq = (kx, ky), 0.35 * (1.0 - ease((u - 0.55) / 0.25))
     else:
         e = ease((u - 0.8) / 0.2)
         tgt, sq = (kx + (rest[0] - kx) * e, ky + (rest[1] - ky) * e), 0.0
@@ -332,9 +332,9 @@ def a_crouch(t, c=None, pounce=None):
         return [("side", dict(base, legs=legs, bob=0.8 * math.cos(4 * PI * ph), tail=0.4 * math.sin(2 * PI * t / 0.6)))]
     w = math.sin(2 * PI * t / 0.35)
     e = 1.0 if pounce is None else ease(pounce)
-    return [("side", dict(base, sh_dy=28 * e, hip_dy=(18 - 3 * abs(w)) * e, hip_dx=6 * w * e, head_dy=34 * e,
+    return [("side", dict(base, sh_dy=28 * e, hip_dy=(18 - 5 * abs(w)) * e, hip_dx=9 * w * e, head_dy=34 * e,
                           head_dx=12 * e, legs={"fn": (6, 0), "ff": (2, 0), "hn": (-4, 0), "hf": (0, 0)},
-                          tail=0.5 * math.sin(2 * PI * t / 0.5), tail_up=0.6 - 0.9 * e))]
+                          tail=0.8 * math.sin(2 * PI * t / 0.5), tail_up=0.6 - 0.9 * e))]
 
 
 def a_land(t, c=None, T=0.8):
@@ -345,7 +345,7 @@ def a_land(t, c=None, T=0.8):
     settle = 1.0 if u >= 0.22 else min(1.0, u / 0.11)
     return [("side", {"sh_dy": 26 * settle + 8 * sq, "hip_dy": 22 * settle + 7 * sq, "head_dy": 18 * settle + 6 * sq,
                       "legs": {"fn": (16 + 8 * sq, 0), "ff": (9 + 4 * sq, 0), "hn": (-14 - 8 * sq, 0), "hf": (-8, 0)},
-                      "tail_up": 0.3 - 0.3 * sq, "eyes": 1.0, "ears": 0.4, "look": (1.0, 0.1), "puff": 1.0 * sq})]
+                      "tail_up": 0.3 - 0.3 * sq, "eyes": 1.0, "ears": 0.4, "look": (1.0, 0.1)})]
 
 
 def a_stretch(t, c=None, T=3.0):
@@ -372,7 +372,7 @@ def a_arch(t, c=None):
 
 def a_eat(t, c=None):
     chew = math.sin(2 * PI * t / 0.45)
-    return [("side", {"sh_dy": 8, "head_dy": 44 + 4 * chew, "head_dx": 8, "tilt": 18 + 3 * chew, "eyes": 0.0,
+    return [("side", {"sh_dy": 16, "head_dy": 58 + 4 * chew, "head_dx": 14, "tilt": 22 + 3 * chew, "eyes": 0.0,
                       "ears": 0.15 * max(0.0, chew), "bob": 0.6 * chew,
                       "tail_up": 0.1, "tail": sway(t, 3.0, 0.4), "legs": {"fn": (4, 0), "ff": (0, 0)},
                       "_props": "bowl"})]
@@ -596,7 +596,9 @@ def render(p, C, kind, name, t, other=None, c=None, st=None, facing=1.0):
             def one(pp, sgn=sgn):
                 pp.save()
                 pp.scale(sgn * sx, sy)
-                render(pp, C, kind, name, t, other, c, st, 1.0)
+                st2 = st if sgn > 0 else [(v, dict(q, flip=True) if v in ("front", "loaf", "sleep") else q)
+                                          for v, q in st]
+                render(pp, C, kind, name, t, other, c, st2, 1.0)
                 pp.restore()
             if a >= 0.999:
                 one(p)
