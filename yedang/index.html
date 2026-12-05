@@ -432,6 +432,47 @@ body.nomo .cust img{animation:none}
 .notice .nc{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:220px;max-width:min(86vw,360px);padding:14px 18px 12px;border-radius:18px;background:linear-gradient(#2a1d40,#1a1228);border:1px solid var(--gold);box-shadow:0 0 30px #f2c45a55;text-align:center;animation:prpop .5s cubic-bezier(.2,1.6,.4,1)}
 .notice img{height:min(38vh,300px);max-width:100%;object-fit:contain;filter:drop-shadow(0 6px 14px #000)}.notice .ni{font-size:48px}
 .notice b{font-size:1.2em;color:var(--gold)}.notice span{font-size:.85em;color:var(--ink)}.notice small{font-size:.72em;color:var(--dim);margin-top:4px}
+
+/* round 18: 攻城掠营 */
+.cqsites{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cqsite{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:92px;padding:8px 8px 8px 64px;border-radius:12px;border:1px solid #ffffff22;color:var(--ink);text-align:left;overflow:hidden;font:inherit}
+.cqsite b{font-size:.95em}.cqsite small{font-size:.72em;line-height:1.3}
+.cqsite .cqcap{position:absolute;left:0;bottom:0;width:62px;height:100%;object-fit:cover;object-position:top;mask-image:linear-gradient(90deg,#000 70%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent)}
+.cqsite .cqi{position:absolute;right:6px;top:4px;font-size:18px;opacity:.8}.cqsite.lock{filter:grayscale(.8) brightness(.6)}.cqsite.resc{border-color:#e0605a;box-shadow:0 0 12px #e0605a66}
+.cqdef{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.cqdef>div{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border-radius:10px;background:#ffffff0c;text-align:center}
+.cqdef img{width:56px;height:56px;object-fit:cover;object-position:top;border-radius:10px}.cqdef small{font-size:.7em}
+#cq{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;gap:6px;padding:calc(var(--st,0px) + 6px) 8px calc(var(--sab,0px) + 8px);background:radial-gradient(ellipse at 50% 0,#3a1e1e,#0b0710 70%);overflow-y:auto;animation:cin .25s}
+.cqtop{display:flex;align-items:center;gap:8px}.cqtop b{font-size:1.05em}.cqtop .btn{margin-left:auto}
+.cqlines{display:flex;flex-direction:column;gap:6px}
+.cqln{position:relative;display:grid;grid-template-columns:72px 1fr 104px;gap:6px;align-items:center;padding:6px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff18}
+.cqln.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.cqln.won{background:#173a24}.cqln.lost{background:#3a1717}.cqln.fight{animation:cqshake .3s 3}
+@keyframes cqshake{0%,100%{transform:none}30%{transform:translateX(-3px)}70%{transform:translateX(3px)}}
+.cqfoe{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px}.cqfoe img{width:52px;height:52px;object-fit:cover;object-position:top;border-radius:10px;background:#0006}
+.cqfoe b{font-size:.78em}.cqfoe small{font-size:.66em;color:var(--dim)}
+.cqmid{display:flex;flex-direction:column;gap:3px;min-width:0}.cqmid small{font-size:.7em;text-align:center}
+.cqbar{position:relative;height:10px;border-radius:6px;background:#0008;overflow:hidden}.cqbar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.cqbar u{position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:#fff8}
+.cqcard{font:inherit;font-size:.74em;padding:4px 6px;border-radius:8px;border:1px dashed #ffffff40;background:none;color:var(--dim)}.cqcard.on{border-style:solid;border-color:var(--gold);color:var(--gold);background:#f2c45a14}
+.cqus{display:flex;gap:4px;justify-content:flex-end}
+.cqm{position:relative;display:flex;flex-direction:column;align-items:center;width:50px;padding:0;border:0;background:none;color:var(--ink);font:inherit}
+.cqm img{width:46px;height:46px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid #ffffff30;background:#0006}.cqm small{font-size:.62em;max-width:50px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cqm.empty{height:46px;border:1px dashed #ffffff30;border-radius:10px;justify-content:center;font-size:.7em;color:var(--dim)}
+.cqm em{font-style:normal;font-size:.6em;color:var(--dim)}.cqm i{position:absolute;top:-4px;right:-2px;font-style:normal;font-size:.8em;color:var(--gold)}.cqm.used img{opacity:.45}
+.cqpool{display:flex;flex-direction:column;gap:6px;margin-top:auto}.cqrow{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.cqpool .cqm{width:56px;flex:none}.cqpool .cqm img{width:52px;height:52px}
+.cqtc{flex:1 0 96px;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:10px;border:1px solid #f2c45a55;background:#2a2030;color:var(--ink);font:inherit;text-align:left}
+.cqtc b{font-size:.8em}.cqtc small{font-size:.64em;color:var(--dim);line-height:1.25}.cqtc.sel{border-color:var(--gold);box-shadow:0 0 10px #f2c45a66}.cqtc.used{opacity:.4}.cqtc sup{color:var(--gold)}
+.cqstamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);font-size:30px;font-weight:900;padding:0 10px;border:3px solid;border-radius:8px;animation:prpop .4s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
+.cqstamp.w{color:#7dffaa;border-color:#7dffaa;text-shadow:0 0 10px #000}.cqstamp.l{color:#ff7a70;border-color:#ff7a70;text-shadow:0 0 10px #000}
+.cqnote{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font-size:.72em;color:var(--gold);white-space:nowrap}
+.tci{font-size:24px;width:34px;text-align:center}
+/* 俘虏营 */
+.capst{position:relative;height:min(42vh,340px);border-radius:14px;background:radial-gradient(ellipse at 50% 80%,#3a2a40,#120c18);overflow:hidden}
+.capst .y3box{position:absolute;inset:0}.capst img.y3s{position:absolute;left:50%;bottom:0;height:96%;transform:translateX(-50%)}
+.capsay{position:absolute;left:8px;right:8px;bottom:8px;padding:8px 10px;border-radius:12px;background:#120c18e6;border:1px solid #ffffff22;font-size:.88em;line-height:1.45}
+.capsay b{display:block;font-size:.8em;color:var(--gold)}.capsay.pop{animation:prpop .35s cubic-bezier(.2,1.6,.4,1)}
+.capbars{display:grid;grid-template-columns:auto 1fr auto auto 1fr auto;gap:6px;align-items:center;margin:8px 2px 2px;font-size:.8em}.capbars .bar.md i{background:#ff8fb0}
+.capcmd{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.capcmd .btn{display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 2px;font-size:18px}.capcmd small{font-size:11px}
+@media (max-width:600px){.cqln{grid-template-columns:60px 1fr 96px}.cqfoe img{width:44px;height:44px}.cqm img{width:42px;height:42px}.cqm{width:46px}}
 </style>
 <style>
 /* TitleKit — shared start screen for every game in the Claude_space_0 hub.
@@ -639,7 +680,7 @@ body.nomo .cust img{animation:none}
 <div id="bt"></div>
 <div id="toast"></div>
 <script>
-const ART_NAMES=["adv0", "adv1", "adv10", "adv11", "adv12", "adv13", "adv14", "adv15", "adv16", "adv17", "adv18", "adv19", "adv2", "adv20", "adv21", "adv22", "adv23", "adv3", "adv4", "adv5", "adv6", "adv7", "adv8", "adv9", "ailin_a", "ailin_full", "ailin_full2", "ailin_h", "ailin_k", "ailin_l", "ailin_n", "ailin_p", "ailin_s", "ailin_u", "ailin_w", "ailin_y", "anling_a", "anling_full", "anling_full2", "anling_h", "anling_k", "anling_l", "anling_n", "anling_p", "anling_s", "anling_u", "anling_w", "anling_y", "baiyan_a", "baiyan_full", "baiyan_h", "baiyan_n", "baiyan_s", "baiyan_u", "baiyu_a", "baiyu_full", "baiyu_full2", "baiyu_h", "baiyu_k", "baiyu_l", "baiyu_n", "baiyu_p", "baiyu_s", "baiyu_u", "baiyu_w", "baiyu_y", "biyi_a", "biyi_full", "biyi_full2", "biyi_h", "biyi_k", "biyi_l", "biyi_n", "biyi_p", "biyi_s", "biyi_u", "biyi_w", "biyi_y", "bobo_a", "bobo_full", "bobo_full2", "bobo_h", "bobo_k", "bobo_l", "bobo_n", "bobo_p", "bobo_s", "bobo_u", "bobo_w", "bobo_y", "bulin_a", "bulin_full", "bulin_full2", "bulin_h", "bulin_k", "bulin_l", "bulin_n", "bulin_p", "bulin_s", "bulin_u", "bulin_w", "bulin_y", "c_anime1_n", "c_anime2_n", "c_anime3_n", "c_anime4_n", "c_anime5_n", "c_anime6_n", "c_anime7_n", "c_anime8_n", "c_bone_n", "c_catgirl_n", "c_catpink_n", "c_cyber_n", "c_devil_n", "c_dino_n", "c_gasmask_n", "c_gear_n", "c_iron_n", "c_marigold_n", "c_mask_n", "c_neon_n", "c_pumpkin_n", "c_stitch_n", "c_teary_n", "c_violet_n", "canglan_a", "canglan_full", "canglan_full2", "canglan_h", "canglan_k", "canglan_l", "canglan_n", "canglan_p", "canglan_s", "canglan_u", "canglan_w", "canglan_y", "cangyue_a", "cangyue_full", "cangyue_full2", "cangyue_h", "cangyue_k", "cangyue_l", "cangyue_n", "cangyue_p", "cangyue_s", "cangyue_u", "cangyue_w", "cangyue_y", "chilin_a", "chilin_full", "chilin_full2", "chilin_h", "chilin_k", "chilin_l", "chilin_n", "chilin_p", "chilin_s", "chilin_u", "chilin_w", "chilin_y", "dainiang_a", "dainiang_full", "dainiang_full2", "dainiang_h", "dainiang_k", "dainiang_l", "dainiang_n", "dainiang_p", "dainiang_s", "dainiang_u", "dainiang_w", "dainiang_y", "feiluo_a", "feiluo_full", "feiluo_full2", "feiluo_h", "feiluo_k", "feiluo_l", "feiluo_n", "feiluo_p", "feiluo_s", "feiluo_u", "feiluo_w", "feiluo_y", "feiye_a", "feiye_full", "feiye_full2", "feiye_h", "feiye_k", "feiye_l", "feiye_n", "feiye_p", "feiye_s", "feiye_u", "feiye_w", "feiye_y", "fule_a", "fule_full", "fule_full2", "fule_h", "fule_k", "fule_l", "fule_n", "fule_p", "fule_s", "fule_u", "fule_w", "fule_y", "hongye_a", "hongye_full", "hongye_full2", "hongye_h", "hongye_k", "hongye_l", "hongye_n", "hongye_p", "hongye_s", "hongye_u", "hongye_w", "hongye_y", "huxian_a", "huxian_full", "huxian_h", "huxian_n", "huxian_s", "huxian_u", "jiaoling_a", "jiaoling_full", "jiaoling_full2", "jiaoling_h", "jiaoling_k", "jiaoling_l", "jiaoling_n", "jiaoling_p", "jiaoling_s", "jiaoling_u", "jiaoling_w", "jiaoling_y", "jinling_a", "jinling_full", "jinling_full2", "jinling_h", "jinling_k", "jinling_l", "jinling_n", "jinling_p", "jinling_s", "jinling_u", "jinling_w", "jinling_y", "jiujiu_a", "jiujiu_full", "jiujiu_full2", "jiujiu_h", "jiujiu_k", "jiujiu_l", "jiujiu_n", "jiujiu_p", "jiujiu_s", "jiujiu_u", "jiujiu_w", "jiujiu_y", "kalin_a", "kalin_full", "kalin_full2", "kalin_h", "kalin_k", "kalin_l", "kalin_n", "kalin_p", "kalin_s", "kalin_u", "kalin_w", "kalin_y", "lanjing_a", "lanjing_full", "lanjing_full2", "lanjing_h", "lanjing_k", "lanjing_l", "lanjing_n", "lanjing_p", "lanjing_s", "lanjing_u", "lanjing_w", "lanjing_y", "linglan_a", "linglan_full", "linglan_full2", "linglan_h", "linglan_k", "linglan_l", "linglan_n", "linglan_p", "linglan_s", "linglan_u", "linglan_w", "linglan_y", "liuruyan_a", "liuruyan_full", "liuruyan_full2", "liuruyan_h", "liuruyan_k", "liuruyan_l", "liuruyan_n", "liuruyan_p", "liuruyan_s", "liuruyan_u", "liuruyan_w", "liuruyan_y", "lizi_a", "lizi_full", "lizi_full2", "lizi_h", "lizi_k", "lizi_l", "lizi_n", "lizi_p", "lizi_s", "lizi_u", "lizi_w", "lizi_y", "manao_a", "manao_full", "manao_full2", "manao_h", "manao_k", "manao_l", "manao_n", "manao_p", "manao_s", "manao_u", "manao_w", "manao_y", "maoyou_a", "maoyou_full", "maoyou_full2", "maoyou_h", "maoyou_k", "maoyou_l", "maoyou_n", "maoyou_p", "maoyou_s", "maoyou_u", "maoyou_w", "maoyou_y", "mengniang_a", "mengniang_full", "mengniang_full2", "mengniang_h", "mengniang_k", "mengniang_l", "mengniang_n", "mengniang_p", "mengniang_s", "mengniang_u", "mengniang_w", "mengniang_y", "moqiang_a", "moqiang_full", "moqiang_full2", "moqiang_h", "moqiang_k", "moqiang_l", "moqiang_n", "moqiang_p", "moqiang_s", "moqiang_u", "moqiang_w", "moqiang_y", "px0", "px1", "px10", "px11", "px12", "px13", "px14", "px15", "px16", "px17", "px2", "px3", "px4", "px5", "px6", "px7", "px8", "px9", "qingteng_a", "qingteng_full", "qingteng_full2", "qingteng_h", "qingteng_k", "qingteng_l", "qingteng_n", "qingteng_p", "qingteng_s", "qingteng_u", "qingteng_w", "qingteng_y", "rosalyn_a", "rosalyn_full", "rosalyn_full2", "rosalyn_h", "rosalyn_k", "rosalyn_l", "rosalyn_n", "rosalyn_p", "rosalyn_s", "rosalyn_u", "rosalyn_w", "rosalyn_y", "shanhu_a", "shanhu_full", "shanhu_full2", "shanhu_h", "shanhu_k", "shanhu_l", "shanhu_n", "shanhu_p", "shanhu_s", "shanhu_u", "shanhu_w", "shanhu_y", "shuangli_a", "shuangli_full", "shuangli_full2", "shuangli_h", "shuangli_k", "shuangli_l", "shuangli_n", "shuangli_p", "shuangli_s", "shuangli_u", "shuangli_w", "shuangli_y", "shudeng_a", "shudeng_full", "shudeng_full2", "shudeng_h", "shudeng_k", "shudeng_l", "shudeng_n", "shudeng_p", "shudeng_s", "shudeng_u", "shudeng_w", "shudeng_y", "suwan_a", "suwan_full", "suwan_full2", "suwan_h", "suwan_k", "suwan_l", "suwan_n", "suwan_p", "suwan_s", "suwan_u", "suwan_w", "suwan_y", "tuanzi_a", "tuanzi_full", "tuanzi_full2", "tuanzi_h", "tuanzi_k", "tuanzi_l", "tuanzi_n", "tuanzi_p", "tuanzi_s", "tuanzi_u", "tuanzi_w", "tuanzi_y", "tuling_a", "tuling_full", "tuling_full2", "tuling_h", "tuling_k", "tuling_l", "tuling_n", "tuling_p", "tuling_s", "tuling_u", "tuling_w", "tuling_y", "wenwan_a", "wenwan_full", "wenwan_full2", "wenwan_h", "wenwan_k", "wenwan_l", "wenwan_n", "wenwan_p", "wenwan_s", "wenwan_u", "wenwan_w", "wenwan_y", "xi_a", "xi_full", "xi_full2", "xi_h", "xi_k", "xi_l", "xi_n", "xi_p", "xi_s", "xi_u", "xi_w", "xi_y", "xiaofu_a", "xiaofu_full", "xiaofu_full2", "xiaofu_h", "xiaofu_k", "xiaofu_l", "xiaofu_n", "xiaofu_p", "xiaofu_s", "xiaofu_u", "xiaofu_w", "xiaofu_y", "xingyao_a", "xingyao_full", "xingyao_full2", "xingyao_h", "xingyao_k", "xingyao_l", "xingyao_n", "xingyao_p", "xingyao_s", "xingyao_u", "xingyao_w", "xingyao_y", "xueqi_a", "xueqi_full", "xueqi_full2", "xueqi_h", "xueqi_k", "xueqi_l", "xueqi_n", "xueqi_p", "xueqi_s", "xueqi_u", "xueqi_w", "xueqi_y", "xuetuan_a", "xuetuan_full", "xuetuan_full2", "xuetuan_h", "xuetuan_k", "xuetuan_l", "xuetuan_n", "xuetuan_p", "xuetuan_s", "xuetuan_u", "xuetuan_w", "xuetuan_y", "yanli_a", "yanli_full", "yanli_full2", "yanli_h", "yanli_k", "yanli_l", "yanli_n", "yanli_p", "yanli_s", "yanli_u", "yanli_w", "yanli_y", "yayu_a", "yayu_full", "yayu_full2", "yayu_h", "yayu_k", "yayu_l", "yayu_n", "yayu_p", "yayu_s", "yayu_u", "yayu_w", "yayu_y", "yelan_a", "yelan_full", "yelan_full2", "yelan_h", "yelan_k", "yelan_l", "yelan_n", "yelan_p", "yelan_s", "yelan_u", "yelan_w", "yelan_y", "yeqiang_a", "yeqiang_full", "yeqiang_full2", "yeqiang_h", "yeqiang_k", "yeqiang_l", "yeqiang_n", "yeqiang_p", "yeqiang_s", "yeqiang_u", "yeqiang_w", "yeqiang_y", "yingkui_a", "yingkui_full", "yingkui_full2", "yingkui_h", "yingkui_k", "yingkui_l", "yingkui_n", "yingkui_p", "yingkui_s", "yingkui_u", "yingkui_w", "yingkui_y", "yinling_a", "yinling_full", "yinling_full2", "yinling_h", "yinling_k", "yinling_l", "yinling_n", "yinling_p", "yinling_s", "yinling_u", "yinling_w", "yinling_y", "yisha_a", "yisha_full", "yisha_full2", "yisha_h", "yisha_k", "yisha_l", "yisha_n", "yisha_p", "yisha_s", "yisha_u", "yisha_w", "yisha_y", "yongzhe_a", "yongzhe_full", "yongzhe_h", "yongzhe_n", "yongzhe_u", "youlan_a", "youlan_full", "youlan_full2", "youlan_h", "youlan_k", "youlan_l", "youlan_n", "youlan_p", "youlan_s", "youlan_u", "youlan_w", "youlan_y", "yuzao_a", "yuzao_full", "yuzao_full2", "yuzao_h", "yuzao_k", "yuzao_l", "yuzao_n", "yuzao_p", "yuzao_s", "yuzao_u", "yuzao_w", "yuzao_y", "ziyuan_a", "ziyuan_full", "ziyuan_full2", "ziyuan_h", "ziyuan_k", "ziyuan_l", "ziyuan_n", "ziyuan_p", "ziyuan_s", "ziyuan_u", "ziyuan_w", "ziyuan_y", "zongguan_a", "zongguan_full", "zongguan_h", "zongguan_n", "zongguan_u"];const HD_NAMES=["ailin_a", "ailin_full", "ailin_full2", "ailin_h", "ailin_k", "ailin_l", "ailin_n", "ailin_p", "ailin_s", "ailin_u", "ailin_w", "ailin_y", "anling_a", "anling_full", "anling_full2", "anling_h", "anling_k", "anling_l", "anling_n", "anling_p", "anling_s", "anling_u", "anling_w", "anling_y", "baiyan_a", "baiyan_full", "baiyan_h", "baiyan_n", "baiyan_s", "baiyan_u", "baiyu_a", "baiyu_full", "baiyu_full2", "baiyu_h", "baiyu_k", "baiyu_l", "baiyu_n", "baiyu_p", "baiyu_s", "baiyu_u", "baiyu_w", "baiyu_y", "biyi_a", "biyi_full", "biyi_full2", "biyi_h", "biyi_k", "biyi_l", "biyi_n", "biyi_p", "biyi_s", "biyi_u", "biyi_w", "biyi_y", "bobo_a", "bobo_full", "bobo_full2", "bobo_h", "bobo_k", "bobo_l", "bobo_n", "bobo_p", "bobo_s", "bobo_u", "bobo_w", "bobo_y", "bulin_a", "bulin_full", "bulin_full2", "bulin_h", "bulin_k", "bulin_l", "bulin_n", "bulin_p", "bulin_s", "bulin_u", "bulin_w", "bulin_y", "c_anime1_n", "c_anime2_n", "c_anime3_n", "c_anime4_n", "c_anime5_n", "c_anime6_n", "c_anime7_n", "c_anime8_n", "c_bone_n", "c_catgirl_n", "c_catpink_n", "c_cyber_n", "c_devil_n", "c_dino_n", "c_gasmask_n", "c_gear_n", "c_iron_n", "c_marigold_n", "c_mask_n", "c_neon_n", "c_pumpkin_n", "c_stitch_n", "c_teary_n", "c_violet_n", "canglan_a", "canglan_full", "canglan_full2", "canglan_h", "canglan_k", "canglan_l", "canglan_n", "canglan_p", "canglan_s", "canglan_u", "canglan_w", "canglan_y", "cangyue_a", "cangyue_full", "cangyue_full2", "cangyue_h", "cangyue_k", "cangyue_l", "cangyue_n", "cangyue_p", "cangyue_s", "cangyue_u", "cangyue_w", "cangyue_y", "chilin_a", "chilin_full", "chilin_full2", "chilin_h", "chilin_k", "chilin_l", "chilin_n", "chilin_p", "chilin_s", "chilin_u", "chilin_w", "chilin_y", "dainiang_a", "dainiang_full", "dainiang_full2", "dainiang_h", "dainiang_k", "dainiang_l", "dainiang_n", "dainiang_p", "dainiang_s", "dainiang_u", "dainiang_w", "dainiang_y", "feiluo_a", "feiluo_full", "feiluo_full2", "feiluo_h", "feiluo_k", "feiluo_l", "feiluo_n", "feiluo_p", "feiluo_s", "feiluo_u", "feiluo_w", "feiluo_y", "feiye_a", "feiye_full", "feiye_full2", "feiye_h", "feiye_k", "feiye_l", "feiye_n", "feiye_p", "feiye_s", "feiye_u", "feiye_w", "feiye_y", "fule_a", "fule_full", "fule_full2", "fule_h", "fule_k", "fule_l", "fule_n", "fule_p", "fule_s", "fule_u", "fule_w", "fule_y", "hongye_a", "hongye_full", "hongye_full2", "hongye_h", "hongye_k", "hongye_l", "hongye_n", "hongye_p", "hongye_s", "hongye_u", "hongye_w", "hongye_y", "huxian_a", "huxian_full", "huxian_h", "huxian_n", "huxian_s", "huxian_u", "jiaoling_a", "jiaoling_full", "jiaoling_full2", "jiaoling_h", "jiaoling_k", "jiaoling_l", "jiaoling_n", "jiaoling_p", "jiaoling_s", "jiaoling_u", "jiaoling_w", "jiaoling_y", "jinling_a", "jinling_full", "jinling_full2", "jinling_h", "jinling_k", "jinling_l", "jinling_n", "jinling_p", "jinling_s", "jinling_u", "jinling_w", "jinling_y", "jiujiu_a", "jiujiu_full", "jiujiu_full2", "jiujiu_h", "jiujiu_k", "jiujiu_l", "jiujiu_n", "jiujiu_p", "jiujiu_s", "jiujiu_u", "jiujiu_w", "jiujiu_y", "kalin_a", "kalin_full", "kalin_full2", "kalin_h", "kalin_k", "kalin_l", "kalin_n", "kalin_p", "kalin_s", "kalin_u", "kalin_w", "kalin_y", "lanjing_a", "lanjing_full", "lanjing_full2", "lanjing_h", "lanjing_k", "lanjing_l", "lanjing_n", "lanjing_p", "lanjing_s", "lanjing_u", "lanjing_w", "lanjing_y", "linglan_a", "linglan_full", "linglan_full2", "linglan_h", "linglan_k", "linglan_l", "linglan_n", "linglan_p", "linglan_s", "linglan_u", "linglan_w", "linglan_y", "liuruyan_a", "liuruyan_full", "liuruyan_full2", "liuruyan_h", "liuruyan_k", "liuruyan_l", "liuruyan_n", "liuruyan_p", "liuruyan_s", "liuruyan_u", "liuruyan_w", "liuruyan_y", "lizi_a", "lizi_full", "lizi_full2", "lizi_h", "lizi_k", "lizi_l", "lizi_n", "lizi_p", "lizi_s", "lizi_u", "lizi_w", "lizi_y", "manao_a", "manao_full", "manao_full2", "manao_h", "manao_k", "manao_l", "manao_n", "manao_p", "manao_s", "manao_u", "manao_w", "manao_y", "maoyou_a", "maoyou_full", "maoyou_full2", "maoyou_h", "maoyou_k", "maoyou_l", "maoyou_n", "maoyou_p", "maoyou_s", "maoyou_u", "maoyou_w", "maoyou_y", "mengniang_a", "mengniang_full", "mengniang_full2", "mengniang_h", "mengniang_k", "mengniang_l", "mengniang_n", "mengniang_p", "mengniang_s", "mengniang_u", "mengniang_w", "mengniang_y", "moqiang_a", "moqiang_full", "moqiang_full2", "moqiang_h", "moqiang_k", "moqiang_l", "moqiang_n", "moqiang_p", "moqiang_s", "moqiang_u", "moqiang_w", "moqiang_y", "qingteng_a", "qingteng_full", "qingteng_full2", "qingteng_h", "qingteng_k", "qingteng_l", "qingteng_n", "qingteng_p", "qingteng_s", "qingteng_u", "qingteng_w", "qingteng_y", "rosalyn_a", "rosalyn_full", "rosalyn_full2", "rosalyn_h", "rosalyn_k", "rosalyn_l", "rosalyn_n", "rosalyn_p", "rosalyn_s", "rosalyn_u", "rosalyn_w", "rosalyn_y", "shanhu_a", "shanhu_full", "shanhu_full2", "shanhu_h", "shanhu_k", "shanhu_l", "shanhu_n", "shanhu_p", "shanhu_s", "shanhu_u", "shanhu_w", "shanhu_y", "shuangli_a", "shuangli_full", "shuangli_full2", "shuangli_h", "shuangli_k", "shuangli_l", "shuangli_n", "shuangli_p", "shuangli_s", "shuangli_u", "shuangli_w", "shuangli_y", "shudeng_a", "shudeng_full", "shudeng_full2", "shudeng_h", "shudeng_k", "shudeng_l", "shudeng_n", "shudeng_p", "shudeng_s", "shudeng_u", "shudeng_w", "shudeng_y", "suwan_a", "suwan_full", "suwan_full2", "suwan_h", "suwan_k", "suwan_l", "suwan_n", "suwan_p", "suwan_s", "suwan_u", "suwan_w", "suwan_y", "tuanzi_a", "tuanzi_full", "tuanzi_full2", "tuanzi_h", "tuanzi_k", "tuanzi_l", "tuanzi_n", "tuanzi_p", "tuanzi_s", "tuanzi_u", "tuanzi_w", "tuanzi_y", "tuling_a", "tuling_full", "tuling_full2", "tuling_h", "tuling_k", "tuling_l", "tuling_n", "tuling_p", "tuling_s", "tuling_u", "tuling_w", "tuling_y", "wenwan_a", "wenwan_full", "wenwan_full2", "wenwan_h", "wenwan_k", "wenwan_l", "wenwan_n", "wenwan_p", "wenwan_s", "wenwan_u", "wenwan_w", "wenwan_y", "xi_a", "xi_full", "xi_full2", "xi_h", "xi_k", "xi_l", "xi_n", "xi_p", "xi_s", "xi_u", "xi_w", "xi_y", "xiaofu_a", "xiaofu_full", "xiaofu_full2", "xiaofu_h", "xiaofu_k", "xiaofu_l", "xiaofu_n", "xiaofu_p", "xiaofu_s", "xiaofu_u", "xiaofu_w", "xiaofu_y", "xingyao_a", "xingyao_full", "xingyao_full2", "xingyao_h", "xingyao_k", "xingyao_l", "xingyao_n", "xingyao_p", "xingyao_s", "xingyao_u", "xingyao_w", "xingyao_y", "xueqi_a", "xueqi_full", "xueqi_full2", "xueqi_h", "xueqi_k", "xueqi_l", "xueqi_n", "xueqi_p", "xueqi_s", "xueqi_u", "xueqi_w", "xueqi_y", "xuetuan_a", "xuetuan_full", "xuetuan_full2", "xuetuan_h", "xuetuan_k", "xuetuan_l", "xuetuan_n", "xuetuan_p", "xuetuan_s", "xuetuan_u", "xuetuan_w", "xuetuan_y", "yanli_a", "yanli_full", "yanli_full2", "yanli_h", "yanli_k", "yanli_l", "yanli_n", "yanli_p", "yanli_s", "yanli_u", "yanli_w", "yanli_y", "yayu_a", "yayu_full", "yayu_full2", "yayu_h", "yayu_k", "yayu_l", "yayu_n", "yayu_p", "yayu_s", "yayu_u", "yayu_w", "yayu_y", "yelan_a", "yelan_full", "yelan_full2", "yelan_h", "yelan_k", "yelan_l", "yelan_n", "yelan_p", "yelan_s", "yelan_u", "yelan_w", "yelan_y", "yeqiang_a", "yeqiang_full", "yeqiang_full2", "yeqiang_h", "yeqiang_k", "yeqiang_l", "yeqiang_n", "yeqiang_p", "yeqiang_s", "yeqiang_u", "yeqiang_w", "yeqiang_y", "yingkui_a", "yingkui_full", "yingkui_full2", "yingkui_h", "yingkui_k", "yingkui_l", "yingkui_n", "yingkui_p", "yingkui_s", "yingkui_u", "yingkui_w", "yingkui_y", "yinling_a", "yinling_full", "yinling_full2", "yinling_h", "yinling_k", "yinling_l", "yinling_n", "yinling_p", "yinling_s", "yinling_u", "yinling_w", "yinling_y", "yisha_a", "yisha_full", "yisha_full2", "yisha_h", "yisha_k", "yisha_l", "yisha_n", "yisha_p", "yisha_s", "yisha_u", "yisha_w", "yisha_y", "yongzhe_a", "yongzhe_full", "yongzhe_h", "yongzhe_n", "yongzhe_u", "youlan_a", "youlan_full", "youlan_full2", "youlan_h", "youlan_k", "youlan_l", "youlan_n", "youlan_p", "youlan_s", "youlan_u", "youlan_w", "youlan_y", "yuzao_a", "yuzao_full", "yuzao_full2", "yuzao_h", "yuzao_k", "yuzao_l", "yuzao_n", "yuzao_p", "yuzao_s", "yuzao_u", "yuzao_w", "yuzao_y", "ziyuan_a", "ziyuan_full", "ziyuan_full2", "ziyuan_h", "ziyuan_k", "ziyuan_l", "ziyuan_n", "ziyuan_p", "ziyuan_s", "ziyuan_u", "ziyuan_w", "ziyuan_y", "zongguan_a", "zongguan_full", "zongguan_h", "zongguan_n", "zongguan_u"];const MODEL_BASE="models/";const MODEL_NAMES=["ailin", "anling", "baiyan", "baiyu", "biyi", "bobo", "bulin", "canglan", "cangyue", "chilin", "dainiang", "feiluo", "feiye", "fule", "hongye", "huxian", "jiaoling", "jinling", "jiujiu", "kalin", "lanjing", "linglan", "liuruyan", "lizi", "manao", "maoyou", "mengniang", "moqiang", "qingteng", "rosalyn", "shanhu", "shuangli", "shudeng", "suwan", "tuanzi", "tuling", "wenwan", "xi", "xiaofu", "xingyao", "xueqi", "xuetuan", "yanli", "yayu", "yelan", "yeqiang", "yingkui", "yinling", "yisha", "yongzhe", "youlan", "yuzao", "ziyuan", "zongguan"];
+const ART_NAMES=["adv0", "adv1", "adv10", "adv11", "adv12", "adv13", "adv14", "adv15", "adv16", "adv17", "adv18", "adv19", "adv2", "adv20", "adv21", "adv22", "adv23", "adv3", "adv4", "adv5", "adv6", "adv7", "adv8", "adv9", "ailin_a", "ailin_full", "ailin_full2", "ailin_h", "ailin_k", "ailin_l", "ailin_n", "ailin_p", "ailin_s", "ailin_u", "ailin_w", "ailin_y", "anling_a", "anling_full", "anling_full2", "anling_h", "anling_k", "anling_l", "anling_n", "anling_p", "anling_s", "anling_u", "anling_w", "anling_y", "baiyan_a", "baiyan_full", "baiyan_h", "baiyan_n", "baiyan_s", "baiyan_u", "baiyu_a", "baiyu_full", "baiyu_full2", "baiyu_h", "baiyu_k", "baiyu_l", "baiyu_n", "baiyu_p", "baiyu_s", "baiyu_u", "baiyu_w", "baiyu_y", "biyi_a", "biyi_full", "biyi_full2", "biyi_h", "biyi_k", "biyi_l", "biyi_n", "biyi_p", "biyi_s", "biyi_u", "biyi_w", "biyi_y", "bobo_a", "bobo_full", "bobo_full2", "bobo_h", "bobo_k", "bobo_l", "bobo_n", "bobo_p", "bobo_s", "bobo_u", "bobo_w", "bobo_y", "bulin_a", "bulin_full", "bulin_full2", "bulin_h", "bulin_k", "bulin_l", "bulin_n", "bulin_p", "bulin_s", "bulin_u", "bulin_w", "bulin_y", "c_anime1_n", "c_anime2_n", "c_anime3_n", "c_anime4_n", "c_anime5_n", "c_anime6_n", "c_anime7_n", "c_anime8_n", "c_bone_n", "c_catgirl_n", "c_catpink_n", "c_cyber_n", "c_devil_n", "c_dino_n", "c_gasmask_n", "c_gear_n", "c_iron_n", "c_marigold_n", "c_mask_n", "c_neon_n", "c_pumpkin_n", "c_stitch_n", "c_teary_n", "c_violet_n", "canglan_a", "canglan_full", "canglan_full2", "canglan_h", "canglan_k", "canglan_l", "canglan_n", "canglan_p", "canglan_s", "canglan_u", "canglan_w", "canglan_y", "cangyue_a", "cangyue_full", "cangyue_full2", "cangyue_h", "cangyue_k", "cangyue_l", "cangyue_n", "cangyue_p", "cangyue_s", "cangyue_u", "cangyue_w", "cangyue_y", "chilin_a", "chilin_full", "chilin_full2", "chilin_h", "chilin_k", "chilin_l", "chilin_n", "chilin_p", "chilin_s", "chilin_u", "chilin_w", "chilin_y", "dainiang_a", "dainiang_full", "dainiang_full2", "dainiang_h", "dainiang_k", "dainiang_l", "dainiang_n", "dainiang_p", "dainiang_s", "dainiang_u", "dainiang_w", "dainiang_y", "feiluo_a", "feiluo_full", "feiluo_full2", "feiluo_h", "feiluo_k", "feiluo_l", "feiluo_n", "feiluo_p", "feiluo_s", "feiluo_u", "feiluo_w", "feiluo_y", "feiye_a", "feiye_full", "feiye_full2", "feiye_h", "feiye_k", "feiye_l", "feiye_n", "feiye_p", "feiye_s", "feiye_u", "feiye_w", "feiye_y", "fule_a", "fule_full", "fule_full2", "fule_h", "fule_k", "fule_l", "fule_n", "fule_p", "fule_s", "fule_u", "fule_w", "fule_y", "heyu_a", "heyu_full", "heyu_full2", "heyu_h", "heyu_k", "heyu_l", "heyu_n", "heyu_p", "heyu_s", "heyu_u", "heyu_w", "heyu_y", "hongye_a", "hongye_full", "hongye_full2", "hongye_h", "hongye_k", "hongye_l", "hongye_n", "hongye_p", "hongye_s", "hongye_u", "hongye_w", "hongye_y", "huxian_a", "huxian_full", "huxian_h", "huxian_n", "huxian_s", "huxian_u", "jiaoling_a", "jiaoling_full", "jiaoling_full2", "jiaoling_h", "jiaoling_k", "jiaoling_l", "jiaoling_n", "jiaoling_p", "jiaoling_s", "jiaoling_u", "jiaoling_w", "jiaoling_y", "jinling_a", "jinling_full", "jinling_full2", "jinling_h", "jinling_k", "jinling_l", "jinling_n", "jinling_p", "jinling_s", "jinling_u", "jinling_w", "jinling_y", "jiujiu_a", "jiujiu_full", "jiujiu_full2", "jiujiu_h", "jiujiu_k", "jiujiu_l", "jiujiu_n", "jiujiu_p", "jiujiu_s", "jiujiu_u", "jiujiu_w", "jiujiu_y", "kalin_a", "kalin_full", "kalin_full2", "kalin_h", "kalin_k", "kalin_l", "kalin_n", "kalin_p", "kalin_s", "kalin_u", "kalin_w", "kalin_y", "langya_a", "langya_full", "langya_full2", "langya_h", "langya_k", "langya_l", "langya_n", "langya_p", "langya_s", "langya_u", "langya_w", "langya_y", "lanjing_a", "lanjing_full", "lanjing_full2", "lanjing_h", "lanjing_k", "lanjing_l", "lanjing_n", "lanjing_p", "lanjing_s", "lanjing_u", "lanjing_w", "lanjing_y", "linglan_a", "linglan_full", "linglan_full2", "linglan_h", "linglan_k", "linglan_l", "linglan_n", "linglan_p", "linglan_s", "linglan_u", "linglan_w", "linglan_y", "lingshuang_a", "lingshuang_full", "lingshuang_full2", "lingshuang_h", "lingshuang_k", "lingshuang_l", "lingshuang_n", "lingshuang_p", "lingshuang_s", "lingshuang_u", "lingshuang_w", "lingshuang_y", "liuruyan_a", "liuruyan_full", "liuruyan_full2", "liuruyan_h", "liuruyan_k", "liuruyan_l", "liuruyan_n", "liuruyan_p", "liuruyan_s", "liuruyan_u", "liuruyan_w", "liuruyan_y", "lizi_a", "lizi_full", "lizi_full2", "lizi_h", "lizi_k", "lizi_l", "lizi_n", "lizi_p", "lizi_s", "lizi_u", "lizi_w", "lizi_y", "manao_a", "manao_full", "manao_full2", "manao_h", "manao_k", "manao_l", "manao_n", "manao_p", "manao_s", "manao_u", "manao_w", "manao_y", "maoyou_a", "maoyou_full", "maoyou_full2", "maoyou_h", "maoyou_k", "maoyou_l", "maoyou_n", "maoyou_p", "maoyou_s", "maoyou_u", "maoyou_w", "maoyou_y", "mengniang_a", "mengniang_full", "mengniang_full2", "mengniang_h", "mengniang_k", "mengniang_l", "mengniang_n", "mengniang_p", "mengniang_s", "mengniang_u", "mengniang_w", "mengniang_y", "mingxian_a", "mingxian_full", "mingxian_full2", "mingxian_h", "mingxian_k", "mingxian_l", "mingxian_n", "mingxian_p", "mingxian_s", "mingxian_u", "mingxian_w", "mingxian_y", "moqiang_a", "moqiang_full", "moqiang_full2", "moqiang_h", "moqiang_k", "moqiang_l", "moqiang_n", "moqiang_p", "moqiang_s", "moqiang_u", "moqiang_w", "moqiang_y", "px0", "px1", "px10", "px11", "px12", "px13", "px14", "px15", "px16", "px17", "px2", "px3", "px4", "px5", "px6", "px7", "px8", "px9", "qingteng_a", "qingteng_full", "qingteng_full2", "qingteng_h", "qingteng_k", "qingteng_l", "qingteng_n", "qingteng_p", "qingteng_s", "qingteng_u", "qingteng_w", "qingteng_y", "qiongyu_a", "qiongyu_full", "qiongyu_full2", "qiongyu_h", "qiongyu_k", "qiongyu_l", "qiongyu_n", "qiongyu_p", "qiongyu_s", "qiongyu_u", "qiongyu_w", "qiongyu_y", "rosalyn_a", "rosalyn_full", "rosalyn_full2", "rosalyn_h", "rosalyn_k", "rosalyn_l", "rosalyn_n", "rosalyn_p", "rosalyn_s", "rosalyn_u", "rosalyn_w", "rosalyn_y", "shanhu_a", "shanhu_full", "shanhu_full2", "shanhu_h", "shanhu_k", "shanhu_l", "shanhu_n", "shanhu_p", "shanhu_s", "shanhu_u", "shanhu_w", "shanhu_y", "shayue_a", "shayue_full", "shayue_full2", "shayue_h", "shayue_k", "shayue_l", "shayue_n", "shayue_p", "shayue_s", "shayue_u", "shayue_w", "shayue_y", "shuangli_a", "shuangli_full", "shuangli_full2", "shuangli_h", "shuangli_k", "shuangli_l", "shuangli_n", "shuangli_p", "shuangli_s", "shuangli_u", "shuangli_w", "shuangli_y", "shudeng_a", "shudeng_full", "shudeng_full2", "shudeng_h", "shudeng_k", "shudeng_l", "shudeng_n", "shudeng_p", "shudeng_s", "shudeng_u", "shudeng_w", "shudeng_y", "suwan_a", "suwan_full", "suwan_full2", "suwan_h", "suwan_k", "suwan_l", "suwan_n", "suwan_p", "suwan_s", "suwan_u", "suwan_w", "suwan_y", "tuanzi_a", "tuanzi_full", "tuanzi_full2", "tuanzi_h", "tuanzi_k", "tuanzi_l", "tuanzi_n", "tuanzi_p", "tuanzi_s", "tuanzi_u", "tuanzi_w", "tuanzi_y", "tuling_a", "tuling_full", "tuling_full2", "tuling_h", "tuling_k", "tuling_l", "tuling_n", "tuling_p", "tuling_s", "tuling_u", "tuling_w", "tuling_y", "wenwan_a", "wenwan_full", "wenwan_full2", "wenwan_h", "wenwan_k", "wenwan_l", "wenwan_n", "wenwan_p", "wenwan_s", "wenwan_u", "wenwan_w", "wenwan_y", "xi_a", "xi_full", "xi_full2", "xi_h", "xi_k", "xi_l", "xi_n", "xi_p", "xi_s", "xi_u", "xi_w", "xi_y", "xiaofu_a", "xiaofu_full", "xiaofu_full2", "xiaofu_h", "xiaofu_k", "xiaofu_l", "xiaofu_n", "xiaofu_p", "xiaofu_s", "xiaofu_u", "xiaofu_w", "xiaofu_y", "xingyao_a", "xingyao_full", "xingyao_full2", "xingyao_h", "xingyao_k", "xingyao_l", "xingyao_n", "xingyao_p", "xingyao_s", "xingyao_u", "xingyao_w", "xingyao_y", "xueqi_a", "xueqi_full", "xueqi_full2", "xueqi_h", "xueqi_k", "xueqi_l", "xueqi_n", "xueqi_p", "xueqi_s", "xueqi_u", "xueqi_w", "xueqi_y", "xuetuan_a", "xuetuan_full", "xuetuan_full2", "xuetuan_h", "xuetuan_k", "xuetuan_l", "xuetuan_n", "xuetuan_p", "xuetuan_s", "xuetuan_u", "xuetuan_w", "xuetuan_y", "yanli_a", "yanli_full", "yanli_full2", "yanli_h", "yanli_k", "yanli_l", "yanli_n", "yanli_p", "yanli_s", "yanli_u", "yanli_w", "yanli_y", "yayu_a", "yayu_full", "yayu_full2", "yayu_h", "yayu_k", "yayu_l", "yayu_n", "yayu_p", "yayu_s", "yayu_u", "yayu_w", "yayu_y", "yelan_a", "yelan_full", "yelan_full2", "yelan_h", "yelan_k", "yelan_l", "yelan_n", "yelan_p", "yelan_s", "yelan_u", "yelan_w", "yelan_y", "yeqiang_a", "yeqiang_full", "yeqiang_full2", "yeqiang_h", "yeqiang_k", "yeqiang_l", "yeqiang_n", "yeqiang_p", "yeqiang_s", "yeqiang_u", "yeqiang_w", "yeqiang_y", "yingkui_a", "yingkui_full", "yingkui_full2", "yingkui_h", "yingkui_k", "yingkui_l", "yingkui_n", "yingkui_p", "yingkui_s", "yingkui_u", "yingkui_w", "yingkui_y", "yinling_a", "yinling_full", "yinling_full2", "yinling_h", "yinling_k", "yinling_l", "yinling_n", "yinling_p", "yinling_s", "yinling_u", "yinling_w", "yinling_y", "yinzhu_a", "yinzhu_full", "yinzhu_full2", "yinzhu_h", "yinzhu_k", "yinzhu_l", "yinzhu_n", "yinzhu_p", "yinzhu_s", "yinzhu_u", "yinzhu_w", "yinzhu_y", "yisha_a", "yisha_full", "yisha_full2", "yisha_h", "yisha_k", "yisha_l", "yisha_n", "yisha_p", "yisha_s", "yisha_u", "yisha_w", "yisha_y", "yongzhe_a", "yongzhe_full", "yongzhe_h", "yongzhe_n", "yongzhe_u", "youlan_a", "youlan_full", "youlan_full2", "youlan_h", "youlan_k", "youlan_l", "youlan_n", "youlan_p", "youlan_s", "youlan_u", "youlan_w", "youlan_y", "yuzao_a", "yuzao_full", "yuzao_full2", "yuzao_h", "yuzao_k", "yuzao_l", "yuzao_n", "yuzao_p", "yuzao_s", "yuzao_u", "yuzao_w", "yuzao_y", "zhuyan_a", "zhuyan_full", "zhuyan_full2", "zhuyan_h", "zhuyan_k", "zhuyan_l", "zhuyan_n", "zhuyan_p", "zhuyan_s", "zhuyan_u", "zhuyan_w", "zhuyan_y", "ziyuan_a", "ziyuan_full", "ziyuan_full2", "ziyuan_h", "ziyuan_k", "ziyuan_l", "ziyuan_n", "ziyuan_p", "ziyuan_s", "ziyuan_u", "ziyuan_w", "ziyuan_y", "zongguan_a", "zongguan_full", "zongguan_h", "zongguan_n", "zongguan_u"];const HD_NAMES=["ailin_a", "ailin_full", "ailin_full2", "ailin_h", "ailin_k", "ailin_l", "ailin_n", "ailin_p", "ailin_s", "ailin_u", "ailin_w", "ailin_y", "anling_a", "anling_full", "anling_full2", "anling_h", "anling_k", "anling_l", "anling_n", "anling_p", "anling_s", "anling_u", "anling_w", "anling_y", "baiyan_a", "baiyan_full", "baiyan_h", "baiyan_n", "baiyan_s", "baiyan_u", "baiyu_a", "baiyu_full", "baiyu_full2", "baiyu_h", "baiyu_k", "baiyu_l", "baiyu_n", "baiyu_p", "baiyu_s", "baiyu_u", "baiyu_w", "baiyu_y", "biyi_a", "biyi_full", "biyi_full2", "biyi_h", "biyi_k", "biyi_l", "biyi_n", "biyi_p", "biyi_s", "biyi_u", "biyi_w", "biyi_y", "bobo_a", "bobo_full", "bobo_full2", "bobo_h", "bobo_k", "bobo_l", "bobo_n", "bobo_p", "bobo_s", "bobo_u", "bobo_w", "bobo_y", "bulin_a", "bulin_full", "bulin_full2", "bulin_h", "bulin_k", "bulin_l", "bulin_n", "bulin_p", "bulin_s", "bulin_u", "bulin_w", "bulin_y", "c_anime1_n", "c_anime2_n", "c_anime3_n", "c_anime4_n", "c_anime5_n", "c_anime6_n", "c_anime7_n", "c_anime8_n", "c_bone_n", "c_catgirl_n", "c_catpink_n", "c_cyber_n", "c_devil_n", "c_dino_n", "c_gasmask_n", "c_gear_n", "c_iron_n", "c_marigold_n", "c_mask_n", "c_neon_n", "c_pumpkin_n", "c_stitch_n", "c_teary_n", "c_violet_n", "canglan_a", "canglan_full", "canglan_full2", "canglan_h", "canglan_k", "canglan_l", "canglan_n", "canglan_p", "canglan_s", "canglan_u", "canglan_w", "canglan_y", "cangyue_a", "cangyue_full", "cangyue_full2", "cangyue_h", "cangyue_k", "cangyue_l", "cangyue_n", "cangyue_p", "cangyue_s", "cangyue_u", "cangyue_w", "cangyue_y", "chilin_a", "chilin_full", "chilin_full2", "chilin_h", "chilin_k", "chilin_l", "chilin_n", "chilin_p", "chilin_s", "chilin_u", "chilin_w", "chilin_y", "dainiang_a", "dainiang_full", "dainiang_full2", "dainiang_h", "dainiang_k", "dainiang_l", "dainiang_n", "dainiang_p", "dainiang_s", "dainiang_u", "dainiang_w", "dainiang_y", "feiluo_a", "feiluo_full", "feiluo_full2", "feiluo_h", "feiluo_k", "feiluo_l", "feiluo_n", "feiluo_p", "feiluo_s", "feiluo_u", "feiluo_w", "feiluo_y", "feiye_a", "feiye_full", "feiye_full2", "feiye_h", "feiye_k", "feiye_l", "feiye_n", "feiye_p", "feiye_s", "feiye_u", "feiye_w", "feiye_y", "fule_a", "fule_full", "fule_full2", "fule_h", "fule_k", "fule_l", "fule_n", "fule_p", "fule_s", "fule_u", "fule_w", "fule_y", "heyu_a", "heyu_full", "heyu_full2", "heyu_h", "heyu_k", "heyu_l", "heyu_n", "heyu_p", "heyu_s", "heyu_u", "heyu_w", "heyu_y", "hongye_a", "hongye_full", "hongye_full2", "hongye_h", "hongye_k", "hongye_l", "hongye_n", "hongye_p", "hongye_s", "hongye_u", "hongye_w", "hongye_y", "huxian_a", "huxian_full", "huxian_h", "huxian_n", "huxian_s", "huxian_u", "jiaoling_a", "jiaoling_full", "jiaoling_full2", "jiaoling_h", "jiaoling_k", "jiaoling_l", "jiaoling_n", "jiaoling_p", "jiaoling_s", "jiaoling_u", "jiaoling_w", "jiaoling_y", "jinling_a", "jinling_full", "jinling_full2", "jinling_h", "jinling_k", "jinling_l", "jinling_n", "jinling_p", "jinling_s", "jinling_u", "jinling_w", "jinling_y", "jiujiu_a", "jiujiu_full", "jiujiu_full2", "jiujiu_h", "jiujiu_k", "jiujiu_l", "jiujiu_n", "jiujiu_p", "jiujiu_s", "jiujiu_u", "jiujiu_w", "jiujiu_y", "kalin_a", "kalin_full", "kalin_full2", "kalin_h", "kalin_k", "kalin_l", "kalin_n", "kalin_p", "kalin_s", "kalin_u", "kalin_w", "kalin_y", "langya_a", "langya_full", "langya_full2", "langya_h", "langya_k", "langya_l", "langya_n", "langya_p", "langya_s", "langya_u", "langya_w", "langya_y", "lanjing_a", "lanjing_full", "lanjing_full2", "lanjing_h", "lanjing_k", "lanjing_l", "lanjing_n", "lanjing_p", "lanjing_s", "lanjing_u", "lanjing_w", "lanjing_y", "linglan_a", "linglan_full", "linglan_full2", "linglan_h", "linglan_k", "linglan_l", "linglan_n", "linglan_p", "linglan_s", "linglan_u", "linglan_w", "linglan_y", "lingshuang_a", "lingshuang_full", "lingshuang_full2", "lingshuang_h", "lingshuang_k", "lingshuang_l", "lingshuang_n", "lingshuang_p", "lingshuang_s", "lingshuang_u", "lingshuang_w", "lingshuang_y", "liuruyan_a", "liuruyan_full", "liuruyan_full2", "liuruyan_h", "liuruyan_k", "liuruyan_l", "liuruyan_n", "liuruyan_p", "liuruyan_s", "liuruyan_u", "liuruyan_w", "liuruyan_y", "lizi_a", "lizi_full", "lizi_full2", "lizi_h", "lizi_k", "lizi_l", "lizi_n", "lizi_p", "lizi_s", "lizi_u", "lizi_w", "lizi_y", "manao_a", "manao_full", "manao_full2", "manao_h", "manao_k", "manao_l", "manao_n", "manao_p", "manao_s", "manao_u", "manao_w", "manao_y", "maoyou_a", "maoyou_full", "maoyou_full2", "maoyou_h", "maoyou_k", "maoyou_l", "maoyou_n", "maoyou_p", "maoyou_s", "maoyou_u", "maoyou_w", "maoyou_y", "mengniang_a", "mengniang_full", "mengniang_full2", "mengniang_h", "mengniang_k", "mengniang_l", "mengniang_n", "mengniang_p", "mengniang_s", "mengniang_u", "mengniang_w", "mengniang_y", "mingxian_a", "mingxian_full", "mingxian_full2", "mingxian_h", "mingxian_k", "mingxian_l", "mingxian_n", "mingxian_p", "mingxian_s", "mingxian_u", "mingxian_w", "mingxian_y", "moqiang_a", "moqiang_full", "moqiang_full2", "moqiang_h", "moqiang_k", "moqiang_l", "moqiang_n", "moqiang_p", "moqiang_s", "moqiang_u", "moqiang_w", "moqiang_y", "qingteng_a", "qingteng_full", "qingteng_full2", "qingteng_h", "qingteng_k", "qingteng_l", "qingteng_n", "qingteng_p", "qingteng_s", "qingteng_u", "qingteng_w", "qingteng_y", "qiongyu_a", "qiongyu_full", "qiongyu_full2", "qiongyu_h", "qiongyu_k", "qiongyu_l", "qiongyu_n", "qiongyu_p", "qiongyu_s", "qiongyu_u", "qiongyu_w", "qiongyu_y", "rosalyn_a", "rosalyn_full", "rosalyn_full2", "rosalyn_h", "rosalyn_k", "rosalyn_l", "rosalyn_n", "rosalyn_p", "rosalyn_s", "rosalyn_u", "rosalyn_w", "rosalyn_y", "shanhu_a", "shanhu_full", "shanhu_full2", "shanhu_h", "shanhu_k", "shanhu_l", "shanhu_n", "shanhu_p", "shanhu_s", "shanhu_u", "shanhu_w", "shanhu_y", "shayue_a", "shayue_full", "shayue_full2", "shayue_h", "shayue_k", "shayue_l", "shayue_n", "shayue_p", "shayue_s", "shayue_u", "shayue_w", "shayue_y", "shuangli_a", "shuangli_full", "shuangli_full2", "shuangli_h", "shuangli_k", "shuangli_l", "shuangli_n", "shuangli_p", "shuangli_s", "shuangli_u", "shuangli_w", "shuangli_y", "shudeng_a", "shudeng_full", "shudeng_full2", "shudeng_h", "shudeng_k", "shudeng_l", "shudeng_n", "shudeng_p", "shudeng_s", "shudeng_u", "shudeng_w", "shudeng_y", "suwan_a", "suwan_full", "suwan_full2", "suwan_h", "suwan_k", "suwan_l", "suwan_n", "suwan_p", "suwan_s", "suwan_u", "suwan_w", "suwan_y", "tuanzi_a", "tuanzi_full", "tuanzi_full2", "tuanzi_h", "tuanzi_k", "tuanzi_l", "tuanzi_n", "tuanzi_p", "tuanzi_s", "tuanzi_u", "tuanzi_w", "tuanzi_y", "tuling_a", "tuling_full", "tuling_full2", "tuling_h", "tuling_k", "tuling_l", "tuling_n", "tuling_p", "tuling_s", "tuling_u", "tuling_w", "tuling_y", "wenwan_a", "wenwan_full", "wenwan_full2", "wenwan_h", "wenwan_k", "wenwan_l", "wenwan_n", "wenwan_p", "wenwan_s", "wenwan_u", "wenwan_w", "wenwan_y", "xi_a", "xi_full", "xi_full2", "xi_h", "xi_k", "xi_l", "xi_n", "xi_p", "xi_s", "xi_u", "xi_w", "xi_y", "xiaofu_a", "xiaofu_full", "xiaofu_full2", "xiaofu_h", "xiaofu_k", "xiaofu_l", "xiaofu_n", "xiaofu_p", "xiaofu_s", "xiaofu_u", "xiaofu_w", "xiaofu_y", "xingyao_a", "xingyao_full", "xingyao_full2", "xingyao_h", "xingyao_k", "xingyao_l", "xingyao_n", "xingyao_p", "xingyao_s", "xingyao_u", "xingyao_w", "xingyao_y", "xueqi_a", "xueqi_full", "xueqi_full2", "xueqi_h", "xueqi_k", "xueqi_l", "xueqi_n", "xueqi_p", "xueqi_s", "xueqi_u", "xueqi_w", "xueqi_y", "xuetuan_a", "xuetuan_full", "xuetuan_full2", "xuetuan_h", "xuetuan_k", "xuetuan_l", "xuetuan_n", "xuetuan_p", "xuetuan_s", "xuetuan_u", "xuetuan_w", "xuetuan_y", "yanli_a", "yanli_full", "yanli_full2", "yanli_h", "yanli_k", "yanli_l", "yanli_n", "yanli_p", "yanli_s", "yanli_u", "yanli_w", "yanli_y", "yayu_a", "yayu_full", "yayu_full2", "yayu_h", "yayu_k", "yayu_l", "yayu_n", "yayu_p", "yayu_s", "yayu_u", "yayu_w", "yayu_y", "yelan_a", "yelan_full", "yelan_full2", "yelan_h", "yelan_k", "yelan_l", "yelan_n", "yelan_p", "yelan_s", "yelan_u", "yelan_w", "yelan_y", "yeqiang_a", "yeqiang_full", "yeqiang_full2", "yeqiang_h", "yeqiang_k", "yeqiang_l", "yeqiang_n", "yeqiang_p", "yeqiang_s", "yeqiang_u", "yeqiang_w", "yeqiang_y", "yingkui_a", "yingkui_full", "yingkui_full2", "yingkui_h", "yingkui_k", "yingkui_l", "yingkui_n", "yingkui_p", "yingkui_s", "yingkui_u", "yingkui_w", "yingkui_y", "yinling_a", "yinling_full", "yinling_full2", "yinling_h", "yinling_k", "yinling_l", "yinling_n", "yinling_p", "yinling_s", "yinling_u", "yinling_w", "yinling_y", "yinzhu_a", "yinzhu_full", "yinzhu_full2", "yinzhu_h", "yinzhu_k", "yinzhu_l", "yinzhu_n", "yinzhu_p", "yinzhu_s", "yinzhu_u", "yinzhu_w", "yinzhu_y", "yisha_a", "yisha_full", "yisha_full2", "yisha_h", "yisha_k", "yisha_l", "yisha_n", "yisha_p", "yisha_s", "yisha_u", "yisha_w", "yisha_y", "yongzhe_a", "yongzhe_full", "yongzhe_h", "yongzhe_n", "yongzhe_u", "youlan_a", "youlan_full", "youlan_full2", "youlan_h", "youlan_k", "youlan_l", "youlan_n", "youlan_p", "youlan_s", "youlan_u", "youlan_w", "youlan_y", "yuzao_a", "yuzao_full", "yuzao_full2", "yuzao_h", "yuzao_k", "yuzao_l", "yuzao_n", "yuzao_p", "yuzao_s", "yuzao_u", "yuzao_w", "yuzao_y", "zhuyan_a", "zhuyan_full", "zhuyan_full2", "zhuyan_h", "zhuyan_k", "zhuyan_l", "zhuyan_n", "zhuyan_p", "zhuyan_s", "zhuyan_u", "zhuyan_w", "zhuyan_y", "ziyuan_a", "ziyuan_full", "ziyuan_full2", "ziyuan_h", "ziyuan_k", "ziyuan_l", "ziyuan_n", "ziyuan_p", "ziyuan_s", "ziyuan_u", "ziyuan_w", "ziyuan_y", "zongguan_a", "zongguan_full", "zongguan_h", "zongguan_n", "zongguan_u"];const MODEL_BASE="models/";const MODEL_NAMES=["ailin", "anling", "baiyan", "baiyu", "biyi", "bobo", "bulin", "canglan", "cangyue", "chilin", "dainiang", "feiluo", "feiye", "fule", "heyu", "hongye", "huxian", "jiaoling", "jinling", "jiujiu", "kalin", "langya", "lanjing", "linglan", "lingshuang", "liuruyan", "lizi", "manao", "maoyou", "mengniang", "mingxian", "moqiang", "qingteng", "qiongyu", "rosalyn", "shanhu", "shayue", "shuangli", "shudeng", "suwan", "tuanzi", "tuling", "wenwan", "xi", "xiaofu", "xingyao", "xueqi", "xuetuan", "yanli", "yayu", "yelan", "yeqiang", "yingkui", "yinling", "yinzhu", "yisha", "yongzhe", "youlan", "yuzao", "zhuyan", "ziyuan", "zongguan"];
 /* TitleKit v1 — one start screen for every game in the Claude_space_0 hub.
    Canonical copy: shared/titlekit/  (README.md there documents the API; sync.py copies it into each <game>/src/vendor/).
 
@@ -1483,6 +1524,14 @@ const SKILLS = {
   serpent_coil: { n: '青蛇缠', kind: 'stun', m: 1.0, cd: 3, p: 0.6, d: '绕着对方一圈一圈地缠上去，伤害，60% 眩晕' },
   /* foes only */
   hero_slash: { n: '勇者之剑', kind: 'dmg', m: 1.8, cd: 2, d: '强力斩击' },
+  wolf_charge: { n: '狼骑冲锋', kind: 'stun', m: 1.6, cd: 3, p: 0.5, d: '骑狼直冲敌阵，强力伤害，50% 眩晕' },
+  talon_dive: { n: '鹰爪俯冲', kind: 'multi', m: 0.45, n2: 5, cd: 2, d: '从高空连续俯冲，随机攻击 5 次' },
+  sand_blade: { n: '沙暴弯刀', kind: 'dmg', m: 1.7, cd: 2, pen: 0.25, d: '卷着黄沙的一刀，无视 25% 防御' },
+  silk_web: { n: '银丝罗网', kind: 'stun', m: 0.9, cd: 3, p: 0.65, d: '撒出一张银网，伤害，65% 眩晕' },
+  heron_arrow: { n: '鹭羽穿云', kind: 'dmg', m: 2.2, cd: 3, pen: 0.3, d: '三百步外的一箭，无视 30% 防御' },
+  field_aid: { n: '战地包扎', kind: 'healall', m: 0.9, cd: 3, d: '手脚麻利地给全队包扎，全体回复' },
+  aegis_oath: { n: '圣盾誓言', kind: 'taunt', m: 0.5, cd: 3, d: '举盾立誓，嘲讽 2 回合，防御大增' },
+  velvet_decree: { n: '城主手令', kind: 'debuff', m: 1.1, cd: 3, st: ['expose', 2, 0.3], d: '一纸手令断了对方的补给，伤害并破甲 30%' },
   hero_burst: { n: '光明审判', kind: 'aoe', m: 1.5, cd: 4, charge: 1, d: '蓄力一回合后全体重击（防御可减半，打断需要伤害）' },
   boss_slam: { n: '震地', kind: 'aoe', m: 1.4, cd: 4, charge: 1, d: '蓄力一回合后全体重击' }
 };
@@ -1590,7 +1639,24 @@ const HEROES = {
   maoyou: { n: '绯绡', t: '猫又', e: 'dark', role: '吸血', st: [140, 23, 10, 15], sk: 'twin_tail', job: ['dilao', 0.4], style: '3d', exp: 5, route: { k: 'story' },
     bio: '活了两百年的猫又，两条尾巴，一双会勾人的眼睛。她在妖市开了家猫咖，来当铺是想“收购”总管。', like: '鲜鱼、晒太阳、看人手足无措' },
   biyi: { n: '碧漪', t: '青蛇舞姬', e: 'wood', role: '控制', st: [130, 19, 9, 14], sk: 'serpent_coil', job: ['dilao', 0.35], style: '3d', exp: 5, route: { k: 'story' },
-    bio: '西湖边修行了五百年的青蛇，化作人形在妖市跳舞。她的瞳孔是竖的，笑起来像在打量猎物——其实只是近视。', like: '雨天、雄黄酒以外的一切酒、缠着人说话' }
+    bio: '西湖边修行了五百年的青蛇，化作人形在妖市跳舞。她的瞳孔是竖的，笑起来像在打量猎物——其实只是近视。', like: '雨天、雄黄酒以外的一切酒、缠着人说话' },
+  /* round 18: enemy commanders — captured in 攻城掠营 (42_conq.js), then won over in the captive camp */
+  langya: { n: '狼牙', t: '狼骑营统领', e: 'wood', role: '重击', st: [175, 24, 13, 11], sk: 'wolf_charge', job: ['xunlian', 0.35], style: '3d', exp: 5, route: { k: 'conq', r: 'wolfcamp' },
+    bio: '草原狼骑营的女统领，左眉一道旧疤，说话只说半句。她的狼比她爱笑。', like: '烤肉、烈酒、不废话的人' },
+  qiongyu: { n: '琼羽', t: '鹰崖女王', e: 'wood', role: '连击', st: [125, 20, 8, 17], sk: 'talon_dive', job: ['denglong', 0.35], style: '3d', exp: 5, route: { k: 'conq', r: 'eagle' },
+    bio: '住在鹰崖顶上的鹰身女王，一双金褐色的大翅膀。自称天空的主人，最爱抢亮晶晶的东西。', like: '亮晶晶的东西、晒太阳、被人夸羽毛漂亮' },
+  shayue: { n: '沙月', t: '沙盗女头领', e: 'fire', role: '输出', st: [150, 25, 10, 14], sk: 'sand_blade', job: ['dangpu', 0.35], style: '3d', exp: 5, route: { k: 'conq', r: 'sandfort' },
+    bio: '沙海上最有名的女沙盗，只劫贪官和奸商，劫完还要留一张画着笑脸的字条。', like: '金币、骆驼、听人讲笑话' },
+  yinzhu: { n: '银蛛', t: '蛛丝洞女王', e: 'dark', role: '控制', st: [140, 19, 11, 13], sk: 'silk_web', job: ['mojing', 0.35], style: '3d', exp: 5, route: { k: 'conq', r: 'spider' },
+    bio: '在洞里织了三百年网的蛛女，背后伸着几条银色的蛛足。她说织网和织毛衣差不多，就是更费心。', like: '安静、织东西、有人陪她喝下午茶' },
+  mingxian: { n: '明弦', t: '白鹭城弓骑长', e: 'water', role: '狙击', st: [120, 24, 8, 15], sk: 'heron_arrow', job: ['hunhuo', 0.35], style: '3d', exp: 5, route: { k: 'conq', r: 'bailu' },
+    bio: '白鹭城外城的女弓骑长，三百步外能射落一片柳叶。弓弦从不离身，睡觉也挂在床头。', like: '清晨的城墙、好马、安静的人' },
+  heyu: { n: '鹤语', t: '随军女医官', e: 'water', role: '治疗', st: [130, 16, 10, 12], sk: 'field_aid', job: ['shitang', 0.35], style: '3d', exp: 5, route: { k: 'conq', r: 'medtent' },
+    bio: '跟着讨伐军走了七年的女医官。她给敌人也包扎，被骂过很多次，一次也没改。', like: '干净的绷带、热粥、睡一个整觉' },
+  lingshuang: { n: '凌霜', t: '圣堂骑士团长', e: 'light', role: '坦克', st: [200, 18, 16, 9], sk: 'aegis_oath', job: ['dilao', 0.35], style: '3d', exp: 5, route: { k: 'conq', r: 'chapel' },
+    bio: '圣堂骑士团史上最年轻的女团长，铠甲擦得能照人。她发誓要踏平魔王城——被你俘虏之前。', like: '规矩、晨祷、被人认真比试' },
+  zhuyan: { n: '朱颜', t: '白鹭城城主夫人', e: 'fire', role: '削弱', st: [140, 20, 10, 12], sk: 'velvet_decree', job: ['qindian', 0.35], style: '3d', exp: 5, route: { k: 'conq', r: 'manor' },
+    bio: '白鹭城城主的遗孀，独自撑着一座城。账算得比谁都精，笑起来却像春天的牡丹。', like: '好茶、听琴、被人当成对手认真对待' }
 };
 const HERO_ORDER = Object.keys(HEROES);
 
@@ -2340,6 +2406,7 @@ function newState() {
     pawn: { q: [], next: now() + 25000, served: 0, profit: 0, chain: {}, seen: {} },
     ps: { rep: 0, tk: [], shelf: [], tips: {}, n: 0, st: { flaw: 0, haggle: 0, redeem: 0, forfeit: 0, sold: 0, angry: 0 } }, /* round 17: pawnshop depth */
     reg: {}, patrol: null, raid: { next: 0, pending: null, won: 0, lost: 0 },
+    cq: { won: {}, cd: {}, tac: {} }, cap: [], lost: {}, /* round 18: conquest */
     dungeon: [], story: { step: 'n01a', line: 2, flags: {}, done: {}, choices: {} }, goal: null,
     stats: { battles: 0, wins: 0, caught: 0, customers: 0, soulEarned: 0 }, lantMade: 0, logs: [], offlineShown: 0
   };
@@ -2380,6 +2447,7 @@ function prodRate() {
     const f = S.fl[F.id]; if (!f.lv || !F.prod) continue;
     for (const k in F.prod) r[k] += F.prod[k] * Math.pow(f.lv, 1.18) * floorMul(F.id);
   }
+  r.soul *= 1 + maidBonus();
   return r;
 }
 function lanternEvery() { const f = S.fl.denglong; return f.lv ? BAL.lanternEvery / (Math.pow(f.lv, 0.6) * floorMul('denglong')) : Infinity; }
@@ -3351,12 +3419,13 @@ function liveCards() {
 }
 function renderHeroes() {
   const hk = { lv: id => -S.heroes[id].lv, bd: id => -(S.heroes[id].bond || 0), ch: id => now() >= (S.heroes[id].chat || 0) ? 0 : 1 }[heroSort];
-  const own = HERO_ORDER.filter(id => S.heroes[id]).sort((a, b) => hk ? hk(a) - hk(b) || HERO_ORDER.indexOf(a) - HERO_ORDER.indexOf(b) : 0), not = HERO_ORDER.filter(id => !S.heroes[id] && !S.dungeon.some(d => d.id === id));
+  const own = HERO_ORDER.filter(id => S.heroes[id]).sort((a, b) => hk ? hk(a) - hk(b) || HERO_ORDER.indexOf(a) - HERO_ORDER.indexOf(b) : 0), not = HERO_ORDER.filter(id => !S.heroes[id] && !S.dungeon.some(d => d.id === id) && !(S.cap || []).some(c => c.id === id) && !(S.lost || {})[id]);
   let h = '<div class="sec">出战队伍</div>' + partyHtml();
   if (S.dungeon.length) {
     h += '<div class="sec">⛓ 地牢</div><div class="opts">' + S.dungeon.map(d => { const rd = now() >= d.next;
       return '<div class="li"><img src="' + face(d.id, rd ? 'n' : 's') + '"><div class="grow"><b>' + HEROES[d.id].n + '</b> <span class="small dim">' + HEROES[d.id].t + '</span><div class="small">劝降 ' + d.p + ' / 3' + (rd ? '' : ' · ' + fmtDur((d.next - now()) / 1000) + '后可再去') + '</div></div><button class="btn ' + (rd ? 'pri' : 'no') + '" data-dg="' + d.id + '">去见她</button></div>'; }).join('') + '</div>';
   }
+  h += captivesHtml();
   h += '<div class="sec">伙伴 ' + own.length + ' / ' + HERO_ORDER.length + '<button class="btn sm" id="hSort" style="margin-left:auto">按' + HERO_SORT[heroSort] + ' ⇅</button></div><div class="grid" data-pg="heroes">' +
     own.map(id => '<div class="hcard" data-h="' + id + '"><img src="' + heroFull(id) + '"><span class="lv">Lv' + heroLv(id) + '</span>' + (inParty('h', id) ? '<span class="pt">出战</span>' : '') + (now() >= (S.heroes[id].chat || 0) ? '<span class="cm" title="可以聊天">💬</span>' : '') + (S.heroes[id].bond ? '<span class="hb">♥' + S.heroes[id].bond + '</span>' : '') + '<div class="nm">' + elTag(HEROES[id].e) + HEROES[id].n + '</div></div>').join('') +
     not.map(id => '<div class="hcard lock" data-lk="' + id + '"><img src="' + heroFull(id) + '"><div class="nm">？？？</div></div>').join('') + '</div>';
@@ -3368,8 +3437,8 @@ function renderHeroes() {
       if (st) st.ready.then(() => { const bd = S.heroes[id].bond || 0; st.actor.setEx(bd >= 6 ? pick(['w', 'l', 'p']) : bd >= 3 ? pick(['h', 'y']) : 'h'); st.play(pick(bd >= 6 ? ['sway', 'kiss', 'lookback', 'legs', 'hair', 'shh', 'pinup'] : bd >= 3 ? ['wave', 'lean', 'stretch', 'shy', 'heart'] : ['wave', 'stretch'])); }).catch(() => { }); };
     b.onmouseleave = () => { if (b._live) return; if (b._st) { b._st.destroy(); b._st = null; } const x = b.querySelector('.y3box.hov'); if (x) x.remove(); }; });
   $('#hSort').onclick = () => { const k = Object.keys(HERO_SORT); heroSort = k[(k.indexOf(heroSort) + 1) % k.length]; sfx('tap'); renderHeroes(); };
-  $$('[data-lk]').forEach(b => b.onclick = () => { const r = HEROES[b.dataset.lk].route; toast({ pawn: '也许哪天她会来当铺', boss: '听说她在「' + (RG[r.r] || {}).n + '」', raid: '也许会跟着勇者来', story: '主线推进后会遇见', start: '' }[r.k] || '还没遇见'); });
-  $$('[data-dg]').forEach(b => b.onclick = () => visitDungeon(b.dataset.dg));
+  $$('[data-lk]').forEach(b => b.onclick = () => { const r = HEROES[b.dataset.lk].route; if (r.k === 'conq') return toast('她是「' + SITE[r.r].n + '」的守将，攻下那里就能抓住她'); toast({ pawn: '也许哪天她会来当铺', boss: '听说她在「' + (RG[r.r] || {}).n + '」', raid: '也许会跟着勇者来', story: '主线推进后会遇见', start: '' }[r.k] || '还没遇见'); });
+  $$('[data-dg]').forEach(b => b.onclick = () => visitDungeon(b.dataset.dg)); bindCaptives();
   fitGrid();
 }
 const CHAT = {
@@ -3452,15 +3521,17 @@ function renderExpe() {
   let h = '';
   if (S.raid.pending) h += '<div class="card row" style="border-color:#a8462a;background:#2a1210"><div class="grow"><b class="redc">⚔ 勇者小队在城门外</b><div class="small dim">他们不走，城里各层产出 -25%。</div></div><button class="btn red" id="eRaid">迎战</button></div>';
   else if (S.story.flags.raidsOn) h += '<div class="small dim" style="margin:2px 4px 6px">下一支勇者小队大约 ' + fmtDur((S.raid.next - now()) / 1000) + '后到 · 守城战绩 ' + S.raid.won + ' 胜 ' + S.raid.lost + ' 负</div>';
+  h += conqHtml();
+  h += '<div class="sec">出征队伍</div>' + partyHtml();
   h += '<div class="sec">巡猎（挂机）</div>' + patrolHtml();
-  h += '<div class="sec">出征</div>' + partyHtml();
+  h += '<div class="sec">野外狩猎 <span class="small dim" style="font-weight:normal">回合制战斗，收服魔物</span></div>';
   h += '<div class="regions" style="margin-top:8px">' + REGIONS.map(r => {
     const op = regOpen(r), c = regClear(r.id);
     return '<div class="region ' + (op ? '' : 'lock') + '" data-r="' + r.id + '" style="background:linear-gradient(120deg,' + r.bg[1] + ',' + r.bg[0] + ')"><div class="rn serif">' + r.n + '</div>' +
       '<div class="small dim">' + (op ? r.desc : (r.id === 'rift2' ? '主线推进后开启' : '第 ' + r.ch + ' 章开启')) + '</div><div class="small" style="margin-top:4px">' + (op ? '推荐等级 ' + r.lv + '+ · 进度 ' + c + ' / ' + r.stages + (c >= r.stages ? ' <span class="gold">已通关</span>' : '') : '') + '</div>' +
       '<div class="pets">' + r.foes.slice(0, 4).map(s => '<img src="' + petImg(s, 0) + '">').join('') + '</div></div>';
   }).join('') + '</div>';
-  $('#main').innerHTML = h; bindParty();
+  $('#main').innerHTML = h; bindParty(); bindConq();
   if ($('#eRaid')) $('#eRaid').onclick = () => raidSheet();
   $$('[data-r]').forEach(b => b.onclick = () => { const r = RG[b.dataset.r]; if (!regOpen(r)) return toast(r.id === 'rift2' ? '主线推进后开启' : '第 ' + r.ch + ' 章开启'); sfx('tap'); regionSheet(r.id); });
   bindPatrol();
@@ -4025,6 +4096,432 @@ function fx(u, kind, el, big) {
   p.appendChild(f); setTimeout(() => f.remove(), 700);
 }
 function winPose() { if (!B || !B.st) return; for (const [i, S0] of Object.entries(B.st)) { const u = B.u[i]; if (u && u.side === 'a' && u.hp > 0 && S0.stage && S0.stage.actor) { S0.stage.actor.setFace('front'); S0.stage.actor.setEx('h'); S0.stage.play(Y3.pickMove ? Y3.pickMove('win', u.id) : 'win'); } } }
+
+/* ===================== round 18: 攻城掠营 — raid cities and monster camps, place companions on three defence lines,
+   play tactic cards, capture the enemy commander. Losing can cost a companion (captured, rescue her at the same site). ===================== */
+const SITES = [
+  { id: 'wolfcamp', n: '狼骑营地', ch: 2, lv: 4, cap: 'langya', icon: '🐺', bg: ['#1a2214', '#3a4a22'], kind: '营地',
+    f: [['pet:dog', '骨犬哨队', 'dark'], ['raid:adv_ranger', '狼骑游哨', 'wood'], ['raid:adv_sword', '狼骑副将', 'none']], l: ['外围栅栏', '狼圈'],
+    desc: '草原上的狼骑营，最近总来抢魔王城的商队。', say: '魔王城的人？正好，狼饿了。' },
+  { id: 'eagle', n: '鹰崖', ch: 2, lv: 7, cap: 'qiongyu', icon: '🦅', bg: ['#22201a', '#5a4a2a'], kind: '营地',
+    f: [['pet:bird', '骨雀群', 'wood'], ['pet:bat', '崖洞夜蝠', 'dark'], ['raid:adv_ranger', '鹰巢守卫', 'wood']], l: ['山道', '鹰巢'],
+    desc: '悬崖顶上的鹰身人巢穴，抢走了当铺三箱亮晶晶的当品。', say: '亮晶晶的都是我的！你也挺亮的，一起带走！' },
+  { id: 'sandfort', n: '沙盗寨', ch: 3, lv: 11, cap: 'shayue', icon: '🏜', bg: ['#2a2010', '#6a4a1a'], kind: '营地',
+    f: [['raid:adv_sword', '沙盗刀手', 'none'], ['raid:adv_mage', '沙巫', 'fire'], ['raid:adv_ranger', '沙盗二当家', 'wood']], l: ['寨门', '骆驼棚'],
+    desc: '沙海边的土寨子。听说寨主劫完人还要留一张笑脸字条。', say: '哟，来了个大买卖。留下买路钱，人可以走——人不走也行。' },
+  { id: 'spider', n: '蛛丝洞', ch: 3, lv: 14, cap: 'yinzhu', icon: '🕸', bg: ['#16121e', '#2e2440'], kind: '魔窟',
+    f: [['pet:imp', '洞口小恶魔', 'dark'], ['pet:wisp', '网中鬼火', 'fire'], ['pet:jelly', '洞底灯水母', 'water']], l: ['洞口', '织网厅'],
+    desc: '城北山里的老洞，洞口挂满银丝。进去的人都说里面的主人很客气。', say: '有客人呀。请坐，网上就行。'},
+  { id: 'bailu', n: '白鹭城·外城', ch: 4, lv: 18, cap: 'mingxian', icon: '🏯', bg: ['#141c26', '#2a3e56'], kind: '城池',
+    f: [['raid:adv_sword', '城门卫兵', 'none'], ['raid:adv_ranger', '城墙弓手', 'wood'], ['raid:baiyan', '外城书记官', 'none']], l: ['护城河', '箭楼'],
+    desc: '人类的边城，外城的弓骑队一直盯着魔王城的方向。', say: '再近一步，箭就不长眼了。' },
+  { id: 'medtent', n: '前线医帐', ch: 4, lv: 21, cap: 'heyu', icon: '⛺', bg: ['#1a1e1a', '#3a4a3a'], kind: '营地',
+    f: [['raid:adv_sword', '帐外卫兵', 'none'], ['raid:adv_mage', '随军法师', 'fire'], ['raid:yongzhe', '护送骑士', 'light']], l: ['营门', '药帐'],
+    desc: '讨伐军的后方医帐。拿下它，前线的勇者就得自己包扎了。', say: '这里只有伤员。要打，先等我把这条绷带缠完。' },
+  { id: 'chapel', n: '圣堂驻地', ch: 5, lv: 27, cap: 'lingshuang', icon: '⛪', bg: ['#22201a', '#5a5030'], kind: '城池',
+    f: [['raid:adv_sword', '见习骑士', 'none'], ['raid:baiyan', '圣堂执事', 'light'], ['raid:yongzhe', '圣堂骑士', 'light']], l: ['圣堂广场', '钟楼'],
+    desc: '圣堂骑士团的前哨。团长发过誓：要踏平魔王城。', say: '魔物，跪下。我会给你一个体面的结局。' },
+  { id: 'manor', n: '白鹭城·城主府', ch: 5, lv: 31, cap: 'zhuyan', icon: '🏛', bg: ['#26141a', '#5a2a3a'], kind: '城池',
+    f: [['raid:adv_ranger', '府兵', 'wood'], ['raid:adv_mage', '府中术士', 'fire'], ['raid:yongzhe', '城主府侍卫长', 'light']], l: ['内城门', '花厅'],
+    desc: '白鹭城的心脏。城主过世以后，一直是城主夫人在撑着。', say: '总管大人亲自登门，妾身有失远迎。……来人，关门。' }
+];
+const SITE = Object.fromEntries(SITES.map(s => [s.id, s]));
+/* tactic cards: collected from raids (first conquest of a site always gives one); duplicates level a card up (+6% each) */
+const TAC = {
+  fire: { n: '火攻', i: '🔥', d: '己方 ×1.5（对木、无属性），其他 ×1.15' },
+  night: { n: '夜袭', i: '🌙', d: '敌方 ×0.8' },
+  drum: { n: '战鼓', i: '🥁', d: '己方 ×1.25' },
+  ram: { n: '攻城锤', i: '🪵', d: '前两道防线 己方 ×1.45；帅帐无效' },
+  holy: { n: '圣水', i: '💧', d: '对暗属性 己方 ×1.6，其他 ×1.1' },
+  smoke: { n: '迷烟', i: '🌫', d: '敌方 ×0.7，己方 ×0.9' },
+  charm: { n: '魅惑', i: '💋', d: '35% 让守军倒戈（这一线直接赢）' },
+  vow: { n: '誓约', i: '💍', d: '己方 +6%×这一线伙伴的平均羁绊（最多 +60%）' },
+  ambush: { n: '伏兵', i: '🏹', d: '这一线输了就再拼一次，己方 ×1.2' },
+  beast: { n: '兽群', i: '🐾', d: '后援魔物的战力全部加到这一线' }
+};
+const TAC_START = ['fire', 'night', 'drum', 'ram'];
+function cqInit() {
+  S.cq = S.cq || { won: {}, cd: {}, tac: {} }; S.cap = S.cap || []; S.lost = S.lost || {};
+  for (const k of TAC_START) if (!S.cq.tac[k]) S.cq.tac[k] = 1;
+}
+const refPow = L => 106 * (1 + 0.11 * (L - 1));
+const siteLv = s => s.lv + Math.min(12, 2 * (S.cq.won[s.id] || 0));
+const capFree = id => !S.heroes[id] && !S.cap.some(c => c.id === id) && !S.lost[id] && !S.dungeon.some(d => d.id === id);
+const siteOpen = s => S.ch >= s.ch;
+const lostAt = sid => Object.keys(S.lost).filter(id => S.lost[id].site === sid);
+function unitArt(k, seed) {
+  const [t, x] = k.split(':');
+  if (t === 'pet') return petImg(x, 1);
+  if (t === 'raid') { const R = RAIDERS.find(r => r.id === x); if (R.art === 'adv') { let h = 0; for (const ch of k + (seed || '')) h = (h * 31 + ch.charCodeAt(0)) % 9973; return ART('adv' + h % 24); } return face(R.art.replace(/_n$/, ''), 'a'); }
+  return face(x, 'a');
+}
+function siteLines(s) {
+  const L = siteLv(s), P = refPow(L), capOk = capFree(s.cap);
+  return [
+    { n: s.l[0], foe: s.f[0][1], art: unitArt(s.f[0][0], s.id), e: s.f[0][2], pow: P * 1.25 },
+    { n: s.l[1], foe: s.f[1][1], art: unitArt(s.f[1][0], s.id + 1), e: s.f[1][2], pow: P * 1.5 },
+    capOk ? { n: '帅帐', foe: HEROES[s.cap].n, art: face(s.cap, 'a'), e: HEROES[s.cap].e, pow: P * 1.9, cap: s.cap }
+      : { n: '帅帐', foe: s.f[2][1], art: unitArt(s.f[2][0], s.id + 2), e: s.f[2][2], pow: P * 1.7 }
+  ];
+}
+/* our side: party members who are home (captured companions are not in S.heroes) */
+function heroPow(id) { const s = heroStats(id); return (s.hp / 4 + s.atk * 2 + s.def * 1.5 + s.spd) * (1 + 0.02 * (S.heroes[id].bond || 0)); }
+function cqMembers() {
+  return S.party.map(m => {
+    if (m.k === 'h') return S.heroes[m.id] ? { k: 'h', id: m.id, n: HEROES[m.id].n, img: face(m.id), e: HEROES[m.id].e, pow: heroPow(m.id), bond: S.heroes[m.id].bond || 0 } : null;
+    const p = S.pets.find(x => x.uid === m.id); return p ? { k: 'p', id: p.uid, n: petName(p), img: petImg(p.sp, p.evo), e: SPECIES[p.sp].e, pow: petPower(p), bond: 0 } : null;
+  }).filter(Boolean);
+}
+const supPow = () => (S.support || []).map(u => S.pets.find(p => p.uid === u)).filter(Boolean).reduce((a, p) => a + petPower(p), 0);
+const tacLv = k => S.cq.tac[k] || 0;
+function linePow(A, i) {
+  const ln = A.lines[i], card = ln.c, foe = A.def[i];
+  if (!ln.m.length) return { us: 0, them: foe.pow, note: '' };
+  let us = ln.m.reduce((a, m) => a + m.pow * elemMul(m.e, foe.e), 0) * (1 + 0.05 * (S.support || []).length), them = foe.pow, note = '';
+  const lvB = card ? 1 + 0.06 * (tacLv(card) - 1) : 1;
+  if (card === 'fire') us *= (foe.e === 'wood' || foe.e === 'none' ? 1.5 : 1.15) * lvB;
+  if (card === 'night') them *= 0.8 / lvB;
+  if (card === 'drum') us *= 1.25 * lvB;
+  if (card === 'ram' && !foe.cap && i < 2) us *= 1.45 * lvB;
+  if (card === 'holy') us *= (foe.e === 'dark' ? 1.6 : 1.1) * lvB;
+  if (card === 'smoke') { them *= 0.7 / lvB; us *= 0.9; }
+  if (card === 'vow') us *= 1 + Math.min(0.6, 0.06 * ln.m.reduce((a, m) => a + m.bond, 0) / ln.m.length) * lvB;
+  if (card === 'beast') us += supPow() * lvB;
+  return { us, them, note };
+}
+/* ---------- the expedition tab block ---------- */
+function conqHtml() {
+  cqInit();
+  if (S.ch < 2) return '<div class="sec">攻城掠营</div><div class="card small dim">第 2 章开启：带着伙伴去攻打城池和魔物营地，抓回敌方女将。</div>';
+  const lost = Object.keys(S.lost);
+  let h = '<div class="sec">攻城掠营 <button class="btn sm" id="cqTac" style="margin-left:auto">🃏 战术卡 ' + Object.keys(S.cq.tac).length + ' / ' + Object.keys(TAC).length + '</button></div>';
+  if (lost.length) h += '<div class="card row" style="border-color:#a8462a;background:#2a1210"><div class="grow"><b class="redc">⛓ ' + lost.map(id => HEROES[id].n).join('、') + ' 被敌人抓走了</b><div class="small dim">去「' + lost.map(id => SITE[S.lost[id].site].n).join('、') + '」打赢一仗就能把她救回来。</div></div></div>';
+  h += '<div class="cqsites">' + SITES.map(s => {
+    const op = siteOpen(s), w = S.cq.won[s.id] || 0, cd = (S.cq.cd[s.id] || 0) - now(), cap = HEROES[s.cap], lost = lostAt(s.id);
+    const st = !op ? '第 ' + s.ch + ' 章开启' : lost.length ? '<b class="redc">营救 ' + lost.map(id => HEROES[id].n).join('、') + '</b>' : capFree(s.cap) ? (w ? '守将逃过一次，还在里面' : '守将：<b>' + cap.n + '</b>') : '<span class="gold">已占领</span> · 可以再去掠夺';
+    return '<button class="cqsite ' + (op ? '' : 'lock ') + (lost.length ? 'resc' : '') + '" data-cq="' + s.id + '" style="background:linear-gradient(120deg,' + s.bg[1] + ',' + s.bg[0] + ')">' +
+      '<img class="cqcap" src="' + (op ? face(s.cap, capFree(s.cap) ? 'a' : 'h') : heroPlaceholder(s.cap)) + '"><span class="cqi">' + s.icon + '</span><b>' + s.n + '</b><small class="dim">' + s.kind + ' · Lv' + siteLv(s) + '</small><small>' + st + '</small>' +
+      (op && cd > 0 && !lost.length ? '<small class="dim">' + fmtDur(cd / 1000) + '后可再去</small>' : '') + '</button>';
+  }).join('') + '</div>';
+  return h;
+}
+function bindConq() {
+  if ($('#cqTac')) $('#cqTac').onclick = tacSheet;
+  $$('[data-cq]').forEach(b => b.onclick = () => { const s = SITE[b.dataset.cq]; if (!siteOpen(s)) return toast('第 ' + s.ch + ' 章开启'); sfx('tap'); siteSheet(s.id); });
+}
+function tacSheet() {
+  sheet(H('战术卡', '🃏') + '<p class="small dim">每次攻城随机抽 ' + handSize() + ' 张，每道防线能放一张。攻下新据点必得一张新卡；掠夺时也可能捡到，重复的卡会升级（每级 +6%）。</p><div class="opts">' +
+    Object.keys(TAC).map(k => { const T = TAC[k], lv = tacLv(k); return '<div class="li ' + (lv ? '' : 'lock') + '"><span class="tci">' + (lv ? T.i : '❔') + '</span><div class="grow"><b>' + (lv ? T.n + ' <span class="small gold">Lv' + lv + '</span>' : '？？？') + '</b><div class="small dim">' + (lv ? T.d : '还没得到') + '</div></div></div>'; }).join('') + '</div>');
+}
+const handSize = () => 3 + (Object.keys(S.cq.tac).length >= 6 ? 1 : 0);
+function siteSheet(sid) {
+  const s = SITE[sid], L = siteLines(s), cd = (S.cq.cd[sid] || 0) - now(), lost = lostAt(sid), first = !S.cq.won[sid];
+  sheet(H(s.n, s.icon) + '<p class="small dim">' + s.desc + '</p>' +
+    '<div class="cqdef">' + L.map(l => '<div><img src="' + l.art + '"><b>' + l.n + '</b><small>' + l.foe + ' ' + elTag(l.e) + '</small><small class="dim">战力 ' + Math.round(l.pow) + '</small></div>').join('') + '</div>' +
+    '<p class="small">' + (lost.length ? '⛓ <b>' + lost.map(id => HEROES[id].n).join('、') + '</b> 被关在这里。赢下三道防线中的两道就能把她救回来。' : L[2].cap ? '赢下两道防线就算攻下据点；<b>帅帐那一线赢了</b>才能抓住 <b>' + HEROES[s.cap].n + '</b>。' : '这里已经是你的地盘了。再来掠夺能拿魂火、魔晶，有机会捡到战术卡和魔物蛋。') + '</p>' +
+    '<p class="small dim">输了（三线输两线）：损失一点魂火，出战的伙伴有一半几率被抓走一位，之后可以来营救。</p>' +
+    '<div class="opts">' + (cd > 0 && !lost.length ? '<button class="btn no w">' + fmtDur(cd / 1000) + '后可以再来</button>' : '<button class="btn red w" id="cqGo">⚔ ' + (lost.length ? '营救' : first ? '进攻' : capFree(s.cap) ? '再攻一次' : '掠夺') + '</button>') + '</div>');
+  if ($('#cqGo')) $('#cqGo').onclick = () => { if (!cqMembers().length) return toast('出战队伍是空的'); closeSheet(); assault(sid); };
+}
+/* ---------- the assault screen ---------- */
+let CQ = null;
+function assault(sid) {
+  cqInit();
+  const s = SITE[sid], own = Object.keys(S.cq.tac), hand = [];
+  const pool = own.slice(); while (hand.length < handSize() && pool.length) hand.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  CQ = { s, def: siteLines(s), lines: [0, 1, 2].map(() => ({ m: [], c: null })), mem: cqMembers(), hand, sel: 0, pickCard: null };
+  autoPlace(); const d = document.createElement('div'); d.id = 'cq'; document.body.appendChild(d); music('battle'); cqDraw();
+  return new Promise(res => { CQ.done = res; });
+}
+function placed(m) { return CQ.lines.findIndex(l => l.m.includes(m)); }
+function autoPlace() {
+  CQ.lines.forEach(l => { l.m = []; l.c = null; });
+  const ms = CQ.mem.slice().sort((a, b) => b.pow - a.pow);
+  /* greedy: each member goes where it helps most toward closing the gap, captain line first priority */
+  for (const m of ms) {
+    let best = -1, bv = -1e9;
+    CQ.lines.forEach((l, i) => { if (l.m.length >= 2) return; const need = CQ.def[i].pow - l.m.reduce((a, x) => a + x.pow * elemMul(x.e, CQ.def[i].e), 0);
+      const v = Math.min(need, m.pow * elemMul(m.e, CQ.def[i].e)) + (i === 2 ? 15 : 0) - (need <= 0 ? 999 : 0); if (v > bv) { bv = v; best = i; } });
+    if (best >= 0) CQ.lines[best].m.push(m);
+  }
+  const hand = CQ.hand.slice();
+  CQ.lines.forEach((l, i) => { if (!hand.length) return; let bi = 0, bv = 0;
+    hand.forEach((k, j) => { l.c = k; const p = linePow(CQ, i); const v = p.us / p.them; if (v > bv) { bv = v; bi = j; } l.c = null; });
+    l.c = hand.splice(bi, 1)[0]; });
+}
+function cqDraw() {
+  const A = CQ, d = $('#cq'); if (!d) return;
+  const usedCards = A.lines.map(l => l.c).filter(Boolean);
+  d.innerHTML = '<div class="cqtop"><b>' + A.s.icon + ' ' + A.s.n + '</b><span class="small dim">Lv' + siteLv(A.s) + ' · 三线赢两线就算胜利</span><button class="btn sm" id="cqX">撤退</button></div>' +
+    '<div class="cqlines">' + A.lines.map((l, i) => { const f = A.def[i], p = linePow(A, i), r = p.us / p.them;
+      return '<div class="cqln ' + (A.sel === i ? 'sel' : '') + '" data-ln="' + i + '"><div class="cqfoe"><img src="' + f.art + '"><b>' + f.n + '</b><small>' + f.foe + ' ' + elTag(f.e) + '</small></div>' +
+        '<div class="cqmid"><div class="cqbar"><i style="width:' + Math.min(100, Math.round(r / 2 * 100)) + '%;background:' + (r >= 1.15 ? '#5fd38a' : r >= 0.95 ? '#f2c45a' : '#e0605a') + '"></i><u></u></div><small>' + Math.round(p.us) + ' : ' + Math.round(p.them) + (r >= 1.15 ? ' 稳' : r >= 0.95 ? ' 五五开' : ' 劣势') + '</small>' +
+        '<button class="cqcard ' + (l.c ? 'on' : '') + '" data-lc="' + i + '">' + (l.c ? TAC[l.c].i + ' ' + TAC[l.c].n : '＋ 战术卡') + '</button></div>' +
+        '<div class="cqus">' + [0, 1].map(j => { const m = l.m[j]; return m ? '<button class="cqm" data-rm="' + i + '_' + j + '"><img src="' + m.img + '"><small>' + m.n + '</small></button>' : '<span class="cqm empty">空</span>'; }).join('') + '</div></div>'; }).join('') + '</div>' +
+    '<div class="cqpool"><div class="small dim">' + (A.pickCard ? '选一道防线放「' + TAC[A.pickCard].n + '」' : '点一道防线选中它，再点下面的伙伴放上去（每线最多 2 位）') + '</div><div class="cqrow">' + A.mem.map((m, i) => { const pl = placed(m);
+      return '<button class="cqm ' + (pl >= 0 ? 'used' : '') + '" data-mm="' + i + '"><img src="' + m.img + '"><small>' + m.n + '</small><em>' + Math.round(m.pow) + ' ' + elTag(m.e) + '</em>' + (pl >= 0 ? '<i>' + '①②③'[pl] + '</i>' : '') + '</button>'; }).join('') + '</div>' +
+    '<div class="cqrow">' + A.hand.map(k => '<button class="cqtc ' + (usedCards.includes(k) ? 'used ' : '') + (A.pickCard === k ? 'sel' : '') + '" data-tc="' + k + '"><b>' + TAC[k].i + ' ' + TAC[k].n + (tacLv(k) > 1 ? '<sup>' + tacLv(k) + '</sup>' : '') + '</b><small>' + TAC[k].d + '</small></button>').join('') + '</div>' +
+    '<div class="row"><button class="btn grow" id="cqAuto">⚡ 自动布阵</button><button class="btn red grow" id="cqFight">⚔ 进攻</button></div></div>';
+  $('#cqX').onclick = () => cqEnd(null);
+  $$('[data-ln]', d).forEach(b => b.onclick = e => { if (e.target.closest('[data-rm],[data-lc]')) return; const i = +b.dataset.ln;
+    if (A.pickCard) { A.lines.forEach(l => { if (l.c === A.pickCard) l.c = null; }); A.lines[i].c = A.pickCard; A.pickCard = null; } A.sel = i; sfx('tap'); cqDraw(); });
+  $$('[data-rm]', d).forEach(b => b.onclick = () => { const [i, j] = b.dataset.rm.split('_').map(Number); A.lines[i].m.splice(j, 1); sfx('tap'); cqDraw(); });
+  $$('[data-lc]', d).forEach(b => b.onclick = () => { const i = +b.dataset.lc; if (A.lines[i].c) A.lines[i].c = null; else if (A.pickCard) { A.lines[i].c = A.pickCard; A.pickCard = null; } else { A.sel = i; return toast('点下面一张战术卡'); } sfx('tap'); cqDraw(); });
+  $$('[data-mm]', d).forEach(b => b.onclick = () => { const m = A.mem[+b.dataset.mm], pl = placed(m);
+    if (pl >= 0) { A.lines[pl].m = A.lines[pl].m.filter(x => x !== m); if (pl === A.sel) { sfx('tap'); return cqDraw(); } }
+    const L = A.lines[A.sel]; if (L.m.length >= 2) { const nx = A.lines.findIndex(l => l.m.length < 2); if (nx < 0) return toast('三道防线都站满了'); A.sel = nx; }
+    A.lines[A.sel].m.push(m); if (A.lines[A.sel].m.length >= 2) { const nx = A.lines.findIndex(l => l.m.length < 1); if (nx >= 0) A.sel = nx; } sfx('tap'); cqDraw(); });
+  $$('[data-tc]', d).forEach(b => b.onclick = () => { const k = b.dataset.tc; const at = A.lines.findIndex(l => l.c === k);
+    if (at >= 0) { A.lines[at].c = null; A.pickCard = null; } else if (A.sel != null && !A.lines[A.sel].c) { A.lines[A.sel].c = k; A.pickCard = null; } else A.pickCard = A.pickCard === k ? null : k; sfx('tap'); cqDraw(); });
+  $('#cqAuto').onclick = () => { autoPlace(); sfx('tap'); cqDraw(); };
+  $('#cqFight').onclick = () => { if (A.lines.every(l => !l.m.length)) return toast('至少放一位上去'); cqResolve(); };
+}
+async function cqResolve() {
+  const A = CQ, d = $('#cq'); $$('button', d).forEach(b => b.disabled = true); const res = [];
+  for (let i = 0; i < 3; i++) {
+    const ln = A.lines[i], f = A.def[i]; let p = linePow(A, i), us = p.us * rnd(0.88, 1.12), them = p.them * rnd(0.9, 1.1), note = '';
+    if (ln.c === 'charm' && ln.m.length && Math.random() < 0.35 + 0.03 * (tacLv('charm') - 1)) { us = Math.max(us, them * 1.01); note = '💋 守军倒戈！'; }
+    let win = us >= them;
+    if (!win && ln.c === 'ambush' && ln.m.length) { us *= 1.2 * (1 + 0.06 * (tacLv('ambush') - 1)); win = us >= them; note = '🏹 伏兵杀出！' + (win ? '' : '可惜还是差一点'); }
+    res.push({ win, us, them, cap: f.cap });
+    const el = $$('.cqln', d)[i]; el.classList.add('fight'); el.scrollIntoView({ block: 'nearest' });
+    const bar = el.querySelector('.cqbar i'); bar.style.transition = 'width .9s'; bar.style.width = '0%'; await sleep(60); bar.style.width = Math.min(100, Math.round(us / them / 2 * 100)) + '%';
+    sfx(ln.m.length ? 'hit' : 'tap'); await sleep(950); sfx(win ? 'crit' : 'grumble');
+    el.classList.add(win ? 'won' : 'lost'); el.insertAdjacentHTML('beforeend', '<div class="cqstamp ' + (win ? 'w' : 'l') + '">' + (win ? '胜' : '败') + '</div>' + (note ? '<div class="cqnote">' + note + '</div>' : ''));
+    await sleep(650);
+  }
+  await sleep(400); cqOutcome(res);
+}
+function cqEnd(r) { const d = $('#cq'); if (d) d.remove(); music(B ? 'battle' : 'castle'); const f = CQ && CQ.done; CQ = null; f && f(r); }
+async function cqOutcome(res) {
+  const A = CQ, s = A.s, wins = res.filter(r => r.win).length, win = wins >= 2, L = siteLv(s);
+  S.stats.battles++; if (win) S.stats.wins++;
+  cqEnd({ win });
+  const lines = [];
+  if (win) {
+    const first = !S.cq.won[s.id];
+    S.cq.won[s.id] = (S.cq.won[s.id] || 0) + 1; S.cq.cd[s.id] = now() + 15 * 60e3;
+    const soul = Math.round(L * 9 * 3 * 3 * (1 + 0.6 * (S.ch - 1)) * (first ? 2 : 1)), gem = first ? 8 : ri(1, 3);
+    addRes('soul', soul); addRes('gem', gem); lines.push('🔥 +' + fmt(soul) + ' · 💎 +' + gem);
+    const xp = Math.round(L * 7 * 3); const ups = [];
+    for (const l of A.lines) for (const m of l.m) { const o = m.k === 'h' ? S.heroes[m.id] : S.pets.find(p => p.uid === m.id); if (o && giveXp(o, xp)) ups.push(m.n); }
+    lines.push('出阵的伙伴经验 +' + xp + (ups.length ? ' · ⬆ ' + ups.join('、') : ''));
+    const notOwn = Object.keys(TAC).filter(k => !S.cq.tac[k]);
+    if (first && notOwn.length) { const k = pick(notOwn); S.cq.tac[k] = 1; lines.push('🃏 新战术卡「' + TAC[k].n + '」'); }
+    else if (Math.random() < 0.35) { const k = notOwn.length && Math.random() < 0.5 ? pick(notOwn) : pick(Object.keys(S.cq.tac)); S.cq.tac[k] = (S.cq.tac[k] || 0) + 1; lines.push('🃏 战术卡「' + TAC[k].n + '」' + (S.cq.tac[k] > 1 ? ' 升到 Lv' + S.cq.tac[k] : '')); }
+    if (!first && Math.random() < 0.4) { const sp = randomSpecies(), p = addPet(sp, Math.max(1, L - 2)); if (p) { S.story.flags['dex_' + sp] = 1; lines.push('🥚 捡到一只「' + SPECIES[sp].n + '」'); } }
+    const freed = lostAt(s.id); for (const id of freed) { S.heroes[id] = S.lost[id].h; S.heroes[id].bond = Math.min(10, (S.heroes[id].bond || 0) + 1); delete S.lost[id]; lines.push('💗 救回了 ' + HEROES[id].n + '（羁绊 +1）'); }
+    sfx('fanfare'); save();
+    sheet(H(first ? '攻下了' + s.n : '凯旋', '🏴') + '<p>三道防线赢了 <b>' + wins + '</b> 道。</p>' + lines.map(x => '<p>' + x + '</p>').join('') + '<div class="opts"><button class="btn pri w x">好</button></div>');
+    await new Promise(r => { sheetOnClose = r; });
+    for (const id of freed) await rescueScene(id);
+    if (res[2].win && res[2].cap && capFree(res[2].cap)) await captureCaptain(res[2].cap);
+    else if (res[2].cap && !res[2].win) toast('🏃 ' + HEROES[s.cap].n + ' 趁乱逃回了帅帐深处。下次帅帐那一线要赢。');
+  } else {
+    const l = Math.round(S.res.soul * 0.05); S.res.soul -= l; S.cq.cd[s.id] = now() + 5 * 60e3;
+    let taken = null;
+    const cand = []; A.lines.forEach((ln, i) => { if (!res[i].win) for (const m of ln.m) if (m.k === 'h') cand.push(m.id); });
+    if (cand.length && Object.keys(S.heroes).length > 2 && Math.random() < 0.5) {
+      taken = pick(cand); S.lost[taken] = { h: S.heroes[taken], site: s.id, at: now() }; delete S.heroes[taken];
+      S.party = S.party.filter(m => !(m.k === 'h' && m.id === taken)); for (const f in S.fl) if (S.fl[f].staff === taken) S.fl[f].staff = null;
+      if (!S.party.length) recommendParty();
+    }
+    sfx('grumble'); save();
+    sheet(H('攻城失败', '💥') + '<p>三道防线只赢了 <b>' + wins + '</b> 道，队伍撤了回来。</p><p>🔥 -' + fmt(l) + '</p>' +
+      (taken ? '<div class="card row" style="border-color:#a8462a"><img src="' + face(taken, 's') + '" style="width:56px;height:56px;border-radius:10px;object-fit:cover;object-position:top"><div class="grow"><b class="redc">' + HEROES[taken].n + ' 被抓走了</b><div class="small dim">她被关在「' + s.n + '」。练强一点再来，赢了就能救她回来。</div></div></div>' : '<p class="small dim">好在大家都平安回来了。</p>') +
+      '<p class="small dim">提示：把克制守军属性的伙伴放上去，战术卡放在差一点的那一线。</p><div class="opts"><button class="btn w x">知道了</button></div>');
+    await new Promise(r => { sheetOnClose = r; });
+    if (taken) await lostScene(taken, s);
+  }
+  storyCheck(); render();
+}
+async function captureCaptain(id) {
+  S.cap.push({ id, ob: 0, md: 30, en: 3, et: now(), at: now() }); save();
+  const sc = CAP_IN[id]; if (sc) { vnOpen(); vnBg(sc.bg || 'dungeon'); for (const l of sc.l) await vnShow(l[0], l[1], l[2]); vnClose(); }
+  LOG.unshift([now(), '⛓ 俘虏了 ' + HEROES[id].n]);
+  await notice('⛓', '俘虏了 ' + HEROES[id].n + '！', HEROES[id].t + ' · 去「伙伴」页的俘虏营使唤她', heroFull(id));
+}
+async function lostScene(id, s) {
+  const a = ARCH[id] || 'gentle', L = LOST_L[a] || LOST_L.gentle;
+  vnOpen(); vnBg('night'); await vnShow('', '', '撤退的号角响起来的时候，你回头看了一眼。'); await vnShow(id, 's', L[0]); await vnShow('', '', HEROES[id].n + ' 被「' + s.n + '」的人团团围住，押进了营地深处。'); await vnShow(id, 'a', L[1]); vnClose();
+}
+async function rescueScene(id) {
+  const a = ARCH[id] || 'gentle', L = RESC_L[a] || RESC_L.gentle;
+  vnOpen(); vnBg('hall'); await vnShow('', '', '牢门打开的时候，' + HEROES[id].n + ' 抬起头。'); for (const [ex, t] of L) await vnShow(id, ex, t); vnClose();
+}
+const LOST_L = {
+  tsun: ['别管我！……我是说，先撤，听见没有！', '你要是敢不来接我，我就自己打出去，再回来打你。'], gentle: ['我没事的，快走！大家先走！', '……我等你。我一直都等得住。'],
+  play: ['哎呀，被抓住了～记得来接我哦，晚了要请吃饭！', '饭要两份，加肉。'], cool: ['走。别回头。', '……我会在这里活着。你来的时候，别迟到。'],
+  shy: ['总、总管……我不怕的……', '我、我会乖乖等你的……'], sultry: ['总管，别这种表情。我会让他们好好招待我的。', '不过别让我等太久，我的耐心比美貌短。']
+};
+const RESC_L = {
+  tsun: [['a', '慢死了！我都数了一千二百块砖了！'], ['s', '……不过，谢谢。这句话只说一次。']], gentle: [['h', '我就知道你会来。'], ['l', '回家吧。我想喝一碗热汤。']],
+  play: [['h', '来啦来啦！我就说总管最靠谱！'], ['w', '饭呢？说好的两份呢？']], cool: [['n', '……来了。'], ['l', '比我想的早。不错。']],
+  shy: [['s', '总管……呜……'], ['h', '我、我一点都没哭。']], sultry: [['w', '真慢。我还以为要在这里过年了。'], ['l', '不过你冲进来的样子，还挺好看的。']]
+};
+
+/* ===================== round 18: 俘虏营 — captured commanders. Order them around (端茶、斟酒、捶背、捶腿…): they grumble,
+   then comply, then soften. 顺从 (ob) ≥ 60 → 收为伙伴 or 留作侍从 (a servant who stays, raises soul output, and can still be ordered around).
+   Tone: bossy-but-harmless household orders and bickering; no humiliation, nothing physical beyond a shoulder/leg rub. ===================== */
+const CMD = [
+  { k: 'tea', n: '端茶', i: '🍵', a: 'wave' }, { k: 'wine', n: '斟酒', i: '🍶', a: 'lean' }, { k: 'back', n: '捶背', i: '👐', a: 'shy' },
+  { k: 'legs', n: '捶腿', i: '🦵', a: 'shy' }, { k: 'fan', n: '扇扇子', i: '🪭', a: 'sway' }, { k: 'sing', n: '唱个曲', i: '🎵', a: 'sway' }, { k: 'sweep', n: '打扫大厅', i: '🧹', a: 'stretch' }
+];
+/* CL[arch][cmd] = [stage0 嘴硬, stage1 别扭, stage2 软化]; each stage two lines [ex, text] */
+const CL = {
+  tsun: {
+    tea: [[['a', '端茶？我堂堂……好好好，端就端！烫死你！'], ['a', '喏。别指望我跪着递。']], [['u', '茶。今天这壶是我自己挑的叶子，别多想。'], ['s', '……水温我试过了，刚好。']], [['h', '茶来了。你昨晚咳了两声，我加了点川贝。'], ['l', '看什么看，趁热喝。']]],
+    wine: [[['a', '自己没手吗？……倒满了，呛死你。'], ['a', '一杯够了吧？我还要回去擦铠甲。']], [['u', '只倒七分满，喝多了明天又误事。'], ['s', '……我没管你，我是怕你吐在我刚扫的地上。']], [['h', '最后一杯。陪你喝的那杯，我自己倒。'], ['l', '干杯就干杯，你脸红什么。']]],
+    back: [[['a', '捶背？你当我是什么人！……就三下！'], ['a', '一、二、三。好了，别哼哼。']], [['u', '肩膀这么硬，你一天到晚都在干什么。'], ['s', '……力道够不够？不够你就说，不说我怎么知道。']], [['h', '又在柜台坐了一整晚吧？别动，我帮你揉开。'], ['l', '……别回头，专心坐好。']]],
+    legs: [[['a', '捶腿？！你、你给我坐好，敢乱动就捶断！'], ['a', '哼，跑了一天腿也不嫌累。']], [['u', '我捶的是小腿，别想歪了。'], ['s', '……走那么多路，鞋子也不换双好的。']], [['h', '明天我帮你去鞋匠那里挑一双。别谢我。'], ['l', '……好了，今天就到这里。你、你早点睡。']]],
+    fan: [[['a', '扇扇子？……呼！呼！满意了吧！'], ['a', '风大？那是你太弱。']], [['u', '这么热还穿这么多，笨。'], ['s', '……我扇慢一点，你别睡着了。']], [['h', '睡吧。我在旁边扇着，没人敢吵你。'], ['l', '……睡着的时候倒挺老实的。']]],
+    sing: [[['a', '唱曲？我是骑士不是歌女！……就一句！'], ['a', '……啦。唱完了。']], [['u', '我只会家乡的一首小调，难听别笑。'], ['s', '……你还真听完了。']], [['h', '再唱一遍？……好吧，就为你一个人。'], ['l', '下次你也得唱给我听，公平。']]],
+    sweep: [[['a', '打扫？我在家都是别人给我打扫！'], ['a', '……扫完了。哼，比你那些纸人扫得干净。']], [['u', '这角落多久没人扫了？真是的。'], ['s', '你别站那，我要扫你脚下了。']], [['h', '大厅我扫好了，你的书桌我也顺手理了一下。'], ['l', '……别夸了，我会骄傲的。']]]
+  },
+  cool: {
+    tea: [[['n', '茶。'], ['a', '……没下毒。要下我会直说。']], [['n', '今天的茶浓一点。你看起来没睡。'], ['u', '喝完再说话。']], [['h', '茶。还有一块饼，我烤的。'], ['l', '……吃吧。没别人有。']]],
+    wine: [[['n', '倒了。'], ['a', '酒量不行就别逞强。']], [['n', '草原的酒更烈。这个，凑合。'], ['u', '……我陪你喝一杯。只一杯。']], [['h', '你醉了会笑。我想看。'], ['l', '再倒一点。今晚不急着回去。']]],
+    back: [[['a', '……转过去。'], ['n', '力气大，忍着。']], [['n', '肩胛这里有结。别躲。'], ['u', '……疼就说。我不笑你。']], [['h', '松多了。我手艺不错吧。'], ['l', '……别谢。下次早点叫我。']]],
+    legs: [[['a', '捶腿。……行。'], ['n', '别抖。']], [['n', '你走路右腿吃力。旧伤？'], ['u', '……我给你配一副护膝。']], [['h', '护膝做好了。穿上。'], ['l', '……不合脚就说。我再改。']]],
+    fan: [[['n', '……呼。'], ['a', '够了没有。']], [['n', '这屋子不透风。我把窗开了。'], ['u', '……扇子在这，我继续。']], [['h', '你睡你的。我守着。'], ['l', '……以前守的是营地。现在守你。']]],
+    sing: [[['a', '不唱。'], ['n', '……狼嚎算不算？嗷——'], ]],
+    sweep: [[['n', '扫了。'], ['a', '你们城里的灰比草原的沙子还多。']], [['n', '武器架我也擦了。刀放错位置了。'], ['u', '……我按顺手的摆的。你试试。']], [['h', '你的城，我熟了。'], ['l', '哪块砖松了，我闭眼都知道。']]]
+  },
+  play: {
+    tea: [[['w', '茶来咯～收你一个金币！'], ['a', '不给？那我在茶里加盐！']], [['h', '这是沙海的玫瑰茶，独门配方哦。'], ['w', '好喝吧？好喝就夸我。大声点。']], [['h', '我偷偷去集市买了你爱吃的点心。茶配点心！'], ['l', '钱是从你账上扣的，嘿嘿。']]],
+    wine: [[['w', '倒酒可以，你先陪我划拳！'], ['a', '又输？你是不是故意的！']], [['h', '来来来，满上！今天不醉不归！'], ['w', '你喝一杯，我喝一杯，你再喝一杯……']], [['h', '其实我酒量很差的，每次都是装的。'], ['l', '……这个秘密只告诉你一个人。']]],
+    back: [[['w', '捶背？加钱！'], ['a', '好吧好吧，咚咚咚——舒服吧？']], [['h', '你这背硬得跟骆驼峰一样！'], ['w', '我给你按个沙海独门的，保准你哇哇叫。']], [['h', '舒服吗舒服吗？舒服就笑一个。'], ['l', '……你笑起来真好看，平时多笑笑嘛。']]],
+    legs: [[['w', '捶腿？那你得先给我讲个笑话！'], ['a', '一点都不好笑！……好吧捶就捶。']], [['h', '腿长就是麻烦，捶半天都捶不完～'], ['w', '我边捶边给你讲沙盗的故事好不好？']], [['h', '你走那么多路，下次带我一起去嘛。'], ['l', '我给你牵骆驼，不收钱。']]],
+    fan: [[['w', '扇扇子？我扇一下你给一个铜板！'], ['a', '扇了二十下了！欠我二十！']], [['h', '沙海里我都是这么给骆驼扇的。'], ['w', '开玩笑的啦，你比骆驼可爱一点点。']], [['h', '你睡着了吗？……我偷偷看一会儿。'], ['l', '嘘，别醒。']]],
+    sing: [[['w', '要听沙盗的歌？可都是骂官府的哦！'], ['h', '劫了财主一百两～分给穷人九十九～']], [['h', '这首是我娘教的，平时不唱给别人听。'], ['w', '……你要是敢说跑调，我就再唱一遍。']], [['h', '我新编了一首，叫《魔王城的总管是个傻瓜》。'], ['l', '……最后一句是，但我挺喜欢他的。']]],
+    sweep: [[['a', '打扫？我是来当寨主的，不是当丫鬟的！'], ['w', '扫完了！顺手捡到三个铜板，归我。']], [['h', '你们城里好东西真多，扫地都像寻宝。'], ['w', '放心，我只捡，不偷。']], [['h', '你的大厅我承包了！以后谁弄脏我揍谁。'], ['l', '……反正我也不想走了。']]]
+  },
+  sultry: {
+    tea: [[['w', '让我给你端茶？好呀。……可要我喂吗？'], ['a', '开个玩笑。你这么紧张做什么。']], [['h', '茶温刚好。我连你喜欢几分烫都记住了。'], ['w', '你说，这算不算我输了？']], [['l', '茶。今晚我不想走，陪你喝到天亮好不好？'], ['h', '就喝茶。你别想多。']]],
+    wine: [[['w', '斟酒？总管好会使唤人呢。'], ['a', '下回让你给我斟，扯平。']], [['h', '这杯我替你温过了。你的手太凉。'], ['w', '再来一杯？还是……再来一杯。']], [['l', '你喝酒的样子，我能看一整夜。'], ['h', '最后一杯，我们交换着喝。']]],
+    back: [[['w', '捶背？可以，但我收费很贵哦。'], ['a', '……你肩膀怎么这么硬，平时都扛什么了。']], [['h', '放松。你越绷着，我越要捶。'], ['w', '嗯——舒服就说出来，我又不笑你。']], [['l', '以后累了，不用命令我。叫一声我就来。'], ['h', '……你说我这算不算被你驯服了？']]],
+    legs: [[['w', '捶腿呀……总管，你确定要我来？'], ['a', '坐好，别乱动，我手可重了。']], [['h', '跑了一天吧。我轻一点。'], ['w', '你脸红什么？我只是捶腿而已。']], [['l', '有我在，你的腿不会累的。'], ['h', '……好了，今天就到这里。剩下的明天。']]],
+    fan: [[['w', '扇风？我扇的风可是带香的。'], ['a', '不许打喷嚏，很失礼。']], [['h', '你闭眼的时候，睫毛挺长的。'], ['w', '……我继续扇，你继续睡。']], [['l', '睡吧。我就在这里，哪也不去。'], ['h', '醒了第一眼要看见我哦。']]],
+    sing: [[['w', '我唱曲可是要包场的。'], ['h', '……就唱一段。听完不许走。']], [['h', '这首是我当年在宴会上唱的，满座的人都忘了喝酒。'], ['w', '你也忘了？很好。']], [['l', '这一首，以后只唱给你一个人听。'], ['h', '……别说出去，我会害羞的。']]],
+    sweep: [[['a', '扫地？我这辈子都没拿过扫帚。'], ['w', '……扫干净了。你满意的话，夸我。']], [['h', '你的屋子有我一半功劳了。'], ['w', '是不是该给我一把钥匙？']], [['l', '花厅我摆了一瓶花。你喜欢吗？'], ['h', '以后每天换一束。只为你。']]]
+  },
+  gentle: {
+    tea: [[['s', '……茶，请用。我、我不是自愿的。'], ['n', '但茶是好茶，别浪费。']], [['h', '加了一点甘草，喝着不苦。'], ['n', '你最近太累了，脸色不好。']], [['h', '每天这个时候给你泡一壶，好不好？'], ['l', '就当是……我想这么做。']]],
+    wine: [[['s', '酒？你少喝一点……我是说，喝多了伤身。'], ['n', '……我只倒半杯。']], [['h', '配一点咸菜，空腹喝酒不好。'], ['n', '你看，我又在当大夫了。']], [['h', '你喝，我陪着。醉了我扶你回去。'], ['l', '……我扶得动的。']]],
+    back: [[['s', '捶、捶背？……好吧，转过去。'], ['n', '这里有点硬。是久坐。']], [['h', '我给你按几个穴位，会有点酸。'], ['n', '酸就对了，说明有用。']], [['h', '舒服些了吗？你总是不说累。'], ['l', '以后累了就告诉我，好吗？']]],
+    legs: [[['s', '……腿伸过来。我是医官，不是丫鬟。'], ['n', '浮肿了。你站太久了。']], [['h', '我配了一副泡脚的药，晚上用。'], ['n', '药渣别倒花盆里，会烧根。']], [['h', '好多了。这些天你都乖乖泡了吧？'], ['l', '……嗯，我看得出来。']]],
+    fan: [[['s', '扇扇子……这样可以吗？'], ['n', '你出了好多汗。']], [['h', '慢慢扇，凉得快，也不会着凉。'], ['n', '……这是我照顾伤员时学的。']], [['h', '睡一会儿吧。我在这儿。'], ['l', '……你睡着的时候，眉头还是皱着的。']]],
+    sing: [[['s', '我、我不太会唱歌……'], ['n', '……只会军营里的摇篮曲。']], [['h', '伤员们睡不着的时候，我就唱这首。'], ['n', '……你也睡不着吗？']], [['h', '这首是我小时候娘唱的。'], ['l', '我以为我忘了。在你这里，又想起来了。']]],
+    sweep: [[['s', '扫地我会的……医帐里每天都要扫。'], ['n', '……这里比医帐大多了。']], [['h', '角落里我洒了一点艾草水，防虫。'], ['n', '闻着有点苦，但很干净。']], [['h', '你的城，现在有点像家了。'], ['l', '……是你的家。也有一点点，是我的。']]]
+  }
+};
+CL.cool.sing = [[['a', '不唱。'], ['n', '……狼嚎算不算？嗷——']], [['n', '草原上的歌，只有一句。'], ['u', '……唱的是，风停了，人就回来了。']], [['h', '再唱一次那首。'], ['l', '……风停了。我回来了。']]];
+const CREFUSE = { tsun: ['不干！今天心情不好！', '你再命令我一次试试？'], cool: ['……不。', '今天不行。'], play: ['不干不干！除非你先陪我玩！', '罢工！我要罢工！'],
+  sultry: ['今天不想。你哄哄我，或许就想了。', '总管，你这样命令人，会没朋友的。'], gentle: ['……对不起，我今天真的做不动了。', '让我歇一会儿，好吗？'] };
+const CPRAISE = { tsun: [['a', '谁、谁要你夸！'], ['s', '……再说一遍。'], ['l', '哼……我也觉得自己做得不错。']], cool: [['n', '嗯。'], ['u', '……还行。'], ['l', '你夸人的时候，眼睛很亮。']],
+  play: [['w', '再夸！再夸一句我请你吃糖！'], ['h', '嘿嘿嘿，我就知道！'], ['l', '……被你夸，比劫到金子还高兴。']], sultry: [['w', '嘴真甜。抹了蜜？'], ['h', '再夸一句，我就原谅你把我抓来。'], ['l', '你的夸奖，我收下了。要还的。']],
+  gentle: [['s', '没、没什么的……'], ['h', '谢谢你。好久没人这样说了。'], ['l', '……能帮上你，真好。']] };
+const CSCOLD = { tsun: [['a', '你凶什么凶！'], ['a', '……知道了啦。'], ['s', '我下次会做好的……别生气了。']], cool: [['a', '……'], ['n', '记住了。'], ['u', '……别皱眉。我改。']],
+  play: [['a', '哇，好凶！我要哭了！'], ['u', '……好啦好啦，我认真点。'], ['s', '对不起嘛。你笑一个我就好好干。']], sultry: [['a', '凶我？胆子不小。'], ['u', '……行，你说了算。'], ['s', '被你这样说，我还挺难过的。']],
+  gentle: [['s', '对、对不起……'], ['n', '我会注意的。'], ['s', '……是我不好。你别累着。']] };
+/* the capture scene and the join scene for each commander */
+const CAP_IN = {
+  langya: { bg: 'dungeon', l: [['', '', '狼骑营的帅帐倒了。狼牙被押进魔王城的时候，一句话也没说。'], ['langya', 'a', '要杀就杀。'], ['you', '', '杀你做什么？城里缺人手。明天开始，端茶倒水。'], ['langya', 'u', '……端茶？'], ['you', '', '还有扫地。'], ['langya', 'a', '……你比死还狠。']] },
+  qiongyu: { bg: 'dungeon', l: [['', '', '鹰崖的女王被罩在一张大网里，羽毛还竖着。'], ['qiongyu', 'a', '放开我！我是天空的主人！'], ['you', '', '那三箱当品呢？'], ['qiongyu', 'u', '……藏在巢里了。亮晶晶的，我舍不得。'], ['you', '', '那就留下来干活还债吧。'], ['qiongyu', 'a', '哼！等我翅膀一好，就飞走！'], ['qiongyu', 's', '……你们城里，有亮晶晶的东西吗？']] },
+  shayue: { bg: 'dungeon', l: [['', '', '沙盗寨的寨主被绳子缠住了手腕，却笑得比谁都大声。'], ['shayue', 'w', '哈哈哈！好身手！我沙月栽了！'], ['you', '', '你劫的那些商队——'], ['shayue', 'h', '都是奸商！钱我分了一半给沙海边的穷村子，不信你去问。'], ['you', '', '那你就来我这儿干活抵债。'], ['shayue', 'w', '干活？行啊！包饭吗？']] },
+  yinzhu: { bg: 'dungeon', l: [['', '', '蛛丝洞的女主人坐在地牢的角落里，慢条斯理地整理着自己的蛛足。'], ['yinzhu', 'w', '你们魔王城的地牢，网结得太粗了。'], ['you', '', '你不害怕？'], ['yinzhu', 'h', '怕什么。三百年没人来洞里陪我喝茶了。'], ['yinzhu', 'w', '总管大人，你要使唤我做什么？先说好，我手艺很好的。']] },
+  mingxian: { bg: 'dungeon', l: [['', '', '明弦的弓被收走了。她盯着那把弓，像盯着被抢走的孩子。'], ['mingxian', 'a', '把弓还我。'], ['you', '', '你先留下来。'], ['mingxian', 'n', '……留下来做什么。'], ['you', '', '端茶，倒水，扫地，捶背。'], ['mingxian', 'a', '……'], ['mingxian', 'u', '弓挂在我看得见的地方。我就干。']] },
+  heyu: { bg: 'dungeon', l: [['', '', '前线医帐被拿下的时候，鹤语正蹲着给一个受伤的魔物包扎。'], ['heyu', 's', '等一下……这个结还没打完。'], ['you', '', '你是俘虏了，你知道吗？'], ['heyu', 'n', '知道。但伤口不知道。'], ['heyu', 'h', '……好了。现在你可以带我走了。'], ['you', '', '城里的魔物也经常受伤。你留下来吧。'], ['heyu', 's', '……我是被你抓来的。这件事，你得记清楚。']] },
+  lingshuang: { bg: 'dungeon', l: [['', '', '圣堂骑士团长被卸了铠甲，只穿着一身白色的衬袍，背却挺得笔直。'], ['lingshuang', 'a', '魔物！我宁死也不会向你低头！'], ['you', '', '没让你低头。让你端茶。'], ['lingshuang', 'u', '……端、端茶？'], ['you', '', '还有捶背。'], ['lingshuang', 'a', '你——！骑士的尊严不容践踏！'], ['lingshuang', 's', '……茶要几分烫？']] },
+  zhuyan: { bg: 'dungeon', l: [['', '', '城主府的花厅里，朱颜坐在主位上，好像被俘的是你。'], ['zhuyan', 'w', '总管大人，你打下了我的城，打算怎么处置我？'], ['you', '', '你留在魔王城。白鹭城的账，你接着管。'], ['zhuyan', 'u', '……不杀我？不关我？'], ['you', '', '要管账，也要端茶。'], ['zhuyan', 'h', '呵。有意思的男人。好，妾身就陪你玩玩。']] }
+};
+const CAP_JOIN = {
+  tsun: [['a', '……你别得意。我不是被你收服了。'], ['s', '是我自己愿意留下的。听清楚了，是我自己。'], ['h', '以后打仗，我站你前面。']],
+  cool: [['n', '我留下。'], ['u', '……不是因为输了。是因为你这里，饭好吃。'], ['l', '还有你。']],
+  play: [['h', '好吧好吧，我入伙了！'], ['w', '但有一个条件，每个月给我放一天假，我要回沙海看骆驼。'], ['l', '……你要是想，可以一起去。']],
+  sultry: [['w', '总管大人终于开口留我了？'], ['h', '我等这句话等了好久呢。'], ['l', '从今天起，你的城，也有我一份了。']],
+  gentle: [['s', '我……我也想留下来。'], ['h', '城里的伤员，以后都交给我吧。'], ['l', '还有你。你也是我的病人。']]
+};
+const CAP_MAID = {
+  tsun: [['a', '侍从就侍从！反正端茶倒水我已经很熟练了！'], ['s', '……但只给你一个人端。']], cool: [['n', '侍从。行。'], ['u', '……我守着你的城。']],
+  play: [['w', '侍从也不错，包吃包住还能偷懒！'], ['h', '开玩笑的，我会好好干的。']], sultry: [['w', '侍从呀……那以后，你的起居都归我管了。'], ['l', '你可不许嫌我管得多。']],
+  gentle: [['h', '那我就留在你身边照顾你吧。'], ['l', '……这样也很好。']]
+};
+/* ---------- state + numbers ---------- */
+const CAP_EN = 3, CAP_EN_S = 6 * 60;
+function capEn(c) { const n = Math.floor((now() - c.et) / (CAP_EN_S * 1000)); if (n > 0) { c.en = Math.min(CAP_EN, c.en + n); c.et = c.en >= CAP_EN ? now() : c.et + n * CAP_EN_S * 1000; } return c.en; }
+const capStage = c => c.ob >= 70 ? 2 : c.ob >= 35 ? 1 : 0;
+const capArch = id => (CL[ARCH[id]] ? ARCH[id] : 'gentle');
+const maidBonus = () => (S.cap || []).filter(c => c.maid).reduce((a, c) => a + 0.03 + 0.03 * c.ob / 100, 0);
+function captivesHtml() {
+  cqInit(); const L = S.cap; if (!L.length && !Object.keys(S.lost).length) return '';
+  let h = '';
+  if (L.length) h += '<div class="sec">⛓ 俘虏营 · 侍从</div><div class="opts">' + L.map(c => { const en = capEn(c);
+    return '<div class="li" data-cp="' + c.id + '"><img src="' + face(c.id, capStage(c) ? 'n' : 'a') + '"><div class="grow"><b>' + HEROES[c.id].n + '</b> <span class="small ' + (c.maid ? 'gold' : 'dim') + '">' + (c.maid ? '侍从' : '俘虏') + ' · ' + HEROES[c.id].t + '</span>' +
+      '<div class="small">顺从 ' + c.ob + ' · 心情 ' + c.md + ' · 体力 ' + '●'.repeat(en) + '○'.repeat(CAP_EN - en) + '</div></div><button class="btn ' + (en ? 'pri' : '') + '">使唤</button></div>'; }).join('') + '</div>';
+  const lost = Object.keys(S.lost);
+  if (lost.length) h += '<div class="sec">被俘的伙伴</div><div class="opts">' + lost.map(id => '<div class="li"><img src="' + face(id, 's') + '"><div class="grow"><b>' + HEROES[id].n + '</b><div class="small redc">关在「' + SITE[S.lost[id].site].n + '」· 去出征页营救</div></div></div>').join('') + '</div>';
+  return h;
+}
+function bindCaptives() { $$('[data-cp]').forEach(b => b.onclick = () => capSheet(b.dataset.cp)); }
+let CPS = null;
+function capBody(c) {
+  const en = capEn(c), st = capStage(c);
+  return '<div class="capbars"><span>顺从</span><div class="bar"><i style="width:' + c.ob + '%"></i></div><b>' + c.ob + '</b><span>心情</span><div class="bar md"><i style="width:' + c.md + '%"></i></div><b>' + c.md + '</b></div>' +
+    '<div class="small dim" style="text-align:center">体力 ' + '●'.repeat(en) + '○'.repeat(CAP_EN - en) + (en < CAP_EN ? ' · ' + fmtDur((c.et + CAP_EN_S * 1000 - now()) / 1000) + '后恢复 1 点' : '') + ' · ' + ['嘴硬', '别扭', '软化'][st] + '</div>' +
+    '<div class="capcmd">' + CMD.map(m => '<button class="btn ' + (en ? '' : 'no') + '" data-cmd="' + m.k + '">' + m.i + '<small>' + m.n + '</small></button>').join('') +
+    '<button class="btn ok ' + (en ? '' : 'no') + '" data-cmd="praise">😊<small>夸她</small></button><button class="btn red ' + (en ? '' : 'no') + '" data-cmd="scold">😤<small>训她</small></button></div>' +
+    (c.ob >= 60 ? '<div class="opts">' + (c.maid ? '' : '<button class="btn w" id="cpMaid">🧹 留作侍从<small>留在城里伺候你，魂火产出 +' + Math.round((0.03 + 0.03 * c.ob / 100) * 100) + '%，照样能使唤</small></button>') + '<button class="btn pri w" id="cpJoin">💃 收为伙伴<small>' + (c.md >= 40 ? '她会加入出战和聊天' : '心情 40 以上她才肯') + '</small></button></div>' : '<p class="small dim" style="text-align:center">顺从到 60 以后，可以收她为伙伴，或者留作侍从。心情太低她会撂挑子。</p>');
+}
+function capBind(id) {
+  $$('[data-cmd]').forEach(b => b.onclick = () => capDo(id, b.dataset.cmd));
+  if ($('#cpMaid')) $('#cpMaid').onclick = () => capMaid(id);
+  if ($('#cpJoin')) $('#cpJoin').onclick = () => capJoin(id);
+}
+function capSheet(id) {
+  const c = S.cap.find(x => x.id === id); if (!c) return; const st = capStage(c), Hh = HEROES[id];
+  if (CPS) { CPS.destroy && CPS.destroy(); CPS = null; }
+  sheet(H(Hh.n + ' <span class="small dim">' + (c.maid ? '侍从' : '俘虏') + ' · ' + Hh.t + '</span>', '⛓') +
+    '<div class="capst"><div class="y3box" id="cpStage"></div><div class="capsay" id="cpSay"><b>' + Hh.n + '</b>' + ['（瞪着你）……又要干什么？', '（别过脸）……有事就说。', '（抬头看你）你来啦。'][st] + '</div></div><div id="cpBody">' + capBody(c) + '</div>',
+    () => { if (CPS) { CPS.destroy && CPS.destroy(); CPS = null; } render(); });
+  const box = $('#cpStage');
+  CPS = Y3.has(id) ? Y3.mount(box, id, { face: 'front', fidget: 1 }) : null;
+  if (!CPS) box.innerHTML = '<img class="y3s breathe" src="' + heroFull(id) + '">';
+  else CPS.ready.then(() => CPS.actor.setEx(st ? 'n' : 'a')).catch(() => { });
+  capBind(id);
+}
+function capLine(id, ex, t) {
+  const s = $('#cpSay'); if (s) { s.innerHTML = '<b>' + HEROES[id].n + '</b>' + t; s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); }
+  if (CPS && CPS.actor) CPS.actor.setEx(ex || 'n');
+}
+let CAPBUSY = 0;
+async function capDo(id, k) {
+  const c = S.cap.find(x => x.id === id); if (!c || CAPBUSY) return; const a = capArch(id), st = capStage(c);
+  if (capEn(c) <= 0) return toast('她累了，' + fmtDur((c.et + CAP_EN_S * 1000 - now()) / 1000) + '后再使唤');
+  if (c.en === CAP_EN) c.et = now(); c.en--; CAPBUSY = 1;
+  let line, anim;
+  if (k === 'praise') { line = CPRAISE[a][st]; c.md = Math.min(100, c.md + 14); c.ob = Math.min(100, c.ob + 2); anim = st ? 'heart' : 'shy'; sfx('heart'); }
+  else if (k === 'scold') { line = CSCOLD[a][st]; c.ob = Math.min(100, c.ob + 10); c.md = Math.max(0, c.md - 16); anim = 'shy'; sfx('grumble'); }
+  else if (c.md < 15 && Math.random() < 0.5) { line = ['a', pick(CREFUSE[a])]; c.ob = Math.min(100, c.ob + 1); anim = null; sfx('grumble'); }
+  else { const M = CMD.find(m => m.k === k), L = CL[a][k][st]; c.ob = Math.min(100, c.ob + ri(5, 8) + (c.md >= 60 ? 2 : 0)); c.md = Math.max(0, Math.min(100, c.md + (st === 2 ? 3 : -ri(2, 6))));
+    anim = M.a; line = L[0]; capLine(id, line[0], line[1]); if (CPS && anim) CPS.play(anim); sfx('tap'); save(); await sleep(1700); line = L[1]; anim = st === 2 ? 'heart' : null; if (st === 2) sfx('heart'); }
+  if (c.maid && k !== 'scold') addRes('soul', Math.round(prodRate().soul * 30));
+  save(); capLine(id, line[0], line[1]); if (CPS && anim) CPS.play(anim);
+  const bd = $('#cpBody'); if (bd) { bd.innerHTML = capBody(c); capBind(id); }
+  if (c.ob >= 60 && !c.told) { c.told = 1; save(); setTimeout(() => toast('💡 ' + HEROES[id].n + ' 的顺从到 60 了：可以收她为伙伴，或者留作侍从'), 600); }
+  CAPBUSY = 0;
+}
+async function capMaid(id) {
+  const c = S.cap.find(x => x.id === id); if (!c) return; c.maid = 1; save(); closeSheet();
+  vnOpen(); vnBg('hall'); for (const [ex, t] of CAP_MAID[capArch(id)]) await vnShow(id, ex, t); vnClose();
+  toast('🧹 ' + HEROES[id].n + ' 成了你的侍从：魂火产出 +' + Math.round((0.03 + 0.03 * c.ob / 100) * 100) + '%'); render();
+}
+async function capJoin(id) {
+  const c = S.cap.find(x => x.id === id); if (!c) return;
+  if (c.md < 40) { capLine(id, 'a', pick(['……现在？你先让我高兴一点再说。', '心情不好。改天。', '你就这样开口？连句好听的都没有？'])); return; }
+  closeSheet(); vnOpen(); vnBg('hall'); for (const [ex, t] of CAP_JOIN[capArch(id)]) await vnShow(id, ex, t); vnClose();
+  S.cap = S.cap.filter(x => x.id !== id); recruit(id); S.heroes[id].bond = Math.min(10, Math.floor(c.md / 25)); save(); render();
+}
 
 /* ===================== story engine: dialogue scenes, chapters, quest goals ===================== */
 const NPC = {
@@ -5437,6 +5934,67 @@ function loveBlock(id, chatOk) {
     '<button class="btn" data-lv="diary">📖<b>心事</b><small>' + Math.min(5, s) + '/5</small></button></div></div>';
 }
 function lvBubble(id) { const d = loveDaily(id); return d ? '<div class="lvbub">' + esc(d.t) + '</div>' : ''; }
+
+/* ===================== round 18: personalities + everyday chats for the 8 conquered commanders ===================== */
+Object.assign(ARCH, { langya: 'cool', qiongyu: 'tsun', shayue: 'play', yinzhu: 'sultry', mingxian: 'cool', heyu: 'gentle', lingshuang: 'tsun', zhuyan: 'sultry' });
+Object.assign(TALK, {
+  langya: {
+    t: [[['n', '狼吃过了。你呢。'], ['a', '演武场那些小鬼，握刀的姿势全错。'], ['n', '草原上这时候在下雪。']],
+      [['u', '……你的烤肉火候不对。我来。'], ['n', '我的狼今天舔了你的手。它很少这样。'], ['h', '城墙上风大，像草原。我常去。']],
+      [['l', '我教你骑狼。摔了我接着。'], ['h', '你来了。坐。肉刚好。'], ['l', '……以前营地是家。现在这里也是。']]],
+    q: [{ a: ['n', '你怕狼吗。'], o: [{ t: '怕，但你的狼不一样。', r: [['u', '……它听得懂。'], ['h', '它说你还行。']], b: 1 }, { t: '我连你都不怕。', r: [['a', '……胆子大。'], ['l', '我喜欢胆子大的。']], b: 1 }] },
+      { a: ['n', '喝酒。比一比。'], o: [{ t: '我一杯就倒。', r: [['h', '……那你看着我喝。'], ['l', '倒了我扛你回去。']], b: 1 }, { t: '来，输的人明天扫地。', r: [['w', '……有意思。'], ['h', '你会输的。']], b: 1 }] }]
+  },
+  qiongyu: {
+    t: [[['a', '本王的羽毛今天也很漂亮，你不夸一句？'], ['n', '你们城里的屋顶太矮了，飞都飞不开。'], ['u', '那个亮晶晶的铃铛……借我看看，就看看。']],
+      [['s', '我在城垛上给你留了一块晒太阳的地方。别误会。'], ['h', '今天捡到一颗玻璃珠，送你。不要就算了！'], ['u', '你、你没事老看我翅膀干什么。']],
+      [['l', '我带你飞一圈？……抓紧，掉下去我可不管。'], ['h', '你是本王收藏里最亮的那一个。'], ['l', '鹰崖太高了，一个人住，有点冷。这里不冷。']]],
+    q: [{ a: ['a', '你说，我的羽毛和当铺里的金子，哪个更亮？'], o: [{ t: '你的羽毛。', r: [['s', '哼，算你有眼光。'], ['h', '……奖励你摸一下。就一下。']], b: 1 }, { t: '金子，金子能当钱。', r: [['a', '庸俗！'], ['u', '……那我把金子都叼给你，哼。']], b: 0 }] },
+      { a: ['n', '你小时候想过飞吗？'], o: [{ t: '想过，摔断过一次胳膊。', r: [['h', '哈哈哈！笨死了！'], ['l', '以后想飞，找我。']], b: 1 }, { t: '没有，我怕高。', r: [['w', '那我偏要带你飞。'], ['h', '闭眼就不怕了。']], b: 1 }] }]
+  },
+  shayue: {
+    t: [[['w', '今天的笑话：魔王为什么闭关？因为他欠了当铺的钱！哈哈！'], ['h', '你们城里的饭真好吃，比沙海的干饼强一百倍。'], ['n', '骆驼会想我吗？']],
+      [['h', '我帮你盯着当铺，哪个奸商敢来，我认得出来。'], ['w', '总管，赌一把？赢了你请我吃饭，输了我请你。'], ['l', '你笑起来，比劫到一车金子还值。']],
+      [['l', '我在沙海上留了那么多字条，这次换你给我写一张。'], ['h', '以后我不劫了，就劫你一个人的心。……哈哈，酸不酸？'], ['l', '……其实我很怕一个人。你别走太远。']]],
+    q: [{ a: ['w', '你猜我身上藏了几把刀？'], o: [{ t: '三把。', r: [['h', '错！五把！'], ['w', '剩下两把你猜在哪？不告诉你！']], b: 1 }, { t: '一把都没有，你早交了。', r: [['a', '……你怎么知道？'], ['h', '好吧，被你看穿了。']], b: 1 }] },
+      { a: ['h', '给你讲个沙海的故事好不好？'], o: [{ t: '好，讲长一点。', r: [['h', '从前有个女沙盗……'], ['l', '……后来她被一个傻总管抓住了。完。']], b: 1 }, { t: '先干完活再讲。', r: [['a', '扫兴！'], ['w', '干完活你得听两个！']], b: 0 }] }]
+  },
+  yinzhu: {
+    t: [[['w', '总管大人，你的领口线头松了。过来，我帮你缝。'], ['h', '下午茶时间到了。你陪我，还是我去找你？'], ['n', '地牢的网我重新结过了，现在漂亮多了。']],
+      [['h', '我给你织了一条围巾，银色的。冬天戴。'], ['w', '你怕我的蛛足吗？……不怕的话，摸摸看，很光滑的。'], ['l', '三百年来，第一次有人等我喝茶。']],
+      [['l', '我的网，以后只网你一个人。'], ['h', '今晚的茶，我加了你喜欢的蜂蜜。'], ['l', '别走太快，我的脚多，跟得上，但我想慢慢走。']]],
+    q: [{ a: ['w', '你觉得，织网和织毛衣，哪个难？'], o: [{ t: '织毛衣，要配色。', r: [['h', '说得对！'], ['l', '你是第一个这么说的人。']], b: 1 }, { t: '织网，要抓得住人。', r: [['w', '哎呀。'], ['l', '……我抓住你了吗？']], b: 1 }] },
+      { a: ['n', '三百年里，你猜我最想要什么？'], o: [{ t: '一个陪你喝茶的人。', r: [['u', '……'], ['l', '你怎么连这都猜得到。']], b: 1 }, { t: '一个更大的洞。', r: [['a', '……笨。'], ['h', '不过你这样逗我，我也挺开心的。']], b: 0 }] }]
+  },
+  mingxian: {
+    t: [[['n', '弓弦要每天上蜡。别碰。'], ['a', '你站的位置，三百步外的人能一箭射中你。往左一步。'], ['n', '城墙上的风向变了。']],
+      [['u', '……我教你射箭。站直。'], ['h', '今天射中了一只飞过的乌鸦的尾羽。没伤到它。'], ['n', '你看人的时候，很专注。像在瞄准。']],
+      [['l', '我的弓挂在你看得见的地方。以后我也是。'], ['h', '清晨的城墙，我想和你一起看。'], ['l', '……你是我这辈子，唯一射不中的东西。']]],
+    q: [{ a: ['n', '你会骑马吗？'], o: [{ t: '会一点。', r: [['h', '明天比一比。'], ['l', '……让你一百步。']], b: 1 }, { t: '不会，你教我？', r: [['u', '……可以。'], ['l', '坐我前面。别乱动。']], b: 1 }] },
+      { a: ['n', '箭射出去就回不来了。你后悔过什么吗？'], o: [{ t: '后悔没早点遇见你。', r: [['s', '……'], ['l', '这一箭，射中了。']], b: 1 }, { t: '没有，我向前看。', r: [['n', '好。'], ['h', '我也是。']], b: 1 }] }]
+  },
+  heyu: {
+    t: [[['n', '今天食堂有两个小鬼烫伤了手。我包好了。'], ['s', '你别老熬夜，眼睛下面都青了。'], ['n', '我在后院种了一点草药。']],
+      [['h', '这是安神的香囊，放在枕头边。'], ['n', '你手上这道口子是什么时候的？……过来，我看看。'], ['h', '城里的魔物都叫我鹤语姐姐，好奇怪。']],
+      [['l', '以前我只是想救人。现在我想救的，只有你一个。'], ['h', '今天也平安回来了。真好。'], ['l', '你的手，我记得比谁的都清楚。']]],
+    q: [{ a: ['n', '你受伤的时候，会告诉别人吗？'], o: [{ t: '会告诉你。', r: [['h', '……约好了。'], ['l', '一定要告诉我。']], b: 1 }, { t: '不会，小伤而已。', r: [['a', '不行！'], ['s', '……小伤也会变成大伤的。']], b: 0 }] },
+      { a: ['h', '你喜欢喝什么粥？'], o: [{ t: '你煮的都喜欢。', r: [['s', '……嘴真甜。'], ['h', '明天煮红枣粥。']], b: 1 }, { t: '皮蛋瘦肉粥。', r: [['h', '好，记下了。'], ['n', '多放姜，你体寒。']], b: 1 }] }]
+  },
+  lingshuang: {
+    t: [[['a', '我每天晨祷，是为了早日离开这里！'], ['n', '你们城的骑士……没有骑士。全是骷髅。'], ['u', '这茶……泡得还行。是我泡的。']],
+      [['s', '你、你练剑的姿势太丑了。我来纠正。'], ['n', '今天晨祷的时候，我多念了一个人的名字。别问是谁。'], ['u', '铠甲擦好了。顺手也擦了你的。']],
+      [['l', '我的誓言改了：守护魔王城。……还有你。'], ['h', '你来比试？好，这次我让你三招。'], ['l', '……骑士一生只认一个主人。我认了。']]],
+    q: [{ a: ['a', '和我比一场！输了的人……端茶！'], o: [{ t: '好，我输了给你端。', r: [['s', '……你认真的？'], ['h', '那我、我也认真打。']], b: 1 }, { t: '你已经在端茶了。', r: [['a', '你——！'], ['s', '……这次不算。']], b: 1 }] },
+      { a: ['n', '你相信誓言吗？'], o: [{ t: '相信，说出口就要做到。', r: [['u', '……和我想的一样。'], ['l', '那我们立一个。']], b: 1 }, { t: '誓言会变，人也会。', r: [['a', '……'], ['s', '可我的不会变。']], b: 0 }] }]
+  },
+  zhuyan: {
+    t: [[['w', '总管大人的账，比白鹭城的乱多了。妾身替你理理？'], ['h', '今天的茶是白鹭城带来的，尝尝。'], ['n', '城里的琴，弦都松了。']],
+      [['h', '你算账的时候咬笔头，这个习惯得改。'], ['w', '一个人撑一座城很累的。我知道。所以，你累了就说。'], ['l', '你坐着，我给你弹一曲。']],
+      [['l', '我以为这辈子不会再有人让我心乱了。'], ['h', '白鹭城和魔王城，从今天起是一家。……我是说，生意上。'], ['l', '今晚月色好。陪我在花厅坐一会儿。']]],
+    q: [{ a: ['w', '总管，你觉得我这个人，可怕吗？'], o: [{ t: '可怕，但很迷人。', r: [['h', '呵，会说话。'], ['l', '……这句我记住了。']], b: 1 }, { t: '不可怕，你只是累了。', r: [['u', '……'], ['l', '好久没人这样说过我。']], b: 1 }] },
+      { a: ['h', '妾身弹一曲，你猜是什么？'], o: [{ t: '《春江花月夜》。', r: [['w', '好耳力。'], ['l', '以后只弹给你听。']], b: 1 }, { t: '我听不出来，但很好听。', r: [['h', '老实。'], ['w', '老实人有奖，再听一曲。']], b: 1 }] }]
+  }
+});
 
 /* ===================== start screen (shared TitleKit) + boot ===================== */
 const tkFree = () => { for (let n = 1; n <= SLOTS; n++) if (!slotInfo(n)) return n; return 0; };

@@ -5,15 +5,17 @@ function renderExpe() {
   let h = '';
   if (S.raid.pending) h += '<div class="card row" style="border-color:#a8462a;background:#2a1210"><div class="grow"><b class="redc">⚔ 勇者小队在城门外</b><div class="small dim">他们不走，城里各层产出 -25%。</div></div><button class="btn red" id="eRaid">迎战</button></div>';
   else if (S.story.flags.raidsOn) h += '<div class="small dim" style="margin:2px 4px 6px">下一支勇者小队大约 ' + fmtDur((S.raid.next - now()) / 1000) + '后到 · 守城战绩 ' + S.raid.won + ' 胜 ' + S.raid.lost + ' 负</div>';
+  h += conqHtml();
+  h += '<div class="sec">出征队伍</div>' + partyHtml();
   h += '<div class="sec">巡猎（挂机）</div>' + patrolHtml();
-  h += '<div class="sec">出征</div>' + partyHtml();
+  h += '<div class="sec">野外狩猎 <span class="small dim" style="font-weight:normal">回合制战斗，收服魔物</span></div>';
   h += '<div class="regions" style="margin-top:8px">' + REGIONS.map(r => {
     const op = regOpen(r), c = regClear(r.id);
     return '<div class="region ' + (op ? '' : 'lock') + '" data-r="' + r.id + '" style="background:linear-gradient(120deg,' + r.bg[1] + ',' + r.bg[0] + ')"><div class="rn serif">' + r.n + '</div>' +
       '<div class="small dim">' + (op ? r.desc : (r.id === 'rift2' ? '主线推进后开启' : '第 ' + r.ch + ' 章开启')) + '</div><div class="small" style="margin-top:4px">' + (op ? '推荐等级 ' + r.lv + '+ · 进度 ' + c + ' / ' + r.stages + (c >= r.stages ? ' <span class="gold">已通关</span>' : '') : '') + '</div>' +
       '<div class="pets">' + r.foes.slice(0, 4).map(s => '<img src="' + petImg(s, 0) + '">').join('') + '</div></div>';
   }).join('') + '</div>';
-  $('#main').innerHTML = h; bindParty();
+  $('#main').innerHTML = h; bindParty(); bindConq();
   if ($('#eRaid')) $('#eRaid').onclick = () => raidSheet();
   $$('[data-r]').forEach(b => b.onclick = () => { const r = RG[b.dataset.r]; if (!regOpen(r)) return toast(r.id === 'rift2' ? '主线推进后开启' : '第 ' + r.ch + ' 章开启'); sfx('tap'); regionSheet(r.id); });
   bindPatrol();

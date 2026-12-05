@@ -137,6 +137,14 @@ const SKILLS = {
   serpent_coil: { n: '青蛇缠', kind: 'stun', m: 1.0, cd: 3, p: 0.6, d: '绕着对方一圈一圈地缠上去，伤害，60% 眩晕' },
   /* foes only */
   hero_slash: { n: '勇者之剑', kind: 'dmg', m: 1.8, cd: 2, d: '强力斩击' },
+  wolf_charge: { n: '狼骑冲锋', kind: 'stun', m: 1.6, cd: 3, p: 0.5, d: '骑狼直冲敌阵，强力伤害，50% 眩晕' },
+  talon_dive: { n: '鹰爪俯冲', kind: 'multi', m: 0.45, n2: 5, cd: 2, d: '从高空连续俯冲，随机攻击 5 次' },
+  sand_blade: { n: '沙暴弯刀', kind: 'dmg', m: 1.7, cd: 2, pen: 0.25, d: '卷着黄沙的一刀，无视 25% 防御' },
+  silk_web: { n: '银丝罗网', kind: 'stun', m: 0.9, cd: 3, p: 0.65, d: '撒出一张银网，伤害，65% 眩晕' },
+  heron_arrow: { n: '鹭羽穿云', kind: 'dmg', m: 2.2, cd: 3, pen: 0.3, d: '三百步外的一箭，无视 30% 防御' },
+  field_aid: { n: '战地包扎', kind: 'healall', m: 0.9, cd: 3, d: '手脚麻利地给全队包扎，全体回复' },
+  aegis_oath: { n: '圣盾誓言', kind: 'taunt', m: 0.5, cd: 3, d: '举盾立誓，嘲讽 2 回合，防御大增' },
+  velvet_decree: { n: '城主手令', kind: 'debuff', m: 1.1, cd: 3, st: ['expose', 2, 0.3], d: '一纸手令断了对方的补给，伤害并破甲 30%' },
   hero_burst: { n: '光明审判', kind: 'aoe', m: 1.5, cd: 4, charge: 1, d: '蓄力一回合后全体重击（防御可减半，打断需要伤害）' },
   boss_slam: { n: '震地', kind: 'aoe', m: 1.4, cd: 4, charge: 1, d: '蓄力一回合后全体重击' }
 };
@@ -244,7 +252,24 @@ const HEROES = {
   maoyou: { n: '绯绡', t: '猫又', e: 'dark', role: '吸血', st: [140, 23, 10, 15], sk: 'twin_tail', job: ['dilao', 0.4], style: '3d', exp: 5, route: { k: 'story' },
     bio: '活了两百年的猫又，两条尾巴，一双会勾人的眼睛。她在妖市开了家猫咖，来当铺是想“收购”总管。', like: '鲜鱼、晒太阳、看人手足无措' },
   biyi: { n: '碧漪', t: '青蛇舞姬', e: 'wood', role: '控制', st: [130, 19, 9, 14], sk: 'serpent_coil', job: ['dilao', 0.35], style: '3d', exp: 5, route: { k: 'story' },
-    bio: '西湖边修行了五百年的青蛇，化作人形在妖市跳舞。她的瞳孔是竖的，笑起来像在打量猎物——其实只是近视。', like: '雨天、雄黄酒以外的一切酒、缠着人说话' }
+    bio: '西湖边修行了五百年的青蛇，化作人形在妖市跳舞。她的瞳孔是竖的，笑起来像在打量猎物——其实只是近视。', like: '雨天、雄黄酒以外的一切酒、缠着人说话' },
+  /* round 18: enemy commanders — captured in 攻城掠营 (42_conq.js), then won over in the captive camp */
+  langya: { n: '狼牙', t: '狼骑营统领', e: 'wood', role: '重击', st: [175, 24, 13, 11], sk: 'wolf_charge', job: ['xunlian', 0.35], style: '3d', exp: 5, route: { k: 'conq', r: 'wolfcamp' },
+    bio: '草原狼骑营的女统领，左眉一道旧疤，说话只说半句。她的狼比她爱笑。', like: '烤肉、烈酒、不废话的人' },
+  qiongyu: { n: '琼羽', t: '鹰崖女王', e: 'wood', role: '连击', st: [125, 20, 8, 17], sk: 'talon_dive', job: ['denglong', 0.35], style: '3d', exp: 5, route: { k: 'conq', r: 'eagle' },
+    bio: '住在鹰崖顶上的鹰身女王，一双金褐色的大翅膀。自称天空的主人，最爱抢亮晶晶的东西。', like: '亮晶晶的东西、晒太阳、被人夸羽毛漂亮' },
+  shayue: { n: '沙月', t: '沙盗女头领', e: 'fire', role: '输出', st: [150, 25, 10, 14], sk: 'sand_blade', job: ['dangpu', 0.35], style: '3d', exp: 5, route: { k: 'conq', r: 'sandfort' },
+    bio: '沙海上最有名的女沙盗，只劫贪官和奸商，劫完还要留一张画着笑脸的字条。', like: '金币、骆驼、听人讲笑话' },
+  yinzhu: { n: '银蛛', t: '蛛丝洞女王', e: 'dark', role: '控制', st: [140, 19, 11, 13], sk: 'silk_web', job: ['mojing', 0.35], style: '3d', exp: 5, route: { k: 'conq', r: 'spider' },
+    bio: '在洞里织了三百年网的蛛女，背后伸着几条银色的蛛足。她说织网和织毛衣差不多，就是更费心。', like: '安静、织东西、有人陪她喝下午茶' },
+  mingxian: { n: '明弦', t: '白鹭城弓骑长', e: 'water', role: '狙击', st: [120, 24, 8, 15], sk: 'heron_arrow', job: ['hunhuo', 0.35], style: '3d', exp: 5, route: { k: 'conq', r: 'bailu' },
+    bio: '白鹭城外城的女弓骑长，三百步外能射落一片柳叶。弓弦从不离身，睡觉也挂在床头。', like: '清晨的城墙、好马、安静的人' },
+  heyu: { n: '鹤语', t: '随军女医官', e: 'water', role: '治疗', st: [130, 16, 10, 12], sk: 'field_aid', job: ['shitang', 0.35], style: '3d', exp: 5, route: { k: 'conq', r: 'medtent' },
+    bio: '跟着讨伐军走了七年的女医官。她给敌人也包扎，被骂过很多次，一次也没改。', like: '干净的绷带、热粥、睡一个整觉' },
+  lingshuang: { n: '凌霜', t: '圣堂骑士团长', e: 'light', role: '坦克', st: [200, 18, 16, 9], sk: 'aegis_oath', job: ['dilao', 0.35], style: '3d', exp: 5, route: { k: 'conq', r: 'chapel' },
+    bio: '圣堂骑士团史上最年轻的女团长，铠甲擦得能照人。她发誓要踏平魔王城——被你俘虏之前。', like: '规矩、晨祷、被人认真比试' },
+  zhuyan: { n: '朱颜', t: '白鹭城城主夫人', e: 'fire', role: '削弱', st: [140, 20, 10, 12], sk: 'velvet_decree', job: ['qindian', 0.35], style: '3d', exp: 5, route: { k: 'conq', r: 'manor' },
+    bio: '白鹭城城主的遗孀，独自撑着一座城。账算得比谁都精，笑起来却像春天的牡丹。', like: '好茶、听琴、被人当成对手认真对待' }
 };
 const HERO_ORDER = Object.keys(HEROES);
 

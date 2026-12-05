@@ -162,6 +162,11 @@ function featherWing(sd,o){/* base point B, arm towards tip; feathers hang from 
   for(let i=0;i<n;i++){const t=0.25+0.75*i/(n-1),P=B.clone().lerp(T,t),ang=(o.droop??0.15)+t*(o.fan??1.15);const d=V3(sd*Math.sin(ang),-Math.cos(ang),-0.15).normalize();const L=span*(o.len0??0.45)+span*(o.len1??0.45)*t;
     out.push({g:ellip(P.clone().add(d.clone().multiplyScalar(L*0.45)),d,span*(o.fw??0.085),L*0.55,span*0.03),c:i+1});}
   return out;}
+/* round 18: horizontal slice of the visible body + clothes (skinned, rest pose) at height y in a bone frame -> centre + half extents */
+function fitSlice(B,y,tol,maxr=1){const inv=B.F2.clone().invert(),v=new THREE.Vector3();let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,n=0;
+  for(const vr of [cur,...extras])vr.scene.traverse(o=>{if(!o.isMesh||!o.visible||o.name==='prim'||o.name==='primOL')return;const ms=Array.isArray(o.material)?o.material:[o.material];if(/HAIR|FACE|EYE|Face_|OUTLINE|PRIM/i.test(ms[0].name))return;
+    const P=o.geometry.attributes.position;for(let i=0;i<P.count;i++){o.getVertexPosition(i,v);v.applyMatrix4(o.matrixWorld).applyMatrix4(inv);if(Math.abs(v.y-y)>tol||Math.hypot(v.x,v.z)>maxr)continue;n++;if(v.x<x0)x0=v.x;if(v.x>x1)x1=v.x;if(v.z<z0)z0=v.z;if(v.z>z1)z1=v.z;}});
+  return n>8?{cx:(x0+x1)/2,cz:(z0+z1)/2,rx:(x1-x0)/2,rz:(z1-z0)/2}:null;}
 function addPrim2(pr){const K=pr.kind,f=frontSign(),line=pr.line??'#2a1c22';
   const hb=cur.humanoid.getRawBoneNode('head'),H=headBox(),w=H.b.max.x-H.b.min.x,ht=H.b.max.y-H.b.min.y;
   const le=wpos('leftEye'),re=wpos('rightEye');const E=le&&re?le.clone().add(re).multiplyScalar(0.5):H.c.clone();
@@ -269,9 +274,78 @@ function addPrim2(pr){const K=pr.kind,f=frontSign(),line=pr.line??'#2a1c22';
     return;}
   if(K==='wisp'){const bone=cur.humanoid.getRawBoneNode('hips'),o=wpos('hips'),F2=frameAt(o,f);for(const [x,y,z,k] of (pr.at||[[0.3,0.25,-0.05,1],[-0.34,0.05,-0.1,0.8]])){const r=0.035*(k||1);
       const g=merge([new THREE.SphereGeometry(r,12,10),cone(V3(0,r*0.2,0),V3(0.2,1,-0.2),r*0.85,r*2.6,1,12)]);g.translate(x,y,z);putF(bone,F2,g,pMat(K,col,{emissive:new THREE.Color(pr.glow||'#4060a0')}),null);}return;}
+  /* ---- round 18: spider legs, sash/collar/scarf, bandana, bow, cape, pauldrons, crane, saber ---- */
+  const bodyAt=n=>{const b=cur.humanoid.getRawBoneNode(n)||cur.humanoid.getRawBoneNode('chest');const o=b.getWorldPosition(new THREE.Vector3());return {b,o,F2:frameAt(o,f)};};
+  const put2=(B,g,c,l,o)=>putF(B.b,B.F2,g,pMat(K,c,o),l===undefined?line:l,pr.lw);
+  if(K==='spider'){/* jointed legs fanning out of the upper back (like wings): up-out to a knee, then down to a sharp tip */
+    const B=bodyAt('upperChest'),n=pr.n??3,L=pr.len??0.42,r0=pr.r??0.016;
+    for(const sd of sides)for(let i=0;i<n;i++){const e=(pr.e0??0.75)-i*(pr.de??0.5),R=V3(sd*0.05,(pr.y??0.0)-i*0.035,-(pr.z??0.1));
+      const d=V3(sd*Math.cos(e),Math.sin(e),-(pr.back??0.55)).normalize(),K1=R.clone().add(d.clone().multiplyScalar(L*0.55)).add(V3(0,L*0.12,0));
+      const T=K1.clone().add(V3(sd*L*0.22,-L*(0.5+0.08*i),-L*0.12));
+      const pts=[R,R.clone().lerp(K1,0.5).add(V3(0,L*0.04,0)),K1,K1.clone().lerp(T,0.5).add(V3(sd*L*0.03,0,0)),T];
+      put2(B,tubeR(pts,t=>r0*(t<0.5?1:1-1.6*(t-0.5)*(t>0.85?1.15:1))+0.0012,40,8),col);
+      const kn=new THREE.SphereGeometry(r0*1.35,10,8);kn.translate(K1.x,K1.y,K1.z);put2(B,kn,pr.joint||col);
+      put2(B,cone(T.clone().add(V3(0,L*0.02,0)),T.clone().sub(K1),r0*0.6,L*0.12,1,8),pr.tip||col);}
+    return;}
+  if(K==='sash'||K==='collar'){/* band round the waist (spine) or a thick collar round the neck base (upperChest) */
+    const B=bodyAt(pr.bone||(K==='sash'?'spine':'neck'));let rx=pr.rx??(K==='sash'?0.13:0.075),rz=pr.rz??(K==='sash'?0.1:0.07),y=pr.y??(K==='sash'?0.0:0.03),z=pr.z??0,x0=0;
+    if(pr.fit!==false){const q=fitSlice(B,y,pr.tol??0.012,pr.maxr??(K==='sash'?0.3:0.11));if(q){const m=pr.m??(K==='sash'?0.012:0.02);x0=q.cx;z=q.cz+(pr.z??0);rx=q.rx+m;rz=q.rz+m;}}
+    if(K==='sash'){const g=new THREE.CylinderGeometry(1,1.04,pr.h??0.06,40,1,true);g.scale(rx,1,rz);g.rotateX(pr.tilt??0);g.translate(x0,y,z);put2(B,g,col,undefined,{side:THREE.DoubleSide});
+      if(pr.tails){const sd=pr.knot??1,P=V3(sd*rx*0.75,y,rz*0.7+z);const kn=new THREE.SphereGeometry(0.03,10,8);kn.scale(1,0.8,0.6);kn.translate(P.x,P.y,P.z);put2(B,kn,pr.color2||col);
+        for(const [a,l] of [[0.2,pr.tails],[-0.15,pr.tails*0.8]]){const d=V3(sd*Math.sin(a),-1,0.15).normalize();put2(B,ellip(P.clone().add(d.clone().multiplyScalar(l*0.5)),d,0.028,l*0.5,0.006,10,8),pr.color2||col);}}}
+    else{/* cowl: a short sleeve of cloth/fur from the neck down over the shoulders, rolled hem */
+      const yt=y+(pr.h??0.07),qt=fitSlice(B,yt,0.012,0.09)||{cx:0,cz:0,rx:0.05,rz:0.05},qb=fitSlice(B,y,0.012,pr.maxr??0.13)||{cx:0,cz:0,rx:0.15,rz:0.1};const mt=0.012,mb=pr.m??0.016,seg=40,rows=6,pos=[],idx=[],hem=[];
+      for(let j=0;j<=rows;j++){const t=j/rows,e=Math.sin(t*Math.PI/2);for(let i=0;i<=seg;i++){const a=i/seg*Math.PI*2;
+        const X=(qt.cx+(qb.cx-qt.cx)*e)+Math.sin(a)*((qt.rx+mt)+((qb.rx+mb)-(qt.rx+mt))*e),Z=(qt.cz+(qb.cz-qt.cz)*e)+Math.cos(a)*((qt.rz+mt)+((qb.rz+mb)-(qt.rz+mt))*e),Y=yt+(y-yt)*t;pos.push(X,Y,Z);if(j===rows)hem.push(V3(X,Y,Z));}}
+      for(let j=0;j<rows;j++)for(let i=0;i<seg;i++){const a=j*(seg+1)+i,b=a+seg+1;idx.push(a,b,a+1,b,b+1,a+1);}
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();put2(B,g,col,null,{side:THREE.DoubleSide});
+      hem.pop();put2(B,tubeR([...hem,hem[0]],()=>pr.roll??0.014,80,8),pr.color2||col);
+      rx=qb.rx+mb;rz=qb.rz+mb;x0=qb.cx;z=qb.cz;
+      if(pr.tails){const sd=pr.knot??-1;for(const [dx,l] of [[0,pr.tails],[0.035,pr.tails*0.75]]){const P=V3(sd*(rx*0.55+dx),y-0.02,-rz*0.9+z);const d=V3(sd*0.25,-1,-0.35).normalize();put2(B,ellip(P.clone().add(d.clone().multiplyScalar(l*0.5)),d,0.035,l*0.5,0.008,10,8),pr.color2||col);}}}
+    return;}
+  if(K==='bandana'){/* cloth band round the head, knot + two tails at the back */
+    const yb=eyeY+ht*(pr.y??0.3),g=new THREE.CylinderGeometry(1,1.02,ht*(pr.h??0.12)*s,40,1,true);g.scale(w*(pr.rx??0.6),1,fz*(pr.rz??1.18));g.rotateX(-(pr.tilt??0.18));g.translate(0,yb,-fz*(pr.dz??0.06));add(g,col,undefined,{side:THREE.DoubleSide});
+    const P=V3(w*(pr.kx??0.12),yb+ht*0.02,-fz*1.3-w*0.1);const kn=new THREE.SphereGeometry(ht*0.07,10,8);kn.scale(1,0.8,0.6);kn.translate(P.x,P.y,P.z);add(kn,col);
+    for(const [a,l] of [[0.35,0.55],[-0.1,0.45]]){const d=V3(Math.sin(a),-1,-0.5).normalize(),L=ht*l*s;add(ellip(P.clone().add(d.clone().multiplyScalar(L*0.5)),d,ht*0.045,L*0.5,ht*0.01,10,8),pr.color2||col);}
+    return;}
+  if(K==='bow'){/* longbow slung diagonally across the back */
+    const B=bodyAt('upperChest'),L=pr.len??0.95,z=-(pr.z??0.15),a=pr.rot??0.55;const ax=V3(Math.sin(a),Math.cos(a),0),nx=V3(Math.cos(a),-Math.sin(a),0),C=V3(pr.x??0,pr.y??-0.12,z);
+    const pts=[];for(let i=0;i<=16;i++){const t=i/16-0.5,bend=L*0.17*(1-4*t*t)-L*0.05*Math.pow(2*Math.abs(t),4);pts.push(C.clone().add(ax.clone().multiplyScalar(t*L)).add(nx.clone().multiplyScalar(-bend)).add(V3(0,0,-0.02*(1-4*t*t))));}
+    put2(B,tubeR(pts,t=>0.011*(1.25-0.6*Math.abs(t-0.5)*2)+(Math.abs(t-0.5)<0.07?0.005:0),48,8),col);
+    put2(B,tubeR([pts[0],pts[0].clone().lerp(pts[16],0.5),pts[16]],()=>0.0022,8,5),pr.string||'#e8e4d8',null);return;}
+  if(K==='cape'){/* cloth sheet hanging from the shoulders behind the back, flaring out; gold hem */
+    const B=bodyAt('upperChest'),W0=pr.w0??0.17,W1=pr.w1??0.3,Hc=pr.len??0.95,y0=pr.y??0.08,z0=-(pr.z??0.1),nx=14,ny=20,pos=[],idx=[],hem=[];
+    for(let j=0;j<=ny;j++){const t=j/ny;for(let i=0;i<=nx;i++){const u=i/nx-0.5,ww=W0+(W1-W0)*Math.pow(t,0.8),x=u*2*ww,y=y0-Hc*t;
+      const z=z0-(pr.flare??0.14)*Math.pow(t,1.3)+0.07*(1-Math.pow(2*u,2))*(0.3+t)*-1+(1-t)*Math.pow(2*u,2)*0.07+0.012*Math.sin(u*Math.PI*6)*t;pos.push(x,y,z);if(j===ny)hem.push(V3(x,y,z));}}
+    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,b,a+1,b,b+1,a+1);}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();put2(B,g,col,null,{side:THREE.DoubleSide});
+    if(pr.trim){put2(B,tubeR(hem,()=>0.008,40,6),pr.trim,null);const cl=[];for(let i=0;i<=nx;i++){const k=i;cl.push(V3(pos[k*3],pos[k*3+1],pos[k*3+2]));}put2(B,tubeR(cl,()=>0.012,30,6),pr.trim,null);
+      for(const sd of [1,-1]){const m=new THREE.SphereGeometry(0.022,12,8);m.scale(1,1,0.5);m.translate(sd*W0*0.95,y0-0.01,z0+0.04);put2(B,m,pr.trim,null);}}
+    return;}
+  if(K==='pauldron'){/* shoulder plates on the upper arms (follow the arms), rim trim */
+    const ch=wpos('upperChest')||wpos('chest');for(const bn of ['leftUpperArm','rightUpperArm']){const b=cur.humanoid.getRawBoneNode(bn);if(!b)continue;const o=b.getWorldPosition(new THREE.Vector3()),F2=frameAt(o,f);
+      const sx=Math.sign((o.x-ch.x)*(f<0?-1:1))||1,R=pr.r??0.075;
+      const g=new THREE.SphereGeometry(R,18,10,0,Math.PI*2,0,Math.PI*0.5);g.scale(1.1,0.75,1.0);g.rotateZ(-sx*(pr.tilt??0.55));g.translate(sx*(pr.x??0.035),pr.y??0.02,0);putF(b,F2,g,pMat(K,col),line,pr.lw);
+      if(pr.trim){const t=new THREE.TorusGeometry(R,0.006,6,32);t.rotateX(Math.PI/2);t.scale(1.1,1,1.0);t.rotateZ(-sx*(pr.tilt??0.55));t.translate(sx*(pr.x??0.035),pr.y??0.02,0);putF(b,F2,t,pMat(K,pr.trim),null);}}
+    return;}
+  if(K==='crane'){/* tiny crane hair ornament: white body, black tail + neck tip, red crown */
+    const [x,y,z,k]=pr.at||[0.4,-0.25,-0.4,1],R=ht*0.08*s*(k||1),C=V3(w*x,top+ht*y,fz*z),sd=Math.sign(x)||1;
+    const bd=ellip(C,V3(sd,0.3,0),R*0.45,R*0.8,R*0.4,12,8);add(bd,col);
+    for(const e of [1,-1])add(ellip(C.clone().add(V3(0,R*0.35,e*R*0.25)),V3(-sd*0.4,1,e*0.6),R*0.18,R*0.7,R*0.05,10,6),col);
+    const nk=[C.clone().add(V3(sd*R*0.6,R*0.1,0)),C.clone().add(V3(sd*R*0.9,R*0.7,0)),C.clone().add(V3(sd*R*1.05,R*1.1,0))];add(tubeR(nk,()=>R*0.09,12,6),col);
+    const hd=new THREE.SphereGeometry(R*0.16,8,6);hd.translate(nk[2].x,nk[2].y,nk[2].z);add(hd,pr.crown||'#d02020',null);
+    add(cone(nk[2].clone().add(V3(sd*R*0.1,0,0)),V3(sd,-0.2,0),R*0.05,R*0.4,1,6),'#e0b040',null);
+    add(ellip(C.clone().add(V3(-sd*R*0.75,-R*0.1,0)),V3(-sd,-0.3,0),R*0.25,R*0.35,R*0.2,10,6),pr.tail||'#1a1a1a',null);return;}
+  if(K==='saber'){/* curved sword in its scabbard, hanging at the hip */
+    const B=bodyAt('hips'),sd=pr.side??1,P=V3(sd*(pr.x??0.16),pr.y??0.02,pr.z??0.04),L=pr.len??0.72;
+    const pts=[P,P.clone().add(V3(sd*0.03,-L*0.3,-L*0.18)),P.clone().add(V3(sd*0.05,-L*0.62,-L*0.28)),P.clone().add(V3(sd*0.06,-L*0.86,-L*0.24)),P.clone().add(V3(sd*0.06,-L,-L*0.12))];
+    put2(B,tubeR(pts,t=>0.022*(1-0.35*t)+0.004,40,8),col);
+    const gd=new THREE.TorusGeometry(0.03,0.007,6,16);gd.translate(P.x,P.y+0.005,P.z);put2(B,gd,pr.hilt||'#d8b050');
+    const hp=[P.clone().add(V3(0,0.005,0)),P.clone().add(V3(-sd*0.01,0.08,0.09)),P.clone().add(V3(-sd*0.015,0.13,0.15))];put2(B,tubeR(hp,()=>0.012,12,6),pr.grip||'#3a2014');
+    const pm=new THREE.SphereGeometry(0.018,10,8);pm.translate(hp[2].x,hp[2].y,hp[2].z);put2(B,pm,pr.hilt||'#d8b050');return;}
   console.warn('prim? '+K);}
 
-const PRIM2=/^(ears|elf|halo|dragon|tophat|tricorn|talisman|qinghat|star|snow|flower|bells|bun|ponytail|braid|tenkan|leaf|drop|sidemask|shell|circlet|headwings|wings|petals|tail|wisp)$/;
+const PRIM2=/^(ears|elf|halo|dragon|tophat|tricorn|talisman|qinghat|star|snow|flower|bells|bun|ponytail|braid|tenkan|leaf|drop|sidemask|shell|circlet|headwings|wings|petals|tail|wisp|spider|sash|collar|bandana|bow|cape|pauldron|crane|saber)$/;
 function addPrim(pr){if(PRIM2.test(pr.kind||''))return addPrim2(pr);const H=headBox(),hb=cur.humanoid.getRawBoneNode('head');const w=H.b.max.x-H.b.min.x,ht=H.b.max.y-H.b.min.y,f=H.front;
   if(pr.kind==='mask'){const wp=n=>{const b=cur.humanoid.getRawBoneNode(n);return b?b.getWorldPosition(new THREE.Vector3()):null;};
     const ft=wp('leftToes'),fo=wp('leftFoot');const f=ft&&fo?Math.sign(ft.z-fo.z)||1:1;const le=wp('leftEye'),re=wp('rightEye');

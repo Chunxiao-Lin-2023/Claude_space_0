@@ -14,6 +14,7 @@ function newState() {
     pawn: { q: [], next: now() + 25000, served: 0, profit: 0, chain: {}, seen: {} },
     ps: { rep: 0, tk: [], shelf: [], tips: {}, n: 0, st: { flaw: 0, haggle: 0, redeem: 0, forfeit: 0, sold: 0, angry: 0 } }, /* round 17: pawnshop depth */
     reg: {}, patrol: null, raid: { next: 0, pending: null, won: 0, lost: 0 },
+    cq: { won: {}, cd: {}, tac: {} }, cap: [], lost: {}, /* round 18: conquest */
     dungeon: [], story: { step: 'n01a', line: 2, flags: {}, done: {}, choices: {} }, goal: null,
     stats: { battles: 0, wins: 0, caught: 0, customers: 0, soulEarned: 0 }, lantMade: 0, logs: [], offlineShown: 0
   };
@@ -54,6 +55,7 @@ function prodRate() {
     const f = S.fl[F.id]; if (!f.lv || !F.prod) continue;
     for (const k in F.prod) r[k] += F.prod[k] * Math.pow(f.lv, 1.18) * floorMul(F.id);
   }
+  r.soul *= 1 + maidBonus();
   return r;
 }
 function lanternEvery() { const f = S.fl.denglong; return f.lv ? BAL.lanternEvery / (Math.pow(f.lv, 0.6) * floorMul('denglong')) : Infinity; }
