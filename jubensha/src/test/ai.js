@@ -27,7 +27,7 @@ const mock = async route => {
   const b = await chromium.launch({ args: ['--disable-gpu', '--disable-features=WebRtcHideLocalIpsWithMdns'] }); const errs = [], R = {};
   const mk = async (name, key) => { const ctx = await b.newContext({ viewport: { width: 1100, height: 780 } }); await ctx.route(/api\.anthropic\.com/, mock); await ctx.route(/unpkg\.com|jsdelivr\.net/, r => r.fulfill({ status: 200, contentType: 'application/javascript', body: PJ }));
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(name + ': ' + e.message));
-    await p.goto('http://localhost:8781/test.html?peerhost=127.0.0.1&peerport=9000'); await p.evaluate(k => { localStorage.clear(); localStorage.setItem('jbs-tut', '3'); if (k) localStorage.setItem('hub.ai', JSON.stringify({ key: k, on: true, tier: 'bal' })); }, key); await p.reload();
+    await p.goto((process.env.JBS_BASE || 'http://localhost:8781') + '/test.html?peerhost=127.0.0.1&peerport=9000'); await p.evaluate(k => { localStorage.clear(); localStorage.setItem('jbs-tut', '3'); if (k) localStorage.setItem('hub.ai', JSON.stringify({ key: k, on: true, tier: 'bal' })); }, key); await p.reload();
     await p.evaluate(() => { window.adv = () => { const g = __dbg.G, r = myRole(); if (g.phase === 'intro' && !g.introStyle[r]) act({ t: 'intro', i: 0 }); if (g.phase === 'final' && r !== 'det' && !g.finalSaid[r]) act({ t: 'say', topic: 'final', i: 0 }); act({ t: 'ready' }); }; }); return p; };
   const idle = p => p.waitForFunction(() => !AIJ.busy && !__dbg.G.log.some(e => e.v === 'p') && !(__dbg.G.freeQ || []).length, null, { timeout: 40000 });
   const P = await mk('solo', 'sk-ant-test-0000');

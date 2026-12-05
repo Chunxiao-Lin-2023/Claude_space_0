@@ -12,7 +12,7 @@ TEXT = {f[:-4]: open(os.path.join(D, 'text', f), encoding='utf-8').read().strip(
 game = 'const TEXT = ' + json.dumps(TEXT, ensure_ascii=False) + ';\n' + '\n'.join(src(f) for f in ORDER)
 dup = [n for n, c in collections.Counter(re.findall(r'^(?:async )?function ([A-Za-z_0-9$]+)', game, re.M)).items() if c > 1]
 if dup: sys.exit('顶层函数重名: ' + ', '.join(dup))
-out = os.path.join(D, 'out'); os.makedirs(out, exist_ok=True)
+out = os.environ.get('JBS_OUT') or os.path.join(D, 'out'); os.makedirs(out, exist_ok=True)
 open(os.path.join(out, 'game.js'), 'w', encoding='utf-8').write(game)
 r = subprocess.run(['node', os.path.join(D, 'check.js'), os.path.join(out, 'game.js')], capture_output=True, text=True)
 if r.returncode: sys.exit('剧本数据检查失败:\n' + r.stdout + r.stderr)

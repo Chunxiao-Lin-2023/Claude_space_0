@@ -22,7 +22,7 @@ const mock = async route => {
 (async () => {
   const b = await chromium.launch(); const errs = [];
   const p = await b.newPage(); p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8781/test.html');
+  await p.goto((process.env.JBS_BASE || 'http://localhost:8781') + '/test.html');
   const out = await p.evaluate(want => {
     const A = __dbg.apply, res = []; OPT.autoAI = false; /* 只看对话层自己的效果，不让 AI 顺带说剧本台词 */
     for (const sid of want.length ? want : Object.keys(__dbg.SCRIPTS)) {
@@ -71,7 +71,7 @@ const mock = async route => {
   /* B. 打字归类（假 API） */
   const ctx = await b.newContext({ viewport: { width: 1100, height: 780 } }); await ctx.route(/api\.anthropic\.com/, mock);
   const q = await ctx.newPage(); q.on('pageerror', e => errs.push('B: ' + e.message));
-  await q.goto('http://localhost:8781/test.html');
+  await q.goto((process.env.JBS_BASE || 'http://localhost:8781') + '/test.html');
   await q.evaluate(() => { localStorage.clear(); localStorage.setItem('jbs-tut', '3'); localStorage.setItem('hub.ai', JSON.stringify({ key: 'sk-ant-test-0000', on: true, tier: 'bal' })); });
   await q.reload();
   const r = await q.evaluate(async () => {

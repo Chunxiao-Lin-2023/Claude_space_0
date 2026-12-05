@@ -5,7 +5,7 @@ const args = process.argv.slice(2), phone = args.includes('--phone'), want = arg
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 800 } });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8781/test.html'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('jbs-tut', '3'); }); await p.reload();
+  await p.goto((process.env.JBS_BASE || 'http://localhost:8781') + '/test.html'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('jbs-tut', '3'); }); await p.reload();
   const sids = want.length ? want : await p.evaluate(() => SC_ORDER.slice());
   const bad = [], lines = [];
   const scan = async tag => { const t = await p.evaluate(() => document.body.innerText); const m = t.match(/.{0,16}(undefined|NaN|\{name\}|\[object|(?<![a-zA-Z])null(?![a-zA-Z])).{0,16}/g); if (m) bad.push(tag + ': ' + m.slice(0, 2).join(' ‖ ')); };

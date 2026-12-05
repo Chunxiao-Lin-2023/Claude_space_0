@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 const V = process.argv.includes('--v'), want = process.argv.slice(2).filter(a => a !== '--v');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8781/test.html');
+  await p.goto((process.env.JBS_BASE || 'http://localhost:8781') + '/test.html');
   const res = await p.evaluate(([want, V]) => {
     const A = __dbg.apply, out = [];
     const sids = want.length ? want : Object.keys(__dbg.SCRIPTS);

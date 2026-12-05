@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8781/test.html');
+  await p.goto((process.env.JBS_BASE || 'http://localhost:8781') + '/test.html');
   const res = await p.evaluate(() => {
     const out = [], eq = (name, got, want) => out.push([name, JSON.stringify(got) === JSON.stringify(want), JSON.stringify(got), JSON.stringify(want)]);
     const fake = ts => ({ facts: Object.fromEntries(ts.map((t, i) => ['f' + i, { t, text: 'x' }])) });

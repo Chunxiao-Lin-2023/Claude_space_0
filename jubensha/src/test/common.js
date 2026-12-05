@@ -5,7 +5,7 @@
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8781/test.html');
+  await p.goto((process.env.JBS_BASE || 'http://localhost:8781') + '/test.html');
   const R = await p.evaluate(() => {
     const A = __dbg.apply, SC = __dbg.SCRIPTS, out = [], ok = (c, m) => out.push((c ? '✓ ' : '✗ ') + m);
     const lite = Object.keys(SC).filter(s => s !== 'renchiren');
