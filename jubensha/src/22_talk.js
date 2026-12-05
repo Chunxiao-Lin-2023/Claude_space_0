@@ -23,7 +23,23 @@ const tkFirst = s => {
   return f2.length >= 4 ? f2 : f;
 };
 /* 立场：roles.<r>.protects = ['<被护的人>']——他不会附和指认、不会追问被护的人 */
-const tkProtects = (sc, by, r) => ((sc.roles[by] || {}).protects || []).includes(r);
+/* 护人者本人已经招认（where 破防）后不再护：他自己都交代了，没有理由再替人挡（与引擎的 protects 规则一致） */
+const tkProtects = (sc, by, r, g) => ((sc.roles[by] || {}).protects || []).includes(r) && !(g && g.brk[by] && g.brk[by].where);
+/* 非命案本（noMurder）：界面和默认台词里的“凶手”换成 crimeWord，没写就是“真相背后的人” */
+const tkCw = sc => sc.noMurder ? (sc.crimeWord || '真相背后的人') : '凶手';
+/* 说“我不是 X”时的 X：剧本写了 crimeWord 就用它（“真正杀死甄有钱的人”比“凶手”准确），否则同上 */
+const tkCw2 = sc => sc.crimeWord || tkCw(sc);
+/* 语气：按 voice 里的关键词挑模板（话少 / 粗 / 文雅 / 江湖 / 古风），都不沾就是普通语气 */
+const TK_VOICE = [
+  ['short', /话少|话很少|话不多|话很短|说话很少|极少说话|寡言|简短|短句|只蹦|惜字如金|少言/],
+  ['ancient', /古风|老夫|老奴|老朽|本座|在下|妾身|本官|本王|朕|老身|小女子|奴家|洒家|文言/],
+  ['rough', /粗|嗓门大|冲|豪爽|老子|火药|暴躁|骂骂咧咧|俺/],
+  ['jianghu', /江湖|称兄道弟|刺客|义气|道上/],
+  ['refined', /文雅|儒雅|斯文|书生|书卷|学者|知识分子|温文|彬彬有礼|有礼|得体|慢条斯理|讲道理/]
+];
+function tkVoice(sc, r) { const v = ((sc.voice || {})[r] || (sc.roles[r] || {}).voice || '') + ''; const m = TK_VOICE.find(([, re]) => re.test(v)); return m ? m[0] : ''; }
+/* 拼句时“……”前缀遇到以“……”开头的台词会叠成“…………”：并成一个 */
+const tkDots = s => String(s).replace(/…{3,}/g, '……');
 /* 他在这些话题上已经破防 / 说过 crack 级的改口 / 被证据逼出了实话（带 when 的 truth）：再追问没有意义，辩解也不能再用“不是我”开头 */
 function tkCracked(g, r, topics) {
   const sc = SCRIPTS[g.sid], A = sc.ans[r] || {}, ts = topics || Object.keys(A);
@@ -53,7 +69,7 @@ function tkAnswer(g, to, from, topic, lead, rep) {
   const sc = SCRIPTS[g.sid], a = pickAns(g, to, topic), key = to + ':' + topic;
   if (!a) return false;
   const again = g.lastAns[key] === a.say;
-  const text = (lead || '') + (again ? (rep == null ? '我刚才说过了，' : rep) + tkFirst(a.say) : a.say);
+  const text = tkDots((lead || '') + (again ? (rep == null ? '我刚才说过了，' : rep) + tkFirst(a.say) : a.say));
   g.lastAns[key] = a.say; if (!again) g.asked[key] = (g.asked[key] || 0) + 1;
   logPush(g, { k: 'ans', who: to, to: from, text, kind: a.kind, dyn: 1 });
   noteEvade(g, to, topic, a.kind); if (!again) reveal(g, a.reveal, to);
@@ -63,7 +79,7 @@ function tkAnswer(g, to, from, topic, lead, rep) {
 /* press：要主动追问时，跳过已经破防/招认过的人。被自己护着的人（roles.protects）永远不当 top */
 function tkView(g, viewer, press) {
   const sc = SCRIPTS[g.sid], s = suspicion(g, viewer);
-  const skip = r => tkProtects(sc, viewer, r) || (press && tkCracked(g, r, tkTopicsOf(sc, r, voteReasons(g, r)).concat('where')));
+  const skip = r => tkProtects(sc, viewer, r, g) || (press && tkCracked(g, r, tkTopicsOf(sc, r, voteReasons(g, r)).concat('where')));
   let top = null; for (const r in s) if (!skip(r) && (top == null || s[r] > s[top])) top = r;
   const F = sc.talk.find(t => t.diff === 'frame' && t.push), ft = F && Object.keys(F.push)[0];
   /* 凶手把矛头引向嫁祸对象：只在会嫁祸的难度（困难）；理由照样只取已公开的 */
@@ -76,9 +92,44 @@ function tkOpinionText(g, viewer, v) {
   if (!v.top || v.score < 1 || !v.why.length) return rnd(g, ['现在下结论还太早，证据太少了。', '我心里还没底，再听听大家怎么说。', '说不好。每个人都有说不清的地方。']);
   return '要我说，' + tkName(sc, v.top) + '最可疑：' + v.why.join('、') + (v.why.length > 1 ? '，都指向这个人。' : '，这条证据指向这个人。');
 }
-/* 被质疑/指认的人辩解 */
-function tkDefend(g, to, from) {
-  const sc = SCRIPTS[g.sid], k = to === sc.killer;
+/* 辩解的开头（态度句，不陈述事实）：按 voice 语气挑；凶手和无辜者各一套 */
+const TK_LEAD = {
+  inno: { '': ['不是我。', '你冤枉人了。', '你有证据就拿出来。'], short: ['不是我。', '不是。', '没有的事。'],
+    rough: ['放屁，不是我！', '少往我身上泼脏水！', '有证据就拿出来，别瞎咬人！'], refined: ['您误会了，不是我。', '这话可不能乱说。请拿出证据。', '恕我直言，这是冤枉。'],
+    jianghu: ['话可不能乱说，不是我。', '要指认我，先拿出真凭实据。', '这口锅我不背。'], ancient: ['此事并非我所为。', '空口无凭，还请拿出证据。', '冤枉，不是我。'] },
+  killer: { '': ['凭什么是我？', '你有证据吗？别血口喷人。', '我没做过，你们别想冤枉我。'], short: ['凭什么？', '证据呢？', '不是我。'],
+    rough: ['凭什么是我？别血口喷人！', '你再胡说一句试试！', '少来这套，证据呢？'], refined: ['这话从何说起？请拿出证据。', '我不明白您为什么认定是我。', '这未免太武断了。'],
+    jianghu: ['朋友，话说出口可就收不回了。', '要指认我，拿真凭实据来。', '这顶帽子我可不戴。'], ancient: ['此话从何说起？', '空口无凭，休要血口喷人。', '你凭什么认定是我？'] }
+};
+/* 无辜者被拿“确实是他的事”的证据追问：不再说“你冤枉人了”，只否认自己是 crimeWord。
+   admit = 相关话题他已经认了（破防 / crack / 被逼出的实话）：认下那件事；
+   touch = 出示这条会让他破防，但他还没交代：不否认、也不细说（“有我的难处”）；
+   found = 只是从他那儿搜出来的私有线索（可能是别人栽的）：只认“是从我这儿找到的” */
+const TK_OWN = {
+  admit: { '': (x, c) => x + '——这件事我不否认。可我不是' + c + '。', short: x => x + '，我认。可不是我。',
+    rough: (x, c) => x + '那档子事，我认！可想把' + c + '的帽子扣我头上，没门！', refined: (x, c) => '关于' + x + '，我不否认。但这并不能说明我就是' + c + '。',
+    jianghu: (x, c) => x + '的事，我认。可一码归一码，我不是' + c + '。', ancient: (x, c) => x + '之事，我不否认。但我并非' + c + '。' },
+  touch: { '': (x, c) => x + '……这事我有我的难处，回头再说。可我不是' + c + '。', short: x => x + '……先不说。可不是我。',
+    rough: (x, c) => x + '那事我自有说法，轮不到你逼！反正我不是' + c + '！', refined: (x, c) => x + '一事，我有不便之处，容后再谈。但我不是' + c + '。',
+    jianghu: (x, c) => x + '的事，我有我的难处，改天再说。但我不是' + c + '。', ancient: (x, c) => x + '之事，另有隐情，容后再禀。但我并非' + c + '。' },
+  found: { '': (x, c) => x + '是从我那儿找出来的，这我不赖。可这不等于我是' + c + '。', short: x => x + '是我的。别的，不是我。',
+    rough: (x, c) => x + '是在我那儿翻出来的，那又怎样？凭这个就说我是' + c + '？', refined: (x, c) => x + '确实是在我这里找到的，这我承认。但仅凭这一点，说明不了我是' + c + '。',
+    jianghu: (x, c) => x + '是从我这儿搜出来的，我不赖账。可凭这个就说我是' + c + '，不够。', ancient: (x, c) => x + '确是从我处搜出，我不抵赖。但我并非' + c + '。' }
+};
+/* 拿来追问他的证据里“确实是他的事”的那条：相关话题他已经认了（admit）> 出示会让他破防（touch）> 他名下的私有线索（found） */
+function tkOwnDeed(g, to, ids) {
+  const sc = SCRIPTS[g.sid];
+  for (const id of ids || []) {
+    if (!g.pub.includes(id)) continue;
+    if (tkCracked(g, to, tkTopicsOf(sc, to, [id]))) return { id, how: 'admit' };
+  }
+  for (const id of ids || []) if (g.pub.includes(id) && (((sc.show[to] || {})[id] || {}).brk || []).length) return { id, how: 'touch' };
+  const id = (ids || []).find(x => g.pub.includes(x) && sc.clues[x] && sc.clues[x].owner === to);
+  return id ? { id, how: 'found' } : null;
+}
+/* 被质疑/指认的人辩解。ids：追问时摆出来的证据（AI 互相追问时传；玩家指认时没有） */
+function tkDefend(g, to, from, ids) {
+  const sc = SCRIPTS[g.sid], k = to === sc.killer, vc = tkVoice(sc, to);
   /* 已经招过的人不再说“不是我”：只把他认过的话再说一遍 */
   if (tkCracked(g, to, ['where']) && tkAnswer(g, to, from, 'where', k ? '……该说的我都说了：' : '我该说的都说了：', '')) return;
   /* 无辜者只用态度句（“我跟这事没关系”对下过手的无辜者是假话） */
@@ -86,14 +137,18 @@ function tkDefend(g, to, from) {
   const nx = pickAns(g, to, 'where');
   if (nx && nx.busted && tkAnswer(g, to, from, 'where', '')) return; /* 谎话已被戳穿（引擎给的“记错了”）：不再嘴硬 */
   if (nx && nx.kind === 'crack' && g.lastAns[to + ':where'] !== nx.say && tkAnswer(g, to, from, 'where', '……')) return;
-  const lead = k ? rnd(g, ['凭什么是我？', '你有证据吗？别血口喷人。', '我没做过，你们别想冤枉我。']) : rnd(g, ['不是我。', '你冤枉人了。', '你有证据就拿出来。']);
+  const L = TK_LEAD[k ? 'killer' : 'inno'];
+  let lead = rnd(g, L[vc] || L['']);
+  /* 无辜者被拿他确实做过的事追问：认下那件事、只否认是 crimeWord（不再说“你冤枉人了”） */
+  const own = !k && tkOwnDeed(g, to, ids);
+  if (own) { const T = TK_OWN[own.how]; lead = (T[vc] || T[''])(tkTitle(sc, own.id), tkCw2(sc)); }
   if (!tkAnswer(g, to, from, 'where', lead)) logPush(g, { k: 'ans', who: to, to: from, text: lead, kind: k ? 'lie' : 'evade', dyn: 1 });
 }
 function tkBystander(g, to, from) {
   const sc = SCRIPTS[g.sid], cand = aiRoles(g).filter(r => r !== to && r !== from); if (!cand.length) return;
   const by = cand[(g.idleI++) % cand.length], v = tkView(g, by);
   let text;
-  if (tkProtects(sc, by, to)) text = rnd(g, ['别逮着' + tkName(sc, to) + '一个人问，证据呢？', '光凭这些就说是' + tkName(sc, to) + '？我不信。']);
+  if (tkProtects(sc, by, to, g)) text = rnd(g, ['别逮着' + tkName(sc, to) + '一个人问，证据呢？', '光凭这些就说是' + tkName(sc, to) + '？我不信。']);
   else if (v.top === to && v.score >= 1 && v.why.length) text = '我也觉得' + tkName(sc, to) + '有问题：' + v.why.join('、') + '，这些到现在都没说清楚。';
   else if (v.top && v.score >= 1 && v.why.length) text = '我看未必。要说可疑，' + tkName(sc, v.top) + '更说不清：' + v.why.join('、') + '。';
   else text = rnd(g, ['先别急着下结论，证据还不够。', '光凭感觉可不行，得有证据。']);
@@ -114,8 +169,13 @@ function tkConfront(g, from, to, a, b, q) {
     /* 正好撞上剧本里的矛盾：效果和 AI 自动发现完全一样；被抓的人按剧本改口或嘴硬 */
     if (!g.contraUsed[i]) { g.contraUsed[i] = 1; g.contraAdd[to] = (g.contraAdd[to] || 0) + sc.contra[i].add; }
     g.cfHit = (g.cfHit || 0) + 1;
-    const t = topicOfStmt(sc, to, a) || 'where';
-    if (!tkAnswer(g, to, from, t, '……')) logPush(g, { k: 'ans', who: to, to: from, text: '……（一时答不上来。）', kind: 'crack', dyn: 1 });
+    /* 回到那句谎话所属的话题；只在被出示时说过的谎话（不属于任何话题）回到那条出示反应——慌乱回避，不再去答 where */
+    const t = topicOfStmt(sc, to, a);
+    if (!(t && tkAnswer(g, to, from, t, '……'))) {
+      const se = Object.keys(sc.show[to] || {}).find(id => ((sc.show[to][id] || {}).reveal || []).includes(a));
+      const busted = tkDots('……' + pickOf(BUSTED, to + a + (g.cfN || 0)));
+      logPush(g, { k: 'ans', who: to, to: from, text: se || !t ? busted : '……（一时答不上来。）', kind: se || !t ? 'evade' : 'crack', dyn: 1 });
+    }
     const by = (sc.contra[i].by || []).find(r => !g.seats.includes(r) && r !== to && r !== from);
     if (by) logPush(g, { k: 'say', who: by, text: '对，' + sc.contra[i].say, kind: 'truth', dyn: 1 });
     return true;
@@ -129,9 +189,9 @@ function tkConfront(g, from, to, a, b, q) {
 /* 指认：当面说他就是凶手 */
 function tkAccuse(g, from, to, q) {
   const sc = SCRIPTS[g.sid];
-  logPush(g, { k: 'say', who: from, to, text: tkQ(q, tkName(sc, to) + '，我看' + (sc.crimeWord || '凶手') + '就是你。'), own: 1, acc: 1 });
+  logPush(g, { k: 'say', who: from, to, text: tkQ(q, tkName(sc, to) + '，我看' + tkCw2(sc) + '就是你。'), own: 1, acc: 1 });
   g.accN = (g.accN || 0) + 1;
-  if (g.seats.includes(to)) addPrompt(g, { to, from, topic: 'where', q: q || '你说，凶手是不是你？' });
+  if (g.seats.includes(to)) addPrompt(g, { to, from, topic: 'where', q: q || '你说，' + tkCw2(sc) + '是不是你？' });
   else tkDefend(g, to, from);
   tkBystander(g, to, from);
   return true;
@@ -158,6 +218,16 @@ function tkCanPress(g) {
   const ph = g.phase, P = g.press || {};
   return aiRoles(g).some(who => { if (P[ph + ':' + who]) return false; const v = tkView(g, who, 1); return v.top && v.score >= 2 && v.why.length && !P[ph + '>' + v.top] && !(g.seats.includes(v.top) && promptFor(g, v.top)); });
 }
+/* 追问句按追问者的 voice 换语气：话少的只拿一条证据、一句话问完 */
+function tkPressText(sc, who, top, why, said) {
+  const n = tkName(sc, top), w = why.join('、'), vc = tkVoice(sc, who);
+  if (vc === 'short') return n + '。' + why[0] + (said ? '。你说“' + said + '”？' : '。怎么回事？');
+  if (vc === 'rough') return n + '，' + w + (said ? '——你不是说“' + said + '”吗？糊弄谁呢！' : '，你给我说清楚！');
+  if (vc === 'refined') return n + '，' + w + (said ? '，和你说的“' + said + '”对不上。能解释一下吗？' : '，这一点还请你解释一下。');
+  if (vc === 'jianghu') return n + '，' + w + (said ? '，你说“' + said + '”——这话站不住，给个交代吧。' : '，这事你得给大伙一个交代。');
+  if (vc === 'ancient') return n + '，' + w + (said ? '，你方才说“' + said + '”，此事作何解释？' : '，此事作何解释？');
+  return n + '，' + w + (said ? '，可你说“' + said + '”——你怎么解释？' : why.length > 1 ? '，这些你怎么解释？' : '，这个你怎么解释？');
+}
 /* AI 之间的追问：剧本台词说完后，每个 AI 每轮最多主动质问一次自己最怀疑的人 */
 function tkAiPress(g) {
   const sc = SCRIPTS[g.sid], ph = g.phase; g.press = g.press || {};
@@ -169,10 +239,10 @@ function tkAiPress(g) {
     g.press[key] = 1; g.press[ph + '>' + v.top] = 1;
     /* 只引用和证据相关的那句话（剧本 contra 优先）；没有就直接拿证据问 */
     const st = tkPressStmt(g, v.top, v.ids);
-    const text = tkName(sc, v.top) + '，' + v.why.join('、') + (st ? '，可你说“' + tkShort(sc.facts[st].text) + '”——你怎么解释？' : v.why.length > 1 ? '，这些你怎么解释？' : '，这个你怎么解释？');
+    const text = tkPressText(sc, who, v.top, v.why, st ? tkShort(sc.facts[st].text) : null);
     logPush(g, { k: 'ask', who, to: v.top, text, dyn: 1 });
     if (g.seats.includes(v.top)) addPrompt(g, { to: v.top, from: who, topic: 'where', q: text });
-    else tkDefend(g, v.top, who);
+    else tkDefend(g, v.top, who, v.ids);
     return true;
   }
   return false;

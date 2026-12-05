@@ -5,8 +5,34 @@ function mkP(g, who) {
     brk: (r, t) => !!(g.brk[r] && g.brk[r][t]), human: r => g.seats.includes(r), cut: id => !!(g.cut && g.cut[id]), who,
     /* 问过几次、上一次回答的原句、当前难度、某人说过某句话没有（看日志原句 text0） */
     asked: (r, t) => (g.asked || {})[r + ':' + t] || 0, last: (r, t) => (g.lastAns || {})[r + ':' + t], D: dif(g),
-    said: (r, text) => g.log.some(e => e.who === r && (e.text0 || e.text) === text) };
+    said: (r, text) => g.log.some(e => e.who === r && (e.text0 || e.text) === text),
+    /* 这句证词（谎话）已经被 contra 戳穿（AI 当场指出或玩家对质/指出关联都算） */
+    busted: id => SCRIPTS[g.sid].contra.some((c, i) => g.contraUsed[i] && (c.a === id || c.b === id)),
+    /* 某人已认罪（真人选了 confess: 1 的说法）；某人某话题的实话已经说完（told，见下） */
+    confessed: r => !!(g.confess && g.confess[r]), told: (r, t) => toldTopic(g, r, t) };
 }
+/* r 在话题 t 上的实话（truth/crack）是不是都已经说出来了：带 reveal 的看证词都公开了没有，不带的看他说过这句没有（真人如实回答也算） */
+function toldTopic(g, r, t) {
+  const L = ((SCRIPTS[g.sid].ans[r] || {})[t] || []).filter(e => e.kind === 'truth' || e.kind === 'crack'); if (!L.length) return false;
+  return L.every(e => (e.reveal || []).length ? e.reveal.every(x => g.pub.includes(x)) : g.log.some(x => x.who === r && (x.text0 || x.text) === e.say));
+}
+/* 立场：r 现在还护着 t 吗（roles.<r>.protects）。护人者本人 where 已破防或认罪后失效 */
+function protectsNow(g, r, t) {
+  const p = ((SCRIPTS[g.sid].roles[r] || {}).protects || []); if (!p.includes(t)) return false;
+  return !(g.brk[r] && g.brk[r].where) && !(g.confess && g.confess[r]);
+}
+/* contra 的台词：say 可以按说话人写（编译后在 sayBy 里），缺省 say */
+const contraSay = (c, who) => (c.sayBy && (c.sayBy[who] || c.sayBy._)) || c.say;
+/* 出示反应：show[r][id] 可以写数组（编译后第一条带 list），取第一条 when 成立的；都不成立返回 null（用默认反应） */
+function showEnt(g, to, id, P) {
+  const e = ((SCRIPTS[g.sid].show || {})[to] || {})[id]; if (!e || id === '_') return null;
+  P = P || mkP(g, to);
+  return (e.list || [e]).find(x => !x.when || x.when(P)) || null;
+}
+/* 出示这条线索时真人从哪个话题选回答：showTopic 按人（showTopicBy）优先，再全局 */
+const showTopicOf = (sc, r, id) => ((sc.showTopicBy || {})[r] || {})[id] || (sc.showTopic || {})[id];
+/* 自动生成的 talk 的说话人：第一个不是真人、而且现在不护着 it.prot 的人 */
+function talkWho(g, it) { return [].concat(it.who).find(r => r && !g.seats.includes(r) && !(it.prot && protectsNow(g, r, it.prot))); }
 const aiRoles = g => SCRIPTS[g.sid].suspects.filter(r => !g.seats.includes(r));
 const humanRoles = g => g.seats.filter(Boolean);
 /* 重复回答时取“第一句有信息量的话”：跳过纯语气/让步/反问（“行行行，我说。”“……好吧。”“X？”）；取到的句子太短就再带一句 */
@@ -61,7 +87,7 @@ function reveal(g, ids, by, echo) {
 function fireContra(g, i, by) {
   const sc = SCRIPTS[g.sid], c = sc.contra[i]; if (g.contraUsed[i]) return false;
   g.contraUsed[i] = 1; g.contraAdd[c.who] = (g.contraAdd[c.who] || 0) + c.add;
-  logPush(g, { k: 'contra', who: by, to: c.who, text: c.say });
+  logPush(g, { k: 'contra', who: by, to: c.who, text: contraSay(c, by) });
   return true;
 }
 function contraCheck(g) {
@@ -69,7 +95,11 @@ function contraCheck(g) {
   if (pairNoAi(g)) return; /* 双人本标准/困难：矛盾留给侦探自己「指出关联」或对质指出，AI 不当场喊破 */
   sc.contra.forEach((c, i) => {
     if (g.contraUsed[i] || !g.pub.includes(c.a) || !g.pub.includes(c.b)) return;
-    fireContra(g, i, c.by.find(r => !g.seats.includes(r) && r !== c.who) || c.by[0]);
+    /* by 里都是真人时不让真人座位“说”这句：换一个在场、没被这句点名的无辜 AI（还没有就用不是被抓那个人的任意 AI） */
+    const ais = aiRoles(g).filter(r => r !== c.who), nm = r => [roleName(r, g)].concat((sc.roles[r] || {}).alias || []).filter(x => x && x.length >= 2);
+    const fine = r => !nm(r).some(n => contraSay(c, r).includes(n));
+    const by = (c.by || []).find(r => !g.seats.includes(r) && r !== c.who) || ais.find(r => r !== sc.killer && fine(r)) || ais.find(fine) || ais[0];
+    if (by) fireContra(g, i, by);
   });
 }
 const hashStr = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
@@ -77,13 +107,20 @@ const pickOf = (arr, key) => arr[hashStr(key) % arr.length];
 /* 谎话被戳穿后的慌乱回避（不透露新东西） */
 const BUSTED = ['那……那是我记错了。别问了。', '我、我刚才没说清楚……这个先别问了。', '……我不想再说这个了。', '记、记岔了而已。你们问别人吧。'];
 /* 这句谎话是不是已经被矛盾戳穿（自动发现或玩家对质抓到都算：contraUsed） */
-const lieBusted = (g, sc, role, e) => e.kind === 'lie' && (e.reveal || []).length && sc.contra.some((c, i) => g.contraUsed[i] && c.who === role && (e.reveal.includes(c.a) || e.reveal.includes(c.b)));
+/* 只看这条回答“本条新增”的证词（同一话题下面几条没 reveal 过的）：分层坦白时高一层把低一层的证词重新 reveal，不能因为低一层被戳穿就把高一层也判成戳穿 */
+const lieBusted = (g, sc, role, e, list) => {
+  if (e.kind !== 'lie' || !(e.reveal || []).length) return false;
+  const below = new Set(), L = list || [], k = L.indexOf(e); if (k >= 0) L.slice(k + 1).forEach(x => (x.reveal || []).forEach(y => below.add(y)));
+  const own = e.reveal.filter(x => !below.has(x)), ids = own.length ? own : e.reveal;
+  return sc.contra.some((c, i) => g.contraUsed[i] && c.who === role && (ids.includes(c.a) || ids.includes(c.b)));
+};
+const evade0 = (sc, role) => (sc.evade0 || {})[role] || (sc.dodge || {})[role] || ((sc.show || {})[role] || {})._ || ['这个我不想多说。'];
 function pickAns(g, role, topic) {
   const sc = SCRIPTS[g.sid], list = (sc.ans[role] || {})[topic]; if (!list) return null;
   const P = mkP(g, role), a = list.find(x => !x.when || x.when(P));
-  /* 每条都带 when 且都不满足：回这个人的中性回避，不要随机回一句 */
-  if (!a) { const dg = (sc.dodge || {})[role] || ((sc.show || {})[role] || {})._ || ['这个我不清楚。']; return { kind: 'evade', say: pickOf(dg, role + topic), soft: 1 }; }
-  if (lieBusted(g, sc, role, a)) return { kind: 'evade', say: pickOf(BUSTED, role + topic + (g.asked[role + ':' + topic] || 0)), busted: 1 };
+  /* 每条都带 when 且都不满足：回这个人的中性回避（不含事实的那几句），不要随机回一句 */
+  if (!a) return { kind: 'evade', say: pickOf(evade0(sc, role), role + topic), soft: 1 };
+  if (lieBusted(g, sc, role, a, list)) return { kind: 'evade', say: pickOf(BUSTED, role + topic + (g.asked[role + ':' + topic] || 0)), busted: 1 };
   return a;
 }
 function noteEvade(g, role, topic, kind) {
@@ -98,7 +135,7 @@ function answer(g, from, to, topic, q) {
   logPush(g, { k: 'ask', who: from, to, topic, text: q || topicQ(sc, topic), own: q ? 1 : 0 });
   if (g.seats.includes(to)) { addPrompt(g, { to, from, topic }); return; }
   const a = pickAns(g, to, topic);
-  if (!a) { logPush(g, { k: 'ans', who: to, to: from, text: rnd(g, sc.dodge && sc.dodge[to] || sc.show[to]._), kind: 'evade' }); return; }
+  if (!a) { logPush(g, { k: 'ans', who: to, to: from, text: rnd(g, evade0(sc, to)), kind: 'evade' }); return; }
   /* 同一个问题再问：说过的话不再整段重复 */
   const again = g.lastAns[key] === a.say, dodge = (a.kind === 'evade' || a.kind === 'crack') && !a.soft;
   let text = a.say;
@@ -117,7 +154,8 @@ function breakTopics(g, to, from, topics) {
 }
 /* 没写反应的出示：回一句提到这件东西的回避；是他自己的东西就说“这是我的” */
 const SHOW_OWN = ['这是我的东西，怎么了？', '这是我的。有什么问题吗？', '我的东西，你拿它做什么？'];
-const SHOW_DEF = ['{t}？这个我不清楚。', '{t}……这个我说不上什么。', '你给我看{t}做什么？我不清楚。'];
+/* 不表态（以前是“这个我不清楚”——对知情的无辜者就是假话） */
+const SHOW_DEF = ['{t}……这个我不想多说。', '{t}？……我现在没什么要说的。', '你给我看{t}……这个先别问我。', '{t}……（看了一眼，没接话。）'];
 function showDefault(g, sc, to, id) {
   const c = sc.clues[id];
   if (c && c.owner === to) return rnd(g, SHOW_OWN);
@@ -128,9 +166,9 @@ function showTo(g, from, to, id) {
   const sc = SCRIPTS[g.sid];
   if (!g.pub.includes(id)) { if (!g.seats.includes(from)) return; reveal(g, [id], from); } /* AI 只出示已公开的线索，绝不从真人手里拿走 */
   logPush(g, { k: 'show', who: from, to, ref: id, text: '出示了' + itemTitle(sc, id) });
-  if (g.seats.includes(to)) { addPrompt(g, { to, from, topic: sc.showTopic[id] || '_', clue: id }); return; }
-  const ent = (sc.show[to] || {})[id], P = mkP(g, to);
-  if (ent && (!ent.when || ent.when(P))) {
+  if (g.seats.includes(to)) { addPrompt(g, { to, from, topic: showTopicOf(sc, to, id) || '_', clue: id }); return; }
+  const ent = showEnt(g, to, id);
+  if (ent) {
     const quiet = !ent.say || ent.say === '……';
     if (!quiet) logPush(g, { k: 'ans', who: to, to: from, text: ent.say });
     if (ent.brk) { if (quiet) logPush(g, { k: 'ans', who: to, to: from, text: '……（沉默了很久。）' }); breakTopics(g, to, from, ent.brk); }
@@ -148,8 +186,15 @@ function deckFor(g, role, topic) {
   if (role !== sc.killer) list = list.filter(x => x.kind !== 'lie');
   const P = mkP(g, role);
   if (topic === 'final') return list.filter(x => !x.when || x.when(P)); /* 最终陈述：条件不满足的不给选（比如没嫁祸过就没有“我还是那句话”） */
-  /* 条件不满足的不能主动说（被问到时仍可选）；无辜者从 ans 复制来的实话例外：真人想说实话随时能说 */
-  return list.map(x => x.when && !x.when(P) && !(x.fromAns && role !== sc.killer) ? Object.assign({}, x, { vol: 0 }) : x);
+  /* 条件不满足的不能主动说（被问到时仍可选）；无辜者从 ans 复制来的实话例外：真人想说实话随时能说。
+     排序：条件满足的放前面，没满足的放后面并标 wait（提示“时机未到”）——以前整段坦白排第一，真人一上来就自曝 */
+  const ok = [], later = [];
+  for (const x of list) {
+    if (!x.when || x.when(P)) { ok.push(x); continue; }
+    const keep = x.fromAns && role !== sc.killer;
+    later.push(Object.assign({}, x, { wait: 1, tip: (x.tip ? x.tip + ' · ' : '') + '时机未到' }, keep ? {} : { vol: 0 }));
+  }
+  return ok.concat(later);
 }
 const saidKey = (role, ent) => role + ':' + ent.say.slice(0, 12);
 function applyEffects(g, role, ent) {
@@ -158,7 +203,7 @@ function applyEffects(g, role, ent) {
   if (ent.uncut) delete g.cut[ent.uncut];
 }
 function humanSay(g, role, ent, prompt, topic, own) {
-  logPush(g, { k: topic === 'final' ? 'final' : prompt ? 'ans' : 'say', who: role, to: prompt ? prompt.from : null, text: own || ent.say, kind: ent.kind, own: own ? 1 : 0 });
+  logPush(g, Object.assign({ k: topic === 'final' ? 'final' : prompt ? 'ans' : 'say', who: role, to: prompt ? prompt.from : null, text: own || ent.say, kind: ent.kind, own: own ? 1 : 0 }, prompt && prompt.topic ? { topic: prompt.topic } : {}));
   if (prompt) noteEvade(g, role, prompt.topic, ent.kind);
   if (ent.confess === 1) { g.confess[role] = 1; g.contraAdd[role] = (g.contraAdd[role] || 0) + 30; }
   if (ent.confess === 2) g.confess[role + '2'] = 1;
@@ -179,14 +224,25 @@ function suspicion(g, viewer) {
 const pressTopics = sc => sc.pressTopics || sc.topics.filter(t => !t.when).map(t => t.id);
 function aiVote(g, viewer) {
   /* 平票时按 voteOrder 取第一个；默认凶手排最后（平票不会让凶手被投） */
+  /* 立场：还护着的人不投（roles.protects；护人者本人破防/认罪后失效） */
   const sc = SCRIPTS[g.sid], s = suspicion(g, viewer), order = sc.voteOrder || sc.suspects.filter(r => r !== sc.killer).concat(sc.killer);
+  if (viewer) for (const r in s) if (protectsNow(g, viewer, r)) delete s[r];
   let best = null; for (const r of order) if (r in s && (best == null || s[r] > s[best])) best = r;
   return best;
 }
-/* AI 投某人的理由：贡献最大的两条已公开线索/推论 */
+/* AI 投某人的理由：贡献最大的两条已公开线索/推论。已经解释清楚的不拿来当理由：
+   ① 这条出示后打开的话题他已经破防并如实说了（或他已认罪）；② 有一条已公开的推论给他减分，而这条正是得出那条推论的材料（links 的 a/b） */
 function voteReasons(g, target) {
   const sc = SCRIPTS[g.sid], w = id => sc.sus[id][target] * (g.cut[id] || 1);
-  return g.pub.filter(id => sc.sus[id] && sc.sus[id][target] > 0).sort((a, b) => w(b) - w(a)).slice(0, 2);
+  const cleared = new Set();
+  for (const d of g.pub) if (sc.sus[d] && sc.sus[d][target] < 0) for (const L of sc.links || []) if ((L.reveal || []).includes(d)) { cleared.add(L.a); cleared.add(L.b); }
+  const explained = id => {
+    if (cleared.has(id)) return true;
+    const ts = new Set([showTopicOf(sc, target, id)].concat((((sc.show || {})[target] || {})[id] || {}).brk || []).filter(Boolean));
+    for (const t of ts) if (g.brk[target] && g.brk[target][t]) { if (g.seats.includes(target)) return true; const a = pickAns(g, target, t); if (a && a.kind === 'truth') return true; }
+    return false;
+  };
+  return g.pub.filter(id => sc.sus[id] && sc.sus[id][target] > 0 && !explained(id)).sort((a, b) => w(b) - w(a)).slice(0, 2);
 }
 
 /* AI 的下一步：按剧本里的顺序挑第一条能说的 */
@@ -204,8 +260,9 @@ function aiStep(g) {
       if (noAiDeduce(g) && (it.reveal || []).some(x => /^d_/.test(x))) continue; /* 困难·当侦探：推论留给真人自己指出（入局时 AI 们才是查案的人，照常推理） */
       const P0 = mkP(g); if (it.when && !it.when(P0)) continue;
       if (aiShowBlocked(g, it, P0)) continue;
-      const cand = [].concat(it.who), who = cand.find(r => !g.seats.includes(r));
-      if (!who || (it.ask && it.ask.to === who)) { g.used[it.id] = 1; continue; }
+      const who = talkWho(g, it);
+      if (!who) { if (![].concat(it.who).some(r => r && !g.seats.includes(r))) g.used[it.id] = 1; continue; } /* 只是被立场挡住：先留着，护人者招认后还能说 */
+      if (it.ask && it.ask.to === who) { g.used[it.id] = 1; continue; }
       const tgt = it.ask ? it.ask.to : it.show && !it.self ? it.show.to : null;
       if (tgt && g.seats.includes(tgt) && promptFor(g, tgt)) continue; /* 真人还有没答的问题：先不追问 */
       g.used[it.id] = 1; g.aiN[ph]++;
@@ -238,8 +295,8 @@ function aiShowBlocked(g, it, P) {
   const sc = SCRIPTS[g.sid], id = showId(it, P);
   if (!g.pub.includes(id)) return true;
   if (!pairNoAi(g) || g.seats.includes(it.show.to)) return false;
-  const ent = (sc.show[it.show.to] || {})[id];
-  return !!(ent && (!ent.when || ent.when(mkP(g, it.show.to))) && ((ent.brk || []).length || (ent.reveal || []).length));
+  const ent = showEnt(g, it.show.to, id);
+  return !!(ent && ((ent.brk || []).length || (ent.reveal || []).length));
 }
 /* 双人本（标准/困难）：AI 不替两位侦探推理——不说推论、不出示逼破防、不当场喊破矛盾 */
 function pairNoAi(g) { return !!SCRIPTS[g.sid].pair && g.diff !== 'easy' && g.seats.some(isDet); }
@@ -251,12 +308,12 @@ function aiHasMore(g) {
   if (tkCanPress(g)) return true;
   if (g.aiN[ph] >= aiBudget(g, ph)) return false;
   const sc = SCRIPTS[g.sid], D = dif(g), round = ph === 'd1' ? 1 : 2, P = mkP(g);
-  if (sc.talk.some(it => !g.used[it.id] && it.r <= round && (!it.diff || D[it.diff]) && (!noAiDeduce(g) || !(it.reveal || []).some(x => /^d_/.test(x))) && (!it.when || it.when(P)) && !aiShowBlocked(g, it, P) && [].concat(it.who).some(r => !g.seats.includes(r)))) return true;
+  if (sc.talk.some(it => !g.used[it.id] && it.r <= round && (!it.diff || D[it.diff]) && (!noAiDeduce(g) || !(it.reveal || []).some(x => /^d_/.test(x))) && (!it.when || it.when(P)) && !aiShowBlocked(g, it, P) && talkWho(g, it))) return true;
   return humanRoles(g).some(h => !isDet(h) && pressTopics(sc).some(t => !g.asked[h + ':' + t]));
 }
 function selfThink(g, who, id) {
-  const sc = SCRIPTS[g.sid], ent = (sc.show[who] || {})[id], P = mkP(g, who);
-  if (ent && (!ent.when || ent.when(P))) { logPush(g, { k: 'say', who, text: ent.say }); reveal(g, ent.reveal, who, 1); }
+  const ent = showEnt(g, who, id);
+  if (ent) { logPush(g, { k: 'say', who, text: ent.say }); reveal(g, ent.reveal, who, 1); }
 }
 
 /* 玩家把两条放在一起 */
@@ -283,7 +340,7 @@ function hintFor(g, role) {
   const sc = SCRIPTS[g.sid], pub = new Set(g.pub.concat(g.own[role] || [])), ais = aiRoles(g), P = mkP(g);
   const topicOK = t => { const x = sc.topics.find(y => y.id === t); return !x || !x.when || x.when(P); };
   for (const to of ais) for (const id in sc.show[to] || {}) {
-    if (id === '_' || !pub.has(id)) continue; const e = sc.show[to][id]; if (e.when && !e.when(P)) continue;
+    if (id === '_' || !pub.has(id)) continue; const e = showEnt(g, to, id); if (!e) continue;
     if ((e.brk && e.brk.some(t => !g.brk[to][t])) || (e.reveal && e.reveal.some(x => !g.pub.includes(x)))) return '试试把' + itemTitle(sc, id) + '出示给' + roleName(to, g) + '。';
   }
   for (const to of ais) for (const t of Object.keys(sc.ans[to] || {})) {
@@ -301,7 +358,8 @@ function aiSearch(g, one) {
   for (let n = 0; n < 12 && ais.some(a => g.aiAp[a] > 0); n++) {
     const a = ais[(g.idleI++) % ais.length]; if (!(g.aiAp[a] > 0)) continue; g.aiAp[a]--; const k = g.aiAp[a];
     const s = suspicion(g, a), rank = Object.keys(s).sort((x, y) => s[y] - s[x]);
-    const pool = Object.keys(sc.clues).filter(id => sc.clues[id].r === 2 && !g.taken[id] && sc.clues[id].owner !== a);
+    /* 不搜自己还护着的人（roles.protects） */
+    const pool = Object.keys(sc.clues).filter(id => sc.clues[id].r === 2 && !g.taken[id] && sc.clues[id].owner !== a && !(sc.clues[id].owner && protectsNow(g, a, sc.clues[id].owner)));
     if (!pool.length) return;
     /* 先搜被搜得最少的人（同样少的先搜更可疑的），让 AI 和真人一起把线索铺开，不会全挤在一两个人身上 */
     const cnt = o => Object.keys(g.taken).filter(id => sc.clues[id].owner === o).length;
@@ -311,7 +369,7 @@ function aiSearch(g, one) {
     g.taken[id] = a; const c = sc.clues[id];
     logPush(g, { k: 'sys', who: a, text: roleName(a, g) + (c.scene ? '深入调查了现场，' : '搜查了' + roleName(c.owner, g) + '，') + '公开了' + itemTitle(sc, id) + '。', ref: id });
     reveal(g, [id], a);
-    const ent = (sc.show[a] || {})[id]; if (ent && !ent.brk && ent.say && ent.say !== '……' && (!ent.when || ent.when(mkP(g, a)))) { logPush(g, { k: 'say', who: a, text: ent.say }); reveal(g, ent.reveal, a, 1); }
+    const ent = showEnt(g, a, id); if (ent && !ent.brk && ent.say && ent.say !== '……') { logPush(g, { k: 'say', who: a, text: ent.say }); reveal(g, ent.reveal, a, 1); }
     if (one) return;
   }
 }
@@ -335,12 +393,13 @@ function enterPhase(g, id) {
     /* 线索多的剧本（5–6 人本第二轮常有 20 多条）多给行动点：每多 4 条多 1 点，AI 每多 8 条多 1 点 */
     const D = dif(g), n2 = Object.keys(sc.clues).filter(c => sc.clues[c].r === 2).length, more = Math.max(0, Math.round((n2 - 14) / 4));
     g.apMax = D.ap + more;
-    /* 双人本：两位侦探合起来搜，每人 max(3, ⌈第二轮线索数/2⌉+1) 点、不超过难度的 ap——两人加起来也搜不完，要商量取舍；AI 嫌疑人不搜（不会互相搜身拿走线索） */
-    if (sc.pair && g.seats.includes('det2')) g.apMax = Math.min(D.ap, Math.max(3, Math.ceil(n2 / 2) + 1));
-    else if (sc.pair) g.apMax += aiRoles(g).length * (1 + Math.max(0, Math.round((n2 - 14) / 8))); /* 单人玩双人本：AI 原来替你搜的那几点并给你，自己挑 */
+    /* 双人本：两位侦探合起来搜，每人 max(3, ⌊(第二轮线索数 − 1) / 2⌋) 点、不超过难度的 ap——两人加起来比线索少，要商量取舍；AI 嫌疑人不搜（不会互相搜身拿走线索）。
+       一个人玩双人本：min(难度 ap + 3, max(4, 线索数 − 2))，也搜不完 */
+    if (sc.pair && g.seats.includes('det2')) g.apMax = Math.min(D.ap, Math.max(3, Math.floor((n2 - 1) / 2)));
+    else if (sc.pair) g.apMax = Math.min(D.ap + 3, Math.max(4, n2 - 2));
     for (const r of humanRoles(g)) g.ap[r] = g.apMax;
     g.aiAp = {}; for (const a of aiRoles(g)) g.aiAp[a] = sc.pair ? 0 : (g.seats.includes('det') ? 1 : D.aiAp) + Math.max(0, Math.round((n2 - 14) / 8));
-    logPush(g, { k: 'sys', text: sc.pair ? '第二轮：搜证。' + (g.seats.includes('det2') ? '两位侦探' : '你') + '每人 ' + g.apMax + ' 点行动点，搜到的线索先在自己手里，可以公开（告诉搭档）。'
+    logPush(g, { k: 'sys', text: sc.pair ? (g.seats.includes('det2') ? '第二轮：搜证。两位侦探每人 ' + g.apMax + ' 点行动点，搜到的线索先在自己手里，可以公开（告诉搭档）。' : '第二轮：搜证。你有 ' + g.apMax + ' 点行动点，线索搜不完，挑着搜。')
       : '第二轮：搜身搜屋。每人 ' + g.apMax + ' 点行动点；你每查一次，AI 也轮流查一次，结束时 AI 把剩下的点用完。' });
   }
   if (id === 'r2') g.prompts = []; /* 第一轮没回答的问题不带进第二轮 */

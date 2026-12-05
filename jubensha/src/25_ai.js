@@ -89,11 +89,11 @@ async function voiceOne(g, e) {
   const smart = e.broke || e.k === 'final' || e.k === 'contra';
   const system = e.free ? [
     `你在一场中文剧本杀里扮演「${R.name}」（${R.title}）。说话风格：${(sc.voice || {})[e.who] || ''}`,
-    `背景：${sc.victim}已经死了，大家正在调查这件事。别说出和这一点矛盾的话（比如“等他醒了”）。`,
+    sc.noMurder ? `背景：大家正在调查和${sc.victim}有关的一件事，要找出${tkCw(sc)}。这不是命案，没有人死，别说“死了”“凶手”“杀人”。` : `背景：${sc.victim}已经死了，大家正在调查这件事。别说出和这一点矛盾的话（比如“等他醒了”）。`,
     '别人问了你一个问题，剧本里没有专门的回答。你要用这个人物的口吻回一句话：回应这个问题本身（表态、反问、把话推回去、说这不关自己的事、发脾气、叫对方拿出证据都行），像真人在剧本杀里被盘问那样，有情绪、有态度。',
     '【硬性规则】',
     '1. 不说新的事实：不承认也不否认任何新的事，不提新的时间、地点、物品、线索。唯一的例外：你自己已经公开说过的话（下面“你说过的话”），可以复述、坚持。',
-    '2. 不提别的人物（除非对方问题里提到了，或者在你说过的话里），不讲任何人做过什么。' + (e.who === sc.killer ? '你绝不承认自己是' + (sc.crimeWord || '凶手') + '。' : ''),
+    '2. 不提别的人物（除非对方问题里提到了，或者在你说过的话里），不讲任何人做过什么。' + (e.who === sc.killer ? '你绝不承认自己是' + tkCw2(sc) + '。' : ''),
     '3. 不提 AI、模型、游戏、剧本、玩家；只用中文；不写旁白。',
     '4. 最多 30 个字，一两句话。',
     `人物自我介绍（只用来把握语气）：${R.intro}`
@@ -102,7 +102,7 @@ async function voiceOne(g, e) {
     '你要做的只有一件事：把给你的“原句”用这个人物的口吻重新说出来，并自然地接上刚才的对话。',
     '【硬性规则】',
     '1. 只说原句里已有的事实。可以换说法、加语气、回应对方刚才的话，但不能新增任何事实、时间、地点、人物、物品或动作。口头禅偶尔用一次就够，别每句都用。',
-    '2. 原句是回避，就继续回避；原句是谎话，就照样说谎，不改口、不暗示真相。' + (e.who === sc.killer ? '你绝不承认自己是' + (sc.crimeWord || '凶手') + '，也不承认原句里没有承认的任何行踪。' : ''),
+    '2. 原句是回避，就继续回避；原句是谎话，就照样说谎，不改口、不暗示真相。' + (e.who === sc.killer ? '你绝不承认自己是' + tkCw2(sc) + '，也不承认原句里没有承认的任何行踪。' : ''),
     '3. 不提任何没出现在原句或“已公开信息”里的线索和人名。',
     '4. 不提 AI、模型、游戏、剧本、玩家；只用中文；不写旁白，除非原句里本来有括号动作。',
     `5. 长度不超过原句的两倍，最多 ${Math.min(150, orig.length * 2 + 20)} 个字。`,
@@ -182,11 +182,11 @@ async function handleFree(f) {
         user: '【这个人物的剧本】\n' + (R.bookText || TEXT[R.book]).slice(0, 3000) + '\n\n【可选说法】\n' + opts.map((o, k) => k + '. [' + o.kind + '] ' + o.say).join('\n') + (pr ? '\n\n【被问的问题】' + (pr.q || topicQ(sc, pr.topic)) : '') + '\n\n【玩家打的话】' + f.text,
         tool: { name: 'judge', schema: { type: 'object', properties: { index: { type: 'integer', description: '最接近的可选说法编号；都不接近填 -1' }, kind: { type: 'string', enum: ['truth', 'evade', 'lie'] }, contradicts: { type: 'boolean', description: '是否和人物剧本里的事实矛盾' } }, required: ['index', 'kind', 'contradicts'] } }
       });
-      if (!killer && (v.kind === 'lie' || v.contradicts)) return msg('你不是凶手，不能说谎：这句话和你的剧本对不上。换个说法，或者回避。', 1);
+      if (!killer && (v.kind === 'lie' || v.contradicts)) return msg('你不是' + tkCw(sc) + '，不能说谎：这句话和你的剧本对不上。换个说法，或者回避。', 1);
       const k = Number.isInteger(v.index) && v.index >= 0 && v.index < opts.length ? v.index : -1;
       if (k >= 0) {
         const o = opts[k];
-        if (!killer && o.kind === 'lie') return msg('你不是凶手，不能说谎。', 1);
+        if (!killer && o.kind === 'lie') return msg('你不是' + tkCw(sc) + '，不能说谎。', 1);
         apply(g, pr ? { t: 'say', pid: pr.id, i: k, fromFree: 1, q: f.text } : { t: 'say', topic: o.tp, i: o.i, fromFree: 1, q: f.text }, seat);
       } else if (pr) {
         /* 不像任何一条：当作回避，记下原话 */

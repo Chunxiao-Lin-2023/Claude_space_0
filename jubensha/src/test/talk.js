@@ -2,7 +2,9 @@
    A. 每本剧本（引擎层，不开 Claude）：
       · 走到第二轮讨论，把能公开的都公开；然后对每个 AI 嫌疑人：问看法、指认、拿他的每句话和每条证据对质
       · 检查：主线不变——不会因此出现新的推论（d_*），也不会让任何人破防；新公开的只能是“被问到 where/出示”本来就会公开的证词
-      · 剧本里的每条矛盾都能被玩家对质出来（contraUsed 置位，并有回应）
+      · 剧本里的矛盾都能被玩家对质出来（contraUsed 置位，并有回应）。“命中 x/y”的 y 只算当时具备条件的（两半都已公开、谎话已说出口），
+        其余另列“未具备条件 N 条”——它们要先问剧本自带话题、先有推论等，这条固定流程走不到，不算失败
+      · 拼出来的台词里没有“…………”（前缀“……”和以“……”开头的台词叠在一起）
       · AI 剧本台词说完后会互相追问；所有新台词里没有 undefined / null / NaN
    B. 浏览器里打字（假 API）：“你说…可是…”“凶手就是你”“你觉得谁可疑”和一段推理发言，分别被归到对质 / 指认 / 看法 / 回应 */
 const { chromium } = require('playwright');
@@ -51,11 +53,23 @@ const mock = async route => {
         const st = stmtsOf(g, r), items = g.pub.filter(x => !st.includes(x)).slice(0, 12);
         for (const a of st) for (const it of items) { const ent = (SC.show[r] || {})[it]; strict({ t: 'confront', to: r, a, b: it }, !!ent); nCf++; }
       }
-      /* 剧本里的每条矛盾都能对质出来（重新开一局，只公开这两条之前该公开的东西太麻烦：直接看对质时是否命中） */
-      SC.contra.forEach((c, i) => { const st = stmtsOf(g, c.who); const a = st.includes(c.a) ? c.a : st.includes(c.b) ? c.b : null; if (a && g.pub.includes(a === c.a ? c.b : c.a)) { g.contraUsed[i] = 0; const n0 = g.log.length; A(g, { t: 'confront', to: c.who, a, b: a === c.a ? c.b : c.a }, 0); if (g.contraUsed[i]) nHit++; else bad.push('矛盾 ' + i + ' 没命中'); if (g.log.length - n0 < 2) bad.push('矛盾 ' + i + ' 没人回应'); } });
+      /* 剧本里的矛盾能对质出来。口径：只算“具备条件”的——两半都已公开、谎话已经说出口（是他已公开的话）。
+         这条固定流程里没走到的（谎话要先问剧本自带话题、要先有推论、证据早公开让他直接走了改口档……）记作“未具备条件”，不算失败 */
+      let nReady = 0, nNot = 0;
+      SC.contra.forEach((c, i) => { const st = stmtsOf(g, c.who); const a = st.includes(c.a) ? c.a : st.includes(c.b) ? c.b : null; if (a && g.pub.includes(a === c.a ? c.b : c.a)) { nReady++; g.contraUsed[i] = 0; const n0 = g.log.length; A(g, { t: 'confront', to: c.who, a, b: a === c.a ? c.b : c.a }, 0); if (g.contraUsed[i]) nHit++; else bad.push('矛盾 ' + i + ' 没命中'); if (g.log.length - n0 < 2) bad.push('矛盾 ' + i + ' 没人回应'); if (/…{3}/.test(g.log.slice(n0).map(e => e.text).join(''))) bad.push('矛盾 ' + i + ' 回应里叠了“…………”'); } else nNot++; });
+      /* 未具备条件的：直接把两半放进公开列表再对质一次，只验证“对质机制”本身（不验证能不能自然走到），之后还原 */
+      let nForce = 0, nForceHit = 0;
+      SC.contra.forEach((c, i) => { const st = stmtsOf(g, c.who); if ((st.includes(c.a) || st.includes(c.b)) && g.pub.includes(c.a) && g.pub.includes(c.b)) return;
+        const mine = id => SC.facts[id] && id[0] !== 'd' && SC.facts[id].text.startsWith(SC.roles[c.who].name + '：'); const a = mine(c.a) ? c.a : mine(c.b) ? c.b : null; if (!a) return;
+        const pub0 = g.pub.slice(), cu = g.contraUsed[i], ca = Object.assign({}, g.contraAdd); [c.a, c.b].forEach(x => { if (!g.pub.includes(x)) g.pub.push(x); });
+        nForce++; g.contraUsed[i] = 0; const n0 = g.log.length; A(g, { t: 'confront', to: c.who, a, b: a === c.a ? c.b : c.a }, 0);
+        if (g.contraUsed[i]) nForceHit++; else bad.push('矛盾 ' + i + '（强制）没命中');
+        const resp = g.log.slice(n0).filter(e => e.who === c.who); if (!resp.length) bad.push('矛盾 ' + i + '（强制）没人回应'); else if (/…{3}/.test(resp.map(e => e.text).join(''))) bad.push('矛盾 ' + i + '（强制）叠了“…………”');
+        g.pub = pub0; g.contraUsed[i] = cu; g.contraAdd = ca; });
       strict({ t: 'free', q: '我觉得这件事没那么简单，大家再想想。', kind: 'truth', react: 1, about: SC.suspects[0] });
       const lines = g.log.slice(logN); const junk = lines.filter(e => /undefined|null|NaN|\[object/.test(e.text || ''));
       if (junk.length) bad.push('台词里有 undefined：' + junk[0].text);
+      const dots = lines.filter(e => e.dyn && /…{3}/.test(e.text || '')); if (dots.length) bad.push('台词里叠了“…………”：' + dots[0].text);
       /* AI 互相追问：清掉追问记录后听几次 */
       g.press = {}; let pressN = 0; for (let i = 0; i < 30; i++) { const n0 = g.log.length; A(g, { t: 'listen' }, 0); pressN += g.log.slice(n0).filter(e => e.k === 'ask' && e.dyn).length; }
       /* 入局：被指认、被问看法的真人收到问题 */
@@ -63,7 +77,7 @@ const mock = async route => {
       A(h, { t: 'listen' }, 0); const hr = h.seats[0]; let gotPrompt = false; for (const r of SC.suspects) if (r !== hr) { tkAccuse(h, r, hr); gotPrompt = h.prompts.some(x => x.to === hr); break; }
       if (!gotPrompt) bad.push('真人被指认没收到问题');
       const sample = lines.filter(e => e.dyn).slice(0, 3).map(e => SC.roles[e.who].name + '：' + e.text.slice(0, 40));
-      res.push(`${SC.title.padEnd(8)} 对质 ${nCf} 次 · 剧本矛盾命中 ${nHit}/${SC.contra.length} · 新台词 ${lines.length} · AI 互相追问 ${pressN} 次 ${bad.length ? '✗ ' + bad.join('；') : '✓'}` + '\n    ' + sample.join('\n    '));
+      res.push(`${SC.title.padEnd(8)} 对质 ${nCf} 次 · 剧本矛盾命中 ${nHit}/${nReady}${nNot ? '（未具备条件 ' + nNot + ' 条，强制具备后命中 ' + nForceHit + '/' + nForce + (nNot > nForce ? '，另 ' + (nNot - nForce) + ' 条两半都不是他亲口的话，只能自动发现' : '') + '）' : ''} · 新台词 ${lines.length} · AI 互相追问 ${pressN} 次 ${bad.length ? '✗ ' + bad.join('；') : '✓'}` + '\n    ' + sample.join('\n    '));
     }
     return res;
   }, want);

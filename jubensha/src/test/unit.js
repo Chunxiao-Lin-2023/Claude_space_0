@@ -1,4 +1,5 @@
-/* node test/unit.js — 小单元测试（不走整局）：时间线板排序、认罪拦截与自称、重复回答取句、追问引用。需要 serve.js out 8781 */
+/* node test/unit.js — 小单元测试（不走整局）：时间线板排序、认罪拦截与自称、重复回答取句、追问引用、
+   “……”去重、voice 语气模板、protects 招认后失效、无辜者认下自己的事、只在出示时说过的谎被对质、复盘列名、非命案本结局文案。需要 serve.js out 8781 */
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -41,6 +42,38 @@ const { chromium } = require('playwright');
     if (v0.top) { g2.brk[v0.top].where = 1; const v1 = tkView(g2, sc.suspects.find(r => r !== sc.killer), 1); eq('已破防的人不当追问对象', v1.top !== v0.top, true); }
     const viewer = sc.suspects.find(r => r !== sc.killer), v2 = tkView(g2, viewer);
     if (v2.top) { const keep = sc.roles[viewer].protects; sc.roles[viewer].protects = [v2.top]; eq('protects 的人不当 top', tkView(g2, viewer).top !== v2.top, true); sc.roles[viewer].protects = keep; }
+    /* “……”前缀 + 以“……”开头的台词：不叠成“…………” */
+    eq('tkDots', tkDots('……' + '……我不想再说这个了。'), '……我不想再说这个了。');
+    { const g = __dbg.newGame('gubao', 'det', ['det'], 'std'), sg = SCRIPTS.gubao, r = sg.suspects.find(x => (sg.ans[x] || {}).where); g.lastAns[r + ':where'] = 'x';
+      const keep = sg.ans[r].where; sg.ans[r].where = [{ kind: 'evade', say: '……我不想说。' }]; tkAnswer(g, r, 'det', 'where', '……'); sg.ans[r].where = keep;
+      eq('tkAnswer 前缀不叠', g.log[g.log.length - 1].text, '……我不想说。'); }
+    /* voice 语气 */
+    eq('tkVoice 话少', tkVoice(sc, 'zhang'), 'short');
+    eq('tkVoice 讲道理（文雅）', tkVoice(sc, 'hu'), 'refined');
+    eq('tkVoice 普通', tkVoice({ voice: { a: '圆滑热情' }, roles: {} }, 'a'), '');
+    eq('tkPressText 话少只问一句', tkPressText(sc, 'zhang', 'wang', ['「甲」', '「乙」'], null), '王村长。「甲」。怎么回事？');
+    eq('tkPressText 普通', tkPressText(sc, 'wang', 'li', ['「甲」'], '我在家'), '李警察，「甲」，可你说“我在家”——你怎么解释？');
+    /* protects：护人者自己 where 破防后不再护 */
+    { const g = __dbg.newGame(sid, 'det', ['det'], 'std'), a = sc.suspects[0], t = sc.suspects[1], keep = sc.roles[a].protects; sc.roles[a].protects = [t];
+      eq('protects 生效', tkProtects(sc, a, t, g), true); g.brk[a].where = 1; eq('护人者招认后不再护', tkProtects(sc, a, t, g), false); sc.roles[a].protects = keep; }
+    /* 无辜者被拿自己的私有线索追问：认下“是从我这儿找到的”，不说“你冤枉人了” */
+    { let hit = null; for (const s2 of Object.keys(SCRIPTS)) { const S2 = SCRIPTS[s2]; if (S2.pair) continue; for (const r of S2.suspects) { if (r === S2.killer) continue; const c = Object.keys(S2.clues).find(id => S2.clues[id].owner === r && !(((S2.show[r] || {})[id] || {}).brk || []).length); if (c) { hit = [s2, r, c]; break; } } if (hit) break; }
+      if (hit) { const [s2, r, c] = hit, S2 = SCRIPTS[s2], g = __dbg.newGame(s2, 'det', ['det'], 'std'); g.phase = 'd2'; g.pub = [c]; const by = S2.suspects.find(x => x !== r);
+        tkDefend(g, r, by, [c]); const e = g.log.filter(x => x.who === r).pop(); eq('无辜者认下自己的东西（' + s2 + '/' + r + '）', !!e && e.text.includes(tkTitle(S2, c)) && !/你冤枉人了|你有证据就拿出来/.test(e.text), true);
+        const n0 = g.log.length; tkDefend(g, r, by, []); const e2 = g.log.slice(n0).find(x => x.who === r); eq('没有他的证据时仍是态度句', !!e2 && !e2.text.includes(tkTitle(S2, c)), true); } }
+    /* 对质一句只在出示时说过的谎（江夏劫：康天寿看密约时说“收粮的信”）：回到慌乱回避，不去答 where */
+    if (SCRIPTS.jiangxia) { const S3 = SCRIPTS.jiangxia, g = __dbg.newGame('jiangxia', 'det', ['det'], 'std'); g.phase = 'd2'; g.pub = ['c_kang_letter', 'f_kang_grain', 'f_li_san'];
+      const where0 = (S3.ans.kang.where || [])[0], n0 = g.log.length; tkConfront(g, 'det', 'kang', 'f_kang_grain', 'f_li_san');
+      const e = g.log.slice(n0).find(x => x.who === 'kang' && x.k === 'ans'); eq('对质出示时的谎：慌乱回避', !!e && /^……/.test(e.text) && !/…{3}/.test(e.text) && (!where0 || !e.text.includes(tkFirst(where0.say))), true);
+      eq('对质出示时的谎：算矛盾命中', !!g.contraUsed[S3.contra.findIndex(c => c.a === 'f_kang_grain' && c.b === 'f_li_san')], true); }
+    /* 复盘时间线列名 */
+    eq('tlColName timelineCols', tlColName({ timelineCols: { v: '陈路远 / 许章润' }, timeline: { colName: { v: '陈路远' } }, roles: {}, victimId: 'v', victim: '陈路远' }, 'v'), '陈路远 / 许章润');
+    eq('tlColName colName', tlColName({ timeline: { colName: { v: '赵慈善' } }, roles: {}, victimId: 'v', victim: '赵' }, 'v'), '赵慈善');
+    eq('tlColName 缺省角色名', tlColName(sc, 'wang'), '王村长');
+    /* 非命案本：结局文案不说“凶手/真凶” */
+    if (SCRIPTS.bingdu) { const B = SCRIPTS.bingdu, txt = ['det', B.killer, B.suspects.find(x => x !== B.killer)].flatMap(r => [B.killer, null, B.suspects.find(x => x !== B.killer)].map(v => outcomeLine(r, v, B))).join('');
+      eq('noMurder 结局不说凶手', /凶/.test(txt), false); eq('noMurder 结局用 crimeWord', txt.includes(B.crimeWord), true); }
+    eq('命案本仍说真凶', /真凶/.test(outcomeLine('det', sc.killer, sc)), true);
     return out;
   });
   let bad = 0; for (const [n, ok, got, want] of res) { if (!ok) bad++; console.log((ok ? '✓ ' : '✗ ') + n + (ok ? '' : '  得到 ' + got + '  应为 ' + want)); }
