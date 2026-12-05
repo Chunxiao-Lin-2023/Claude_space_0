@@ -789,10 +789,11 @@ function duelDie(p, src) {
   p.dead = true; p.down = false; p.downT = VS.respawn; p.mform = 0; p.mtr = 0; p.mfly = false; p.evoOn = false; p.jmp = null; p.dash = null;
   emit({ k: 'sfx', n: 'down', x: p.x, y: p.y });
   O.sk[p.i] = 0;
+  const rev = k && O.rk && O.rk[k.i] === p.i; if (k) { O.rk = O.rk || []; O.rk[p.i] = k.i; O.rk[k.i] = -1; } /* (round 89) 复仇: knocking down the one who last knocked you down */
   if (k) { O.sc[k.i] = (O.sc[k.i] || 0) + 1; k.kills++; O.sk[k.i] = (O.sk[k.i] || 0) + 1; }
   objChanged();
   if (k && (O.sc[k.i] >= O.goal || O.sd)) { endGame('win', k.name + (O.sd ? ' 在决胜局拿下了最后一杀' : ' 先拿到 ' + O.goal + ' 杀'), k.i); return; }
-  modeSay((k ? k.name + (wn ? ' 用' + wn : '') + ' 击倒了 ' + p.name : p.name + ' 倒下了') + '（' + W.p.map(q => O.sc[q.i] || 0).join(' : ') + '）' + (k && O.sk[k.i] >= 2 ? ' · ' + (STREAK[O.sk[k.i]] || O.sk[k.i] + ' 连杀') + '！' : ''), '#ffb35a', true);
+  modeSay((k ? k.name + (wn ? ' 用' + wn : '') + ' 击倒了 ' + p.name : p.name + ' 倒下了') + '（' + W.p.map(q => O.sc[q.i] || 0).join(' : ') + '）' + (rev ? ' · 复仇！' : '') + (k && !k.dead ? ' · 剩 ' + Math.ceil(k.hp) + ' 血' : '') + (k && O.sk[k.i] >= 2 ? ' · ' + (STREAK[O.sk[k.i]] || O.sk[k.i] + ' 连杀') + '！' : ''), '#ffb35a', true);
 }
 function duelRespawn(p) {
   const Z = vsZone(), foes = W.p.filter(q => q !== p && !q.gone && !q.dead).map(q => [q.x, q.y]), s = vsSpot(foes.length ? foes : null, Math.min(VS.respawnD[0], Z.r), VS.respawnD[1], [Z.x, Z.y, Math.max(6, Z.r * 0.9)]);
