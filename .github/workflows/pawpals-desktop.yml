@@ -35,7 +35,9 @@ jobs:
         run: |
           V=$(python3 -c "import re;print(re.search(r'^VERSION = \"([^\"]+)\"', open('pawpals-desktop/desktopcats/config.py', encoding='utf-8').read(), re.M).group(1))")
           echo "version=$V" >> "$GITHUB_OUTPUT"
-          if gh release view "pawpals-v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          # a draft left by a publish that failed half-way does not count: it is redone
+          DRAFT=$(gh release view "pawpals-v$V" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft 2>/dev/null || echo none)
+          if [ "$DRAFT" = "false" ]; then
             echo "exists=true" >> "$GITHUB_OUTPUT"; echo "pawpals-v$V is already released - nothing to do"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -160,8 +162,12 @@ jobs:
           awk -v v="## $V" '$0==v{f=1;next} /^## /{if(f)exit} f' pawpals-desktop/CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "猫猫咕咕 PawPals $V" > notes.md
           ls -la out
-      - name: Publish
+      - name: Publish (as a draft first, so the updater never sees a release with files missing)
         run: |
-          V=${{ needs.meta.outputs.version }}
-          gh release create "pawpals-v$V" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "猫猫咕咕 PawPals $V" --notes-file notes.md out/*
+          V=${{ needs.meta.outputs.version }}; T="pawpals-v$V"; R="$GITHUB_REPOSITORY"
+          if gh release view "$T" --repo "$R" >/dev/null 2>&1; then gh release delete "$T" --repo "$R" --yes --cleanup-tag; fi
+          gh release create "$T" --repo "$R" --target "$GITHUB_SHA" --draft --title "猫猫咕咕 PawPals $V" --notes-file notes.md
+          for i in 1 2 3; do gh release upload "$T" out/* --repo "$R" --clobber && break; sleep 10; done
+          N=$(gh release view "$T" --repo "$R" --json assets -q '.assets | length')
+          [ "$N" = "$(ls out | wc -l)" ] || { echo "only $N of $(ls out | wc -l) files uploaded"; exit 1; }
+          gh release edit "$T" --repo "$R" --draft=false --latest=false
