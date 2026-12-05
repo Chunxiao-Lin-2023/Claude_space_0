@@ -123,14 +123,26 @@ function raidFoes(R) { return R.list.map(x => x.startsWith('hero:') ? Object.ass
 function raidSheet() {
   const R = S.raid.pending; if (!R) return;
   const names = R.list.map(x => x.startsWith('hero:') ? HEROES[x.slice(5)].n : RAIDERS.find(r => r.id === x).n);
-  sheet(H('勇者小队来袭', '⚔') + '<p>城门外站着：<b>' + names.join('、') + '</b>（Lv' + R.lv + ' 左右）。</p><p class="small dim">赢了：拿走他们的盘缠，偶尔还能留下一位俘虏。输了：他们抢走一成魂火离开。拖着不打：城里产出 -25%。</p>' +
+  sheet(H('勇者小队来袭', '⚔') + '<p>城门外站着：<b>' + names.join('、') + '</b>（Lv' + R.lv + ' 左右）。</p><p class="small dim">在城门、城墙、内殿三道防线上布置伙伴和战术卡，守住两道就算赢：拿走他们的盘缠，有时还能留下一位俘虏。输了：他们抢走一成魂火，还可能掳走一位守城的伙伴（之后可以去营救）。拖着不打：城里产出 -25%。</p>' +
     '<div class="sec">守城队伍</div>' + partyHtml() + '<div class="opts"><button class="btn red w" id="rGo">⚔ 迎战</button><button class="btn w x">先准备一下</button></div>');
   bindParty(); $('#rGo').onclick = () => { closeSheet(); fightRaid(); };
 }
 async function fightRaid() {
   const R = S.raid.pending; if (!R) return;
   if (!S.story.flags.raid1 && SCENES.raid1_pre) await playScene('raid1_pre');
-  const res = await startBattle({ title: '守城 · 勇者小队', foes: raidFoes(R), bg: ['#1a0e0e', '#4a1e14'], capture: false, flee: false, soulMul: 2.4, gem: 2 });
+  /* round 18: defence uses the three-line board (城门 / 城墙 / 内殿) instead of turn-based combat */
+  const res = await assault(null, R); if (!res) { render(); return; }
+  if (res.win) { const soul = Math.round(R.lv * 9 * 3 * 2.4 * (1 + 0.6 * (S.ch - 1))), xp = Math.round(R.lv * 7 * 3), ups = [];
+    addRes('soul', soul); addRes('gem', 2);
+    for (const l of res.used) for (const m of l.m) { const o = m.k === 'h' ? S.heroes[m.id] : S.pets.find(p => p.uid === m.id); if (o && giveXp(o, xp)) ups.push(m.n); }
+    toast('🛡 守住了！🔥 +' + fmt(soul) + ' · 💎 +2' + (ups.length ? ' · ⬆ ' + ups.join('、') : '')); sfx('fanfare'); }
+  else {
+    const cand = []; for (const l of res.used) if (!l.win) for (const m of l.m) if (m.k === 'h') cand.push(m.id);
+    const site = SITES.filter(siteOpen).slice(-1)[0];
+    if (site && cand.length && Object.keys(S.heroes).length > 2 && Math.random() < 0.5) { cqInit(); const t = pick(cand); S.lost[t] = { h: S.heroes[t], site: site.id, at: now() }; delete S.heroes[t];
+      S.party = S.party.filter(m => !(m.k === 'h' && m.id === t)); for (const f in S.fl) if (S.fl[f].staff === t) S.fl[f].staff = null; if (!S.party.length) recommendParty();
+      save(); await lostScene(t, site); await notice('⛓', HEROES[t].n + ' 被勇者小队掳走了', '她被押去了「' + site.n + '」· 去出征页营救她', face(t, 's')); }
+  }
   S.raid.pending = null; S.raid.next = now() + BAL.raidEvery * 1000;
   if (res.win) {
     S.raid.won++;

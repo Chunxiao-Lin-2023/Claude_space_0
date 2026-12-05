@@ -126,11 +126,18 @@ function siteSheet(sid) {
 }
 /* ---------- the assault screen ---------- */
 let CQ = null;
-function assault(sid) {
+function raidLines(R) {
+  const P = refPow(R.lv), M = [1.2, 1.45, 1.8], N = ['城门', '城墙', '内殿'];
+  return R.list.slice(0, 3).map((x, i) => {
+    if (x.startsWith('hero:')) { const id = x.slice(5); return { n: N[i], foe: HEROES[id].n, art: face(id, 'a'), e: HEROES[id].e, pow: P * M[i] * 1.1 }; }
+    const Rd = RAIDERS.find(r => r.id === x); return { n: N[i], foe: Rd.n, art: unitArt('raid:' + x, 'r' + i + R.at), e: Rd.e, pow: P * M[i] };
+  });
+}
+function assault(sid, raid) {
   cqInit();
-  const s = SITE[sid], own = Object.keys(S.cq.tac), hand = [];
-  const pool = own.slice(); while (hand.length < handSize() && pool.length) hand.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
-  CQ = { s, def: siteLines(s), lines: [0, 1, 2].map(() => ({ m: [], c: null })), mem: cqMembers(), hand, sel: 0, pickCard: null };
+  const s = raid ? { id: '_raid', n: '守城 · 勇者小队', icon: '🛡', lv: raid.lv, raid } : SITE[sid], own = Object.keys(S.cq.tac), hand = [];
+  const pool = own.filter(k => !(raid && k === 'ram')); while (hand.length < handSize() && pool.length) hand.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  CQ = { s, def: raid ? raidLines(raid) : siteLines(s), lines: [0, 1, 2].map(() => ({ m: [], c: null })), mem: cqMembers(), hand, sel: 0, pickCard: null };
   autoPlace(); const d = document.createElement('div'); d.id = 'cq'; document.body.appendChild(d); music('battle'); cqDraw();
   return new Promise(res => { CQ.done = res; });
 }
@@ -153,7 +160,7 @@ function autoPlace() {
 function cqDraw() {
   const A = CQ, d = $('#cq'); if (!d) return;
   const usedCards = A.lines.map(l => l.c).filter(Boolean);
-  d.innerHTML = '<div class="cqtop"><b>' + A.s.icon + ' ' + A.s.n + '</b><span class="small dim">Lv' + siteLv(A.s) + ' · 三线赢两线就算胜利</span><button class="btn sm" id="cqX">撤退</button></div>' +
+  d.innerHTML = '<div class="cqtop"><b>' + A.s.icon + ' ' + A.s.n + '</b><span class="small dim">Lv' + siteLv(A.s) + ' · ' + (A.s.raid ? '守住两道就算赢' : '三线赢两线就算胜利') + '</span><button class="btn sm" id="cqX">撤退</button></div>' +
     '<div class="cqlines">' + A.lines.map((l, i) => { const f = A.def[i], p = linePow(A, i), r = p.us / p.them;
       return '<div class="cqln ' + (A.sel === i ? 'sel' : '') + '" data-ln="' + i + '"><div class="cqfoe"><img src="' + f.art + '"><b>' + f.n + '</b><small>' + f.foe + ' ' + elTag(f.e) + '</small></div>' +
         '<div class="cqmid"><div class="cqbar"><i style="width:' + Math.min(100, Math.round(r / 2 * 100)) + '%;background:' + (r >= 1.15 ? '#5fd38a' : r >= 0.95 ? '#f2c45a' : '#e0605a') + '"></i><u></u></div><small>' + Math.round(p.us) + ' : ' + Math.round(p.them) + (r >= 1.15 ? ' 稳' : r >= 0.95 ? ' 五五开' : ' 劣势') + '</small>' +
@@ -163,7 +170,7 @@ function cqDraw() {
       return '<button class="cqm ' + (pl >= 0 ? 'used' : '') + '" data-mm="' + i + '"><img src="' + m.img + '"><small>' + m.n + '</small><em>' + Math.round(m.pow) + ' ' + elTag(m.e) + '</em>' + (pl >= 0 ? '<i>' + '①②③'[pl] + '</i>' : '') + '</button>'; }).join('') + '</div>' +
     '<div class="cqrow">' + A.hand.map(k => '<button class="cqtc ' + (usedCards.includes(k) ? 'used ' : '') + (A.pickCard === k ? 'sel' : '') + '" data-tc="' + k + '"><b>' + TAC[k].i + ' ' + TAC[k].n + (tacLv(k) > 1 ? '<sup>' + tacLv(k) + '</sup>' : '') + '</b><small>' + TAC[k].d + '</small></button>').join('') + '</div>' +
     '<div class="row"><button class="btn grow" id="cqAuto">⚡ 自动布阵</button><button class="btn red grow" id="cqFight">⚔ 进攻</button></div></div>';
-  $('#cqX').onclick = () => cqEnd(null);
+  $('#cqX').onclick = () => cqEnd(null); if (A.s.raid) $('#cqX').textContent = '先不打';
   $$('[data-ln]', d).forEach(b => b.onclick = e => { if (e.target.closest('[data-rm],[data-lc]')) return; const i = +b.dataset.ln;
     if (A.pickCard) { A.lines.forEach(l => { if (l.c === A.pickCard) l.c = null; }); A.lines[i].c = A.pickCard; A.pickCard = null; } A.sel = i; sfx('tap'); cqDraw(); });
   $$('[data-rm]', d).forEach(b => b.onclick = () => { const [i, j] = b.dataset.rm.split('_').map(Number); A.lines[i].m.splice(j, 1); sfx('tap'); cqDraw(); });
@@ -175,6 +182,7 @@ function cqDraw() {
   $$('[data-tc]', d).forEach(b => b.onclick = () => { const k = b.dataset.tc; const at = A.lines.findIndex(l => l.c === k);
     if (at >= 0) { A.lines[at].c = null; A.pickCard = null; } else if (A.sel != null && !A.lines[A.sel].c) { A.lines[A.sel].c = k; A.pickCard = null; } else A.pickCard = A.pickCard === k ? null : k; sfx('tap'); cqDraw(); });
   $('#cqAuto').onclick = () => { autoPlace(); sfx('tap'); cqDraw(); };
+  if (A.s.raid) $('#cqFight').textContent = '🛡 迎战';
   $('#cqFight').onclick = () => { if (A.lines.every(l => !l.m.length)) return toast('至少放一位上去'); cqResolve(); };
 }
 async function cqResolve() {
@@ -197,6 +205,7 @@ function cqEnd(r) { const d = $('#cq'); if (d) d.remove(); music(B ? 'battle' : 
 async function cqOutcome(res) {
   const A = CQ, s = A.s, wins = res.filter(r => r.win).length, win = wins >= 2, L = siteLv(s);
   S.stats.battles++; if (win) S.stats.wins++;
+  if (s.raid) { const used = A.lines.map((l, i) => ({ m: l.m, win: res[i].win })); cqEnd({ win, wins, used }); return; }
   cqEnd({ win });
   const lines = [];
   if (win) {
