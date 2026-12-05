@@ -14,7 +14,9 @@ let LOVE2 = null;
 function loadLove2() { if (loadLove2.p) return loadLove2.p; const base = typeof MODEL_BASE !== 'undefined' ? MODEL_BASE : 'models/';
   return (loadLove2.p = fetch(base + 'love.json').then(r => r.ok ? r.json() : null).then(j => { if (j && j.h) LOVE2 = j; return LOVE2; }).catch(() => null)); }
 setTimeout(loadLove2, 1500);
-function LH(id) { const a = LOVE_DATA.h[id], b = LOVE2 && LOVE2.h[id]; if (!a && !b) return null; const o = Object.assign({}, a || {}); if (b) for (const k of ['nick', 'story', 'flirt', 'daily', 'route', 'chats', 'chain']) if (b[k]) o[k] = b[k]; return o; }
+function LH(id) { const a = LOVE_DATA.h[id], b = LOVE2 && LOVE2.h[id]; if (!a && !b) return null; const o = Object.assign({}, a || {}); if (b) for (const k of ['nick', 'story', 'flirt', 'daily', 'route', 'chats', 'chain']) if (b[k]) o[k] = b[k];
+  for (const k of ['story', 'flirt', 'daily', 'route']) if (!Array.isArray(o[k])) o[k] = []; /* round 17: a heroine with a partial corpus never breaks the sheet */
+  return o; }
 const lvName = (id, s) => s >= 4 && LH(id) && LH(id).nick ? LH(id).nick : '总管';
 /* plays a beats array: ["ex","line"] her line, ["_","narration"], {ch:[{t,g,r}]} a choice; who(i) maps to a speaker for roleplay */
 async function playBeats(id, beats, name) {

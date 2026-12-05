@@ -7,6 +7,9 @@ D = os.path.dirname(os.path.abspath(__file__))
 src = lambda f: open(os.path.join(D, f), encoding='utf-8').read()
 ORDER = sorted(f for f in os.listdir(D) if re.match(r'^\d\d_.*\.js$', f))
 game = '\n'.join(src(f) for f in ORDER)
+S3 = sorted(f for f in os.listdir(os.path.join(D, 'story3')) if f.endswith('.js')) if os.path.isdir(os.path.join(D, 'story3')) else []
+story3 = '\n'.join(src('story3/' + f) for f in S3)
+game += '\n/* ===== story3: 《百夜赎月》 new main line ===== */\n' + story3
 man = json.load(open(os.path.join(D, 'art', 'manifest.json')))
 names = sorted(man)
 errs = []
@@ -19,11 +22,20 @@ for sid in re.findall(r"end: '(\w+)'", src('50_story.js')):
     if sid not in scenes: errs.append('story end scene missing: ' + sid)
 heroes = re.findall(r"^  (\w+): \{ n: '[^']+', t: '", src('10_data.js'), re.M)
 for h in heroes:
-    if h + '_n' not in man: errs.append('no portrait art for hero ' + h)
+    if h + '_n' not in man and not os.environ.get('NOART'): errs.append('no portrait art for hero ' + h)  # NOART=1 skips this one check (testing before art is delivered)
 for f, n in re.findall(r"\['(c_\w+|px\d+|huxian)', '([^']+)'\]", src('10_data.js')):
     if f + '_n' not in man and f not in man: errs.append('customer art missing: ' + f)
 for who in set(re.findall(r"\[\s*'(\w+)', '[nhasu]', ", src('51_scenes.js'))):
     if who not in heroes and who not in ('you', 'yongzhe', 'baiyan', 'huxian', 'c_mask', 'guard', 'zongguan'): errs.append('unknown speaker in scenes: ' + who)
+s3scenes = set(re.findall(r"^\s*(\w+): \[", story3, re.M))
+for n in range(1, 31):
+    for k in ('_open', '_end'):
+        if 'n%02d%s' % (n, k) not in s3scenes: errs.append('new main line scene missing: n%02d%s' % (n, k))
+roster = [r['id'] for r in json.load(open(os.path.join(D, 'love', 'roster_new.json')))]
+for who in set(re.findall(r"\[\s*'(\w+)', '[nhasuywlp]', ", story3)):
+    if who not in heroes and who not in roster and who not in ('you', 'yongzhe', 'baiyan', 'huxian', 'c_mask', 'guard', 'zongguan', 'ying', 'wangshu', 'shouyue', 'wumian', 'yelan_mo'): errs.append('unknown speaker in story3: ' + who)
+for j in set(re.findall(r"join: '(\w+)'", story3)):
+    if j not in heroes: errs.append('story3 joins a heroine not in HEROES yet: ' + j)
 if errs: sys.exit('build check failed:\n  ' + '\n  '.join(errs))
 tpl = src('template.html'); assert tpl.count('</style>') == 1
 tpl = tpl.replace('</style>', '</style>\n<style>\n' + src('vendor/titlekit.css') + '</style>')

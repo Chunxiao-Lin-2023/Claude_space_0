@@ -47,13 +47,13 @@ const TK = TitleKit.create({
     tkArm = 0; newGame(n);
   }
 });
-function newGame(n) { useSlot(n); S = newState(); save(); startGame(); }
+function newGame(n) { useSlot(n); S = newState(); setLine(); save(); startGame(); }
 let tickT = 0, saveT = 0;
 async function startGame() {
   TK.hide(); GAME_ON = true; $('#app').classList.remove('off'); lastTick = now();
   const away = catchUp(); onChapter(); go(TAB || 'castle');
   clearInterval(tickT); clearInterval(saveT); tickT = setInterval(tick, 250); saveT = setInterval(save, 10000);
-  if (!S.story.flags.intro) { await playScene('ch1_intro'); S.pawn.next = now() + 8000; save(); render(); }
+  if (!S.story.flags.intro) { if (isL2()) { await playScene('n01_open'); S.story.flags.intro = 1; } else await playScene('ch1_intro'); S.pawn.next = now() + 8000; save(); render(); }
   else if (away) welcomeSheet(away);
   storyCheck();
 }

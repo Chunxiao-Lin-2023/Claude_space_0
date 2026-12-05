@@ -70,6 +70,8 @@ const CHAT = {
 };
 function bondHint(id) {
   const b = S.heroes[id].bond || 0, nx = [3, 6, 9].find(l => b < l && SCENES['bond_' + id + '_' + l]);
+  /* round 17: companions without the old ♥3/6/9 scenes show the next romance stage instead */
+  if (![3, 6, 9].some(l => SCENES['bond_' + id + '_' + l])) { const s = loveStage(id); return '<div class="small ' + (s < 5 ? 'gold' : 'dim') + '" style="margin-top:2px">' + (s < 5 ? '♥' + [2, 4, 6, 8, 10][s] + ' 时，你们的关系会走进「' + STAGE_N[s + 1] + '」' : '你们已经许下誓约') + '</div>'; }
   return '<div class="small ' + (nx ? 'gold' : 'dim') + '" style="margin-top:2px">' + (nx ? '♥' + nx + ' 时，她有话想单独对你说' : '她的心事你都听过了') + '</div>';
 }
 function heroSheet(id) {

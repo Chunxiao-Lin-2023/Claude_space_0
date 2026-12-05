@@ -3,7 +3,7 @@
    this browser (localStorage, never in the save or cloud sync). Main-story scenes stay hand-written. Every AI call has a
    hand-written fallback, so the game plays the same with AI off. */
 const AI_EX = 'nhasuywlp';
-const CUTE = new Set(['xuetuan', 'lizi', 'jiaoling', 'tuling', 'yingkui']);
+const CUTE = new Set(['xuetuan', 'lizi', 'jiaoling', 'tuling', 'yingkui', 'bobo', 'jiujiu', 'linglan', 'xiaofu', 'tuanzi']);
 const ARCH_N = { tsun: '傲娇，嘴硬心软', gentle: '温柔体贴', play: '活泼爱闹', cool: '冷淡寡言，偶尔流露温柔', shy: '害羞怯生', sultry: '成熟妩媚，爱逗人' };
 const AIC = Object.assign({ on: 1, key: '', model: 'claude-haiku-5-5' }, store.get('ai', {}));
 const aiSave = () => store.set('ai', AIC);

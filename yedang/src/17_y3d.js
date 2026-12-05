@@ -248,7 +248,7 @@ const Y3 = (() => {
       ex: { happy: 0.35 * k, relaxed: 0.3 * k } }; } }
   };
   Object.assign(ANIM, MGANIM);
-  const CUTE = new Set(['xuetuan', 'lizi', 'jiaoling', 'tuling', 'yingkui']);
+  const CUTE = new Set(['xuetuan', 'lizi', 'jiaoling', 'tuling', 'yingkui', 'bobo', 'jiujiu', 'linglan', 'xiaofu', 'tuanzi']);
   /* 玛瑙's huge sleeves tear when the arms rise: her arms keep only a little of any motion */
   const NOARMS = new Set(['manao']);
   const EXTRA = ['stretch', 'legs', 'sway', 'hair', 'kiss', 'lookback', 'lean', 'shh', 'pinup', 'heart'];

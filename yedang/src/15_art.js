@@ -10,7 +10,17 @@ function ART(name) {
 const hasArt = n => ART_SET.has(n);
 /* portrait of a companion / npc with an expression; falls back to _n. */
 const FACE_FB = { y: ['h'], w: ['h'], l: ['y', 'h'], p: ['y', 'h'] };
-function face(id, ex = 'n') { const k = id + '_' + ex; if (hasArt(k)) return ART(k); for (const f of FACE_FB[ex] || []) if (hasArt(id + '_' + f)) return ART(id + '_' + f); return ART(hasArt(id + '_n') ? id + '_n' : id); }
+/* round 17: a companion whose portraits are not delivered yet gets a drawn placeholder (element colour + her name) instead of a 404 */
+const PH_CACHE = {};
+function heroPlaceholder(id) {
+  if (PH_CACHE[id]) return PH_CACHE[id];
+  const Hh = HEROES[id], c = (ELEM[Hh.e] || ELEM.none).c, nm = String(Hh.n).replace(/[<>&"']/g, '');
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><defs><radialGradient id="g" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="' + c + '" stop-opacity=".55"/><stop offset="1" stop-color="#120d1c"/></radialGradient></defs>' +
+    '<rect width="300" height="400" fill="url(#g)"/><circle cx="150" cy="140" r="62" fill="#000" opacity=".35"/><path d="M40 400c10-120 60-170 110-170s100 50 110 170z" fill="#000" opacity=".35"/>' +
+    '<text x="150" y="165" font-size="72" text-anchor="middle" fill="' + c + '" font-family="serif">' + nm.slice(0, 1) + '</text><text x="150" y="372" font-size="34" text-anchor="middle" fill="#fff" opacity=".85" font-family="sans-serif">' + nm + '</text></svg>';
+  return (PH_CACHE[id] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+}
+function face(id, ex = 'n') { const k = id + '_' + ex; if (hasArt(k)) return ART(k); for (const f of FACE_FB[ex] || []) if (hasArt(id + '_' + f)) return ART(id + '_' + f); if (!hasArt(id + '_n') && !hasArt(id) && typeof HEROES !== 'undefined' && HEROES[id]) return heroPlaceholder(id); return ART(hasArt(id + '_n') ? id + '_n' : id); }
 const EMOTE = { h: '♪', a: '💢', s: '💧', u: '❗', y: '💗', w: '✨', l: '💕', p: '💋' };
 /* full-body picture; from bond ♥6 a companion's second (bond) portrait can be shown — S.heroes[id].pic picks it */
 const hasFull2 = id => hasArt(id + '_full2');

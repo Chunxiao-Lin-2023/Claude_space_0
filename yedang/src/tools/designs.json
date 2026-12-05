@@ -1595,5 +1595,3094 @@
    }
   },
   "tags": "n,h,a,s,u"
+ },
+ "ailin": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sendagaya_Shibu.vrm",
+    "hide": "HAIR|Tops|Bottoms|AccessoryNeck|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(3) hue-rotate(70deg) brightness(1.1)",
+      "EyeIris"
+     ]
+    ],
+    "tex": "/vrmrender/tex/lt_green.png"
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#f2dc90",
+      "#c8a860"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_A.vrm",
+    "show": "Bottoms",
+    "tint": [
+     [
+      "Bottoms",
+      "#6a4a2a",
+      "#3a2614"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vivi.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#7a5232",
+      "#4a3018"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.09,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.09,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.917,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.917,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.94,
+     0.94,
+     0.94
+    ],
+    "J_Sec_L_Bust1": [
+     1.08,
+     1.08,
+     1.08
+    ],
+    "J_Sec_R_Bust1": [
+     1.08,
+     1.08,
+     1.08
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "elf",
+    "color": "#f6d6c0",
+    "line": "#a86a58"
+   },
+   {
+    "kind": "flower",
+    "color": "#ffffff",
+    "center": "#9ad060",
+    "at": [
+     [
+      -0.44,
+      -0.3,
+      0.05,
+      0.8
+     ]
+    ]
+   }
+  ]
+ },
+ "yelan": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vita.vrm",
+    "hide": "HAIR|Tops|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(4) hue-rotate(-40deg) brightness(0.9)",
+      "EyeIris"
+     ]
+    ],
+    "tex": "/vrmrender/tex/lt_violet_dk.png",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_yelan.png"
+    }
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#eceaf6",
+      "#a8a4c4"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vita.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#2a1c3a",
+      "#140c1e"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_A.vrm",
+    "show": "Bottoms",
+    "tint": [
+     [
+      "Bottoms",
+      "#1e1828",
+      "#0c0a12"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "expr": "relaxed",
+   "exprW": 0.15,
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "J_Sec_L_Bust1": [
+     1.1,
+     1.1,
+     1.1
+    ],
+    "J_Sec_R_Bust1": [
+     1.1,
+     1.1,
+     1.1
+    ],
+    "J_Bip_C_Hips": [
+     1.05,
+     1,
+     1.092
+    ],
+    "J_Bip_C_Spine": [
+     0.952,
+     1,
+     0.916
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "elf",
+    "color": "#8a7a96",
+    "line": "#3a2a40",
+    "len": 0.42
+   }
+  ]
+ },
+ "chilin": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "hide": "HAIR",
+    "rc": [
+     [
+      "sepia(1) saturate(4) hue-rotate(5deg) brightness(1.15)",
+      "EyeIris"
+     ]
+    ],
+    "tint": [
+     [
+      "Tops",
+      "#f04a34",
+      "#8a1410"
+     ],
+     [
+      "Shoes",
+      "#e04030",
+      "#701010"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#e2382e",
+      "#8c1410"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.94,
+     0.94,
+     0.94
+    ],
+    "J_Sec_L_Bust1": [
+     1.08,
+     1.08,
+     1.08
+    ],
+    "J_Sec_R_Bust1": [
+     1.08,
+     1.08,
+     1.08
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "dragon",
+    "color": "#3a1612",
+    "line": "#120404"
+   },
+   {
+    "kind": "tail",
+    "style": "dragon",
+    "color": "#c8281e",
+    "line": "#4a0806",
+    "phi": 0.3
+   },
+   {
+    "kind": "circlet",
+    "color": "#f0c040",
+    "gem": "#ff3020",
+    "line": "#6a4a10"
+   }
+  ]
+ },
+ "yuzao": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sendagaya_Shino.vrm",
+    "hide": "HAIR|Tops|Bottoms|AccessoryNeck|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(4) hue-rotate(10deg) brightness(1.15)",
+      "EyeIris"
+     ]
+    ],
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_yuzao.png"
+    }
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sendagaya_Shino.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#f6d888",
+      "#c89a48"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm",
+    "show": "Tops",
+    "tint": [
+     [
+      "Tops",
+      "#c8243a",
+      "#5a0814"
+     ]
+    ],
+    "rc": [
+     [
+      "grayscale(1) brightness(1.9)",
+      "Tops"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#c02030",
+      "#701018"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "expr": "relaxed",
+   "exprW": 0.45,
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.92,
+     0.92,
+     0.92
+    ],
+    "J_Sec_L_Bust1": [
+     1.18,
+     1.18,
+     1.18
+    ],
+    "J_Sec_R_Bust1": [
+     1.18,
+     1.18,
+     1.18
+    ],
+    "J_Bip_C_Hips": [
+     1.07,
+     1,
+     1.1128
+    ],
+    "J_Bip_C_Spine": [
+     0.935,
+     1,
+     0.899
+    ],
+    "J_Bip_C_Neck": [
+     0.95,
+     1.06,
+     0.95
+    ]
+   }
+  },
+  "pose2": "chest",
+  "prims": [
+   {
+    "kind": "ears",
+    "style": "fox",
+    "color": "#f4cf78",
+    "inner": "#fff4e8",
+    "tip": "#fffaf0",
+    "line": "#7a5420"
+   },
+   {
+    "kind": "tail",
+    "style": "fox",
+    "n": 9,
+    "spread": 2.5,
+    "color": "#f4cf78",
+    "tip": "#fffaf0",
+    "tipT": 0.84,
+    "line": "#7a5420",
+    "s": 1.1
+   }
+  ]
+ },
+ "cangyue": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vivi.vrm",
+    "hide": "HAIR|Tops|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(3) hue-rotate(150deg) brightness(1.1)",
+      "EyeIris"
+     ]
+    ],
+    "tex": "/vrmrender/tex/lt_navy.png"
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_C.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#dfe4ee",
+      "#9aa4b8"
+     ]
+    ],
+    "rc": [
+     [
+      "grayscale(1) brightness(2.6)",
+      "HAIR"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_A.vrm",
+    "show": "Tops",
+    "tint": [
+     [
+      "Tops",
+      "#7a8ca8",
+      "#3c4a62"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_A.vrm",
+    "show": "Bottoms",
+    "tint": [
+     [
+      "Bottoms",
+      "#26304a",
+      "#10162a"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#3a3028",
+      "#1a1410"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.09,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.09,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.917,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.917,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.94,
+     0.94,
+     0.94
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "ears",
+    "style": "wolf",
+    "color": "#c8d0dc",
+    "inner": "#eef0f4",
+    "line": "#4a5466"
+   },
+   {
+    "kind": "tail",
+    "style": "wolf",
+    "color": "#c8d0dc",
+    "tip": "#f4f6fa",
+    "line": "#4a5466",
+    "phi": 0.45
+   }
+  ]
+ },
+ "baiyu": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/HairSample_Female.vrm",
+    "hide": "HAIR|Tops|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(2.5) hue-rotate(170deg) brightness(1.2)",
+      "EyeIris"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_A.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#fff4cc",
+      "#d4c08a"
+     ]
+    ],
+    "rc": [
+     [
+      "grayscale(1) brightness(2.6)",
+      "HAIR"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "show": "Tops",
+    "tint": [
+     [
+      "Tops",
+      "#fffaf2",
+      "#d8d0e0"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#fffaf2",
+      "#d0c8d8"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.95,
+     0.95,
+     0.95
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "halo",
+    "color": "#ffd860",
+    "glow": "#806010",
+    "line": "#a07818"
+   },
+   {
+    "kind": "wings",
+    "color": "#fbfbff",
+    "line": "#8890a8",
+    "span": 0.32
+   }
+  ]
+ },
+ "anling": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm",
+    "hide": "HAIR|Tops|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(3) hue-rotate(230deg) brightness(1.0)",
+      "EyeIris"
+     ]
+    ],
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_anling.png"
+    }
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#3a3644",
+      "#16141c"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/HairSample_Female.vrm",
+    "show": "Tops",
+    "tint": [
+     [
+      "Tops",
+      "#34303c",
+      "#120f16"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vita.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#1c1a20",
+      "#0a080c"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "expr": "relaxed",
+   "exprW": 0.1,
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "J_Sec_L_Bust1": [
+     1.1,
+     1.1,
+     1.1
+    ],
+    "J_Sec_R_Bust1": [
+     1.1,
+     1.1,
+     1.1
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "halo",
+    "broken": 1,
+    "color": "#c8b066",
+    "line": "#4a3a10"
+   },
+   {
+    "kind": "wings",
+    "color": "#221e2a",
+    "line": "#000000",
+    "span": 0.5
+   }
+  ]
+ },
+ "shanhu": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_A.vrm",
+    "hide": "HAIR|Tops|Bottoms|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(3) hue-rotate(160deg) brightness(1.15)",
+      "EyeIris"
+     ]
+    ],
+    "tex": "/vrmrender/tex/lt_teal.png"
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#ff9484",
+      "#d05050"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm",
+    "show": "Bottoms",
+    "tint": [
+     [
+      "Bottoms",
+      "#58d0d0",
+      "#1a7a8a"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.09,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.09,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.917,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.917,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.94,
+     0.94,
+     0.94
+    ],
+    "J_Sec_L_Bust1": [
+     1.1,
+     1.1,
+     1.1
+    ],
+    "J_Sec_R_Bust1": [
+     1.1,
+     1.1,
+     1.1
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "elf",
+    "style": "fin",
+    "color": "#3ab8c8",
+    "inner": "#a8ecf0",
+    "line": "#105060"
+   },
+   {
+    "kind": "shell",
+    "color": "#ffd8c8",
+    "pearl": "#ffffff",
+    "x": -0.45
+   }
+  ]
+ },
+ "bobo": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vivi.vrm",
+    "hide": "HAIR|Tops",
+    "rc": [
+     [
+      "sepia(1) saturate(3) hue-rotate(150deg) brightness(1.25)",
+      "EyeIris"
+     ]
+    ],
+    "tex": "/vrmrender/tex/b_slime.png",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_bobo.png"
+    },
+    "tint": [
+     [
+      "Shoes",
+      "#5ac8e8",
+      "#2a88b0"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vivi.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#78d8f8",
+      "#3a9ad0"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vivi.vrm",
+    "show": "Tops",
+    "tint": [
+     [
+      "Tops",
+      "#a0e8ff",
+      "#4aa8d8"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.95,
+     0.95,
+     0.95
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "drop",
+    "color": "#7ad4f6",
+    "line": "#2a7aa8"
+   }
+  ]
+ },
+ "youlan": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/HairSample_Female.vrm",
+    "hide": "HAIR|Tops|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(2) hue-rotate(200deg) brightness(1.1)",
+      "EyeIris"
+     ]
+    ],
+    "tex": "/vrmrender/tex/b_ghost.png",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_youlan.png"
+    }
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sendagaya_Shino.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#2c3654",
+      "#10141e"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/HairSample_Female.vrm",
+    "show": "Tops",
+    "tint": [
+     [
+      "Tops",
+      "#e2dcf0",
+      "#a49cc0"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/HairSample_Female.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#e8e4f4",
+      "#b0a8c8"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "expr": "relaxed",
+   "exprW": 0.35,
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.94,
+     0.94,
+     0.94
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "tenkan",
+    "color": "#ffffff"
+   },
+   {
+    "kind": "wisp",
+    "color": "#b8dcff",
+    "glow": "#3050a0"
+   }
+  ]
+ },
+ "jinling": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "hide": "HAIR|Tops|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(4) hue-rotate(0deg) brightness(1.2)",
+      "EyeIris"
+     ]
+    ],
+    "tex": "/vrmrender/tex/lt_black.png"
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sendagaya_Shibu.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#ffb848",
+      "#c87418"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm",
+    "show": "Tops",
+    "tint": [
+     [
+      "Tops",
+      "#d03030",
+      "#701414"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#d03030",
+      "#701414"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.95,
+     0.95,
+     0.95
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "ponytail",
+    "sides": [
+     -1
+    ],
+    "x": 0.5,
+    "y": 0.25,
+    "z": 0.45,
+    "len": 0.9,
+    "r": 0.11,
+    "color": "#ffb848",
+    "line": "#7a4a10",
+    "tie": "#d03030"
+   },
+   {
+    "kind": "tophat",
+    "sides": [
+     1
+    ],
+    "color": "#2a1a1a",
+    "color2": "#d03030",
+    "s": 0.9
+   }
+  ]
+ },
+ "yinling": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "hide": "HAIR|Tops|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(3) hue-rotate(180deg) brightness(1.15)",
+      "EyeIris"
+     ]
+    ],
+    "tex": "/vrmrender/tex/lt_black.png"
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sendagaya_Shibu.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#b4cbee",
+      "#6a84b0"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm",
+    "show": "Tops",
+    "tint": [
+     [
+      "Tops",
+      "#2a3e80",
+      "#101a3a"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#2a3e80",
+      "#101a3a"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.95,
+     0.95,
+     0.95
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "ponytail",
+    "sides": [
+     1
+    ],
+    "x": 0.5,
+    "y": 0.25,
+    "z": 0.45,
+    "len": 0.9,
+    "r": 0.11,
+    "color": "#b4cbee",
+    "line": "#3a4a6a",
+    "tie": "#2a3e80"
+   },
+   {
+    "kind": "tophat",
+    "sides": [
+     -1
+    ],
+    "color": "#1a1a2a",
+    "color2": "#8aa8e0",
+    "s": 0.9
+   }
+  ]
+ },
+ "bulin": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vita.vrm",
+    "hide": "HAIR|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(3) hue-rotate(180deg) brightness(1.1)",
+      "EyeIris"
+     ]
+    ],
+    "tex": "/vrmrender/tex/lt_navy.png",
+    "tint": [
+     [
+      "Tops",
+      "#e4e8f2",
+      "#7a86a0"
+     ]
+    ],
+    "noGlow": "Tops"
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#ffd468",
+      "#c8902a"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm",
+    "show": "Bottoms",
+    "tint": [
+     [
+      "Bottoms",
+      "#8a9ab8",
+      "#3a4664"
+     ]
+    ],
+    "rc": [
+     [
+      "grayscale(1) brightness(1.6)",
+      "Bottoms"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vita.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#d8dce8",
+      "#6a7690"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "J_Sec_L_Bust1": [
+     1.1,
+     1.1,
+     1.1
+    ],
+    "J_Sec_R_Bust1": [
+     1.1,
+     1.1,
+     1.1
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "braid",
+    "sides": [
+     1,
+     -1
+    ],
+    "x": 0.5,
+    "y": 0.4,
+    "z": 0.35,
+    "len": 1.0,
+    "r": 0.1,
+    "color": "#ffd468",
+    "line": "#7a5418"
+   },
+   {
+    "kind": "circlet",
+    "color": "#d0d8e8",
+    "gem": "#4aa0ff",
+    "line": "#4a5466"
+   },
+   {
+    "kind": "headwings",
+    "color": "#ffffff",
+    "line": "#7a8094"
+   }
+  ]
+ },
+ "hongye": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_A.vrm",
+    "hide": "HAIR|Tops|Bottoms|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(4) hue-rotate(10deg) brightness(1.1)",
+      "EyeIris"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_A.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#f0602c",
+      "#a02a10"
+     ]
+    ],
+    "rc": [
+     [
+      "grayscale(1) brightness(2.4)",
+      "HAIR"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm",
+    "show": "Tops",
+    "tint": [
+     [
+      "Tops",
+      "#b81e24",
+      "#5a0a0e"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm",
+    "show": "Bottoms",
+    "tint": [
+     [
+      "Bottoms",
+      "#262022",
+      "#0e0a0c"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#3a2a22",
+      "#160e0a"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.94,
+     0.94,
+     0.94
+    ],
+    "J_Sec_L_Bust1": [
+     1.12,
+     1.12,
+     1.12
+    ],
+    "J_Sec_R_Bust1": [
+     1.12,
+     1.12,
+     1.12
+    ],
+    "J_Bip_C_Hips": [
+     1.04,
+     1,
+     1.0816000000000001
+    ],
+    "J_Bip_C_Spine": [
+     0.962,
+     1,
+     0.925
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "demon",
+    "sides": [
+     1
+    ],
+    "color": "#f0e4c8",
+    "line": "#5a3a20",
+    "x": 0.34,
+    "len": 0.48,
+    "r0": 0.085
+   },
+   {
+    "kind": "ponytail",
+    "color": "#e8582c",
+    "line": "#7a2a10",
+    "tie": "#f0d050",
+    "y": 0.05,
+    "len": 1.2
+   }
+  ]
+ },
+ "xueqi": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sendagaya_Shino.vrm",
+    "hide": "HAIR|Tops|Bottoms|AccessoryNeck|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(2.5) hue-rotate(170deg) brightness(1.3)",
+      "EyeIris"
+     ]
+    ],
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_xueqi.png"
+    }
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#eef6ff",
+      "#a8c4e0"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm",
+    "show": "Tops",
+    "tint": [
+     [
+      "Tops",
+      "#e4f2ff",
+      "#90b4dc"
+     ]
+    ],
+    "rc": [
+     [
+      "grayscale(1) brightness(2.3)",
+      "Tops"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/HairSample_Female.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#e8f4ff",
+      "#a0bcd8"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "expr": "relaxed",
+   "exprW": 0.1,
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "J_Sec_L_Bust1": [
+     1.1,
+     1.1,
+     1.1
+    ],
+    "J_Sec_R_Bust1": [
+     1.1,
+     1.1,
+     1.1
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "snow",
+    "color": "#d4f0ff",
+    "line": "#5a88b0",
+    "at": [
+     [
+      0.46,
+      -0.3,
+      0.0,
+      1
+     ],
+     [
+      0.5,
+      -0.5,
+      -0.2,
+      0.6
+     ]
+    ]
+   }
+  ]
+ },
+ "yayu": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm",
+    "hide": "HAIR|Tops|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(4) hue-rotate(-30deg) brightness(1.05)",
+      "EyeIris"
+     ]
+    ],
+    "tex": "/vrmrender/tex/lt_red.png"
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sendagaya_Shibu.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#24222a",
+      "#0a090c"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_A.vrm",
+    "show": "Tops",
+    "tint": [
+     [
+      "Tops",
+      "#2a262e",
+      "#0c0a0e"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_A.vrm",
+    "show": "Bottoms",
+    "tint": [
+     [
+      "Bottoms",
+      "#1a181c",
+      "#08080a"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vivi.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#222024",
+      "#0a090a"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.09,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.09,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.917,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.917,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.94,
+     0.94,
+     0.94
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "ponytail",
+    "color": "#24222a",
+    "line": "#000000",
+    "tie": "#c02028",
+    "y": 0.0,
+    "len": 1.3
+   },
+   {
+    "kind": "wings",
+    "color": "#1c1a20",
+    "line": "#000000",
+    "span": 0.44
+   },
+   {
+    "kind": "sidemask",
+    "sides": [
+     -1
+    ],
+    "color": "#d42424",
+    "line": "#3a0808"
+   }
+  ]
+ },
+ "jiujiu": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vivi.vrm",
+    "hide": "HAIR|Tops",
+    "rc": [
+     [
+      "sepia(1) saturate(3) hue-rotate(60deg) brightness(1.2)",
+      "EyeIris"
+     ],
+     [
+      "hue-rotate(-70deg) saturate(1.5)",
+      "Shoes"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sendagaya_Shibu.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#ffd23c",
+      "#d08a10"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vivi.vrm",
+    "show": "Tops",
+    "tint": [
+     [
+      "Tops",
+      "#8ad0ff",
+      "#3a80c8"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.95,
+     0.95,
+     0.95
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "ponytail",
+    "sides": [
+     1,
+     -1
+    ],
+    "x": 0.5,
+    "y": 0.22,
+    "z": 0.45,
+    "len": 0.75,
+    "r": 0.1,
+    "color": "#ffd23c",
+    "line": "#7a5010",
+    "tie": "#ff5a5a"
+   },
+   {
+    "kind": "wings",
+    "span": 0.28,
+    "colors": [
+     "#ff5a5a",
+     "#ffb43a",
+     "#6ac85a",
+     "#4a9aff",
+     "#b070f0"
+    ],
+    "cover": "#ffe080",
+    "line": "#5a3a1a"
+   }
+  ]
+ },
+ "mengniang": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm",
+    "hide": "HAIR|Tops|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(3) hue-rotate(-20deg) brightness(0.8)",
+      "EyeIris"
+     ],
+     [
+      "grayscale(1) brightness(0.3)",
+      "FaceBrow|FaceEyeline|FaceEyelash"
+     ]
+    ],
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_mengniang.png"
+    }
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_A.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#9a9098",
+      "#4a3e46"
+     ]
+    ],
+    "rc": [
+     [
+      "grayscale(1) brightness(2.0)",
+      "HAIR"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm",
+    "show": "Tops",
+    "tint": [
+     [
+      "Tops",
+      "#5a2a44",
+      "#2a0e1e"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#2a1a20",
+      "#100a0c"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "expr": "relaxed",
+   "exprW": 0.55,
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.92,
+     0.92,
+     0.92
+    ],
+    "J_Sec_L_Bust1": [
+     1.2,
+     1.2,
+     1.2
+    ],
+    "J_Sec_R_Bust1": [
+     1.2,
+     1.2,
+     1.2
+    ],
+    "J_Bip_C_Hips": [
+     1.1,
+     1,
+     1.1440000000000001
+    ],
+    "J_Bip_C_Spine": [
+     0.909,
+     1,
+     0.874
+    ],
+    "J_Bip_C_Neck": [
+     0.95,
+     1.06,
+     0.95
+    ]
+   }
+  },
+  "pose2": "chest",
+  "prims": [
+   {
+    "kind": "bun",
+    "color": "#9a9098",
+    "line": "#2a1e24",
+    "pin": "#d8b050",
+    "bead": "#3aa080",
+    "at": [
+     [
+      0,
+      0.16,
+      -0.9,
+      1.5
+     ]
+    ]
+   }
+  ]
+ },
+ "linglan": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/HairSample_Female.vrm",
+    "hide": "HAIR|Tops|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(2.5) hue-rotate(90deg) brightness(1.2)",
+      "EyeIris"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vivi.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#f8cce0",
+      "#d888b0"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "show": "Tops",
+    "rc": [
+     [
+      "hue-rotate(115deg) saturate(1.1) brightness(1.05)",
+      "Tops"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "show": "Shoes",
+    "rc": [
+     [
+      "hue-rotate(115deg)",
+      "Shoes"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.95,
+     0.95,
+     0.95
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "petals",
+    "color": "#fff4fa",
+    "color2": "#dcf4dc",
+    "line": "#8aa890",
+    "span": 0.38
+   },
+   {
+    "kind": "bells",
+    "color": "#ffffff",
+    "line": "#6a8a6a"
+   }
+  ]
+ },
+ "kalin": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm",
+    "hide": "HAIR|Bottoms|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(3) hue-rotate(150deg) brightness(1.1)",
+      "EyeIris"
+     ]
+    ],
+    "tex": "/vrmrender/tex/lt_wine_tan.png",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_kalin.png"
+    },
+    "tint": [
+     [
+      "Tops",
+      "#2a3458",
+      "#0e1428"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#6a3c26",
+      "#2e160c"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_A.vrm",
+    "show": "Bottoms",
+    "tint": [
+     [
+      "Bottoms",
+      "#2a2420",
+      "#0e0a08"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#3a2418",
+      "#160c06"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "expr": "relaxed",
+   "exprW": 0.3,
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "J_Sec_L_Bust1": [
+     1.15,
+     1.15,
+     1.15
+    ],
+    "J_Sec_R_Bust1": [
+     1.15,
+     1.15,
+     1.15
+    ],
+    "J_Bip_C_Hips": [
+     1.06,
+     1,
+     1.1024
+    ],
+    "J_Bip_C_Spine": [
+     0.943,
+     1,
+     0.907
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "tricorn",
+    "color": "#1e1a1c",
+    "color2": "#d8b050",
+    "badge": "#f4f0e8",
+    "line": "#000000"
+   }
+  ]
+ },
+ "wenwan": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_A.vrm",
+    "hide": "HAIR|Tops|Bottoms|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(2) hue-rotate(20deg) brightness(0.9)",
+      "EyeIris"
+     ]
+    ],
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_wenwan.png"
+    }
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sendagaya_Shibu.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#4e2e22",
+      "#1e0e08"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/HairSample_Female.vrm",
+    "show": "Tops",
+    "tint": [
+     [
+      "Tops",
+      "#94acc8",
+      "#44587a"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/HairSample_Female.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#6a5040",
+      "#34241a"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "expr": "relaxed",
+   "exprW": 0.45,
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.08,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.926,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "J_Sec_L_Bust1": [
+     1.12,
+     1.12,
+     1.12
+    ],
+    "J_Sec_R_Bust1": [
+     1.12,
+     1.12,
+     1.12
+    ]
+   }
+  },
+  "pose2": "chest",
+  "prims": [
+   {
+    "kind": "bun",
+    "color": "#4e2e22",
+    "line": "#1a0a04",
+    "at": [
+     [
+      0,
+      0.42,
+      -1.0,
+      0.9
+     ]
+    ]
+   },
+   {
+    "kind": "flower",
+    "color": "#f8f0f4",
+    "center": "#e8b040",
+    "at": [
+     [
+      0.4,
+      -0.38,
+      -0.2,
+      0.9
+     ]
+    ]
+   }
+  ]
+ },
+ "xiaofu": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_A.vrm",
+    "hide": "HAIR",
+    "rc": [
+     [
+      "sepia(1) saturate(2) hue-rotate(200deg) brightness(1.0)",
+      "EyeIris"
+     ]
+    ],
+    "tint": [
+     [
+      "Tops",
+      "#4656b4",
+      "#1c2464"
+     ],
+     [
+      "Bottoms",
+      "#1e1e30",
+      "#0a0a12"
+     ],
+     [
+      "Shoes",
+      "#1e1e30",
+      "#0a0a12"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#2e3046",
+      "#0c0c16"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.95,
+     0.95,
+     0.95
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "qinghat",
+    "color": "#2a3478",
+    "color2": "#141830",
+    "color3": "#d02020"
+   },
+   {
+    "kind": "talisman",
+    "h": 0.42,
+    "x": 0.12,
+    "w": 0.22
+   }
+  ]
+ },
+ "tuanzi": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vivi.vrm",
+    "hide": "HAIR",
+    "rc": [
+     [
+      "sepia(1) saturate(3) hue-rotate(20deg) brightness(0.95)",
+      "EyeIris"
+     ]
+    ],
+    "tint": [
+     [
+      "Tops",
+      "#d09a62",
+      "#6a4422"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#a8703e",
+      "#5a3618"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.07,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.935,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.95,
+     0.95,
+     0.95
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "ears",
+    "style": "round",
+    "color": "#9a6436",
+    "inner": "#3a2618",
+    "line": "#3a2210"
+   },
+   {
+    "kind": "tail",
+    "style": "round",
+    "color": "#a8703e",
+    "color2": "#4a3020",
+    "bands": 5,
+    "line": "#3a2210",
+    "phi": 0.4
+   },
+   {
+    "kind": "leaf",
+    "color": "#6ab84a"
+   }
+  ]
+ },
+ "xingyao": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vita.vrm",
+    "hide": "HAIR|Tops|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(3) hue-rotate(220deg) brightness(1.2)",
+      "EyeIris"
+     ]
+    ],
+    "tex": "/vrmrender/tex/lt_navy.png",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_xingyao.png"
+    }
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sendagaya_Shino.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#cac2f2",
+      "#7c70b4"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm",
+    "show": "Tops"
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm",
+    "show": "Shoes"
+   }
+  ],
+  "pose": {
+   "expr": "relaxed",
+   "exprW": 0.1,
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "J_Sec_L_Bust1": [
+     1.08,
+     1.08,
+     1.08
+    ],
+    "J_Sec_R_Bust1": [
+     1.08,
+     1.08,
+     1.08
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "star",
+    "color": "#ffd860",
+    "glow": "#4a3a00",
+    "at": [
+     [
+      0.46,
+      -0.26,
+      0.0,
+      1
+     ],
+     [
+      0.52,
+      -0.46,
+      -0.2,
+      0.6
+     ],
+     [
+      -0.5,
+      -0.3,
+      -0.1,
+      0.5
+     ]
+    ]
+   }
+  ]
+ },
+ "canglan": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sendagaya_Shino.vrm",
+    "hide": "HAIR|Tops|Bottoms|AccessoryNeck|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(3) hue-rotate(150deg) brightness(1.0)",
+      "EyeIris"
+     ]
+    ],
+    "tex": "/vrmrender/tex/lt_navy.png",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_canglan.png"
+    }
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sendagaya_Shino.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#8e9cba",
+      "#46526e"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm",
+    "show": "Tops",
+    "tint": [
+     [
+      "Tops",
+      "#eef0f4",
+      "#9ca4b4"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm",
+    "show": "Bottoms",
+    "tint": [
+     [
+      "Bottoms",
+      "#1e2a4a",
+      "#0a1024"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Vita.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#2a3456",
+      "#0e1428"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "expr": "relaxed",
+   "exprW": 0.15,
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.92,
+     0.92,
+     0.92
+    ],
+    "J_Sec_L_Bust1": [
+     1.18,
+     1.18,
+     1.18
+    ],
+    "J_Sec_R_Bust1": [
+     1.18,
+     1.18,
+     1.18
+    ],
+    "J_Bip_C_Hips": [
+     1.08,
+     1,
+     1.1232000000000002
+    ],
+    "J_Bip_C_Spine": [
+     0.926,
+     1,
+     0.89
+    ],
+    "J_Bip_C_Neck": [
+     0.95,
+     1.05,
+     0.95
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "ears",
+    "style": "wolf",
+    "color": "#8e9cba",
+    "inner": "#f0f2f6",
+    "line": "#3c4a66",
+    "s": 1.05
+   },
+   {
+    "kind": "tail",
+    "style": "wolf",
+    "color": "#8e9cba",
+    "tip": "#f4f6fa",
+    "line": "#3c4a66",
+    "s": 1.2,
+    "phi": -0.45
+   }
+  ]
+ },
+ "liuruyan": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sendagaya_Shibu.vrm",
+    "hide": "HAIR|Tops|Bottoms|AccessoryNeck|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(3) hue-rotate(-25deg) brightness(0.85)",
+      "EyeIris"
+     ],
+     [
+      "grayscale(1) brightness(0.3)",
+      "FaceBrow|FaceEyeline|FaceEyelash"
+     ]
+    ],
+    "tex": "/vrmrender/tex/lt_red.png",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_liuruyan.png"
+    }
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_A.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#4e1c2a",
+      "#1e060e"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/HairSample_Female.vrm",
+    "show": "Tops",
+    "tint": [
+     [
+      "Tops",
+      "#86202e",
+      "#38080e"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#3a0e14",
+      "#160406"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "expr": "relaxed",
+   "exprW": 0.4,
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.92,
+     0.92,
+     0.92
+    ],
+    "J_Sec_L_Bust1": [
+     1.2,
+     1.2,
+     1.2
+    ],
+    "J_Sec_R_Bust1": [
+     1.2,
+     1.2,
+     1.2
+    ],
+    "J_Bip_C_Hips": [
+     1.08,
+     1,
+     1.1232000000000002
+    ],
+    "J_Bip_C_Spine": [
+     0.926,
+     1,
+     0.89
+    ],
+    "J_Bip_C_Neck": [
+     0.95,
+     1.06,
+     0.95
+    ]
+   }
+  },
+  "pose2": "chest",
+  "prims": [
+   {
+    "kind": "bun",
+    "color": "#4e1c2a",
+    "line": "#1a040a",
+    "pin": "#e0b850",
+    "bead": "#e03040",
+    "at": [
+     [
+      0.2,
+      0.12,
+      -0.85,
+      1.25
+     ]
+    ]
+   }
+  ]
+ },
+ "maoyou": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Darkness_Shibu.vrm",
+    "hide": "HAIR|Tops|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(5) hue-rotate(-40deg) brightness(1.0)",
+      "EyeIris"
+     ]
+    ],
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_maoyou.png"
+    }
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#2c2228",
+      "#0c080a"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "show": "Tops",
+    "tint": [
+     [
+      "Tops",
+      "#3a2c34",
+      "#120a0e"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#a01830",
+      "#4a0814"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "expr": "relaxed",
+   "exprW": 0.4,
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "J_Sec_L_Bust1": [
+     1.18,
+     1.18,
+     1.18
+    ],
+    "J_Sec_R_Bust1": [
+     1.18,
+     1.18,
+     1.18
+    ],
+    "J_Bip_C_Hips": [
+     1.08,
+     1,
+     1.1232000000000002
+    ],
+    "J_Bip_C_Spine": [
+     0.926,
+     1,
+     0.89
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "ears",
+    "style": "cat",
+    "color": "#2a2228",
+    "inner": "#c84a68",
+    "line": "#000000"
+   },
+   {
+    "kind": "tail",
+    "style": "cat",
+    "n": 2,
+    "mirror": 1,
+    "spread": 0.9,
+    "color": "#2a2228",
+    "tip": "#c01838",
+    "tipT": 0.93,
+    "line": "#000000",
+    "s": 1.15
+   }
+  ]
+ },
+ "biyi": {
+  "parts": [
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Sendagaya_Shibu.vrm",
+    "hide": "HAIR|Tops|Bottoms|AccessoryNeck|Shoes",
+    "rc": [
+     [
+      "sepia(1) saturate(6) hue-rotate(25deg) brightness(1.3)",
+      "EyeIris"
+     ]
+    ],
+    "tex": "/vrmrender/tex/lt_jade.png",
+    "texs": {
+     "Face_00_SKIN": "/vrmrender/tex/f_biyi.png"
+    }
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm",
+    "show": "HAIR",
+    "align": true,
+    "tint": [
+     [
+      "HAIR",
+      "#2aa070",
+      "#0c4a30"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/stable/AvatarSample_B.vrm",
+    "show": "Bottoms",
+    "tint": [
+     [
+      "Bottoms",
+      "#6ad0a0",
+      "#1a7a50"
+     ]
+    ]
+   },
+   {
+    "url": "/madjin/vrm-samples/vroid/beta/Victoria_Rubin.vrm",
+    "show": "Shoes",
+    "tint": [
+     [
+      "Shoes",
+      "#1a6a4a",
+      "#0a3020"
+     ]
+    ]
+   }
+  ],
+  "pose": {
+   "expr": "relaxed",
+   "exprW": 0.4,
+   "scale": {
+    "J_Bip_L_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_R_UpperLeg": [
+     1,
+     1.1,
+     1
+    ],
+    "J_Bip_L_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_R_Foot": [
+     1,
+     0.909,
+     1
+    ],
+    "J_Bip_C_Head": [
+     0.93,
+     0.93,
+     0.93
+    ],
+    "J_Sec_L_Bust1": [
+     1.15,
+     1.15,
+     1.15
+    ],
+    "J_Sec_R_Bust1": [
+     1.15,
+     1.15,
+     1.15
+    ],
+    "J_Bip_C_Hips": [
+     1.08,
+     1,
+     1.1232000000000002
+    ],
+    "J_Bip_C_Spine": [
+     0.926,
+     1,
+     0.89
+    ]
+   }
+  },
+  "prims": [
+   {
+    "kind": "bun",
+    "color": "#2aa070",
+    "line": "#063020",
+    "pin": "#e0c060",
+    "bead": "#40e0a0",
+    "at": [
+     [
+      -0.3,
+      0.1,
+      -0.7,
+      0.6
+     ]
+    ]
+   }
+  ]
  }
 }

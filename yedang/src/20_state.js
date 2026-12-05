@@ -12,8 +12,9 @@ function newState() {
     pets: [], uid: 1, party: [{ k: 'h', id: 'shuangli' }],
     serv: { goblin: 0, paper: 0, imp: 0, skeleton: 0 }, servHired: 0,
     pawn: { q: [], next: now() + 25000, served: 0, profit: 0, chain: {}, seen: {} },
+    ps: { rep: 0, tk: [], shelf: [], tips: {}, n: 0, st: { flaw: 0, haggle: 0, redeem: 0, forfeit: 0, sold: 0, angry: 0 } }, /* round 17: pawnshop depth */
     reg: {}, patrol: null, raid: { next: 0, pending: null, won: 0, lost: 0 },
-    dungeon: [], story: { step: 'c1a', flags: {}, done: {}, choices: {} }, goal: null,
+    dungeon: [], story: { step: 'n01a', line: 2, flags: {}, done: {}, choices: {} }, goal: null,
     stats: { battles: 0, wins: 0, caught: 0, customers: 0, soulEarned: 0 }, lantMade: 0, logs: [], offlineShown: 0
   };
 }
@@ -27,8 +28,10 @@ function load(n) {
   const base = newState();
   for (const k in base) if (!(k in s)) s[k] = base[k];
   FLOORS.forEach(f => { if (!s.fl[f.id]) s.fl[f.id] = { lv: 0, staff: null, serv: 0 }; });
-  if (!STEPS.some(x => x.id === s.story.step)) s.story.step = 'c1a';
-  S = s; useSlot(n); return true;
+  if (!s.story.line) s.story.line = 1;
+  const L = s.story.line === 2 ? STEPS2 : STEPS1;
+  if (!L.some(x => x.id === s.story.step)) s.story.step = L[0].id;
+  S = s; setLine(); useSlot(n); return true;
 }
 
 /* ---------- derived numbers ---------- */
@@ -56,7 +59,7 @@ function prodRate() {
 function lanternEvery() { const f = S.fl.denglong; return f.lv ? BAL.lanternEvery / (Math.pow(f.lv, 0.6) * floorMul('denglong')) : Infinity; }
 function lanternCap() { return 5 + S.fl.denglong.lv * 2; }
 function custEvery() { const f = S.fl.dangpu; return BAL.custEvery / (Math.pow(f.lv, 0.45) * (1 + 0.15 * f.serv)); }
-function custMax() { return BAL.custMax + Math.floor(S.fl.dangpu.lv / 5); }
+function custMax() { return BAL.custMax + Math.floor(S.fl.dangpu.lv / 5) + (typeof repQueue === 'function' ? repQueue() : 0); }
 function offlineCap() { return (BAL.offlineCapH + S.fl.qindian.lv) * 3600; }
 function canteenXp() { const f = S.fl.shitang; return f.lv ? 0.05 * Math.pow(f.lv, 1.1) * floorMul('shitang') : 0; }
 function drillXp() { const f = S.fl.xunlian; return f.lv ? 0.05 * Math.pow(f.lv, 1.1) * floorMul('xunlian') : 0; }
@@ -86,6 +89,7 @@ function simulate(dt, offline) {
   if (isFinite(le)) { S.lantMade = (S.lantMade || 0) + dt / le; const n = Math.floor(S.lantMade); if (n > 0) { S.lantMade -= n; const room = Math.max(0, lanternCap() - S.res.lantern); const add = Math.min(n, room); S.res.lantern += add; g.lantern = add; } }
   /* customers */
   if (S.fl.dangpu.lv && storyAllows('cust')) {
+    if (typeof psTick === 'function') psTick(offline); /* round 17: pledges come back / forfeit, listed goods sell */
     while (S.pawn.q.length < custMax() && now() >= S.pawn.next) { S.pawn.q.push(makeCustomer()); if (!offline) sfx('bell'); S.pawn.next = Math.max(S.pawn.next, now() - custEvery() * 1000 * 3) + custEvery() * 1000; g.cust++; }
     if (S.pawn.q.length >= custMax() && S.pawn.next < now()) S.pawn.next = now() + custEvery() * 1000;
   }
