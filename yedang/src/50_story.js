@@ -10,6 +10,7 @@ function vnOpen() {
   const v = $('#vn'); v.classList.add('on');
   v.innerHTML = '<div class="vbg"></div><div class="who"></div><div class="top"><button class="btn sm" id="vLog">记录</button><button class="btn sm' + (SET.vnAuto ? ' ok' : '') + '" id="vAuto">自动</button><button class="btn sm" id="vSkip">跳过 ▶▶</button></div><div class="box"><div class="nm" hidden></div><div class="tx"></div><div class="ch"></div><div class="nx">点击继续 ▾</div></div>';
   VN = { log: [], skip: false, cur: null, ex: null, last: null }; music('story'); blinkLoop();
+  { const bx = $('#vn .box'), fit = () => v.style.setProperty('--bh', bx.offsetHeight + 'px'); fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(bx); }
   $('#vSkip').onclick = e => { e.stopPropagation(); VN.skip = true; VN.done && VN.done(); VN.tap && VN.tap(); };
   $('#vAuto').onclick = e => { e.stopPropagation(); SET.vnAuto = SET.vnAuto ? 0 : 1; saveSet(); e.currentTarget.classList.toggle('ok', !!SET.vnAuto); if (SET.vnAuto && VN.tap && !VN.typing) VN.tap(); };
   $('#vLog').onclick = e => { e.stopPropagation(); sheet(H('对话记录', '📜') + '<div class="small" style="line-height:1.8">' + VN.log.map(l => '<p>' + (l[0] ? '<b class="gold">' + l[0] + '</b>：' : '') + esc(l[1]) + '</p>').join('') + '</div>'); };

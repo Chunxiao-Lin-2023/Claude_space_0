@@ -73,7 +73,7 @@ async function aiCallNow(user, maxTok, kind) {
 }
 const aiTx = t => String(t || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
 const aiEx = e => AI_EX.includes(e) && e ? e : 'n';
-const aiLines = L => (Array.isArray(L) ? L : []).map(x => [aiEx(x.ex), aiTx(x.t)]).filter(x => x[1]).slice(0, 8);
+const aiLines = L => (Array.isArray(L) ? L : []).map(x => [aiEx(x.ex), aiTx(x.t)]).filter(x => x[1]).slice(0, 40);
 function heroCard(id) {
   const Hh = HEROES[id], h = S.heroes[id], T = TALK[id], b = h.bond || 0;
   const voice = T ? [].concat(...T.t).slice(0, 9).filter((x, i) => i % 2 === 0).map(x => '「' + x[1] + '」').join('') : '';
@@ -91,7 +91,7 @@ function aiChatReq(id) {
   const topic = pick(['今晚当铺里来的怪客', '城里的日常琐事', '她自己的过去', '她最近的小烦恼', '她想和总管一起做的事', '魔物们的趣事', '夜市上的新鲜事', '她对总管的看法', '天气和夜色', '她的小爱好']);
   return aiCall('写一段' + HEROES[id].n + '主动找总管闲聊的对话，话题：' + topic + '。\n人物：' + heroCard(id) +
     '\n格式：{"lines":[{"ex":"h","t":"她说的话"}],"choices":[{"t":"总管的回答","b":1,"r":[{"ex":"y","t":"她的反应"}]}],"mem":"用一句话记下这次聊了什么"}' +
-    '\nlines 3 到 5 句，最后一句是向总管提的问题；choices 正好 3 个，两个体贴（b 为 1）、一个不太得体（b 为 0），顺序打乱；每个 r 1 到 2 句。', 1500, 'chat');
+    '\nlines 24 到 28 句，像真的聊天一样有来有回、话题自然转折（总管的话用「」写进她的台词里转述，例如「你刚才说……」），最后一句是向总管提的问题；choices 正好 3 个，两个体贴（b 为 1）、一个不太得体（b 为 0），顺序打乱；每个 r 3 到 4 句。', 4000, 'chat');
 }
 function aiPrefetch(id) { if (!aiReady() || now() < aiFailT) return; const P = AI_PRE[id]; if (P && now() - P.t < 5 * 60e3) return; AI_PRE[id] = { t: now(), p: aiChatReq(id) }; }
 async function aiChat(id) {

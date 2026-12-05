@@ -9,7 +9,41 @@ const LCD = { flirt: 3 * 60, date: 90 * 60, rp: 2 * 3600 };
 const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const LP = Object.assign({ h: {}, rp: [], t: 0, rt: 0 }, store.get('lovepack', {}));
 const lpSave = () => store.set('lovepack', LP);
-const lvName = (id, s) => s >= 4 && LOVE_DATA.h[id] && LOVE_DATA.h[id].nick ? LOVE_DATA.h[id].nick : '总管';
+/* round 17: the long corpus (models/love.json, ~2 MB) loads in the background; until it arrives the short corpus is used */
+let LOVE2 = null;
+function loadLove2() { if (loadLove2.p) return loadLove2.p; const base = typeof MODEL_BASE !== 'undefined' ? MODEL_BASE : 'models/';
+  return (loadLove2.p = fetch(base + 'love.json').then(r => r.ok ? r.json() : null).then(j => { if (j && j.h) LOVE2 = j; return LOVE2; }).catch(() => null)); }
+setTimeout(loadLove2, 1500);
+function LH(id) { const a = LOVE_DATA.h[id], b = LOVE2 && LOVE2.h[id]; if (!a && !b) return null; const o = Object.assign({}, a || {}); if (b) for (const k of ['nick', 'story', 'flirt', 'daily', 'route', 'chats', 'chain']) if (b[k]) o[k] = b[k]; return o; }
+const lvName = (id, s) => s >= 4 && LH(id) && LH(id).nick ? LH(id).nick : '总管';
+/* plays a beats array: ["ex","line"] her line, ["_","narration"], {ch:[{t,g,r}]} a choice; who(i) maps to a speaker for roleplay */
+async function playBeats(id, beats, name) {
+  let g = 0, n = 0;
+  for (const b of beats) {
+    if (Array.isArray(b)) { if (b[0] === '_') await vnShow(null, '', b[1]); else { await vnShow(id, b[0], b[1], name); n++; } }
+    else if (b && b.ch) { const O = shuf(b.ch), o = await vnChoice(O.map(x => ({ t: x.t }))), C = O.find(x => x.t === o.t); g += C.g || 0;
+      for (const [ex, t] of C.r || []) { if (ex === '_') await vnShow(null, '', t); else { await vnShow(id, ex, t, name); n++; } } }
+    else if (b && b.nar) await vnShow(null, '', b.nar);
+  }
+  return { g, n };
+}
+/* long chat: an unseen corpus chat at her stage (or one below); every third chat goes to AI when it is on */
+async function loveChat(id) {
+  await Promise.race([loadLove2(), sleep(2500)]);
+  const H0 = LH(id), h = S.heroes[id]; if (!H0 || !H0.chats) return null;
+  if (aiReady() && h.chats % 3 === 0) return null;
+  const s = loveStage(id), seen = h.cseen || [], all = H0.chats.map((c, i) => [c, i]);
+  let pool = all.filter(([c, i]) => (c.s === s || c.s === s - 1) && !seen.includes(i));
+  if (!pool.length) pool = all.filter(([c, i]) => c.s <= s && !seen.includes(i));
+  if (!pool.length) { if (aiReady()) return null; h.cseen = seen.filter(i => H0.chats[i].s > s); pool = all.filter(([c]) => c.s === s || c.s === s - 1); }
+  const [C, i] = pick(pool); h.cseen = (h.cseen || []).concat(i);
+  const before = h.bond || 0;
+  vnOpen(); vnBg(C.bg || pick(['hall', 'night', 'pawn'])); await chapterCard('💬 ' + C.topic, HEROES[id].n + ' · ' + STAGE_N[s]);
+  const r = await playBeats(id, C.beats); vnClose();
+  const gain = 45 + r.g * 9; toast('💬 聊了很久　好感 +' + gain);
+  await loveGain(id, gain);
+  return h.bond - before;
+}
 
 /* affection: 100 points = one heart. Crossing a heart runs the old bond scenes, the pic unlock and the new stage scene. */
 async function loveGain(id, n) {
@@ -28,7 +62,7 @@ async function bondCross(id, before) {
 }
 async function loveStageUp(id, before) {
   const s0 = stageOf(before), s1 = loveStage(id); if (s1 <= s0) return;
-  const H0 = LOVE_DATA.h[id];
+  const H0 = LH(id);
   for (let s = s0 + 1; s <= s1; s++) {
     const R = H0 && H0.route.find(r => r.s === s);
     if (R) await loveRoute(id, R);
@@ -39,6 +73,7 @@ async function loveStageUp(id, before) {
 async function loveRoute(id, R, replay) {
   vnOpen(); vnBg(R.bg || 'night');
   await chapterCard(R.title, HEROES[id].n + ' · ' + STAGE_N[R.s]);
+  if (R.beats) { await playBeats(id, R.beats); vnClose(); return; }
   for (const [ex, t] of R.lines) await vnShow(id, ex, t);
   if (R.ch && R.ch.length) { const o = await vnChoice(R.ch.map(c => ({ t: c.t }))); const C = R.ch.find(c => c.t === o.t); for (const [ex, t] of C.r) await vnShow(id, ex, t); if (!replay) (S.heroes[id].rch = S.heroes[id].rch || {})[R.s] = o.t; }
   for (const [ex, t] of R.end || []) await vnShow(id, ex, t);
@@ -47,14 +82,14 @@ async function loveRoute(id, R, replay) {
 
 /* ---------- daily line (bubble on her sheet) ---------- */
 function loveDaily(id) {
-  const s = loveStage(id), H0 = LOVE_DATA.h[id], P = (LP.h[id] && LP.h[id].daily) || [];
+  const s = loveStage(id), H0 = LH(id), P = (LP.h[id] && LP.h[id].daily) || [];
   const L = (H0 ? H0.daily : []).concat(P).filter(d => d.s === s || d.s === s - 1);
   return L.length ? pick(L) : null;
 }
 
 /* ---------- 调情 flirt ---------- */
 function flirtPool(id) {
-  const s = loveStage(id), H0 = LOVE_DATA.h[id], P = (LP.h[id] && LP.h[id].flirt) || [];
+  const s = loveStage(id), H0 = LH(id), P = (LP.h[id] && LP.h[id].flirt) || [];
   const all = (H0 ? H0.flirt : []).map((x, i) => [x, 'h' + i]).concat((LOVE_DATA.flirt[lstyle(id)] || []).map((x, i) => [x, 's' + i]), P.map((x, i) => [x, 'p' + i]));
   return all.filter(([x]) => x.s === s || (x.s === s - 1 && s > 0));
 }
@@ -89,18 +124,22 @@ async function loveDate(id, k) {
   if (now() < (h.dt || 0)) return toast('刚约会过，' + fmtDur((h.dt - now()) / 1000) + '后再约');
   h.dt = now() + LCD.date * 1000; h.dates = (h.dates || 0) + 1;
   vnOpen(); vnBg(D.bg); await chapterCard(D.icon + ' ' + D.n, '和' + HEROES[id].n + '的约会');
-  for (const [ex, t] of D.intro[st]) await vnShow(id, ex, t);
-  await vnShow(id, D.ask[st][0], D.ask[st][1]);
-  const O = shuf(D.opts), o = await vnChoice(O.map(x => ({ t: x.t }))), C = O.find(x => x.t === o.t);
-  for (const [ex, t] of C.r[st]) await vnShow(id, ex, t);
-  if (s >= 2) { const M = D.moment[String(Math.min(4, s))]; if (M && M[st]) { sfx('heart'); for (const [ex, t] of M[st]) await vnShow(id, ex, t); } }
+  const D2 = LOVE2 && LOVE2.dates && LOVE2.dates[k]; let gg;
+  if (D2 && D2.by && D2.by[st]) { gg = Math.min(2, Math.round((await playBeats(id, D2.by[st])).g / 4)); }
+  else {
+    for (const [ex, t] of D.intro[st]) await vnShow(id, ex, t);
+    await vnShow(id, D.ask[st][0], D.ask[st][1]);
+    const O = shuf(D.opts), o = await vnChoice(O.map(x => ({ t: x.t }))), C = O.find(x => x.t === o.t);
+    for (const [ex, t] of C.r[st]) await vnShow(id, ex, t); gg = C.g;
+  }
+  if (s >= 2) { const M = ((D2 && D2.moment) || D.moment)[String(Math.min(4, s))]; if (M && M[st]) { sfx('heart'); for (const [ex, t] of M[st]) await vnShow(id, ex, t); } }
   vnClose();
-  const gain = 40 + C.g * 15 + (k === dateWish(id) ? 20 : 0);
+  const gain = 50 + gg * 20 + (k === dateWish(id) ? 20 : 0);
   toast('🌙 约会结束　好感 +' + gain); await loveGain(id, gain); save(); render();
 }
 
 /* ---------- 角色扮演 roleplay: duo (her + you) or group (2–3 heroines + you) ---------- */
-function rpAll() { return LOVE_DATA.rp.concat(LP.rp.map(r => Object.assign({ ai: 1 }, r))); }
+function rpAll() { const L2 = (LOVE2 && LOVE2.rp) || {}; return LOVE_DATA.rp.map(r => L2[r.id] || r).concat(LP.rp.map(r => Object.assign({ ai: 1 }, r))); }
 function rpSheet(id, pickId) {
   const s = loveStage(id), wait = (S.rpT || 0) - now(), others = Object.keys(S.heroes).filter(x => x !== id && HEROES[x]);
   const R = rpAll(), sel = pickId && R.find(r => r.id === pickId);
@@ -129,13 +168,14 @@ async function loveRP(r, ids) {
   vnOpen(); vnBg(r.bg || 'hall'); await chapterCard('🎭 ' + r.title, '你演' + r.you);
   await vnShow(null, '', r.intro.replace(/^旁白：/, ''));
   for (const b of r.beats) {
+    if (b.nar) { await vnShow(null, '', b.nar); continue; }
     if (b.ch) {
       const O = shuf(b.ch), o = await vnChoice(O.map(x => ({ t: x.t }))), C = O.find(x => x.t === o.t), w = Math.min(ids.length - 1, C.who || 0);
       g[w] += C.g; for (const [ex, t] of (C.r || (C.by && C.by[lstyle(ids[w])]) || [])) await vnShow(ids[w], ex, t, nm(w));
     } else { const w = Math.min(ids.length - 1, b.who || 0); for (const [ex, t] of lines(b, w)) await vnShow(ids[w], ex, t, nm(w)); }
   }
   vnClose(); S.rpN = (S.rpN || 0) + 1;
-  const gains = ids.map((x, i) => (i === 0 ? 30 : 20) + g[i] * 12);
+  const gains = ids.map((x, i) => (i === 0 ? 40 : 30) + g[i] * 10);
   toast('🎭 落幕！' + ids.map((x, i) => HEROES[x].n + ' +' + gains[i]).join('　'));
   for (let i = 0; i < ids.length; i++) await loveGain(ids[i], gains[i]);
   save(); render();
@@ -143,7 +183,7 @@ async function loveRP(r, ids) {
 
 /* ---------- 心事录 heart diary: her backstory chapters + replay of route scenes ---------- */
 function diarySheet(id) {
-  const H0 = LOVE_DATA.h[id], s = loveStage(id), h = S.heroes[id];
+  const H0 = LH(id), s = loveStage(id), h = S.heroes[id];
   if (!H0) return toast('她还没准备好说心事');
   sheet(H(HEROES[id].n + '的心事录', '📖') + '<div class="lvstages">' + STAGE_N.map((n, i) => '<span class="' + (i <= s ? 'on' : '') + '" style="--c:' + STAGE_C[i] + '">' + n + '</span>').join('<i>›</i>') + '</div>' +
     H0.story.map((t, i) => '<div class="card lvch' + (i < s ? '' : ' lock') + '"><b>第 ' + (i + 1) + ' 章</b> <span class="small dim">' + STAGE_N[i + 1] + '解锁</span>' + (i < s ? '<p class="small">' + esc(t) + '</p>' + (H0.route[i] ? '<button class="btn sm" data-rr="' + i + '">▶ 重温「' + esc(H0.route[i].title) + '」' + (h.rch && h.rch[i + 1] ? '<small>你说：' + esc(h.rch[i + 1]) + '</small>' : '') + '</button>' : '') : '<p class="small dim">……关系再近一点，她才会告诉你。</p>') + '</div>').join(''));

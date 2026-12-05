@@ -145,6 +145,7 @@ function talkTier(b) { return b >= 7 ? 2 : b >= 4 ? 1 : 0; }
 async function heroChat(id) {
   const h = S.heroes[id], T = TALK[id], before = h.bond || 0;
   h.chat = now() + chatCd() * 1000; h.chats = (h.chats || 0) + 1;
+  { const r = await loveChat(id); if (r !== null) return r; }
   let gain = 1;
   const used = h.qUsed || [];
   const topics = T ? T.q.map((q, i) => i).filter(i => !used.includes(i)) : [];
@@ -168,7 +169,7 @@ async function heroChat(id) {
   if (h.bond > before) await bondCross(id, before);
   return h.bond - before;
 }
-function chatCd() { return 25 * 60; }
+function chatCd() { return 12 * 60; }
 /* round 8: a small closeness choice after ordinary chats (no extra bond; purely for mood) */
 const ARCH = { shuangli: 'tsun', fule: 'tsun', xuetuan: 'tsun', yanli: 'tsun', shudeng: 'gentle', rosalyn: 'gentle', yisha: 'gentle', manao: 'gentle', xi: 'gentle',
   ziyuan: 'play', lizi: 'play', jiaoling: 'play', yingkui: 'play', qingteng: 'play', feiye: 'cool', moqiang: 'cool', lanjing: 'cool', tuling: 'shy',
