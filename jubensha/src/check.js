@@ -32,7 +32,7 @@ function timeSaid(t, text) {
   return false;
 }
 /* 无辜者回避句里的行踪/否认说法（“一直在”“没去过”“没看见”“不认识”……）：回避句会在各种场合反复出现，夹带的事实一旦不实就是无辜者说谎 */
-const DENY_RE = /一直在|一直待|一直呆|没去过|没去|没出门|没出去|没离开|没回过|没进过|没碰过|没看见|没看到|没见过|没听见|没听到|什么都没|不认识|在家|回家|回房|在房里|睡了|睡着/;
+const DENY_RE = /一直在|一直待|一直呆|没去过|没去|没出门|没出去|没离开|没回过|没进过|没碰过|没看见|没看到|没见过|没听见|没听到|什么都没|不认识|在家|(?<![想要])回家|(?<![想要])回房|在房里|睡了|睡着/;
 const tryW = (f, P) => { try { return !f || !!f(P); } catch (e) { return false; } };
 function warnScript(sid, sc) {
   const sus = sc.suspects, K = sc.killer;
@@ -80,13 +80,13 @@ function warnScript(sid, sc) {
   }
   /* ⑥ facts.t 的时刻没在证词原文里说过（时间线板上会出现一个谁也没说过的时间） */
   for (const f in sc.facts) { const x = sc.facts[f]; if (x.t != null && /\d\d:\d\d$/.test(x.t) && !timeSaid(x.t, x.text)) warn(sid, `facts.${f}.t = '${x.t}'，但证词原文里没说这个时刻：${String(x.text).slice(0, 30)}`); }
-  /* ⑦ 无辜者的 dodge / 手写 idle / 不带 reveal 的 evade 里有行踪或否认的说法（给出可疑句，作者自查是否属实） */
+  /* ⑦ 无辜者的 dodge / 手写 idle / 不带 reveal 的 evade 里有行踪或否认的说法（给出可疑句，作者自查是否属实）。核实属实、又确实是回避的 evade 写 checked: 1（“想回家”“要回房”这种愿望句不算） */
   const seenD = new Set();
   const deny = (r, where, txt) => { const t = String(txt || ''), m = t.match(DENY_RE); if (!m || seenD.has(r + t)) return; seenD.add(r + t); warn(sid, `${where} 有“${m[0]}”，回避句不该带事实，自查是否属实：${t.slice(0, 36)}`); };
   for (const r of sus) { if (r === K) continue;
     ((sc.dodge || {})[r] || []).forEach(x => deny(r, `dodge.${r}`, x));
     if (!sc.idleSet || sc.idleSet[r]) ((sc.idle || {})[r] || []).forEach(x => deny(r, `idle.${r}`, x));
-    for (const t in sc.ans[r] || {}) for (const e of sc.ans[r][t]) if (e.kind === 'evade' && !e.soft && !(e.reveal || []).length) deny(r, `ans.${r}.${t}（evade）`, e.say); }
+    for (const t in sc.ans[r] || {}) for (const e of sc.ans[r][t]) if (e.kind === 'evade' && !e.soft && !e.checked && !(e.reveal || []).length) deny(r, `ans.${r}.${t}（evade）`, e.say); }
   /* ⑧ 完全没有途径公开的证词/推论（不在任何 ans/show/talk/links/deck/contra 的 reveal 里）、拿不到的线索 */
   const src = new Set();
   for (const r in sc.ans) for (const t in sc.ans[r]) sc.ans[r][t].forEach(e => (e.reveal || []).forEach(x => src.add(x)));
@@ -103,7 +103,8 @@ function warnScript(sid, sc) {
     if (e.when && tryW(e.when, fakeP({ who: r, brk: () => true })) && !tryW(e.when, fakeP({ who: r, brk: (a, b) => !(a === r && b === t) }))) warn(sid, `show.${r}.${id} 的 when 要求 ${r} 的「${t}」已破防，自己又 brk 同一个话题（破防前永远不成立）`); }
   /* ⑩ contra.say 里出现说话人自己的名字（by 里的人会用第三人称说自己）。可以写成按人的 { <r>: '…', _: '…' } */
   const nmz = r => [sc.roles[r].name].concat(sc.roles[r].alias || []).filter(x => x && String(x).length >= 2);
-  sc.contra.forEach((c, i) => (c.by || []).forEach(r => { const t = String(contraSay(c, r) || ''), n = sc.roles[r] && nmz(r).find(x => t.includes(x)); if (n) warn(sid, `contra[${i}]（${c.a}+${c.b}）由 ${r} 说，台词里却有他自己的名字「${n}」：${t.slice(0, 30)}`); }));
+  /* 引号里的原话（复述被抓的人说过的话，如“往里一看，刺客不见了”）不算他自称 */
+  sc.contra.forEach((c, i) => (c.by || []).forEach(r => { const t = String(contraSay(c, r) || '').replace(/“[^”]*”|「[^」]*」/g, ''), n = sc.roles[r] && nmz(r).find(x => t.includes(x)); if (n) warn(sid, `contra[${i}]（${c.a}+${c.b}）由 ${r} 说，台词里却有他自己的名字「${n}」：${t.slice(0, 30)}`); }));
 }
 for (const sid in ctx.SCRIPTS) {
   const sc = ctx.SCRIPTS[sid], ids = new Set([...Object.keys(sc.clues), ...Object.keys(sc.facts)]), roles = new Set(Object.keys(sc.roles));

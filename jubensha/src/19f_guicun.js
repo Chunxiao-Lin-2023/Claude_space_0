@@ -251,13 +251,13 @@ defineScript({
   },
   contra: [
     { a: 'f_he_lie', b: 'f_fang_saw', who: 'he', add: 2.5, by: ['fang'], say: '我亲眼看见你追上那个城里人，一起往王宁家去了，你在后山放什么羊？' },
-    { a: 'f_he_lie', b: 'f_fang_fight', who: 'he', add: 2, by: ['fang', 'zhi'], say: '八点多才回村？18:10 你就跑到村支书家把王宁拉走了。' },
+    { a: 'f_he_lie', b: 'f_fang_fight', who: 'he', add: 2, by: ['fang', 'zhi'], say: { zhi: '八点多才回村？18:10 你就跑到我家把王宁拉走了。', _: '八点多才回村？18:10 你就跑到村支书家把王宁拉走了。' } },
     { a: 'f_he_lie', b: 'f_zhi_day', who: 'he', add: 2, by: ['zhi', 'fang'], say: '你说八点多才回村，可 18:10 你明明到我家把王宁叫走了。' },
     { a: 'f_he_lie', b: 'f_wang_day', who: 'he', add: 1.5, by: ['fang', 'zhi'], say: '王宁说六点多是你去叫的他——你不是八点多才从后山回来吗？' },
     { a: 'f_he_crack', b: 'c_jar', who: 'he', add: 2, by: ['fang', 'zhi'], say: '墓没进过，前厅石桌上那个铜盒怎么在你床底下？' },
     { a: 'f_he_crack', b: 'c_hboots', who: 'he', add: 1.5, by: ['fang', 'zhi'], say: '墓没进过？你鞋帮上的白灰，就是前厅地上铺的那种。' },
     { a: 'f_he_frame', b: 'f_fang_fight', who: 'he', add: 1.5, by: ['fang'], say: '王宁下午一直在村支书家吵，我在隔壁听了一下午，他什么时候领的人？' },
-    { a: 'f_he_frame', b: 'f_wang_day', who: 'he', add: 1, by: ['zhi', 'fang'], say: '王宁下午三点半到六点多都在村支书家，满村人都听见了，他什么时候领的人？' }
+    { a: 'f_he_frame', b: 'f_wang_day', who: 'he', add: 1, by: ['zhi', 'fang'], say: { zhi: '王宁下午三点半到六点多都在我家，满村人都听见了，他什么时候领的人？', _: '王宁下午三点半到六点多都在村支书家，满村人都听见了，他什么时候领的人？' } }
   ],
   links: [
     { a: 'c_knock', b: 'c_vat', reveal: ['d_vat'] },

@@ -279,10 +279,10 @@ defineScript({
     { a: 'f_kang_crack', b: 'f_qin_left', who: 'kang', add: 2, by: ['qin', 'shen'], say: '你说没找到人就回了前厅，可门房说你一直到爆炸都没回席——这段时间你在后院做什么？' },
     { a: 'f_kang_friend', b: 'c_kang_threat', who: 'kang', add: 2, by: ['li', 'qin'], say: '交情很好？阁主写给你的信里说“谁也藏不住你的丑事”——这是交情很好的人会写的话？' },
     { a: 'f_kang_friend', b: 'f_qin_kw', who: 'kang', add: 1.5, by: ['shen', 'bai'], say: '你说和阁主交情很好，可你们康家的大长老亲口说，你和阁主结了冤仇。' },
-    { a: 'f_kang_grain', b: 'f_li_san', who: 'kang', add: 2, by: ['li', 'qin'], say: '收粮的信？信末三个点是李家仓库总管李三的习惯——李家的仓库总管什么时候改卖粮了？' },
+    { a: 'f_kang_grain', b: 'f_li_san', who: 'kang', add: 2, by: ['li', 'qin'], say: { li: '收粮的信？信末三个点是我家仓库总管李三的习惯——我的仓库总管什么时候改卖粮了？', _: '收粮的信？信末三个点是李家仓库总管李三的习惯——李家的仓库总管什么时候改卖粮了？' } },
     { a: 'f_kang_lisan', b: 'd_trade2', who: 'kang', add: 1.5, by: ['li', 'shen'], say: '你说不认识李三，可你那封信就是李三写的。' },
     { a: 'f_kang_rumor', b: 'd_flood', who: 'kang', add: 1.5, by: ['shen', 'li'], say: '有人嚼舌根？你买的机械能搬走一座山，洛水偏偏上游涝、下游旱——这也是舌根嚼出来的？' },
-    { a: 'f_kang_frame', b: 'f_li_shot', who: 'kang', add: 2, by: ['li', 'shen'], say: '李开元说枪响时他正在门口敲门，后来进屋差点被炸死——要是他在窗外开的枪，他还敲什么门、进什么屋？' },
+    { a: 'f_kang_frame', b: 'f_li_shot', who: 'kang', add: 2, by: ['li', 'shen'], say: { li: '枪响时我正在门口敲门，后来进屋差点被炸死——要是我在窗外开的枪，我还敲什么门、进什么屋？', _: '李开元说枪响时他正在门口敲门，后来进屋差点被炸死——要是他在窗外开的枪，他还敲什么门、进什么屋？' } },
     { a: 'f_kang_frame', b: 'f_kang_lie', who: 'kang', add: 2, by: ['qin', 'bai'], say: '你说你一直在前厅，又说在后院看见李开元举枪——你到底在哪？' }
   ],
   links: [

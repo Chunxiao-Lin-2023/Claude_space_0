@@ -238,7 +238,7 @@ function voteReasons(g, target) {
   for (const d of g.pub) if (sc.sus[d] && sc.sus[d][target] < 0) for (const L of sc.links || []) if ((L.reveal || []).includes(d)) { cleared.add(L.a); cleared.add(L.b); }
   const explained = id => {
     if (cleared.has(id)) return true;
-    const ts = new Set([showTopicOf(sc, target, id)].concat((((sc.show || {})[target] || {})[id] || {}).brk || []).filter(Boolean));
+    const se = ((sc.show || {})[target] || {})[id], ts = new Set([showTopicOf(sc, target, id)].concat(...(se ? se.list || [se] : []).map(x => x.brk || [])).filter(Boolean));
     for (const t of ts) if (g.brk[target] && g.brk[target][t]) { if (g.seats.includes(target)) return true; const a = pickAns(g, target, t); if (a && a.kind === 'truth') return true; }
     return false;
   };

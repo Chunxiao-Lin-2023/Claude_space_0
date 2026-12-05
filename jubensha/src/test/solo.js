@@ -45,7 +45,9 @@ const OUT = process.argv[2] || '/tmp/jbs'; fs.mkdirSync(OUT, { recursive: true }
   console.log('phase', await phase(), 'verdict', await P.evaluate(() => __dbg.G.verdict), 'score', await P.evaluate(() => JSON.stringify(__dbg.G.score.det)));
   await P.waitForTimeout(2500); await shot(P, '11_reveal'); await P.evaluate(() => UI.tlAll()); await P.evaluate(() => document.querySelector('.main').scrollTop = 99999); await shot(P, '12_reveal_end');
   /* 继续存档 */
-  await P.reload(); console.log('resume button after finish (should be absent):', !!(await P.$('text=继续上次')));
+  await P.reload(); /* 85_title.js 故意保留真相页的存档（刷新后能回来接着看真相），所以交卷后仍应有「继续上次」，点了回到真相页 */
+  { const has = !!(await P.$('text=继续上次')); let ph = null; if (has) { await P.click('text=继续上次'); await P.waitForTimeout(600); ph = await phase(); }
+    console.log('resume button after finish (kept for reveal page, should be present → reveal):', has, ph, has && ph === 'reveal' ? 'OK' : 'BAD'); }
 
   /* 凶手局：王村长。passive=总选第一个说法；smart=藏起要命的线索、在地洞上撒谎、嫁祸张村民 */
   for (const mode of ['passive', 'smart']) {

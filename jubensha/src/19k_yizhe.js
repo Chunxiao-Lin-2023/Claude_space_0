@@ -252,7 +252,7 @@ defineScript({
       about_zhang: [
         { when: P => P.brk('huang', 'where'), kind: 'truth', say: '马太太中午往楼梯那边去过一趟，扔了一大团纸巾。' },
         { kind: 'evade', say: '马太太……我没跟她说过话。' }],
-      about_xiao: [{ kind: 'evade', say: '那位小姐一直在走廊站着，我没跟她说过话。' }]
+      about_xiao: [{ kind: 'truth', say: '那位小姐一直在走廊站着，我没跟她说过话。' }]
     }
   },
   show: {

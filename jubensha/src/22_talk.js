@@ -23,8 +23,10 @@ const tkFirst = s => {
   return f2.length >= 4 ? f2 : f;
 };
 /* 立场：roles.<r>.protects = ['<被护的人>']——他不会附和指认、不会追问被护的人 */
-/* 护人者本人已经招认（where 破防）后不再护：他自己都交代了，没有理由再替人挡（与引擎的 protects 规则一致） */
-const tkProtects = (sc, by, r, g) => ((sc.roles[by] || {}).protects || []).includes(r) && !(g && g.brk[by] && g.brk[by].where);
+/* 护人者本人已经招认（where 破防）或认罪后不再护：直接用引擎的 protectsNow，规则只有一份 */
+const tkProtects = (sc, by, r, g) => protectsNow(g, by, r);
+/* 出示 id 给 r 的所有反应条目（show 可以写数组，编译后第一条带 list） */
+const tkShowList = (sc, r, id) => { const e = id === '_' ? null : (sc.show[r] || {})[id]; return e ? (e.list || [e]) : []; };
 /* 非命案本（noMurder）：界面和默认台词里的“凶手”换成 crimeWord，没写就是“真相背后的人” */
 const tkCw = sc => sc.noMurder ? (sc.crimeWord || '真相背后的人') : '凶手';
 /* 说“我不是 X”时的 X：剧本写了 crimeWord 就用它（“真正杀死甄有钱的人”比“凶手”准确），否则同上 */
@@ -49,7 +51,7 @@ function tkCracked(g, r, topics) {
 function tkStmtKind(sc, r, id) { for (const t in sc.ans[r] || {}) for (const x of sc.ans[r][t]) if ((x.reveal || []).includes(id)) return x.kind; return null; }
 /* 和这几条证据相关的话题：出示它能打开的话题（showTopic / show.brk） */
 function tkTopicsOf(sc, r, ids) {
-  const ts = new Set(); for (const id of ids) { if (sc.showTopic[id]) ts.add(sc.showTopic[id]); const e = (sc.show[r] || {})[id]; for (const t of (e && e.brk) || []) ts.add(t); }
+  const ts = new Set(); for (const id of ids) { const st = showTopicOf(sc, r, id); if (st) ts.add(st); for (const e of tkShowList(sc, r, id)) for (const t of e.brk || []) ts.add(t); }
   return [...ts];
 }
 /* 追问时引用他哪句话：① 和某条证据构成剧本 contra 的那句；② 证据指向的话题里他说的话；都没有就不引用 */
@@ -123,7 +125,7 @@ function tkOwnDeed(g, to, ids) {
     if (!g.pub.includes(id)) continue;
     if (tkCracked(g, to, tkTopicsOf(sc, to, [id]))) return { id, how: 'admit' };
   }
-  for (const id of ids || []) if (g.pub.includes(id) && (((sc.show[to] || {})[id] || {}).brk || []).length) return { id, how: 'touch' };
+  for (const id of ids || []) if (g.pub.includes(id) && ((showEnt(g, to, id) || {}).brk || []).length) return { id, how: 'touch' };
   const id = (ids || []).find(x => g.pub.includes(x) && sc.clues[x] && sc.clues[x].owner === to);
   return id ? { id, how: 'found' } : null;
 }
@@ -163,7 +165,7 @@ function tkConfront(g, from, to, a, b, q) {
   const text = tkQ(q, '你说“' + tkShort(sc.facts[a].text) + '”，可' + itemTitle(sc, b) + '摆在这儿——这怎么解释？');
   logPush(g, { k: 'ask', who: from, to, text, own: 1, cf: [a, b] });
   g.cfN = (g.cfN || 0) + 1;
-  if (g.seats.includes(to)) { addPrompt(g, { to, from, topic: sc.showTopic[b] || topicOfStmt(sc, to, a) || '_', q: text, clue: b }); return true; }
+  if (g.seats.includes(to)) { addPrompt(g, { to, from, topic: showTopicOf(sc, to, b) || topicOfStmt(sc, to, a) || '_', q: text, clue: b }); return true; }
   const i = sc.contra.findIndex(c => c.who === to && ((c.a === a && c.b === b) || (c.a === b && c.b === a)));
   if (i >= 0) {
     /* 正好撞上剧本里的矛盾：效果和 AI 自动发现完全一样；被抓的人按剧本改口或嘴硬 */
@@ -172,16 +174,15 @@ function tkConfront(g, from, to, a, b, q) {
     /* 回到那句谎话所属的话题；只在被出示时说过的谎话（不属于任何话题）回到那条出示反应——慌乱回避，不再去答 where */
     const t = topicOfStmt(sc, to, a);
     if (!(t && tkAnswer(g, to, from, t, '……'))) {
-      const se = Object.keys(sc.show[to] || {}).find(id => ((sc.show[to][id] || {}).reveal || []).includes(a));
+      const se = Object.keys(sc.show[to] || {}).find(id => tkShowList(sc, to, id).some(e => (e.reveal || []).includes(a)));
       const busted = tkDots('……' + pickOf(BUSTED, to + a + (g.cfN || 0)));
       logPush(g, { k: 'ans', who: to, to: from, text: se || !t ? busted : '……（一时答不上来。）', kind: se || !t ? 'evade' : 'crack', dyn: 1 });
     }
     const by = (sc.contra[i].by || []).find(r => !g.seats.includes(r) && r !== to && r !== from);
-    if (by) logPush(g, { k: 'say', who: by, text: '对，' + sc.contra[i].say, kind: 'truth', dyn: 1 });
+    if (by) logPush(g, { k: 'say', who: by, text: '对，' + contraSay(sc.contra[i], by), kind: 'truth', dyn: 1 });
     return true;
   }
-  const ent = (sc.show[to] || {})[b];
-  if (ent && (!ent.when || ent.when(mkP(g, to)))) { showTo(g, from, to, b); return true; } /* 这条证据本来就能戳到他：等于出示 */
+  if (showEnt(g, to, b)) { showTo(g, from, to, b); return true; } /* 这条证据本来就能戳到他：等于出示 */
   const k = to === sc.killer;
   logPush(g, { k: 'ans', who: to, to: from, text: rnd(g, ['这两件事扯不到一块去。', '这说明不了什么。', '你想多了，这两件事不矛盾。']) + '我说的就是：' + tkShort(sc.facts[a].text) + '。', kind: k ? 'lie' : 'truth', dyn: 1 });
   return true;

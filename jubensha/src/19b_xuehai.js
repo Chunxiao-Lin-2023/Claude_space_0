@@ -138,7 +138,7 @@ const XH = defineScript({
         { kind: 'evade', say: '她是我带的艺考生。别的我不想多说。' }],
       qin: [{ when: P => P.brk('xue', 'qin'), kind: 'truth', say: '……2008 年 W 市地震，是他妈妈把我从废墟里拉出来的。她被墙压住，向我求救……我跑了。秦老大一直在查这件事。', reveal: ['f_xue_quake'] },
         { kind: 'evade', say: '他在我班上。别的……我不想谈。' }],
-      dinner: [{ kind: 'evade', say: '散伙饭是学生的事，我没去。' }]
+      dinner: [{ kind: 'truth', say: '散伙饭是学生的事，我没去。' }]
     },
     zheng: {
       where: [
@@ -188,7 +188,7 @@ const XH = defineScript({
       victim: [{ when: P => P.has('c_xiao_sms') || P.brk('xiao', 'victim'), kind: 'truth', say: '……那条短信是她发的。她撞见了我的事，一直在勒索我。', reveal: ['f_xiao_sms'] },
         { kind: 'evade', say: '她是我教的学生……别的我不想多说。' }],
       qin: [{ kind: 'evade', say: '十点我在男生宿舍发现了他，和他司机一起报的警。别的我不知道。' }],
-      dinner: [{ kind: 'evade', say: '散伙饭我没去，我在值班。' }],
+      dinner: [{ kind: 'truth', say: '散伙饭我没去，我在值班。' }],
       about_zhuang: [{ when: P => P.brk('xiao', 'where'), kind: 'truth', say: '……那只蝴蝶耳钉是我亲手设计的，只送给过清纯。我们……在谈恋爱。', reveal: ['f_xiao_ear'] },
         { kind: 'evade', say: '清纯是我班上的学生。' }]
     }

@@ -214,8 +214,8 @@ defineScript({
     { a: 'f_ben_lie', b: 'c_caps', who: 'ben', add: 2, by: ['tara', 'fo'], say: '一次都没出过房门，法尔放在厨房的胶囊怎么会在你盒子里？' },
     { a: 'f_ben_pills', b: 'c_caps', who: 'ben', add: 1.5, by: ['tara', 'fo'], say: '你说从来没碰过他的保健品，可他的胶囊就在你的盒子里。' },
     { a: 'f_ben_frame', b: 'f_fo_kitchen', who: 'ben', add: 2, by: ['fo'], say: '下午塔拉和法尔都出门了，屋里只有你和我——你看见的塔拉是从哪来的？' },
-    { a: 'f_ben_frame', b: 'c_visit', who: 'ben', add: 2, by: ['fo', 'tara'], say: '邻居看见塔拉下午和法尔一起出的门，傍晚才回来。你在厨房看见的是谁？' },
-    { a: 'f_ben_deaf', b: 'f_ben_frame', who: 'ben', add: 1, by: ['fo', 'tara'], say: '你刚才还说戴着耳机什么都没看见，现在又看见塔拉在厨房了？' }
+    { a: 'f_ben_frame', b: 'c_visit', who: 'ben', add: 2, by: ['fo', 'tara'], say: { tara: '邻居看见我下午和法尔一起出的门，傍晚才回来。你在厨房看见的是谁？', _: '邻居看见塔拉下午和法尔一起出的门，傍晚才回来。你在厨房看见的是谁？' } },
+    { a: 'f_ben_deaf', b: 'f_ben_frame', who: 'ben', add: 1, by: ['fo', 'tara'], say: { tara: '你刚才还说戴着耳机什么都没看见，现在又看见我在厨房了？', _: '你刚才还说戴着耳机什么都没看见，现在又看见塔拉在厨房了？' } }
   ],
   links: [
     { a: 'c_autopsy', b: 'c_toxin', reveal: ['d_not_wine'] },

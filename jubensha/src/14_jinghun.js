@@ -192,7 +192,7 @@ defineScript({
       victim: [{ kind: 'evade', say: '她是我的采访对象。做八卦的，总得问点尖锐的。' }],
       letter: [{ when: P => P.has('c_tian_card') || P.brk('tian', 'letter'), kind: 'truth', say: '……照片是我拍的。去年 11 月在片场外，甄演员和白经纪抱在一起亲。首映前两天我匿名寄给了严歌手，也告诉了我妹妹，想让她死心。', reveal: ['f_tian_photo'] },
         { kind: 'evade', say: '这是我的消息来源，不能说。' }],
-      spray: [{ kind: 'evade', say: '她的化妆品我没碰过。下午我不是在采访，就是在媒体区。' }],
+      spray: [{ kind: 'evade', checked: 1, say: '她的化妆品我没碰过。下午我不是在采访，就是在媒体区。' }],
       about_wei: [{ kind: 'truth', say: '我妹妹魏学霸非常喜欢严歌手，为了他连书都不念了。她答应过我不会乱来的。', reveal: ['f_tian_fan'] }],
       about_bai: [{ kind: 'truth', say: '甄演员的经纪人，护她护得很紧。电影放映的时候，他 17:10 回到媒体区，就坐在我前排，一直到 18:50 才起身去后台。', reveal: ['f_tian_bai'] }]
     }
@@ -235,13 +235,13 @@ defineScript({
   },
   showTopic: { c_tian_card: 'letter' },
   contra: [
-    { a: 'f_yan_wc', b: 'f_cheng_metyan', who: 'yan', add: 1.5, by: ['cheng', 'bai', 'tian'], say: '程导演 14:30 出门正碰见你往她化妆室里走。你说你一直在自己化妆室？' },
+    { a: 'f_yan_wc', b: 'f_cheng_metyan', who: 'yan', add: 1.5, by: ['cheng', 'bai', 'tian'], say: { cheng: '我 14:30 出门，正碰见你往她化妆室里走。你说你一直在自己化妆室？', _: '程导演 14:30 出门正碰见你往她化妆室里走。你说你一直在自己化妆室？' } },
     { a: 'f_yan_crack', b: 'f_wei_closet', who: 'yan', add: 1.5, by: ['tian', 'bai', 'cheng'], say: '她不在你马上就走了？衣柜里的人听见第二个人在里面待了整整两分钟，还放下了什么东西。' },
     { a: 'f_yan_nospray', b: 'c_yan_receipt', who: 'yan', add: 2, by: ['bai', 'tian', 'cheng'], say: '你说从来没买过定妆喷雾？那这张 13:41 屈臣氏的小票是谁的？' },
     { a: 'f_yan_gift', b: 'c_toilet', who: 'yan', add: 1.5, by: ['tian', 'cheng', 'bai'], say: '不知道放哪儿了？厕所垃圾桶里倒掉的就是原装定妆喷雾——你 14:00 刚进过那个厕所。' },
-    { a: 'f_yan_noletter', b: 'c_yan_letter', who: 'yan', add: 1.5, by: ['bai', 'tian', 'cheng'], say: '没收到过？你化妆室桌上就放着一封，里面是白经纪和甄演员的照片。' },
+    { a: 'f_yan_noletter', b: 'c_yan_letter', who: 'yan', add: 1.5, by: ['bai', 'tian', 'cheng'], say: { bai: '没收到过？你化妆室桌上就放着一封，里面是我和甄演员的照片。', _: '没收到过？你化妆室桌上就放着一封，里面是白经纪和甄演员的照片。' } },
     { a: 'f_yan_noletter', b: 'f_tian_photo', who: 'yan', add: 1.5, by: ['cheng', 'bai'], say: '甜记者都认了，那张照片是她首映前两天寄给你的。你说没收到过？' },
-    { a: 'f_yan_frame', b: 'f_tian_bai', who: 'yan', add: 2, by: ['cheng', 'tian'], say: '18:00？白经纪 17:10 回到媒体区就没离开过，一直坐在甜记者前排，到 18:50 才起身。你看见的是谁？' }
+    { a: 'f_yan_frame', b: 'f_tian_bai', who: 'yan', add: 2, by: ['cheng', 'tian'], say: { tian: '18:00？白经纪 17:10 回到媒体区就没离开过，一直坐在我前排，到 18:50 才起身。你看见的是谁？', _: '18:00？白经纪 17:10 回到媒体区就没离开过，一直坐在甜记者前排，到 18:50 才起身。你看见的是谁？' } }
   ],
   links: [
     { a: 'c_death', b: 'c_toilet', reveal: ['d_toilet'] },

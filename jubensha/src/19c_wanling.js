@@ -84,7 +84,6 @@ defineScript({
     f_shen_1030: { who: 'shen', t: '10:30', text: '申霸：10:30 圣皇被发了疯的郭成追着砍，一脚把郭成踹飞，拍开机关钻进神将阁的密道，入口重新关上；郭成爬起来就走了' },
     f_shen_1033: { who: 'shen', t: '10:33', text: '申霸：10:33 我打开机关追进去，门都没顾上关；暗箭齐飞，我抽出血龙剑一路劈砍，最后剑被打飞了；10:40 我空着手冲出出口，撞上布善' },
     f_shen_bu: { who: 'bu', text: '申霸：布善找我要过三万平民' },
-    f_guo_ev: { who: 'guo', text: '郭成：我一直护着陛下，后来的事记不清了' },
     f_guo_1020: { who: 'guo', t: '10:25', text: '郭成：火球砸下来，我护着陛下逃到九龙阁，李康攻了过来，我们钻进密道；10:25 出来碰到丁鹫，他朝我脸上撒了一把粉，我就什么都不记得了' },
     f_guo_tower: { who: 'guo', title: '郭成：观星楼是刑康劝我建的', text: '郭成：观星楼是副手刑康劝我建的，说给陛下观天象；设计图上根本没有炮位' },
     f_guo_bu: { who: 'bu', text: '郭成：布善没派他最强的苍狼军，只派了些老弱残兵' },
@@ -196,7 +195,7 @@ defineScript({
         { kind: 'evade', say: '他是圣皇，我是西北首。当年我们打得难解难分。' }],
       tower: [{ kind: 'truth', say: '炮不是我的人放的。' }],
       sword: [{ when: P => P.brk('bu', 'sword'), kind: 'truth', say: '……我的刀是陨铁打的，带毒。10:45 我在后花园找到圣皇，跟他交了手，挨了他一剑，也砍中他一刀。可那毒要两个时辰才要命——他身上那一刀是我砍的，胸口那一剑不是。', reveal: ['f_bu_blade', 'f_bu_1045'] },
-        { kind: 'evade', say: '那把血剑我没碰过。至于我身上这点伤——打仗难免的。' }]
+        { kind: 'evade', checked: 1, say: '那把血剑我没碰过。至于我身上这点伤——打仗难免的。' }]
     },
     ding: {
       where: [
@@ -241,7 +240,7 @@ defineScript({
     { a: 'f_bai_lie', b: 'f_li_bai', who: 'bai', add: 1.5, by: ['guo', 'bu', 'ding'], say: '李康说是你告诉他九龙阁有他要的东西。你不是连九龙阁在哪都不知道吗？' },
     { a: 'f_bai_lie', b: 'f_shen_hide', who: 'bai', add: 1.5, by: ['guo', 'bu', 'ding'], say: '申霸说是你让他去的神将阁。你不是连神将阁在哪都不知道吗？' },
     { a: 'f_bai_lie', b: 'c_bai_map', who: 'bai', add: 1.5, by: ['guo', 'bu', 'ding'], say: '你那张图上，九龙阁、神将阁连密道都标得清清楚楚，还说不知道在哪？' },
-    { a: 'f_bai_frame', b: 'f_bai_crack', who: 'bai', add: 1.5, by: ['guo', 'bu', 'ding'], say: '你说你听见打杀就吓跑了，怎么又看见郭成提着剑往后花园走？你到底躲在哪？' }
+    { a: 'f_bai_frame', b: 'f_bai_crack', who: 'bai', add: 1.5, by: ['guo', 'bu', 'ding'], say: { guo: '你说你听见打杀就吓跑了，怎么又看见我提着剑往后花园走？你到底躲在哪？', _: '你说你听见打杀就吓跑了，怎么又看见郭成提着剑往后花园走？你到底躲在哪？' } }
   ],
   links: [
     { a: 'c_body', b: 'c_bu_wound', reveal: ['d_poison'] },
