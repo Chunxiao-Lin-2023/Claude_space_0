@@ -30,7 +30,7 @@ const BGS = { hall: ['#3a2458', '#120d1c'], pawn: ['#5a3418', '#1a100c'], dungeo
 function vnBg(k) { const c = BGS[k] || BGS.hall; $('#vn .vbg').style.background = 'radial-gradient(90% 60% at 50% 30%,' + c[0] + ' 0%,' + c[1] + ' 75%)'; }
 const SHY_RE = /喜欢你|心跳|脸红|陪我|晚安|别放开|不讨厌|想你|牵|暖一下/;
 async function vnShow(who, ex, text, nameOverride) {
-  const S2 = spk(who), w = $('#vn .who');
+  const S2 = spk(who), w = $('#vn .who'); if (!w || !VN) return;
   if (ex === 'h' && HEROES[who] && hasArt(who + '_y') && SHY_RE.test(text)) ex = 'y';
   if (who && who !== 'you' && who !== 'zongguan' && (HEROES[who] || hasArt(who + '_n') || hasArt(who + '_a'))) {
     const src = face(who, ex || 'n'), style = HEROES[who] ? HEROES[who].style : 'flat';

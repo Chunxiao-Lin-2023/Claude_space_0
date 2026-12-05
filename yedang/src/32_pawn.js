@@ -13,7 +13,8 @@ function makeCustomer() {
   const cats = ['antique', 'antique', 'relic', 'memory', 'life', 'egg'].filter(c => c !== 'egg' || S.ch >= 2);
   const cat = pick(cats), I = ITEMS[cat], k = ri(0, I.n.length - 1);
   const r = Math.random(), g = r < 0.2 ? 0 : r < 0.62 ? 1 : r < 0.9 ? 2 : 3;
-  const V = Math.round(I.base * rnd(0.8, 1.3) * pawnScale());
+  /* round 9: goods are worth at least ~90 s of the castle's soul output, so dealing beats idling */
+  const V = Math.round(Math.max(I.base * pawnScale(), prodRate().soul * BAL.pawnSoulSec) * rnd(0.8, 1.3));
   const T = Math.round(V * GRADES[g].m);
   const min = g === 0 ? Math.round(V * rnd(0.22, 0.5)) : Math.round(T * rnd(0.4, 0.7));
   return { id: 'c' + now() + ri(0, 999), face: faceId, name, line: pick(CUST_LINES), item: { cat, n: I.n[k], icon: I.icon[k], g, V, T }, min, pat: 3 + (S.fl.dangpu.serv >= 2 ? 1 : 0), clues: [], tries: 0 };
@@ -47,14 +48,16 @@ function renderPawn() {
   h += '<div class="counter"><div class="cbg"></div><div class="lamps"><span>🏮</span><span>🏮</span><span>🏮</span></div><div class="bubble"><b>' + esc(c.name) + '</b>：' + esc(c.msg || c.line) + '</div>' +
     '<div class="cust"><img' + (/^px/.test(c.face) ? ' class="px"' : '') + ' src="' + face(c.face, 'n') + '"></div><div class="desk"></div></div>';
   h += '<div class="card" style="margin-top:8px"><div class="item"><div class="ic">' + I.icon + '</div><div class="grow"><b>' + I.n + '</b><div class="small dim">市面上的寻常货大约值 🔥' + fmt(I.V) + '</div><div class="small">客人耐心 ' + '❤'.repeat(c.pat) + '<span class="dim">' + '♡'.repeat(Math.max(0, 4 - c.pat)) + '</span></div></div></div>' +
+    (c.story ? '<div class="clue" style="border-color:#d9b86a">📖 来历：' + esc(c.story.t) + '</div>' : '') +
     c.clues.map(x => '<div class="clue" style="border-color:' + (x.good ? '#6fdc8c' : '#e0503a') + '">' + x.k + '：' + x.t + '</div>').join('') + appraiserHint(c) +
     '<div class="offers">' + OFFERS.map((o, i) => '<button class="btn ' + (i === 1 ? 'pri' : '') + '" data-o="' + i + '">' + o.n + '<small>🔥' + fmt(I.V * o.m) + '</small></button>').join('') + '</div>' +
-    '<div class="row" style="margin-top:6px"><button class="btn grow" id="pLook" ' + (c.clues.length >= 3 || c.pat <= 1 ? 'disabled' : '') + '>🔍 鉴定（' + (3 - c.clues.length) + '）<small>耗耐心</small></button><button class="btn red" id="pNo">🚪 不收</button></div></div>';
+    '<div class="row" style="margin-top:6px"><button class="btn grow" id="pLook" ' + (c.clues.length >= 3 || c.pat <= 1 ? 'disabled' : '') + '>🔍 鉴定（' + (3 - c.clues.length) + '）<small>耗耐心</small></button><button class="btn" id="pAsk" ' + (c.story || now() - (c.storyBusy || 0) < 30e3 ? 'disabled' : '') + '>' + (now() - (c.storyBusy || 0) < 30e3 && !c.story ? '💬 在讲……' : '💬 问来历') + '<small>不耗耐心</small></button><button class="btn red" id="pNo">🚪 不收</button></div></div>';
   $('#main').innerHTML = h;
   $('#pLook').onclick = () => {
     if (c.clues.length >= 3) return; if (c.pat <= 1) return toast('客人已经不耐烦了，再看就要走了');
     const K = CLUE_KINDS[c.clues.length], good = Math.random() < PGOOD[I.g]; c.clues.push({ k: K.k, good, t: pick(good ? K.good : K.bad) }); c.pat--; sfx('page'); save(); renderPawn();
   };
+  if ($('#pAsk')) $('#pAsk').onclick = () => { sfx('tap'); pawnStory(c); };
   $('#pNo').onclick = () => { sfx('door'); q.shift(); S.stats.customers++; save(); renderPawn(); };
   $$('[data-o]').forEach(b => b.onclick = () => offer(c, OFFERS[+b.dataset.o].m));
   pawnLive();

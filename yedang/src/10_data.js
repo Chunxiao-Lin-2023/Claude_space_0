@@ -1,7 +1,8 @@
 /* ===================== data tables: balance, elements, floors, servants, monsters, companions, regions ===================== */
 const BAL = {
   offlineCapH: 8,            /* hours of offline income kept (寝殿 adds +1h per level) */
-  custEvery: 210,            /* seconds between pawn customers at 当铺 lv1 */
+  custEvery: 150,            /* seconds between pawn customers at 当铺 lv1 (round 9: was 210) */
+  pawnSoulSec: 90,           /* round 9: an item is worth at least this many seconds of soul output */
   custMax: 3,                /* queue size at 当铺 lv1 (+1 every 5 levels) */
   raidEvery: 100 * 60,       /* seconds between hero raids once unlocked */
   raidPenalty: 0.25,         /* production lost while a raid waits at the gate */
@@ -210,3 +211,31 @@ const CUST_LINES = [
   '这个……能当多少？', '急用钱，您看着给吧。', '家里传下来的，要不是没办法……', '听说这里什么都收？', '先说好，我只是暂时当掉，会回来赎的。',
   '别看它旧，来头可大了。', '今晚的夜市好热闹啊。', '魔王大人还在闭关吗？', '帮我看看，是不是真货。', '换点魂火，我要去买灯笼。'
 ];
+
+/* ---------- round 10: battle depth ---------- */
+/* monster quality (资质): multiplies all stats; old pets without q count as B */
+const QUAL = [{ n: 'C', m: 0.94, c: '#9a9a9a' }, { n: 'B', m: 1, c: '#7fc8ff' }, { n: 'A', m: 1.08, c: '#c08cff' }, { n: 'S', m: 1.15, c: '#ffcf5a' }];
+function rollQ(bonus = 0) { const r = Math.random() - bonus; return r < 0.05 ? 3 : r < 0.25 ? 2 : r < 0.7 ? 1 : 0; }
+/* species traits (特性); evolution stage 2 「觉醒」 makes the numbers ×1.5 */
+const TRAITS = {
+  slime: { n: '弹性', d: '受到的伤害 -10%', dr: 0.1 }, mush: { n: '孢子', d: '攻击时 20% 让目标虚弱 1 回合', onHit: ['weak', 1, 0.2, 0.2] },
+  wisp: { n: '鬼火', d: '暴击率 +10%', crit: 0.1 }, bat: { n: '吸血', d: '造成伤害的 15% 回复自己', ls: 0.15 },
+  umbrella: { n: '撑伞', d: '开场获得 15% 生命的护盾', sh: 0.15 }, lantern: { n: '照明', d: '全队暴击率 +5%', aura: 0.05 },
+  foxfire: { n: '魅惑', d: '被攻击时 20% 让对方迟缓 2 回合', onHurt: ['slow', 2, 0.3, 0.2] }, cat: { n: '闪避', d: '15% 躲开攻击', dodge: 0.15 },
+  snow: { n: '寒气', d: '攻击时 20% 让目标迟缓 2 回合', onHit: ['slow', 2, 0.3, 0.2] }, jelly: { n: '带电', d: '被攻击时反弹 15% 伤害', thorns: 0.15 },
+  gargoyle: { n: '石肤', d: '防御 +25%', defm: 0.25 }, dog: { n: '忠犬', d: '有队友倒下后攻击 +30%', loyal: 0.3 },
+  pumpkin: { n: '烛心', d: '每回合回复 5% 生命', regen: 0.05 }, bird: { n: '疾羽', d: '速度 +20%', spdm: 0.2 },
+  imp: { n: '捣蛋', d: '技能冷却 -1 回合', cdm: 1 }, dragon: { n: '龙威', d: '对首领和精英的伤害 +20%', big: 0.2 }
+};
+/* companion roles → leader skill (first party slot) and ultimate (奥义, needs ♥3) */
+const ROLE_G = { '输出': 'atk', '重击': 'atk', '狙击': 'atk', '暴击': 'atk', '连击': 'atk', '治疗': 'heal', '吸血': 'heal', '护盾': 'shield', '坦克': 'shield', '控制': 'slow', '削弱': 'armor', '诅咒': 'armor', '法术': 'skill', '群攻': 'skill' };
+const LEADER = { atk: { n: '锋芒', d: '全队攻击 +10%' }, heal: { n: '庇佑', d: '每回合开始全队回复 4% 生命' }, shield: { n: '铁壁', d: '开场全队获得 12% 生命的护盾' },
+  slow: { n: '压制', d: '敌方速度 -12%' }, armor: { n: '洞察', d: '敌方防御 -12%' }, skill: { n: '灵力', d: '全队技能伤害 +15%' } };
+const ULT = { atk: { n: '绝影', d: '对全体敌人造成 2.4 倍伤害，无视 30% 防御' }, heal: { n: '回春', d: '全队回复 45% 生命并清除负面状态' },
+  shield: { n: '不动', d: '全队获得 35% 生命的护盾，自己嘲讽 2 回合' }, slow: { n: '定身', d: '全体 1.3 倍伤害并眩晕 1 回合（首领一半几率）' },
+  armor: { n: '蚀骨', d: '全体 1.5 倍伤害，破甲 30%、虚弱 25%，3 回合' }, skill: { n: '焚天', d: '全体 2 倍伤害并灼烧 3 回合' } };
+const ELITE = [{ n: '坚硬', k: 'def', m: 1.5 }, { n: '迅捷', k: 'spd', m: 1.4 }, { n: '狂暴', k: 'atk', m: 1.3 }, { n: '再生', k: 'regen', m: 0.06 }];
+const BARK = {
+  tsun: { ult: '看好了，我只做一次！', ko: '……我、我还没输……', win: '哼，这种程度也敢来？' }, gentle: { ult: '大家，请再坚持一下！', ko: '对不起……我先休息一下……', win: '太好了，大家都没事吧？' },
+  play: { ult: '压轴登场——看我的！', ko: '呜哇，被打飞了～', win: '赢啦！晚上要加餐！' }, cool: { ult: '……结束了。', ko: '啧，大意了。', win: '无趣。' },
+  shy: { ult: '我、我会努力的！', ko: '呜……好痛……', win: '赢、赢了吗？太好了……' }, sultry: { ult: '让你们见识一下，什么叫女王。', ko: '弄乱我的头发，可是要赔的……', win: '总管，今晚记得奖励我哦。' } };

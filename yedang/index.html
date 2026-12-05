@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #goal.done{border-color:var(--ok);background:linear-gradient(90deg,#16351e,#1f1626);animation:glow 1.4s infinite}@keyframes glow{50%{box-shadow:0 0 14px #6fdc8c88}}
 #alerts{flex:none;display:flex;gap:6px;padding:6px 8px 0;flex-wrap:wrap}#alerts:empty{display:none}
 .al{font-size:.8em;padding:5px 10px;border-radius:14px;border:1px solid;display:flex;align-items:center;gap:4px;animation:pop .3s}
-.al.raid{border-color:#e0503a;background:#3a1210;color:#ffb0a0;animation:pop .3s,shake 2.4s infinite}.al.ok{border-color:#3f8f5a;background:#12301c;color:#b8f0c8}.al.info{border-color:#6a4a9a;background:#22183a;color:#d8c8ff}
+.al.raid{border-color:#e0503a;background:#3a1210;color:#ffb0a0;animation:pop .3s,shake 2.4s infinite}.al.night{border-color:#8a6ad0;background:#1e1838;color:#e0d0ff}.al.ok{border-color:#3f8f5a;background:#12301c;color:#b8f0c8}.al.info{border-color:#6a4a9a;background:#22183a;color:#d8c8ff}
 @keyframes pop{from{transform:scale(.8);opacity:0}}@keyframes shake{0%,90%,100%{transform:none}92%{transform:translateX(-3px)}96%{transform:translateX(3px)}}
 #main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 8px 14px;position:relative}
 #nav{flex:none;display:flex;border-top:1px solid var(--line);background:#0d0915;padding-bottom:var(--sab)}
@@ -89,6 +89,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hcard.lock img{filter:brightness(0) opacity(.55)}.hcard.lock .nm{color:var(--dim)}
 .pcard{position:relative;border-radius:12px;border:1px solid var(--line);background:radial-gradient(#2a2040,#16111f);padding:4px 4px 6px;text-align:center;cursor:pointer}
 .grid.dex{grid-template-columns:repeat(6,1fr)}.grid.dex .pcard{padding:2px}.pager{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:.9em}.pager b{min-width:42px;text-align:center;font-weight:500;color:var(--ink)}.pager .btn[disabled]{opacity:.35}
+.pcard .qb{position:absolute;top:3px;left:5px;font-weight:800;font-size:.78em;text-shadow:0 1px 2px #000}
 .pcard img{width:100%;aspect-ratio:1;display:block}.pcard .nm{font-size:.78em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pcard .lv{font-size:.7em;color:var(--dim)}
 .pcard .pt{position:absolute;top:4px;right:4px;font-size:.66em;background:var(--gold);color:#1a1008;border-radius:6px;padding:0 4px;font-weight:700}
 .party{display:flex;gap:6px}.pslot{flex:1;aspect-ratio:3/4;border-radius:12px;border:1px dashed #6a5a80;background:#160f22;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:.8em;cursor:pointer}
@@ -213,7 +214,7 @@ body.nomo *{animation-duration:.01ms!important;transition-duration:.01ms!importa
   #vn .box{width:min(1040px,calc(100% - 48px));min-height:200px;font-size:1.18em;padding:22px 24px 12px}#vn .nm{font-size:1.05em;padding:4px 18px}#vn .top .btn{font-size:.95em}
   /* battle: full screen, big cards */
   .btop{font-size:1em;padding-top:14px}.btop .t{font-size:1.1em}
-  .u{max-width:230px}.u .pic{height:min(27vh,280px)}.u .pic img{max-height:100%}.u .nm{font-size:.95em}
+  .u{max-width:230px}.u .pic{height:min(24vh,260px)}.u .pic img{max-height:100%}.u .nm{font-size:.95em}
   .blog{font-size:1.08em}.bacts .rw .btn{min-height:62px;font-size:1.02em}.bacts .who{font-size:.9em}
 }
 /* ---------- desktop compact (round 8): every tab fits one screen ---------- */
@@ -240,18 +241,38 @@ body.nomo *{animation-duration:.01ms!important;transition-duration:.01ms!importa
   .fu{width:116px}.slot{width:36px;height:36px}
   .floor .fn small{display:none}.floor .fn{white-space:nowrap}
   #main.tight .sky{display:none}#main.tight .tower{gap:6px}#main.tight .floor{padding:5px 8px}#main.tight .fu .btn{min-height:34px;padding:3px 8px}#main.tight .fu .btn small{display:none}#main.tight .fi{width:52px;font-size:26px}
+  #main.tight .pinfo div:nth-child(2){display:none}#main.tight .region{padding:8px 12px}#main.tight .regions{gap:6px}#main.tight2 .pinfo{display:none}#main.tight2 .region .small{display:none}
   #main.tight2 .fp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#main.tight2 .tower~.sec{margin-top:6px}#main.tight2 .tower~.card{padding:6px 10px}
 }
 @media (min-width:1500px){body{--fs:18px}body.f1{--fs:19.5px}body.f2{--fs:21px}}
 @media (min-width:1500px){.grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}}
 @media (min-width:1500px){.tower{grid-template-columns:1fr 1fr 1fr}}
+
+/* ---------- round 10: battle depth ---------- */
+#bt>.bres,#bt>.cutin,#bt>.banner{position:absolute}#bt>.bres{z-index:9;overflow-y:auto}#bt>.cutin{z-index:8}#bt>.banner{z-index:6}
+@media (min-width:1100px) and (max-height:940px){.u .pic{height:min(19vh,200px)}.bacts .rw .btn{min-height:46px}.btop{padding-top:8px}.bmid{min-height:30px}.blog{font-size:.95em}.tl{padding-bottom:2px}}
+@media (min-width:1100px) and (max-height:780px){.u .pic{height:16vh}.bacts .rw .btn{min-height:42px;padding:3px 8px}.bacts .who{margin:2px 0}.gauge{margin-bottom:2px}}
+.pslot.rec{flex:0 0 58px!important;width:58px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;border-style:dashed;color:var(--gold);cursor:pointer}.pslot.rec .nm{position:static;background:none;font-size:11px;padding:2px 0 0}
+.sheet .pslot.rec{display:none}
+.pinfo{margin:6px 2px 0;line-height:1.55;color:#d8cceb}.pinfo div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl{position:relative;z-index:2;display:flex;align-items:center;gap:4px;padding:0 10px 4px;font-size:.72em}.tl img{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:50% 8%;border:2px solid #5ad07a;background:#120d1c}.tl img.f{border-color:#e0503a}.tl img.now{transform:scale(1.25);box-shadow:0 0 8px #ffd75a}
+.u .brk{height:3px;border-radius:2px;background:#1a1408;margin-top:2px;overflow:hidden}.u .brk i{display:block;height:100%;background:linear-gradient(90deg,#c89a2a,#ffe07a);transition:width .3s}
+.u .eli{font-size:.72em;color:#1a1008;background:#ffcf5a;border-radius:4px;padding:0 4px;margin-right:3px}
+.gauge{display:flex;align-items:center;gap:6px;font-size:.78em;margin-bottom:4px}.gauge div{flex:1;height:8px;border-radius:4px;background:#1a1226;overflow:hidden;border:1px solid #4a3a66}.gauge i{display:block;height:100%;background:linear-gradient(90deg,#8a5aff,#ff8ad8,#ffd75a);transition:width .35s}.gauge b{min-width:24px;text-align:right;color:var(--gold)}
+.btn.ult{background:linear-gradient(90deg,#6a3aa8,#c04a8a);border-color:#ffd75a;color:#fff;animation:pop .4s}
+.bark{position:absolute;left:4%;right:4%;top:6px;z-index:3;font-size:.72em;line-height:1.3;padding:3px 6px;border-radius:8px;background:#fffbe8;color:#2a1a10;text-align:center;animation:pop .25s}
+.cutin{position:absolute;left:0;right:0;top:28%;height:min(36vh,300px);z-index:8;display:flex;align-items:center;gap:14px;padding:0 6%;background:linear-gradient(90deg,#000c,#3a1a5ae6 30%,#5a1a4ae6 70%,#000c);animation:cut 1.3s forwards;pointer-events:none;overflow:hidden}
+.cutin img{height:120%;align-self:flex-start;object-fit:cover;object-position:50% 6%;filter:drop-shadow(0 0 12px #ff8ad8)}.cutin b{display:block;font-size:1.6em;letter-spacing:.2em;color:#ffe9a8;font-family:var(--serif,serif)}.cutin span{display:block;margin-top:6px;font-size:1em;color:#fff}
+@keyframes cut{0%{transform:translateX(-100%)}15%{transform:none}85%{transform:none;opacity:1}100%{transform:translateX(30%);opacity:0}}
+.stars{font-size:1.6em;letter-spacing:.15em;color:#ffd75a;margin:2px 0}.stars i{font-style:normal;color:#4a3a66}
+.mvp{display:flex;gap:10px;align-items:center;text-align:left;margin:8px 0;padding:8px;border-radius:10px;background:#1e1730;border:1px solid #6a4a24}.mvp img{width:64px;height:64px;border-radius:10px;object-fit:contain;background:#120d1c}.mvp img.por{object-fit:cover;object-position:50% 6%}
 @media (hover:hover){.btn:hover{filter:brightness(1.15)}#nav button:hover{color:var(--ink)}.li:hover,.region:hover,.hcard:hover,.pcard:hover{border-color:#7a6a9a}}
 
 /* polish */
 button,.hcard,.pcard,.floor,.qface{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .hcard .cm{position:absolute;top:22px;right:4px;font-size:.8em;filter:drop-shadow(0 1px 2px #000);animation:pop .4s}
 .hcard .hb{position:absolute;top:22px;left:4px;font-size:.68em;color:#ff8fb0;background:#000a;border-radius:6px;padding:0 4px}
-.pcard .lk{position:absolute;top:4px;left:4px;font-size:.7em}
+.pcard .lk{position:absolute;top:22px;left:4px;font-size:.7em}
 .u .nm .adv,.u .nm .dis{font-size:.66em;border-radius:4px;padding:0 3px;margin-left:2px;font-weight:700}
 .u .nm .adv{background:#6fdc8c;color:#0c2a14}.u .nm .dis{background:#555;color:#ddd}
 #veil .sheet{transition:transform .12s}
@@ -1173,7 +1194,8 @@ setInterval(() => { if (AC) { musInit(); musTick(); } }, 120);
 /* ===================== data tables: balance, elements, floors, servants, monsters, companions, regions ===================== */
 const BAL = {
   offlineCapH: 8,            /* hours of offline income kept (寝殿 adds +1h per level) */
-  custEvery: 210,            /* seconds between pawn customers at 当铺 lv1 */
+  custEvery: 150,            /* seconds between pawn customers at 当铺 lv1 (round 9: was 210) */
+  pawnSoulSec: 90,           /* round 9: an item is worth at least this many seconds of soul output */
   custMax: 3,                /* queue size at 当铺 lv1 (+1 every 5 levels) */
   raidEvery: 100 * 60,       /* seconds between hero raids once unlocked */
   raidPenalty: 0.25,         /* production lost while a raid waits at the gate */
@@ -1382,6 +1404,34 @@ const CUST_LINES = [
   '这个……能当多少？', '急用钱，您看着给吧。', '家里传下来的，要不是没办法……', '听说这里什么都收？', '先说好，我只是暂时当掉，会回来赎的。',
   '别看它旧，来头可大了。', '今晚的夜市好热闹啊。', '魔王大人还在闭关吗？', '帮我看看，是不是真货。', '换点魂火，我要去买灯笼。'
 ];
+
+/* ---------- round 10: battle depth ---------- */
+/* monster quality (资质): multiplies all stats; old pets without q count as B */
+const QUAL = [{ n: 'C', m: 0.94, c: '#9a9a9a' }, { n: 'B', m: 1, c: '#7fc8ff' }, { n: 'A', m: 1.08, c: '#c08cff' }, { n: 'S', m: 1.15, c: '#ffcf5a' }];
+function rollQ(bonus = 0) { const r = Math.random() - bonus; return r < 0.05 ? 3 : r < 0.25 ? 2 : r < 0.7 ? 1 : 0; }
+/* species traits (特性); evolution stage 2 「觉醒」 makes the numbers ×1.5 */
+const TRAITS = {
+  slime: { n: '弹性', d: '受到的伤害 -10%', dr: 0.1 }, mush: { n: '孢子', d: '攻击时 20% 让目标虚弱 1 回合', onHit: ['weak', 1, 0.2, 0.2] },
+  wisp: { n: '鬼火', d: '暴击率 +10%', crit: 0.1 }, bat: { n: '吸血', d: '造成伤害的 15% 回复自己', ls: 0.15 },
+  umbrella: { n: '撑伞', d: '开场获得 15% 生命的护盾', sh: 0.15 }, lantern: { n: '照明', d: '全队暴击率 +5%', aura: 0.05 },
+  foxfire: { n: '魅惑', d: '被攻击时 20% 让对方迟缓 2 回合', onHurt: ['slow', 2, 0.3, 0.2] }, cat: { n: '闪避', d: '15% 躲开攻击', dodge: 0.15 },
+  snow: { n: '寒气', d: '攻击时 20% 让目标迟缓 2 回合', onHit: ['slow', 2, 0.3, 0.2] }, jelly: { n: '带电', d: '被攻击时反弹 15% 伤害', thorns: 0.15 },
+  gargoyle: { n: '石肤', d: '防御 +25%', defm: 0.25 }, dog: { n: '忠犬', d: '有队友倒下后攻击 +30%', loyal: 0.3 },
+  pumpkin: { n: '烛心', d: '每回合回复 5% 生命', regen: 0.05 }, bird: { n: '疾羽', d: '速度 +20%', spdm: 0.2 },
+  imp: { n: '捣蛋', d: '技能冷却 -1 回合', cdm: 1 }, dragon: { n: '龙威', d: '对首领和精英的伤害 +20%', big: 0.2 }
+};
+/* companion roles → leader skill (first party slot) and ultimate (奥义, needs ♥3) */
+const ROLE_G = { '输出': 'atk', '重击': 'atk', '狙击': 'atk', '暴击': 'atk', '连击': 'atk', '治疗': 'heal', '吸血': 'heal', '护盾': 'shield', '坦克': 'shield', '控制': 'slow', '削弱': 'armor', '诅咒': 'armor', '法术': 'skill', '群攻': 'skill' };
+const LEADER = { atk: { n: '锋芒', d: '全队攻击 +10%' }, heal: { n: '庇佑', d: '每回合开始全队回复 4% 生命' }, shield: { n: '铁壁', d: '开场全队获得 12% 生命的护盾' },
+  slow: { n: '压制', d: '敌方速度 -12%' }, armor: { n: '洞察', d: '敌方防御 -12%' }, skill: { n: '灵力', d: '全队技能伤害 +15%' } };
+const ULT = { atk: { n: '绝影', d: '对全体敌人造成 2.4 倍伤害，无视 30% 防御' }, heal: { n: '回春', d: '全队回复 45% 生命并清除负面状态' },
+  shield: { n: '不动', d: '全队获得 35% 生命的护盾，自己嘲讽 2 回合' }, slow: { n: '定身', d: '全体 1.3 倍伤害并眩晕 1 回合（首领一半几率）' },
+  armor: { n: '蚀骨', d: '全体 1.5 倍伤害，破甲 30%、虚弱 25%，3 回合' }, skill: { n: '焚天', d: '全体 2 倍伤害并灼烧 3 回合' } };
+const ELITE = [{ n: '坚硬', k: 'def', m: 1.5 }, { n: '迅捷', k: 'spd', m: 1.4 }, { n: '狂暴', k: 'atk', m: 1.3 }, { n: '再生', k: 'regen', m: 0.06 }];
+const BARK = {
+  tsun: { ult: '看好了，我只做一次！', ko: '……我、我还没输……', win: '哼，这种程度也敢来？' }, gentle: { ult: '大家，请再坚持一下！', ko: '对不起……我先休息一下……', win: '太好了，大家都没事吧？' },
+  play: { ult: '压轴登场——看我的！', ko: '呜哇，被打飞了～', win: '赢啦！晚上要加餐！' }, cool: { ult: '……结束了。', ko: '啧，大意了。', win: '无趣。' },
+  shy: { ult: '我、我会努力的！', ko: '呜……好痛……', win: '赢、赢了吗？太好了……' }, sultry: { ult: '让你们见识一下，什么叫女王。', ko: '弄乱我的头发，可是要赔的……', win: '总管，今晚记得奖励我哦。' } };
 
 /* ===================== art: portraits (WebP) + procedural monsters / servants ===================== */
 /* ART_INLINE is injected by build.py for the artifact build; the standalone page loads art/<name>.webp from its own folder. */
@@ -1936,14 +1986,15 @@ document.addEventListener('click', e => {
 });
 WIDE.addEventListener && WIDE.addEventListener('change', () => { hudSig = ''; hudUpdate(true); });
 function canUpgradeAny() { return FLOORS.some(f => S.ch >= f.ch && S.fl[f.id].lv < floorMaxLv() && S.res.soul >= upCost(f.id) && (f.id !== 'qindian' || S.story.flags.qindian)); }
-function alertSig() { return [!!S.raid.pending, S.patrol && now() >= S.patrol.end, S.dungeon.filter(d => now() >= d.next).length].join(); }
+function alertSig() { return [!!S.raid.pending, S.patrol && now() >= S.patrol.end, S.dungeon.filter(d => now() >= d.next).length, nightDue() && S.nightWho].join(); }
 function renderAlerts() {
   const a = [];
   if (S.raid.pending) a.push('<button class="al raid" data-a="raid">⚔ 勇者小队在城门外！产出 -25%</button>');
   if (S.patrol && now() >= S.patrol.end) a.push('<button class="al ok" data-a="patrol">🎁 巡猎回来了，点击领取</button>');
+  if (nightDue()) { if (!S.nightWho || !S.heroes[S.nightWho]) S.nightWho = nightPick(); if (S.nightWho) a.push('<button class="al night" data-a="night">🌙 ' + HEROES[S.nightWho].n + '想找你说件事</button>'); }
   const dn = S.dungeon.filter(d => now() >= d.next).length; if (dn) a.push('<button class="al info" data-a="dungeon">⛓ 可以去地牢劝降了</button>');
   $('#alerts').innerHTML = a.join('');
-  $$('#alerts .al').forEach(b => b.onclick = () => { sfx('tap'); const k = b.dataset.a; if (k === 'raid') raidSheet(); else if (k === 'patrol') patrolCollect(); else go('heroes'); });
+  $$('#alerts .al').forEach(b => b.onclick = () => { sfx('tap'); const k = b.dataset.a; if (k === 'raid') raidSheet(); else if (k === 'night') nightTalk(); else if (k === 'patrol') patrolCollect(); else go('heroes'); });
 }
 function resSheet() {
   const r = prodRate();
@@ -1960,6 +2011,8 @@ function resSheet() {
 function openMenu() {
   sheet(H('菜单', '☰') + '<div class="opts">' +
     '<button class="li" id="mStory"><span style="font-size:24px">📜</span><div class="grow"><b>回忆录</b><div class="small dim">重读看过的剧情</div></div></button>' +
+    '<button class="li" id="mNight"><span style="font-size:24px">🌙</span><div class="grow"><b>夜谈记录</b><div class="small dim">伙伴深夜来找你说过的事</div></div></button>' +
+    '<button class="li" id="mAI"><span style="font-size:24px">✨</span><div class="grow"><b>AI 对话</b><div class="small dim">' + (aiReady() ? '已开启：闲聊、客人来历、夜谈由 AI 现编' : '未开启：用写好的对话') + '</div></div></button>' +
     '<button class="li" id="mLog"><span style="font-size:24px">🕯</span><div class="grow"><b>最近动态</b><div class="small dim">刚才发生的事：客人、战斗、收获</div></div></button>' +
     '<button class="li" id="mServ"><span style="font-size:24px">🧹</span><div class="grow"><b>仆从</b><div class="small dim">雇佣并安排到各层</div></div></button>' +
     '<button class="li" id="mCloud"><span style="font-size:24px">☁️</span><div class="grow"><b>云存档</b><div class="small dim">' + esc(cloudStatus()) + '</div></div></button>' +
@@ -1968,6 +2021,8 @@ function openMenu() {
     (HUB ? '<button class="li" id="mHub"><span style="font-size:24px">🎮</span><div class="grow"><b>' + (EMBED ? '回到百戏茶馆' : '返回游戏厅') + '</b><div class="small dim">先存档再离开</div></div></button>' : '') +
     '</div><p class="small dim" style="text-align:center">' + (S ? '存档位 ' + SLOT + ' · 第 ' + S.ch + ' 章 · 上次保存 ' + new Date(S.t).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) : '') + '</p>');
   $('#mStory').onclick = () => memoirSheet();
+  $('#mNight').onclick = () => nightLogSheet();
+  $('#mAI').onclick = () => aiSheet();
   $('#mServ').onclick = () => servantSheet();
   $('#mLog').onclick = () => logSheet();
   $('#mSet').onclick = () => settingsSheet();
@@ -2090,7 +2145,8 @@ function makeCustomer() {
   const cats = ['antique', 'antique', 'relic', 'memory', 'life', 'egg'].filter(c => c !== 'egg' || S.ch >= 2);
   const cat = pick(cats), I = ITEMS[cat], k = ri(0, I.n.length - 1);
   const r = Math.random(), g = r < 0.2 ? 0 : r < 0.62 ? 1 : r < 0.9 ? 2 : 3;
-  const V = Math.round(I.base * rnd(0.8, 1.3) * pawnScale());
+  /* round 9: goods are worth at least ~90 s of the castle's soul output, so dealing beats idling */
+  const V = Math.round(Math.max(I.base * pawnScale(), prodRate().soul * BAL.pawnSoulSec) * rnd(0.8, 1.3));
   const T = Math.round(V * GRADES[g].m);
   const min = g === 0 ? Math.round(V * rnd(0.22, 0.5)) : Math.round(T * rnd(0.4, 0.7));
   return { id: 'c' + now() + ri(0, 999), face: faceId, name, line: pick(CUST_LINES), item: { cat, n: I.n[k], icon: I.icon[k], g, V, T }, min, pat: 3 + (S.fl.dangpu.serv >= 2 ? 1 : 0), clues: [], tries: 0 };
@@ -2124,14 +2180,16 @@ function renderPawn() {
   h += '<div class="counter"><div class="cbg"></div><div class="lamps"><span>🏮</span><span>🏮</span><span>🏮</span></div><div class="bubble"><b>' + esc(c.name) + '</b>：' + esc(c.msg || c.line) + '</div>' +
     '<div class="cust"><img' + (/^px/.test(c.face) ? ' class="px"' : '') + ' src="' + face(c.face, 'n') + '"></div><div class="desk"></div></div>';
   h += '<div class="card" style="margin-top:8px"><div class="item"><div class="ic">' + I.icon + '</div><div class="grow"><b>' + I.n + '</b><div class="small dim">市面上的寻常货大约值 🔥' + fmt(I.V) + '</div><div class="small">客人耐心 ' + '❤'.repeat(c.pat) + '<span class="dim">' + '♡'.repeat(Math.max(0, 4 - c.pat)) + '</span></div></div></div>' +
+    (c.story ? '<div class="clue" style="border-color:#d9b86a">📖 来历：' + esc(c.story.t) + '</div>' : '') +
     c.clues.map(x => '<div class="clue" style="border-color:' + (x.good ? '#6fdc8c' : '#e0503a') + '">' + x.k + '：' + x.t + '</div>').join('') + appraiserHint(c) +
     '<div class="offers">' + OFFERS.map((o, i) => '<button class="btn ' + (i === 1 ? 'pri' : '') + '" data-o="' + i + '">' + o.n + '<small>🔥' + fmt(I.V * o.m) + '</small></button>').join('') + '</div>' +
-    '<div class="row" style="margin-top:6px"><button class="btn grow" id="pLook" ' + (c.clues.length >= 3 || c.pat <= 1 ? 'disabled' : '') + '>🔍 鉴定（' + (3 - c.clues.length) + '）<small>耗耐心</small></button><button class="btn red" id="pNo">🚪 不收</button></div></div>';
+    '<div class="row" style="margin-top:6px"><button class="btn grow" id="pLook" ' + (c.clues.length >= 3 || c.pat <= 1 ? 'disabled' : '') + '>🔍 鉴定（' + (3 - c.clues.length) + '）<small>耗耐心</small></button><button class="btn" id="pAsk" ' + (c.story || now() - (c.storyBusy || 0) < 30e3 ? 'disabled' : '') + '>' + (now() - (c.storyBusy || 0) < 30e3 && !c.story ? '💬 在讲……' : '💬 问来历') + '<small>不耗耐心</small></button><button class="btn red" id="pNo">🚪 不收</button></div></div>';
   $('#main').innerHTML = h;
   $('#pLook').onclick = () => {
     if (c.clues.length >= 3) return; if (c.pat <= 1) return toast('客人已经不耐烦了，再看就要走了');
     const K = CLUE_KINDS[c.clues.length], good = Math.random() < PGOOD[I.g]; c.clues.push({ k: K.k, good, t: pick(good ? K.good : K.bad) }); c.pat--; sfx('page'); save(); renderPawn();
   };
+  if ($('#pAsk')) $('#pAsk').onclick = () => { sfx('tap'); pawnStory(c); };
   $('#pNo').onclick = () => { sfx('door'); q.shift(); S.stats.customers++; save(); renderPawn(); };
   $$('[data-o]').forEach(b => b.onclick = () => offer(c, OFFERS[+b.dataset.o].m));
   pawnLive();
@@ -2236,14 +2294,14 @@ function randomSpecies() {
   const open = REGIONS.filter(r => S.ch >= r.ch).flatMap(r => r.foes);
   return pick(open.length ? open : ['slime', 'mush', 'wisp', 'bat']);
 }
-function addPet(sp, lv = 1) {
+function addPet(sp, lv = 1, q) {
   if (S.pets.length >= BAL.petMax) return null;
-  const p = { uid: S.uid++, sp, lv: Math.max(1, Math.min(lv, lvCap())), xp: 0, evo: 0 }; S.pets.push(p); S.stats.caught++;
+  const p = { uid: S.uid++, sp, lv: Math.max(1, Math.min(lv, lvCap())), xp: 0, evo: 0, q: q == null ? rollQ() : q }; S.pets.push(p); S.stats.caught++;
   S.story.flags.pets = (S.story.flags.pets || 0) + 1; return p;
 }
 const petName = p => p.nick || SPECIES[p.sp].evo[p.evo];
 function petStats(p) {
-  const Sp = SPECIES[p.sp], m = (1 + 0.1 * (p.lv - 1)) * [1, 1.3, 1.65][p.evo];
+  const Sp = SPECIES[p.sp], m = (1 + 0.1 * (p.lv - 1)) * [1, 1.3, 1.65][p.evo] * QUAL[p.q == null ? 1 : p.q].m;
   return { hp: Math.round(Sp.st[0] * m), atk: Math.round(Sp.st[1] * m), def: Math.round(Sp.st[2] * m), spd: Math.round(Sp.st[3] * (1 + 0.02 * (p.lv - 1))) };
 }
 function canEvolve(p) { return p.evo < 2 && p.lv >= EVO_LV[p.evo]; }
@@ -2263,9 +2321,10 @@ function partyHtml() {
     if (m.k === 'h') h += '<div class="pslot" data-ph="' + m.id + '"><img src="' + face(m.id, 'n') + '"><div class="nm">' + HEROES[m.id].n + ' Lv' + heroLv(m.id) + '</div></div>';
     else { const p = S.pets.find(x => x.uid === m.id); if (!p) continue; h += '<div class="pslot" data-pp="' + p.uid + '"><img class="pet" src="' + petImg(p.sp, p.evo) + '"><div class="nm">' + petName(p) + ' Lv' + p.lv + '</div></div>'; }
   }
-  return h + '</div>';
+  return h + '<button class="pslot rec" data-rec="1">⚡<div class="nm">一键编队</div></button></div>' + partyInfoHtml();
 }
-function bindParty() { $$('[data-ph]').forEach(b => b.onclick = () => heroSheet(b.dataset.ph)); $$('[data-pp]').forEach(b => b.onclick = () => petSheet(+b.dataset.pp)); }
+function bindParty() { $$('[data-ph]').forEach(b => b.onclick = () => heroSheet(b.dataset.ph)); $$('[data-pp]').forEach(b => b.onclick = () => petSheet(+b.dataset.pp));
+  $$('[data-rec]').forEach(b => b.onclick = () => { recommendParty(); render(); }); }
 let petSort = 'lv';
 const PET_SORT = { lv: '等级', sp: '种类', pw: '战力', el: '属性' };
 function petPower(p) { const s = petStats(p); return Math.round(s.hp / 4 + s.atk * 2 + s.def * 1.5 + s.spd); }
@@ -2278,7 +2337,7 @@ function renderPets() {
   let h = '<div class="sec">出战队伍（伙伴和魔物混编，最多 ' + BAL.partyMax + ' 位）</div>' + partyHtml() +
     '<div class="sec">魔物 ' + S.pets.length + ' / ' + BAL.petMax + '<button class="btn sm" id="pSort" style="margin-left:auto">按' + PET_SORT[petSort] + ' ⇅</button></div>';
   if (!S.pets.length) h += '<div class="card small dim" style="text-align:center;padding:24px">还没有魔物。<br>去「出征」把野生魔物打到残血，再丢一个契约灯笼 🪔 就能收服。<br>当铺偶尔也会收到魔物蛋。</div>';
-  else h += '<div class="grid" data-pg="pets">' + L.map(p => '<div class="pcard" data-p="' + p.uid + '">' + (inParty('p', p.uid) ? '<span class="pt">出战</span>' : '') + (p.lock ? '<span class="lk">🔒</span>' : '') + '<img src="' + petImg(p.sp, p.evo) + '"><div class="nm">' + elTag(SPECIES[p.sp].e) + ' ' + petName(p) + '</div><div class="lv">Lv' + p.lv + (canEvolve(p) ? ' <span class="gold">可进化</span>' : '') + '</div></div>').join('') + '</div>';
+  else h += '<div class="grid" data-pg="pets">' + L.map(p => '<div class="pcard" data-p="' + p.uid + '">' + (inParty('p', p.uid) ? '<span class="pt">出战</span>' : '') + (p.lock ? '<span class="lk">🔒</span>' : '') + '<span class="qb" style="color:' + QUAL[p.q == null ? 1 : p.q].c + '">' + QUAL[p.q == null ? 1 : p.q].n + '</span><img src="' + petImg(p.sp, p.evo) + '"><div class="nm">' + elTag(SPECIES[p.sp].e) + ' ' + petName(p) + '</div><div class="lv">Lv' + p.lv + (canEvolve(p) ? ' <span class="gold">可进化</span>' : '') + '</div></div>').join('') + '</div>';
   h += '<div class="sec">图鉴 ' + Object.keys(SPECIES).filter(k => S.story.flags['dex_' + k]).length + ' / ' + Object.keys(SPECIES).length + '</div><div class="grid dex">' +
     Object.keys(SPECIES).map(k => '<div class="pcard" data-dx="' + k + '" style="padding:2px" title="' + SPECIES[k].n + '"><img src="' + petImg(k, 0) + '" style="' + (S.story.flags['dex_' + k] ? '' : 'filter:brightness(0) opacity(.4)') + '"></div>').join('') + '</div>';
   $('#main').innerHTML = h; bindParty();
@@ -2296,7 +2355,9 @@ function petSheet(uid) {
     '<div class="row"><img src="' + petImg(p.sp, p.evo) + '" style="width:120px;height:120px"><div class="grow small">' +
     '<div>Lv <b>' + p.lv + '</b> / ' + lvCap() + '</div><div class="bar"><i style="width:' + Math.round(p.xp / xpNeed(p.lv) * 100) + '%"></i></div>' +
     '<div style="margin-top:6px">生命 ' + st.hp + ' · 攻击 ' + st.atk + '<br>防御 ' + st.def + ' · 速度 ' + st.spd + '</div><div class="dim" style="margin-top:4px">' + Sp.d + '</div>' + matchupTxt(Sp.e) + '</div></div>' +
-    '<div class="card" style="margin-top:8px"><b>' + K.n + '</b> <span class="small dim">冷却 ' + K.cd + ' 回合</span><div class="small">' + K.d + '</div></div>' +
+    '<div class="card" style="margin-top:8px"><b>' + K.n + '</b> <span class="small dim">冷却 ' + K.cd + ' 回合' + (p.evo ? ' · 进化后技能 +' + p.evo * 12 + '%' : '') + '</span><div class="small">' + K.d + '</div>' +
+    '<div class="small" style="margin-top:6px"><b>特性「' + TRAITS[p.sp].n + '」' + (p.evo >= 2 ? '<span class="gold">·觉醒</span>' : '') + '</b> ' + TRAITS[p.sp].d + (p.evo >= 2 ? '（效果 ×1.5）' : '<span class="dim">（最终形态觉醒，效果 ×1.5）</span>') + '</div>' +
+    '<div class="small" style="margin-top:4px">资质 <b style="color:' + QUAL[p.q == null ? 1 : p.q].c + '">' + QUAL[p.q == null ? 1 : p.q].n + '</b> <span class="dim">全属性 ×' + QUAL[p.q == null ? 1 : p.q].m + ' · 精英魔物收服后资质更高</span></div></div>' +
     '<div class="opts"><button class="btn ' + (ip ? 'red' : 'ok') + '" id="pParty">' + (ip ? '下阵' : '上阵') + '</button>' + ev +
     '<div class="row"><button class="btn sm grow" id="pName">✎ 起名</button><button class="btn sm grow ' + (p.lock ? 'ok' : '') + '" id="pLock">' + (p.lock ? '🔒 已锁定' : '🔓 锁定') + '</button><button class="btn sm red grow" id="pFree">放生<small>得 🔥' + fmt(p.lv * 20 * (p.evo + 1)) + '</small></button></div></div>');
   $('#pParty').onclick = () => { if (partyToggle('p', uid)) { sfx('tap'); save(); petSheet(uid); render(); } };
@@ -2439,15 +2500,19 @@ function renderExpe() {
 function expeLive() { const e = $('#ptTime'); if (e && S.patrol) e.textContent = now() >= S.patrol.end ? '回来了！' : fmtDur((S.patrol.end - now()) / 1000) + '后回来'; }
 function stageFoes(r, s) {
   const lv = r.lv + s - 1, n = s <= 2 ? 2 : 3;
-  return Array.from({ length: n }, () => mkFoe(pick(r.foes), lv + ri(0, 1)));
+  return Array.from({ length: n }, () => { const u = mkFoe(pick(r.foes), lv + ri(0, 1)); return s >= 3 && Math.random() < 0.15 ? makeElite(u) : u; });
 }
 function regionSheet(rid) {
   const r = RG[rid], c = regClear(rid);
   sheet(H(r.n, '🗺') + '<p class="small dim">' + r.desc + '</p><div class="stages">' + Array.from({ length: r.stages }, (_, i) => {
     const s = i + 1, boss = s === r.stages, clr = s <= c, open = s <= c + 1;
-    return '<button class="stg ' + (clr ? 'clr ' : '') + (boss ? 'boss ' : '') + (open ? '' : 'lock') + '" data-s="' + s + '">' + (boss ? '👑' : s) + '<small>' + (clr ? '✓' : 'Lv' + (r.lv + s - 1)) + '</small></button>';
-  }).join('') + '</div><p class="small dim">每关 2–3 只野生魔物。打到半血以下，用「🪔 收服」把它带回城。通关过的关卡可以反复打，刷经验和魔物。最后一关是首领。</p>');
-  $$('.stg').forEach(b => b.onclick = () => { const s = +b.dataset.s; if (s > c + 1) return toast('先打通前一关'); closeSheet(); fightStage(rid, s); });
+    const st = (S.star || {})[rid + '_' + s] || 0;
+    return '<button class="stg ' + (clr ? 'clr ' : '') + (boss ? 'boss ' : '') + (open ? '' : 'lock') + '" data-s="' + s + '">' + (boss ? '👑' : s) + '<small>' + (clr ? (st ? '<span class="gold">' + '★'.repeat(st) + '</span>' + '☆'.repeat(3 - st) : '✓') : 'Lv' + (r.lv + s - 1)) + '</small></button>';
+  }).join('') + '</div><div class="row" style="margin:8px 0"><button class="btn sm grow" id="rgRec">⚡ 按本地区敌人推荐编队</button></div>' + partyHtml() + '<p class="small dim">三星（胜利、无人倒下、5 回合内；首领 7 回合）的关卡可以扫荡。第 3 关起偶尔出现精英魔物：更强，奖励更多，收服后资质更高。每关 2–3 只野生魔物。打到半血以下，用「🪔 收服」把它带回城。通关过的关卡可以反复打，刷经验和魔物。最后一关是首领。</p>');
+  bindParty(); $('#rgRec').onclick = () => { recommendParty([...new Set(r.foes.map(f => SPECIES[f].e))]); regionSheet(rid); };
+  $$('.stg').forEach(b => b.onclick = () => { const s = +b.dataset.s; if (s > c + 1) return toast('先打通前一关');
+    if (((S.star || {})[rid + '_' + s] || 0) >= 3 && s !== r.stages) return sweepSheet(rid, s);
+    closeSheet(); fightStage(rid, s); });
 }
 async function fightStage(rid, s) {
   const r = RG[rid], boss = s === r.stages;
@@ -2455,12 +2520,34 @@ async function fightStage(rid, s) {
     const B0 = r.boss; if (B0.line) await playLines([[B0.foes[1][0].startsWith('hero:') ? B0.foes[1][0].slice(5) : B0.foes[1][0].slice(5), 'a', B0.line]], B0.boss);
     const foes = B0.foes.map(([d, extra]) => mkFoe(d, r.lv + s - 1 + extra, B0.boss));
     const res = await startBattle({ title: r.n + ' · 首领', foes, bg: r.bg, capture: true, gem: 5, soulMul: 2 });
+    recStars(rid, s, res);
     if (res.win) { const first = regClear(rid) < s; S.reg[rid] = Math.max(regClear(rid), s); if (first) await bossWon(rid); }
   } else {
     const res = await startBattle({ title: r.n + ' · 第 ' + s + ' 关', foes: stageFoes(r, s), bg: r.bg, capture: true });
+    recStars(rid, s, res);
     if (res.win && regClear(rid) < s) { S.reg[rid] = s; S.res.lantern++; toast('首次通关：🪔 +1'); }
   }
   save(); storyCheck(); render();
+}
+function recStars(rid, s, res) {
+  if (!res.win) return; S.star = S.star || {}; const k = rid + '_' + s, old = S.star[k] || 0;
+  if (res.stars > old) { S.star[k] = res.stars; if (res.stars >= 3) { addRes('gem', 2); setTimeout(() => toast('⭐ 首次三星：💎 +2' + (s !== RG[rid].stages ? '，这一关可以扫荡了' : '')), 600); } }
+}
+/* sweep: a 3-star stage pays like a win (×0.6 soul/exp), no captures, no battle */
+function sweepSheet(rid, s) {
+  const r = RG[rid];
+  sheet(H(r.n + ' · 第 ' + s + ' 关', '⭐') + '<p class="small dim">这一关已经三星。可以直接扫荡：拿六成的魂火和经验，不能收服魔物。</p><div class="opts">' +
+    '<button class="btn pri w" data-sw="1">扫荡 1 次</button><button class="btn w" data-sw="5">扫荡 5 次</button><button class="btn w" id="swFight">还是亲自打（可以收服）</button></div>');
+  $('#swFight').onclick = () => { closeSheet(); fightStage(rid, s); };
+  $$('[data-sw]').forEach(b => b.onclick = () => {
+    const n = +b.dataset.sw, lv = r.lv + s - 1, cnt = s <= 2 ? 2 : 3, lvSum = (lv + 0.5) * cnt;
+    let soul = 0, xp = 0, gem = 0;
+    for (let i = 0; i < n; i++) { soul += Math.round(lvSum * 9 * (1 + 0.6 * (S.ch - 1)) * 0.6); xp += Math.round(lvSum * 7 * 0.6); if (Math.random() < 0.25) gem++; }
+    addRes('soul', soul); addRes('gem', gem); const ups = [];
+    for (const m of S.party) { const o = m.k === 'h' ? S.heroes[m.id] : S.pets.find(p => p.uid === m.id); if (o && giveXp(o, xp)) ups.push(m.k === 'h' ? HEROES[m.id].n : petName(o)); }
+    S.stats.battles += n; S.stats.wins += n; sfx('coin'); save();
+    toast('⭐ 扫荡 ' + n + ' 次：🔥 +' + fmt(soul) + (gem ? ' · 💎 +' + gem : '') + ' · 经验 +' + xp + (ups.length ? ' · ⬆ ' + ups.join('、') : '')); storyCheck(); render();
+  });
 }
 async function bossWon(rid) {
   const hid = RG[rid].boss.id;
@@ -2533,19 +2620,20 @@ async function fightRaid() {
 
 /* ===================== battle: 3v3 turn based with intents, capture, potions ===================== */
 let B = null;
-const STN = { weak: '虚弱', expose: '破甲', slow: '迟缓', burn: '灼烧', curse: '诅咒', stun: '眩晕', rage: '振奋', taunt: '嘲讽', def: '防御', guard: '守护' };
+const STN = { weak: '虚弱', expose: '破甲', slow: '迟缓', burn: '灼烧', curse: '诅咒', stun: '眩晕', rage: '振奋', taunt: '嘲讽', def: '防御', guard: '守护', broken: '破绽' };
 function mkAlly(m) {
   if (m.k === 'h') { const Hh = HEROES[m.id], st = heroStats(m.id);
     return { side: 'a', k: 'h', id: m.id, n: Hh.n, img: face(m.id, 'n'), por: 1, e: Hh.e, max: st.hp, hp: st.hp, atk: st.atk, def: st.def, spd: st.spd, sk: Hh.sk, slm: 1 + 0.12 * (st.sl - 1), cd: 1, st: [], crit: m.id === 'yanli' ? 0.25 : 0.1, lv: heroLv(m.id) }; }
   const p = S.pets.find(x => x.uid === m.id); if (!p) return null; const st = petStats(p);
-  return { side: 'a', k: 'p', uid: p.uid, n: petName(p), img: petImg(p.sp, p.evo), e: SPECIES[p.sp].e, max: st.hp, hp: st.hp, atk: st.atk, def: st.def, spd: st.spd, sk: SPECIES[p.sp].sk, slm: 1, cd: 1, st: [], crit: 0.1, lv: p.lv };
+  const T = TRAITS[p.sp], tp = p.evo >= 2 ? 1.5 : 1;
+  return { side: 'a', k: 'p', uid: p.uid, sp: p.sp, n: petName(p), img: petImg(p.sp, p.evo), e: SPECIES[p.sp].e, max: st.hp, hp: st.hp, atk: st.atk, def: Math.round(st.def * (1 + (T.defm || 0) * tp)), spd: Math.round(st.spd * (1 + (T.spdm || 0) * tp)), sk: SPECIES[p.sp].sk, slm: 1, skm: 1 + 0.12 * p.evo, cd: 1, st: [], crit: 0.1 + (T.crit || 0) * tp, lv: p.lv, tr: T, tp };
 }
 function mkFoe(def, lv, boss) {
   /* def: species id | 'hero:<id>' | 'cust:<face>' | raider object */
   let u;
   if (typeof def === 'object') { const m = 1 + 0.11 * (lv - 1); u = { n: def.n, img: def.art === 'adv' ? ART('adv' + ri(0, 23)) : face(def.art.replace(/_n$/, ''), 'a'), por: 1, e: def.e, max: Math.round(def.st[0] * m), atk: Math.round(def.st[1] * m), def: Math.round(def.st[2] * m), spd: def.st[3], sk: def.sk, lead: def.lead }; }
-  else if (def.startsWith('hero:')) { const id = def.slice(5), Hh = HEROES[id], m = 1 + 0.11 * (lv - 1); u = { n: Hh.n, hid: id, img: face(id, 'a'), por: 1, e: Hh.e, max: Math.round(Hh.st[0] * m * 2.6), atk: Math.round(Hh.st[1] * m * 1.05), def: Math.round(Hh.st[2] * m), spd: Hh.st[3], sk: Hh.sk, charge: 'boss_slam' }; }
-  else if (def.startsWith('cust:')) { const m = 1 + 0.11 * (lv - 1); u = { n: boss || '恶霸', img: face(def.slice(5), 'n'), por: 1, e: 'dark', max: Math.round(170 * m * 2.4), atk: Math.round(21 * m), def: Math.round(13 * m), spd: 11, sk: 'bite', charge: 'boss_slam' }; }
+  else if (def.startsWith('hero:')) { const id = def.slice(5), Hh = HEROES[id], m = 1 + 0.11 * (lv - 1); u = { boss: 1, n: Hh.n, hid: id, img: face(id, 'a'), por: 1, e: Hh.e, max: Math.round(Hh.st[0] * m * 2.6), atk: Math.round(Hh.st[1] * m * 1.05), def: Math.round(Hh.st[2] * m), spd: Hh.st[3], sk: Hh.sk, charge: 'boss_slam' }; }
+  else if (def.startsWith('cust:')) { const m = 1 + 0.11 * (lv - 1); u = { boss: 1, n: boss || '恶霸', img: face(def.slice(5), 'n'), por: 1, e: 'dark', max: Math.round(170 * m * 2.4), atk: Math.round(21 * m), def: Math.round(13 * m), spd: 11, sk: 'bite', charge: 'boss_slam' }; }
   else { const Sp = SPECIES[def], evo = lv >= 30 ? 2 : lv >= 14 ? 1 : 0, m = (1 + 0.1 * (lv - 1)) * [1, 1.3, 1.65][evo] * 0.92; u = { n: Sp.evo[evo], sp: def, evo, img: petImg(def, evo), e: Sp.e, max: Math.round(Sp.st[0] * m), atk: Math.round(Sp.st[1] * m), def: Math.round(Sp.st[2] * m), spd: Sp.st[3], sk: Sp.sk, wild: 1 }; }
   return Object.assign(u, { side: 'f', hp: u.max, st: [], cd: ri(0, 1), crit: 0.08, lv, slm: 1 });
 }
@@ -2557,11 +2645,13 @@ function effSpd(u) { return u.spd * (1 - stv(u, 'slow')); }
 function startBattle(cfg) {
   return new Promise(res => {
     const al = S.party.map(mkAlly).filter(Boolean);
-    music('battle'); B = { cfg, u: [...al, ...cfg.foes], round: 0, res, auto: SET.autoBattle, busy: false, tgt: null, log: '', caught: [], over: false, potUsed: 0 };
+    music('battle'); B = { cfg, u: [...al, ...cfg.foes], round: 0, res, auto: SET.autoBattle, busy: false, tgt: null, log: '', caught: [], over: false, potUsed: 0, gauge: 0, dmg: new Map(), heal: new Map(), order: [], oi: 0, lead: null };
+    setupParty(al, cfg.foes);
     const bt = $('#bt'); bt.classList.add('on');
     bt.innerHTML = '<div class="bbg" style="background:radial-gradient(120% 70% at 50% 20%,' + (cfg.bg ? cfg.bg[1] : '#3a2458') + ',' + (cfg.bg ? cfg.bg[0] : '#120d1c') + ')"></div>' +
-      '<div class="btop"><span class="t">' + esc(cfg.title) + '</span><span id="bRound" class="dim"></span><button class="btn sm" id="bAuto"></button>' + (cfg.flee !== false ? '<button class="btn sm" id="bFlee">撤退</button>' : '') + '</div>' +
-      '<div class="side" id="sF"></div><div class="bmid"><div class="blog" id="bLog"></div></div><div class="side" id="sA"></div><div class="bacts" id="bActs"></div>';
+      '<div class="btop"><span class="t">' + esc(cfg.title) + '</span><span id="bRound" class="dim"></span><button class="btn sm" id="bSpd"></button><button class="btn sm" id="bAuto"></button>' + (cfg.flee !== false ? '<button class="btn sm" id="bFlee">撤退</button>' : '') + '</div>' +
+      '<div class="tl" id="bTl"></div><div class="side" id="sF"></div><div class="bmid"><div class="blog" id="bLog"></div></div><div class="side" id="sA"></div><div class="bacts" id="bActs"></div>';
+    $('#bSpd').onclick = () => { SET.bspd = (bSpd() % 3) + 1; saveSet(); drawBattle(); };
     $('#bAuto').onclick = () => { B.auto = !B.auto; SET.autoBattle = B.auto ? 1 : 0; saveSet(); drawBattle(); if (B.auto && B.waiting) { const w = B.waiting; B.waiting = null; w(aiAct(B.cur)); } };
     if ($('#bFlee')) $('#bFlee').onclick = () => { let a = $('#bFlee'); if (a.dataset.arm) { endBattle(false, true); } else { a.dataset.arm = 1; a.textContent = '再点确认'; } };
     planIntents(); drawBattle(); setTimeout(loop, 500);
@@ -2572,14 +2662,15 @@ function unitHtml(u, i) {
   const it = u.side === 'f' && u.hp > 0 && u.intent ? '<div class="it ' + (u.intent.big ? 'big' : '') + '">' + u.intent.txt + '</div>' : '';
   return '<div class="u ' + (u.side === 'a' ? 'ally' : 'foe') + (u.hp <= 0 ? ' dead' : '') + (B.cur === u && !B.over ? ' act' : '') + (B.tgt === u ? ' tgt' : '') + (cap ? ' cap' : '') + '" data-i="' + i + '">' + it +
     '<div class="pic"><img class="' + (u.por ? 'por' : '') + '" src="' + u.img + '"><div class="sts">' + u.st.filter(s => STN[s.k]).map(s => '<i>' + STN[s.k] + s.t + '</i>').join('') + '</div></div>' +
-    '<div class="nm">' + elTag(u.e) + (u.side === 'f' && u.hp > 0 && B.waiting && B.cur && B.cur.side === 'a' ? (elemMul(B.cur.e, u.e) > 1 ? '<span class="adv">克</span>' : elemMul(B.cur.e, u.e) < 1 ? '<span class="dis">抗</span>' : '') : '') + '<b>' + esc(u.n) + '</b><span class="dim">' + u.lv + '</span></div>' +
-    '<div class="hp"><i style="width:' + pct + '%"></i>' + (sh ? '<em style="width:' + Math.min(100, sh / u.max * 100) + '%"></em>' : '') + '</div><div class="ht"><span>' + Math.max(0, Math.ceil(u.hp)) + '/' + u.max + '</span>' + (u.side === 'a' && u.cd > 0 ? '<span>技 ' + u.cd + '</span>' : u.side === 'a' ? '<span class="gold">技 OK</span>' : '') + '</div></div>';
+    '<div class="nm">' + elTag(u.e) + (u.elite ? '<span class="eli">' + u.elite.n + '</span>' : '') + (u.side === 'f' && u.hp > 0 && B.waiting && B.cur && B.cur.side === 'a' ? (elemMul(B.cur.e, u.e) > 1 ? '<span class="adv">克</span>' : elemMul(B.cur.e, u.e) < 1 ? '<span class="dis">抗</span>' : '') : '') + '<b>' + esc(u.n) + '</b><span class="dim">' + u.lv + '</span></div>' +
+    '<div class="hp"><i style="width:' + pct + '%"></i>' + (sh ? '<em style="width:' + Math.min(100, sh / u.max * 100) + '%"></em>' : '') + '</div>' + (u.side === 'f' && u.hp > 0 ? '<div class="brk"><i style="width:' + Math.min(100, (u.brk || 0) / brkMax(u) * 100) + '%"></i></div>' : '') + '<div class="ht"><span>' + Math.max(0, Math.ceil(u.hp)) + '/' + u.max + '</span>' + (u.side === 'a' && u.cd > 0 ? '<span>技 ' + u.cd + '</span>' : u.side === 'a' ? '<span class="gold">技 OK</span>' : '') + '</div></div>';
 }
 function drawBattle() {
   if (!B) return;
   $('#sF').innerHTML = B.u.map((u, i) => u.side === 'f' ? unitHtml(u, i) : '').join('');
   $('#sA').innerHTML = B.u.map((u, i) => u.side === 'a' ? unitHtml(u, i) : '').join('');
-  $('#bRound').textContent = '第 ' + Math.max(1, B.round) + ' 回合'; $('#bAuto').textContent = B.auto ? '⏸ 手动' : '▶ 自动';
+  $('#bRound').textContent = '第 ' + Math.max(1, B.round) + ' 回合'; $('#bAuto').textContent = B.auto ? '⏸ 手动' : '▶ 自动'; $('#bSpd').textContent = '⏩ ' + bSpd() + '×';
+  const rest = B.order.slice(B.oi).filter(x => x.hp > 0); $('#bTl').innerHTML = '<span class="dim">出手</span>' + rest.slice(0, 7).map((x, i) => '<img class="' + (x.side === 'a' ? 'a' : 'f') + (i === 0 && B.cur === x ? ' now' : '') + '" src="' + x.img + '">').join('');
   $('#bAuto').classList.toggle('ok', B.auto);
   $$('#sF .u').forEach(e => e.onclick = () => { const u = B.u[+e.dataset.i]; if (u.hp > 0) { B.tgt = u; sfx('tap'); drawBattle(); } });
   drawActs();
@@ -2589,13 +2680,15 @@ function drawActs() {
   if (!B.waiting || !u) { A.innerHTML = '<div class="who">' + (B.auto ? '自动战斗中……点「手动」接手' : '……') + '</div>'; return; }
   const K = SKILLS[u.sk], ready = u.cd <= 0, t = B.tgt && B.tgt.hp > 0 ? B.tgt : null;
   const capOk = B.cfg.capture && t && t.wild && t.hp / t.max <= 0.5;
-  A.innerHTML = '<div class="who">轮到 <b>' + esc(u.n) + '</b> · 目标：' + (t ? esc(t.n) + '（点敌人可换）' : '自动') + '</div>' +
-    '<div class="rw"><button class="btn" data-a="hit">⚔ 攻击<small>' + Math.round(u.atk) + '</small></button><button class="btn ' + (ready ? 'pri' : 'no') + '" data-a="sk">✦ ' + K.n + '<small>' + (ready ? K.d.slice(0, 10) : '冷却 ' + u.cd) + '</small></button><button class="btn" data-a="def">🛡 防御<small>受伤减半</small></button></div>' +
+  const ultOk = canUlt(u), ug = ROLE_G[(HEROES[u.id] || {}).role], pv = t ? est(u, t, 1) : 0;
+  A.innerHTML = gaugeHtml() + '<div class="who">轮到 <b>' + esc(u.n) + '</b> · 目标：' + (t ? esc(t.n) + '（点敌人可换）' : '自动') + '</div>' +
+    '<div class="rw">' + (u.k === 'h' && ug ? '<button class="btn ' + (ultOk ? 'ult' : 'no') + '" data-a="ult">★ ' + ULT[ug].n + '<small>' + (ultOk ? '奥义 · 能量满' : (S.heroes[u.id].bond || 0) < 3 ? '羁绊 ♥3 解锁' : '奥义 ' + Math.floor(B.gauge) + '/100') + '</small></button>' : '') + '<button class="btn" data-a="hit">⚔ 攻击<small>' + (t ? '预计 ' + pv : Math.round(u.atk)) + '</small></button><button class="btn ' + (ready ? 'pri' : 'no') + '" data-a="sk">✦ ' + K.n + '<small>' + (ready ? K.d.slice(0, 10) : '冷却 ' + u.cd) + '</small></button><button class="btn" data-a="def">🛡 防御<small>受伤减半</small></button></div>' +
     '<div class="rw">' + (B.cfg.capture ? '<button class="btn ' + (capOk && S.res.lantern ? 'ok' : 'no') + '" data-a="cap">🪔 收服<small>' + (t && t.wild ? (t.hp / t.max <= 0.5 ? '成功率 ' + Math.round(capChance(t) * 100) + '%' : '先打到半血以下') : '选一个野生魔物') + ' · 剩 ' + S.res.lantern + '</small></button>' : '') +
     '<button class="btn ' + (S.res.potion ? '' : 'no') + '" data-a="pot">🧪 回魂药<small>不占回合 · 剩 ' + S.res.potion + '</small></button></div>';
   $$('#bActs [data-a]').forEach(b => b.onclick = () => {
     const a = b.dataset.a; if (!B.waiting) return;
     if (a === 'sk' && !ready) return toast('技能还在冷却');
+    if (a === 'ult' && !canUlt(u)) return toast((S.heroes[u.id].bond || 0) < 3 ? '和她的羁绊到 ♥3 才能用奥义' : '奥义能量还没满');
     if (a === 'pot') return usePotion(lowestAlly());
     if (a === 'cap') { if (!S.res.lantern) return toast('没有契约灯笼了'); if (!t || !t.wild) return toast('先点选一个野生魔物'); if (t.hp / t.max > 0.5) return toast('要先把它打到半血以下'); }
     const w = B.waiting; B.waiting = null; sfx('tap'); w({ a, t });
@@ -2611,7 +2704,8 @@ function setLog(h) { B.log = h; const e = $('#bLog'); if (e) e.innerHTML = h; }
 function float(u, txt, cls) { const i = B.u.indexOf(u); const e = $('.u[data-i="' + i + '"] .pic'); if (!e) return; const f = document.createElement('div'); f.className = 'flt ' + (cls || ''); f.textContent = txt; f.style.left = (40 + Math.random() * 20) + '%'; e.appendChild(f); setTimeout(() => f.remove(), 900); }
 function shake(u) { const i = B.u.indexOf(u); const e = $('.u[data-i="' + i + '"]'); if (e && SET.motion) { e.classList.remove('hurt'); void e.offsetWidth; e.classList.add('hurt'); } }
 function banner(t, foe) { const b = document.createElement('div'); b.className = 'banner' + (foe ? ' f' : ''); b.textContent = t; $('#bt').appendChild(b); setTimeout(() => b.remove(), 900); }
-const wait = ms => sleep(SET.fast ? ms / 2 : ms);
+const bSpd = () => SET.bspd || (SET.fast ? 2 : 1);
+const wait = ms => sleep(ms / bSpd());
 function pickTarget(att, pool) {
   const tt = pool.filter(x => has(x, 'taunt')); if (tt.length) return tt[0];
   if (att.side === 'f') { const w = pool.map(x => 1 + (1 - x.hp / x.max) * 1.5); let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i]; } return pool[0]; }
@@ -2623,25 +2717,29 @@ function planIntents() {
     if (f.charge && f.cd <= 0 && f.hp < f.max * 0.85 && Math.random() < 0.6) { f.intent = { txt: '⚠ 蓄力：' + SKILLS[f.charge].n, big: 1, k: 'charge' }; continue; }
     const K = SKILLS[f.sk]; const useSk = f.cd <= 0 && Math.random() < 0.75;
     const tg = pickTarget(f, alive('a'));
-    f.intent = useSk ? { k: 'sk', txt: '✦' + K.n + (['aoe', 'healall', 'shield'].includes(K.kind) && !K.self ? '·全体' : tg ? '→' + tg.n : ''), t: tg } : { k: 'hit', txt: '⚔→' + (tg ? tg.n : ''), t: tg };
+    const one = tg && ['dmg', 'dot', 'debuff', 'stun', 'drain', 'taunt'].includes(K.kind);
+    f.intent = useSk ? { k: 'sk', txt: '✦' + K.n + (['aoe', 'healall', 'shield', 'multi'].includes(K.kind) && !K.self ? '·全体' : tg ? '→' + tg.n : '') + (one ? ' ~' + est(f, tg, K.m) : ''), t: tg } : { k: 'hit', txt: '⚔→' + (tg ? tg.n + ' ~' + est(f, tg, 1) : ''), t: tg };
   }
 }
 async function loop() {
   while (B && !B.over) {
     B.round++; planIntents();
     const order = B.u.filter(x => x.hp > 0).sort((a, b) => effSpd(b) - effSpd(a) || (a.side === 'a' ? -1 : 1));
+    B.order = order; B.oi = 0; roundStart();
     for (const u of order) {
-      if (!B || B.over) return; if (u.hp <= 0) continue;
+      if (!B || B.over) return; B.oi = order.indexOf(u); if (u.hp <= 0) continue;
       B.cur = u; u.st = u.st.filter(s => s.k !== 'def');
       /* dots */
       for (const s of u.st.filter(s => s.k === 'burn' || s.k === 'curse')) { const d = Math.max(1, Math.round(s.dmg || u.max * 0.04)); u.hp -= d; float(u, '-' + d, 'm'); }
-      if (u.hp <= 0) { setLog(esc(u.n) + ' 倒下了'); drawBattle(); if (checkEnd()) return; await wait(400); continue; }
+      if (u.hp <= 0) { setLog(esc(u.n) + ' 倒下了'); onDown(u); drawBattle(); if (checkEnd()) return; await wait(400); continue; }
       if (has(u, 'stun')) { tickSt(u); setLog('💫 ' + esc(u.n) + ' 动弹不得'); drawBattle(); await wait(600); continue; }
       drawBattle();
       let act;
       if (u.side === 'a' && !B.auto) { act = await new Promise(r => { B.waiting = r; drawActs(); }); if (!B) return; }
+      else if (u.side === 'a' && canUlt(u)) { await wait(300); act = { a: 'ult' }; }
       else { await wait(380); act = u.side === 'a' ? aiAct(u) : foeAct(u); }
       await doAct(u, act); tickSt(u); if (u.cd > 0) u.cd--;
+      for (const x of B.u) if (x.hp <= 0 && !x.downed) onDown(x);
       drawBattle(); if (checkEnd()) return; await wait(520);
     }
   }
@@ -2649,16 +2747,18 @@ async function loop() {
 function tickSt(u) { u.st.forEach(s => { if (s.k !== 'shield' && s.k !== 'def') s.t--; }); u.st = u.st.filter(s => s.k === 'shield' ? s.v > 0 && s.t > 0 : s.t > 0); }
 function aiAct(u) {
   const K = SKILLS[u.sk], al = alive('a'), low = lowestAlly();
+  const br = alive('f').filter(f => has(f, 'broken')).sort((a, b) => a.hp - b.hp)[0];
+  const pickT = act => (br && !B.tgt ? Object.assign(act, { t: br }) : act);
   if (S.res.potion && low && low.hp / low.max < 0.28 && B.potUsed < 2) { B.potUsed++; usePotion(low); }
   if (u.cd <= 0) {
     if (K.kind === 'heal' && low.hp / low.max > 0.75) return { a: 'hit' };
     if (K.kind === 'healall' && al.reduce((a, x) => a + x.hp / x.max, 0) / al.length > 0.8) return { a: 'hit' };
     if (K.kind === 'shield' && al.every(x => x.hp / x.max > 0.7) && !K.self) return { a: 'hit' };
-    return { a: 'sk' };
+    return pickT({ a: 'sk' });
   }
   const charging = alive('f').some(f => f.charging);
   if (charging && u.hp / u.max < 0.5 && Math.random() < 0.6) return { a: 'def' };
-  return { a: 'hit' };
+  return pickT({ a: 'hit' });
 }
 function foeAct(u) {
   const i = u.intent || { k: 'hit' };
@@ -2669,16 +2769,27 @@ function foeAct(u) {
 function dmgCalc(a, d, m, pen = 0) {
   const def = d.def * (1 - stv(d, 'expose')) * (1 - pen) * (has(d, 'taunt') ? 1.5 : 1);
   const atk = a.atk * (1 - stv(a, 'weak')) * (1 + stv(a, 'rage'));
-  let v = atk * m * a.slm * 50 / (50 + def) * elemMul(a.e, d.e) * rnd(0.92, 1.08);
-  const crit = Math.random() < a.crit; if (crit) v *= 1.5;
+  let v = atk * m * a.slm * (m !== 1 && a.skm ? a.skm : 1) * 50 / (50 + def) * elemMul(a.e, d.e) * rnd(0.92, 1.08) * (1 + stv(d, 'broken'));
+  if (a.tr && a.tr.big && (d.boss || d.elite)) v *= 1 + a.tr.big * a.tp;
+  if (a.side === 'a' && m !== 1 && B.lead === 'skill') v *= 1.15;
+  if (d.tr && d.tr.dr) v *= 1 - d.tr.dr * d.tp;
+  const crit = Math.random() < a.crit + (a.side === 'a' ? B.aura || 0 : 0); if (crit) v *= 1.5;
   if (has(d, 'def')) v *= 0.5;
   return { v: Math.max(1, Math.round(v)), crit, el: elemMul(a.e, d.e) };
 }
 function hurt(d, v, src) {
+  if (d.tr && d.tr.dodge && src && Math.random() < d.tr.dodge * d.tp) { float(d, '闪避', 's'); return 0; }
   let sh = d.st.find(s => s.k === 'shield');
   if (sh) { const ab = Math.min(sh.v, v); sh.v -= ab; v -= ab; if (ab) float(d, '盾-' + ab, 's'); }
   d.hp -= v; if (d.charging) { d.chargeDmg = (d.chargeDmg || 0) + v; if (d.chargeDmg >= d.max * 0.16) { d.charging = 0; d.chargeDmg = 0; d.cd = 3; float(d, '打断！', 'c'); banner('打断了蓄力！'); sfx('interrupt'); } }
-  shake(d); return v;
+  shake(d);
+  if (d.side === 'a') gain(3); 
+  if (src && src.hp > 0) {
+    if (d.tr && d.tr.thorns) { const r = Math.max(1, Math.round(v * d.tr.thorns * d.tp)); src.hp -= r; float(src, '-' + r, 'm'); }
+    if (d.tr && d.tr.onHurt && Math.random() < d.tr.onHurt[3] * d.tp) addSt(src, d.tr.onHurt[0], d.tr.onHurt[1], d.tr.onHurt[2]);
+  }
+  if (d.boss && !d.phase2 && d.hp > 0 && d.hp <= d.max * 0.5) { d.phase2 = 1; d.st = d.st.filter(s => !['weak', 'expose', 'slow', 'curse', 'burn'].includes(s.k)); addSt(d, 'rage', 99, 0.25); d.cd = 0; banner(d.n + ' 狂暴了！', 1); sfx('charge'); setLog('<span class="w">🔥 ' + esc(d.n) + ' 被逼急了：攻击 +25%，负面状态全部清除</span>'); }
+  return v;
 }
 async function doAct(u, act) {
   const foes = alive(u.side === 'a' ? 'f' : 'a'), mates = alive(u.side);
@@ -2686,29 +2797,32 @@ async function doAct(u, act) {
   if (act.a === 'def') { addSt(u, 'def', 1, 1); setLog('🛡 ' + esc(u.n) + ' 摆好了防御架势'); float(u, '防御', 's'); return; }
   if (act.a === 'charge') { u.charging = 1; u.chargeDmg = 0; setLog('<span class="w">⚠ ' + esc(u.n) + ' 正在蓄力「' + SKILLS[u.charge].n + '」！防御，或者在它出手前打出足够伤害打断</span>'); banner(u.n + ' 蓄力', 1); sfx('charge'); return; }
   if (act.a === 'release') { u.charging = 0; u.cd = 4; const K = SKILLS[u.charge]; banner(K.n, 1); sfx('crit'); let tot = 0;
-    for (const d of foes) { const r = dmgCalc(u, d, K.m); tot += hurt(d, r.v); float(d, '-' + r.v, 'c'); }
+    for (const d of foes) { const r = dmgCalc(u, d, K.m), g = has(d, 'def'); tot += hurt(d, r.v, u); float(d, '-' + r.v, 'c');
+      if (g && d.hp > 0 && u.hp > 0) { const c = dmgCalc(d, u, 0.6); hurt(u, c.v); float(u, '反击 -' + c.v, 'c'); gain(20); banner('完美防御！'); } }
     setLog('<span class="w">💥 ' + esc(u.n) + ' 释放「' + K.n + '」，共造成 ' + tot + ' 伤害</span>'); return; }
   if (act.a === 'cap') { return capture(u, act.t); }
+  if (act.a === 'ult') { return doUlt(u); }
   const useSk = act.a === 'sk' && u.cd <= 0;
   const K = useSk ? SKILLS[u.sk] : SKILLS.hit;
   let t = act.t && act.t.hp > 0 && act.t.side !== u.side ? act.t : pickTarget(u, foes);
   if (u.side === 'a' && !act.t && B.tgt && B.tgt.hp > 0) t = B.tgt;
   if (has(t, 'taunt') === false) { const tt = foes.filter(x => has(x, 'taunt')); if (tt.length) t = tt[0]; }
-  if (useSk) { u.cd = K.cd + 1; banner(K.n, u.side === 'f'); sfx('magic'); await wait(250); }
+  if (useSk) { u.cd = Math.max(1, K.cd + 1 - (u.cdm || 0)); banner(K.n, u.side === 'f'); sfx('magic'); await wait(250); }
   const k = K.kind;
   const applySt = d => { if (K.st) { const [sk, tt, v] = K.st; if (sk === 'burn' || sk === 'curse') { addSt(d, sk, tt, v); d.st.find(s => s.k === sk).dmg = Math.round(u.atk * v * u.slm); } else if (sk === 'rage') addSt(d, sk, tt, v); else addSt(d, sk, tt, v); } };
-  const hitOne = (d, m, pen) => { const r = dmgCalc(u, d, m, pen); const v = hurt(d, r.v); float(d, '-' + v + (r.el > 1 ? ' 克制' : ''), r.crit ? 'c' : ''); sfx(r.crit ? 'crit' : 'hit'); return v; };
+  const hitOne = (d, m, pen) => { const r = dmgCalc(u, d, m, pen); const v = hurt(d, r.v, u); if (!v) return 0; float(d, '-' + v + (r.el > 1 ? ' 克制' : ''), r.crit ? 'c' : ''); sfx(r.crit ? 'crit' : 'hit'); afterHit(u, d, v, r, useSk); return v; };
   if (k === 'dmg') { const v = hitOne(t, K.m, K.pen || 0); setLog(esc(u.n) + (useSk ? ' 使出「' + K.n + '」' : ' 攻击') + ' → ' + esc(t.n) + ' ' + v); }
   else if (k === 'aoe') { let tot = 0; for (const d of foes) { tot += hitOne(d, K.m); applySt(d); } if (K.heal) for (const m of mates) { const h = Math.round(m.max * K.heal * 0.4); m.hp = Math.min(m.max, m.hp + h); float(m, '+' + h, 'h'); } setLog(esc(u.n) + ' 的「' + K.n + '」打中全体，共 ' + tot); }
   else if (k === 'multi') { let tot = 0; for (let i = 0; i < (K.n2 || 3); i++) { const pool = alive(u.side === 'a' ? 'f' : 'a'); if (!pool.length) break; const d = pick(pool); tot += hitOne(d, K.m); await wait(140); } setLog(esc(u.n) + ' 「' + K.n + '」连击，共 ' + tot); }
   else if (k === 'dot' || k === 'debuff') { const v = hitOne(t, K.m); applySt(t); setLog(esc(u.n) + ' 「' + K.n + '」→ ' + esc(t.n) + ' ' + v + '，' + STN[K.st[0]] + ' ' + K.st[1] + ' 回合'); }
   else if (k === 'stun') { const v = hitOne(t, K.m); const ok = Math.random() < K.p * (t.charge ? 0.5 : 1); if (ok && t.hp > 0) { addSt(t, 'stun', 1, 1); float(t, '眩晕', 's'); } setLog(esc(u.n) + ' 「' + K.n + '」→ ' + esc(t.n) + ' ' + v + (ok ? '，眩晕！' : '')); }
   else if (k === 'drain') { const v = hitOne(t, K.m); const h = Math.round(v * K.pct); u.hp = Math.min(u.max, u.hp + h); float(u, '+' + h, 'h'); setLog(esc(u.n) + ' 「' + K.n + '」吸取了 ' + h + ' 生命'); }
-  else if (k === 'heal') { const m = mates.sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; const h = Math.round(u.atk * K.m * u.slm * 1.6); m.hp = Math.min(m.max, m.hp + h); float(m, '+' + h, 'h'); applySt(m); sfx('heal'); setLog(esc(u.n) + ' 「' + K.n + '」给 ' + esc(m.n) + ' 回复 ' + h); }
-  else if (k === 'healall') { let tot = 0; for (const m of mates) { const h = Math.round(u.atk * K.m * u.slm * 1.1); m.hp = Math.min(m.max, m.hp + h); tot += h; float(m, '+' + h, 'h'); } sfx('heal'); setLog(esc(u.n) + ' 「' + K.n + '」全体回复'); }
+  else if (k === 'heal') { const m = mates.sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; const h = Math.round(u.atk * K.m * u.slm * 1.6); m.hp = Math.min(m.max, m.hp + h); track(B.heal, u, h); float(m, '+' + h, 'h'); applySt(m); sfx('heal'); setLog(esc(u.n) + ' 「' + K.n + '」给 ' + esc(m.n) + ' 回复 ' + h); }
+  else if (k === 'healall') { let tot = 0; for (const m of mates) { const h = Math.round(u.atk * K.m * u.slm * 1.1); m.hp = Math.min(m.max, m.hp + h); tot += h; track(B.heal, u, h); float(m, '+' + h, 'h'); } sfx('heal'); setLog(esc(u.n) + ' 「' + K.n + '」全体回复'); }
   else if (k === 'shield') { const tg = K.self ? [u] : K.all ? mates : [mates.sort((a, b) => a.hp / a.max - b.hp / b.max)[0]]; for (const m of tg) { const v = Math.round(m.max * K.m * u.slm); addSt(m, 'shield', 3, v); float(m, '护盾 ' + v, 's'); } sfx('heal'); setLog(esc(u.n) + ' 「' + K.n + '」张开了护盾'); }
   else if (k === 'taunt') { addSt(u, 'taunt', 2, 1); const v = hitOne(t, K.m); setLog(esc(u.n) + ' 「' + K.n + '」吸引了所有敌人的注意'); }
   if (t && t.hp <= 0) float(t, '击倒', 'c');
+  if (u.side === 'a' && u.k === 'h' && t && t.hp > 0 && ['dmg', 'dot', 'debuff', 'stun', 'drain', 'taunt'].includes(k)) await followUp(u, t);
 }
 function capture(u, t) {
   if (!t || t.hp <= 0 || !S.res.lantern) return;
@@ -2729,20 +2843,152 @@ async function endBattle(win, fled) {
   let rw = { soul: 0, gem: 0, xp: 0 };
   if (win) {
     const lvSum = cfg.foes.reduce((a, f) => a + f.lv, 0);
-    rw.xp = Math.round(lvSum * 7 * (cfg.xpMul || 1)); rw.soul = Math.round(lvSum * 9 * (cfg.soulMul || 1) * (1 + 0.6 * (S.ch - 1))); rw.gem = cfg.gem || (Math.random() < 0.25 ? 1 : 0);
+    const eli = cfg.foes.filter(f => f.elite).length;
+    rw.xp = Math.round(lvSum * 7 * (cfg.xpMul || 1)); rw.soul = Math.round(lvSum * 9 * (cfg.soulMul || 1) * (1 + 0.6 * (S.ch - 1)) * (1 + 0.5 * eli)); rw.gem = (cfg.gem || (Math.random() < 0.25 ? 1 : 0)) + eli;
+    rw.stars = 1 + (B.u.every(x => x.side !== 'a' || x.hp > 0) ? 1 : 0) + (B.round <= (cfg.foes.some(f => f.boss) ? 7 : 5) ? 1 : 0);
+    rw.mvp = mvp();
     addRes('soul', rw.soul); addRes('gem', rw.gem);
-    const ups = []; for (const m of S.party) { const o = m.k === 'h' ? S.heroes[m.id] : S.pets.find(p => p.uid === m.id); if (o && giveXp(o, rw.xp)) ups.push(m.k === 'h' ? HEROES[m.id].n : petName(o)); }
+    const ups = []; for (const m of S.party) { const o = m.k === 'h' ? S.heroes[m.id] : S.pets.find(p => p.uid === m.id); const isM = rw.mvp && (m.k === 'h' ? rw.mvp.id === m.id : rw.mvp.uid === m.id); if (o && giveXp(o, Math.round(rw.xp * (isM ? 1.2 : 1)))) ups.push(m.k === 'h' ? HEROES[m.id].n : petName(o)); }
     rw.ups = ups;
-    for (const c of caught) { addPet(c.sp, c.lv); }
+    for (const c of caught) { addPet(c.sp, c.lv, c.elite ? Math.max(2, rollQ(0.2)) : rollQ()); }
     for (const f of cfg.foes) if (f.sp) S.story.flags['dex_' + f.sp] = 1;
   }
   sfx(win ? 'win' : fled ? 'tap' : 'lose'); if (win && rw.ups && rw.ups.length) setTimeout(() => sfx('level'), 700);
   const card = '<div class="bres"><div class="card"><div style="font-size:1.6em;font-weight:800;color:' + (win ? 'var(--gold)' : '#ff9a8a') + '">' + (win ? '胜 利' : fled ? '撤 退' : '败 北') + '</div>' +
-    (win ? '<p>🔥 +' + fmt(rw.soul) + (rw.gem ? ' · 💎 +' + rw.gem : '') + ' · 经验 +' + rw.xp + '</p>' + (rw.ups.length ? '<p class="okc">⬆ ' + rw.ups.join('、') + ' 升级了</p>' : '') + (caught.length ? '<p class="gold">🪔 收服：' + caught.map(c => c.n).join('、') + '</p>' : '') + (cfg.winNote || '')
+    (win ? '<div class="stars">' + '★★★'.slice(0, rw.stars) + '<i>' + '★★★'.slice(rw.stars) + '</i></div><div class="small dim">★ 胜利 · ★ 无人倒下 · ★ ' + (cfg.foes.some(f => f.boss) ? 7 : 5) + ' 回合内</div>' + mvpHtml(rw.mvp) + '<p>🔥 +' + fmt(rw.soul) + (rw.gem ? ' · 💎 +' + rw.gem : '') + ' · 经验 +' + rw.xp + '</p>' + (rw.ups.length ? '<p class="okc">⬆ ' + rw.ups.join('、') + ' 升级了</p>' : '') + (caught.length ? '<p class="gold">🪔 收服：' + caught.map(c => c.n).join('、') + '</p>' : '') + (cfg.winNote || '')
       : fled ? '<p class="dim">队伍退回了城里。</p>' : '<p class="dim">队伍被打回了城里。升级伙伴、换上克制属性的魔物、带上回魂药再来。</p>' + (cfg.loseNote || '')) +
     '<button class="btn pri w" id="bOk" style="margin-top:8px">继续</button></div></div>';
   await sleep(400); $('#bt').insertAdjacentHTML('beforeend', card); save();
-  $('#bOk').onclick = () => { music('castle'); $('#bt').classList.remove('on'); $('#bt').innerHTML = ''; const r = B.res; const out = { win, fled, caught, rw }; B = null; r(out); };
+  $('#bOk').onclick = () => { music('castle'); $('#bt').classList.remove('on'); $('#bt').innerHTML = ''; const r = B.res; const out = { win, fled, caught, rw, stars: rw.stars || 0 }; B = null; r(out); };
+}
+
+/* ===================== battle depth (round 10): leader, resonance, ultimates, break, follow-ups, MVP, stars ===================== */
+function partyBonus(units) {
+  /* units: [{k, id|sp, e}] → { lead, leadN, res: [text], atk, hp, spd, crit } */
+  const o = { lead: null, leadN: '', res: [], atkE: {}, hpE: {}, spd: 0, crit: 0 };
+  const first = units[0];
+  if (first && first.k === 'h') { const g = ROLE_G[HEROES[first.id].role]; if (g) { o.lead = g; o.leadN = HEROES[first.id].n + '「' + LEADER[g].n + '」' + LEADER[g].d; } }
+  const cnt = {}; units.forEach(u => cnt[u.e] = (cnt[u.e] || 0) + 1);
+  for (const [e, n] of Object.entries(cnt)) {
+    if (e === 'none') continue;
+    if (n >= 3) { o.atkE[e] = 0.15; o.hpE[e] = 0.1; o.res.push(ELEM[e].n + '×3 攻击 +15%、生命 +10%'); }
+    else if (n === 2) { o.atkE[e] = 0.08; o.res.push(ELEM[e].n + '×2 攻击 +8%'); }
+  }
+  if (units.length >= 3 && Object.keys(cnt).length >= 3) { o.spd = 0.1; o.res.push('三种属性 全队速度 +10%'); }
+  if (cnt.light && cnt.dark) { o.crit = 0.08; o.res.push('光暗同行 暴击 +8%'); }
+  return o;
+}
+function partyUnits() { return S.party.map(m => m.k === 'h' ? { k: 'h', id: m.id, e: HEROES[m.id].e } : (p => p && { k: 'p', sp: p.sp, e: SPECIES[p.sp].e })(S.pets.find(x => x.uid === m.id))).filter(Boolean); }
+function setupParty(al, foes) {
+  const P = partyBonus(al.map(u => ({ k: u.k, id: u.id, e: u.e })));
+  B.lead = P.lead; B.aura = al.reduce((a, u) => a + (u.tr && u.tr.aura ? u.tr.aura * u.tp : 0), 0) + P.crit;
+  for (const u of al) {
+    const ka = P.atkE[u.e] || 0, kh = P.hpE[u.e] || 0;
+    u.atk = Math.round(u.atk * (1 + ka + (P.lead === 'atk' ? 0.1 : 0))); u.max = u.hp = Math.round(u.max * (1 + kh)); u.spd = Math.round(u.spd * (1 + P.spd));
+    if (P.lead === 'shield') addSt(u, 'shield', 3, Math.round(u.max * 0.12));
+    if (u.tr && u.tr.sh) addSt(u, 'shield', 3, Math.round(u.max * u.tr.sh * u.tp));
+    if (u.tr && u.tr.cdm) u.cdm = 1;
+  }
+  for (const f of foes) { f.brk = 0; if (P.lead === 'slow') f.spd = Math.round(f.spd * 0.88); if (P.lead === 'armor') f.def = Math.round(f.def * 0.88); }
+}
+function roundStart() {
+  for (const u of B.u) {
+    if (u.hp <= 0) continue;
+    let h = 0;
+    if (u.side === 'a' && B.lead === 'heal') h += u.max * 0.04;
+    if (u.tr && u.tr.regen) h += u.max * u.tr.regen * u.tp;
+    if (u.elite && u.elite.k === 'regen') h += u.max * u.elite.m;
+    if (h >= 1 && u.hp < u.max) { h = Math.min(Math.round(h), u.max - u.hp); u.hp += h; float(u, '+' + h, 'h'); }
+  }
+}
+const brkMax = u => u.boss ? 100 : 60;
+function est(a, d, m) { const def = d.def * (1 - stv(d, 'expose')) * (has(d, 'taunt') ? 1.5 : 1), atk = a.atk * (1 - stv(a, 'weak')) * (1 + stv(a, 'rage')); return Math.max(1, Math.round(atk * m * a.slm * (m !== 1 && a.skm ? a.skm : 1) * 50 / (50 + def) * elemMul(a.e, d.e) * (1 + stv(d, 'broken')) * (has(d, 'def') ? 0.5 : 1))); }
+function gain(n) { if (!B) return; const was = B.gauge; B.gauge = Math.min(100, B.gauge + n); if (was < 100 && B.gauge >= 100) { sfx('level'); float(alive('a')[0] || B.u[0], '奥义就绪', 'c'); } }
+function gaugeHtml() { return '<div class="gauge"><span>奥义</span><div><i style="width:' + B.gauge + '%"></i></div><b>' + Math.floor(B.gauge) + '</b></div>'; }
+function canUlt(u) { return u && u.k === 'h' && B.gauge >= 100 && (S.heroes[u.id].bond || 0) >= 3 && ROLE_G[HEROES[u.id].role]; }
+const track = (M, u, v) => M.set(u, (M.get(u) || 0) + v);
+function afterHit(u, d, v, r, sk) {
+  track(B.dmg, u, v);
+  if (u.side !== 'a') return;
+  gain(5 + (r.crit ? 4 : 0) + (r.el > 1 ? 4 : 0));
+  if (u.tr && u.tr.ls) { const h = Math.max(1, Math.round(v * u.tr.ls * u.tp)); u.hp = Math.min(u.max, u.hp + h); float(u, '+' + h, 'h'); }
+  if (d.hp > 0 && u.tr && u.tr.onHit && Math.random() < u.tr.onHit[3] * u.tp) addSt(d, u.tr.onHit[0], u.tr.onHit[1], u.tr.onHit[2]);
+  if (d.hp > 0 && d.side === 'f') {
+    d.brk = (d.brk || 0) + (r.el > 1 ? 22 : 8) + (sk ? 8 : 0) + (r.crit ? 6 : 0);
+    if (d.brk >= brkMax(d)) {
+      d.brk = 0; addSt(d, 'broken', 2, 0.3); if (!d.boss || Math.random() < 0.5) addSt(d, 'stun', 1, 1);
+      if (d.charging) { d.charging = 0; d.chargeDmg = 0; d.cd = 3; }
+      gain(15); banner('破绽！'); sfx('interrupt'); setLog('<span class="g">💥 ' + esc(d.n) + ' 露出破绽：受到伤害 +30%，2 回合</span>');
+    }
+  }
+}
+async function followUp(h, t) {
+  const p = alive('a').find(x => x.k === 'p' && x.e === h.e && x !== h); if (!p || t.hp <= 0) return;
+  await wait(180); const r = dmgCalc(p, t, 0.45), v = hurt(t, r.v, p); if (!v) return;
+  float(t, '协力 -' + v, 'c'); sfx('hit'); afterHit(p, t, v, r, false); setLog(esc(h.n) + ' 与 ' + esc(p.n) + ' 协力追击 ' + v);
+}
+function bark(u, k) {
+  if (!u || u.k !== 'h' || !BARK[ARCH[u.id] || 'gentle']) return;
+  const i = B.u.indexOf(u), e = $('.u[data-i="' + i + '"] .pic'); if (!e) return;
+  const b = document.createElement('div'); b.className = 'bark'; b.textContent = BARK[ARCH[u.id] || 'gentle'][k]; e.appendChild(b); setTimeout(() => b.remove(), 1700 / bSpd());
+}
+function onDown(u) {
+  if (u.downed) return; u.downed = 1;
+  if (u.side === 'a') { gain(10); bark(u, 'ko'); for (const x of alive('a')) if (x.tr && x.tr.loyal && !x.loyalOn) { x.loyalOn = 1; addSt(x, 'rage', 99, x.tr.loyal * x.tp); float(x, '忠犬之怒', 'c'); } }
+}
+async function doUlt(u) {
+  const g = ROLE_G[HEROES[u.id].role], U = ULT[g], b = S.heroes[u.id].bond || 0, pw = b >= 6 ? 1.2 : 1;
+  B.gauge = 0; sfx('crit');
+  const ci = document.createElement('div'); ci.className = 'cutin'; ci.innerHTML = '<img src="' + face(u.id, g === 'heal' || g === 'shield' ? 'l' : 'w') + '"><div><b>奥义·' + U.n + '</b><span>' + esc(BARK[ARCH[u.id] || 'gentle'].ult) + '</span></div>';
+  $('#bt').appendChild(ci); await wait(1300); ci.remove();
+  const foes = alive('f'), mates = alive('a');
+  const hitAll = (m, pen, fx) => { let tot = 0; for (const d of foes) { const r = dmgCalc(u, d, m * pw, pen); const v = hurt(d, r.v, u); if (!v) continue; tot += v; float(d, '-' + v, 'c'); track(B.dmg, u, v); if (fx && d.hp > 0) fx(d); } return tot; };
+  let msg = '';
+  if (g === 'atk') msg = '全体共 ' + hitAll(2.4, 0.3);
+  else if (g === 'skill') msg = '全体共 ' + hitAll(2.0, 0, d => { addSt(d, 'burn', 3, 0.3); d.st.find(s => s.k === 'burn').dmg = Math.round(u.atk * 0.3); });
+  else if (g === 'armor') msg = '全体共 ' + hitAll(1.5, 0, d => { addSt(d, 'expose', 3, 0.3); addSt(d, 'weak', 3, 0.25); });
+  else if (g === 'slow') msg = '全体共 ' + hitAll(1.3, 0, d => { if (!d.boss || Math.random() < 0.5) { addSt(d, 'stun', 1, 1); float(d, '眩晕', 's'); } });
+  else if (g === 'heal') { for (const m of mates) { const h = Math.round(m.max * 0.45 * pw); m.hp = Math.min(m.max, m.hp + h); m.st = m.st.filter(s => !['weak', 'expose', 'slow', 'curse', 'burn', 'stun'].includes(s.k)); float(m, '+' + h, 'h'); track(B.heal, u, h); } sfx('heal'); msg = '全队回复并清除负面状态'; }
+  else if (g === 'shield') { for (const m of mates) { const v = Math.round(m.max * 0.35 * pw); addSt(m, 'shield', 3, v); float(m, '护盾 ' + v, 's'); } addSt(u, 'taunt', 2, 1); sfx('heal'); msg = '全队护盾，自己吸引火力'; }
+  if (b >= 9 && g !== 'heal') for (const m of alive('a')) { const h = Math.round(m.max * 0.15); m.hp = Math.min(m.max, m.hp + h); float(m, '+' + h, 'h'); }
+  setLog('<span class="g">★ ' + esc(u.n) + ' 奥义「' + U.n + '」：' + msg + (b >= 9 && g !== 'heal' ? '，羁绊之力回复全队' : '') + '</span>');
+}
+function mvp() {
+  let best = null, bv = 0;
+  for (const u of B.u) if (u.side === 'a') { const v = (B.dmg.get(u) || 0) + (B.heal.get(u) || 0) * 0.8; if (v > bv) { bv = v; best = u; } }
+  if (!best) return null;
+  return { id: best.id, uid: best.uid, n: best.n, img: best.k === 'h' ? face(best.id, 'h') : best.img, k: best.k, dmg: Math.round(B.dmg.get(best) || 0), heal: Math.round(B.heal.get(best) || 0),
+    line: best.k === 'h' ? BARK[ARCH[best.id] || 'gentle'].win : '', all: B.u.filter(x => x.side === 'a').map(x => [x.n, Math.round(B.dmg.get(x) || 0), Math.round(B.heal.get(x) || 0)]) };
+}
+function mvpHtml(m) {
+  if (!m) return '';
+  return '<div class="mvp"><img class="' + (m.k === 'h' ? 'por' : '') + '" src="' + m.img + '"><div class="grow"><b class="gold">MVP · ' + esc(m.n) + '</b>' + (m.line ? '<div class="small">「' + esc(m.line) + '」</div>' : '') +
+    '<div class="small dim">' + m.all.map(([n, d, h]) => esc(n) + ' ' + d + (h ? '/+' + h : '')).join(' · ') + '</div><div class="small okc">MVP 经验 +20%</div></div></div>';
+}
+/* ---------- elite foes in stages ---------- */
+function makeElite(u) {
+  const A = pick(ELITE); u.elite = A; u.max = u.hp = Math.round(u.max * 1.3);
+  if (A.k !== 'regen') u[A.k] = Math.round(u[A.k] * A.m);
+  return u;
+}
+/* ---------- recommended party ---------- */
+function unitPower(c) { const s = c.k === 'h' ? heroStats(c.id) : petStats(S.pets.find(p => p.uid === c.uid)); return s.hp / 4 + s.atk * 2 + s.def * 1.5 + s.spd; }
+function recommendParty(foeEls) {
+  const C = Object.keys(S.heroes).filter(id => HEROES[id]).map(id => ({ k: 'h', id, e: HEROES[id].e, g: ROLE_G[HEROES[id].role] }))
+    .concat(S.pets.map(p => ({ k: 'p', uid: p.uid, e: SPECIES[p.sp].e })));
+  for (const c of C) { const adv = (foeEls || []).reduce((a, e) => a + (elemMul(c.e, e) > 1 ? 1 : 0) - (elemMul(e, c.e) > 1 ? 0.6 : 0), 0); c.sc = unitPower(c) * (1 + 0.15 * adv) * (c.k === 'h' && (S.heroes[c.id].bond || 0) >= 3 ? 1.08 : 1); }
+  C.sort((a, b) => b.sc - a.sc);
+  const pick3 = [], heroes = C.filter(c => c.k === 'h');
+  if (heroes.length) pick3.push(heroes[0]);
+  const sup = C.find(c => c.k === 'h' && (c.g === 'heal' || c.g === 'shield') && !pick3.includes(c));
+  for (const c of C) { if (pick3.length >= BAL.partyMax) break; if (pick3.includes(c)) continue;
+    if (pick3.length === BAL.partyMax - 1 && sup && !pick3.some(x => x.g === 'heal' || x.g === 'shield') && sup.sc > c.sc * 0.8) { pick3.push(sup); continue; } pick3.push(c); }
+  S.party = pick3.map(c => c.k === 'h' ? { k: 'h', id: c.id } : { k: 'p', id: c.uid });
+  save(); sfx('tap'); toast('⚡ 已按' + (foeEls ? '敌人属性' : '战力') + '排好队伍：' + S.party.map(m => m.k === 'h' ? HEROES[m.id].n : petName(S.pets.find(p => p.uid === m.id))).join('、'));
+}
+function partyInfoHtml() {
+  const P = partyBonus(partyUnits());
+  return '<div class="pinfo small">' + (P.leadN ? '<div>👑 队长技：' + P.leadN + '</div>' : '<div class="dim">👑 第一位是伙伴时，她的队长技生效</div>') + (P.res.length ? '<div>🔗 共鸣：' + P.res.join('；') + '</div>' : '<div class="dim">🔗 两个同属性、三种不同属性或光暗同行会触发共鸣</div>') + '</div>';
 }
 
 /* ===================== story engine: dialogue scenes, chapters, quest goals ===================== */
@@ -2777,7 +3023,7 @@ const BGS = { hall: ['#3a2458', '#120d1c'], pawn: ['#5a3418', '#1a100c'], dungeo
 function vnBg(k) { const c = BGS[k] || BGS.hall; $('#vn .vbg').style.background = 'radial-gradient(90% 60% at 50% 30%,' + c[0] + ' 0%,' + c[1] + ' 75%)'; }
 const SHY_RE = /喜欢你|心跳|脸红|陪我|晚安|别放开|不讨厌|想你|牵|暖一下/;
 async function vnShow(who, ex, text, nameOverride) {
-  const S2 = spk(who), w = $('#vn .who');
+  const S2 = spk(who), w = $('#vn .who'); if (!w || !VN) return;
   if (ex === 'h' && HEROES[who] && hasArt(who + '_y') && SHY_RE.test(text)) ex = 'y';
   if (who && who !== 'you' && who !== 'zongguan' && (HEROES[who] || hasArt(who + '_n') || hasArt(who + '_a'))) {
     const src = face(who, ex || 'n'), style = HEROES[who] ? HEROES[who].style : 'flat';
@@ -3259,7 +3505,9 @@ async function heroChat(id) {
   let gain = 1;
   const used = h.qUsed || [];
   const topics = T ? T.q.map((q, i) => i).filter(i => !used.includes(i)) : [];
-  if (T && topics.length && (h.chats % 2 === 0 || before >= 2)) {
+  const aiB = aiReady() && !(T && topics.length && h.chats % 3 === 0) ? await aiChat(id) : null;
+  if (aiB !== null) { gain = aiB; if (before >= 1) await touchChoice(id, before); }
+  else if (T && topics.length && (h.chats % 2 === 0 || before >= 2)) {
     const i = pick(topics), Q = T.q[i];
     vnOpen(); vnBg(pick(['hall', 'night', 'pawn']));
     await vnShow(id, Q.a[0], Q.a[1]);
@@ -3340,6 +3588,153 @@ Object.assign(SCENES, {
   bond_lanjing_3: [{ bg: 'night' }, ['lanjing', 'n', '我修好了沉船里的音乐盒。'], ['lanjing', 'h', '它唱的歌，叫《陆地上的朋友》。']],
   bond_yingkui_3: [{ bg: 'night' }, ['yingkui', 'h', '围巾织好了！整整二十米！'], ['yingkui', 'n', '一头我围着，另一头……给你。'], ['yingkui', 'h', '这样我们就不会走散啦！']]
 });
+
+/* ===================== AI dialogue (round 9): chats, pawn stories, night side-stories =====================
+   claude.ai build: the artifact's `sample` capability (no key). Web build: the player's own Anthropic key, kept only in
+   this browser (localStorage, never in the save or cloud sync). Main-story scenes stay hand-written. Every AI call has a
+   hand-written fallback, so the game plays the same with AI off. */
+const AI_EX = 'nhasuywlp';
+const CUTE = new Set(['xuetuan', 'lizi', 'jiaoling', 'tuling', 'yingkui']);
+const ARCH_N = { tsun: '傲娇，嘴硬心软', gentle: '温柔体贴', play: '活泼爱闹', cool: '冷淡寡言，偶尔流露温柔', shy: '害羞怯生', sultry: '成熟妩媚，爱逗人' };
+const AIC = Object.assign({ on: 1, key: '', model: 'claude-haiku-5-5' }, store.get('ai', {}));
+const aiSave = () => store.set('ai', AIC);
+let aiSampleP = null, aiFailT = 0;
+function aiSample() { if (!window.__ARTIFACT__ || !window.claude || !window.claude.use) return Promise.resolve(null); return aiSampleP || (aiSampleP = window.claude.use('sample').catch(() => null)); }
+function aiReady() { return AIC.on && (window.__ARTIFACT__ ? !!window.claude : !!AIC.key); }
+const AI_SYS = '你在为竖屏养成放置游戏《魔城夜当》写台词。世界：魔王闭关，玩家是魔王城的「总管」，打理城堡，夜里在城下开一间用魂火收货的「夜当铺」，收留妖魔、精怪与人类女子做伙伴。货币是魂火，还有魔晶、契约灯笼、魔物。基调：轻松、温柔，带一点暧昧的日常。\n' +
+  '规则：只写简体中文；所有角色都是成年人；可以调情、暧昧、脸红、牵手、拥抱、靠肩、额头相抵，不写性行为、不写裸露或身体部位描写；不写血腥；不提现实世界、不提 AI 或游戏；每句不超过 40 字；不用英文。\n' +
+  '表情代码 ex：n 平静 h 开心 a 生气 s 难过 u 惊讶 y 害羞 w 俏皮眨眼 l 温柔深情 p 嘟嘴撒娇。\n只输出一个 JSON 对象，不要任何其它文字。';
+async function aiCall(user, maxTok = 900) {
+  if (!aiReady() || now() < aiFailT) return null;
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 22000);
+  try {
+    let text;
+    if (window.__ARTIFACT__) {
+      const s = await aiSample(); if (!s) return null;
+      text = (await s(AI_SYS + '\n\n' + user, { modelTier: 'quick', cache: false, signal: ctl.signal })).text;
+    } else {
+      const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json', 'x-api-key': AIC.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify({ model: AIC.model || 'claude-haiku-5-5', max_tokens: maxTok, system: AI_SYS, messages: [{ role: 'user', content: user }] }) });
+      const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || r.status);
+      text = (j.content || []).map(c => c.text || '').join('');
+    }
+    const m = text.match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : null;
+  } catch (e) {
+    if (e && e.code === 'not_granted') AIC.on = 0, aiSave();
+    aiFailT = now() + 60e3; toast('AI 暂时没有回应，先用写好的对话' + (e && e.message && !window.__ARTIFACT__ ? '（' + esc(String(e.message).slice(0, 40)) + '）' : ''));
+    return null;
+  } finally { clearTimeout(to); }
+}
+const aiTx = t => String(t || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+const aiEx = e => AI_EX.includes(e) && e ? e : 'n';
+const aiLines = L => (Array.isArray(L) ? L : []).map(x => [aiEx(x.ex), aiTx(x.t)]).filter(x => x[1]).slice(0, 8);
+function heroCard(id) {
+  const Hh = HEROES[id], h = S.heroes[id], T = TALK[id], b = h.bond || 0;
+  const voice = T ? [].concat(...T.t).slice(0, 9).filter((x, i) => i % 2 === 0).map(x => '「' + x[1] + '」').join('') : '';
+  return Hh.n + '，' + Hh.t + '；性格：' + (ARCH_N[ARCH[id]] || '温柔') + '；属性' + ELEM[Hh.e].n + '；和总管的羁绊 ' + b + '/10（' + ['刚熟悉', '是朋友', '彼此有好感', '暧昧', '恋人未满'][Math.min(4, Math.floor(b / 2.2))] + '）。' +
+    (CUTE.has(id) ? '她外表娇小可爱，互动保持纯情：只写害羞、开心、撒娇，不写调情。' : '') + (voice ? '她说话的样子：' + voice + '。' : '') +
+    ((h.mem || []).length ? '她和总管最近的事：' + h.mem.slice(-4).join('；') + '。' : '');
+}
+function aiMem(id, m) { const h = S.heroes[id]; m = aiTx(m).slice(0, 36); if (!m) return; h.mem = (h.mem || []).concat(m).slice(-6); }
+function vnWait(id) { vnShow(id, 'n', '……'); const nx = $('#vn .nx'); if (nx) nx.hidden = true; }
+
+/* ---------- 1. companion chat (replaces the hand-written lines when AI is on) ---------- */
+async function aiChat(id) {
+  const h = S.heroes[id];
+  vnOpen(); vnBg(pick(['hall', 'night', 'pawn'])); vnWait(id);
+  const topic = pick(['今晚当铺里来的怪客', '城里的日常琐事', '她自己的过去', '她最近的小烦恼', '她想和总管一起做的事', '魔物们的趣事', '夜市上的新鲜事', '她对总管的看法', '天气和夜色', '她的小爱好']);
+  const J = await aiCall('写一段' + HEROES[id].n + '主动找总管闲聊的对话，话题：' + topic + '。\n人物：' + heroCard(id) +
+    '\n格式：{"lines":[{"ex":"h","t":"她说的话"}],"choices":[{"t":"总管的回答","b":1,"r":[{"ex":"y","t":"她的反应"}]}],"mem":"用一句话记下这次聊了什么"}' +
+    '\nlines 3 到 5 句，最后一句是向总管提的问题；choices 正好 3 个，两个体贴（b 为 1）、一个不太得体（b 为 0），顺序打乱；每个 r 1 到 2 句。');
+  if (!J || !Array.isArray(J.choices) || J.choices.length < 2) { vnClose(); return null; }
+  for (const [ex, t] of aiLines(J.lines)) await vnShow(id, ex, t);
+  const C = J.choices.slice(0, 3).map(c => ({ t: aiTx(c.t).slice(0, 30) || '……', b: c.b ? 1 : 0, r: aiLines(c.r) }));
+  const o = await vnChoice(C.map(c => ({ t: c.t }))), O = C.find(c => c.t === o.t) || C[0];
+  for (const [ex, t] of O.r) await vnShow(id, ex, t);
+  vnClose(); aiMem(id, J.mem); return O.b;
+}
+
+/* ---------- 2. pawn: ask the customer about the item (free, once; the story is a hint) ---------- */
+const PAWN_STORY = {
+  antique: { good: ['是我太爷爷从旧王都带出来的，底下还刻着窑口的印。', '当年一位老掌柜用三车米换的，账本我还留着。', '它在我家供了六十年，香火熏出来的包浆，假不了。', '前朝宫里流出来的，盒子上的封条都没拆过。'],
+    bad: ['昨天在桥头小摊……啊不，祖传的，祖传的。', '这个嘛，听说很老，具体多老我也说不清。', '卖我的人说是古董，还送了我两个一样的。', '颜色是新了点，可能是保养得好吧，嘿嘿。'] },
+  relic: { good: ['夜里会自己发光，我不敢放在枕边。', '我师父临终前交给我的，说用过三次大法术。', '每到月圆它就发烫，猫都不敢靠近。', '上面的符文是活的，你看，它在动。'],
+    bad: ['据说很灵，不过我用了一次，什么也没发生。', '摊主说是魔王用过的，打八折卖给我的。', '它发光要先充魂火……好像也没亮过。', '上面的字是我妹妹描上去的，原来的磨掉了。'] },
+  memory: { good: ['那天的雪好大，我到现在还记得手心的温度。', '这段记忆陪了我二十年，每一个细节都在。', '我常常梦见它，醒来眼角都是湿的。', '舍不得，可是我需要魂火救我娘。'],
+    bad: ['好像是……去年？还是前年？记不太清了。', '是我朋友的记忆，他说可以替他来当。', '其实没那么美好，我只记得开头。', '我编……我是说，我亲身经历过的。'] },
+  life: { good: ['我自愿的，契约书上有守夜人的印。', '我还年轻，三天寿命换一家人过冬，值得。', '这是我攒下的好运，从没用过。', '昨夜做的好梦，我一醒就封进瓶子里了。'],
+    bad: ['寿命嘛，谁说得准是谁的呢。', '这瓶好运……我昨天刚摔了一跤。', '契约书在路上丢了，不过你信我。', '梦是做了，就是醒来有点头疼。'] },
+  egg: { good: ['在温泉边捡的，它会对着我的手指转。', '母兽是我养大的，蛋是它送我的。', '晚上贴着耳朵听，能听见里面在唱歌。', '它比普通的蛋暖，暖得像揣着一个小太阳。'],
+    bad: ['路边捡的，不知道放了多久。', '它好像……很久没有动过了。', '摊主说是魔物蛋，我也没见过别的蛋。', '敲起来声音有点空，不过应该没事吧。'] }
+};
+async function pawnStory(c) {
+  if (c.story || now() - (c.storyBusy || 0) < 30e3) return; c.storyBusy = now(); renderPawn();
+  const I = c.item, good = Math.random() < PGOOD[I.g];
+  let t = null;
+  if (aiReady()) {
+    const J = await aiCall('当铺里的客人「' + c.name + '」想当掉「' + I.n + '」。总管问起它的来历。物品真实品级：' + GRADES[I.g].n + '（' + ['其实是赝品或不值钱', '普通的旧物', '有点来头', '难得的宝贝'][I.g] + '）。' +
+      '\n写客人讲的来历，2 到 3 句，用客人的口吻，带一点人情味或八卦；' + (good ? '细节要可信、具体，让人觉得是真货。' : '露出一个让细心的人起疑的小破绽，但不要直说是假的。') +
+      '\n格式：{"t":"客人的话","gossip":"客人顺口说的一句夜市八卦"}', 400);
+    if (J && J.t) t = aiTx(J.t) + (J.gossip ? ' ' + aiTx(J.gossip) : '');
+  }
+  if (!t) t = pick(PAWN_STORY[I.cat][good ? 'good' : 'bad']);
+  c.story = { t, good }; c.storyBusy = 0; c.msg = t; sfx('page'); save(); if (TAB === 'pawn') renderPawn();
+}
+
+/* ---------- 3. night side-stories: a companion comes to the office with something on her mind ---------- */
+const NIGHT_FB = [
+  { tt: '偷吃的点心', l: [['p', '总管……厨房的桂花糕，是你吃掉的吗？'], ['a', '我留了一下午的！'], ['s', '算了……反正也不是很想吃。']], c: [{ t: '明天陪你去夜市买新的', r: [['h', '真的？说好了，不许反悔！']] }, { t: '是魔物们干的', r: [['w', '哦——那我去审问它们。你也一起来。']] }] },
+  { tt: '睡不着', l: [['n', '今晚月亮太亮了，我睡不着。'], ['l', '你也还没睡啊……那，陪我坐一会儿？']], c: [{ t: '坐到她身边', r: [['y', '……肩膀借我，就一下。'], ['l', '嗯，这样就能睡着了。']] }, { t: '给她泡一杯热茶', r: [['h', '好香……你连我喜欢的味道都记得。']] }] },
+  { tt: '新衣服', l: [['y', '那个……你觉得这件怎么样？'], ['w', '夜市的裁缝说，很衬我。']], c: [{ t: '很好看，像月光一样', r: [['y', '说、说什么呢……'], ['l', '那我明天也穿。']] }, { t: '换个颜色会更好', r: [['p', '哼，那你下次陪我去挑。']] }] },
+  { tt: '迷路的魔物', l: [['u', '总管！有只小魔物躲在我床底下！'], ['s', '它一直在发抖，好像是走丢了。']], c: [{ t: '一起把它送回去', r: [['h', '它在蹭你的手呢，好像很喜欢你。'], ['l', '……我也是。']] }, { t: '先留它过一夜', r: [['w', '那今晚它睡我这边，你睡那边。']] }] },
+  { tt: '星星的名字', l: [['n', '你知道那颗最亮的星叫什么吗？'], ['h', '我小时候以为，它是有人点在天上的灯笼。']], c: [{ t: '那我们一起给它取个名字', r: [['l', '就叫……「夜当」吧。只有我们知道。']] }, { t: '那是魔王城的守夜星', r: [['h', '原来如此，那它一直在看着我们呢。']] }] },
+  { tt: '账本', l: [['a', '这个月的账又对不上了！'], ['s', '是不是我算错了……总管，帮我看看嘛。']], c: [{ t: '握着她的手一起算', r: [['y', '你、你的手……算了，继续算。'], ['h', '对上了！果然有你就行。']] }, { t: '明天再算，先休息', r: [['l', '……嗯，听你的。']] }] },
+  { tt: '雨夜', l: [['s', '外面下雨了，我的伞被风吹走了。'], ['y', '可以……和你撑同一把吗？']], c: [{ t: '把伞往她那边倾', r: [['u', '你的肩膀都湿了！'], ['l', '……笨蛋。靠近一点就好了啊。']] }, { t: '干脆一起淋雨跑回去', r: [['h', '哈哈，好久没这么疯过了！']] }] },
+  { tt: '练习', l: [['n', '我在练新招式，你来当靶子。'], ['w', '放心，我会手下留情的。大概。']], c: [{ t: '认真陪她练', r: [['h', '不错嘛，总管。下次我请你喝酒。']] }, { t: '假装被打倒', r: [['u', '喂，你没事吧？！'], ['p', '……骗我的？过分！']] }] },
+  { tt: '许愿灯', l: [['h', '灯笼坊多糊了一盏灯，我们去放了吧？'], ['y', '要许愿的哦，不许偷看我的。']], c: [{ t: '许愿她每天开心', r: [['y', '……都说了不许说出来。'], ['l', '不过，谢谢你。']] }, { t: '偷偷看她写了什么', r: [['a', '不许看！'], ['y', '……反正，和你有关就是了。']] }] },
+  { tt: '旧照片', l: [['s', '收拾东西的时候，翻到一张以前的画像。'], ['n', '那时候的我，还没遇见你。']], c: [{ t: '以后我们一起画一张', r: [['h', '好啊，要画在城堡最高的地方。']] }, { t: '那时候的你也很好看', r: [['y', '现在呢？现在就不好看了？'], ['w', '开玩笑的。']] }] }
+];
+function nightDue() { if (!S || Object.keys(S.heroes).length < 2) return false; if (!S.night) S.night = now() + 8 * 60e3; return now() >= S.night; }
+function nightPick() { const ids = Object.keys(S.heroes).filter(id => HEROES[id] && id !== 'zongguan'); return pick(ids); }
+async function nightTalk() {
+  const id = S.nightWho && S.heroes[S.nightWho] ? S.nightWho : nightPick(); if (!id) return;
+  S.night = now() + rnd(14, 24) * 60e3; S.nightWho = null;
+  vnOpen(); vnBg('night'); vnWait(id);
+  let tt, L, C, mem;
+  const J = aiReady() ? await aiCall('写一个小支线：深夜，' + HEROES[id].n + '来总管的书房找他，带着一件小事（自己编，和城堡、当铺、魔物、夜市或她的过去有关）。\n人物：' + heroCard(id) +
+    '\n格式：{"title":"四到六字的标题","lines":[{"ex":"n","t":"她的话"}],"choices":[{"t":"总管的做法","r":[{"ex":"h","t":"她的反应"}]}],"mem":"一句话记下这件事"}\nlines 4 到 6 句；choices 正好 2 个，都温柔但方向不同；每个 r 1 到 2 句。') : null;
+  if (J && Array.isArray(J.choices) && J.choices.length >= 2) { tt = aiTx(J.title).slice(0, 10) || '夜谈'; L = aiLines(J.lines); C = J.choices.slice(0, 2).map(c => ({ t: aiTx(c.t).slice(0, 30), r: aiLines(c.r) })); mem = J.mem; }
+  else { const F = pick(NIGHT_FB); tt = F.tt; L = F.l; C = F.c; mem = F.tt; }
+  for (const [ex, t] of L) await vnShow(id, ex, t);
+  const o = await vnChoice(C.map(c => ({ t: c.t }))), O = C.find(c => c.t === o.t) || C[0];
+  for (const [ex, t] of O.r) await vnShow(id, ex, t);
+  vnClose(); aiMem(id, mem);
+  const gift = Math.max(50, Math.round(prodRate().soul * 120)); addRes('soul', gift);
+  S.nightLog = (S.nightLog || []).concat({ id, tt, L, ch: O.t, r: O.r }).slice(-12);
+  toast('🌙 ' + HEROES[id].n + '：「' + tt + '」 · 她塞给你 🔥' + fmt(gift)); save(); render();
+}
+function nightLogSheet() {
+  const L = (S.nightLog || []).slice().reverse();
+  sheet(H('夜谈记录', '🌙') + (L.length ? '<div class="opts">' + L.map((e, i) => '<button class="li" data-nl="' + i + '"><img src="' + face(e.id, 'n') + '" style="width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 8%"><div class="grow"><b>' + esc(e.tt) + '</b><div class="small dim">' + HEROES[e.id].n + ' · 你选了：' + esc(e.ch) + '</div></div></button>').join('') + '</div>' : '<p class="dim">还没有夜谈。</p>'));
+  $$('[data-nl]').forEach(b => b.onclick = async () => { const e = L[+b.dataset.nl]; closeSheet(); vnOpen(); vnBg('night'); for (const [ex, t] of e.L) await vnShow(e.id, ex, t); await vnShow(null, null, '（你选了：' + e.ch + '）'); for (const [ex, t] of e.r) await vnShow(e.id, ex, t); vnClose(); });
+}
+
+/* ---------- settings ---------- */
+function aiSheet() {
+  const art = !!window.__ARTIFACT__;
+  sheet(H('AI 对话', '✨') + '<div class="small dim" style="margin-bottom:8px">打开后，伙伴闲聊、当铺客人讲的来历、深夜的小支线都由 AI 现编，会记得你们最近聊过的事；主线剧情不变。关掉或连不上时，用写好的对话。</div><div class="opts">' +
+    '<div class="li"><div class="grow"><b>使用 AI</b><div class="small dim">' + (art ? '这个版本直接使用 Claude，第一次会请你同意。' : '需要你自己的 Anthropic API 密钥，按调用次数计费（Haiku 很便宜）。') + '</div></div><button class="btn sm ' + (AIC.on ? 'ok' : '') + '" id="aiOn">' + (AIC.on ? '开' : '关') + '</button></div>' +
+    (art ? '' : '<div class="li" style="flex-wrap:wrap"><div class="grow"><b>API 密钥</b><div class="small dim">只存在这台设备的浏览器里，不进存档、不进云同步。</div></div><input id="aiKey" type="password" autocomplete="off" placeholder="sk-ant-…" value="' + esc(AIC.key) + '" style="width:100%;margin-top:6px"></div>' +
+      '<div class="li" style="flex-wrap:wrap"><div class="grow"><b>模型</b></div><input id="aiModel" value="' + esc(AIC.model) + '" style="width:100%;margin-top:6px"></div>') +
+    '<div class="row" style="gap:8px;margin-top:8px"><button class="btn pri grow" id="aiTest">保存并测试</button></div><div id="aiRes" class="small dim" style="margin-top:6px"></div></div>');
+  $('#aiOn').onclick = () => { AIC.on = AIC.on ? 0 : 1; aiSave(); aiSheet(); };
+  $('#aiTest').onclick = async () => {
+    if (!art) { AIC.key = $('#aiKey').value.trim(); AIC.model = $('#aiModel').value.trim() || 'claude-haiku-5-5'; } AIC.on = 1; aiSave(); aiFailT = 0;
+    $('#aiRes').textContent = '连接中……';
+    const J = await aiCall('用霜璃（傲娇的冰雪妖狐）的口吻对总管说一句晚安。格式：{"t":"她的话"}', 120);
+    $('#aiRes').textContent = J && J.t ? '✓ 连上了。霜璃：「' + aiTx(J.t) + '」' : '✗ 没连上，检查密钥和模型名。';
+  };
+}
 
 /* ===================== start screen (shared TitleKit) + boot ===================== */
 const tkFree = () => { for (let n = 1; n <= SLOTS; n++) if (!slotInfo(n)) return n; return 0; };

@@ -82,14 +82,15 @@ document.addEventListener('click', e => {
 });
 WIDE.addEventListener && WIDE.addEventListener('change', () => { hudSig = ''; hudUpdate(true); });
 function canUpgradeAny() { return FLOORS.some(f => S.ch >= f.ch && S.fl[f.id].lv < floorMaxLv() && S.res.soul >= upCost(f.id) && (f.id !== 'qindian' || S.story.flags.qindian)); }
-function alertSig() { return [!!S.raid.pending, S.patrol && now() >= S.patrol.end, S.dungeon.filter(d => now() >= d.next).length].join(); }
+function alertSig() { return [!!S.raid.pending, S.patrol && now() >= S.patrol.end, S.dungeon.filter(d => now() >= d.next).length, nightDue() && S.nightWho].join(); }
 function renderAlerts() {
   const a = [];
   if (S.raid.pending) a.push('<button class="al raid" data-a="raid">⚔ 勇者小队在城门外！产出 -25%</button>');
   if (S.patrol && now() >= S.patrol.end) a.push('<button class="al ok" data-a="patrol">🎁 巡猎回来了，点击领取</button>');
+  if (nightDue()) { if (!S.nightWho || !S.heroes[S.nightWho]) S.nightWho = nightPick(); if (S.nightWho) a.push('<button class="al night" data-a="night">🌙 ' + HEROES[S.nightWho].n + '想找你说件事</button>'); }
   const dn = S.dungeon.filter(d => now() >= d.next).length; if (dn) a.push('<button class="al info" data-a="dungeon">⛓ 可以去地牢劝降了</button>');
   $('#alerts').innerHTML = a.join('');
-  $$('#alerts .al').forEach(b => b.onclick = () => { sfx('tap'); const k = b.dataset.a; if (k === 'raid') raidSheet(); else if (k === 'patrol') patrolCollect(); else go('heroes'); });
+  $$('#alerts .al').forEach(b => b.onclick = () => { sfx('tap'); const k = b.dataset.a; if (k === 'raid') raidSheet(); else if (k === 'night') nightTalk(); else if (k === 'patrol') patrolCollect(); else go('heroes'); });
 }
 function resSheet() {
   const r = prodRate();
@@ -106,6 +107,8 @@ function resSheet() {
 function openMenu() {
   sheet(H('菜单', '☰') + '<div class="opts">' +
     '<button class="li" id="mStory"><span style="font-size:24px">📜</span><div class="grow"><b>回忆录</b><div class="small dim">重读看过的剧情</div></div></button>' +
+    '<button class="li" id="mNight"><span style="font-size:24px">🌙</span><div class="grow"><b>夜谈记录</b><div class="small dim">伙伴深夜来找你说过的事</div></div></button>' +
+    '<button class="li" id="mAI"><span style="font-size:24px">✨</span><div class="grow"><b>AI 对话</b><div class="small dim">' + (aiReady() ? '已开启：闲聊、客人来历、夜谈由 AI 现编' : '未开启：用写好的对话') + '</div></div></button>' +
     '<button class="li" id="mLog"><span style="font-size:24px">🕯</span><div class="grow"><b>最近动态</b><div class="small dim">刚才发生的事：客人、战斗、收获</div></div></button>' +
     '<button class="li" id="mServ"><span style="font-size:24px">🧹</span><div class="grow"><b>仆从</b><div class="small dim">雇佣并安排到各层</div></div></button>' +
     '<button class="li" id="mCloud"><span style="font-size:24px">☁️</span><div class="grow"><b>云存档</b><div class="small dim">' + esc(cloudStatus()) + '</div></div></button>' +
@@ -114,6 +117,8 @@ function openMenu() {
     (HUB ? '<button class="li" id="mHub"><span style="font-size:24px">🎮</span><div class="grow"><b>' + (EMBED ? '回到百戏茶馆' : '返回游戏厅') + '</b><div class="small dim">先存档再离开</div></div></button>' : '') +
     '</div><p class="small dim" style="text-align:center">' + (S ? '存档位 ' + SLOT + ' · 第 ' + S.ch + ' 章 · 上次保存 ' + new Date(S.t).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) : '') + '</p>');
   $('#mStory').onclick = () => memoirSheet();
+  $('#mNight').onclick = () => nightLogSheet();
+  $('#mAI').onclick = () => aiSheet();
   $('#mServ').onclick = () => servantSheet();
   $('#mLog').onclick = () => logSheet();
   $('#mSet').onclick = () => settingsSheet();

@@ -148,7 +148,9 @@ async function heroChat(id) {
   let gain = 1;
   const used = h.qUsed || [];
   const topics = T ? T.q.map((q, i) => i).filter(i => !used.includes(i)) : [];
-  if (T && topics.length && (h.chats % 2 === 0 || before >= 2)) {
+  const aiB = aiReady() && !(T && topics.length && h.chats % 3 === 0) ? await aiChat(id) : null;
+  if (aiB !== null) { gain = aiB; if (before >= 1) await touchChoice(id, before); }
+  else if (T && topics.length && (h.chats % 2 === 0 || before >= 2)) {
     const i = pick(topics), Q = T.q[i];
     vnOpen(); vnBg(pick(['hall', 'night', 'pawn']));
     await vnShow(id, Q.a[0], Q.a[1]);

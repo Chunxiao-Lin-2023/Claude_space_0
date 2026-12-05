@@ -79,3 +79,22 @@ Portrait-first (iPhone) idle / raising / life / battle game. Merges the 魔王�
   Reactions come from 6 archetypes (`ARCH`, `TOUCH_R` in 52_talk.js). No bond change — balance stays: +1 max per chat, 25 min cooldown.
 - Desktop hover on a hero card swaps to a bond-dependent look (h/u → h/w/y → w/l/p/y).
 - Content line unchanged: swimsuit-level max, chest covered, adults only; cute-coded heroines get innocent reactions.
+
+## Round 9 — desktop font, AI dialogue, pawn income
+- Desktop base font 17px (18px ≥1500; settings 大/特大 = 18.5/20 and 19.5/21). No label smaller than ~.8em on desktop.
+- "Full" state must fit too: `ytest/fullfit.js` (ch6, all floors Lv35 with 12 servants, 22 heroines ♥9, 40 pets, huge numbers). Servant slots collapse into one counter button when a floor has >4 slots; `fitTight()` (70_polish.js) adds `#main.tight` / `.tight2` on desktop when a tab still overflows; side chat list shows 6 faces + "+N".
+- Battle must fit at 1280x720 … 1920x1080 and on phones (`ytest/btfit.js`).
+- AI (53_ai.js): artifact build uses the `sample` capability (declared on the artifact); web build uses the player's own Anthropic key (localStorage `yedang.ai`, never in saves/cloud), default model `claude-haiku-5-5`, header `anthropic-dangerous-direct-browser-access`.
+  AI writes: companion chats (3–5 lines + 3 choices, best answers b=1, gain ≤ +1 as before), pawn item stories (「💬 问来历」, free, once; story is a hint: true-feeling when the hidden clue roll is good), night side-stories (alert every 14–24 min, reward = 120 s of soul output). Main story stays hand-written. Every AI path has a hand-written fallback (PAWN_STORY, NIGHT_FB). Heroines remember the last 6 AI/side-story summaries (`h.mem`).
+  System prompt keeps the content line: adults only, flirting ok, no sex/nudity/body description; cute-coded heroines (雪团 栗子 角铃 兔铃 樱葵) stay innocent.
+- Pawn income: item value ≥ soul/s × `BAL.pawnSoulSec` (90) × rnd(0.8–1.3); `custEvery` 210 → 150 s.
+- Tests: `ytest/ai.js` mocks api.anthropic.com (chat, pawn story, night talk) and checks the fallbacks with AI off.
+
+## Round 10 — battle depth (20 items)
+Leader skill by the first heroine's role (`ROLE_G`, `LEADER`); element resonance (2 same +8% atk, 3 same +15% atk/+10% hp, 3 kinds +10% spd, light+dark +8% crit);
+奥义 gauge (deal +5/crit +4/advantage +4, take +3, break +15, ally down +10) — heroines with ♥3 use `ULT[group]`, ♥6 ×1.2, ♥9 also heals 15%; cut-in with portrait;
+同属性魔物协力追击 (45%); 破绽 bar (advantage +22, else +8, skill +8, crit +6; 60 / boss 100) → stun (boss 50%) + 2 turns +30% damage, interrupts charging;
+boss phase at 50% (+25% atk, cleanse); elite foes from stage 3 (15%, ×1.3 hp + affix, +50% soul, +1 gem, capture quality ≥ A);
+16 species traits (`TRAITS`, evo 2 「觉醒」 ×1.5); pet quality C/B/A/S ×0.94/1/1.08/1.15 (old pets = B); evolution skill +12%/stage;
+turn-order strip, intent damage (~N), attack preview, perfect guard vs boss release (counter 60% + gauge 20), in-battle 1×/2×/3×, barks, MVP (+20% exp) and damage list,
+stage stars (win / nobody down / ≤5 rounds, boss ≤7) with +2 gems on first 3★, sweep 3★ stages (×0.6 soul/exp, no capture), 一键编队 (power + element vs region foes + keeps a healer/shield).

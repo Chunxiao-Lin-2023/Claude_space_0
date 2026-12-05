@@ -21,15 +21,19 @@ function renderExpe() {
 function expeLive() { const e = $('#ptTime'); if (e && S.patrol) e.textContent = now() >= S.patrol.end ? '回来了！' : fmtDur((S.patrol.end - now()) / 1000) + '后回来'; }
 function stageFoes(r, s) {
   const lv = r.lv + s - 1, n = s <= 2 ? 2 : 3;
-  return Array.from({ length: n }, () => mkFoe(pick(r.foes), lv + ri(0, 1)));
+  return Array.from({ length: n }, () => { const u = mkFoe(pick(r.foes), lv + ri(0, 1)); return s >= 3 && Math.random() < 0.15 ? makeElite(u) : u; });
 }
 function regionSheet(rid) {
   const r = RG[rid], c = regClear(rid);
   sheet(H(r.n, '🗺') + '<p class="small dim">' + r.desc + '</p><div class="stages">' + Array.from({ length: r.stages }, (_, i) => {
     const s = i + 1, boss = s === r.stages, clr = s <= c, open = s <= c + 1;
-    return '<button class="stg ' + (clr ? 'clr ' : '') + (boss ? 'boss ' : '') + (open ? '' : 'lock') + '" data-s="' + s + '">' + (boss ? '👑' : s) + '<small>' + (clr ? '✓' : 'Lv' + (r.lv + s - 1)) + '</small></button>';
-  }).join('') + '</div><p class="small dim">每关 2–3 只野生魔物。打到半血以下，用「🪔 收服」把它带回城。通关过的关卡可以反复打，刷经验和魔物。最后一关是首领。</p>');
-  $$('.stg').forEach(b => b.onclick = () => { const s = +b.dataset.s; if (s > c + 1) return toast('先打通前一关'); closeSheet(); fightStage(rid, s); });
+    const st = (S.star || {})[rid + '_' + s] || 0;
+    return '<button class="stg ' + (clr ? 'clr ' : '') + (boss ? 'boss ' : '') + (open ? '' : 'lock') + '" data-s="' + s + '">' + (boss ? '👑' : s) + '<small>' + (clr ? (st ? '<span class="gold">' + '★'.repeat(st) + '</span>' + '☆'.repeat(3 - st) : '✓') : 'Lv' + (r.lv + s - 1)) + '</small></button>';
+  }).join('') + '</div><div class="row" style="margin:8px 0"><button class="btn sm grow" id="rgRec">⚡ 按本地区敌人推荐编队</button></div>' + partyHtml() + '<p class="small dim">三星（胜利、无人倒下、5 回合内；首领 7 回合）的关卡可以扫荡。第 3 关起偶尔出现精英魔物：更强，奖励更多，收服后资质更高。每关 2–3 只野生魔物。打到半血以下，用「🪔 收服」把它带回城。通关过的关卡可以反复打，刷经验和魔物。最后一关是首领。</p>');
+  bindParty(); $('#rgRec').onclick = () => { recommendParty([...new Set(r.foes.map(f => SPECIES[f].e))]); regionSheet(rid); };
+  $$('.stg').forEach(b => b.onclick = () => { const s = +b.dataset.s; if (s > c + 1) return toast('先打通前一关');
+    if (((S.star || {})[rid + '_' + s] || 0) >= 3 && s !== r.stages) return sweepSheet(rid, s);
+    closeSheet(); fightStage(rid, s); });
 }
 async function fightStage(rid, s) {
   const r = RG[rid], boss = s === r.stages;
@@ -37,12 +41,34 @@ async function fightStage(rid, s) {
     const B0 = r.boss; if (B0.line) await playLines([[B0.foes[1][0].startsWith('hero:') ? B0.foes[1][0].slice(5) : B0.foes[1][0].slice(5), 'a', B0.line]], B0.boss);
     const foes = B0.foes.map(([d, extra]) => mkFoe(d, r.lv + s - 1 + extra, B0.boss));
     const res = await startBattle({ title: r.n + ' · 首领', foes, bg: r.bg, capture: true, gem: 5, soulMul: 2 });
+    recStars(rid, s, res);
     if (res.win) { const first = regClear(rid) < s; S.reg[rid] = Math.max(regClear(rid), s); if (first) await bossWon(rid); }
   } else {
     const res = await startBattle({ title: r.n + ' · 第 ' + s + ' 关', foes: stageFoes(r, s), bg: r.bg, capture: true });
+    recStars(rid, s, res);
     if (res.win && regClear(rid) < s) { S.reg[rid] = s; S.res.lantern++; toast('首次通关：🪔 +1'); }
   }
   save(); storyCheck(); render();
+}
+function recStars(rid, s, res) {
+  if (!res.win) return; S.star = S.star || {}; const k = rid + '_' + s, old = S.star[k] || 0;
+  if (res.stars > old) { S.star[k] = res.stars; if (res.stars >= 3) { addRes('gem', 2); setTimeout(() => toast('⭐ 首次三星：💎 +2' + (s !== RG[rid].stages ? '，这一关可以扫荡了' : '')), 600); } }
+}
+/* sweep: a 3-star stage pays like a win (×0.6 soul/exp), no captures, no battle */
+function sweepSheet(rid, s) {
+  const r = RG[rid];
+  sheet(H(r.n + ' · 第 ' + s + ' 关', '⭐') + '<p class="small dim">这一关已经三星。可以直接扫荡：拿六成的魂火和经验，不能收服魔物。</p><div class="opts">' +
+    '<button class="btn pri w" data-sw="1">扫荡 1 次</button><button class="btn w" data-sw="5">扫荡 5 次</button><button class="btn w" id="swFight">还是亲自打（可以收服）</button></div>');
+  $('#swFight').onclick = () => { closeSheet(); fightStage(rid, s); };
+  $$('[data-sw]').forEach(b => b.onclick = () => {
+    const n = +b.dataset.sw, lv = r.lv + s - 1, cnt = s <= 2 ? 2 : 3, lvSum = (lv + 0.5) * cnt;
+    let soul = 0, xp = 0, gem = 0;
+    for (let i = 0; i < n; i++) { soul += Math.round(lvSum * 9 * (1 + 0.6 * (S.ch - 1)) * 0.6); xp += Math.round(lvSum * 7 * 0.6); if (Math.random() < 0.25) gem++; }
+    addRes('soul', soul); addRes('gem', gem); const ups = [];
+    for (const m of S.party) { const o = m.k === 'h' ? S.heroes[m.id] : S.pets.find(p => p.uid === m.id); if (o && giveXp(o, xp)) ups.push(m.k === 'h' ? HEROES[m.id].n : petName(o)); }
+    S.stats.battles += n; S.stats.wins += n; sfx('coin'); save();
+    toast('⭐ 扫荡 ' + n + ' 次：🔥 +' + fmt(soul) + (gem ? ' · 💎 +' + gem : '') + ' · 经验 +' + xp + (ups.length ? ' · ⬆ ' + ups.join('、') : '')); storyCheck(); render();
+  });
 }
 async function bossWon(rid) {
   const hid = RG[rid].boss.id;

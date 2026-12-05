@@ -36,7 +36,7 @@ const fs = require('fs'); const dir = __dirname + '/shots'; fs.mkdirSync(dir, { 
   await pg.waitForTimeout(300);
   /* manual battle + capture attempt */
   await pg.evaluate(() => { window.__dbg.api.S.res.lantern = 5; });
-  await pg.click('.region[data-r="forest"]'); await pg.waitForTimeout(300); await pg.click('.stg[data-s="1"]'); await pg.waitForTimeout(600);
+  await pg.click('.region[data-r="forest"]'); await pg.waitForTimeout(300); await pg.click('.stg[data-s="1"]'); await pg.waitForTimeout(400); if (await pg.$('#swFight')) { await pg.click('#swFight'); } await pg.waitForTimeout(600);
   const auto = await pg.$('#bAuto'); if (auto && (await auto.textContent()).includes('手动')) await auto.click();
   for (let i = 0; i < 160 && !(await pg.$('#bOk')); i++) {
     const cap = await pg.$('#bActs [data-a="cap"].ok'); const hit = await pg.$('#bActs [data-a="hit"]');

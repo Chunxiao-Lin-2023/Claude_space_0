@@ -4,14 +4,14 @@ function randomSpecies() {
   const open = REGIONS.filter(r => S.ch >= r.ch).flatMap(r => r.foes);
   return pick(open.length ? open : ['slime', 'mush', 'wisp', 'bat']);
 }
-function addPet(sp, lv = 1) {
+function addPet(sp, lv = 1, q) {
   if (S.pets.length >= BAL.petMax) return null;
-  const p = { uid: S.uid++, sp, lv: Math.max(1, Math.min(lv, lvCap())), xp: 0, evo: 0 }; S.pets.push(p); S.stats.caught++;
+  const p = { uid: S.uid++, sp, lv: Math.max(1, Math.min(lv, lvCap())), xp: 0, evo: 0, q: q == null ? rollQ() : q }; S.pets.push(p); S.stats.caught++;
   S.story.flags.pets = (S.story.flags.pets || 0) + 1; return p;
 }
 const petName = p => p.nick || SPECIES[p.sp].evo[p.evo];
 function petStats(p) {
-  const Sp = SPECIES[p.sp], m = (1 + 0.1 * (p.lv - 1)) * [1, 1.3, 1.65][p.evo];
+  const Sp = SPECIES[p.sp], m = (1 + 0.1 * (p.lv - 1)) * [1, 1.3, 1.65][p.evo] * QUAL[p.q == null ? 1 : p.q].m;
   return { hp: Math.round(Sp.st[0] * m), atk: Math.round(Sp.st[1] * m), def: Math.round(Sp.st[2] * m), spd: Math.round(Sp.st[3] * (1 + 0.02 * (p.lv - 1))) };
 }
 function canEvolve(p) { return p.evo < 2 && p.lv >= EVO_LV[p.evo]; }
@@ -31,9 +31,10 @@ function partyHtml() {
     if (m.k === 'h') h += '<div class="pslot" data-ph="' + m.id + '"><img src="' + face(m.id, 'n') + '"><div class="nm">' + HEROES[m.id].n + ' Lv' + heroLv(m.id) + '</div></div>';
     else { const p = S.pets.find(x => x.uid === m.id); if (!p) continue; h += '<div class="pslot" data-pp="' + p.uid + '"><img class="pet" src="' + petImg(p.sp, p.evo) + '"><div class="nm">' + petName(p) + ' Lv' + p.lv + '</div></div>'; }
   }
-  return h + '</div>';
+  return h + '<button class="pslot rec" data-rec="1">⚡<div class="nm">一键编队</div></button></div>' + partyInfoHtml();
 }
-function bindParty() { $$('[data-ph]').forEach(b => b.onclick = () => heroSheet(b.dataset.ph)); $$('[data-pp]').forEach(b => b.onclick = () => petSheet(+b.dataset.pp)); }
+function bindParty() { $$('[data-ph]').forEach(b => b.onclick = () => heroSheet(b.dataset.ph)); $$('[data-pp]').forEach(b => b.onclick = () => petSheet(+b.dataset.pp));
+  $$('[data-rec]').forEach(b => b.onclick = () => { recommendParty(); render(); }); }
 let petSort = 'lv';
 const PET_SORT = { lv: '等级', sp: '种类', pw: '战力', el: '属性' };
 function petPower(p) { const s = petStats(p); return Math.round(s.hp / 4 + s.atk * 2 + s.def * 1.5 + s.spd); }
@@ -46,7 +47,7 @@ function renderPets() {
   let h = '<div class="sec">出战队伍（伙伴和魔物混编，最多 ' + BAL.partyMax + ' 位）</div>' + partyHtml() +
     '<div class="sec">魔物 ' + S.pets.length + ' / ' + BAL.petMax + '<button class="btn sm" id="pSort" style="margin-left:auto">按' + PET_SORT[petSort] + ' ⇅</button></div>';
   if (!S.pets.length) h += '<div class="card small dim" style="text-align:center;padding:24px">还没有魔物。<br>去「出征」把野生魔物打到残血，再丢一个契约灯笼 🪔 就能收服。<br>当铺偶尔也会收到魔物蛋。</div>';
-  else h += '<div class="grid" data-pg="pets">' + L.map(p => '<div class="pcard" data-p="' + p.uid + '">' + (inParty('p', p.uid) ? '<span class="pt">出战</span>' : '') + (p.lock ? '<span class="lk">🔒</span>' : '') + '<img src="' + petImg(p.sp, p.evo) + '"><div class="nm">' + elTag(SPECIES[p.sp].e) + ' ' + petName(p) + '</div><div class="lv">Lv' + p.lv + (canEvolve(p) ? ' <span class="gold">可进化</span>' : '') + '</div></div>').join('') + '</div>';
+  else h += '<div class="grid" data-pg="pets">' + L.map(p => '<div class="pcard" data-p="' + p.uid + '">' + (inParty('p', p.uid) ? '<span class="pt">出战</span>' : '') + (p.lock ? '<span class="lk">🔒</span>' : '') + '<span class="qb" style="color:' + QUAL[p.q == null ? 1 : p.q].c + '">' + QUAL[p.q == null ? 1 : p.q].n + '</span><img src="' + petImg(p.sp, p.evo) + '"><div class="nm">' + elTag(SPECIES[p.sp].e) + ' ' + petName(p) + '</div><div class="lv">Lv' + p.lv + (canEvolve(p) ? ' <span class="gold">可进化</span>' : '') + '</div></div>').join('') + '</div>';
   h += '<div class="sec">图鉴 ' + Object.keys(SPECIES).filter(k => S.story.flags['dex_' + k]).length + ' / ' + Object.keys(SPECIES).length + '</div><div class="grid dex">' +
     Object.keys(SPECIES).map(k => '<div class="pcard" data-dx="' + k + '" style="padding:2px" title="' + SPECIES[k].n + '"><img src="' + petImg(k, 0) + '" style="' + (S.story.flags['dex_' + k] ? '' : 'filter:brightness(0) opacity(.4)') + '"></div>').join('') + '</div>';
   $('#main').innerHTML = h; bindParty();
@@ -64,7 +65,9 @@ function petSheet(uid) {
     '<div class="row"><img src="' + petImg(p.sp, p.evo) + '" style="width:120px;height:120px"><div class="grow small">' +
     '<div>Lv <b>' + p.lv + '</b> / ' + lvCap() + '</div><div class="bar"><i style="width:' + Math.round(p.xp / xpNeed(p.lv) * 100) + '%"></i></div>' +
     '<div style="margin-top:6px">生命 ' + st.hp + ' · 攻击 ' + st.atk + '<br>防御 ' + st.def + ' · 速度 ' + st.spd + '</div><div class="dim" style="margin-top:4px">' + Sp.d + '</div>' + matchupTxt(Sp.e) + '</div></div>' +
-    '<div class="card" style="margin-top:8px"><b>' + K.n + '</b> <span class="small dim">冷却 ' + K.cd + ' 回合</span><div class="small">' + K.d + '</div></div>' +
+    '<div class="card" style="margin-top:8px"><b>' + K.n + '</b> <span class="small dim">冷却 ' + K.cd + ' 回合' + (p.evo ? ' · 进化后技能 +' + p.evo * 12 + '%' : '') + '</span><div class="small">' + K.d + '</div>' +
+    '<div class="small" style="margin-top:6px"><b>特性「' + TRAITS[p.sp].n + '」' + (p.evo >= 2 ? '<span class="gold">·觉醒</span>' : '') + '</b> ' + TRAITS[p.sp].d + (p.evo >= 2 ? '（效果 ×1.5）' : '<span class="dim">（最终形态觉醒，效果 ×1.5）</span>') + '</div>' +
+    '<div class="small" style="margin-top:4px">资质 <b style="color:' + QUAL[p.q == null ? 1 : p.q].c + '">' + QUAL[p.q == null ? 1 : p.q].n + '</b> <span class="dim">全属性 ×' + QUAL[p.q == null ? 1 : p.q].m + ' · 精英魔物收服后资质更高</span></div></div>' +
     '<div class="opts"><button class="btn ' + (ip ? 'red' : 'ok') + '" id="pParty">' + (ip ? '下阵' : '上阵') + '</button>' + ev +
     '<div class="row"><button class="btn sm grow" id="pName">✎ 起名</button><button class="btn sm grow ' + (p.lock ? 'ok' : '') + '" id="pLock">' + (p.lock ? '🔒 已锁定' : '🔓 锁定') + '</button><button class="btn sm red grow" id="pFree">放生<small>得 🔥' + fmt(p.lv * 20 * (p.evo + 1)) + '</small></button></div></div>');
   $('#pParty').onclick = () => { if (partyToggle('p', uid)) { sfx('tap'); save(); petSheet(uid); render(); } };
