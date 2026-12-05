@@ -49,7 +49,7 @@ const V = process.argv.includes('--v'), want = process.argv.slice(2).filter(a =>
         const votes = Object.entries(g.votes).filter(([r]) => r !== role && r !== 'det2').map(([r, v]) => v);
         const aiRight = votes.filter(v => v === K).length;
         return `${diff.padEnd(4)} ${two ? (smart ? '双人·主动' : '双人·各藏一半') : mode === 'det' ? (smart ? '侦探·主动' : '侦探·旁听') : (role === K ? '凶手·消极' : '无辜·' + nm(role))}`.padEnd(22) +
-          ` AI 投中 ${aiRight}/${votes.length}  判决 ${g.verdict ? nm(g.verdict) : '平票'}  嫌疑 ${top.map(r => nm(r)[0] + s[r].toFixed(1)).join(' ')}  推论 ${got.length}/${ded.length}` + (smart && got.length < ded.length ? '  缺：' + ded.filter(f => !g.pub.includes(f)).join(',') : '') + (V && smart ? '\n      搜到：' + (g.own[role] || []).join(',') + '\n      没人搜：' + Object.keys(SC.clues).filter(c => SC.clues[c].r === 2 && !g.taken[c]).join(',') : '');
+          (SC.pair ? (votes.length ? ` ✗双人本 AI 不该投票(${votes.length})` : ' （双人本 AI 不投票）') : ` AI 投中 ${aiRight}/${votes.length}`) + `  判决 ${g.verdict ? nm(g.verdict) : '平票'}  嫌疑 ${top.map(r => nm(r)[0] + s[r].toFixed(1)).join(' ')}  推论 ${got.length}/${ded.length}` + (smart && got.length < ded.length ? '  缺：' + ded.filter(f => !g.pub.includes(f)).join(',') : '') + (V && smart ? '\n      搜到：' + (g.own[role] || []).join(',') + '\n      没人搜：' + Object.keys(SC.clues).filter(c => SC.clues[c].r === 2 && !g.taken[c]).join(',') : '');
       };
       out.push('==== ' + SC.title + '（凶手 ' + nm(K) + '）');
       for (const d of ['easy', 'std', 'hard']) {

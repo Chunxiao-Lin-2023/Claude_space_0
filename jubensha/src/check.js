@@ -6,6 +6,57 @@ const ctx = { SCRIPTS: {}, TEXT, SC_ORDER: [] }; vm.createContext(ctx);
 for (const f of fs.readdirSync(D).filter(f => /^0[5-9]_.*\.js$/.test(f)).sort()) vm.runInContext(fs.readFileSync(path.join(D, f), 'utf8'), ctx, { filename: f });
 for (const f of fs.readdirSync(D).filter(f => /^1\d[a-z]?_.*\.js$/.test(f)).sort()) vm.runInContext(fs.readFileSync(path.join(D, f), 'utf8'), ctx, { filename: f });
 const errs = []; let n = 0;
+/* 警告（不让构建失败）：容易做错、但不一定是错的地方。按剧本分组打印 */
+const warns = {};
+const warn = (sid, m) => (warns[sid] = warns[sid] || []).push(m);
+/* 假的条件参数：has(ids) 由 pubF 决定、brk 由 brkF 决定 */
+const fakeP = (o) => Object.assign({ has: () => true, any: () => true, round: 2, brk: () => false, human: () => false, cut: () => false, who: null, asked: () => 1, last: () => undefined, D: { frame: true, rebut: true }, said: () => false }, o);
+const tryW = (f, P) => { try { return !f || !!f(P); } catch (e) { return false; } };
+function warnScript(sid, sc) {
+  const sus = sc.suspects, K = sc.killer;
+  /* ① 闲话/回避/自我介绍/最终陈述里出现 secrets 词（这些句子不经过 secrets 的公开条件，会提前说漏） */
+  const words = [].concat(...(sc.secrets || []).map(S => S.words || [])).filter(w => w && String(w).length >= 2);
+  const scan = (txt, where) => { const t = String(txt || ''); const w = words.find(x => t.includes(x)); if (w) warn(sid, `${where} 里出现秘密词「${w}」：${t.slice(0, 40)}`); };
+  for (const r of sus) {
+    ((sc.idle || {})[r] || []).forEach(x => scan(x, `idle.${r}`)); ((sc.dodge || {})[r] || []).forEach(x => scan(x, `dodge.${r}`));
+    scan(sc.roles[r].intro, `roles.${r}.intro`); ((sc.intros || {})[r] || []).forEach(e => scan(e.say, `intros.${r}`));
+    ((sc.finals || {})[r] || []).forEach(e => { if (r !== K) scan(e.say, `finals.${r}`); });
+  }
+  /* ② facts.t 格式：HH:MM（两位小时），或“前缀 + HH:MM”（如“次日 01:20”“25日 23:10”） */
+  for (const f in sc.facts) { const t = sc.facts[f].t; if (t == null) continue;
+    if (/^\d:\d\d$/.test(t)) warn(sid, `facts.${f}.t = '${t}'：小时建议补零（'0${t}'），统一写 HH:MM`);
+    else if (!/^(\S{1,4}\s?)?\d\d:\d\d$/.test(t)) warn(sid, `facts.${f}.t = '${t}'：不是 HH:MM 格式`); }
+  /* ③ 只能靠某话题破防才拿得到、但没有任何出示/关联打开那个话题的证词 */
+  const opened = new Set();
+  for (const r in sc.show) for (const id in sc.show[r]) (sc.show[r][id].brk || []).forEach(t => opened.add(r + ':' + t));
+  for (const L of sc.links || []) for (const r in L.brk || {}) L.brk[r].forEach(t => opened.add(r + ':' + t));
+  const otherSrc = new Set();
+  for (const r in sc.show) for (const id in sc.show[r]) (sc.show[r][id].reveal || []).forEach(x => otherSrc.add(x));
+  for (const L of sc.links || []) (L.reveal || []).forEach(x => otherSrc.add(x));
+  for (const it of sc.talk) (it.reveal || []).forEach(x => otherSrc.add(x));
+  for (const r of sus) for (const t in sc.ans[r] || {}) for (const e of sc.ans[r][t]) {
+    if (!(e.reveal || []).length || !e.when) continue;
+    if (tryW(e.when, fakeP({ who: r }))) { (e.reveal || []).forEach(x => otherSrc.add(x)); continue; } /* 不破防也拿得到 */
+    const tops = Object.keys(sc.ans[r]).filter(t2 => tryW(e.when, fakeP({ who: r, brk: (a, b) => a === r && b === t2 })));
+    if (!tops.length) continue;
+    for (const x of e.reveal) if (!otherSrc.has(x) && !tops.some(t2 => opened.has(r + ':' + t2)) && !sus.some(o => (sc.ans[o] && Object.values(sc.ans[o]).some(l => l.some(y => y !== e && (y.reveal || []).includes(x)))))) warn(sid, `证词 ${x} 只能靠 ${r} 在「${tops.join('/')}」破防才拿到，但没有任何 show/links 打开这个话题`);
+  }
+  /* ④ 凶手的谎话说不出口：排在它前面的条目在第一轮（只公开了现场线索和档案）就成立 */
+  const pub1 = new Set(Object.keys(sc.clues).filter(c => sc.clues[c].r === 1 || sc.clues[c].r === 0));
+  const P1 = fakeP({ who: K, round: 1, has: (...ids) => ids.every(i => pub1.has(i)), any: (...ids) => ids.some(i => pub1.has(i)), asked: () => 0, D: { frame: false, rebut: false } });
+  for (const t in sc.ans[K] || {}) { const L = sc.ans[K][t];
+    L.forEach((e, li) => { if (e.kind !== 'lie' || li === 0) return;
+      const pre = L.slice(0, li).find(x => tryW(x.when, P1)); if (!pre) return;
+      const dead = (e.reveal || []).filter(x => sc.contra.some(c => c.who === K && (c.a === x || c.b === x)));
+      warn(sid, `凶手 ans.${K}.${t} 的谎话「${String(e.say).slice(0, 16)}…」第一次被问就说不出口：前面的「${String(pre.say).slice(0, 16)}…」${pre.when ? '的条件第一轮就成立' : '没有条件'}` + (dead.length ? `（${dead.join('、')} 相关的 contra 变成死的）` : '')); }); }
+  /* ⑤ talk 引用了在它的 when 下可能还没公开的线索（出示的线索、台词里提到的线索标题） */
+  const titles = Object.keys(sc.clues).filter(c => String(sc.clues[c].title || '').length >= 4);
+  for (const it of sc.talk) {
+    const without = id => fakeP({ who: [].concat(it.who)[0], has: (...ids) => !ids.includes(id), any: (...ids) => ids.some(i => i !== id) });
+    if (it.show && typeof it.show.id === 'string' && !it.self && tryW(it.when, without(it.show.id))) warn(sid, `talk ${it.id} 出示 ${it.show.id}，但 when 不要求它已公开（AI 不会出示未公开的线索，这句会一直跳过）`);
+    if (typeof it.say === 'string') for (const c of titles) if (it.say.includes(sc.clues[c].title) && sc.clues[c].r !== 1 && tryW(it.when, without(c))) warn(sid, `talk ${it.id} 的台词提到「${sc.clues[c].title}」，但 when 不要求 ${c} 已公开`);
+  }
+}
 for (const sid in ctx.SCRIPTS) {
   const sc = ctx.SCRIPTS[sid], ids = new Set([...Object.keys(sc.clues), ...Object.keys(sc.facts)]), roles = new Set(Object.keys(sc.roles));
   const tops = new Set(sc.topics.map(t => t.id).concat(sc.suspects.map(r => 'about_' + r)));
@@ -50,6 +101,11 @@ for (const sid in ctx.SCRIPTS) {
   for (const t of sc.pressTopics || []) if (!tops.has(t)) errs.push(`${sid}: pressTopics 里 ${t} 话题不存在`);
   for (const A of sc.planAreas || []) { if (A.length < 5 || A[0] >= A[2] || A[1] >= A[3]) errs.push(`${sid}: planAreas 坐标不对 ${JSON.stringify(A)}`); if (A[4]) need(A[4], 'planAreas'); else if (!A[5]) errs.push(`${sid}: planAreas 没线索也没提示`); }
   for (const c in sc.clues) if (sc.clues[c].img && !sc.clues[c].img.match(/^[a-z]+$/)) errs.push(`${sid}: 线索 ${c} 的 img 键名不对`);
+  if (sc.truthGame && !TEXT[sc.truthGame]) errs.push(`${sid}: truthGame 指向的原文 ${sc.truthGame} 不存在`);
+  for (const r in sc.roles) if (sc.roles[r].sex && !['f', 'm'].includes(sc.roles[r].sex)) errs.push(`${sid}: roles.${r}.sex 只能是 'f' 或 'm'`);
+  warnScript(sid, sc);
   console.log(`${sc.title}: ${Object.keys(sc.clues).length} 条线索 · ${Object.keys(sc.facts).length} 条证词/推论 · ${sc.talk.length} 条 AI 发言 · ${n} 处引用已检查`);
 }
+const nw = Object.values(warns).reduce((a, w) => a + w.length, 0);
+if (nw) { console.log(`\n警告 ${nw} 条（不影响构建，剧本作者自查）：`); for (const sid in warns) { console.log(`【${(ctx.SCRIPTS[sid] || {}).title || sid}】`); warns[sid].forEach(m => console.log('警告：' + m)); } }
 if (errs.length) { console.log(errs.join('\n')); process.exit(1); }

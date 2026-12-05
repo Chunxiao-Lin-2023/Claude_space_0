@@ -74,10 +74,18 @@ function drawPlanSpec(c, spec) {
   const spots = Object.values((S() || {}).spots || {});
   for (const [a, b, w, h, t] of spec.rects || []) { x.strokeRect(a * W, b * H, w * W, h * H); if (!t) continue;
     const busy = spots.some(([sx, sy]) => sx > a && sx < a + w && sy > b && sy < b + h);
-    x.font = `${(busy ? 11 : 13) * u}px serif`; x.fillStyle = busy ? 'rgba(232,240,232,.55)' : 'rgba(232,240,232,.85)';
-    x.textBaseline = busy ? 'top' : 'middle'; x.fillText(t, (a + w / 2) * W, busy ? b * H + 5 * u : (b + h / 2) * H); }
+    /* 手机窄屏上 13*u 只有 6–8px：字号至少 10px；框里放不下就换成两行，还放不下就截短加省略号 */
+    const fs = Math.max(10, (busy ? 11 : 13) * u), bw = w * W - 4, cx = (a + w / 2) * W;
+    x.font = `${fs}px serif`; x.fillStyle = busy ? 'rgba(232,240,232,.55)' : 'rgba(232,240,232,.85)';
+    let lines = [t];
+    if (x.measureText(t).width > bw && t.length > 2) {
+      const k = Math.ceil(t.length / 2); lines = [t.slice(0, k), t.slice(k)];
+      if (lines.length * fs * 1.15 > h * H - 4 || lines.some(l => x.measureText(l).width > bw)) { let s1 = t; while (s1.length > 1 && x.measureText(s1 + '…').width > bw) s1 = s1.slice(0, -1); lines = [s1 + (s1.length < t.length ? '…' : '')]; }
+    }
+    const lh = fs * 1.15, y0 = busy ? b * H + 5 * u : (b + h / 2) * H - (lines.length - 1) * lh / 2;
+    x.textBaseline = busy ? 'top' : 'middle'; lines.forEach((l, i) => x.fillText(l, cx, y0 + i * lh)); }
   x.textBaseline = 'middle';
-  for (const [a, b, t, sz] of spec.labels || []) { x.font = `${(sz || 15) * u}px serif`; x.fillStyle = 'rgba(232,240,232,.7)'; x.fillText(t, a * W, b * H); }
+  for (const [a, b, t, sz] of spec.labels || []) { x.font = `${Math.max(10, (sz || 15) * u)}px serif`; x.fillStyle = 'rgba(232,240,232,.7)'; x.fillText(t, a * W, b * H); }
 }
 function drawImg(c) { const f = (S().art || {}).img; if (f) f(c, c.dataset.img); }
 /* 《人吃人》：赵家平面图（粉笔线） */

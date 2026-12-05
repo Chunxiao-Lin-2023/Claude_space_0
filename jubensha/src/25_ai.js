@@ -49,7 +49,9 @@ function transcript(g, upto, n) {
 }
 /* 已公开信息只算到这一句之前：问话的 AI 不能提前知道对方答案里才会公开的事 */
 const pubBefore = (g, upto) => g.pub.filter(id => upto == null || !(g.pubAt && g.pubAt[id] >= upto));
-const pubFacts = (g, upto) => pubBefore(g, upto).map(id => { const sc = SCRIPTS[g.sid]; return sc.clues[id] ? '【线索】' + sc.clues[id].title + '：' + sc.clues[id].text.replace(/\n+/g, ' ').slice(0, 90) : sc.facts[id] ? '【证词/推论】' + sc.facts[id].text : ''; }).filter(Boolean);
+/* 线索全文最多 220 字；只有最近公开的 12 条给这么长，更早的截到 120 字（交给 Claude 的只有最后 24 条，总长有上限）。full：不截（用来核对时间） */
+const pubFacts = (g, upto, full) => { const ids = pubBefore(g, upto), sc = SCRIPTS[g.sid], n = ids.length;
+  return ids.map((id, i) => sc.clues[id] ? '【线索】' + sc.clues[id].title + '：' + (t => full ? t : t.slice(0, i >= n - 12 ? 220 : 120))(sc.clues[id].text.replace(/\n+/g, ' ')) : sc.facts[id] ? '【证词/推论】' + sc.facts[id].text : '').filter(Boolean); };
 const TIME_RE = /([0-9一二三四五六七八九十两]{1,3})\s*点\s*(半|一刻|[0-9一二三四五六七八九十]{1,3}\s*分?)?/g;
 const CN = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
 const cnNum = s => /^\d+$/.test(s) ? +s : s.length === 1 ? CN[s] : s[0] === '十' ? 10 + (CN[s[1]] || 0) : (CN[s[0]] || 0) * 10 + (s[2] ? CN[s[2]] : 0);
@@ -63,7 +65,7 @@ function aiCheck(g, e, text, orig) {
   if (/AI|人工智能|模型|Claude|剧本|玩家|游戏|系统提示/i.test(text)) return '出戏';
   const pub = new Set(pubBefore(g, e.i));
   for (const s of sc.secrets || []) for (const w of s.words) if (text.includes(w) && !orig.includes(w) && !(e.q || '').includes(w) && !s.ok.some(id => pub.has(id))) return '泄露：' + w;
-  const allowed = times(orig + pubFacts(g, e.i).join(' '));
+  const allowed = times(orig + pubFacts(g, e.i, 1).join(' '));
   for (const t of times(text)) if (!allowed.has(t)) return '编造时间：' + t;
   /* 认罪：剧本自己的说法（比如《病毒》是“帖子是我发的”）+ 通用的“人是我杀的”都拦 */
   if (e.who === sc.killer) for (const re of [sc.confess, CONFESS0]) if (re && re.test(text) && !re.test(orig)) return '认罪';
@@ -71,10 +73,17 @@ function aiCheck(g, e, text, orig) {
   if (e.free) { const mine = stmtsOf(g, e.who).filter(id => pub.has(id)).map(id => SCRIPTS[g.sid].facts[id].text).join(' ');
     for (const t of times(text)) if (!times(mine).has(t)) return '编造时间';
     /* 剧本外问题：不许借机讲别人（Claude 曾编出“小妹今早给老爷熬粥”这种事）。问题里提到的人可以 */
-    for (const r of sc.suspects.concat([sc.victimId])) { const R2 = sc.roles[r] || {}, ws = [R2.name, ...(R2.alias || [])].concat(r === sc.victimId ? [sc.victim, ...(sc.victimAlias || [])] : []).filter(w => w && w.length > 1); if (r !== e.who && ws.some(w => text.includes(w) && !(e.q || '').includes(w) && !mine.includes(w))) return '自由回答提到了别人'; } { const m = text.match(/我(可|也|从来|根本|压根|又|都)?(没|没有|不|从没|从来没)(有|去|见|看|拿|碰|杀|动|进|出|在)(?!.{0,2}(心虚|害怕|紧张|慌|躲|骗|说谎|撒谎|装|胡说|乱说|别的意思))|我(有|见过|看到|去过|拿过)/); if (m && !(e.who === sc.killer && !/^我(有|见过|看到|去过|拿过)/.test(m[0])) && !mine.replace(/^[^：]+：/, '').includes(m[0].replace(/^我(可|也|从来|根本|压根|又|都)?/, ''))) return '自由回答里不许承认或否认事实'; } }
+    for (const r of sc.suspects.concat([sc.victimId])) { const R2 = sc.roles[r] || {}, ws = [R2.name, ...(R2.alias || [])].concat(r === sc.victimId ? [sc.victim, ...(sc.victimAlias || [])] : []).filter(w => w && w.length > 1); if (r !== e.who && ws.some(w => text.includes(w) && !(e.q || '').includes(w) && !mine.includes(w))) return '自由回答提到了别人'; } { const m = text.match(FREE_FACT); if (m && !(e.who === sc.killer && !FREE_ADMIT.test(m[0])) && !mine.replace(/^[^：]+：/, '').includes(m[0].replace(FREE_HEAD, ''))) return '自由回答里不许承认或否认事实'; } }
   return null;
 }
-const CONFESS0 = /(是我|我)(杀|害死|毒死|下的手|下的毒|干的|捅|勒死|刺死|捂死)|人是我/;
+/* 自称：古风/江湖/方言角色不一定说“我”（“人是老夫杀的”也得拦） */
+const SELF = '(?:我|老夫|在下|妾身|本座|本官|老子|俺|咱|奴家|小女子|本小姐|朕|本王|洒家|老身|鄙人|小的|人家)';
+/* 认罪：“人不是我杀的”“没是我…”这类否认不算（否定后顾） */
+const CONFESS0 = new RegExp('(?<![不没]是?)(?:是' + SELF + '|' + SELF + ')(?:亲手)?(?:杀|害死|毒死|下的手|下的毒|干的|捅|勒死|刺死|捂死)|(?<![不没])人是' + SELF + '(?!没|不)');
+/* 自由回答里承认/否认事实：“我没去过”“老夫见过” */
+const FREE_HEAD = new RegExp('^' + SELF + '(可|也|从来|根本|压根|又|都)?');
+const FREE_ADMIT = new RegExp('^' + SELF + '(有|见过|看到|去过|拿过)');
+const FREE_FACT = new RegExp(SELF + '(可|也|从来|根本|压根|又|都)?(没|没有|不|从没|从来没)(有|去|见|看|拿|碰|杀|动|进|出|在)(?!.{0,2}(心虚|害怕|紧张|慌|躲|骗|说谎|撒谎|装|胡说|乱说|别的意思))|' + SELF + '(有|见过|看到|去过|拿过)');
 async function voiceOne(g, e) {
   const sc = SCRIPTS[g.sid], R = sc.roles[e.who], orig = e.text;
   const smart = e.broke || e.k === 'final' || e.k === 'contra';
