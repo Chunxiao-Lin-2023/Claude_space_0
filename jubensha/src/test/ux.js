@@ -8,7 +8,7 @@ const ok = (k, v, good) => { R[k] = v; if (!good) fail.push(k); };
   for (const [vp, tag] of [[{ width: 1280, height: 800 }, 'pc'], [{ width: 390, height: 844 }, 'phone']]) {
     const p = await (await b.newContext({ viewport: vp, hasTouch: tag === 'phone', isMobile: tag === 'phone' })).newPage(); const errs = [];
     p.on('pageerror', e => errs.push(e.message));
-    await p.goto('http://localhost:8781/test.html'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('jbs-tut', '3'); }); await p.reload();
+    await p.goto((process.env.JBS_BASE || 'http://localhost:8781') + '/test.html'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('jbs-tut', '3'); }); await p.reload();
     await p.evaluate(() => { __dbg.U.setup = { sid: 'renchiren', mode: 'det', role: null, diff: 'std' }; UI.start(); TK.hide(); OPT.typing = false; });
     const to = async ph => { for (let k = 0; k < 10 && await p.evaluate(() => __dbg.G.phase) !== ph; k++) await p.evaluate(() => { const g = __dbg.G; if (g.phase === 'intro' && !g.introStyle.det) __dbg.act({ t: 'intro', i: 0 }); if (g.phase === 'r1') ['c_body', 'c_cup', 'c_candle', 'c_bullets', 'c_msg', 'c_room', 'c_map'].forEach(c => __dbg.act({ t: 'look', id: c })); __dbg.act({ t: 'ready' }); }); await p.evaluate(() => UI.close()); await p.waitForTimeout(250); };
     const mark = () => p.evaluate(() => { window.__m = document.querySelector('.mask'); });

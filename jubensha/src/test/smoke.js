@@ -5,7 +5,7 @@ const args = process.argv.slice(2), phone = args.includes('--phone'), want = arg
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 800 } });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8781/test.html'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('jbs-tut', '3'); }); await p.reload();
+  await p.goto((process.env.JBS_BASE || 'http://localhost:8781') + '/test.html'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('jbs-tut', '3'); }); await p.reload();
   const sids = want.length ? want : await p.evaluate(() => SC_ORDER.slice());
   const bad = [], lines = [];
   const scan = async tag => { const t = await p.evaluate(() => document.body.innerText); const m = t.match(/.{0,16}(undefined|NaN|\{name\}|\[object|(?<![a-zA-Z])null(?![a-zA-Z])).{0,16}/g); if (m) bad.push(tag + ': ' + m.slice(0, 2).join(' ‖ ')); };
@@ -18,6 +18,13 @@ const args = process.argv.slice(2), phone = args.includes('--phone'), want = arg
       for (let k = 0; k < 16; k++) {
         const ph = await p.evaluate(() => __dbg.G.phase); await p.evaluate(() => UI.close()); await scan(tag + '@' + ph);
         if (ph === 'd1' || ph === 'd2') for (const m of ['clues', 'tl', 'link', 'book', 'notes']) { await p.evaluate(m => { UI.close(); UI.modal(m); }, m); await scan(tag + '@' + ph + ':' + m); await p.evaluate(() => UI.close()); }
+        /* 非命案本（noMurder）：界面自己的文案（结局卡、时间线板、玩法说明）不许出现“凶手/真凶” */
+        if (await p.evaluate(sid => !!SCRIPTS[sid].noMurder, sid)) {
+          const t = await p.evaluate(ph => { const parts = []; if (ph === 'reveal') parts.push((document.querySelector('.main .card') || {}).innerText || '');
+            if (ph === 'd1' || ph === 'd2') for (const m of ['tl', 'rules']) { UI.close(); UI.modal(m); parts.push((document.querySelector('.db') || document.body).innerText); UI.close(); }
+            return parts.join('\n'); }, ph);
+          const m = t.match(/.{0,12}(凶手|真凶|真　凶).{0,12}/); if (m) bad.push(tag + '@' + ph + ': 非命案本出现“' + m[1] + '”：' + m[0]);
+        }
         if (ph === 'reveal') break;
         await p.evaluate(() => { const g = __dbg.G, r = g.seats[0], sc = SCRIPTS[g.sid];
           if (g.phase === 'intro' && !g.introStyle[r]) __dbg.act({ t: 'intro', i: 1 });

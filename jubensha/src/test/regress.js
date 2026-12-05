@@ -1,7 +1,7 @@
 const { chromium } = require('playwright'); const OUT = process.argv[2] || '/tmp/jx'; require('fs').mkdirSync(OUT, { recursive: true });
 (async () => {
   const b = await chromium.launch({ args: ['--disable-gpu'] }); const errs = []; const R = {};
-  const mk = async (vp, touch) => { const ctx = await b.newContext({ viewport: vp, hasTouch: !!touch, isMobile: !!touch }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto('http://localhost:8781/test.html'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.evaluate(() => { window.adv = () => { const g = __dbg.G, r = g.seats[0]; if (g.phase === 'intro' && !g.introStyle[r]) __dbg.act({ t: 'intro', i: 0 }); if (g.phase === 'final' && r !== 'det' && !g.finalSaid[r]) __dbg.act({ t: 'say', topic: 'final', i: 0 }); __dbg.act({ t: 'ready' }); }; }); return p; };
+  const mk = async (vp, touch) => { const ctx = await b.newContext({ viewport: vp, hasTouch: !!touch, isMobile: !!touch }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto((process.env.JBS_BASE || 'http://localhost:8781') + '/test.html'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.evaluate(() => { window.adv = () => { const g = __dbg.G, r = g.seats[0]; if (g.phase === 'intro' && !g.introStyle[r]) __dbg.act({ t: 'intro', i: 0 }); if (g.phase === 'final' && r !== 'det' && !g.finalSaid[r]) __dbg.act({ t: 'say', topic: 'final', i: 0 }); __dbg.act({ t: 'ready' }); }; }); return p; };
   const shot = (p, n) => p.screenshot({ path: `${OUT}/${n}.png` });
   const closeAll = p => p.evaluate(() => { document.querySelectorAll('.mask').forEach(m => m.remove()); __dbg.U.modalOpen = null; });
   /* A：第二局里 AI 问你时，弹窗还会自动弹出吗 */

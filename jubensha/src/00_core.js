@@ -29,7 +29,11 @@ const DEFAULT_SID = 'renchiren';
 const SC_ORDER = ['renchiren'];
 /* 死者在证词/时间线里的 id：sc.victimId（默认 zhao） */
 const isVictim = (sc, r) => r === (sc.victimId || 'zhao');
-const roleName = r => { const sc = G ? S() : SCRIPTS[DEFAULT_SID]; return isVictim(sc, r) ? sc.victim : r === 'deduce' ? '推论' : (sc.roles[r] || {}).name || r; };
+/* roleName(r, x)：x 可以是状态 g（按 g.sid 取剧本）或剧本 sc；不传时才用全局 G（以前一律看全局 G，模拟/调试时会拿别的剧本的名字拼句） */
+const scOf = x => x ? (x.sid ? SCRIPTS[x.sid] : x) : G ? S() : SCRIPTS[DEFAULT_SID];
+const roleName = (r, x) => { const sc = scOf(x); return isVictim(sc, r) ? sc.victim : r === 'deduce' ? '推论' : (sc.roles[r] || {}).name || r; };
+/* 代词：roles.<r>.sex === 'f' 用“她”，缺省“他” */
+function pron(r, sc) { return ((scOf(sc).roles || {})[r] || {}).sex === 'f' ? '她' : '他'; }
 const PHASES = [
   { id: 'read', name: '读本' },
   { id: 'intro', name: '自我介绍' },

@@ -49,7 +49,9 @@ function transcript(g, upto, n) {
 }
 /* 已公开信息只算到这一句之前：问话的 AI 不能提前知道对方答案里才会公开的事 */
 const pubBefore = (g, upto) => g.pub.filter(id => upto == null || !(g.pubAt && g.pubAt[id] >= upto));
-const pubFacts = (g, upto) => pubBefore(g, upto).map(id => { const sc = SCRIPTS[g.sid]; return sc.clues[id] ? '【线索】' + sc.clues[id].title + '：' + sc.clues[id].text.replace(/\n+/g, ' ').slice(0, 90) : sc.facts[id] ? '【证词/推论】' + sc.facts[id].text : ''; }).filter(Boolean);
+/* 线索全文最多 220 字；只有最近公开的 12 条给这么长，更早的截到 120 字（交给 Claude 的只有最后 24 条，总长有上限）。full：不截（用来核对时间） */
+const pubFacts = (g, upto, full) => { const ids = pubBefore(g, upto), sc = SCRIPTS[g.sid], n = ids.length;
+  return ids.map((id, i) => sc.clues[id] ? '【线索】' + sc.clues[id].title + '：' + (t => full ? t : t.slice(0, i >= n - 12 ? 220 : 120))(sc.clues[id].text.replace(/\n+/g, ' ')) : sc.facts[id] ? '【证词/推论】' + sc.facts[id].text : '').filter(Boolean); };
 const TIME_RE = /([0-9一二三四五六七八九十两]{1,3})\s*点\s*(半|一刻|[0-9一二三四五六七八九十]{1,3}\s*分?)?/g;
 const CN = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
 const cnNum = s => /^\d+$/.test(s) ? +s : s.length === 1 ? CN[s] : s[0] === '十' ? 10 + (CN[s[1]] || 0) : (CN[s[0]] || 0) * 10 + (s[2] ? CN[s[2]] : 0);
@@ -63,7 +65,7 @@ function aiCheck(g, e, text, orig) {
   if (/AI|人工智能|模型|Claude|剧本|玩家|游戏|系统提示/i.test(text)) return '出戏';
   const pub = new Set(pubBefore(g, e.i));
   for (const s of sc.secrets || []) for (const w of s.words) if (text.includes(w) && !orig.includes(w) && !(e.q || '').includes(w) && !s.ok.some(id => pub.has(id))) return '泄露：' + w;
-  const allowed = times(orig + pubFacts(g, e.i).join(' '));
+  const allowed = times(orig + pubFacts(g, e.i, 1).join(' '));
   for (const t of times(text)) if (!allowed.has(t)) return '编造时间：' + t;
   /* 认罪：剧本自己的说法（比如《病毒》是“帖子是我发的”）+ 通用的“人是我杀的”都拦 */
   if (e.who === sc.killer) for (const re of [sc.confess, CONFESS0]) if (re && re.test(text) && !re.test(orig)) return '认罪';
@@ -71,20 +73,27 @@ function aiCheck(g, e, text, orig) {
   if (e.free) { const mine = stmtsOf(g, e.who).filter(id => pub.has(id)).map(id => SCRIPTS[g.sid].facts[id].text).join(' ');
     for (const t of times(text)) if (!times(mine).has(t)) return '编造时间';
     /* 剧本外问题：不许借机讲别人（Claude 曾编出“小妹今早给老爷熬粥”这种事）。问题里提到的人可以 */
-    for (const r of sc.suspects.concat([sc.victimId])) { const R2 = sc.roles[r] || {}, ws = [R2.name, ...(R2.alias || [])].concat(r === sc.victimId ? [sc.victim, ...(sc.victimAlias || [])] : []).filter(w => w && w.length > 1); if (r !== e.who && ws.some(w => text.includes(w) && !(e.q || '').includes(w) && !mine.includes(w))) return '自由回答提到了别人'; } { const m = text.match(/我(可|也|从来|根本|压根|又|都)?(没|没有|不|从没|从来没)(有|去|见|看|拿|碰|杀|动|进|出|在)(?!.{0,2}(心虚|害怕|紧张|慌|躲|骗|说谎|撒谎|装|胡说|乱说|别的意思))|我(有|见过|看到|去过|拿过)/); if (m && !(e.who === sc.killer && !/^我(有|见过|看到|去过|拿过)/.test(m[0])) && !mine.replace(/^[^：]+：/, '').includes(m[0].replace(/^我(可|也|从来|根本|压根|又|都)?/, ''))) return '自由回答里不许承认或否认事实'; } }
+    for (const r of sc.suspects.concat([sc.victimId])) { const R2 = sc.roles[r] || {}, ws = [R2.name, ...(R2.alias || [])].concat(r === sc.victimId ? [sc.victim, ...(sc.victimAlias || [])] : []).filter(w => w && w.length > 1); if (r !== e.who && ws.some(w => text.includes(w) && !(e.q || '').includes(w) && !mine.includes(w))) return '自由回答提到了别人'; } { const m = text.match(FREE_FACT); if (m && !(e.who === sc.killer && !FREE_ADMIT.test(m[0])) && !mine.replace(/^[^：]+：/, '').includes(m[0].replace(FREE_HEAD, ''))) return '自由回答里不许承认或否认事实'; } }
   return null;
 }
-const CONFESS0 = /(是我|我)(杀|害死|毒死|下的手|下的毒|干的|捅|勒死|刺死|捂死)|人是我/;
+/* 自称：古风/江湖/方言角色不一定说“我”（“人是老夫杀的”也得拦） */
+const SELF = '(?:我|老夫|在下|妾身|本座|本官|老子|俺|咱|奴家|小女子|本小姐|朕|本王|洒家|老身|鄙人|小的|人家)';
+/* 认罪：“人不是我杀的”“没是我…”这类否认不算（否定后顾）。单字动作（捅/刺/勒/推……）要跟着“的/了/死/伤/他/她/下去/进去”才算（和 05_lite 的默认 confess 一致），“我推断”“我刺激”不算 */
+const CONFESS0 = new RegExp('(?<![不没]是?)(?:是' + SELF + '|' + SELF + ')(?:亲手)?(?:杀|害死|毒死|下的手|下的毒|干的|勒死|刺死|捂死|(?:捅|刺|扎|砍|勒|掐|推|烧|淹|毒|砸|闷)(?:的|了|死|伤|下去|进去|他|她))|(?<![不没])人是' + SELF + '(?!没|不)');
+/* 自由回答里承认/否认事实：“我没去过”“老夫见过” */
+const FREE_HEAD = new RegExp('^' + SELF + '(可|也|从来|根本|压根|又|都)?');
+const FREE_ADMIT = new RegExp('^' + SELF + '(有|见过|看到|去过|拿过)');
+const FREE_FACT = new RegExp(SELF + '(可|也|从来|根本|压根|又|都)?(没|没有|不|从没|从来没)(有|去|见|看|拿|碰|杀|动|进|出|在)(?!.{0,2}(心虚|害怕|紧张|慌|躲|骗|说谎|撒谎|装|胡说|乱说|别的意思))|' + SELF + '(有|见过|看到|去过|拿过)');
 async function voiceOne(g, e) {
   const sc = SCRIPTS[g.sid], R = sc.roles[e.who], orig = e.text;
   const smart = e.broke || e.k === 'final' || e.k === 'contra';
   const system = e.free ? [
     `你在一场中文剧本杀里扮演「${R.name}」（${R.title}）。说话风格：${(sc.voice || {})[e.who] || ''}`,
-    `背景：${sc.victim}已经死了，大家正在调查这件事。别说出和这一点矛盾的话（比如“等他醒了”）。`,
+    sc.noMurder ? `背景：大家正在调查和${sc.victim}有关的一件事，要找出${tkCw(sc)}。这不是命案，没有人死，别说“死了”“凶手”“杀人”。` : `背景：${sc.victim}已经死了，大家正在调查这件事。别说出和这一点矛盾的话（比如“等他醒了”）。`,
     '别人问了你一个问题，剧本里没有专门的回答。你要用这个人物的口吻回一句话：回应这个问题本身（表态、反问、把话推回去、说这不关自己的事、发脾气、叫对方拿出证据都行），像真人在剧本杀里被盘问那样，有情绪、有态度。',
     '【硬性规则】',
     '1. 不说新的事实：不承认也不否认任何新的事，不提新的时间、地点、物品、线索。唯一的例外：你自己已经公开说过的话（下面“你说过的话”），可以复述、坚持。',
-    '2. 不提别的人物（除非对方问题里提到了，或者在你说过的话里），不讲任何人做过什么。' + (e.who === sc.killer ? '你绝不承认自己是' + (sc.crimeWord || '凶手') + '。' : ''),
+    '2. 不提别的人物（除非对方问题里提到了，或者在你说过的话里），不讲任何人做过什么。' + (e.who === sc.killer ? '你绝不承认自己是' + tkCw2(sc) + '。' : ''),
     '3. 不提 AI、模型、游戏、剧本、玩家；只用中文；不写旁白。',
     '4. 最多 30 个字，一两句话。',
     `人物自我介绍（只用来把握语气）：${R.intro}`
@@ -93,7 +102,7 @@ async function voiceOne(g, e) {
     '你要做的只有一件事：把给你的“原句”用这个人物的口吻重新说出来，并自然地接上刚才的对话。',
     '【硬性规则】',
     '1. 只说原句里已有的事实。可以换说法、加语气、回应对方刚才的话，但不能新增任何事实、时间、地点、人物、物品或动作。口头禅偶尔用一次就够，别每句都用。',
-    '2. 原句是回避，就继续回避；原句是谎话，就照样说谎，不改口、不暗示真相。' + (e.who === sc.killer ? '你绝不承认自己是' + (sc.crimeWord || '凶手') + '，也不承认原句里没有承认的任何行踪。' : ''),
+    '2. 原句是回避，就继续回避；原句是谎话，就照样说谎，不改口、不暗示真相。' + (e.who === sc.killer ? '你绝不承认自己是' + tkCw2(sc) + '，也不承认原句里没有承认的任何行踪。' : ''),
     '3. 不提任何没出现在原句或“已公开信息”里的线索和人名。',
     '4. 不提 AI、模型、游戏、剧本、玩家；只用中文；不写旁白，除非原句里本来有括号动作。',
     `5. 长度不超过原句的两倍，最多 ${Math.min(150, orig.length * 2 + 20)} 个字。`,
@@ -173,11 +182,11 @@ async function handleFree(f) {
         user: '【这个人物的剧本】\n' + (R.bookText || TEXT[R.book]).slice(0, 3000) + '\n\n【可选说法】\n' + opts.map((o, k) => k + '. [' + o.kind + '] ' + o.say).join('\n') + (pr ? '\n\n【被问的问题】' + (pr.q || topicQ(sc, pr.topic)) : '') + '\n\n【玩家打的话】' + f.text,
         tool: { name: 'judge', schema: { type: 'object', properties: { index: { type: 'integer', description: '最接近的可选说法编号；都不接近填 -1' }, kind: { type: 'string', enum: ['truth', 'evade', 'lie'] }, contradicts: { type: 'boolean', description: '是否和人物剧本里的事实矛盾' } }, required: ['index', 'kind', 'contradicts'] } }
       });
-      if (!killer && (v.kind === 'lie' || v.contradicts)) return msg('你不是凶手，不能说谎：这句话和你的剧本对不上。换个说法，或者回避。', 1);
+      if (!killer && (v.kind === 'lie' || v.contradicts)) return msg('你不是' + tkCw(sc) + '，不能说谎：这句话和你的剧本对不上。换个说法，或者回避。', 1);
       const k = Number.isInteger(v.index) && v.index >= 0 && v.index < opts.length ? v.index : -1;
       if (k >= 0) {
         const o = opts[k];
-        if (!killer && o.kind === 'lie') return msg('你不是凶手，不能说谎。', 1);
+        if (!killer && o.kind === 'lie') return msg('你不是' + tkCw(sc) + '，不能说谎。', 1);
         apply(g, pr ? { t: 'say', pid: pr.id, i: k, fromFree: 1, q: f.text } : { t: 'say', topic: o.tp, i: o.i, fromFree: 1, q: f.text }, seat);
       } else if (pr) {
         /* 不像任何一条：当作回避，记下原话 */

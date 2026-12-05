@@ -11,7 +11,7 @@ const adv = `(() => { const g = __dbg.G, r = g.seats[0]; g.prompts = g.prompts.f
 (async () => { try {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }); const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8781/test.html'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('jbs-tut', '3'); }); await p.reload();
+  await p.goto((process.env.JBS_BASE || 'http://localhost:8781') + '/test.html'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('jbs-tut', '3'); }); await p.reload();
   const start = (m, r, d) => p.evaluate(([m, r, d]) => { __dbg.U.setup = { sid: 'renchiren', mode: m, role: r, diff: d }; UI.start(); TK.hide(); }, [m, r, d]);
   const ph = () => p.evaluate(() => __dbg.G.phase);
   /* 1 每个阶段刷新 → 继续上次 */

@@ -1,5 +1,5 @@
 const { chromium } = require('playwright');
-(async () => { const b = await chromium.launch(); const p = await b.newPage(); await p.goto('http://localhost:8781/test.html');
+(async () => { const b = await chromium.launch(); const p = await b.newPage(); await p.goto((process.env.JBS_BASE || 'http://localhost:8781') + '/test.html');
   const res = await p.evaluate(() => {
     const SC = __dbg.SCRIPTS.renchiren, A = __dbg.apply;
     const run = (diff, role, strat) => {

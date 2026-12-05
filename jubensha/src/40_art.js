@@ -74,10 +74,18 @@ function drawPlanSpec(c, spec) {
   const spots = Object.values((S() || {}).spots || {});
   for (const [a, b, w, h, t] of spec.rects || []) { x.strokeRect(a * W, b * H, w * W, h * H); if (!t) continue;
     const busy = spots.some(([sx, sy]) => sx > a && sx < a + w && sy > b && sy < b + h);
-    x.font = `${(busy ? 11 : 13) * u}px serif`; x.fillStyle = busy ? 'rgba(232,240,232,.55)' : 'rgba(232,240,232,.85)';
-    x.textBaseline = busy ? 'top' : 'middle'; x.fillText(t, (a + w / 2) * W, busy ? b * H + 5 * u : (b + h / 2) * H); }
+    /* 手机窄屏上 13*u 只有 6–8px：字号至少 10px；框里放不下就换成两行，还放不下就截短加省略号 */
+    const fs = Math.max(10, (busy ? 11 : 13) * u), bw = w * W - 4, cx = (a + w / 2) * W;
+    x.font = `${fs}px serif`; x.fillStyle = busy ? 'rgba(232,240,232,.55)' : 'rgba(232,240,232,.85)';
+    let lines = [t];
+    if (x.measureText(t).width > bw && t.length > 2) {
+      const k = Math.ceil(t.length / 2); lines = [t.slice(0, k), t.slice(k)];
+      if (lines.length * fs * 1.15 > h * H - 4 || lines.some(l => x.measureText(l).width > bw)) { let s1 = t; while (s1.length > 1 && x.measureText(s1 + '…').width > bw) s1 = s1.slice(0, -1); lines = [s1 + (s1.length < t.length ? '…' : '')]; }
+    }
+    const lh = fs * 1.15, y0 = busy ? b * H + 5 * u : (b + h / 2) * H - (lines.length - 1) * lh / 2;
+    x.textBaseline = busy ? 'top' : 'middle'; lines.forEach((l, i) => x.fillText(l, cx, y0 + i * lh)); }
   x.textBaseline = 'middle';
-  for (const [a, b, t, sz] of spec.labels || []) { x.font = `${(sz || 15) * u}px serif`; x.fillStyle = 'rgba(232,240,232,.7)'; x.fillText(t, a * W, b * H); }
+  for (const [a, b, t, sz] of spec.labels || []) { x.font = `${Math.max(10, (sz || 15) * u)}px serif`; x.fillStyle = 'rgba(232,240,232,.7)'; x.fillText(t, a * W, b * H); }
 }
 function drawImg(c) { const f = (S().art || {}).img; if (f) f(c, c.dataset.img); }
 /* 《人吃人》：赵家平面图（粉笔线） */
@@ -110,13 +118,14 @@ function drawPlanRcr(c, round) {
   x.arc(bx + 34 * u, by + 14 * u, 9 * u, 0, 7); x.moveTo(bx + 26 * u, by + 10 * u); x.lineTo(bx - 20 * u, by - 6 * u); x.lineTo(bx - 52 * u, by - 2 * u); x.moveTo(bx - 20 * u, by - 6 * u); x.lineTo(bx - 50 * u, by - 22 * u);
   x.moveTo(bx + 20 * u, by + 6 * u); x.lineTo(bx + 6 * u, by + 30 * u); x.moveTo(bx + 4 * u, by - 2 * u); x.lineTo(bx + 30 * u, by - 22 * u); x.stroke();
   /* 墙上弹孔 */
-  x.fillStyle = 'rgba(232,240,232,.9)'; [[.06, .26], [.065, .33], [.058, .38], [.07, .21]].forEach(([px, py]) => { x.beginPath(); x.arc(px * W, py * H, 2.5 * u, 0, 7); x.fill(); });
+  x.fillStyle = 'rgba(232,240,232,.9)'; [[.585, .22], [.578, .3], [.588, .36], [.575, .43]].forEach(([px, py]) => { x.beginPath(); x.arc(px * W, py * H, 2.5 * u, 0, 7); x.fill(); });
   /* 床（第二轮：床板掀开、露出地洞） */
   const open = round === 2 && G && G.pub.includes('c_cellar');
   chalk(2, .75); x.strokeRect(.68 * W, .2 * H, .2 * W, .32 * H);
   if (open) { x.fillStyle = '#050808'; x.fillRect(.7 * W, .24 * H, .16 * W, .24 * H); chalk(1.2, .6); for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(.7 * W, (.27 + i * .055) * H); x.lineTo(.86 * W, (.27 + i * .055) * H); x.stroke(); } x.fillStyle = 'rgba(232,240,232,.7)'; x.font = `${12 * u}px sans-serif`; x.fillText('地洞', .75 * W, .38 * H); }
   else { chalk(1.2, .5); x.beginPath(); x.moveTo(.68 * W, .28 * H); x.lineTo(.88 * W, .28 * H); x.stroke(); }
-  x.fillStyle = 'rgba(232,240,232,.55)'; x.font = `${11 * u}px sans-serif`; x.fillText('衣物 · 食物 · 矿泉水', .62 * W, .66 * H);
+  /* 墙角的衣物、食物、矿泉水箱（热点“卧室：衣物、食物、矿泉水”） */
+  chalk(1.2, .5); x.strokeRect(.86 * W, .58 * H, .06 * W, .07 * H); x.strokeRect(.87 * W, .66 * H, .05 * W, .06 * H);
   /* 村内地图图标 */
   chalk(1.5, .6); x.strokeRect(.85 * W, .8 * H, .08 * W, .1 * H); x.beginPath(); x.moveTo(.87 * W, .83 * H); x.lineTo(.91 * W, .87 * H); x.moveTo(.89 * W, .82 * H); x.lineTo(.89 * W, .88 * H); x.stroke();
 }

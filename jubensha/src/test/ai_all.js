@@ -15,7 +15,7 @@ const mock = async route => {
 (async () => {
   const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1100, height: 780 } }); await ctx.route(/api\.anthropic\.com/, mock);
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto('http://localhost:8781/test.html'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('jbs-tut', '3'); localStorage.setItem('hub.ai', JSON.stringify({ key: 'sk-ant-test-0000', on: true, tier: 'bal' })); }); await p.reload();
+  await p.goto((process.env.JBS_BASE || 'http://localhost:8781') + '/test.html'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('jbs-tut', '3'); localStorage.setItem('hub.ai', JSON.stringify({ key: 'sk-ant-test-0000', on: true, tier: 'bal' })); }); await p.reload();
   const sids = want.length ? want : await p.evaluate(() => SC_ORDER.filter(x => x !== 'renchiren'));
   const idle = () => p.waitForFunction(() => !AIJ.busy && !__dbg.G.log.some(e => e.v === 'p') && !(__dbg.G.freeQ || []).length, null, { timeout: 40000 });
   const bad = [];
