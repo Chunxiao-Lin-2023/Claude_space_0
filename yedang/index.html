@@ -3598,9 +3598,21 @@ const CUTE = new Set(['xuetuan', 'lizi', 'jiaoling', 'tuling', 'yingkui']);
 const ARCH_N = { tsun: '傲娇，嘴硬心软', gentle: '温柔体贴', play: '活泼爱闹', cool: '冷淡寡言，偶尔流露温柔', shy: '害羞怯生', sultry: '成熟妩媚，爱逗人' };
 const AIC = Object.assign({ on: 1, key: '', model: 'claude-haiku-5-5' }, store.get('ai', {}));
 const aiSave = () => store.set('ai', AIC);
-let aiSampleP = null, aiFailT = 0;
-function aiSample() { if (!window.__ARTIFACT__ || !window.claude || !window.claude.use) return Promise.resolve(null); return aiSampleP || (aiSampleP = window.claude.use('sample').catch(() => null)); }
-function aiReady() { return AIC.on && (window.__ARTIFACT__ ? !!window.claude : !!AIC.key); }
+let aiSampleP = null, aiSampleOk = null, aiFailT = 0;
+/* the hub keeps one API key for every game on this origin (shared/aikit: localStorage 'hub.ai'), e.g. the one entered in 剧本杀 */
+function hubKey() { try { const v = JSON.parse(localStorage.getItem('hub.ai') || '{}'); return v && v.key || ''; } catch (e) { return ''; } }
+function aiKey() { return AIC.key || hubKey(); }
+/* window.claude appears after the page's first script run: wait for it (up to ~12 s) */
+function aiSample() {
+  if (!window.__ARTIFACT__) return Promise.resolve(null);
+  return aiSampleP || (aiSampleP = (async () => {
+    for (let i = 0; i < 60 && !(window.claude && window.claude.use); i++) await sleep(200);
+    let s = null; try { if (window.claude && window.claude.use) s = await window.claude.use('sample'); } catch (e) { s = null; }
+    aiSampleOk = !!s; return s;
+  })());
+}
+if (window.__ARTIFACT__) setTimeout(aiSample, 0);
+function aiReady() { return !!AIC.on && (window.__ARTIFACT__ ? aiSampleOk !== false : !!aiKey()); }
 const AI_SYS = '你在为竖屏养成放置游戏《魔城夜当》写台词。世界：魔王闭关，玩家是魔王城的「总管」，打理城堡，夜里在城下开一间用魂火收货的「夜当铺」，收留妖魔、精怪与人类女子做伙伴。货币是魂火，还有魔晶、契约灯笼、魔物。基调：轻松、温柔，带一点暧昧的日常。\n' +
   '规则：只写简体中文；所有角色都是成年人；可以调情、暧昧、脸红、牵手、拥抱、靠肩、额头相抵，不写性行为、不写裸露或身体部位描写；不写血腥；不提现实世界、不提 AI 或游戏；每句不超过 40 字；不用英文。\n' +
   '表情代码 ex：n 平静 h 开心 a 生气 s 难过 u 惊讶 y 害羞 w 俏皮眨眼 l 温柔深情 p 嘟嘴撒娇。\n只输出一个 JSON 对象，不要任何其它文字。';
@@ -3613,7 +3625,7 @@ async function aiCall(user, maxTok = 900) {
       const s = await aiSample(); if (!s) return null;
       text = (await s(AI_SYS + '\n\n' + user, { modelTier: 'quick', cache: false, signal: ctl.signal })).text;
     } else {
-      const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json', 'x-api-key': AIC.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json', 'x-api-key': aiKey(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
         body: JSON.stringify({ model: AIC.model || 'claude-haiku-5-5', max_tokens: maxTok, system: AI_SYS, messages: [{ role: 'user', content: user }] }) });
       const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || r.status);
       text = (j.content || []).map(c => c.text || '').join('');
@@ -3724,12 +3736,14 @@ function aiSheet() {
   const art = !!window.__ARTIFACT__;
   sheet(H('AI 对话', '✨') + '<div class="small dim" style="margin-bottom:8px">打开后，伙伴闲聊、当铺客人讲的来历、深夜的小支线都由 AI 现编，会记得你们最近聊过的事；主线剧情不变。关掉或连不上时，用写好的对话。</div><div class="opts">' +
     '<div class="li"><div class="grow"><b>使用 AI</b><div class="small dim">' + (art ? '这个版本直接使用 Claude，第一次会请你同意。' : '需要你自己的 Anthropic API 密钥，按调用次数计费（Haiku 很便宜）。') + '</div></div><button class="btn sm ' + (AIC.on ? 'ok' : '') + '" id="aiOn">' + (AIC.on ? '开' : '关') + '</button></div>' +
-    (art ? '' : '<div class="li" style="flex-wrap:wrap"><div class="grow"><b>API 密钥</b><div class="small dim">只存在这台设备的浏览器里，不进存档、不进云同步。</div></div><input id="aiKey" type="password" autocomplete="off" placeholder="sk-ant-…" value="' + esc(AIC.key) + '" style="width:100%;margin-top:6px"></div>' +
+    (art ? '' : '<div class="li" style="flex-wrap:wrap"><div class="grow"><b>API 密钥</b><div class="small dim">' + (!AIC.key && hubKey() ? '<span class="okc">已经在用游戏厅共享的密钥（剧本杀等游戏里填的那一个）</span>，不用再填。' : '和游戏厅里其它游戏（剧本杀等）共用，只存在这台设备的浏览器里，不进存档、不进云同步。') + '</div></div><input id="aiKey" type="password" autocomplete="off" placeholder="' + (hubKey() ? '留空 = 用共享密钥' : 'sk-ant-…') + '" value="' + esc(AIC.key) + '" style="width:100%;margin-top:6px"></div>' +
       '<div class="li" style="flex-wrap:wrap"><div class="grow"><b>模型</b></div><input id="aiModel" value="' + esc(AIC.model) + '" style="width:100%;margin-top:6px"></div>') +
     '<div class="row" style="gap:8px;margin-top:8px"><button class="btn pri grow" id="aiTest">保存并测试</button></div><div id="aiRes" class="small dim" style="margin-top:6px"></div></div>');
   $('#aiOn').onclick = () => { AIC.on = AIC.on ? 0 : 1; aiSave(); aiSheet(); };
   $('#aiTest').onclick = async () => {
-    if (!art) { AIC.key = $('#aiKey').value.trim(); AIC.model = $('#aiModel').value.trim() || 'claude-haiku-5-5'; } AIC.on = 1; aiSave(); aiFailT = 0;
+    if (!art) { const k = $('#aiKey').value.trim(); AIC.key = ''; AIC.model = $('#aiModel').value.trim() || 'claude-haiku-5-5';
+      if (k) { try { const v = JSON.parse(localStorage.getItem('hub.ai') || '{}'); v.key = k; localStorage.setItem('hub.ai', JSON.stringify(v)); } catch (e) { AIC.key = k; } } }
+    AIC.on = 1; aiSave(); aiFailT = 0;
     $('#aiRes').textContent = '连接中……';
     const J = await aiCall('用霜璃（傲娇的冰雪妖狐）的口吻对总管说一句晚安。格式：{"t":"她的话"}', 120);
     $('#aiRes').textContent = J && J.t ? '✓ 连上了。霜璃：「' + aiTx(J.t) + '」' : '✗ 没连上，检查密钥和模型名。';
