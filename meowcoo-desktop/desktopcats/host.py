@@ -95,7 +95,7 @@ class Chooser(QDialog):
     def __init__(self, current="ask"):
         super().__init__(None, Qt.Dialog | Qt.WindowStaysOnTopHint)
         from .config import VERSION
-        self.setWindowTitle("猫猫咕咕 PawPals %s" % VERSION)
+        self.setWindowTitle("猫猫咕咕 MeowCoo %s" % VERSION)
         self.choice = None
         self.setStyleSheet(
             "QDialog { background: #fffaf5; } QLabel { color: #4a3b36; }"
@@ -248,7 +248,7 @@ class Host(QObject):
             QTimer.singleShot(0, lambda m=msg: self.on_message(m))
 
     def make_way(self):
-        """Another version (or another copy of PawPals) is starting: save everything and quit, so it takes over."""
+        """Another version (or another copy of MeowCoo) is starting: save everything and quit, so it takes over."""
         if self.server is not None:
             self.server.close()
             self.server = None
@@ -513,7 +513,7 @@ def main():
     qapp = QApplication(sys.argv)
     qapp.setPalette(light_palette())       # our windows are drawn light: keep text dark even in macOS / Windows dark mode
     qapp.setQuitOnLastWindowClosed(False)
-    qapp.setApplicationName("PawPals")
+    qapp.setApplicationName("MeowCoo")
     mode = requested_mode(sys.argv)
     if QGuiApplication.queryKeyboardModifiers() & Qt.ShiftModifier:
         mode = "ask"
@@ -533,13 +533,13 @@ def main():
                 if ask_running(300) is None:
                     break
             else:
-                QMessageBox.warning(None, "猫猫咕咕 PawPals", "正在运行的猫猫咕咕没有退出，请在菜单栏 / 托盘的猫猫图标里点“全部退出”后再打开。")
+                QMessageBox.warning(None, "猫猫咕咕 MeowCoo", "正在运行的猫猫咕咕没有退出，请在菜单栏 / 托盘的猫猫图标里点“全部退出”后再打开。")
                 return
             break
         # a copy from before 7.5.4: it can't be asked to quit
         from .config import VERSION
         r = QMessageBox.question(
-            None, "猫猫咕咕 PawPals",
+            None, "猫猫咕咕 MeowCoo",
             "旧版本的猫猫咕咕还在运行，现在打开的话出来的还是旧版本。\n\n"
             "请先点菜单栏 / 托盘里的猫猫图标 → “全部退出”，再点“重试”打开新版 %s。" % VERSION,
             QMessageBox.Retry | QMessageBox.Cancel, QMessageBox.Retry)
@@ -551,7 +551,7 @@ def main():
     host.listen()
     from .app import _old_version_running
     if _old_version_running():
-        QMessageBox.information(None, "猫猫咕咕 PawPals",
+        QMessageBox.information(None, "猫猫咕咕 MeowCoo",
                                 "检测到旧版桌面猫还在运行，屏幕上可能会出现 4 只猫。\n可以在托盘里右键旧版图标 → 退出。")
     if "--house" in [a.lower() for a in sys.argv[1:]]:
         host.set_house(True)

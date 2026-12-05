@@ -1,10 +1,10 @@
-"""Builds the PawPals release files into pawpals-desktop/dist/ (used by .github/workflows/pawpals-desktop.yml).
+"""Builds the MeowCoo release files into meowcoo-desktop/dist/ (used by .github/workflows/meowcoo-desktop.yml).
 
-  python packaging/build.py source            PawPals-<v>-source.zip      (run.bat / run.command copy; also the
+  python packaging/build.py source            MeowCoo-<v>-source.zip      (run.bat / run.command copy; also the
                                                                            in-app update package for such copies)
-  python packaging/build.py win               PawPals-Setup-<v>.exe       (PyInstaller + NSIS; needs makensis)
-  python packaging/build.py mac               PawPals-<v>-mac-<arch>.zip  (the .app, for in-app updates)
-                                              PawPals-<v>-mac-<arch>.dmg  (first install: drag to Applications)
+  python packaging/build.py win               MeowCoo-Setup-<v>.exe       (PyInstaller + NSIS; needs makensis)
+  python packaging/build.py mac               MeowCoo-<v>-mac-<arch>.zip  (the .app, for in-app updates)
+                                              MeowCoo-<v>-mac-<arch>.dmg  (first install: drag to Applications)
 Every file gets a <name>.sha256 beside it. The version comes from desktopcats/config.py."""
 import hashlib
 import os
@@ -45,7 +45,7 @@ def run(cmd, **kw):
 
 
 def build_source(v):
-    out = os.path.join(DIST, "PawPals-%s-source.zip" % v)
+    out = os.path.join(DIST, "MeowCoo-%s-source.zip" % v)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for name in SOURCE_FILES:
             src = os.path.join(ROOT, name)
@@ -58,7 +58,7 @@ def build_source(v):
                 rel = os.path.relpath(p, ROOT).replace(os.sep, "/")
                 if not rel.isascii():
                     raise SystemExit("non-ASCII file name in the package: %s" % rel)
-                info = zipfile.ZipInfo("PawPals/" + rel)
+                info = zipfile.ZipInfo("MeowCoo/" + rel)
                 info.date_time = (2026, 1, 1, 0, 0, 0)
                 info.compress_type = zipfile.ZIP_DEFLATED
                 mode = 0o755 if rel.endswith((".command", ".sh")) else 0o644
@@ -71,7 +71,7 @@ def build_source(v):
 def pyinstaller(extra):
     shutil.rmtree(os.path.join(BUILD, "pyi"), ignore_errors=True)
     shutil.rmtree(os.path.join(DIST, "pyi"), ignore_errors=True)
-    run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--windowed", "--onedir", "--name", "PawPals",
+    run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--windowed", "--onedir", "--name", "MeowCoo",
          "--paths", ROOT, "--collect-submodules", "desktopcats", "--collect-submodules", "desktodo",
          "--hidden-import", "PySide6.QtNetwork", "--exclude-module", "tkinter",
          "--distpath", os.path.join(DIST, "pyi"), "--workpath", os.path.join(BUILD, "pyi"),
@@ -109,9 +109,9 @@ def prune(root):
 
 def build_win(v):
     pyinstaller(["--icon", os.path.join(HERE, "icon.ico")])
-    src = os.path.join(DIST, "pyi", "PawPals")
+    src = os.path.join(DIST, "pyi", "MeowCoo")
     prune(src)
-    out = os.path.join(DIST, "PawPals-Setup-%s.exe" % v)
+    out = os.path.join(DIST, "MeowCoo-Setup-%s.exe" % v)
     makensis = shutil.which("makensis") or r"C:\Program Files (x86)\NSIS\makensis.exe"
     run([makensis, "/INPUTCHARSET", "UTF8", "/DVERSION=%s" % v, "/DSRCDIR=%s" % src, "/DOUTFILE=%s" % out,
          "/DICON=%s" % os.path.join(HERE, "icon.ico"), os.path.join(HERE, "installer.nsi")])
@@ -120,30 +120,30 @@ def build_win(v):
 
 def build_mac(v):
     arch = "arm64" if platform.machine() == "arm64" else "x64"
-    pyinstaller(["--icon", os.path.join(HERE, "icon.icns"), "--osx-bundle-identifier", "io.github.chunxiaolin.pawpals"])
-    app = os.path.join(DIST, "pyi", "PawPals.app")
+    pyinstaller(["--icon", os.path.join(HERE, "icon.icns"), "--osx-bundle-identifier", "io.github.chunxiaolin.meowcoo"])
+    app = os.path.join(DIST, "pyi", "MeowCoo.app")
     prune(app)
     plist = os.path.join(app, "Contents", "Info.plist")
     with open(plist, "rb") as f:
         info = plistlib.load(f)
-    info.update(CFBundleDisplayName="猫猫咕咕", CFBundleName="PawPals", CFBundleShortVersionString=v,
+    info.update(CFBundleDisplayName="猫猫咕咕", CFBundleName="MeowCoo", CFBundleShortVersionString=v,
                 CFBundleVersion=v, NSHighResolutionCapable=True, LSMinimumSystemVersion="11.0",
                 NSHumanReadableCopyright="Chunxiao Lin")
     with open(plist, "wb") as f:
         plistlib.dump(info, f)
     run(["codesign", "--force", "--deep", "--sign", "-", app])          # ad-hoc again after the plist change
-    z = os.path.join(DIST, "PawPals-%s-mac-%s.zip" % (v, arch))
+    z = os.path.join(DIST, "MeowCoo-%s-mac-%s.zip" % (v, arch))
     run(["ditto", "-c", "-k", "--keepParent", app, z])
     sha256_file(z)
     stage = os.path.join(BUILD, "dmg")
     shutil.rmtree(stage, ignore_errors=True)
     os.makedirs(stage)
-    run(["ditto", app, os.path.join(stage, "PawPals.app")])
+    run(["ditto", app, os.path.join(stage, "MeowCoo.app")])
     os.symlink("/Applications", os.path.join(stage, "Applications"))
-    dmg = os.path.join(DIST, "PawPals-%s-mac-%s.dmg" % (v, arch))
+    dmg = os.path.join(DIST, "MeowCoo-%s-mac-%s.dmg" % (v, arch))
     if os.path.exists(dmg):
         os.remove(dmg)
-    run(["hdiutil", "create", "-volname", "PawPals %s" % v, "-srcfolder", stage, "-ov", "-format", "UDZO", dmg])
+    run(["hdiutil", "create", "-volname", "MeowCoo %s" % v, "-srcfolder", stage, "-ov", "-format", "UDZO", dmg])
     sha256_file(dmg)
 
 
@@ -151,7 +151,7 @@ def main():
     what = sys.argv[1] if len(sys.argv) > 1 else "source"
     v = version()
     os.makedirs(DIST, exist_ok=True)
-    print("PawPals %s: %s" % (v, what))
+    print("MeowCoo %s: %s" % (v, what))
     if what == "prune":                         # (testing) prune an existing build folder
         prune(sys.argv[2])
         return

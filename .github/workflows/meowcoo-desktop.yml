@@ -1,21 +1,21 @@
-# Builds 猫猫咕咕 PawPals (pawpals-desktop/) for Windows and macOS plus the run.bat / run.command source package, and
-# publishes them as one GitHub Release tagged pawpals-v<version>. PawPals' in-app updater (desktopcats/updater.py)
-# reads these releases. Runs on every push to main that touches pawpals-desktop/; a version that is already
-# released is skipped, so bump VERSION in pawpals-desktop/desktopcats/config.py (and add a section to
-# pawpals-desktop/CHANGELOG.md) to publish.
-name: pawpals-desktop
+# Builds 猫猫咕咕 MeowCoo (meowcoo-desktop/) for Windows and macOS plus the run.bat / run.command source package, and
+# publishes them as one GitHub Release tagged meowcoo-v<version>. MeowCoo' in-app updater (desktopcats/updater.py)
+# reads these releases. Runs on every push to main that touches meowcoo-desktop/; a version that is already
+# released is skipped, so bump VERSION in meowcoo-desktop/desktopcats/config.py (and add a section to
+# meowcoo-desktop/CHANGELOG.md) to publish.
+name: meowcoo-desktop
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['pawpals-desktop/**', '.github/workflows/pawpals-desktop.yml']
+    paths: ['meowcoo-desktop/**', '.github/workflows/meowcoo-desktop.yml']
 
 permissions:
   contents: write
 
 concurrency:
-  group: pawpals-desktop
+  group: meowcoo-desktop
   cancel-in-progress: false
 
 env:
@@ -33,12 +33,12 @@ jobs:
       - uses: actions/checkout@v4
       - id: v
         run: |
-          V=$(python3 -c "import re;print(re.search(r'^VERSION = \"([^\"]+)\"', open('pawpals-desktop/desktopcats/config.py', encoding='utf-8').read(), re.M).group(1))")
+          V=$(python3 -c "import re;print(re.search(r'^VERSION = \"([^\"]+)\"', open('meowcoo-desktop/desktopcats/config.py', encoding='utf-8').read(), re.M).group(1))")
           echo "version=$V" >> "$GITHUB_OUTPUT"
           # a draft left by a publish that failed half-way does not count: it is redone
-          DRAFT=$(gh release view "pawpals-v$V" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft 2>/dev/null || echo none)
+          DRAFT=$(gh release view "meowcoo-v$V" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft 2>/dev/null || echo none)
           if [ "$DRAFT" = "false" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"; echo "pawpals-v$V is already released - nothing to do"
+            echo "exists=true" >> "$GITHUB_OUTPUT"; echo "meowcoo-v$V is already released - nothing to do"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
@@ -57,13 +57,13 @@ jobs:
       - name: Smoke test (source copy)
         env: { QT_QPA_PLATFORM: offscreen, PAWPALS_SMOKE_NET: '1', PAWPALS_SMOKE_OUT: smoke.json }
         run: |
-          python pawpals-desktop/desktop_cats.pyw --smoke-test || (cat smoke.json; exit 1)
+          python meowcoo-desktop/desktop_cats.pyw --smoke-test || (cat smoke.json; exit 1)
           cat smoke.json
-      - run: python pawpals-desktop/packaging/build.py source
+      - run: python meowcoo-desktop/packaging/build.py source
       - uses: actions/upload-artifact@v4
         with:
           name: source
-          path: pawpals-desktop/dist/PawPals-*-source.zip*
+          path: meowcoo-desktop/dist/MeowCoo-*-source.zip*
 
   windows:
     needs: meta
@@ -78,25 +78,45 @@ jobs:
         shell: pwsh
         run: |
           if (-not (Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) { choco install nsis -y --no-progress }
-      - name: Build PawPals.exe and the installer
-        run: python pawpals-desktop/packaging/build.py win
+      - name: Build MeowCoo.exe and the installer
+        run: python meowcoo-desktop/packaging/build.py win
       - name: Smoke test (the built program)
         shell: pwsh
         run: |
           $env:PAWPALS_SMOKE_NET = '1'; $env:PAWPALS_SMOKE_OUT = "$PWD\smoke1.json"
-          $p = Start-Process -FilePath 'pawpals-desktop\dist\pyi\PawPals\PawPals.exe' -ArgumentList '--smoke-test' -Wait -PassThru
+          $p = Start-Process -FilePath 'meowcoo-desktop\dist\pyi\MeowCoo\MeowCoo.exe' -ArgumentList '--smoke-test' -Wait -PassThru
           Get-Content smoke1.json
           if ($p.ExitCode -ne 0) { throw "smoke test failed: $($p.ExitCode)" }
+      - name: Replaces an old PawPals 7.8.2 installation (old name), keeping autostart
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri 'https://github.com/Chunxiao-Lin-2023/Claude_space_0/releases/download/pawpals-v7.8.2/PawPals-Setup-7.8.2.exe' -OutFile old.exe
+          $p = Start-Process -FilePath .\old.exe -ArgumentList '/S' -Wait -PassThru
+          $old = "$env:LOCALAPPDATA\Programs\PawPals"
+          if (-not (Test-Path "$old\PawPals.exe")) { throw 'old PawPals did not install' }
+          New-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name DesktopCats -Value "`"$old\PawPals.exe`"" -Force | Out-Null
+          $setup = Get-ChildItem meowcoo-desktop\dist -Filter 'MeowCoo-Setup-*.exe' | Select-Object -First 1
+          $p = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "MeowCoo install failed: $($p.ExitCode)" }
+          $new = "$env:LOCALAPPDATA\Programs\MeowCoo"
+          if (-not (Test-Path "$new\MeowCoo.exe")) { throw 'MeowCoo missing' }
+          if (Test-Path "$old\PawPals.exe") { throw 'old PawPals still installed' }
+          if (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PawPals') { throw 'old uninstall entry left' }
+          $run = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').DesktopCats
+          Write-Host "autostart now: $run"
+          if ($run -notlike '*MeowCoo.exe*') { throw 'autostart not moved to MeowCoo' }
+          $p = Start-Process -FilePath "$new\Uninstall MeowCoo.exe" -ArgumentList '/S' -Wait -PassThru
+          Start-Sleep -Seconds 3
       - name: Install silently, smoke-test the installed copy, then update it in place (/S /UPDATE)
         shell: pwsh
         run: |
-          $setup = Get-ChildItem pawpals-desktop\dist -Filter 'PawPals-Setup-*.exe' | Select-Object -First 1
-          $dir = "$env:LOCALAPPDATA\Programs\PawPalsCI"
+          $setup = Get-ChildItem meowcoo-desktop\dist -Filter 'MeowCoo-Setup-*.exe' | Select-Object -First 1
+          $dir = "$env:LOCALAPPDATA\Programs\MeowCooCI"
           $p = Start-Process -FilePath $setup.FullName -ArgumentList "/S /D=$dir" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "install failed: $($p.ExitCode)" }
-          if (-not (Test-Path "$dir\PawPals.exe") -or -not (Test-Path "$dir\Uninstall PawPals.exe")) { Get-ChildItem $dir; throw 'files missing after install' }
+          if (-not (Test-Path "$dir\MeowCoo.exe") -or -not (Test-Path "$dir\Uninstall MeowCoo.exe")) { Get-ChildItem $dir; throw 'files missing after install' }
           $env:PAWPALS_SMOKE_OUT = "$PWD\smoke2.json"; Remove-Item Env:PAWPALS_SMOKE_NET -ErrorAction SilentlyContinue
-          $p = Start-Process -FilePath "$dir\PawPals.exe" -ArgumentList '--smoke-test' -Wait -PassThru
+          $p = Start-Process -FilePath "$dir\MeowCoo.exe" -ArgumentList '--smoke-test' -Wait -PassThru
           Get-Content smoke2.json
           if ($p.ExitCode -ne 0) { throw "installed copy failed: $($p.ExitCode)" }
           $j = Get-Content smoke2.json -Raw | ConvertFrom-Json
@@ -104,17 +124,17 @@ jobs:
           $p = Start-Process -FilePath $setup.FullName -ArgumentList "/S /UPDATE /D=$dir" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "update install failed: $($p.ExitCode)" }
           if (-not (Test-Path "$dir\_internal")) { throw '_internal missing after update' }
-          python pawpals-desktop/packaging/e2e_update.py win "$dir\PawPals.exe"
+          python meowcoo-desktop/packaging/e2e_update.py win "$dir\MeowCoo.exe"
           if ($LASTEXITCODE -ne 0) { throw 'in-app update end to end failed' }
-          $p = Start-Process -FilePath "$dir\Uninstall PawPals.exe" -ArgumentList '/S' -Wait -PassThru
+          $p = Start-Process -FilePath "$dir\Uninstall MeowCoo.exe" -ArgumentList '/S' -Wait -PassThru
           Start-Sleep -Seconds 3
-          Write-Host "uninstalled: $(-not (Test-Path "$dir\PawPals.exe"))"
+          Write-Host "uninstalled: $(-not (Test-Path "$dir\MeowCoo.exe"))"
       - uses: actions/upload-artifact@v4
         with:
           name: windows
           path: |
-            pawpals-desktop/dist/PawPals-Setup-*.exe
-            pawpals-desktop/dist/PawPals-Setup-*.exe.sha256
+            meowcoo-desktop/dist/MeowCoo-Setup-*.exe
+            meowcoo-desktop/dist/MeowCoo-Setup-*.exe.sha256
 
   mac:
     needs: meta
@@ -132,26 +152,26 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '${{ env.PYTHON }}' }
       - run: python -m pip install --upgrade PySide6-Essentials pyinstaller
-      - name: Build PawPals.app (.zip for updates, .dmg for the first install)
-        run: python pawpals-desktop/packaging/build.py mac
+      - name: Build MeowCoo.app (.zip for updates, .dmg for the first install)
+        run: python meowcoo-desktop/packaging/build.py mac
       - name: Smoke test
         env: { PAWPALS_SMOKE_NET: '1', PAWPALS_SMOKE_OUT: smoke.json }
         run: |
-          pawpals-desktop/dist/pyi/PawPals.app/Contents/MacOS/PawPals --smoke-test || (cat smoke.json; exit 1)
+          meowcoo-desktop/dist/pyi/MeowCoo.app/Contents/MacOS/MeowCoo --smoke-test || (cat smoke.json; exit 1)
           cat smoke.json
       - name: In-app update end to end (copy in ~/Applications updates itself from the package just built)
         run: |
-          mkdir -p ~/Applications && rm -rf ~/Applications/PawPals.app
-          ditto pawpals-desktop/dist/pyi/PawPals.app ~/Applications/PawPals.app
-          python pawpals-desktop/packaging/e2e_update.py mac ~/Applications/PawPals.app
+          mkdir -p ~/Applications && rm -rf ~/Applications/MeowCoo.app
+          ditto meowcoo-desktop/dist/pyi/MeowCoo.app ~/Applications/MeowCoo.app
+          python meowcoo-desktop/packaging/e2e_update.py mac ~/Applications/MeowCoo.app
       - uses: actions/upload-artifact@v4
         with:
           name: mac-${{ matrix.arch }}
           path: |
-            pawpals-desktop/dist/PawPals-*-mac-*.zip
-            pawpals-desktop/dist/PawPals-*-mac-*.zip.sha256
-            pawpals-desktop/dist/PawPals-*-mac-*.dmg
-            pawpals-desktop/dist/PawPals-*-mac-*.dmg.sha256
+            meowcoo-desktop/dist/MeowCoo-*-mac-*.zip
+            meowcoo-desktop/dist/MeowCoo-*-mac-*.zip.sha256
+            meowcoo-desktop/dist/MeowCoo-*-mac-*.dmg
+            meowcoo-desktop/dist/MeowCoo-*-mac-*.dmg.sha256
 
   release:
     needs: [meta, source, windows, mac]
@@ -166,14 +186,14 @@ jobs:
       - name: Release notes from CHANGELOG.md
         run: |
           V=${{ needs.meta.outputs.version }}
-          awk -v v="## $V" '$0==v{f=1;next} /^## /{if(f)exit} f' pawpals-desktop/CHANGELOG.md > notes.md
-          [ -s notes.md ] || echo "猫猫咕咕 PawPals $V" > notes.md
+          awk -v v="## $V" '$0==v{f=1;next} /^## /{if(f)exit} f' meowcoo-desktop/CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "猫猫咕咕 MeowCoo $V" > notes.md
           ls -la out
       - name: Publish (as a draft first, so the updater never sees a release with files missing)
         run: |
-          V=${{ needs.meta.outputs.version }}; T="pawpals-v$V"; R="$GITHUB_REPOSITORY"
+          V=${{ needs.meta.outputs.version }}; T="meowcoo-v$V"; R="$GITHUB_REPOSITORY"
           if gh release view "$T" --repo "$R" >/dev/null 2>&1; then gh release delete "$T" --repo "$R" --yes --cleanup-tag; fi
-          gh release create "$T" --repo "$R" --target "$GITHUB_SHA" --draft --title "猫猫咕咕 PawPals $V" --notes-file notes.md
+          gh release create "$T" --repo "$R" --target "$GITHUB_SHA" --draft --title "猫猫咕咕 MeowCoo $V" --notes-file notes.md
           for i in 1 2 3; do gh release upload "$T" out/* --repo "$R" --clobber && break; sleep 10; done
           N=$(gh release view "$T" --repo "$R" --json assets -q '.assets | length')
           [ "$N" = "$(ls out | wc -l)" ] || { echo "only $N of $(ls out | wc -l) files uploaded"; exit 1; }

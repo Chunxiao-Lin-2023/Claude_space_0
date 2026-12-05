@@ -20,11 +20,11 @@
 
 页面在浏览器里直接运行桌面版的 Python 代码：
 
-- 小屋、画图、对战等模块直接取自仓库里的桌面版源码 `../pawpals-desktop/desktopcats/`（构建时打包，桌面程序那几个模块除外），网页版专用的几处小改动写在 `src/patches.py`（构建时套用，断言只匹配一次）。
+- 小屋、画图、对战等模块直接取自仓库里的桌面版源码 `../meowcoo-desktop/desktopcats/`（构建时打包，桌面程序那几个模块除外），网页版专用的几处小改动写在 `src/patches.py`（构建时套用，断言只匹配一次）。
 - `src/py/PySide6/` 是一个小小的 Qt 替身：几何、颜色（和 Qt 的 lighter/darker 算法逐位一致）、QPainter 把画图指令编码成 float32 流 + 字符串表；页面用 Canvas 2D 回放。菜单、对话框（开始对战、访客图鉴…）变成网页 UI。
 - `src/py/webapp.py` 代替桌面版的 App：存档、声音、菜单、联机（PeerJS 代替 TCP，协议还是桌面版的 JSON 快照）。
 - `src/index.src.html` 是页面：加载 Pyodide、回放画面、输入、菜单 / 对话框、触屏摇杆、声音、PeerJS。
 - 声音：`src/make_sounds.py` 把桌面版合成的声音预先渲染成 16 kHz μ-law → `src/sound_data.js`。
 
 重建：`cd src && python3 build.py` → `index.html`（游戏厅用）和 `src/artifact.html`（claude.ai 单人版）。
-桌面版（`pawpals-desktop/`）改动后重建一次即可（`patches.py` 匹配不上会报错）。也可以用 `PAWPALS_DESKTOP=<文件夹>` 指定别的桌面版源码。
+桌面版（`meowcoo-desktop/`）改动后重建一次即可（`patches.py` 匹配不上会报错）。也可以用 `PAWPALS_DESKTOP=<文件夹>` 指定别的桌面版源码。

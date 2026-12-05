@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """In-app updates from GitHub Releases (the same scheme as the 阅 editor).
 
-Releases of Chunxiao-Lin-2023/Claude_space_0 are tagged  pawpals-v<version>  and every asset has a .sha256 beside it.
+Releases of Chunxiao-Lin-2023/Claude_space_0 are tagged  meowcoo-v<version>  and every asset has a .sha256 beside it.
 Which asset this copy uses depends on how it was installed:
-  Windows, installed with PawPals-Setup   PawPals-Setup-<v>.exe         run silently into the same folder (/S /UPDATE /D=...)
-  macOS PawPals.app                       PawPals-<v>-mac-<arch>.zip    the .app bundle is replaced after PawPals quits
-  source copy (run.bat / run.command)     PawPals-<v>-source.zip        desktopcats/, desktodo/ ... replaced in its folder
+  Windows, installed with MeowCoo-Setup   MeowCoo-Setup-<v>.exe         run silently into the same folder (/S /UPDATE /D=...)
+  macOS MeowCoo.app                       MeowCoo-<v>-mac-<arch>.zip    the .app bundle is replaced after MeowCoo quits
+  source copy (run.bat / run.command)     MeowCoo-<v>-source.zip        desktopcats/, desktodo/ ... replaced in its folder
 Flow: check ~30 s after start and then every 6 hours -> download in the background -> verify SHA-256 -> "ready": the cats
 say so and the tray menu offers 立即重启更新. Applying writes a small helper (PowerShell / sh / Python) that waits for this
 process to end, puts the new version in place and starts it again with the same parts open (cats / to-do).
@@ -29,10 +29,10 @@ from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequ
 from .config import DATA_DIR, IS_MAC, IS_WIN, VERSION
 
 REPO = "Chunxiao-Lin-2023/Claude_space_0"
-TAG_PREFIX = "pawpals-v"
+TAG_PREFIX = "meowcoo-v"
 CHECK_EVERY = 6 * 3600
-CFG_PATH = os.path.join(DATA_DIR, "update.json")
-DL_DIR = os.path.join(tempfile.gettempdir(), "pawpals-update")
+CFG_PATH = os.path.join(DATA_DIR, "updates.json")
+DL_DIR = os.path.join(tempfile.gettempdir(), "meowcoo-update")
 LOG_PATH = os.path.join(DATA_DIR, "update.log")
 DEFAULTS = {"auto": True, "skip": "", "last_check": 0, "token": ""}
 
@@ -96,7 +96,7 @@ def mac_arch():
 
 
 def app_bundle():
-    """macOS: the PawPals.app this runs from, or None."""
+    """macOS: the MeowCoo.app this runs from, or None."""
     m = re.match(r"^(.*?\.app)/Contents/MacOS/", sys.executable)
     return m.group(1) if m else None
 
@@ -128,7 +128,7 @@ def install_dir():
 
 def _writable(d):
     try:
-        fd, p = tempfile.mkstemp(prefix=".pawpals-wtest", dir=d)
+        fd, p = tempfile.mkstemp(prefix=".meowcoo-wtest", dir=d)
         os.close(fd)
         os.remove(p)
         return True
@@ -141,12 +141,12 @@ def can_apply():
     k = kind()
     d = install_dir()
     if k == "win":
-        if not os.path.exists(os.path.join(d, "Uninstall PawPals.exe")):
-            return False, "这个 PawPals.exe 不是用安装程序装的，请用安装程序安装一次"
+        if not os.path.exists(os.path.join(d, "Uninstall MeowCoo.exe")):
+            return False, "这个 MeowCoo.exe 不是用安装程序装的，请用安装程序安装一次"
         return True, ""                                          # a protected folder just asks for admin rights once
     if k == "mac":
         if "AppTranslocation" in d or d.startswith("/Volumes/"):
-            return False, "请先把 PawPals 拖进“应用程序”文件夹，再从那里打开"
+            return False, "请先把 MeowCoo 拖进“应用程序”文件夹，再从那里打开"
         if not _writable(os.path.dirname(d)):
             return False, "没有权限替换 %s" % d
         return True, ""
@@ -162,20 +162,20 @@ def can_apply():
 def asset_name(v):
     k = kind()
     if k == "win":
-        return "PawPals-Setup-%s.exe" % v
+        return "MeowCoo-Setup-%s.exe" % v
     if k == "mac":
-        return "PawPals-%s-mac-%s.zip" % (v, mac_arch())
-    return "PawPals-%s-source.zip" % v
+        return "MeowCoo-%s-mac-%s.zip" % (v, mac_arch())
+    return "MeowCoo-%s-source.zip" % v
 
 
 def asset_pattern():
     """For 从更新包安装: (regex of a file this copy can use, what to tell the user)."""
     k = kind()
     if k == "win":
-        return r"^PawPals-Setup-(\d+\.\d+\.\d+)\.exe$", "PawPals-Setup-x.y.z.exe"
+        return r"^MeowCoo-Setup-(\d+\.\d+\.\d+)\.exe$", "MeowCoo-Setup-x.y.z.exe"
     if k == "mac":
-        return r"^PawPals-(\d+\.\d+\.\d+)-mac-(arm64|x64)\.zip$", "PawPals-x.y.z-mac-%s.zip" % mac_arch()
-    return r"^PawPals-(\d+\.\d+\.\d+)-source\.zip$", "PawPals-x.y.z-source.zip"
+        return r"^MeowCoo-(\d+\.\d+\.\d+)-mac-(arm64|x64)\.zip$", "MeowCoo-x.y.z-mac-%s.zip" % mac_arch()
+    return r"^MeowCoo-(\d+\.\d+\.\d+)-source\.zip$", "MeowCoo-x.y.z-source.zip"
 
 
 # ---- the updater -------------------------------------------------------------------------------------------------
@@ -229,7 +229,7 @@ class Updater(QObject):
     # ---- network helpers -----------------------------------------------------------------------------------------
     def _get(self, url, accept="application/vnd.github+json", head=False):
         req = QNetworkRequest(QUrl(url))
-        req.setRawHeader(b"User-Agent", ("PawPals/" + current_version()).encode())
+        req.setRawHeader(b"User-Agent", ("MeowCoo/" + current_version()).encode())
         req.setRawHeader(b"Accept", accept.encode())
         if "api.github.com" in url:
             req.setRawHeader(b"X-GitHub-Api-Version", b"2022-11-28")
@@ -521,7 +521,7 @@ class Updater(QObject):
     # ---- apply ---------------------------------------------------------------------------------------------------
     def apply(self, relaunch_args):
         """Start the helper that installs self.file once this process has ended. Returns (ok, message);
-        on ok the caller quits PawPals right away."""
+        on ok the caller quits MeowCoo right away."""
         ok, why = can_apply()
         if not ok:
             return False, why
@@ -544,7 +544,7 @@ class Updater(QObject):
 
     @staticmethod
     def _forget_test_env():
-        """The test switches must not reach the helper or the restarted PawPals (it would update again)."""
+        """The test switches must not reach the helper or the restarted MeowCoo (it would update again)."""
         for k in ("PAWPALS_UPDATE_API", "PAWPALS_UPDATE_VERSION", "PAWPALS_UPDATE_AUTOAPPLY", "PAWPALS_UPDATE_DELAY"):
             os.environ.pop(k, None)
 
@@ -595,7 +595,7 @@ class Updater(QObject):
         self._spawn([runner, "-I", py, str(os.getpid()), self.file, SRC_DIR, LOG_PATH, json.dumps(launch)])
 
 
-# ---- helpers that run after PawPals has quit --------------------------------------------------------------------
+# ---- helpers that run after MeowCoo has quit --------------------------------------------------------------------
 WIN_SCRIPT = r"""param([int]$WaitPid, [string]$Setup, [string]$Dir, [string]$Exe, [string]$AppArgs, [int]$Elevate, [string]$Log)
 function Note($t) { try { Add-Content -LiteralPath $Log -Value ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss ') + $t) -Encoding UTF8 } catch {} }
 try { Wait-Process -Id $WaitPid -Timeout 90 -ErrorAction SilentlyContinue } catch {}
@@ -625,7 +625,7 @@ rm -rf "$TMP"
 /usr/bin/open "$APP" --args "$@"
 """
 
-SOURCE_SCRIPT = r'''# PawPals source-copy updater: waits for PawPals to end, replaces its files from the update zip, starts it again.
+SOURCE_SCRIPT = r'''# MeowCoo source-copy updater: waits for MeowCoo to end, replaces its files from the update zip, starts it again.
 import json, os, shutil, subprocess, sys, tempfile, time, zipfile
 
 pid, zpath, target, logp, launch = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4], json.loads(sys.argv[5])
@@ -663,14 +663,14 @@ t0 = time.time()
 while alive(pid) and time.time() - t0 < 90:
     time.sleep(0.3)
 time.sleep(0.4)
-tmp = tempfile.mkdtemp(prefix="pawpals-new-")
+tmp = tempfile.mkdtemp(prefix="meowcoo-new-")
 try:
     with zipfile.ZipFile(zpath) as z:
         z.extractall(tmp)
     tops = [n for n in os.listdir(tmp) if not n.startswith(".")]
     root = os.path.join(tmp, tops[0]) if len(tops) == 1 and os.path.isdir(os.path.join(tmp, tops[0])) else tmp
     if not os.path.isfile(os.path.join(root, "desktop_cats.pyw")):
-        raise RuntimeError("not a PawPals source package")
+        raise RuntimeError("not a MeowCoo source package")
     done = []
     for name in sorted(os.listdir(root)):
         src, dst = os.path.join(root, name), os.path.join(target, name)

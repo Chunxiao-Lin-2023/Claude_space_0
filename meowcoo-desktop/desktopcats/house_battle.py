@@ -2098,7 +2098,7 @@ class BattleWorld:
         except (TypeError, ValueError):
             f, gm = -1, "?"
         if f not in AA.ARENAS or gm not in HG.GAMES:
-            # (7.8) a game / arena from a newer PawPals: this version can not show it
+            # (7.8) a game / arena from a newer MeowCoo: this version can not show it
             if isinstance(self.battle, RemoteBattle):
                 self.battle = None
             if not getattr(self, "_unknown_game_told", False):

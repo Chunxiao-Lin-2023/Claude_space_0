@@ -4,7 +4,7 @@
     python3 build.py --local DIR      -> DIR/index.html with Pyodide / PeerJS served from DIR (tests; needs
                                          PAWPALS_NODE_MODULES pointing at node_modules with pyodide + peerjs)
 
-The page runs the desktop app's own Python code (the house modules of ../../pawpals-desktop/desktopcats/)
+The page runs the desktop app's own Python code (the house modules of ../../meowcoo-desktop/desktopcats/)
 in Pyodide, through a small stand-in for PySide6 (py/PySide6) that turns QPainter calls into canvas commands.
 Small web-only edits to the desktop code live in patches.py. Sounds: make_sounds.py -> sound_data.js."""
 import base64
@@ -20,9 +20,9 @@ PYODIDE_VER = "0.29.4"
 PEERJS_VER = "1.5.5"
 CDN = "https://cdn.jsdelivr.net/npm/pyodide@%s/" % PYODIDE_VER
 PEER_CDN = "https://cdn.jsdelivr.net/npm/peerjs@%s/dist/peerjs.min.js" % PEERJS_VER
-# the folder holding desktopcats/: the desktop program's own source in this repo (pawpals-desktop/), so the web
+# the folder holding desktopcats/: the desktop program's own source in this repo (meowcoo-desktop/), so the web
 # version always runs the same house code as the released desktop version
-DESKTOP = os.environ.get("PAWPALS_DESKTOP", os.path.join(os.path.dirname(os.path.dirname(HERE)), "pawpals-desktop"))
+DESKTOP = os.environ.get("PAWPALS_DESKTOP", os.path.join(os.path.dirname(os.path.dirname(HERE)), "meowcoo-desktop"))
 SKIP = {"host.py", "system.py", "ui.py", "app.py", "cat.py", "toys.py", "desk_link.py", "desk_visit.py", "hide_timer.py",
         "work_mode.py", "house_upnp.py", "updater.py", "update_ui.py", "smoke.py"}
 

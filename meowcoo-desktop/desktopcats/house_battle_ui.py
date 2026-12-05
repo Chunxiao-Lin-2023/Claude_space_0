@@ -10,7 +10,7 @@ from . import house_pals as PL
 
 class BattleDialog(QDialog):
     def mark_missing(self):
-        """(7.8) In a shared room: arenas / games somebody's older PawPals does not have can not be chosen."""
+        """(7.8) In a shared room: arenas / games somebody's older MeowCoo does not have can not be chosen."""
         house = getattr(self.world, "house", None)
         if house is None:
             return

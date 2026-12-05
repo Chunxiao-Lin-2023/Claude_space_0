@@ -1,5 +1,5 @@
 #!/bin/bash
-# PawPals (猫猫咕咕) launcher for macOS / Linux.
+# MeowCoo (猫猫咕咕) launcher for macOS / Linux.
 # First run creates a private Python environment (~/.desktop_cats_venv) and installs PySide6 there.
 # Run "./run.command debug" to keep the cats attached to this Terminal so errors stay visible.
 cd "$(dirname "$0")" || exit 1

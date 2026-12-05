@@ -199,7 +199,7 @@ def public_guide_html(port, lan):
 <li><b>放行防火墙</b>：第一次开房间时 Windows 会弹出“Windows 安全中心警报”，把“专用网络”和“公用网络”都勾上，点<b>允许访问</b>。<br>
 没弹出或点错了：开始菜单搜“允许应用通过 Windows 防火墙” → 更改设置 → 找到 <b>Python</b>（或 pythonw）把两个勾都勾上；
 或者用管理员身份打开 PowerShell，输入：<br>
-<code>New-NetFirewallRule -DisplayName "PawPals" -Direction Inbound -Protocol TCP -LocalPort %(port)d -Action Allow</code><br>
+<code>New-NetFirewallRule -DisplayName "MeowCoo" -Direction Inbound -Protocol TCP -LocalPort %(port)d -Action Allow</code><br>
 Mac：系统设置 → 网络 → 防火墙，若打开了防火墙，弹窗时选“允许传入连接”。</li>
 <li><b>记下这台电脑的内网地址</b>：<b>%(lan)s</b><br>
 （也可以在命令提示符里输入 <code>ipconfig</code>，看“IPv4 地址”，一般是 192.168.x.x。）</li>
@@ -531,25 +531,32 @@ def peers(house):
 
 
 def peers_missing(house, what, key):
-    """Names (with versions) of the people in the room whose PawPals lacks `key` in caps[what]
+    """Names (with versions) of the people in the room whose MeowCoo lacks `key` in caps[what]
     (an old version that sends no caps is assumed to have everything it might need: nothing is held back)."""
     out = []
     for name, ver, caps in peers(house):
         if isinstance(caps, dict) and what in caps and key not in caps[what]:
-            out.append("%s（%s）" % (name, ver or "旧版本"))
+            out.append("%s（%s）" % (name, ver or "旧版"))
     return out
 
 
-def version_note(theirs, who):
-    """'' when both run the same version, else a short note for the join message."""
+APP_ID = "meowcoo"        # (1.0) the program's name in the handshake; PawPals 7.x (the old name) sends none
+
+
+def version_note(theirs, who, app=None):
+    """'' when both run the same version, else a short note for the join message. Before MeowCoo 1.0 the program
+    was called PawPals and counted 7.x: any version without the MeowCoo app id is older than every MeowCoo."""
     mine = my_version()
+    if app != APP_ID:
+        return "（%s用的是旧版 PawPals%s：你这版新加的内容在这个房间里先用不了）" % (who, (" " + theirs) if theirs else "")
     if theirs == mine:
         return ""
+
     def vt(v):
         return tuple(int(x) if x.isdigit() else -1 for x in re.split(r"[.\-]", str(v)))
     if theirs and vt(theirs) > vt(mine):
         return "（%s用的是 %s，比你的新：有些新内容要你更新后才看得到）" % (who, theirs)
-    return "（%s用的是%s，比你的旧：你这版新加的内容在这个房间里先用不了）" % (who, (" " + theirs) if theirs else "旧版本")
+    return "（%s用的是 %s，比你的旧：你这版新加的内容在这个房间里先用不了）" % (who, theirs)
 
 
 class RemoteCatSrc:
@@ -808,7 +815,7 @@ class NetHost(QObject):
 
     def welcome(self):
         w = self.house.world
-        return {"t": "welcome", "proto": PROTO, "ver": my_version(), "caps": my_caps(),
+        return {"t": "welcome", "proto": PROTO, "app": APP_ID, "ver": my_version(), "caps": my_caps(),
                 "host": self.house.my_name(), "mirror": bool(H.MIRROR),
                 "layout": layout_info(w), "people": people_info(w), "cats": cats_info(w), "look": look_of(w.app)}
 
@@ -820,6 +827,8 @@ class NetHost(QObject):
             self.pending.remove(c)
             if m.get("proto") not in COMPAT_PROTOS:
                 theirs = str(m.get("ver") or "较旧的版本")[:16]
+                if m.get("app") != APP_ID:
+                    theirs = "旧版 PawPals " + theirs
                 c.close("版本差得太多，连不上：房主是 %s，你是 %s。请两边都更新到最新版（托盘菜单 → 检查更新）"
                         % (my_version(), theirs))
                 return
@@ -837,7 +846,8 @@ class NetHost(QObject):
             items = {}
             ver = str(m.get("ver"))[:16] if m.get("ver") else None
             caps = m.get("caps") if isinstance(m.get("caps"), dict) else None
-            self.guests[pid] = {"conn": c, "name": name, "items": items, "ver": ver, "caps": caps}
+            app = str(m.get("app") or "")[:16] or None
+            self.guests[pid] = {"conn": c, "name": name, "items": items, "ver": ver, "caps": caps, "app": app}
             w = self.house.world
             w.play.add_player(pid, name)
             wel = self.welcome()
@@ -848,7 +858,8 @@ class NetHost(QObject):
                 self.sent_people = self.people_sig()
                 self.sent_look = json.dumps(look_of(w.app), sort_keys=True)
             c.send(snapshot(w, items))
-            self.house.flash("%s 加入了小屋！%s" % (name, version_note(ver, "TA")), 5 if ver != my_version() else 4)
+            note = version_note(ver, "TA", app)
+            self.house.flash("%s 加入了小屋！%s" % (name, note), 6 if note else 4)
             for a in w.cats:
                 if a.ctrl is None:
                     a.say("有客人来啦～", 3)
@@ -1031,7 +1042,7 @@ class NetClient(QObject):
 
     def _connected(self):
         self.got_tcp = True
-        self.conn.send({"t": "join", "proto": PROTO, "ver": my_version(), "caps": my_caps(), "code": self.code,
+        self.conn.send({"t": "join", "proto": PROTO, "app": APP_ID, "ver": my_version(), "caps": my_caps(), "code": self.code,
                         "name": self.name})
 
     def _msg(self, c, m):
@@ -1042,7 +1053,7 @@ class NetClient(QObject):
             self.host_ver = str(m.get("ver"))[:16] if m.get("ver") else None
             self.host_caps = m.get("caps") if isinstance(m.get("caps"), dict) else None
             self.house.enter_remote(m)
-            note = version_note(self.host_ver, "房主")
+            note = version_note(self.host_ver, "房主", str(m.get("app") or "") or None)
             self.house.flash("来到了 %s 的小屋！双击猫或家人就能控制TA%s" % (self.host_name, note), 7 if note else 5)
         elif not self.joined:
             if t == "bye":

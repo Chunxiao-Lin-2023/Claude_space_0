@@ -1272,14 +1272,14 @@ class SettingsWindow(QWidget):
 
     # ---- about ---------------------------------------------------------------------------
     def page_about(self):
-        w, lay = self.page("关于", "猫猫咕咕 PawPals %s　·　更新于 %s" % (VERSION, VERSION_DATE))
+        w, lay = self.page("关于", "猫猫咕咕 MeowCoo %s　·　更新于 %s" % (VERSION, VERSION_DATE))
         host = getattr(self.app, "host", None)
         if host is not None and getattr(host, "updater", None) is not None:
             from . import updater as U
             from .update_ui import pick_package
             up = host.updater
             c = self.card(lay, "更新")
-            c.addWidget(hint("运行方式：%s。新版本发布在 GitHub（Claude_space_0 的 Releases，标签 pawpals-v…）。"
+            c.addWidget(hint("运行方式：%s。新版本发布在 GitHub（Claude_space_0 的 Releases，标签 meowcoo-v…）。"
                              "自动检查时会在后台下载并校验，好了猫咪会告诉你，点它就能重启更新；设置和数据都不会变。"
                              % U.kind_label()))
             self.update_state = QLabel()

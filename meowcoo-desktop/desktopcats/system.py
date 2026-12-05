@@ -45,7 +45,7 @@ def launch_args():
 
 
 def refresh_autostart():
-    """(7.8) The installed program (PawPals.exe / PawPals.app) takes over 开机自启动 from a run.bat copy: if it is
+    """(7.8) The installed program (MeowCoo.exe / MeowCoo.app) takes over 开机自启动 from a run.bat copy: if it is
     on, point it at this program."""
     if not getattr(sys, "frozen", False):
         return
@@ -101,7 +101,7 @@ def set_autostart(on):
                 '<key>ProgramArguments</key><array>%s</array><key>RunAtLoad</key><true/>'
                 '</dict></plist>\n' % items)
     else:
-        body = ("[Desktop Entry]\nType=Application\nName=PawPals\nExec=%s\n"
+        body = ("[Desktop Entry]\nType=Application\nName=MeowCoo\nExec=%s\n"
                 "X-GNOME-Autostart-enabled=true\n" % " ".join('"%s"' % a for a in args))
     with open(path, "w", encoding="utf-8") as f:
         f.write(body)
@@ -587,7 +587,7 @@ def _ics_time(head, val):
 # ==========================================================================
 # HTTP helper
 # ==========================================================================
-UA = "PawPals/6 (+desktop pet)"
+UA = "MeowCoo/6 (+desktop pet)"
 
 
 def get_json(url, timeout=12):

@@ -171,7 +171,7 @@ class Upnp(threading.Thread):
                         soap(ctl, st, "AddPortMapping", [
                             ("NewRemoteHost", ""), ("NewExternalPort", self.port), ("NewProtocol", "TCP"),
                             ("NewInternalPort", self.port), ("NewInternalClient", client), ("NewEnabled", 1),
-                            ("NewPortMappingDescription", "PawPals house"), ("NewLeaseDuration", lease)])
+                            ("NewPortMappingDescription", "MeowCoo house"), ("NewLeaseDuration", lease)])
                         ok = True
                         break
                     except Exception as ex:

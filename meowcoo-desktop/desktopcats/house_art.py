@@ -5445,7 +5445,7 @@ _RAW_LAYOUT.append(("castle", 1, 300, 456, 0))
 
 
 def p_unknown(it):
-    """(7.8) A piece of furniture from a newer PawPals: a wrapped parcel with a ribbon, until this copy is updated."""
+    """(7.8) A piece of furniture from a newer MeowCoo: a wrapped parcel with a ribbon, until this copy is updated."""
     paper, top, band = "#d8c7ef", "#e6daf6", "#f2a6b6"
     return [B(-20, -16, 0, 20, 16, 30, paper, top, r=2), B(-3, -16, 0, 3, 16, 31, band, "#f6bcc8"),
             B(-20, -3, 0, 20, 3, 31, band, "#f6bcc8"), B(-7, -4, 31, 7, 4, 37, band, "#f6bcc8", r=2)]

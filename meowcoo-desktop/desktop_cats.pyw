@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""猫猫咕咕 PawPals - double-click run.bat (Windows) / run.command (macOS).
+"""猫猫咕咕 MeowCoo - double-click run.bat (Windows) / run.command (macOS).
 
 Command-line flags (used by the launchers):
   --where   print "PYEXE=<this interpreter>" if it is new enough, then exit
@@ -54,7 +54,7 @@ def _report(text, show=True):
     if not show:
         return
     body = (hint + "\n\n" if hint else "") + text[-1800:] + "\n\nLog: " + ERROR_LOG
-    title = "PawPals - startup failed"
+    title = "MeowCoo - startup failed"
     try:
         if sys.platform == "win32":
             import ctypes

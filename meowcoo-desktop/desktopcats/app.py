@@ -299,7 +299,7 @@ class App:
             if c.kind in st:
                 c.stats.update({k: float(v) for k, v in st[c.kind].items() if k in c.stats})
             from .cat import HUNGER_RATE
-            if c.stats["hunger"] < 60.0:           # while PawPals was closed: a bit hungry at most
+            if c.stats["hunger"] < 60.0:           # while MeowCoo was closed: a bit hungry at most
                 c.stats["hunger"] = min(60.0, c.stats["hunger"] + away * HUNGER_RATE)
             c.stats["energy"] = max(c.stats["energy"], min(85.0, c.stats["energy"] + away * 0.05))
 
@@ -2241,7 +2241,7 @@ class App:
         self.house = HouseWindow(self)
         if self.cfg["house"].pop("reopen_room", False):
             self.save()
-            QTimer.singleShot(2000, self.auto_room)          # it was open when PawPals restarted for an update
+            QTimer.singleShot(2000, self.auto_room)          # it was open when MeowCoo restarted for an update
         elif self.cfg["house"].get("net_auto"):
             # this computer keeps a room open whenever the house is open (e.g. the home PC)
             QTimer.singleShot(2000, self.auto_room)
@@ -2263,8 +2263,8 @@ class App:
             QTimer.singleShot(60000, lambda: self.auto_room(h))   # the port may still be busy: try again later
 
     def start_house_bg(self):
-        """Start the house hidden with its room open (it was running in the background when PawPals quit,
-        e.g. the home PC was restarted or PawPals updated)."""
+        """Start the house hidden with its room open (it was running in the background when MeowCoo quit,
+        e.g. the home PC was restarted or MeowCoo updated)."""
         if self.house is not None or self.house_bg is not None or not self.cats:
             return
         from .house import HouseWindow

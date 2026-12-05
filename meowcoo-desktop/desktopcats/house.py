@@ -3240,7 +3240,7 @@ class World(PlushWorld, LifeWorld, TV.TVWorld, HomeWorld, HC.CatCareWorld, HPL.P
                 continue
             real = typ
             if typ not in H.CATALOG or typ == "_unknown":
-                typ = "_unknown"                 # (7.8) from a newer PawPals: a wrapped parcel until this one is updated
+                typ = "_unknown"                 # (7.8) from a newer MeowCoo: a wrapped parcel until this one is updated
                 unknown.add(real)
             it = old.get(iid)
             if it is None or it.type != typ:
@@ -5944,7 +5944,7 @@ class HouseWindow(QWidget):
         return out
 
     def paint_drawable(self, p, d, f, oy, t, lamps, dt_anim, bt):
-        """(7.8) Guarded: something this version can not draw (a pose, a prop or a state sent by a newer PawPals in a
+        """(7.8) Guarded: something this version can not draw (a pose, a prop or a state sent by a newer MeowCoo in a
         shared room) must not spoil the whole frame. A character is tried once more in a plain pose; whatever
         still fails is left out of the picture and noted once in runtime_errors.log."""
         try:

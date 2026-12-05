@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Desktop online play ("remote visits"): two PawPals that share a room code talk over the internet.
+"""Desktop online play ("remote visits"): two MeowCoo that share a room code talk over the internet.
 
 No router setup is needed on either side:
 
@@ -197,7 +197,7 @@ class NtfyRelay(QObject):
             return
         url = QUrl("%s/%s/json?since=%s" % (NTFY_BASE, self.topic, urllib.parse.quote(str(self.since))))
         req = QNetworkRequest(url)
-        req.setRawHeader(b"User-Agent", b"PawPals-desk-link")
+        req.setRawHeader(b"User-Agent", b"MeowCoo-desk-link")
         req.setRawHeader(b"Accept", b"application/x-ndjson")
         r = self.nam.get(req)
         self.reply = r
@@ -277,7 +277,7 @@ class NtfyRelay(QObject):
             done(False)
             return
         req = QNetworkRequest(QUrl("%s/%s" % (NTFY_BASE, self.topic)))
-        req.setRawHeader(b"User-Agent", b"PawPals-desk-link")
+        req.setRawHeader(b"User-Agent", b"MeowCoo-desk-link")
         req.setHeader(QNetworkRequest.ContentTypeHeader, "text/plain")
         r = self.nam.post(req, QByteArray(token.encode("ascii")))
 
@@ -294,7 +294,7 @@ class NtfyRelay(QObject):
     def publish_blocking(self, token, timeout=2.5):
         try:
             req = urllib.request.Request("%s/%s" % (NTFY_BASE, self.topic), data=token.encode("ascii"),
-                                         headers={"User-Agent": "PawPals-desk-link", "Content-Type": "text/plain"})
+                                         headers={"User-Agent": "MeowCoo-desk-link", "Content-Type": "text/plain"})
             urllib.request.urlopen(req, timeout=timeout).read()
             return True
         except Exception:
