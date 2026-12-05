@@ -235,10 +235,10 @@ def draw_head(p, C, kind, cx, cy, s=1.0, turn=0.0, tilt=0.0, pose=None, outline_
         soft_spot(p, 26 + off * 0.3, -26, 18, 14, C["black"], 255, 0.6, 20)
     elif kind == "tabby":
         for dx in (-7, 0, 7):                                          # soft "M" on the forehead
-            soft_stroke(p, [(dx + off * 0.4, -31), (dx * 1.1 + off * 0.4, -17)], 2.6, C["stripe"], 150)
+            soft_stroke(p, [(dx + off * 0.4, -31), (dx * 1.1 + off * 0.4, -17)], 2.4, C["stripe"], 105)
         for side in (-1, 1):
             for yy in (2, 9):
-                soft_stroke(p, [(side * 41, yy - 3), (side * 33, yy - 3), (side * 27, yy + 1)], 2.0, C["stripe"], 120)
+                soft_stroke(p, [(side * 41, yy - 3), (side * 33, yy - 3), (side * 27, yy + 1)], 2.0, C["stripe"], 90)
     # a lighter muzzle and chin, airbrushed
     soft_spot(p, off * 0.9, 16, 24, 15, C["muzzle"], 235, 0.35)
     # a little shadow under the chin edge
@@ -286,7 +286,11 @@ def draw_head(p, C, kind, cx, cy, s=1.0, turn=0.0, tilt=0.0, pose=None, outline_
             continue
         eye = QPainterPath()
         top = -r * open_
-        if mood == "angry":                                  # flat top lid, slanting down to the nose
+        if mood == "grumpy":                                 # half-lidded, flat and unimpressed
+            eye.moveTo(-r, -r * 0.05)
+            eye.lineTo(r, -r * 0.05)
+            eye.cubicTo(r, r * 1.15, -r, r * 1.15, -r, -r * 0.05)
+        elif mood == "angry":                                # flat top lid, slanting down to the nose
             eye.moveTo(-r, -r * 0.25 + side * 3.5)             # the inner corner (by the nose) lower: a glare
             eye.lineTo(r, -r * 0.25 - side * 3.5)
             eye.cubicTo(r, r * 1.2, -r, r * 1.2, -r, -r * 0.25 + side * 3.5)
@@ -322,14 +326,58 @@ def draw_head(p, C, kind, cx, cy, s=1.0, turn=0.0, tilt=0.0, pose=None, outline_
     p.setPen(Qt.NoPen)
     p.setBrush(QColor(C["nose"]))
     p.drawPath(nose)
-    if pose.get("mouth") == "open":
+    mouth = pose.get("mouth", "")
+    if mouth == "yawn":                                  # a huge yawn: a tall rounded mouth, fangs, tongue
         mo = QPainterPath()
-        mo.moveTo(nx - 4.5, 18.0)
-        mo.quadTo(nx, 26, nx + 4.5, 18.0)
-        mo.quadTo(nx, 19.5, nx - 4.5, 18.0)
-        p.setPen(QPen(qc(C["outline"], 180), 1.0))
-        p.setBrush(QColor("#8a3f45"))
+        mo.moveTo(nx - 7.5, 17.0)
+        mo.quadTo(nx, 15.5, nx + 7.5, 17.0)
+        mo.cubicTo(nx + 9.5, 26, nx + 6, 33.5, nx, 33.5)
+        mo.cubicTo(nx - 6, 33.5, nx - 9.5, 26, nx - 7.5, 17.0)
+        p.setPen(QPen(qc(C["outline"], 200), 1.0))
+        p.setBrush(QColor("#7c3640"))
         p.drawPath(mo)
+        p.save()
+        p.setClipPath(mo)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor("#f08f9c"))
+        p.drawEllipse(QPointF(nx, 33.0), 6.5, 6.0)
+        p.setBrush(QColor("#fffaf2"))
+        for sx in (-1, 1):
+            f = QPainterPath()
+            f.moveTo(nx + sx * 6.8, 16.5)
+            f.lineTo(nx + sx * 3.6, 16.5)
+            f.lineTo(nx + sx * 5.6, 21.5)
+            f.closeSubpath()
+            p.drawPath(f)
+        p.restore()
+    elif mouth in ("open", "pant"):
+        big = {"open": 1.0, "pant": 1.35}[mouth]
+        mo = QPainterPath()
+        mo.moveTo(nx - 4.5 * big, 17.5)
+        mo.cubicTo(nx - 4.5 * big, 17.5 + 9 * big, nx + 4.5 * big, 17.5 + 9 * big, nx + 4.5 * big, 17.5)
+        mo.quadTo(nx, 19.5, nx - 4.5 * big, 17.5)
+        p.setPen(QPen(qc(C["outline"], 190), 1.0))
+        p.setBrush(QColor("#7c3640"))
+        p.drawPath(mo)
+        p.save()
+        p.setClipPath(mo)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor("#f08f9c"))
+        p.drawEllipse(QPointF(nx, 17.5 + 8 * big), 3.6 * big, 3.2 * big)
+        p.restore()
+    if mouth in ("tongue", "pant"):
+        tg = QPainterPath()
+        y0 = 18.0 if mouth == "tongue" else 22.0
+        L = 11.0 if mouth == "tongue" else 12.0                 # the tongue hangs out
+        tw = 4.6
+        tg.moveTo(nx - tw, y0)
+        tg.cubicTo(nx - tw - 0.4, y0 + L, nx + tw + 0.4, y0 + L, nx + tw, y0)
+        tg.closeSubpath()
+        p.setPen(QPen(qc("#b5606c", 220), 0.9))
+        p.setBrush(QColor("#f28c9a"))
+        p.drawPath(tg)
+        p.setPen(QPen(qc("#c86b78", 160), 0.8))
+        p.drawLine(pt(nx, y0 + 1.5), pt(nx, y0 + L * 0.55))
     # whiskers: three thin lines each side, out through the cheek edge
     p.setBrush(Qt.NoBrush)
     wcol = "#3a302b" if kind != "tabby" else "#2c241e"
@@ -352,15 +400,15 @@ FRONT = dict(head=(0.0, -128.0), turn=0.0, tilt=0.0, lean=0.0, breathe=0.0, squa
              paw_l=None, paw_r=None, tail=0.0, tail_up=0.0, eyes=1.0, look=None, ears=0.0, mood="", mouth="")
 
 
-def front_body():
-    """One pear: narrow under the head, wide and round at the bottom."""
+def front_body(dx=0.0):
+    """One pear: narrow under the head, wide and round at the bottom. dx: the neck follows the head sideways."""
     b = QPainterPath()
-    b.moveTo(-26, -112)
-    b.cubicTo(-34, -92, -40, -70, -46, -44)
+    b.moveTo(-26 + dx, -112)
+    b.cubicTo(-34 + dx * 0.7, -92, -40 + dx * 0.3, -70, -46, -44)
     b.cubicTo(-51, -22, -48, -2, -30, -1)
     b.lineTo(30, -1)
     b.cubicTo(48, -2, 51, -22, 46, -44)
-    b.cubicTo(40, -70, 34, -92, 26, -112)
+    b.cubicTo(40 + dx * 0.3, -70, 34 + dx * 0.7, -92, 26 + dx, -112)
     b.closeSubpath()
     return b
 
@@ -374,10 +422,15 @@ def _leg_column(p, C, kind, x, top, bottom, w, lifted=False):
     p.setPen(Qt.NoPen)
     p.setBrush(QBrush(g))
     p.drawRoundedRect(QRectF(x - w / 2, top, w, bottom - top), w / 2, w / 2)
+    # the leg's edges: soft shading down both sides, so the column reads against the chest (as the reference)
+    edge = dk(C["base"], 0.30).name()
+    for sx in (-1, 1):
+        soft_stroke(p, [(x + sx * (w / 2 - 1.2), top + 18), (x + sx * (w / 2 - 0.8), (top + bottom) / 2),
+                        (x + sx * (w / 2 - 1.0), bottom - 4)], 1.5, edge, 75)
     if kind == "tabby":
         for f in (0.45, 0.62, 0.79):
             y = top + (bottom - top) * f
-            soft_stroke(p, [(x - w / 2 + 2, y), (x + w / 2 - 2, y + 1.5)], 2.0, C["stripe"], 110)
+            soft_stroke(p, [(x - w / 2 + 2, y), (x + w / 2 - 2, y + 1.5)], 2.0, C["stripe"], 80)
 
 
 def draw_paw(p, C, x, y, w=21, h=11, col=None):
@@ -385,9 +438,9 @@ def draw_paw(p, C, x, y, w=21, h=11, col=None):
     paw.addEllipse(QRectF(x - w / 2, y - h, w, h))
     g = QLinearGradient(0, y - h, 0, y)
     c = col or points_col(C)
-    g.setColorAt(0, lt(c.name(), 0.10))
-    g.setColorAt(1, dk(c.name(), 0.10))
-    p.setPen(outline(C))
+    g.setColorAt(0, lt(c.name(), 0.06))
+    g.setColorAt(1, dk(c.name(), 0.14))
+    p.setPen(QPen(qc(C["outline"], 95), 1.0))       # a light edge only: the paw is part of the leg
     p.setBrush(QBrush(g))
     p.drawPath(paw)
 
@@ -406,6 +459,13 @@ def draw_front(p, C, kind, pose=None, layer="all"):
     if layer in ("all", "legs"):
         _front_arms(p, C, kind, q)
     p.restore()
+
+
+def _near_rest(side, target):
+    """A paw only lifted a little (kneading, a small step) stays a column; only a real reach becomes an arm."""
+    if target is None:
+        return True
+    return abs(target[0] - side * 13) < 9 and target[1] > -22
 
 
 def _front_back(p, C, kind, q):
@@ -437,14 +497,14 @@ def _front_back(p, C, kind, q):
             dx, dy = x - tc[j][0], y - tc[j][1]
             d = max(1e-6, math.hypot(dx, dy))
             nx, ny = -dy / d, dx / d
-            soft_stroke(p, [(x + nx * 8, y + ny * 8), (x - nx * 8, y - ny * 8)], 2.6, C["stripe"], 150)
+            soft_stroke(p, [(x + nx * 8, y + ny * 8), (x - nx * 8, y - ny * 8)], 2.6, C["stripe"], 110)
         p.restore()
         p.setPen(outline(C))
         p.setBrush(Qt.NoBrush)
         p.drawPath(tail)
 
-    body = front_body()
     hx, hy = q["head"]
+    body = front_body(hx + q["lean"] * 0.5)
     sil = body.united(_head_at(hx + q["lean"] * 0.5, hy))
     g = QRadialGradient(-8, -78, 80)
     g.setColorAt(0, lt(base, 0.10))
@@ -460,29 +520,32 @@ def _front_back(p, C, kind, q):
         soft_spot(p, -44, -34, 24, 40, C["orange"], 255, 0.62, -6)     # orange along the left side
         soft_spot(p, 48, -26, 14, 22, C["orange"], 255, 0.55, 8)       # a little orange on the right hip
     elif kind == "tabby":
-        soft_spot(p, 0, -86, 22, 30, C["belly"], 230, 0.4)              # lighter chest
+        soft_spot(p, 0, -78, 17, 40, C["belly"], 175, 0.15)             # lighter chest, a soft vertical bib
         for side in (-1, 1):
             for yy in (-82, -64, -46):
-                soft_stroke(p, [(side * 50, yy), (side * 40, yy + 4), (side * 33, yy + 12)], 3.0, C["stripe"], 120)
+                soft_stroke(p, [(side * 50, yy), (side * 40, yy + 4), (side * 33, yy + 12)], 2.8, C["stripe"], 90)
     # the hind legs: a soft rounder shading at the sides of the bottom
     for side in (-1, 1):
         soft_spot(p, side * 36, -16, 18, 22, dk(base, 0.25).name(), 60, 0.2)
     # resting front legs: columns
-    if q["paw_l"] is None:
-        _leg_column(p, C, kind, -13, -66, -2, 20)
-    if q["paw_r"] is None:
-        _leg_column(p, C, kind, 13, -66, -2, 20)
-    # a soft line between the legs
-    p.setPen(QPen(qc(dk(base, 0.3).name(), 70), 1.0))
-    if q["paw_l"] is None and q["paw_r"] is None:
-        p.drawLine(pt(0, -40), pt(0, -4))
+    rest = {}
+    for side, key in ((-1, "paw_l"), (1, "paw_r")):
+        if _near_rest(side, q[key]):
+            tx, ty = q[key] if q[key] is not None else (side * 13, -2)
+            rest[key] = (tx, ty)
+            _leg_column(p, C, kind, tx, -66, ty, 20)
+    # a soft shadow between the legs
+    if len(rest) == 2:
+        soft_stroke(p, [(0, -46), (0, -24), (0, -3)], 1.6, dk(base, 0.35).name(), 80)
     p.restore()
     p.setPen(outline(C))
     p.setBrush(Qt.NoBrush)
     p.drawPath(sil)
-    for key, x in (("paw_l", -13), ("paw_r", 13)):
-        if q[key] is None:
-            draw_paw(p, C, x, 0)
+    # the hind paws peek out at both sides of the bottom
+    for side in (-1, 1):
+        draw_paw(p, C, side * 37 + q["lean"] * 0.2, 1.5, 23, 9)
+    for key, (x, y) in rest.items():
+        draw_paw(p, C, x, y + 2)
     draw_head(p, C, kind, hx + q["lean"] * 0.5, hy, 1.0, q["turn"], q["tilt"],
               {"eyes": q["eyes"], "look": q["look"] if q["look"] is not None else (q["turn"] * 0.7, 0.0),
                "ears": q["ears"], "mood": q["mood"], "mouth": q["mouth"]}, outline_chin=False)
@@ -498,22 +561,24 @@ def _front_arms(p, C, kind, q):
     """A raised or reaching front leg: a thick soft tube from the shoulder, darker towards the paw."""
     for side, key in ((-1, "paw_l"), (1, "paw_r")):
         target = q[key]
-        if target is None:
+        if _near_rest(side, target):
             continue
-        sx, sy = side * 15, -78
         tx, ty = target
+        held = ty < -70                 # a paw held up at the chest / face: the forearm rises from the lower chest
+        sx, sy = (side * 14, -40) if held else ((side * 21, -92) if ty < -36 else (side * 17, -82))
         # rubber-hose: the leg is as long as it needs to be (a paw curled up at the chest, or stretched far out to
         # the mouse); it keeps its volume, so it gets a little thinner when stretched and plumper when short
         L = max(1.0, math.hypot(tx - sx, ty - sy))
         k = max(0.80, min(1.30, (72.0 / L) ** 0.4))
-        curled = ty < -36
-        bow = side * (6 if not curled else 2)
-        mx, my = (sx + tx) / 2 + bow, (sy + ty) / 2
-        path, c = tube([(sx, sy), (mx, my), (tx, ty - (2 if curled else 5))], 10.5 * k, 8.5 * k, round_start=False)
+        curled = held
+        raised = not held and ty < -36  # swiping / lifted high: the paw turns its pads to you
+        bow = side * (2 if held else 9)
+        mx, my = (sx + tx) / 2 + bow, (sy + ty) / 2 + (0 if held else 4)
+        path, c = tube([(sx, sy), (mx, my), (tx, ty - (2 if curled else 5))], 11.5 * k, 8.5 * k, round_start=False)
         g = QLinearGradient(sx, sy, tx, ty)
         g.setColorAt(0, QColor(C["base"]))
-        g.setColorAt(0.55, QColor(C["base"]))
-        g.setColorAt(1, points_col(C))
+        g.setColorAt(0.75, QColor(C["base"]))
+        g.setColorAt(1, mix(C["base"], points_col(C).name(), 0.6))
         p.setPen(Qt.NoPen)
         p.setBrush(QBrush(g))
         p.drawPath(path)
@@ -522,7 +587,7 @@ def _front_arms(p, C, kind, q):
             p.setClipPath(path)
             for f in (0.45, 0.62, 0.79):
                 x, y = c[int(f * (len(c) - 1))]
-                soft_stroke(p, [(x - 10, y + 2), (x + 10, y - 2)], 2.0, C["stripe"], 110)
+                soft_stroke(p, [(x - 10, y + 2), (x + 10, y - 2)], 2.0, C["stripe"], 80)
             p.restore()
         # outline the arm except where it leaves the body
         p.save()
@@ -534,8 +599,18 @@ def _front_arms(p, C, kind, q):
         p.setBrush(Qt.NoBrush)
         p.drawPath(path)
         p.restore()
-        if curled:                                   # a paw held up, curled under: rounder, smaller
-            draw_paw(p, C, tx, ty + 5, 15 * k, 12 * k)
+        if curled:                                   # a paw held up, curled under: rounder, smaller, a pink bean
+            draw_paw(p, C, tx, ty + 5, 15 * k, 12 * k, QColor(C["base"]))
+            p.setPen(Qt.NoPen)
+            p.setBrush(qc(C["pad"], 200))
+            p.drawEllipse(QPointF(tx, ty + 1.5), 3.2 * k, 2.4 * k)
+        elif raised:                                 # a round mitten showing its beans
+            draw_paw(p, C, tx, ty + 7, 19, 16, QColor(C["base"]))
+            p.setPen(Qt.NoPen)
+            p.setBrush(qc(C["pad"], 215))
+            p.drawEllipse(QPointF(tx, ty + 1.5), 4.6, 3.6)
+            for dx, dy in ((-5.5, -4.5), (-1.8, -6.2), (1.8, -6.2), (5.5, -4.5)):
+                p.drawEllipse(QPointF(tx + dx, ty + dy + 0.5), 1.7, 1.9)
         else:
             draw_paw(p, C, tx, ty + 1, 19, 10)
 
@@ -547,21 +622,29 @@ def _shoulder_mask(sx, sy):
 
 
 # ---------------------------------------------------------------------------------------------- side: standing / walking
-SIDE = dict(bodyx=0.0, bob=-12.0, arch=0.0, head_drop=0.0, tilt=0.0, legs=None, tail=0.0, tail_up=0.0, eyes=1.0,
-            look=None, ears=0.0, mood="", mouth="", puff=0.0)
+SIDE = dict(bodyx=0.0, bob=0.0, alt=0.0, sh_dx=0.0, sh_dy=0.0, hip_dx=0.0, hip_dy=0.0, arch=0.0, head_drop=0.0,
+            head_dx=0.0, head_dy=0.0, tilt=0.0, legs=None, tail=0.0, tail_up=0.6, tail_curl=1.0, eyes=1.0, look=None,
+            ears=0.0, mood="", mouth="", puff=0.0, rot=0.0)
+LEG_REST = {"front": 74.0, "hind": 76.0}
+SIDE_SH_Y, SIDE_HIP_Y = -80.0, -82.0       # joint heights: legs ~40% of the standing height, as the reference
+
+
+WALK_STANCE = 0.6
 
 
 def walk_legs(ph, stride=30.0, lift=12.0):
-    """Paw offsets (from below each shoulder / hip) of a walk cycle at phase ph (0..1). A lifted paw also tucks
-    (its x offset is what the leg drawing bends around)."""
+    """Paw offsets (from below each shoulder / hip) of a walk cycle at phase ph (0..1). As in the old model: a paw
+    on the ground slides back at exactly the body's speed (so it stays planted while the body moves on
+    stride / WALK_STANCE per cycle), then swings forward in an eased arc; the four legs in the old model's order
+    (near hind, near front a quarter later, far hind, far front)."""
     out = {}
-    for name, off in (("fn", 0.0), ("hn", 0.5), ("ff", 0.5), ("hf", 0.0)):
+    for name, off in (("hn", 0.0), ("fn", 0.25), ("hf", 0.5), ("ff", 0.75)):
         t = (ph + off) % 1.0
-        if t < 0.6:
-            u = t / 0.6
+        if t < WALK_STANCE:
+            u = t / WALK_STANCE
             out[name] = (stride * (0.5 - u), 0.0)
         else:
-            u = (t - 0.6) / 0.4
+            u = (t - WALK_STANCE) / (1.0 - WALK_STANCE)
             out[name] = (stride * (-0.5 + ease(u)), -lift * math.sin(u * PI))
     return out
 
@@ -665,9 +748,9 @@ def side_head(p, C, kind, hx, hy, q, s=1.0):
         soft_spot(p, R * 0.35, -R * 0.95, 14, 10, C["black"], 255, 0.55)
     elif kind == "tabby":
         for dx in (-14, -6, 2):
-            soft_stroke(p, [(dx, -R - 1), (dx + 2, -R * 0.55)], 2.6, C["stripe"], 150)
+            soft_stroke(p, [(dx, -R - 1), (dx + 2, -R * 0.55)], 2.4, C["stripe"], 105)
         for yy in (4, 11):
-            soft_stroke(p, [(-R * 0.95, yy - 2), (-R * 0.55, yy), (-R * 0.25, yy + 4)], 2.2, C["stripe"], 120)
+            soft_stroke(p, [(-R * 0.95, yy - 2), (-R * 0.55, yy), (-R * 0.25, yy + 4)], 2.2, C["stripe"], 90)
     soft_spot(p, R * 0.72, R * 0.48, 15, 11, C["muzzle"], 230, 0.35)
     p.restore()
     eye(R * 0.48, -1.0, 11.0, 0.82, True)
@@ -704,47 +787,110 @@ def side_head(p, C, kind, hx, hy, q, s=1.0):
     p.restore()
 
 
+def side_joints(q):
+    bx, bob, arch = q["bodyx"], q["bob"], q["arch"]
+    sh = (bx + 30 + q["sh_dx"], SIDE_SH_Y + bob + q["sh_dy"] - q["alt"])
+    hip = (bx - 36 + q["hip_dx"], SIDE_HIP_Y + bob + q["hip_dy"] - 4 * arch - q["alt"])
+    return sh, hip
+
+
+def side_leg(joint, target, front, puff=0.0, lift=0.0):
+    """Rubber-hose leg from a joint (inside the body) to a paw: as long as it needs to be. Shorter than at rest it
+    bends (elbow back / knee forward) in an arc, longer it straightens and thins a little (keeps its volume)."""
+    jx, jy = joint
+    tx, ty = target
+    dx, dy = tx - jx, ty - jy
+    L = max(1.0, math.hypot(dx, dy))
+    Lr = LEG_REST["front" if front else "hind"]
+    ux, uy = dx / L, dy / L
+    nx, ny = -uy, ux                      # for a leg going down this points backwards (-x)
+    bend = 0.5 * math.sqrt(max(0.0, Lr * Lr - L * L))
+    k = max(0.80, min(1.25, (Lr / L) ** 0.4))
+    if front:
+        b = bend + 2.0
+        mid = (jx + dx * 0.5 + nx * b, jy + dy * 0.5 + ny * b)          # elbow goes back
+        return tube([(jx, jy), mid, (tx, ty)], (13.0 + puff * 0.5) * k, 9.4 * k, round_start=False)
+    b = bend + 4.0
+    knee = (jx + dx * 0.38 - nx * b, jy + dy * 0.38 - ny * b)            # knee goes forward
+    hk = max(0.0, 1.0 - lift / 12.0) * min(1.0, L / Lr)
+    hock = (jx + dx * 0.72 + nx * 7 * hk, jy + dy * 0.72 + ny * 7 * hk)    # the heel, a little back
+    return tube([(jx, jy), knee, hock, (tx, ty)], (16.0 + puff * 0.5) * k, 9.2 * k, round_start=False)
+
+
+def side_body(sh, hip, arch, puff, drop):
+    """The loaf between the shoulder and hip joints: withers, a back rising to the rump (a hump when arched), the
+    round rump, the belly sweeping up, a deep chest."""
+    sx, sy = sh
+    hx, hy = hip
+    peak = (hx + 12 + 14 * arch, min(sy, hy) - 27 - 30 * arch - puff)
+    withers = (sx + 4, sy - 16 + 8 * arch + drop * 0.4)
+    b = QPainterPath()
+    b.moveTo(*withers)
+    b.cubicTo(sx - 12, withers[1] - 4, peak[0] + 22, peak[1], peak[0], peak[1])
+    b.cubicTo(peak[0] - 18, peak[1], hx - 24, hy - 14 - 8 * arch, hx - 26, hy + 6)
+    b.cubicTo(hx - 25, hy + 22, hx - 17, hy + 32, hx - 8, hy + 34)
+    b.cubicTo(hx + 14, hy + 37 - 6 * arch, sx - 22, sy + 35 - 6 * arch, sx - 4, sy + 30)
+    b.cubicTo(sx + 12, sy + 28, sx + 20, sy + 14, sx + 18, sy - 2)
+    b.cubicTo(sx + 16, sy - 10, sx + 10, withers[1] + 1, withers[0], withers[1])
+    b.closeSubpath()
+    return b, peak
+
+
+def side_tail(t0, up, sway, curl, puff, arch):
+    """A round tube: up = 1 straight up with the tip hooked forward, 0 out behind, -1 hanging low."""
+    # an S: out from the rump first, then curving up (or down), the tip hooking forward
+    th = math.radians(-8 + 62 * up + 10 * arch)
+    bends = [math.radians(26 * up * curl + 8 * sway), math.radians((14 + 10 * max(0.0, up)) * curl + 12 * sway),
+             math.radians((18 + 14 * max(0.0, up)) * curl + 14 * sway)]
+    pts = [t0]
+    x, y = t0
+    for seg, b in zip((20, 26, 22), bends):
+        x += -math.cos(th) * seg
+        y += -math.sin(th) * seg
+        pts.append((x, y))
+        th += b
+    return tube(pts, 6.6 + puff * 0.8, 6.6 + puff * 0.8)
+
+
 def draw_side(p, C, kind, pose=None, facing=1):
-    """A cat standing / walking, side on, facing +x (facing = -1 mirrors). One silhouette: the chest runs down into
-    the near front leg, the rump into the near hind leg; the far legs are darker, behind."""
+    """A cat standing / walking / leaping, side on, facing +x (facing = -1 mirrors). One silhouette: the chest runs
+    into the near front leg, the rump into the near hind leg; the far legs are darker, behind.
+    legs: {"fn" / "ff" / "hn" / "hf": (dx, dy)} paw offsets from below the joint on the ground (dy < 0 lifts it),
+    or (dx, dy, "j") offsets from the joint itself (in the air)."""
     q = dict(SIDE, **(pose or {}))
     p.save()
     if facing < 0:
         p.scale(-1, 1)
+    if q["rot"]:                                   # a leap: the whole cat follows its path (+ = nose up)
+        p.translate(q["bodyx"], SIDE_HIP_Y - q["alt"])
+        p.rotate(-q["rot"])
+        p.translate(-q["bodyx"], -SIDE_HIP_Y + q["alt"])
     base = C["base"]
-    bx = q["bodyx"]
-    bob, arch, puff, drop = q["bob"], q["arch"], q["puff"], q["head_drop"]
+    arch, puff, drop = q["arch"], q["puff"], q["head_drop"]
     legs = q["legs"] or {}
-    sh = (bx + 30, -56 + bob)             # where the front legs start (inside the chest)
-    hip = (bx - 36, -58 + bob - 4 * arch)  # where the hind legs start (inside the rump)
+    sh, hip = side_joints(q)
+    ground = -q["alt"]
 
-    def leg_path(joint, rel, front):
-        jx, jy = joint
-        dx, dy = rel
-        lift = -dy
-        if front:
-            pts = [(jx, jy), (jx + dx * 0.40 - 1 + lift * 0.15, jy * 0.45 + dy * 0.4),
-                   (jx + dx + 1, dy - 6)]
-            return tube(pts, 12.0 + puff * 0.5, 7.4, round_start=False)
-        # hind: the thigh is inside the rump; the lower leg slants back to the hock, then down to the paw
-        k = max(0.0, 1.0 - lift / 12.0)            # a lifted hind paw folds the hock less
-        pts = [(jx, jy), (jx + dx * 0.25 + 6 * k + 2, -38 + dy * 0.4), (jx + dx * 0.65 - 8 * k - 2, -20 + dy * 0.8),
-               (jx + dx - 1, dy - 6)]
-        return tube(pts, 15.5 + puff * 0.5, 7.2, round_start=False)
+    def target(joint, key, dflt):
+        v = legs.get(key, dflt)
+        if len(v) > 2:
+            return (joint[0] + v[0], joint[1] + v[1]), max(0.0, -v[1])
+        return (joint[0] + v[0], ground + v[1] - 6), max(0.0, -v[1])
 
-    def leg_fill(path, joint, ground, near):
+    def leg_fill(joint, ty, near):
         col = QColor(base) if near else dk(base, 0.16)
-        g = QLinearGradient(0, joint[1], 0, ground)
+        g = QLinearGradient(0, joint[1], 0, ty + 6)
         g.setColorAt(0, col)
         g.setColorAt(0.45, col)
         g.setColorAt(1, dk(col.name(), 0.26))
         return QBrush(g)
 
-    def paw(x, y, near):
+    def paw(path_end, near, front):
+        x, y = path_end
         col = QColor(base) if near else dk(base, 0.16)
         pw = QPainterPath()
-        pw.addEllipse(QRectF(x - 9, y - 9.5, 19, 10))
-        g = QLinearGradient(0, y - 9, 0, y)
+        pw.addEllipse(QRectF(x - 9 + (2 if front else -1), y - 3.5, 19, 10))
+        g = QLinearGradient(0, y - 4, 0, y + 6)
         g.setColorAt(0, dk(col.name(), 0.20))
         g.setColorAt(1, dk(col.name(), 0.32))
         return pw, QBrush(g)
@@ -756,28 +902,24 @@ def draw_side(p, C, kind, pose=None, facing=1):
         p.setClipPath(path)
         for f in (0.52, 0.68, 0.84):
             x, y = c[int(f * (len(c) - 1))]
-            soft_stroke(p, [(x - 10, y), (x + 10, y + 1)], 2.2, C["stripe"], 110)
+            soft_stroke(p, [(x - 10, y), (x + 10, y + 1)], 2.2, C["stripe"], 80)
         p.restore()
 
     # far legs, behind everything (darker), each with its own outline
     for joint, key, front, dflt in ((sh, "ff", True, (4.0, 0.0)), (hip, "hf", False, (-4.0, 0.0))):
-        rel = legs.get(key, dflt)
-        path, c = leg_path(joint, rel, front)
+        tgt, lift = target(joint, key, dflt)
+        path, c = side_leg(joint, tgt, front, puff, lift)
+        pw, pb = paw(tgt, False, front)
+        whole = path.united(pw)
         p.setPen(outline(C))
-        p.setBrush(leg_fill(path, joint, rel[1], False))
-        p.drawPath(path)
+        p.setBrush(leg_fill(joint, tgt[1], False))
+        p.drawPath(whole)
         stripes(path, c)
-        pw, pb = paw(joint[0] + rel[0] + (2 if front else -1), rel[1], False)
-        p.setBrush(pb)
-        p.drawPath(pw)
 
-    # tail: a round tube up from the rump with a soft hook forward
-    sw, up = q["tail"], q["tail_up"]
-    t0 = (bx - 54, -82 + bob - 6 * arch)
-    tpts = [t0, (t0[0] - 12 + 3 * sw, t0[1] - 24 - 6 * up), (t0[0] - 8 + 8 * sw, t0[1] - 52 - 10 * up),
-            (t0[0] + 6 + 12 * sw, t0[1] - 62 - 12 * up)]
-    tail, tc = tube(tpts, 6.6 + puff * 0.8, 6.6 + puff * 0.8)
-    g = QLinearGradient(0, t0[1], 0, t0[1] - 80)
+    # tail
+    t0 = (hip[0] - 18, hip[1] - 24 - 6 * arch)
+    tail, tc = side_tail(t0, q["tail_up"], q["tail"], q["tail_curl"], puff, arch)
+    g = QLinearGradient(tc[0][0], tc[0][1], tc[-1][0], tc[-1][1])
     if kind == "calico":
         g.setColorAt(0, QColor(C["orange"]))
         g.setColorAt(0.7, QColor(C["orange"]))
@@ -794,36 +936,27 @@ def draw_side(p, C, kind, pose=None, facing=1):
         p.setClipPath(tail)
         for f in (0.3, 0.5, 0.7, 0.88):
             x, y = tc[int(f * (len(tc) - 1))]
-            soft_stroke(p, [(x - 8, y + 1), (x + 8, y - 1)], 2.6, C["stripe"], 150)
+            j = max(0, int(f * (len(tc) - 1)) - 1)
+            ddx, ddy = x - tc[j][0], y - tc[j][1]
+            d = max(1e-6, math.hypot(ddx, ddy))
+            soft_stroke(p, [(x - ddy / d * 8, y + ddx / d * 8), (x + ddy / d * 8, y - ddx / d * 8)], 2.6,
+                        C["stripe"], 110)
         p.restore()
 
-    # the body: a long loaf, the back rising to the rump (an arch when puffed up), a round rump, the belly
-    # sweeping up between the legs, a deep chest at the front
-    top = -97 + bob - 30 * arch - puff          # the highest point of the back (over the hips; mid-back when arched)
-    peak = bx - 24 + 14 * arch
-    withers = -84 + bob + 8 * arch + drop * 0.4
-    body = QPainterPath()
-    body.moveTo(bx + 34, withers)                                                    # withers (under the head)
-    body.cubicTo(bx + 18, withers - 4, peak + 22, top, peak, top)                  # back rising
-    body.cubicTo(peak - 18, top, bx - 60, -84 + bob - 8 * arch, bx - 62, -64 + bob)  # over the rump
-    body.cubicTo(bx - 61, -48 + bob, bx - 53, -38 + bob, bx - 44, -36 + bob)
-    body.cubicTo(bx - 22, -33 + bob - 6 * arch, bx + 8, -33 + bob - 6 * arch, bx + 26, -38 + bob)   # belly
-    body.cubicTo(bx + 42, -40 + bob, bx + 50, -54 + bob, bx + 48, -70 + bob)       # chest
-    body.cubicTo(bx + 46, -78 + bob, bx + 40, withers + 1, bx + 34, withers)
-    body.closeSubpath()
-
+    body, peak = side_body(sh, hip, arch, puff, drop)
     near = []
     for joint, key, front, dflt in ((hip, "hn", False, (4.0, 0.0)), (sh, "fn", True, (-4.0, 0.0))):
-        rel = legs.get(key, dflt)
-        path, c = leg_path(joint, rel, front)
-        near.append((path, c, joint, rel, front))
-    # fills: near legs, then the body over their tops (same colour there: no seam)
-    for path, c, joint, rel, front in near:
+        tgt, lift = target(joint, key, dflt)
+        path, c = side_leg(joint, tgt, front, puff, lift)
+        near.append((path, c, joint, tgt, front))
+    for path, c, joint, tgt, front in near:
         p.setPen(Qt.NoPen)
-        p.setBrush(leg_fill(path, joint, rel[1], True))
-        p.drawPath(path)
+        p.setBrush(leg_fill(joint, tgt[1], True))
+        p.drawPath(path.united(paw(tgt, True, front)[0]))
         stripes(path, c)
-    g = QLinearGradient(0, top, 0, -34 + bob)
+    top = peak[1]
+    bot = max(sh[1], hip[1]) + 36
+    g = QLinearGradient(0, top, 0, bot)
     g.setColorAt(0, lt(base, 0.08))
     g.setColorAt(0.6, QColor(base))
     g.setColorAt(1, QColor(base))
@@ -832,50 +965,268 @@ def draw_side(p, C, kind, pose=None, facing=1):
     p.drawPath(body)
     p.save()
     p.setClipPath(body)
+    mx = (sh[0] + hip[0]) / 2
     if kind == "calico":
-        soft_spot(p, bx - 20, top + 10, 30, 18, C["orange"], 255, 0.55)
-        soft_spot(p, bx + 12, top + 12, 16, 14, C["black"], 255, 0.55)
-        soft_spot(p, bx - 50, -62 + bob, 18, 20, C["orange"], 255, 0.5)
+        soft_spot(p, mx - 20, top + 10, 30, 18, C["orange"], 255, 0.55)
+        soft_spot(p, mx + 12, top + 12, 16, 14, C["black"], 255, 0.55)
+        soft_spot(p, hip[0] - 14, hip[1] + 8, 18, 20, C["orange"], 255, 0.5)
     elif kind == "tabby":
-        for k, f in enumerate((-0.80, -0.48, -0.16, 0.16, 0.46)):
-            x = bx + f * 44
-            y0 = top - 2 + (6 if k == 4 else 0)
+        span = sh[0] - hip[0]
+        for k, f in enumerate((-0.47, -0.24, -0.01, 0.22, 0.42)):
+            x = mx + f * span
+            y0 = top - 2 + (6 if k == 4 else 0) + (abs(f) * 4)
             soft_stroke(p, [(x + 3, y0), (x - 5, y0 + 18 + 3 * (k % 2)), (x - 1, y0 + 30 + 4 * (k % 2))],
-                        2.6, C["stripe"], 135)
-    soft_spot(p, bx - 4, -34 + bob, 30, 6, C["belly"], 150, 0.2)
+                        2.4, C["stripe"], 95)
+    soft_spot(p, mx, bot - 2, 30, 6, C["belly"], 150, 0.2)
     p.restore()
-    # one outline round the body and the near legs together
     sil = body
-    for path, c, joint, rel, front in near:
-        sil = sil.united(path)
+    for path, c, joint, tgt, front in near:
+        sil = sil.united(path).united(paw(tgt, True, front)[0])
     p.setPen(outline(C))
     p.setBrush(Qt.NoBrush)
     p.drawPath(sil)
-    # a faint line where the near hind thigh is
     p.setPen(QPen(qc(C["outline"], 70), 1.0))
     th = QPainterPath()
-    th.moveTo(hip[0] + 16, -64 + bob)
-    th.cubicTo(hip[0] + 20, -52 + bob, hip[0] + 14, -40 + bob, hip[0] + 6, -34 + bob)
+    th.moveTo(hip[0] + 16, hip[1] + 6)
+    th.cubicTo(hip[0] + 20, hip[1] + 18, hip[0] + 14, hip[1] + 30, hip[0] + 6, hip[1] + 36)
     p.drawPath(th)
-    for path, c, joint, rel, front in near:
-        pw, pb = paw(joint[0] + rel[0] + (2 if front else -1), rel[1], True)
-        p.setPen(outline(C))
-        p.setBrush(pb)
-        p.drawPath(pw)
-    # fur standing up along the back when puffed: a few soft tufts
     if puff > 0.5:
         p.setPen(outline(C))
         p.setBrush(QColor(base) if kind != "calico" else QColor(C["orange"]))
         for k in range(3):
-            x = peak - 14 + k * 12
+            x = peak[0] - 14 + k * 12
             y = top + 1 + abs(k - 1) * 2.5
             tuft = QPainterPath()
             tuft.moveTo(x - 6, y + 2)
             tuft.quadTo(x - 3, y - 2 - puff * 0.8, x + 1, y - 3 - puff)
             tuft.quadTo(x, y - 1, x + 5, y + 2)
             p.drawPath(tuft)
+    side_head(p, C, kind, sh[0] + 28 + q["head_dx"], sh[1] - 36 + q["head_dy"] + drop, q, 1.05)
+    p.restore()
 
-    side_head(p, C, kind, bx + 58, -104 + bob + drop, q, 1.05)
+
+# ---------------------------------------------------------------------------------------------- lying, held
+def _coat_tail(p, C, kind, path, c):
+    g = QLinearGradient(c[0][0], c[0][1], c[-1][0], c[-1][1])
+    if kind == "calico":
+        g.setColorAt(0, QColor(C["orange"]))
+        g.setColorAt(0.7, QColor(C["orange"]))
+        g.setColorAt(0.88, QColor(C["black"]))
+        g.setColorAt(1, QColor(C["black"]))
+    else:
+        g.setColorAt(0, QColor(C["base"]))
+        g.setColorAt(1, dk(C["base"], 0.25))
+    p.setPen(outline(C))
+    p.setBrush(QBrush(g))
+    p.drawPath(path)
+    if kind == "tabby":
+        p.save()
+        p.setClipPath(path)
+        n = len(c)
+        for f in (0.25, 0.45, 0.65, 0.85):
+            i = int(f * (n - 1))
+            x, y = c[i]
+            j = max(0, i - 1)
+            ddx, ddy = x - c[j][0], y - c[j][1]
+            d = max(1e-6, math.hypot(ddx, ddy))
+            soft_stroke(p, [(x - ddy / d * 8, y + ddx / d * 8), (x + ddy / d * 8, y - ddx / d * 8)], 2.6,
+                        C["stripe"], 110)
+        p.restore()
+
+
+def _bean_body(p, C, kind, path, box, belly_up=False):
+    x0, y0, x1, y1 = box
+    base = C["base"]
+    g = QLinearGradient(0, y0, 0, y1)
+    g.setColorAt(0, lt(base, 0.08) if not belly_up else QColor(C["belly"]))
+    g.setColorAt(0.6, QColor(base))
+    g.setColorAt(1, dk(base, 0.08))
+    p.setPen(Qt.NoPen)
+    p.setBrush(QBrush(g))
+    p.drawPath(path)
+    p.save()
+    p.setClipPath(path)
+    w, h = x1 - x0, y1 - y0
+    if kind == "calico" and not belly_up:
+        soft_spot(p, x0 + 0.32 * w, y0 + 0.18 * h, 0.22 * w, 0.30 * h, C["orange"], 255, 0.58)
+        soft_spot(p, x0 + 0.62 * w, y0 + 0.10 * h, 0.13 * w, 0.24 * h, C["black"], 255, 0.55)
+        soft_spot(p, x0 + 0.10 * w, y0 + 0.55 * h, 0.12 * w, 0.28 * h, C["orange"], 255, 0.5)
+    elif kind == "tabby" and not belly_up:
+        for f in (0.18, 0.34, 0.50, 0.66, 0.80):
+            x = x0 + f * w
+            soft_stroke(p, [(x + 3, y0 - 2), (x - 4, y0 + 0.30 * h), (x, y0 + 0.50 * h)], 2.4, C["stripe"], 95)
+    if belly_up:
+        soft_spot(p, x0 + 0.5 * w, y0 + 0.2 * h, 0.36 * w, 0.30 * h, C["belly"], 230, 0.45)
+    p.restore()
+    p.setPen(outline(C))
+    p.setBrush(Qt.NoBrush)
+    p.drawPath(path)
+
+
+LOAF = dict(eyes=1.0, look=None, turn=0.35, tilt=0.0, ears=0.0, mood="", mouth="", breathe=0.0, tail=0.0)
+
+
+def draw_loaf(p, C, kind, pose=None):
+    """Lying like a loaf, paws tucked under, seen from the front-side; the head turned to you."""
+    q = dict(LOAF, **(pose or {}))
+    br = q["breathe"]
+    p.save()
+    # tail wrapped round along the ground in front
+    sw = q["tail"]
+    tail, tc = tube([(-50, -12), (-58, -2), (-30, 2 + sw), (6 + 6 * sw, 0)], 6.2, 6.2)
+    _coat_tail(p, C, kind, tail, tc)
+    body = QPainterPath()
+    top = -66 - 2 * br
+    body.moveTo(-62, -18)
+    body.cubicTo(-64, top - 4, -6, top - 8, 30, top + 4)
+    body.cubicTo(52, top + 12, 58, -22, 54, -10)
+    body.cubicTo(50, 0, -54, 2, -62, -18)
+    body.closeSubpath()
+    _bean_body(p, C, kind, body, (-64, top - 8, 58, 0))
+    for x in (26, 44):                                       # tucked front paws peeking out
+        draw_paw(p, C, x, 1, 17, 8)
+    draw_head(p, C, kind, 40, -78 - br, 0.95, q["turn"], q["tilt"],
+              {"eyes": q["eyes"], "look": q["look"] if q["look"] is not None else (0.3, 0.1), "ears": q["ears"],
+               "mood": q["mood"], "mouth": q["mouth"]})
+    p.restore()
+
+
+def draw_sleep(p, C, kind, pose=None):
+    """Curled up asleep: a round bun, the head tucked in on the front, the tail wrapped round the nose."""
+    q = dict(LOAF, **(pose or {}))
+    br = q["breathe"]
+    p.save()
+    body = QPainterPath()
+    h = 62 + 2.5 * br
+    body.addEllipse(QRectF(-62, -h, 124, h))
+    _bean_body(p, C, kind, body, (-62, -h, 62, 0))
+    # ears and head on the right front, turned towards you, chin on the paws
+    draw_head(p, C, kind, 24, -34 - br * 0.6, 0.86, q["turn"], 18 + q["tilt"],
+              {"eyes": min(q["eyes"], 0.0) if q["eyes"] < 0.5 else q["eyes"], "look": (0.0, 0.3),
+               "ears": q["ears"], "mood": q["mood"], "mouth": q["mouth"]})
+    tail, tc = tube([(-56, -14), (-44, 2), (0, 4), (30 + 4 * q["tail"], -4)], 7.0, 6.4)
+    _coat_tail(p, C, kind, tail, tc)
+    p.restore()
+
+
+BELLY = dict(eyes=1.0, look=None, ears=0.0, mood="happy", mouth="", breathe=0.0, tail=0.0, paws=None, kick=0.0,
+             wiggle=0.0, hug=0.0)
+
+
+def draw_belly(p, C, kind, pose=None):
+    """On its back, paws up and curled, the light belly showing; the head lying sideways, looking at you."""
+    q = dict(BELLY, **(pose or {}))
+    p.save()
+    wg = q["wiggle"]
+    p.rotate(wg * 3)
+    sw = q["tail"]
+    tail, tc = tube([(-58, -14), (-76, -8 + 4 * sw), (-92, -16 + 8 * sw), (-100, -32 + 10 * sw)], 6.4, 6.4)
+    _coat_tail(p, C, kind, tail, tc)
+    paws = q["paws"] or {}
+    kick, hug = q["kick"], q["hug"]
+    far = dk(C["base"], 0.12)
+    # (joint, knee / elbow, paw): front legs bent at the wrist, paws flopped towards the face (or hugging the hand,
+    # pointing back over the belly); hind legs knees up, paws up and apart (kicking: pumping out and in)
+    k1, k2 = kick, -kick
+    legs = {
+        "hf": ((-36, -44), (-30 + 10 * k2, -80 + 6 * k2), (-48 - 14 * k2, -96 - 6 * k2)),
+        "ff": ((22, -50), (24 - 4 * hug, -88), (38 - 26 * hug, -84 + 6 * hug)),
+        "hn": ((-24, -46), (-14 + 10 * k1, -84 + 6 * k1), (-36 - 14 * k1, -104 - 6 * k1)),
+        "fn": ((34, -48), (40 - 6 * hug, -88), (56 - 30 * hug, -80 + 6 * hug)),
+    }
+    for key, v in paws.items():
+        if key in legs:
+            legs[key] = (legs[key][0], legs[key][1], v)
+    for key in ("hf", "ff"):
+        a, m, b = legs[key]
+        _limb(p, C, a, b, 13 if key[0] == "h" else 11.5, 9, 0, far, mid=m)
+    body = QPainterPath()
+    body.moveTo(-64, -22)
+    body.cubicTo(-66, -66, 52, -70, 62, -30)
+    body.cubicTo(66, -6, -60, 4, -64, -22)
+    body.closeSubpath()
+    _bean_body(p, C, kind, body, (-66, -68, 66, 0), belly_up=True)
+    for key in ("hn", "fn"):
+        a, m, b = legs[key]
+        _limb(p, C, a, b, 13.5 if key[0] == "h" else 12, 9.5, 0, None, mid=m)
+    draw_head(p, C, kind, 68, -40, 0.95, 0.15, -34,
+              {"eyes": q["eyes"], "look": q["look"] if q["look"] is not None else (0.0, 0.0), "ears": q["ears"],
+               "mood": q["mood"], "mouth": q["mouth"]})
+    p.restore()
+
+
+HANG = dict(eyes=1.0, look=None, ears=0.3, mood="", mouth="", tilt=0.0, swing=0.0, pedal=0.0, curl=0.0, tail=0.0)
+
+
+def _limb(p, C, a, b, w0, w1, bow=0.0, col=None, paw=(17, 10), mid=None):
+    mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    d = max(1e-6, math.hypot(dx, dy))
+    if mid is None:
+        mid = (mx - dy / d * bow, my + dx / d * bow)
+    path, c = tube([a, mid, b], w0, w1, round_start=False)
+    base = col or QColor(C["base"])
+    g = QLinearGradient(a[0], a[1], b[0], b[1])
+    g.setColorAt(0, base)
+    g.setColorAt(0.5, base)
+    g.setColorAt(1, points_col(C) if col is None else dk(base.name(), 0.2))
+    p.setPen(Qt.NoPen)
+    p.setBrush(QBrush(g))
+    p.drawPath(path)
+    # outline everything but where the leg grows out of the body (no flat seam at the top)
+    p.save()
+    clip = QPainterPath()
+    clip.addRect(QRectF(-400, -400, 800, 800))
+    hole = QPainterPath()
+    hole.addEllipse(QPointF(a[0], a[1]), w0 + 2.5, w0 + 2.5)
+    p.setClipPath(clip.subtracted(hole))
+    p.setPen(outline(C))
+    p.setBrush(Qt.NoBrush)
+    p.drawPath(path)
+    p.restore()
+    if paw:
+        draw_paw(p, C, b[0], b[1] + paw[1] * 0.55, paw[0], paw[1])
+    return path
+
+
+def draw_hang(p, C, kind, pose=None):
+    """Picked up / held. The origin is the hand at the scruff, everything hangs below it. Rubber-hose legs dangle;
+    curl folds the cat into a ball (held in arms); pedal kicks the legs (wriggling)."""
+    q = dict(HANG, **(pose or {}))
+    p.save()
+    p.rotate(q["swing"] * 7)
+    cu, ped = q["curl"], q["pedal"]
+    bot = 104 - 14 * cu                                   # bottom of the body
+    # tail: hangs, or wraps up round the front when curled
+    sw = q["tail"]
+    if cu < 0.5:
+        tpts = [(6, bot - 4), (14 + 6 * sw, bot + 20), (8 + 12 * sw, bot + 42), (-6 + 12 * sw, bot + 48)]
+    else:
+        tpts = [(14, bot - 8), (34, bot - 10), (36, bot - 36), (22 + 4 * sw, bot - 52)]
+    tail, tc = tube(tpts, 6.2, 6.2)
+    _coat_tail(p, C, kind, tail, tc)
+    # hind legs: short, dangling (or tucked up)
+    for side in (-1, 1):
+        kk = ped * math.sin(side * 1.3) * 9
+        a = (side * 20, bot - 14)
+        b = (side * (19 + 6 * cu) + kk * 0.3, bot + 22 - 34 * cu + kk)
+        _limb(p, C, a, b, 14.5, 10.5, side * 4)
+    body = QPainterPath()
+    body.moveTo(-18, 26)
+    body.cubicTo(-34, 44, -40, bot - 26, -32, bot - 4)
+    body.cubicTo(-24, bot + 10, 24, bot + 10, 32, bot - 4)
+    body.cubicTo(40, bot - 26, 34, 44, 18, 26)
+    body.closeSubpath()
+    _bean_body(p, C, kind, body, (-40, 26, 40, bot + 8))
+    # front legs hang in front of the belly (or fold up to the chest)
+    for side in (-1, 1):
+        kk = ped * math.sin(side * 1.3 + 1.7) * 9
+        a = (side * 14, 48)
+        b = (side * (11 - 3 * cu) + kk * 0.3, 86 - 28 * cu + kk)
+        _limb(p, C, a, b, 9.5, 7.2, -side * 3)
+    draw_head(p, C, kind, 0, 4, 1.0, 0.0, q["tilt"],
+              {"eyes": q["eyes"], "look": q["look"] if q["look"] is not None else (0.0, 0.2), "ears": q["ears"],
+               "mood": q["mood"], "mouth": q["mouth"]})
     p.restore()
 
 
