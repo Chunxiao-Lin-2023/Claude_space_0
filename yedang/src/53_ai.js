@@ -130,7 +130,7 @@ async function pawnStory(c) {
     if (J && J.t) t = aiTx(J.t) + (J.gossip ? ' ' + aiTx(J.gossip) : '');
   }
   if (!t) t = pick(PAWN_STORY[I.cat][good ? 'good' : 'bad']);
-  c.story = { t, good }; c.storyBusy = 0; c.msg = t; sfx('page'); save(); if (TAB === 'pawn') renderPawn();
+  c.story = { t, good }; c.storyBusy = 0; c.msg = '这东西啊，说来话长……（来历写在下面）'; sfx('page'); save(); if (TAB === 'pawn') renderPawn();
 }
 
 /* ---------- 3. night side-stories: a companion comes to the office with something on her mind ---------- */

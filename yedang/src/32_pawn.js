@@ -282,7 +282,7 @@ function renderPawn() {
     '<div class="small dim">市价约 🔥' + fmt(I.V) + ' · 开价 <b class="gold">🔥' + fmt(c.ask) + '</b></div>' +
     '<div class="small pstat"><span>耐心 ' + '❤'.repeat(Math.max(0, c.pat)) + '<span class="dim">' + '♡'.repeat(Math.max(0, 4 - c.pat)) + '</span></span><span class="mood">' + moodFace(c.mood) + '<span class="bar"><i style="width:' + c.mood + '%;background:' + (c.mood >= 55 ? '#6fdc8c' : c.mood >= 30 ? '#e0c040' : '#e0503a') + '"></i></span></span></div></div></div>' +
     (c.kind === 'pledge' ? '<div class="small dim pnote" style="margin-top:4px">🎫 当期约 30 分钟 · 赎回收本金 +' + Math.round(pledgeInt() * 100) + '% · 不赎归你</div>' : '') +
-    (c.story ? '<div class="clue" style="border-color:#d9b86a">📖 来历：' + esc(c.story.t) + '</div>' : '') +
+    (c.story ? '<div class="clue pstory" style="border-color:#d9b86a" onclick="this.classList.toggle(\'open\')">📖 来历：' + esc(c.story.t) + '</div>' : '') +
     '<div class="mag">' + c.spots.map((s, i) => '<button class="spot' + (s.seen ? ' on' : '') + '" data-sp="' + i + '" style="' + (s.seen ? 'border-color:' + SPOT_C[s.f] : '') + '">' + (s.seen ? '<b style="color:' + SPOT_C[s.f] + '">' + SPOT_T[s.f] + '</b>' : '🔍') + '<small>' + s.k + '</small></button>').join('') + '</div>' +
     c.spots.filter(s => s.seen && s.f).map(s => '<div class="clue" style="border-color:' + SPOT_C[s.f] + '">' + (s.eye && cStaff() ? '👁 ' + HEROES[cStaff()].n + '：' : '') + s.k + '：' + s.t + '</div>').join('') +
     '<div class="small dim mlook" id="pLookN">' + (c.spots.every(s => s.seen) ? '细节都看过了' : extra ? '再看一处要耗 1 点耐心' : '放大镜还能免费看 ' + (freeLooks() - c.looks) + ' 处') + '</div>' +

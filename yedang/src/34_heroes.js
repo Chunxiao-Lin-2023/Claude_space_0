@@ -10,7 +10,7 @@ function recruit(hid, silent) {
   S.heroes[hid] = { lv, xp: 0, bond: S.dungeon.find(d => d.id === hid)?.good || 0, sl: 1 };
   S.dungeon = S.dungeon.filter(d => d.id !== hid);
   if (S.party.length < BAL.partyMax) S.party.push({ k: 'h', id: hid });
-  if (!silent) { sfx('fanfare'); toast('💃 <b>' + HEROES[hid].n + '</b> 成为了伙伴！'); }
+  if (!silent) { LOG.unshift([now(), '💃 ' + HEROES[hid].n + ' 成为了伙伴']); notice('💃', HEROES[hid].n + ' 成为了伙伴！', HEROES[hid].t + ' · 在「伙伴」页可以找她聊天', heroFull(hid)); }
   storyCheck();
 }
 function imprison(hid) { if (S.heroes[hid] || S.dungeon.some(d => d.id === hid)) return; S.dungeon.push({ id: hid, p: 0, good: 0, next: now() }); }

@@ -418,7 +418,18 @@ body.nomo .cust img{animation:none}
   #main[data-tab=pawn] .ptip{margin-bottom:4px;padding:4px 28px 4px 8px}
   #main[data-tab=pawn] #pLook{display:none}#main[data-tab=pawn] #pAsk,#main[data-tab=pawn] #pNo{min-height:38px;padding:2px 10px}#main[data-tab=pawn] .pnote{margin-top:2px!important;font-size:.72em}
 }
+@media (max-width:600px){
+  #main[data-tab=pawn] .bubble{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:56%!important}
+  #main[data-tab=pawn] .pres{max-width:56%}#main[data-tab=pawn] .pres .pr3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #main[data-tab=pawn] .pstory{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;cursor:pointer}#main[data-tab=pawn] .pstory.open{display:block}
+}
 @media (max-width:600px) and (max-height:700px){#main[data-tab=pawn] .cust{height:132px}#main[data-tab=pawn] .cust img{max-height:128px}}
+
+/* round 17b: big notices (new companion …) */
+.notice{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;background:#05030acc;animation:cin .25s}
+.notice .nc{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:220px;max-width:min(86vw,360px);padding:14px 18px 12px;border-radius:18px;background:linear-gradient(#2a1d40,#1a1228);border:1px solid var(--gold);box-shadow:0 0 30px #f2c45a55;text-align:center;animation:prpop .5s cubic-bezier(.2,1.6,.4,1)}
+.notice img{height:min(38vh,300px);max-width:100%;object-fit:contain;filter:drop-shadow(0 6px 14px #000)}.notice .ni{font-size:48px}
+.notice b{font-size:1.2em;color:var(--gold)}.notice span{font-size:.85em;color:var(--ink)}.notice small{font-size:.72em;color:var(--dim);margin-top:4px}
 </style>
 <body>
 <div id="app" class="off">

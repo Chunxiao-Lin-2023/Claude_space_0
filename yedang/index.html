@@ -420,7 +420,18 @@ body.nomo .cust img{animation:none}
   #main[data-tab=pawn] .ptip{margin-bottom:4px;padding:4px 28px 4px 8px}
   #main[data-tab=pawn] #pLook{display:none}#main[data-tab=pawn] #pAsk,#main[data-tab=pawn] #pNo{min-height:38px;padding:2px 10px}#main[data-tab=pawn] .pnote{margin-top:2px!important;font-size:.72em}
 }
+@media (max-width:600px){
+  #main[data-tab=pawn] .bubble{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:56%!important}
+  #main[data-tab=pawn] .pres{max-width:56%}#main[data-tab=pawn] .pres .pr3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #main[data-tab=pawn] .pstory{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;cursor:pointer}#main[data-tab=pawn] .pstory.open{display:block}
+}
 @media (max-width:600px) and (max-height:700px){#main[data-tab=pawn] .cust{height:132px}#main[data-tab=pawn] .cust img{max-height:128px}}
+
+/* round 17b: big notices (new companion …) */
+.notice{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;background:#05030acc;animation:cin .25s}
+.notice .nc{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:220px;max-width:min(86vw,360px);padding:14px 18px 12px;border-radius:18px;background:linear-gradient(#2a1d40,#1a1228);border:1px solid var(--gold);box-shadow:0 0 30px #f2c45a55;text-align:center;animation:prpop .5s cubic-bezier(.2,1.6,.4,1)}
+.notice img{height:min(38vh,300px);max-width:100%;object-fit:contain;filter:drop-shadow(0 6px 14px #000)}.notice .ni{font-size:48px}
+.notice b{font-size:1.2em;color:var(--gold)}.notice span{font-size:.85em;color:var(--ink)}.notice small{font-size:.72em;color:var(--dim);margin-top:4px}
 </style>
 <style>
 /* TitleKit — shared start screen for every game in the Claude_space_0 hub.
@@ -1622,7 +1633,7 @@ const GRADES = [
 ];
 /* everyday customers: face art + lines */
 const CUSTOMERS = [
-  ['c_anime1', '橘发少女'], ['c_anime2', '晚归的学生'], ['c_anime3', '金发少年'], ['c_anime4', '落魄商人'], ['c_anime5', '林间猎人'],
+  ['c_anime1', '橘发少女'], ['c_anime2', '晚归的旅人'], ['c_anime3', '金发少年'], ['c_anime4', '落魄商人'], ['c_anime5', '林间猎人'],
   ['c_anime6', '青发歌女'], ['c_anime7', '银发旅人'], ['c_anime8', '紫发书生'], ['c_bone', '骨面舞娘'], ['c_pumpkin', '南瓜灯小姐'],
   ['c_catgirl', '猫耳店员'], ['c_devil', '红衣小恶魔'], ['c_marigold', '万寿菊歌手'], ['c_violet', '紫发画师'], ['c_mask', '面具客'],
   ['c_dino', '恐龙睡衣怪'], ['c_gasmask', '防毒面具少年'], ['c_stitch', '缝线娃娃'], ['c_catpink', '粉尾猫又'], ['c_teary', '爱哭的雨女'],
@@ -2510,7 +2521,25 @@ const TABS = [
   { id: 'heroes', n: '伙伴', i: '💃' }, { id: 'expe', n: '出征', i: '⚔️' }
 ];
 const LOG = [];
-function toast(msg) { LOG.unshift([now(), msg]); if (LOG.length > 40) LOG.pop(); const t = document.createElement('div'); t.className = 'tst'; t.innerHTML = msg; $('#toast').appendChild(t); setTimeout(() => t.remove(), 2700); while ($('#toast').children.length > 3) $('#toast').firstChild.remove(); }
+const TQ = [];
+function toast(msg) { LOG.unshift([now(), msg]); if (LOG.length > 40) LOG.pop(); TQ.push(msg); toastPump(); }
+/* round 17b: toasts were 2.7 s and the 4th one pushed the 1st out; during a story they flashed behind the tapping. Now: 4.5 s, at most 3
+   on screen with the rest waiting, and while the VN is open they wait until it closes. */
+function toastPump() {
+  const box = $('#toast'); if (!box) return;
+  if (document.querySelector('#vn.on')) return;
+  while (TQ.length && box.children.length < 3) { const t = document.createElement('div'); t.className = 'tst'; t.innerHTML = TQ.shift(); box.appendChild(t); setTimeout(() => { t.remove(); toastPump(); }, 4500); }
+}
+/* big tap-to-close card for things the player must not miss (a companion joins …) — works over stories too */
+function notice(icon, title, sub, img) {
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'notice';
+    d.innerHTML = '<div class="nc">' + (img ? '<img src="' + img + '">' : '<div class="ni">' + icon + '</div>') + '<b>' + icon + ' ' + title + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '<small>点一下继续</small></div>';
+    document.body.appendChild(d); sfx('fanfare');
+    const done = e => { if (e) { e.stopPropagation(); e.preventDefault(); } d.remove(); res(); };
+    setTimeout(() => { d.onclick = done; d.ontouchend = done; }, 450);
+  });
+}
 let sheetOnClose = null;
 function sheet(html, onClose) {
   const v = $('#veil'); if (!v.classList.contains('on')) sfx('open'); v.innerHTML = '<div class="sheet">' + html + '</div>'; v.classList.add('on'); sheetOnClose = onClose || null;
@@ -3018,7 +3047,7 @@ function renderPawn() {
     '<div class="small dim">市价约 🔥' + fmt(I.V) + ' · 开价 <b class="gold">🔥' + fmt(c.ask) + '</b></div>' +
     '<div class="small pstat"><span>耐心 ' + '❤'.repeat(Math.max(0, c.pat)) + '<span class="dim">' + '♡'.repeat(Math.max(0, 4 - c.pat)) + '</span></span><span class="mood">' + moodFace(c.mood) + '<span class="bar"><i style="width:' + c.mood + '%;background:' + (c.mood >= 55 ? '#6fdc8c' : c.mood >= 30 ? '#e0c040' : '#e0503a') + '"></i></span></span></div></div></div>' +
     (c.kind === 'pledge' ? '<div class="small dim pnote" style="margin-top:4px">🎫 当期约 30 分钟 · 赎回收本金 +' + Math.round(pledgeInt() * 100) + '% · 不赎归你</div>' : '') +
-    (c.story ? '<div class="clue" style="border-color:#d9b86a">📖 来历：' + esc(c.story.t) + '</div>' : '') +
+    (c.story ? '<div class="clue pstory" style="border-color:#d9b86a" onclick="this.classList.toggle(\'open\')">📖 来历：' + esc(c.story.t) + '</div>' : '') +
     '<div class="mag">' + c.spots.map((s, i) => '<button class="spot' + (s.seen ? ' on' : '') + '" data-sp="' + i + '" style="' + (s.seen ? 'border-color:' + SPOT_C[s.f] : '') + '">' + (s.seen ? '<b style="color:' + SPOT_C[s.f] + '">' + SPOT_T[s.f] + '</b>' : '🔍') + '<small>' + s.k + '</small></button>').join('') + '</div>' +
     c.spots.filter(s => s.seen && s.f).map(s => '<div class="clue" style="border-color:' + SPOT_C[s.f] + '">' + (s.eye && cStaff() ? '👁 ' + HEROES[cStaff()].n + '：' : '') + s.k + '：' + s.t + '</div>').join('') +
     '<div class="small dim mlook" id="pLookN">' + (c.spots.every(s => s.seen) ? '细节都看过了' : extra ? '再看一处要耗 1 点耐心' : '放大镜还能免费看 ' + (freeLooks() - c.looks) + ' 处') + '</div>' +
@@ -3305,7 +3334,7 @@ function recruit(hid, silent) {
   S.heroes[hid] = { lv, xp: 0, bond: S.dungeon.find(d => d.id === hid)?.good || 0, sl: 1 };
   S.dungeon = S.dungeon.filter(d => d.id !== hid);
   if (S.party.length < BAL.partyMax) S.party.push({ k: 'h', id: hid });
-  if (!silent) { sfx('fanfare'); toast('💃 <b>' + HEROES[hid].n + '</b> 成为了伙伴！'); }
+  if (!silent) { LOG.unshift([now(), '💃 ' + HEROES[hid].n + ' 成为了伙伴']); notice('💃', HEROES[hid].n + ' 成为了伙伴！', HEROES[hid].t + ' · 在「伙伴」页可以找她聊天', heroFull(hid)); }
   storyCheck();
 }
 function imprison(hid) { if (S.heroes[hid] || S.dungeon.some(d => d.id === hid)) return; S.dungeon.push({ id: hid, p: 0, good: 0, next: now() }); }
@@ -4026,7 +4055,7 @@ function blinkLoop() {
     if (VN) blinkLoop();
   }, 2200 + Math.random() * 3200);
 }
-function vnClose() { $('#vn').classList.remove('on'); $('#vn').innerHTML = ''; VN = null; music(B ? 'battle' : 'castle'); }
+function vnClose() { $('#vn').classList.remove('on'); $('#vn').innerHTML = ''; VN = null; music(B ? 'battle' : 'castle'); setTimeout(toastPump, 200); }
 const BGS = { hall: ['#3a2458', '#120d1c'], pawn: ['#5a3418', '#1a100c'], dungeon: ['#1e2a3a', '#06080c'], forest: ['#1d4a2a', '#08140c'], alley: ['#4a2418', '#120806'], frost: ['#24485e', '#0a1620'], tomb: ['#33244a', '#0c0812'], rift: ['#8a7020', '#1a1406'], night: ['#20305a', '#05060c'],
   moon: ['#3a4a7a', '#0a0c1a'], sea: ['#1a4a6a', '#04121c'], shrine: ['#6a2a3a', '#1a0a10'], mountain: ['#2a4a3a', '#0a120e'], tea: ['#5a4a2a', '#18120a'], circus: ['#6a2a5a', '#1a0a16'], manor: ['#2a2a3a', '#08080e'], market: ['#6a3a1a', '#1a0e06'], heaven: ['#8a8aa8', '#2a2a40'] };
 function vnBg(k) { const c = BGS[k] || BGS.hall; $('#vn .vbg').style.background = 'radial-gradient(90% 60% at 50% 30%,' + c[0] + ' 0%,' + c[1] + ' 75%)'; }
@@ -4084,7 +4113,7 @@ async function playScene(id, opts = {}) {
     if (s.set) S.story.flags[s.set] = 1;
     if (s.res) result = s.res;
     if (s.fn) await s.fn();
-    if (s.join && HEROES[s.join] && !S.heroes[s.join]) { recruit(s.join, true); sfx('fanfare'); toast('💃 <b>' + HEROES[s.join].n + '</b> 成为了伙伴！'); }
+    if (s.join && HEROES[s.join] && !S.heroes[s.join]) { recruit(s.join, true); LOG.unshift([now(), '💃 ' + HEROES[s.join].n + ' 成为了伙伴']); await notice('💃', HEROES[s.join].n + ' 成为了伙伴！', HEROES[s.join].t + ' · 在「伙伴」页可以找她聊天', heroFull(s.join)); }
     if (s.ch) {
       const o = await vnChoice(s.ch);
       if (o.set) S.story.flags[o.set] = 1; if (o.res) result = o.res; if (o.fn) await o.fn();
@@ -5058,7 +5087,7 @@ async function pawnStory(c) {
     if (J && J.t) t = aiTx(J.t) + (J.gossip ? ' ' + aiTx(J.gossip) : '');
   }
   if (!t) t = pick(PAWN_STORY[I.cat][good ? 'good' : 'bad']);
-  c.story = { t, good }; c.storyBusy = 0; c.msg = t; sfx('page'); save(); if (TAB === 'pawn') renderPawn();
+  c.story = { t, good }; c.storyBusy = 0; c.msg = '这东西啊，说来话长……（来历写在下面）'; sfx('page'); save(); if (TAB === 'pawn') renderPawn();
 }
 
 /* ---------- 3. night side-stories: a companion comes to the office with something on her mind ---------- */

@@ -287,7 +287,7 @@ const GRADES = [
 ];
 /* everyday customers: face art + lines */
 const CUSTOMERS = [
-  ['c_anime1', '橘发少女'], ['c_anime2', '晚归的学生'], ['c_anime3', '金发少年'], ['c_anime4', '落魄商人'], ['c_anime5', '林间猎人'],
+  ['c_anime1', '橘发少女'], ['c_anime2', '晚归的旅人'], ['c_anime3', '金发少年'], ['c_anime4', '落魄商人'], ['c_anime5', '林间猎人'],
   ['c_anime6', '青发歌女'], ['c_anime7', '银发旅人'], ['c_anime8', '紫发书生'], ['c_bone', '骨面舞娘'], ['c_pumpkin', '南瓜灯小姐'],
   ['c_catgirl', '猫耳店员'], ['c_devil', '红衣小恶魔'], ['c_marigold', '万寿菊歌手'], ['c_violet', '紫发画师'], ['c_mask', '面具客'],
   ['c_dino', '恐龙睡衣怪'], ['c_gasmask', '防毒面具少年'], ['c_stitch', '缝线娃娃'], ['c_catpink', '粉尾猫又'], ['c_teary', '爱哭的雨女'],

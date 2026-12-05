@@ -5,7 +5,25 @@ const TABS = [
   { id: 'heroes', n: '伙伴', i: '💃' }, { id: 'expe', n: '出征', i: '⚔️' }
 ];
 const LOG = [];
-function toast(msg) { LOG.unshift([now(), msg]); if (LOG.length > 40) LOG.pop(); const t = document.createElement('div'); t.className = 'tst'; t.innerHTML = msg; $('#toast').appendChild(t); setTimeout(() => t.remove(), 2700); while ($('#toast').children.length > 3) $('#toast').firstChild.remove(); }
+const TQ = [];
+function toast(msg) { LOG.unshift([now(), msg]); if (LOG.length > 40) LOG.pop(); TQ.push(msg); toastPump(); }
+/* round 17b: toasts were 2.7 s and the 4th one pushed the 1st out; during a story they flashed behind the tapping. Now: 4.5 s, at most 3
+   on screen with the rest waiting, and while the VN is open they wait until it closes. */
+function toastPump() {
+  const box = $('#toast'); if (!box) return;
+  if (document.querySelector('#vn.on')) return;
+  while (TQ.length && box.children.length < 3) { const t = document.createElement('div'); t.className = 'tst'; t.innerHTML = TQ.shift(); box.appendChild(t); setTimeout(() => { t.remove(); toastPump(); }, 4500); }
+}
+/* big tap-to-close card for things the player must not miss (a companion joins …) — works over stories too */
+function notice(icon, title, sub, img) {
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'notice';
+    d.innerHTML = '<div class="nc">' + (img ? '<img src="' + img + '">' : '<div class="ni">' + icon + '</div>') + '<b>' + icon + ' ' + title + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '<small>点一下继续</small></div>';
+    document.body.appendChild(d); sfx('fanfare');
+    const done = e => { if (e) { e.stopPropagation(); e.preventDefault(); } d.remove(); res(); };
+    setTimeout(() => { d.onclick = done; d.ontouchend = done; }, 450);
+  });
+}
 let sheetOnClose = null;
 function sheet(html, onClose) {
   const v = $('#veil'); if (!v.classList.contains('on')) sfx('open'); v.innerHTML = '<div class="sheet">' + html + '</div>'; v.classList.add('on'); sheetOnClose = onClose || null;

@@ -27,7 +27,7 @@ function blinkLoop() {
     if (VN) blinkLoop();
   }, 2200 + Math.random() * 3200);
 }
-function vnClose() { $('#vn').classList.remove('on'); $('#vn').innerHTML = ''; VN = null; music(B ? 'battle' : 'castle'); }
+function vnClose() { $('#vn').classList.remove('on'); $('#vn').innerHTML = ''; VN = null; music(B ? 'battle' : 'castle'); setTimeout(toastPump, 200); }
 const BGS = { hall: ['#3a2458', '#120d1c'], pawn: ['#5a3418', '#1a100c'], dungeon: ['#1e2a3a', '#06080c'], forest: ['#1d4a2a', '#08140c'], alley: ['#4a2418', '#120806'], frost: ['#24485e', '#0a1620'], tomb: ['#33244a', '#0c0812'], rift: ['#8a7020', '#1a1406'], night: ['#20305a', '#05060c'],
   moon: ['#3a4a7a', '#0a0c1a'], sea: ['#1a4a6a', '#04121c'], shrine: ['#6a2a3a', '#1a0a10'], mountain: ['#2a4a3a', '#0a120e'], tea: ['#5a4a2a', '#18120a'], circus: ['#6a2a5a', '#1a0a16'], manor: ['#2a2a3a', '#08080e'], market: ['#6a3a1a', '#1a0e06'], heaven: ['#8a8aa8', '#2a2a40'] };
 function vnBg(k) { const c = BGS[k] || BGS.hall; $('#vn .vbg').style.background = 'radial-gradient(90% 60% at 50% 30%,' + c[0] + ' 0%,' + c[1] + ' 75%)'; }
@@ -85,7 +85,7 @@ async function playScene(id, opts = {}) {
     if (s.set) S.story.flags[s.set] = 1;
     if (s.res) result = s.res;
     if (s.fn) await s.fn();
-    if (s.join && HEROES[s.join] && !S.heroes[s.join]) { recruit(s.join, true); sfx('fanfare'); toast('💃 <b>' + HEROES[s.join].n + '</b> 成为了伙伴！'); }
+    if (s.join && HEROES[s.join] && !S.heroes[s.join]) { recruit(s.join, true); LOG.unshift([now(), '💃 ' + HEROES[s.join].n + ' 成为了伙伴']); await notice('💃', HEROES[s.join].n + ' 成为了伙伴！', HEROES[s.join].t + ' · 在「伙伴」页可以找她聊天', heroFull(s.join)); }
     if (s.ch) {
       const o = await vnChoice(s.ch);
       if (o.set) S.story.flags[o.set] = 1; if (o.res) result = o.res; if (o.fn) await o.fn();
