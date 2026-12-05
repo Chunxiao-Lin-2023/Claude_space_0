@@ -61,3 +61,108 @@
 1、2、3、4、5、6、7、11、17、27
 
 （1–3：恢复“只有凶手说谎”；4–5：说话人和时间线板读得通；6、7：破防层次和动机的出场时机；11：凶器推论有物证；17：玩家最直觉的组合不再扣分；27：无辜玩家的支线不再要求凶手逃脱。）
+
+## 处理结果（2026-12）
+| # | 结果（已改/引擎已修/不改） | 说明 |
+|---|---|---|
+| 1 | 已改 | 五个无辜者的 where/saw 回避全部改成不表态的句子（“那晚我在做什么，与本案无关。”“那晚的事……我现在不想说。”“本少爷去哪还要跟你报备？”“我……那晚的事说来话长，先别问我。”）；李管家只说属实的“九点五十五服侍老爷睡下，就往回走了。后面的事，老奴不想说。”；李管家 about_zhang、丁助手 intro 去掉假话；删掉 f_wang_ev/f_guo_ev/f_zhen_ev/f_ding_ev（回避本身由引擎记嫌疑） |
+| 2 | 已改 | 四个人的 dodge 换成不含事实的句子（照报告） |
+| 3 | 已改 | 30 对 about 全部手写（`about` 字段 + ans 里的 about_ding/about_guo/about_zhang）；丁助手 about_guo 公开 `f_ding_couple`；全部 `sex`（张小妹 f） |
+| 4 | 已改 | contra.by、d_return 两条 link、rebut.counterBy 都排除王国庆/李管家；手写 p2 删除（d_zhang 不再由 AI 说出）；加 p5：王国庆亲自追问张小妹行踪；guo/li 设 `protects: ['zhang']` |
+| 5 | 已改 | 所有证词 `who` 改成说话人本人（f_wang_will→wang、f_guo_*→guo、f_li_*→li、f_zhen_go→zhen、f_ding_hit→ding、f_zhang_frame→zhang） |
+| 6 | 已改 | 甄公子 where 三层：回避 → crack（只认路上撞见丁助手）→ truth（需要遗书/窗外拇指/will 已破防） |
+| 7 | 已改 | 王作家 will 先回避，`brk` 或 f_zhen_heard 公开后才说；新增 show c_zhen_will / c_wang_note → brk will |
+| 8 | 已改 | c_ding_ms 给王作家改成 brk victim；新增私有线索 c_wang_rope（brk where） |
+| 9 | 已改 | 王作家 victim 只看 brk（书、唱片+留声机、书+药、书稿+书） |
+| 10 | 已改 | where truth 和 f_wang_night 改成“打算亲手给它画上句号” |
+| 11 | 已改 | c_autopsy 补“只有死后勒痕、没有掐痕、口鼻压痕、鼻腔细丝线” |
+| 12 | 已改 | c_bruise 补“青紫发暗、死前一阵子扭打、指甲缝干净”；d_smother、rebut counter 同步 |
+| 13 | 已改 | c_zhang_scarf 补口水印、花白胡须 |
+| 14 | 已改 | f_li_back 拆成 f_li_back（22:10 小妹不在）+ f_li_cough（22:23 门缝咳嗽、身后门开关） |
+| 15 | 已改 | 复盘表重排（22:15、22:21–22:25 细化）；丁助手到门口改为 22:22（文案“十点二十二三分”）；22:00 两人在房里 |
+| 16 | 已改 | d_thumb 只说“按完手印后咬掉、为毁印泥”；甄公子的排除另立 d_zhen_out（f_zhen_thumb + f_li_roof / d_li_hang） |
+| 17 | 已改 | 加 c_guo_blood+c_bruise、c_wang_books+c_drugs、c_zhen_will+c_li_will（新推论 d_forged）、c_ding_ms+c_wang_books、f_li_roof+c_skylight；c_zhang_scarf+f_li_secret 不加（动机靠出示丝巾/旧信就能拿到，组合牵强） |
+| 18 | 已改 | 第一轮可指出：天窗+房梁、腰带+房梁 → d_roof；留声机+药 → d_torment；show.zhen.c_thumb 给慌张反应；show.wang.c_drugs 有回应；新增 r1 线索 c_steps（门口女人鞋印），和张小妹“一直在房里”构成第一轮 contra（只证明她到过门口，不送案子） |
+| 19 | 已改 | 新增 r1 c_belt；c_li_dust 补“腰间空着”；c_belt+c_li_dust → d_li_hang；secrets 去掉“腰带” |
+| 20 | 已改 | c_thumb、c_zhen_will 补咬痕/红印泥/歪斜手印；新增 scene c_thumb_out |
+| 21 | 已改 | c_phono、c_wang_cd、c_ding_ms、c_drugs 照报告补细节 |
+| 22 | 已改 | 第二轮 10 → 18 条：c_wang_rope、c_wang_note、c_zhen_ink、c_ding_bump、c_zhang_letter，scene c_candle、c_thumb_out（没做 c_zhang_shoes：她当过放风，鞋底证据不区分两次到场） |
+| 23 | 已改 | “书房”改“隔壁空房”，加“窗外草丛”，墙线补齐；5 条 planAreas |
+| 24 | 已改 | `crimeWord: '真正杀死甄有钱的人'` |
+| 25 | 已改 | 选项长度拉齐、去掉括号，换掉儿戏干扰项 |
+| 26 | 已改 | 加“张小妹为什么要杀他”“李管家为什么把他吊起来” |
+| 27 | 已改 | sides 改回原作唯一线索：wang 隐瞒 f_wang_will、guo 隐瞒 f_guo_mom、li 隐瞒 f_li_heard（不再要求凶手逃脱）；zhen/ding 保留 |
+| 28 | 已改 | contra.add 2/1.5/2/2/1.5（+鞋印 1）；d_zhang 4→3、d_return 2.5→3、排除推论 -2→-1.5、c_guo_blood 2.5、f_li_roof/f_zhen_thumb 1.5、丝巾 1.5→1；见下方 sim 对比 |
+| 29 | 已改 | show.zhang 加 f_guo_fight（改口放风，reveal f_zhang_crack）、f_li_back、f_li_roof、c_steps、d_zhang（崩溃）、c_zhang_letter；d_return reveal f_zhang_crack（已说过第三层时不再退回） |
+| 30 | 已改 | voice 去掉丝巾，改成摸散着的头发（偶尔用）；“丝巾”进 secrets |
+| 31 | 已改 | secrets 重写（丝巾/捂、折回/放风、咳嗽、伪造、绳子/麻绳、打晕/敲晕、唱片手法、偷书稿…）；c_thumb、c_phono 已公开“咬下”“低语”“印泥”，这几个词不再列 |
+| 32 | 已改 | 自写 confess，带否定后顾（`(?<![不没]是?)`），覆盖“用丝巾捂住”“我后来又回去/进了他的房间”“丝巾是我” |
+| 33 | 已改 | 每人手写 introStrong/introMislead，全部属实；李管家不再点名小妹，张小妹的误导指向李管家 |
+| 34 | 已改 | 每人写 idle（中性观察句）和 finals（一句属实 + 一句回避） |
+| 35 | 已改 | “……李伯都听见了。”“……原来打晕我的是小丁。” |
+| 36 | 已改 | 出示丝巾的台词说全 f_zhang_mom；f_zhen_thumb 用“准备好的遗书”；f_wang_plan 照原句；f_guo_mom 写“两年前的 12 月 5 日” |
+| 37 | 已改 | 半角空格去掉；“那件沾满灰的衣服”；o4 不再说“老爷” |
+| 38 | 已改 | 去掉 1883 年和“苏格兰场”（“受邀前来的探长”），唱片不再写“针式/黑胶” |
+| 39 | 已改 | 李管家 will 先回避；出示 c_li_will/c_zhen_will 后说 truth 并公开 f_li_will（可和公子遗书关联出 d_forged） |
+| 40 | 已改 | 新话题 book（topicScope/topicWords，wang/guo/ding 分层回答）；victimAlias 加“老头子”“甄兄” |
+| 41 | 已改 | 李管家 truth 条件改为 `brk && any(c_li_dust, d_li_hang, d_fake_hang)`：只有脚步声时停在 crack（新增“后面的事求您别问”） |
+| 42 | 已改 | 甄公子 victim 加 brk will 后的 truth |
+| 43 | 已改 | 删 c_autopsy+c_beam；d_return 第二条改 f_guo_steps+f_li_roof；d_zhang 改 d_return+d_smother / f_zhang_back+d_smother（都 say:false）；d_cough 由 f_li_cough 参与 |
+| 44 | 引擎已修 | 30_ui.js 只在说话人就是这一列时去前缀（G6）；本剧本也把 who 改成说话人 |
+| 45 | 引擎已修 | 默认 about_ 改 evade + 代词按 sex（G1）；本剧本 30 对全部手写 |
+| 46 | 引擎已修 | L* 排除被点名的人和凶手（G5）；本剧本仍给每条 link 写了 by，避免王作家包揽所有推论；rebut 的 counterBy 引擎不过滤，本剧本手写排除了护着张小妹的两人 |
+| 47 | 引擎已修 | CONFESS0 和默认 confess 已带否定后顾（G11）；本剧本自写的 confess 同样处理 |
+| 48 | 引擎已修 | AI 追问引用规则、已招认者不再被追问（G3）；实测追问引用的是 contra 对应的话 |
+| 49 | 不改（剧本里绕过） | 05_lite 仍是 `sc.idle = d.idle \|\| sc.dodge`，默认 finals 仍是所有无辜者共用一句；本剧本写了 idle 和 finals 绕开，见「仍需引擎处理」 |
+| 50 | 引擎已修 | 误导对象取 frame/push、strong 改态度句（G19）；本剧本仍全部手写 |
+
+### 必做清单
+- **sex / about**：6 人都写了 sex；30 对 about 全部手写，亲人（王作家—王国庆、李管家—张小妹）、恋人（王国庆—张小妹）、主仆、雇主与助手、同母异父兄妹（甄公子—张小妹）都按关系写，无辜者没有与事实不符的话。
+- **只有凶手说谎**：逐条重查了无辜者的 evade/dodge/intro/intros/finals/idle/about/deck 来源；去掉了“早早睡了”“一直在房里”“什么都没看见”“我没出门”“昨晚一直在整理资料”“她什么都不知道”“这事跟我没关系”等。出示反应里也去掉了甄公子“关我什么事”（他咬过拇指）、“盖章用的”这类假话。
+- **凶手谎话的层次**：where 三层——“一直在房里”（被 c_steps / f_li_back / f_guo_fight 撞破）→“放风后一起回去，再没回去”（被 f_guo_steps 撞破）→“回去看了一眼、听见咳嗽就跑了、没进去”（被 f_li_roof 撞破）；最后 show d_zhang 沉默崩溃。check.js 无“谎话说不出口”警告；实跑里 6 条 contra 中 4–5 条触发。saw/will/victim 改成回避（凶手也可以回避），只在 where 和嫁祸上撒谎。
+- **推论可推**：14 条推论都只用已公开的线索/证词，每条至少两条路径（d_torment、d_roof 等第一轮也能指出）；所需证词都有 show/link 打开；动机（f_zhang_mom）可由丝巾、旧信出示或 f_li_secret/f_wang_will/f_zhen_heard 公开后问出。
+- **不在第一轮送掉 / 不剧透**：第一轮只能得到 d_roof、d_torment 和“张小妹到过门口”（鞋印 contra）；blurb 去掉“几乎每个人都去过”；头衔、题干不含答案。
+- **时间线板**：who 全部是说话人；t 全部 HH:MM（21:55、22:00、22:10、22:15、22:20、22:22、22:23、22:25、22:30），每个时刻都在证词原文里说过。
+- **双人本**：不适用（pair 未设）。
+- **游戏版复盘**：新写 `text/gb_game.txt`，设 `truthGame: 'gb_game'`、`nightTitle: '12 月 5 日夜'`（游戏版加了腰带、鞋印、烛台、窗外拇指等物证，改了丁助手的时刻，和原作复盘不完全一致）。
+- **指出关联**：补了最直觉的组合（见第 17、18 点），删了牵强的 c_autopsy+c_beam、f_guo_steps+f_ding_door。
+- **AI 台词**：改了说话人分配（每条 link 写 by），推论不再全由王作家说；rebut 文案改成两种改口状态下都通顺；称呼按人设（王作家“甄兄”、管家“老爷”、公子“老头子”、丁助手“堡主/王先生”）。
+- **check.js**：古堡迷踪 0 错误、0 警告。
+
+### sim 对比（`node test/sim.js gubao`）
+改前：
+```
+easy 侦探·旁听  AI 投中 5/6  张19.0 王3.5 …  推论 10/10
+easy 侦探·主动  AI 投中 5/6  张20.1 王4.1 …  推论 10/10
+easy 凶手·消极  AI 投中 5/5  张11.5 李3.0 …
+std  侦探·旁听  AI 投中 5/6  张19.0 王5.5 …  推论 8/10
+std  侦探·主动  AI 投中 5/6  张20.1 王4.1 …  推论 10/10
+std  凶手·消极  AI 投中 5/5  张11.0 李2.0 …
+std  无辜×5     全部判张小妹（张 14.0–19.0 对 ≤5.5）
+hard 侦探·旁听  AI 投中 5/6  张12.5 李5.5 …  推论 0/10
+hard 侦探·主动  AI 投中 5/6  张19.5 王4.0 …  推论 10/10
+hard 凶手·消极  AI 投中 5/5  张11.0 李2.0 …   ← 困难也逃不掉
+```
+改后：
+```
+easy 侦探·旁听  AI 投中 5/6  张15.5 王6.0 甄5.0 …  推论 11/14
+easy 侦探·主动  AI 投中 5/6  张23.8 甄7.6 …       推论 14/14
+easy 凶手·消极  AI 投中 5/5  张10.0 甄5.5 …
+std  侦探·旁听  AI 投中 5/6  张15.5 王6.0 …       推论 10/14
+std  侦探·主动  AI 投中 5/6  张24.5 甄7.5 …       推论 14/14
+std  凶手·消极  AI 投中 5/5  张9.5 甄5.5 …        （领先 4）
+std  无辜×5     全部判张小妹（张 12.5–15.0 对 ≤6.0）
+hard 侦探·旁听  AI 投中 5/6  张10.5 王6.0 …       推论 0/14
+hard 侦探·主动  AI 投中 5/6  张25.0 甄7.5 …       推论 14/14
+hard 凶手·消极  AI 投中 1/5  判决 甄公子  甄5.0 张5.0   ← 困难可以脱身
+```
+达到第 5 节目标：主动侦探 14/14；旁听拿不满（d_zhang 和 d_smother 的 link 都不由 AI 说，d_zhang 只能玩家指出）；标准消极凶手领先 4 被投出；困难消极凶手平票靠 voteOrder 脱身；无辜真人局都投中。其他人最高分从 5.5 升到 6.0–7.6，“人人都动过手”的迷雾更明显。
+
+### 测试
+check.js（本剧本 0 错误 0 警告）、build、sim、smoke、smoke --phone、talk、ai_all 全过。
+
+### 仍需引擎处理
+- 05_lite.js：`sc.idle = d.idle || sc.dodge`（第 49 点）——没写 idle 的剧本仍会冒出答句式闲话；默认 finals 仍是所有无辜者共用同一句。
+- 05_lite.js：`rebut[].counter` 的说话人默认 `inno`，不排除 `protects` 被反驳者的人、也不排除台词里点名的人（本剧本用 counterBy 绕过）。
+- 05_lite.js：凶手的 `about` 一律标 `lie`，哪怕内容属实（如张小妹说李管家把她养大）；不影响玩法，但复盘/统计里会把实话算成谎话。
+- rebut 没有 `when`：凶手的反驳台词要在“改口前/改口后”两种状态下都说得通，只能写成模糊句。

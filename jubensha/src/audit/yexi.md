@@ -61,3 +61,99 @@
 
 ## 最该先改的 10 点
 1、2、6、7、17、21、30、31、4、23
+
+## 处理结果（2026-12）
+| # | 结果（已改/引擎已修/不改） | 说明 |
+|---|---|---|
+| 1 | 已改 | 删掉 f_qin_lie+f_wang_8；换成真正的矛盾 f_qin_lie+f_wang_920（by 赵/吴，台词第三人称中立） |
+| 2 | 已改 | f_zhao_free 写明“‘元帅’出去时把蜡烛吹了，帐里一片漆黑”“没往里看就走了”；f_qin_lie 改成“往里一看，没动静、刺客不见了”；d_knew 重写为“帐里黑着、先有人丢人进来、接着王一木一直在里面，往里看的人不会只看到‘没人’” |
+| 3 | 已改 | c_found、detBook 都改成转述“秦云生喊着‘帅帐里的刺客跑了’” |
+| 4 | 已改 | 新证词 f_zhao_in（“押我的就是秦云生”）、f_qin_escort（秦九点押赵进帐、后来又去过一趟）；秦 where 的第二档条件 `P.any('f_wang_8a','f_zhao_in')`；时间线 20:40/21:00/21:10 秦列补上 |
+| 5 | 已改 | d_li_clear 改成“李元昊九点半还在牢房找人，不知道元帅在空营房，找不到人也就杀不了人”；links 改成 f_li_9+c_guard、f_li_9+f_wu_910 |
+| 6 | 已改 | 新线索 c_wu_report（吴的亲笔文书，“成”字末笔回勾），c_wang_letters 补同样的笔迹特征；link c_wu_report+c_wang_letters → 吴、王 side 破防；show.wu 两条（另一条已公开时）破防 side |
+| 7 | 已改 | f_li_ev/f_wu_ev、李 saw、吴 saw 都改成不含假话的回避；删掉 f_zhao_ev；另外顺手改了吴/王 side、李 victim、赵 saw 的默认回避（原来的“我是成国的副将”“我是来杀他的刺客”“什么都看不清”都与事实不符） |
+| 8 | 已改 | d_qin 改成“在空营房捂死元帅、摸黑丢回帅帐、再带兵‘发现’刺客跑了的，是秦云生”；d_window 语序改顺；认刺青放进第 5 题和游戏版复盘 |
+| 9 | 已改 | 李 victim：“那张药方是我从他身上掏的”；结局：“药方被收作证物……” |
+| 10 | 已改 | 王的结局看 f_wu_spy 是否公开；补赵飞岩的结局 |
+| 11 | 已改 | counter 只引用已公开内容（牌位）；`counterBy: ['wu','wang']`；rebut[0] 的 counter 也改中立并设 counterBy |
+| 12 | 已改 | 嫁祸台词删掉密信半句（引擎的 talk F 仍不看 when，见第 46 点）；frame 加 `when: round 2` 让真人 deck 第一轮不能主动嫁祸 |
+| 13 | 已改 | contra 全部改成第三人称中立句，说话人避开被提到的人（frame 那条 by 吴/李） |
+| 14 | 已改 | 每条 link 写 by；实跑推论由吴、王分担，赵不再说自己和李元昊的事 |
+| 15 | 已改 | o1 → 王/赵，o2 → 吴/王，o3 → 秦/赵；p3 → 王/赵；p4 删掉（面具出示改由 show.li.c_mask_in 带 `by: ['wu','wang']`）；对李、赵的破防出示都写 by，赵不再出示李的东西 |
+| 16 | 已改 | 赵支线改回原作：查出王一木的秘密（f_wang_spy 公开） |
+| 17 | 已改 | about 写了 赵→李、李→赵、吴→王、王→秦、王→吴、秦→吴、秦→王；吴→秦 在 ans 里写明“同住一个营帐”；赵→王 补了回避兜底 |
+| 18 | 已改 | 李/吴/王的 intro 改成真话 |
+| 19 | 已改 | 每人写 introStrong/introMislead（秦误导指向王；赵指王“比我还慌”；李指吴提过人；吴指王鬼祟；王指秦东张西望——都是各自剧本里的真事）；finals 每人一组；侦探写了监军口吻的 intros.det |
+| 20 | 已改 | dodge 全部换成不含事实的句子 |
+| 21 | 已改 | 秦 where 四档：谎 → 谎+押送（被赵/王证词顶到）→ crack“进过帐、地上没看清”（d_knew）→ 崩溃（d_qin，提到云海，不认罪）；victim：谎“向来敬重”→ crack“恨过他，不等于杀了他”（牌位/动机公开后） |
+| 22 | 已改 | 新证词 f_qin_respect、f_qin_saw；contra respect+f_wu_heard（1）、saw+frame（1.5）；side 改 truth |
+| 23 | 已改 | show.qin 补 f_zhao_free、f_wang_920、d_window、d_qin、d_qin_room、c_qin_mud；d_knew 改成“我就是觉得不对劲！”，和 rebut 分开 |
+| 24 | 已改 | deck.qin.where 加认罪实话（confess:1）、victim 加慌乱回避；frame `tip: '嫁祸王一木'`。rebut 的 tip 编译器不带过去（写进“仍需引擎处理”） |
+| 25 | 已改 | 拆成 f_wang_8a（saw，八点看见秦巡逻）和 f_wang_8b（破防才说的八点四十/九点） |
+| 26 | 已改 | 删 c_wang_letters+f_wu_wang；新线索 c_qin_wed（王每周三不在营），信上“日子全是周三”；link c_qin_wed+c_wang_letters → 王 side 破防；show.wang.c_qin_wed（密信已公开时）破防 |
+| 27 | 已改（换了组合） | c_guard+f_zhao_9、c_guard+f_wang_920 都推不出“戴面具的是李元昊”，没加；改加 f_li_8+c_guard（李绑了元帅 + 看守九点收到说不出话的犯人）、c_mask_in+f_zhao_9。c_guard+f_wu_910 不加：f_wu_910 本身要吴破防才出来，看守的话已经能出示逼他破防 |
+| 28 | 已改 | 删 f_zhao_9+c_tattoo、f_zhao_9+c_mask；d_alive 改由 f_li_8+f_zhao_9 / c_mask_in+f_zhao_9 / f_li_8+c_guard 得出；d_window 改由 f_wu_910+f_wang_920 / f_wu_910+f_zhao_free 得出 |
+| 29 | 已改 | 新推论 d_head（c_body+f_li_8，李 -0.5）；旧伤写进 detBook；c_dist 改成“空营房离帅帐只有几十步”，并写进 d_window |
+| 30 | 已改 | 第二轮 11 条：现场深入 c_guard / c_room（空营房：黄泥、捆绳、没动的干粮）/ c_mask_in（面具内侧的血、李在帐外被抓）；赵 c_zhao_rope；李 c_li_recipe / c_li_heard；吴 c_wu_report；王 c_wang_letters；秦 c_qin_tablet / c_qin_mud / c_qin_wed。都出自人物剧本，文件头注释说明 |
+| 31 | 已改 | c_found 对赵、王只有态度反应、不破防；赵靠 f_wang_920 / c_zhao_rope 破防，王靠 f_wu_wang / f_zhao_free 破防（都要第二轮） |
+| 32 | 已改 | d_qin 4→3、d_knew 3→2.5、d_motive 2→1.5、c_qin_tablet 1.5、c_qin_mud 0.5、c_found 王 +1.5（被撞见在尸体旁，d_wang_clear 抵消）；结果见下面 sim 对比 |
+| 33 | 已改 | c_found 挪进帅帐框；planAreas 加空营房、副将营帐 |
+| 34 | 已改 | 房间名改“牢房”，框内下方加小字“营区深处”；c_dist 热点上移，手机截图看过不重叠 |
+| 35 | 已改 | c_mask →“脱下的面具和盔甲”，c_found →“破门时的情形” |
+| 36 | 已改 | 答卷：死因 / 被拖回牢房的犯人是谁 / 死在哪 / 凶手怎么认出元帅（刺青）/ 动机 / 递密信的人；删掉照抄看守的题和重复题；题干不写凶手名字 |
+| 37 | 已改 | “梁国安插在成国军中、多年传递密信的人是谁？”，选项含“军中没有这个人” |
+| 38 | 已改 | side 话题 `when: round 2`；正则去掉“梁国|成国”，加“内应” |
+| 39 | 已改 | secrets 补：打晕、躲在暗处、提到空营房/提走/干粮、见过他的脸、黄泥、云海；秦 voice 去掉“提到弟弟” |
+| 40 | 已改 | 写了 confess（含捂死/捂住/闷死/丢进/丢回/扔进，“人不是我…”不算）和 crimeWord |
+| 41 | 引擎已修 | G1：默认 about 改成 evade、按 sex 取代词；本剧本也手写了有关系的 about（第 17 点） |
+| 42 | 引擎已修 | G19：误导对象取 frame.push；本剧本 introStrong/introMislead/finals 全部手写 |
+| 43 | 引擎已修 | G5：排除凶手和被点名的人；本剧本每条 link 也写了 by |
+| 44 | 不改（仍需引擎） | contra.say 仍是固定一句；本剧本把 5 条 contra 都写成第三人称中立句绕开 |
+| 45 | 不改（仍需引擎） | 行动点公式仍只加不减；本剧本把第二轮补到 11 条，标准难度 7 点 + AI 各 1 点，搜不完 |
+| 46 | 不改（仍需引擎） | 自动 talk F 仍不看 frame.when；本剧本删掉了嫁祸台词里引用证据的半句 |
+| 47 | 引擎已修（部分） | check.js 新增“只能靠没人打开的 brk 拿到的证词”警告（改前正是报 f_wu_spy）；“证词没被任何 reveal 引用”仍不查 |
+| 48 | 引擎已修 | G20：都不满足时回 dodge |
+| 49 | 不改（仍需引擎） | idle 仍默认等于 dodge；本剧本 dodge 已不含事实 |
+| 50 | 不改（仍需引擎） | topicWords 合并顺序未改；本剧本 side 正则已去掉宽泛词 |
+
+**合计：已改 40 · 引擎已修 5 · 不改（仍需引擎，剧本侧已绕开）5**
+
+### 必做清单
+- **sex**：五人都写 `sex: 'm'`。**protects**：赵飞岩护李元昊（铁搭档）；王秦虽是“患难兄弟”，秦要嫁祸王，王不护秦（不写）。**about**：亲友、同帐、搭档关系都写了，内容都是各自剧本里的真事。
+- **只有凶手说谎**：逐条查了无辜者的 ans（含默认回避）、show、intro/introStrong/introMislead、finals、dodge、about：已去掉“一直关在牢里”“在自己营帐里”“我只是例行巡查”“我是成国的副将”“我是来杀他的刺客（李）”“什么都看不清（赵）”“有个副将跟着我、我甩掉了（李，原作没写他发现被跟）”等。
+- **凶手谎话**：f_qin_lie 在所有档位都会说出口（高档把低档事实一起 reveal）；f_qin_respect 在牌位公开前说出；f_qin_saw 随时；f_qin_frame 困难难度。5 条 contra 都能触发（实跑看到 lie+free、lie+920、frame+920）。破防层次：谎 → 谎+押送 → crack 改口 → 崩溃（不认罪）。check.js 无“谎话说不出口”警告。
+- **推论可达**：关键推论（d_alive、d_window、d_knew、d_motive、d_li_clear、d_wu_save）都有 ≥2 条 link 或 link + 手写台词，d_qin 有 3 条 say:false 的 link；d_head、d_wang_clear、d_qin_room 是辅助推论，各 1 条 link，需要的证词都有获取途径（全部 show/link 可打开）；动机靠牌位（秦的私有线索）+ 吴的证词。sim 主动侦探三档 10/10、10/10、9/10。
+- **第一轮不送案**：c_found 不再破防；第一轮能拿到的只有 f_zhao_in、f_wang_8a、秦的谎、f_wu_heard、f_qin_respect（contra respect+heard +1）。简介/背景/头衔/题干不含答案。
+- **时间线板**：f_wang_8、f_wang_920、f_wu_heard、f_wu_wang、f_qin_frame 的 who 从“别人那一列/凶手那一列”改回说话人自己；t 全是补零 HH:MM。
+- **双人本**：不适用（pair 未设）。
+- **游戏版复盘**：加了线索（黄泥、笔迹、面具内侧、吹灭蜡烛），新写 `text/yx_game.txt`，设 `truthGame: 'yx_game'`、`nightTitle: '那一夜'`。
+- **指出关联**：删掉 3 条牵强的（刺青→d_alive、面具→d_alive、密信+撞见王→王破防），补上看守+李供述、面具内侧+赵证词、牌位+“向来敬重”、黄泥+空营房、笔迹两组、周三+密信。
+- **AI 台词**：用 __dbg 走了简单/困难两局读全文：赵不再说自己/兄弟的事，开场三句分给三人，凶手崩溃句、嫁祸被戳穿都对得上。
+- **check.js**：本剧本 0 错误 0 警告（改前 1 条警告：f_wu_spy 拿不到）。
+
+### sim 对比（`node test/sim.js yexi`）
+| 局面 | 改前 | 改后 |
+|---|---|---|
+| easy 侦探·旁听 | 秦13.5 / 吴1.0，推论 7/8 | 秦13.5 / 王2.5，推论 9/10 |
+| easy 侦探·主动 | 秦15.5，8/8 | 秦16.5，10/10 |
+| easy 凶手·消极 | 秦10.5 vs 1.0 被投 | 秦6.0 vs 王2.5 被投 |
+| std 侦探·旁听 | 秦13.5，推论 7/8 | 秦8.0，推论 7/10 |
+| std 侦探·主动 | 秦15.5，8/8 | 秦16.5，10/10 |
+| std 凶手·消极 | 秦9.5 vs 1.0 被投（4/4） | 秦5.0 vs 王2.5 被投（4/4） |
+| std 无辜×4 | 全部判秦（12.3–13.5 vs ≤0.5） | 全部判秦（9.0 vs 1.5–4.0） |
+| hard 侦探·旁听 | 秦8.5 vs 王4.5，推论 0/8 | 秦8.5 vs 王6.0，推论 0/10 |
+| hard 侦探·主动 | 秦17.5，8/8 | 秦14.0，9/10（没搜到黄泥） |
+| hard 凶手·消极 | 秦9.0 vs 2.5 **被投** | 王4.0 vs 秦2.5 **逃脱**（AI 1/4 投中） |
+
+改后达到第 5 节目标：主动侦探能推全；简单/标准消极凶手被投出；困难消极凶手能逃（聪明凶手有嫁祸/反驳更能逃）；旁听侦探标准难度 7/10、困难 0/10，拿不满。
+
+### 测试
+`node check.js`（本剧本 0 错 0 警告）、`build.py`（JBS_OUT=/tmp/jbs_yexi）、`sim.js yexi`、`smoke.js yexi`、`smoke.js yexi --phone`、`talk.js yexi`、`ai_all.js yexi` 全部通过。电脑、手机平面图截图看过，热点不重叠。
+
+### 仍需引擎处理
+- #44 `contra.say` 不能按说话人取不同台词（`{wang:'…', _:'…'}`）。
+- #45 第二轮行动点只加不减，线索少的本点数用不完。
+- #46 自动嫁祸 talk `F` 不看 `frame.when`（本剧本给 frame 写了 when，目前只对真人 deck 生效）。
+- #49 `idle` 默认等于 `dodge`。#50 剧本 `topicWords` 排在通用话题前面。
+- 新发现：`rebut` 编译进凶手 deck 时不带 `tip`（守则要求凶手 deck 标“原文推荐的说法”，简写本写不进去）；`d.deck` 合并在 rebut/frame 之前，`frame` 总被 unshift 到 saw 第一个。
+- 新发现：talk.js 对本剧本报“剧本矛盾命中 0/5”——测试先公开全部第二轮线索，秦的 victim 已到 crack 档，f_qin_respect 不再出现；其余 contra 要王/赵破防后才有，测试关了 autoAI 也不出示，所以 0 命中不是剧本问题（sim/日志里 contra 正常触发）。

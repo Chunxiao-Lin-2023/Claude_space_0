@@ -61,3 +61,91 @@
 
 ## 最该先改的 10 点
 1、3、4、8、2、6、34、35、25、11
+
+## 处理结果（2026-12）
+| # | 结果（已改/引擎已修/不改） | 说明 |
+|---|---|---|
+| 1 | 已改 | 无辜者的回避全部改成只隐瞒不编造：杨 where「那晚我大部分时间在 1204。别的……等我想清楚再说。」、saw「走廊上一直有人来来往往，别的我不想多说。」、intro「那天晚上我住隔壁 1204」、dodge[1]「这个问题，我不便回答」；胡 where「9:15 我先走了。之后的事，我不想多说」；何 where「我九点该下班了。之后去了哪……我不想说」、intro 去掉“什么都不知道”；三人 weapon 回避改「这跟案子有什么关系？」；白 saw「那晚的事我不想再回想了」；f_*_ev 照改。顺带改掉胡 intro 的“我很难过”、杨被出示枪时的“防身用的”、杨 weapon 回避的“带枪防身”（他带枪是为了杀人） |
+| 2 | 已改 | 删掉 f_jiang_2120 + c_jiang_badge 的 contra；改成 link → 新推论 d_badge（sus 江 .5），另加 f_he_door + c_jiang_badge 路径 |
+| 3 | 已改 | c_room 加“客厅明显被人收拾过，烟灰缸是空的”；杨 where/saw 的实话补「九点过几分听见有人敲 1203 说‘打扫房间’」（f_yang_2105，文件头注明补写理由）；新推论 d_clean（f_yang_2105 + c_room / d_missing）；d_jiang 改由 d_cart+d_clean、d_fake+d_clean、d_cart+d_fake 得出 |
+| 4 | 已改 | c_body 加法医结论（致命一刀 + 几刀死后伤）；白 where 实话加「九点出门前老爷在里屋还应了我一声」（f_bai_2100；原作是“跟海北说出去逛逛”，所以没用审查建议的“睡着打鼾”）；d_window 改为“9:00–9:20 之间”，由 f_bai_2100 + f_hu_stab / f_bai_2100 + f_he_door 得出 |
+| 5 | 已改 | d_he_late 加 f_he_cafe + f_he_door 路径；d_window 加不依赖胡的 f_bai_2100 + f_he_door 路径；d_hu_after 加 f_hu_stab + d_window 路径。另按要求给 f_hu_stab 加了第二条来路：白破防后说出的 f_bai_cafe（9:15 胡跑楼梯上楼）出示给胡 → 胡 where 破防，或「指出关联」f_bai_cafe + f_hu_ev。白的破防有 f_hu_cafe（胡 saw 回避就会说）、c_hu_note、c_bai_note、c_bai_bar 四条路，不依赖搜到胡的私有线索 |
+| 6 | 已改 | 1204 果盘拆成 c_yang_fruit；新推论 d_plates（c_hu_fruit + c_yang_fruit / f_hu_stab + c_yang_fruit / f_hu_stab + f_yang_2128）；rebut 回击 counterWhen 改成 `P.has('d_plates')`；d_plates + c_jiang_cart → d_cart |
+| 7 | 已改 | d_missing 删掉“收餐具的是保洁”，sus 清空 |
+| 8 | 已改 | p2 条件改成 `P.has('d_cart','d_fake','d_clean')`，台词只引用这三条推论；困难难度不说（见 25） |
+| 9 | 已改 | p1 条件改 `P.has('c_jiang_cart','d_missing') && !P.has('d_cart')` |
+| 10 | 已改 | 嫁祸改成「九点二十前后推车经过 1202 门口，听见里面哗哗冲水」（他确实可能听到），f_jiang_frame t 21:20、放在江钟自己那列；和 f_jiang_lie 撞成矛盾 |
+| 11 | 已改 | c_jiang_shirt 加领口“江”字、江氏洋行订制标；c_jiang_gun 小本子加“江家旧运输线”；身份题答案改“江家（江氏洋行）的少爷，爱国青年组织的人”；secrets 同步 |
+| 12 | 已改 | 新增 f_hu_pact（胡 victim 第二段：c_hu_lock/破防 且 白杨关系已公开），新增答卷题“谁放出了风声”；sides.yang/bai/hu 都判 f_hu_pact |
+| 13 | 已改 | show.yang.c_jiang_gun「老 K……这名号，很多年没人叫了。」；杨的 epilogue 末尾补“年轻时外号老 K”；纸条写明“被划掉了”；身份题去掉“杀手老 K”选项 |
+| 14 | 已改 | 新增 f_bai_hu 给 bai.about_hu；f_hu_cafe 只由胡公开（胡 saw 的回避） |
+| 15 | 已改 | yang.victim 条件改 `c_yang_gun || brk || (c_bai_note && c_yang_hanky)`；手绢出示改 brk about_bai，about_bai 实话公开新证词 f_yang_bai（杨自己说，不再借用白的证词） |
+| 16 | 已改 | 写 `about`：白→杨、胡→白、胡→杨、杨→胡、何→杨/胡/白、江→其余；杨 about_bai 补兜底回避；另设 `protects`：白护杨、杨护白（talk.js 里白曾说“杨沧海最可疑”） |
+| 17 | 已改 | c_keys「1203 的一把在白晓梅身上；海北随身带的那把不见了」，标题改“1203 的两把钥匙” |
+| 18 | 已改 | 胡 saw 第一条：破防后说撬门时客厅已收拾干净、果盘没了（f_hu_room，t 21:17）；回避版改成“九点到九点一刻在咖啡厅，十二楼的事不想多说” |
+| 19 | 已改 | f_bai_2125 加“果盘不见了”；bai.saw[0] reveal f_bai_2125 |
+| 20 | 已改 | f_yang_2120→yang、f_he_door→he、f_bai_yang→bai、f_hu_cafe→hu、f_jiang_frame→jiang |
+| 21 | 已改 | 时间线：何 21:05–21:17 转悠/等咖啡机/做咖啡、21:18 进电梯；白 21:20 电梯里；胡 21:18 离开 1203、21:20 冲刀；江 21:15 换衣服、21:17 发现徽章丢了；海北 21:00 应了白一声；杨 21:05 听见敲门 |
+| 22 | 已改 | “四把刀、两把枪、一杯毒酒、一套撬锁工具” |
+| 23 | 已改 | voice「三十出头、显老……提到海北的过去时压不住火」；alias 改“服务生/小何/何服务生”。另删掉所有单字 alias（白/杨/胡/何/江） |
+| 24 | 已改 | c_order「1203 的白小姐（海会长的二姨太）」，标题“客房送餐记录”；blurb 去掉“他们推开门时，他已经死了” |
+| 25 | 已改 | 江相关：c_jiang_cart/gun/shirt 各 .5、badge .25、d_cart 1.5、d_fake .75、d_badge .5、d_jiang 3，contra 2/1.5/1.5/2/1.5；p2（AI 说出最终指认）困难难度不说（`!(P.D && P.D.frame)`）。sim 见下 |
+| 26 | 已改 | Q2 换成“江钟是怎么进入 1203 的？”；加 `crimeWord: '刺死海北的人'`（Q1 变“谁是刺死海北的人？”）。毒是谁下的仍由 d_poison 体现，不再单独出题 |
+| 27 | 已改 | 加 c_keys + c_yang_key（brk 杨 where、白 victim）、c_tissue + c_jiang_cart、c_jiang_badge + c_jiang_gun、c_jiang_shirt + c_jiang_badge、c_jiang_cart + f_bai_poison；d_fake + d_missing 改成 d_fake + d_cart |
+| 28 | 已改 | 加 planAreas（电梯、楼梯、1210、1202、1204、咖啡厅、宿舍），平面图加“楼梯”框和“客厅/卧室”标签；c_keys 挪进 1203 客厅，c_order 挪到走廊 |
+| 29 | 已改 | 改名「杨沧海身上的 1203 钥匙」「保洁员的枪和小本子」「血布条和写满‘海’的本子」「保洁服底下的衬衫」；1204 果盘单列 c_yang_fruit |
+| 30 | 已改 | 白加第 3 条 c_bai_bar（酒保：九点半下来、一点不像醉），出示/关联可让白 where 破防。没在 c_he_tools 里加“咖啡杯”（原作何的咖啡放在 1203 里，和“桌上只剩红酒”冲突） |
+| 31 | 已改 | deck.jiang.fruit：原作锦囊（tip）+ 等于认罪的实话（confess:1）；showTopic：cart/d_cart→fruit、badge/shirt→victim、gun→weapon、tissue→where |
+| 32 | 已改 | sides.jiang（徽章别公开）+ sideText；sides.bai 加 f_hu_pact、f_yang_bai |
+| 33 | 已改 | weapon 正则去掉“钥匙|果盘”；新话题 fruit（topicScope、topicWords 排在 weapon 前），五人各有回答 |
+| 34 | 已改 | 江钟分层：where 四层（一直在 1210 → 9:20 路过没进去 → 进去收拾过、出来时他好好的 → d_jiang 后沉默）；saw/victim/weapon/fruit 各按 f_jiang_2120 / d_fake / c_jiang_gun / d_cart 改口 |
+| 35 | 已改 | f_jiang_2120 文本加“我没进过 1203”；新 contra f_jiang_2120 + d_cart；第三层谎话 f_jiang_crack + c_tissue 也是 contra |
+| 36 | 已改 | show.jiang 加 c_jiang_badge、f_he_door、d_fake |
+| 37 | 已改 | hu.c_hu_note「是二姨太约我的」、he.c_he_book（brk victim）、bai.c_yang_hanky（brk victim）、yang.c_keys（有 c_yang_key 时 brk where）；另加 bai.c_bai_bar、yang.c_yang_fruit、hu.f_bai_cafe、hu.d_hu_after（brk victim）、he.f_yang_2120 |
+| 38 | 已改 | 推论 links 都写了 `by`（引擎也已排除被点名的人） |
+| 39 | 已改 | o3 who 改 ['he','hu']；o4 改 ['he','yang']（白是下毒的人） |
+| 40 | 已改 | 五人都写 introStrong / introMislead；无辜者的“误导”都是真话（白：胡 9:15 跑上楼；胡：二姨太像在拖住我；杨/何：去问十二楼的人） |
+| 41 | 已改 | 五人 finals 按人设写，无辜者只说真话；江钟另有一条拿“1202 冲水”嫁祸的 |
+| 42 | 已改 | 写 idle |
+| 43 | 已改 | secrets 补：江家/江氏/少爷/运输线、老 K/杀手、同盟/作证/假消息/风声、联合日本人/日本军官、我下了毒/安眠药、撬锁、说打扫；“父亲”换成“我爹/亲生” |
+| 44 | 已改 | 白 victim 实话改成被送去陪日本军官、许诺扶正又反悔 |
+| 45 | 引擎已修 | 05_lite 自动推论台词已排除凶手和被点名的人 |
+| 46 | 不改（剧本侧已规避） | 05_lite 仍把手写 r:2 talk 排在自动推论前面；本剧本 p1/p2 条件已改成要求前置推论都已公开，不再越级 |
+| 47 | 引擎已修 | facts 支持 `title`；本剧本给所有证词、推论写了短标题 |
+| 48 | 引擎已修 | a2_* 只问没问过或有新回答的人 |
+| 49 | 引擎已修 | 都不满足时回 dodge；默认 about_ 改成 evade；本剧本也给杨 about_bai 补了兜底 |
+| 50 | 已改（剧本侧）/ 引擎未修 | 本剧本自写 `confess`，加了 捅/刺/扎 和“刀是我拿/捅”；05_lite 默认认罪正则仍没有“捅/刺/扎”，见下 |
+
+### 必做清单
+- sex：白 `sex:'f'`，其余男（缺省）。有关系的人都写了 `about`（白↔杨情人、胡↔白/杨同盟、杨→胡、何→杨/胡/白），并设白↔杨 `protects`。
+- 只有凶手说谎：逐句查过无辜者的 ans/show/intro/intros/finals/idle/dodge/about，删掉所有假话（见 1）；deck 由 ans 生成，无辜者 deck 没有 lie。
+- 凶手谎话说得出口、contra 能触发、分层破防：where 四层，每层条件只在前一层已说过/对应证据公开后成立（第三层要求 f_jiang_2120 已公开，避免被引擎判成“已戳穿”而说不出口）；五条 contra 用 log 实测都能触发（9:20 门口 ×2、嫁祸、车上的刀、血纸巾）。check.js 无“谎话说不出口”警告。
+- 推论只靠公开信息、证词都有获取途径、动机能拿到：13 条推论 sim 主动侦探三档都 13/13；江钟动机在 c_jiang_gun（军火/江家旧运输线）+ c_jiang_shirt（江氏洋行）+ 最终破防台词。
+- 不在第一轮送案：d_missing 不再指向保洁（sus 0），第一轮现场线索没有江钟专属的指向；简介/背景/头衔/题干无答案（blurb 删“推开门时已经死了”，身份题去掉“杀手老 K”这个误导性的真名号）。
+- 时间线板：证词都放在说话人自己那列，江钟的嫁祸也在他自己那列；t 全是补零的 HH:MM，同一晚不跨天。
+- 双人本：不适用（非 pair）。
+- 改编复盘：新写 text/hp_game.txt（谁、怎么进门、时间线、凶器去向、每个人的未遂/补刀、三人同盟、怎么推出来），设 `truthGame: 'hp_game'`；案发在夜里，不设 nightTitle。
+- 指出关联：加了 9 组明显该成立的，删掉 d_fake + d_missing 这组牵强的（改 d_cart + d_fake）。
+- AI 台词像真人：重写 idle、finals、intros、出示反应；修掉胡 saw 答非所问、白用第三人称说自己下毒（o4、L-talk by）。
+- check.js：本剧本 0 错误 0 警告。
+
+### sim 对比（node test/sim.js heping）
+| 局面 | 改前 | 改后 |
+|---|---|---|
+| easy 侦探·旁听 | 江21.5 杨4.5，推论 9/10 | 江11.5 白3.5，推论 13/13 |
+| easy 侦探·主动 | 江21.5 杨5.6，推论 7/10（缺 d_window/d_he_late/d_hu_after） | 江12.5 杨5.1，推论 13/13 |
+| easy 凶手·消极 | 江17.0 vs 3.5 | 江8.0 vs 2.5 |
+| std 侦探·旁听 | 江21.0 vs 2.5，推论 9/10 | 江11.5 vs 3.5，推论 11/13 |
+| std 侦探·主动 | 江21.5 vs 5.5，推论 6/10（缺 d_window/d_he_late/d_hu_after/d_yang_late） | 江11.5 vs 5.5，推论 13/13 |
+| std 凶手·消极 | 江16.0 vs 3.0 | 江8.0 vs 2.5（领先 5.5，≥4 ✓） |
+| std 无辜×4 | 判决全是江，江 17–21 | 判决全是江，江 7.0–10.0，领先 3.0–5.5（≥2 ✓） |
+| hard 侦探·旁听 | AI 4/5，推论 0/10 | AI 0/5，推论 0/13（旁听拿不到推论） |
+| hard 侦探·主动 | 江23.0 vs 5.5，推论 6/10 | 江10.7 vs 4.5，推论 13/13 |
+| hard 凶手·消极 | 江15.5 vs 3.0 | 江5.0 vs 杨3.5（领先 1.5；聪明凶手反驳 d_cart/d_fake 再嫁祸胡 +2 就能翻盘） |
+
+其他测试：smoke（电脑/手机）、talk、ai_all 全过，无页面报错。smoke 的无辜·白晓梅局判决是杨沧海：该测试里真人白总选第一句、搜到江钟三条私有线索不公开，属测试走法，不是剧本问题。
+
+### 仍需引擎处理
+- 05_lite 默认 `confess` 正则没有“捅/刺/扎/砍”（第 50 点）：刀杀的本子如果没自写 confess，Claude 改写出“那一刀是我捅的”拦不住。
+- 05_lite 手写 r:2 talk 一律排在自动推论 L* 之前（第 46 点）：本剧本靠写严条件规避，别的本仍可能越级说出最终指认；建议 check.js 检查“talk 的 reveal 前提推论是否都已在 when 里要求”。
+- 引擎的“谎话被戳穿后慌乱回避”（lieBusted）按“这条回答 reveal 的证词是否在已用过的 contra 里”判断：分层坦白时高一层如果按 3b 的建议把低一层证词一起 reveal，高一层会被误判成已戳穿、永远说不出口。本剧本改成第三层只 reveal 自己的新证词、条件里要求低一层已公开；建议 SCRIPT_GUIDE 写明，或 lieBusted 只看“本条新增的 reveal”。

@@ -61,3 +61,92 @@
 
 ## 最该先改的 10 点
 1、2、3、6、21、25、33、5、29（含 d_biao 路径）、27
+
+## 处理结果（2026-12）
+| # | 结果（已改/引擎已修/不改） | 说明 |
+|---|---|---|
+| 1 | 已改 | `show.tuan.c_nail` reveal `f_tuan_salon`；`ans.tuan.where` 第一段（有 c_nail）把指甲、温变美甲、换座位的人一起说出并 reveal；contra f_biao_frame+f_tuan_salon、关联都能触发 |
+| 2 | 已改 | `d_nail` 改成“开哥握着她的手一捂就变深”；`f_tuan_nail` 写明开哥握着她的手；关联换成 f_tuan_salon+f_tuan_nail（另加 c_nail+c_order⑤）；时间线 23:20 团团一格改“被开哥握着手，指甲变深” |
+| 3 | 已改 | `c_remote`：外壳被砸裂、没烧过 |
+| 4 | 已改 | `c_video`（第一轮）只留空调与 2℃；彪子揣兜的画面挪到新的第二轮现场线索 `c_cam`“车顶固定机位的录像（开哥另开的一路）”，并做成撞破 f_biao_lie 的 contra |
+| 5 | 已改 | 苏晴 intro“坐这班车的理由，我没义务告诉你们”；victim 回避“……我知道他是谁。别的不想说。” |
+| 6 | 已改 | 新线索 `c_biao_girl`（女孩出事前一晚的消息）；`ans.biao.kaisin` 先 lie（`f_biao_kaisin`“跟那女孩不熟”）后 crack（`f_biao_girl`）；contra f_biao_kaisin+c_biao_girl；推论 `d_motive`（三条路径）；答卷加动机题 |
+| 7 | 已改 | 时间线：笑声挪到 23:27 行（手印全现之后） |
+| 8 | 已改 | 拆成 `d_fire`（夹层刨花+消防/ d_real，大火事先备好）和 `d_fire2`（刨花来自彪子的木箱，c_shavings+c_crates / d_fire+c_crates）；`c_crates` 改成“好几块木板被刨过 + 快递单（瓷器、热敏涂料、干冰，收件人彪子）” |
+| 9 | 已改 | 删 c_weather+c_ink；d_cold 路径：c_weather+c_order、c_weather+c_video、c_weather+c_ac、c_remote+c_video |
+| 10 | 已改 | `c_order`⑥“车里暖和起来，车又猛抖一阵，抖完满窗都是手印和血字”；`f_dan_warm` 同步（“没多久就不冷了，又一阵猛抖”） |
+| 11 | 已改 | 拆成 `d_sister`（c_case+c_aura / c_case+c_sister）和 `d_laugh`（f_su_laugh+c_aura / f_su_laugh+c_su_note） |
+| 12 | 已改 | 新证词 `f_dan_dream` 挂在 `ans.dan.kaisin`；d_stay 路径改为 f_kai_last + f_dan_dream / f_dan_door / c_kai_bag |
+| 13 | 已改 | `c_legend` 补“账号绑定手机号尾号 0417”，`c_bus` 同号；推论 `d_legend`；contra f_biao_bus+d_legend（单看 c_legend 连不到彪子，所以挂在推论上） |
+| 14 | 已改 | o1 reveal `f_dan_smoke`；关联 c_ice+f_dan_smoke / c_ice+c_live → `d_smoke`；答卷加白烟题 |
+| 15 | 已改 | `c_ink` 写“残片拼得出完整的一行：‘下车受死吧’”；c_order③ 只写“下车受死”、颜色很浅 |
+| 16 | 已改 | `c_soap` 只留物证（人形白痕、滑滑的像肥皂水），投影结论留给关联 |
+| 17 | 已改 | bgText 写“前排女乘客和她的男伴”；苏晴破防后的 where：“我想过去当面问他，被同伴拉住了”（`f_su_watch`） |
+| 18 | 已改 | 苏晴尾声改“把头像换成了妹妹的照片”；加蛋仔尾声 |
+| 19 | 已改 | o3 reveal `f_dan_door`（停站只开了前门）；关联 f_kai_last+f_dan_door → d_stay；干扰项“车门被遥控锁死”可被它排除 |
+| 20 | 已改 | 原 p3（凭空引用 c_bus/c_crates，还替玩家 reveal d_biao）删掉；p2 条件改成 `P.has('c_ink','f_dan_hand')` |
+| 21 | 已改 | 血字题正确项不点名：“有人用手掌贴着玻璃把热敏涂料捂热” |
+| 22 | 已改 | 全部题重写：正确项和干扰项长度相近，每题至少一个看似合理的错项（“车里一转暖涂料自己显色”“干冰漏进车厢”“指甲油洒在座椅上”“车门被遥控锁死”“受了苏晴的雇佣”……） |
+| 23 | 已改 | `c_ice` 补“暗格密封焊死，只通车底不通车厢”，干冰干扰项保留但可排除 |
+| 24 | 已改 | 加人影、颤抖、指甲、白烟、动机 5 题（复原题共 10 道）；detBook 的清单同步 |
+| 25 | 已改 | 第一轮不再锁定彪子：c_order③⑤不点名（太暗）；蛋仔晕车睁不开眼，不知道扶他的是谁，要第二轮看到自己偷录的 `c_dancam` 才说出是彪子；团团第一轮只说“跟后排的人换了位子”，第二轮或被出示 c_nail 才说出是彪子。所有撞破彪子谎话的 contra 都需要第二轮证据。红鲱鱼：f_dan_bump `dan +1`、c_nail `tuan +1`、f_kai_last `tuan +0.5`、d_sister `su +1`，再由 d_nail/d_laugh 减回 |
+| 26 | 已改 | 加 `planAreas`（前排）；框名“录像与网络”；c_live 改名“洛叶：直播画面都拍到了”，c_video 改名“直播回放：空调与温度” |
+| 27 | 已改 | 第二轮 6 → 14 条：新增 c_biao_girl、c_tuan_phone、c_dan_chat、c_su_note（搜身）和 c_bus（改成现场）、c_ac、c_cam、c_stop、c_kai_bag（现场深入，搜到即公开）。sim 里主动侦探已经搜不完（标准单人剩 4 条，困难剩 5 条） |
+| 28 | 已改 | 删 c_live+c_aura；d_real 两条路径都跨甲乙（c_live+c_fireinv、c_fireinv+c_aura）；加 c_weather+c_order（甲+乙）→ d_cold；d_sister 需要甲的 c_case，c_case+c_aura 跨甲乙 |
+| 29 | 已改 | 补 c_remote+c_dummy、c_cam+c_dummy → d_shake；c_remote+c_video → d_cold；c_nail+c_order → d_nail；笑声改走 f_su_laugh+c_aura / c_su_note。`d_biao` 路径改成 c_remote+d_legend、d_fire2+d_legend、c_remote+d_fire2（都 say:false） |
+| 30 | 已改 | contra 加 f_biao_lie+c_dancam、f_biao_lie+c_cam（c_order 不再点名，不做这条） |
+| 31 | 已改 | 证词带 `t`（23:00、23:10、23:12、23:20、23:25、23:27、23:40），证词原文里写了时刻；detBook 补“23:00 上车，23:40 停站” |
+| 32 | 已改 | kaisin 正则改 `/跳楼|那个女孩|跳楼的女孩|一个月前/`；victimAlias 只留“主播”；苏晴别称删掉“前排女孩”；写 where/saw/victim/kaisin/remote 的 topicScope |
+| 33 | 已改 | 彪子分层：where lie → c_dancam 后 crack（`f_biao_lean`）；saw lie → c_bus 后 crack（`f_biao_buscrack`，仍嘴硬）；kaisin lie → c_biao_girl 后 crack；新话题 remote lie → c_stop 后 crack；victim 改成 truth，d_fire2/d_legend/d_motive 后 crack，d_biao 后崩溃（“我只是让他看见了鬼”，不说杀） |
+| 34 | 已改 | `show.biao` 补 c_bus（reveal f_biao_buscrack）、c_legend、c_cam、c_shavings、c_stop、c_dan_chat、c_biao_girl（brk kaisin）；c_remote reveal `f_biao_remote`，和 c_stop 组成 contra；为了让对质这句时能取到改口，加了话题 `remote`（c_remote 公开后出现） |
+| 35 | 已改 | `show.tuan`：c_nail、f_biao_frame、d_nail、f_kai_last、c_tuan_phone |
+| 36 | 已改 | `show.dan`：c_dancam（reveal f_dan_lean）、f_biao_lie（c_dancam 公开后）、c_dan_chat |
+| 37 | 已改 | c_case → brk victim（招认雇人）；c_sister → brk saw、kaisin（笑声、妹妹）；kaisin truth reveal 新证词 `f_su_sister`；kaisin 回避“……我不想提她。”；where 破防后有实话 |
+| 38 | 已改 | 写了 12 条 `about`（同事之间、对苏晴“不认识”属实、苏晴“只盯着开哥”） |
+| 39 | 已改 | voice 改“偶尔说”、团团“紧张时会把手藏起来”；彪子 dodge 改“这个我不知道。”“问我干什么。”；蛋仔 dodge 不再说“没留意” |
+| 40 | 已改 | secrets 6 组：遥控/刨花/热敏/干冰、妹妹/姐姐/委托/雇/事务所、报废/改装、木箱/瓷器、肥皂/人形涂层、温变/指甲油 |
+| 41 | 已改 | `crimeWord: '害死开哥的人'`、`killerQ`；`confess` 认“车/遥控/涂料/传言/帖子/刨花/字…是我改/发/弄/涂/放/捂/写”“我遥控/涂/捂/布置了”“是我杀/害死” |
+| 42 | 已改 | 第二轮加 p4（出示遥控器，简单难度）、p5 c_crates、p6 c_stop、p8 c_dan_chat（不逼破防，标准/困难也会说）、p7（困难：团团回击嫁祸，reveal f_tuan_salon） |
+| 43 | 已改 | 结局补“他手机里那条消息一直没删……”，“三个月”改“三周”，“替一个他没能拦住的女孩讨了债” |
+| 44 | 引擎已修 | 05_lite 的 pair 默认 rules |
+| 45 | 引擎已修 | a2_ 只追问还有新回答的人（实测第二轮只追问了蛋仔、团团、苏晴、彪子各一次，都换来新证词） |
+| 46 | 引擎已修 | lieBusted 后慌乱回避；本剧本另写了 crack 分支 |
+| 47 | 引擎已修 | 闲话按阶段一次；本剧本另写了 `idle`（中性感叹，不再用 dodge） |
+| 48 | 引擎已修 | 默认 about 改回避 + 代词；本剧本设了 `sex` 并手写 about |
+| 49 | 引擎已修 | pair 本 AI 不搜证 |
+| 50 | 引擎已修 | showDefault 提到线索；本剧本主要线索都写了反应 |
+
+### 必做清单
+- **sex / about**：四人都设了 `sex`（彪子、蛋仔 m，团团、苏晴 f）；12 条 about 全写，团队三人互相是同事口吻，苏晴和团队互不认识。`protects` 不需要（没有护着谁的立场）。
+- **只有凶手说谎**：苏晴 intro / victim 回避改掉；团团、蛋仔、苏晴所有 evade/dodge/intro/about/新话题 remote 都是实情或回避；蛋仔第一轮“有人扶我”是真不知道（晕车），不是隐瞒；团团第一轮“跟后排的人换了位子”属实。intros 的“带点误导”都是看法（“前排那个女的一点都不怕”“先查查开哥身边的人”）。
+- **凶手的谎都能说出口、contra 能触发**：5 句谎（where/saw/kaisin/remote/嫁祸）在 ans 里都排在 crack 前面，crack 条件全是第二轮证据；o4 让苏晴第一轮就问彪子 kaisin，保证这句谎有机会说出口。9 条 contra，实测（简单难度单人日志，AI 当场喊破）f_biao_lie×3、f_biao_bus×2、f_biao_kaisin、f_biao_remote 都触发过；标准难度对质 f_biao_remote+c_stop 也能命中。破防层次：谎话 → 被 contra 戳穿后慌乱回避（引擎）→ 证据面前改口一部分（扶了一把/车是我买的/她找过我/按了几下）→ d_biao 后崩溃。
+- **推论只靠已公开信息**：重写后每条推论的文字都只用到关联两端的内容（拆了 d_fire、d_laugh；d_ink 不点名）；每条证词都有获取途径（o1/o3、ans、show、破防）；动机线 c_biao_girl + f_biao_girl + f_su_sister → d_motive。
+- **不在第一轮送掉**：第一轮没有任何撞破彪子的 contra；标准难度第一轮结束时彪子嫌疑 0。简介/背景/头衔/题干都不含答案（Q1 用“害死开哥的人”，动机题写“凶手”不写名字；血字题正确项不点名）。
+- **时间线板**：`who` 一律是说话人自己（f_dan_lean 放蛋仔列，不挂彪子列）；`t` 全是 HH:MM。
+- **双人本**：d_real 两条路径都要甲+乙；d_cold（c_weather+c_order）、d_sister（c_case+c_aura）各有一条甲+乙路径；甲手里委托/天气/消防，乙手里感应/顺序/直播，各有用处；写了 `intros.det`、`intros.det2`。
+- **游戏版复盘**：新建 `text/ln_game.txt`，设 `truthGame: 'ln_game'`、`nightTitle: '幽灵巴士上的四十分钟'`；讲清动机、三周前的准备、23:00–23:40 每个异象和诡计、三个破绽、三个容易看错的人、没用上的锁门方案。
+- **指出关联**：补了明显该成立的组合（见 9、11、14、19、28、29），删了牵强的（c_weather+c_ink、c_live+c_aura、f_kai_last+c_legend、d_ink+c_remote→d_biao）。
+- **AI 台词**：voice/dodge/idle 重写；彪子被出示每件物证都有对得上的反应；重复回答由引擎截第一句。对质遥控器原来会答“字是鬼写的”（话题不对），加 remote 话题后改口对得上；去掉了 crack 句首的“……”（引擎重复/对质时会再加一个，变成“…………”）。
+- **check.js**：本剧本 0 错误、0 警告。
+
+### sim 对比（`node test/sim.js lingneng`）
+| 局面 | 改前 | 改后 |
+|---|---|---|
+| easy 侦探·旁听 | 彪25.5 苏0.5，推论 10/10（旁听拿满） | 彪21.0 蛋1.0，推论 12/15（d_biao 等要自己指出） |
+| easy 侦探·主动 / 双人·主动 | 10/10 / 10/10 | 15/15 / 15/15 |
+| std 侦探·旁听 | 彪8.0 苏3.0，0/10 | 彪12.0 团1.5 苏1.5，0/15 |
+| std 侦探·主动 | 彪18.5，10/10，第二轮 6 条全搜完 | 彪23.0，15/15，没人搜 4 条（c_ac、c_cam、c_stop、c_kai_bag） |
+| std 双人·主动 | 10/10 | 13/15（sim 的乙从池尾搜，甲按嫌疑搜，两人都没搜彪子的 c_crates/c_remote——要商量） |
+| std 双人·各藏一半 | 0/10 | 0/15 |
+| hard 侦探·主动 | 10/10 | 14/15（缺 d_legend：没搜车场记录） |
+| hard 双人·主动 | 10/10 | 12/15 |
+双人本 AI 不投票，判决取侦探答卷，消极/聪明凶手局不适用。
+
+### 测试
+check.js（本剧本 0 错 0 警告）· build · sim · smoke（电脑/手机 TEXT OK、无报错）· talk（✓，剧本矛盾命中 5/9：测试只对质它当时状态下已说出口的那几条，其余 4 条在日志实测里由 AI/玩家触发过）· ai_all（ALL OK）。
+
+### 仍需引擎处理
+- 对质时如果谎话证词只来自 `show`（不属于任何话题），引擎重新取 `where` 的回答，答非所问（本剧本靠加 remote 话题绕开）。建议 `tkConfront` 在证词不属于任何话题时，用 `show[to][b]` 的反应或通用嘴硬句。
+- 重复/对质回答的前缀“……我刚才说过了”遇到以“……”开头的句子会叠成“…………”（本剧本已去掉句首省略号）。
+- 单人玩双人本时，标准难度第二轮给了 10 点（自己的 + AI 的），14 条线索也只剩 4 条没搜，“搜不完要取舍”在单人局偏弱。
+- check.js 没查出原来的 `f_tuan_salon`“没有任何 reveal 能公开”这种完全死掉的证词（现有警告只查靠 brk 才能拿到的）；建议加“证词/推论不在任何 ans/show/talk/links/frame 的 reveal 里”。

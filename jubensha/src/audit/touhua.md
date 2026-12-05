@@ -59,3 +59,94 @@
 
 ## 最该先改的 10 点
 1、3、4、18、31、2、21、19、22、34
+
+## 处理结果（2026-12）
+| # | 结果（已改/引擎已修/不改） | 说明 |
+|---|---|---|
+| 1 | 已改 | `ans.wei.where` 三段：默认谎话（回酒店，f_wei_lie）→ `has(f_wei_lie) && any(f_yang_saw,c_cctv)` 改口在休息室画画（crack）→ `has(f_wei_lie) && has(d_thief)` 认取钥匙、仍嘴硬“画不是我拿的”（crack，f_wei_key）。条件去掉 c_key；check.js 的警告消失；实跑第一次问必撒谎，两条 contra 都能触发。 |
+| 2 | 已改 | c_cctv 改为“开展前几天到失窃当晚每天 21:00 进、零点后出，失窃当晚 00:10 出；展厅摄像头当晚检修”。纪录片并进乙的档案 c_star（不再塞在监控里）。contra[1] 台词改成 00:10。 |
+| 3 | 已改 | 新写 `text/th_game.txt`（谁、怎么做、时间线、每处破绽、他说过的谎、K、宝藏、动机），设 `truthGame: 'th_game'`；原复盘留作折叠参考。没有密码题。 |
+| 4 | 已改 | 角色名、线索标题、正文、证词全部去掉引号（“维肖纳”→维肖纳），印章名牌/Q1/Claude 人设都不再剧透。 |
+| 5 | 已改 | c_autopsy 只写“死亡约七天”；新推论 d_early（c_autopsy+c_theft、c_autopsy+c_frame）；d_body 只写“尸体不一定是董怀仁”，路径 c_autopsy+c_orphan、c_autopsy+c_star（c_star 里补了“访谈提过山里有个双胞胎弟弟”）。 |
+| 6 | 已改 | d_thief 只写“偷画的是维肖纳”（c_key+c_theft、c_key+c_keybook、c_scrap+c_frame）；新增 d_ritual（c_tizi+c_painting、c_tizi+c_cabin），Q“为什么摆在胸前”对应 d_ritual。 |
+| 7 | 已改 | c_key 只写“外套内袋里的备用钥匙”（sus 1.5）；登记簿拆成诗墨瞳的私有线索 c_keybook（开展第二天傍晚“维先生”签字取走、另一把锁在保险柜）。 |
+| 8 | 已改 | c_face 补“左手虎口月牙疤，杨景轩同位置也有”和境外整形复诊单；d_k 两条路径 f_yang_k+c_ytime、c_face+c_ytime。 |
+| 9 | 已改 | bgText 加宝藏传说；c_palette 加“老爷子的命根子”；新话题 master 里夏语夕给出 f_xia_color（颜色没人调得出）→ d_treasure 第二路径。 |
+| 10 | 已改 | c_yingcai 加借展单解释墨涂（大师追回后亲手涂去），不再写“维肖纳的标记”；要和乙的 c_star 对上（→ d_yingcai）。 |
+| 11 | 已改 | timeline 重写为 9 行：半年前 / 之后 / 七天前 / 开展前 / 开展当天 / 第二天傍晚（取钥匙）/ 开展第二晚（三天前）/ 第二天（首班车进山摆画、带红泥回来）/ 今天（发现）。 |
+| 12 | 已改 | 结局改为“他不怕死，只怕再也拿不起画笔——所以那天他换上了哥哥的衣服”。 |
+| 13 | 已改 | 新证词 f_shi_where（t 23:00）、f_xia_where，由 where 回答公开；反驳回击改用 c_keybook。 |
+| 14 | 已改 | 反驳“诗墨瞳也有钥匙”可用 c_keybook（她那把锁在保险柜）核对，counterBy 不含诗本人；`ans.wei.saw` 改为不 reveal 的回避，嫁祸只走困难难度的 frame（f_wei_frame vs c_ytime 的 contra 困难局实测触发）。 |
+| 15 | 已改 | f_xia_hermit 写进“长得跟维肖纳一模一样”。 |
+| 16 | 已改 | K 的理由改成“刚上过新闻、太扎眼、出不了手”；c_ytime 补 23:40 出门 5 分钟，对上 f_yang_saw（t 23:40）。 |
+| 17 | 已改 | 加诗墨瞳的后来；杨景轩改为“K 的身份交给警方，押走前想再看一眼调色板”。 |
+| 18 | 已改 | 档案重分：甲＝尸检、尸体胸前的《偷画贼》、于敏洋之死；乙＝失窃报告、维肖纳底细、收养记录。d_body、d_early、d_stole 每条路径都要甲乙各一条（详见必做清单）。没采纳“c_master 里加邻居听见‘那幅画就是骂你的’”——那样甲一个人就能推出 d_stole。 |
+| 19 | 已改 | 加 c_key+c_theft、c_star+c_yingcai（→d_yingcai，再 +c_painting →d_stole）、c_sketch+c_cabin、c_mud+c_cabin（→新推论 d_trip）、c_tizi+c_cabin（→d_ritual）、c_lounge+f_shi_dull（c_cctv 不再写“画画”，换成休息室画架）。c_photo+c_cabin 没加：照片只说明小屋主人像维肖纳，单独推不出哪条推论（照片已经能和 f_xia_left 得出 d_xia、出示给夏语夕逼出 f_xia_hermit）。 |
+| 20 | 已改 | 删 c_theft+c_cabin、c_palette+f_yang_k；d_treasure 用 c_palette+c_yingcai、c_palette+f_xia_color。 |
+| 21 | 已改 | c_sketch：+c_cabin/+c_star→d_swap、给维肖纳写出示反应；c_sms 改写（第二天一上午不见人、回来鞋上全是泥）→ c_sms+c_cabin→d_trip；c_frame 改成“沿内框裁下、残留布边”，和新线索 c_scrap（纸篓里的布边）→d_thief、和 c_autopsy→d_early。 |
+| 22 | 已改 | 第二轮从 7 条增到 13 条，3 条 scene（没画完的山水、休息室纸篓、灶膛里的匕首），新增 c_keybook（诗）、c_sign（夏）、c_ticket（维）。标准难度双人每人 6 点共 12 < 13，困难 10，要取舍（sim 里主动侦探单人标准会漏 c_photo/c_sign）。 |
+| 23 | 已改 | 加 planAreas（休息室、仓库）；c_palette 挪到 [.88,.82]，c_tizi [.74,.72]。 |
+| 24 | 已改 | c_cabin 标题“小屋里的尸体”；c_lounge 改成第二轮 scene“没画完的山水”；房间名“山中小屋”；planCaption “城里画展 · 山中小屋与于敏洋旧居”。 |
+| 25 | 已改 | 复原题 9 道：死者是谁、画展上的人是谁、怎么让人以为死的是自己、死在什么时候、谁偷的画、为什么摆胸前、大师怎么死的、杨景轩是谁、宝藏是什么。 |
+| 26 | 已改 | 选项统一写人名；摆画题、大师之死题的干扰项改成同样长度、有迷惑性的说法。 |
+| 27 | 已改 | detBook 加复原清单（去掉了“画展上那个人是谁”这类提示答案的问法）；dets 起名沈砚/林晚；intros.det / intros.det2 各 3 条。 |
+| 28 | 已改 | t 全部 HH:MM：f_wei_lie 22:00、f_shi_where 23:00、f_yang_saw 23:40、f_wei_crack 00:10（引擎已按跨夜排序）。 |
+| 29 | 已改 | o1 `when: has(c_theft)`、o3 `when: has(c_autopsy)` 并改成诗墨瞳/杨景轩的疑问句。 |
+| 30 | 已改 | d_xia 两条组合 `by: ['shi','yang']`；o2 改成“谁会把一幅画端端正正摆在死人胸前？”。 |
+| 31 | 已改 | `show.wei` 写到 22 条（钥匙、登记簿、《偷画贼》、题字、于敏洋之死〔reveal 谎话 f_wei_master，和 c_master 当场撞 contra〕、小屋、尸检、速写本、鞋、车票、匕首、照片、山水、纸篓、监控、收养记录、星星、签名本、d_swap/d_victim/d_wei/d_thief）。引擎每条线索只能写一个反应，c_sketch 只写一条。 |
+| 32 | 已改 | victim：默认谎话 → `has(f_wei_brother)&&any(c_mud,c_ticket,d_trip)` 改口“进过山但门锁着没进去”（新谎 f_wei_mud，和 d_thief 撞 contra）→ d_victim 后沉默崩溃；paint：d_swap 后 crack；about_xia：谎话 f_wei_xia（和 c_photo 撞 contra）→ 被照片顶住后“也许见过”。 |
+| 33 | 已改 | 每人设 sex；写 about 表（维↔诗、维↔杨、诗↔杨/夏、杨↔三人、夏↔三人），维肖纳↔夏语夕写在 ans 里。默认句引擎已改为回避。 |
+| 34 | 已改 | show.xia：c_photo（brk victim → f_xia_hermit）、c_sign、c_cabin、c_lounge；show.shi：c_sms、c_keybook、c_key、c_face、c_star、c_painting、c_lounge。 |
+| 35 | 已改 | 新话题 master（topicScope/topicWords）：维撒谎→被 d_stole/d_motive 顶住后发抖；诗=借画经过；杨=回避→破防后说研究过旧居图纸；夏=颜色没人调得出。 |
+| 36 | 已改 | 新话题 past；c_face 改为 `brk: ['past']`；victim 回到“不认识”。 |
+| 37 | 已改 | `ans.yang.saw` 改为 f_yang_odd（不认得自己的旧作）。没把它和 f_shi_wrong 连成 d_swap：两条都是第一轮证词，连上就会在第一轮送出换身份。 |
+| 38 | 已改 | 改为“没见过董怀仁，只听维肖纳提过他有个弟弟在山里。” |
+| 39 | 已改 | 写 idle（每人 2 句，带人设不含事实），dodge 换成不含事实的万能句。 |
+| 40 | 已改 | secrets 加 哥哥/我哥、大盗、宝藏是颜料、换衣服/换上；`confess` 自写（杀人 + “画是我偷的/我拿走了画” + “我叫董怀仁”）；paint 正则收窄。 |
+| 41 | 引擎已修 | `g.idleN` 按阶段一次（20_engine.js:228）。 |
+| 42 | 引擎已修 | 追问引用规则（contra 优先 → 可打开话题的 lie/evade → 不引用）。 |
+| 43 | 引擎已修 | firstSentence 跳过语气/反问句；剧本里第 38 点也改成陈述句开头。 |
+| 44 | 引擎已修 | 默认 about 改为回避、代词按 sex；剧本另写 about。 |
+| 45 | 引擎已修 | 本人物品默认“这是我的东西”；剧本另给夏/诗/杨的自有线索写了具体反应。 |
+| 46 | 引擎已修 | `nightTitle` / `truthGame`；剧本设 nightTitle“从大师之死到画展失窃”。 |
+| 47 | 引擎已修 | 双人每人 max(3,⌈n2/2⌉+1)、不超过 ap（test/common.js：每人 6 点、13 条）。 |
+| 48 | 引擎已修 | 时间线按真实时刻、跨夜排序；剧本 t 改 HH:MM。 |
+| 49 | 引擎已修 | check.js 新增“谎话第一次被问就说不出口”的警告（改前确实报了本剧本这一条，改后消失）。 |
+| 50 | 引擎已修 | pair 本默认双人玩法说明（common.js G13 通过）。 |
+
+统计：已改 40 · 引擎已修 10 · 不改 0（第 18、19、37 点各有一个子建议没采纳，原因见说明）。
+
+### 必做清单
+- **sex / about**：四人都设 sex（维 m、诗 f、杨 m、夏 f）；有关系的组合（画家↔策展人、画家↔搬画工、画家↔粉丝、策展人↔搬画工/学生）都手写 about，没有“不算熟”。
+- **只有凶手说谎**：逐句查了诗/杨/夏的 ans、about、show、idle、dodge、intro。改掉了杨景轩“我叫杨景轩”“我就是个搬东西的”“只会搬画”这类和 K 身份冲突的话（改成“大家叫我小杨”“以前的事没什么好说的”等回避）；夏语夕对“山里那个人”答“不知道是谁”（死者是维肖纳，她确实不认识）。
+- **凶手谎话说得出口 + 破防层次**：5 个话题的谎话都是默认分支，改口分支条件都带“谎话已公开”。std 实测 9 条 contra 里 8 条触发（f_wei_frame 只在困难难度出现，困难局实测触发）；easy 局 f_wei_mud 那条在先得出 d_victim 时会跳到崩溃句（可接受）。层次：回酒店 → 在休息室画画 → 钥匙是我取的但画不是我拿的 → 被纸篓布边戳穿；没进过山 → 进过山但门锁着 → 沉默崩溃。
+- **推论可推 / 证词可得**：14 条推论都只用已公开信息；f_xia_hermit 靠出示 c_photo、f_yang_k 靠出示 c_face（brk past）、f_shi_dull/f_xia_color 靠话题提问，check.js 无“拿不到”警告。动机 d_motive 由 d_stole + c_master / c_tizi 得出。
+- **不在第一轮送掉**：单人局第一轮全部能推的只有 d_body、d_early、d_yingcai、d_stole、d_motive、d_ritual、d_treasure；d_swap 需要第二轮的山水/速写本/签名本/照片，d_victim、d_wei 都在第二轮。简介、背景、头衔、题干不含答案（Q2“画展上的维肖纳，真实身份是？”在答卷阶段才出现）。
+- **时间线板**：证词 who 都放在说话人自己那一列（f_yang_saw 放杨、f_shi_wrong 放诗、f_xia_left 放夏），只有维肖纳自己的话在他那列；t 全 HH:MM。
+- **双人咬合**：d_body（c_autopsy甲+c_orphan乙 / c_autopsy甲+c_star乙）、d_early（c_autopsy甲+c_theft乙 / c_autopsy甲+c_frame现场——第二条只要甲）、d_stole（c_painting甲+c_star乙 / c_painting甲+d_yingcai〔需乙的 c_star〕）。d_victim、d_wei 依赖 d_body，所以没有两份档案就指认不了。sim“双人·各藏一半”推论 0/14。intros.det2 已写。
+- **游戏版复盘**：text/th_game.txt + truthGame + nightTitle。
+- **指出关联**：见第 19、20 点。
+- **AI 台词**：idle/dodge/about/show 都换成符合 voice 的句子；实跑记录里没有“我不想谈这个”刷屏。
+- **check.js**：本剧本 0 错误 0 警告。
+
+### sim 改前 / 改后（node test/sim.js touhua）
+| 局 | 改前 | 改后 |
+|---|---|---|
+| easy 侦探·旁听 | 推论 10/10 | 12/14（AI 不替你说最终指认 d_wei，删了手写 p3） |
+| easy 侦探·主动 | 10/10 | 13/14（单人点数不够搜到夏语夕的照片时缺 d_xia） |
+| easy 双人·主动 | 10/10 | 14/14 |
+| std 侦探·旁听 | 0/10 | 0/14 |
+| std 侦探·主动 | 10/10 | 13/14（缺 d_xia） |
+| std 双人·主动 | 10/10 | 14/14 |
+| std 双人·各藏一半 | 0/10 | 0/14 |
+| hard 侦探·旁听 | 0/10 | 0/14 |
+| hard 侦探·主动 | 10/10 | 13/14（缺 d_xia） |
+| hard 双人·主动 | 10/10 | 14/14 |
+双人本 AI 不投票，判决都是维肖纳。第二轮现在有取舍（单人标准 10 点 / 13 条，双人标准 12 点 / 13 条）。
+
+测试：check.js（本剧本无错误无警告）、sim、smoke、smoke --phone、talk（剧本矛盾命中 5/9：talk.js 只对质当时已说出口的谎话，没有“没命中”）、ai_all、common.js（touhua 6 项全过）全部通过。coop_pair.js 没跑（需要另起 peerserver）。
+
+### 仍需引擎处理
+- `show.<人>.<线索>` 只能写一个反应，不能按条件给多条（第 31 点想让速写本在 d_swap 前后说不同的话）。可以支持数组、取第一条 when 成立的。
+- 单人玩双人本时第二轮点数 = 难度 ap + 4（AI 的点数），简单难度 11 点对 13 条，取舍很小；是否要按“双人合计”的口径给单人点数，请引擎决定。
+- talk.js 的“剧本矛盾命中 x/y”把当时还没说出口的谎话也算进分母，看起来像失败（本剧本 5/9 实际都能触发，见上）。

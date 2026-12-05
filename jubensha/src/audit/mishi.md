@@ -68,3 +68,87 @@
 8. **#22** 侦探·甲一人能破案，档案没有咬合
 9. **#30 + #31** 威尔斯指控女儿、父女互称“不算熟”
 10. **#37** 真相页沿用原作复盘
+
+## 处理结果（2026-12）
+| # | 结果（已改/引擎已修/不改） | 说明 |
+|---|---|---|
+| 1 | 已改 | 莱恩“六点半到九点在上课”挪进警探档案 `c_class`（走访记录：大学，附学生说“照稿念、判若两人”）；`f_ryan_class` 删除；where 默认改“课表上那节课是我的。别的……我不想多说。”，saw 改“那天的事，我没什么可说的。”；intro、dodge 去掉“在上课” |
+| 2 | 已改 | 威尔斯 saw 默认改 evade“我没什么好说的”；“一早就在店里”写进警探档案 `c_visit`；被出示港口证据（`c_port`，需 `d_fakes`）或关联 `c_visit+d_fakes` 后 saw 破防，自己承认那句是假话（`f_wells_morning`） |
+| 3 | 已改 | `o3` who 改 `['ryan','alex']`，台词改“听说港口有个船工，七点半还看见‘康纳’从码头走过。” |
+| 4 | 已改 | `f_alex_night.who = 'alex'` |
+| 5 | 已改 | 全部 `t` 改 HH:MM：`06:40`、`07:00`、`23:00`、`07:20`、`22:30`；凌晨写 `次日 01:00`；`f_carol_lie` 文本改“六点起我就在后厨”，`t:'06:00'` |
+| 6 | 已改 | `show.ryan.c_cafe` 不再 brk，只回“一个学生的涂鸦而已。” |
+| 7 | 已改 | 莱恩分两层：`c_twin`/`c_ransom` 出示或关联 `c_class+c_henry`、`c_class+c_twin` 破 where →替课、咖啡馆、迷药、勒索（`f_ryan_conf`）；`c_skel` 出示或关联 `c_ghost+c_skel`、`f_alex_ghost+c_skel` 破 saw →闹鬼（`f_ryan_ghost`） |
+| 8 | 已改 | “她没来”；补冒康纳名义约卡洛儿、说他会戴贝雷帽；`c_face` 改成“平时从不戴帽子，只说过离开那天要戴父亲那顶贝雷帽” |
+| 9 | 已改 | 新增第一轮现场线索 `c_trophy`（酒馆墙上的猎具，常客叫他“老猎人”） |
+| 10 | 已改 | `d_who` 改由 `c_autopsy+c_trophy`、`c_autopsy+d_cover` 得出；文本不再直接点名卡洛儿（“刀不是他捅的，他在替人收拾、顶罪”），点名留给 `d_carol` |
+| 11 | 已改 | `d_hand` 改由 `c_wound+f_alex_night`、`c_wound+c_fish` 得出；`c_rose` 另出一条中间推论 `d_copy`（模仿玫瑰杀手：锯口粗糙、没留花） |
+| 12 | 已改 | 拆出 `d_ice`（`c_bucket+c_visit`：冰桶里装过别的东西）；`d_time` 只由 尸检/走访/`d_ice` + 作家的 `c_freeze` 得出；`d_tavern` 由 `d_time+f_alex_morning`、`c_petal+f_alex_morning` 得出 |
+| 13 | 已改 | 新增莱恩私有线索 `c_skel`（书房空骷髅底座、窗帘杆空了），`d_ghost` 改由 `c_ghost+c_skel`、`f_alex_ghost+c_skel` 得出 |
+| 14 | 已改 | 统一叫“骷髅标本支架”；`f_ryan_ghost` 交代电石是从学校化学教室拿的 |
+| 15 | 已改 | `f_ryan_conf` 补“凯恩说分赃那晚看见威尔斯往兜里塞了什么”；`c_ghost` 加“这栋白房子十年前是威尔斯家的”；亚历山大 about_ryan“他前阵子来问过我，房子卖不卖” |
+| 16 | 已改 | 新增 `d_kane`（`c_twin+c_robbery`、`f_ryan_conf+c_robbery`），并合进最后一道复原题 |
+| 17 | 已改 | `show.alex.c_news70` 破 `about_wells` → `f_alex_past`（撞死老板娘、所以没报警）。没让他直接指认“那是卡洛儿”，只说“不敢往下想”，避免一张牌送出凶手 |
+| 18 | 已改 | `show.alex` 补 `c_fish`（并破 saw，说出半夜宰鱼场）、`c_ghost`、`c_news70` |
+| 19 | 已改 | 医疗报告在 23:42，不可能记下回家后才划的刀口 → 刀口单独做威尔斯的私有线索 `c_whand`（“就诊登记上没有这道伤”）；`d_cover`（`c_whand+c_wound`、`c_whand+d_hand`，威尔斯减分）；医疗报告改“带棱角的铁器砸的”，雕像另做现场深入线索 `c_statue` |
+| 20 | 已改 | 改成花瓣留在冰桶底：新增现场深入线索 `c_petal`，`c_petal+f_alex_morning → d_tavern`，并和卡洛儿“康纳根本没来过”构成 contra |
+| 21 | 已改 | 第二轮线索 7 → 11 条，其中 `scene:true` 2 条（`c_statue`、`c_petal`）；另加 `c_skel`、`c_whand` |
+| 22 | 已改 | “冰冻会推迟一小时”从尸检挪到作家档案 `c_freeze`；`d_time` 的三条路径都要甲（尸检/走访）+ 乙（考证笔记） |
+| 23 | 已改 | detBook 重写分工；bgText 去掉 7:40，船次只在亨利口供里 |
+| 24 | 已改 | 加 `c_locket+c_face`、`c_wound+f_alex_night`、`c_cart+f_alex_night`、`c_bucket+c_visit`、`c_letter+f_carol_crack`，`f_carol_ship+c_letter` 进 contra；`f_wells_conf+c_autopsy` 改成 `c_autopsy+d_cover`（威尔斯的招认里没有“老猎人”这一环，用他划手顶罪代替） |
+| 25 | 已改 | `c_cart` 改名“马车行的登记”，去掉医院（医院挪到 `c_leg`），加车厢鱼鳞；大衣加“衣摆潮、沾鱼鳞”，所以 `c_cart+c_coat` 有据；运尸 `d_carry` 和砸腿 `d_leg` 拆开 |
+| 26 | 已改 | 新增 `f_carol_ship`，ship 回答 reveal；contra `f_carol_ship+c_letter`；看过信之后 victim/ship 改为 crack |
+| 27 | 已改 | 卡洛儿 saw 改成“那天晚上我一直在店里……”，contra 台词照建议改，by 只留 alex |
+| 28 | 已改 | 分层：`f_carol_lie` →（亚历山大目击/花瓣/推论）`f_carol_crack` →出示 `d_hand`“柴、柴是我劈的……你们别看我的手” → `d_carol` 后 where 变 crack“后来的事，我不记得了”；saw 在 `d_hand` 后变 crack |
+| 29 | 已改 | 卡洛儿补 `c_visit/c_leg/c_petal/c_coat`；威尔斯补 `c_wound/c_cart/c_whand/d_who/d_cover/c_trophy/c_statue`（全是 evade 或不含假话） |
+| 30 | 已改 | 所有 link 写 `by`（只用亚历山大、莱恩）；`contra` 去掉 wells；rebut 的 counterBy 也只用亚历山大、莱恩。引擎也已排除被点名的人 |
+| 31 | 已改 | 12 条 about 全写（父女：“她是我女儿。有什么事，问我。”/“爸爸腿脚不好……别为难他”；莱恩、亚历山大与父女的关系各写） |
+| 32 | 已改 | dodge 全换成不含事实的话 |
+| 33 | 已改 | 威尔斯三层：`c_leg/c_statue/d_carry` 破 where（夜里运尸、砸腿，`f_wells_night`）；`c_port`（需 `d_fakes`）/`c_visit+d_fakes` 破 saw（早上扮康纳，`f_wells_morning`）；`c_locket/d_locket` 破 victim |
+| 34 | 已改 | 莱恩 ship 改“听学生说……”；亚历山大 where 改全天行踪 |
+| 35 | 已改 | “看见康纳进酒馆”挪到亚历山大 saw；实测标准难度第一轮问不到，第二轮才出来 |
+| 36 | 已改 | counterWhen 加 `c_wound`；R1c 改眉毛疤版，加 `c_face/c_cafe`；`rebut[0].say` 改玫瑰杀手版；counterBy 不含威尔斯 |
+| 37 | 已改 | 新写 `text/ms_game.txt`，设 `truthGame:'ms_game'`、`nightTitle` |
+| 38 | 已改 | 新增复原题“威尔斯在这件事里做了什么？” |
+| 39 | 已改 | Q3 改“尸体是怎么从酒馆到宰鱼场的”；新娘题正确项写明电石遇雨燃爆 |
+| 40 | 已改 | 时间线重排为 15 行（HH:MM、次日），补 08:00、23:00/23:30 拆开、23:42、次日 02:00（划手）、次日 12:00；康纳一列改“尸体在冰桶里” |
+| 41 | 已改 | 补卡洛儿、威尔斯的 epilogue；亚历山大按是否招出旧事分两种 |
+| 42 | 已改 | 加河线和“河 → 下游流到港口”“↓ 必经宰鱼场”标签，planCaption 写明地理；大衣热点挪进酒馆框；改名“亚历山大家”，第六格改“马车行” |
+| 43 | 已改 | voice 去掉“手上缠着布条”“老猎人” |
+| 44 | 已改 | secrets 重写（双胞胎/凯恩、六点五十、铁鲷鱼/砸、顶罪/替她、不许你走、撞死、巡警是我杀）；写 `confess`（杀/捅/刺/锯/砍/藏、冰桶里是我）、`crimeWord`；`topicWords.ship` 收窄 |
+| 45 | 引擎已修 | 时间线板按真实时刻排序、跨夜处理、check.js 校验格式（剧本也改成 HH:MM） |
+| 46 | 引擎已修 | 默认 about 改为中性回避、`roles.sex`；本剧本 12 条 about 都已手写，`sex` 已设 |
+| 47 | 引擎已修（部分） | `roles.protects` 已有（威尔斯 protects 卡洛儿，卡洛儿 protects 威尔斯）；pair 本 AI 不投票；推论台词排除被点名的人。自动互问 asks1/a2 不看 protects → 剧本里用后处理去掉父女互问（见文件末尾） |
+| 48 | 引擎已修 | pair 本 AI 嫌疑人不搜证（实测只有侦探在搜） |
+| 49 | 引擎已修 | pair 本默认双人玩法说明 |
+| 50 | 引擎已修 | 台词带出的证词标 `echo`，界面只显示小标签 |
+
+### 必做清单
+- sex：四人都设（卡洛儿 f）。about：12 条全写，父女、勒索者、撞死老板娘的车夫各按关系写。protects：父女互护。
+- 只有凶手说谎：莱恩、威尔斯的假话都挪进警探走访记录；无辜者的 ans/show/intro/intros/finals/dodge 逐条检查过（威尔斯的 intros 不用“误导”，第三条是“沉默”；finals 改成回避/实话）。
+- 凶手谎话：where 三层（没来过 → 来道别、七点往港口 → 不记得了）、saw（那晚一直在店里 + 嫁祸 → 出过门）、victim/ship（只是朋友/走了也好 → 看过信后 crack）。6 条 contra 都能触发（check.js 无“谎话说不出口”警告）。
+- 推论只靠公开信息：补了 `c_trophy`（老猎人）、`c_freeze`、`c_skel`、`c_whand`、`c_statue`、`c_petal`；每条推论的组合都写在 links 里，最终指认 4 条 `say:false` 路径。动机 `d_motive` 由 `c_henry+c_letter`、`c_letter+f_carol_crack` 得出。
+- 不在第一轮送掉：`c_cafe` 不再破莱恩；亚历山大的目击挪到 saw；`d_who` 不点名；第一轮能破的只有 `c_fish`→亚历山大说出“一个女人”（不是凶手的名字）。简介/背景/头衔/题干无答案（bgText 去掉船次）。
+- 时间线板：`f_alex_night` 放亚历山大列，嫌疑人列只放本人的话或关于死者的话；`t` 全是 HH:MM / `次日 HH:MM`。
+- 双人：甲乙必须合作的推论——`d_time`（尸检或酒馆走访 + 作家考证笔记，三条路径都要两边）、`d_twin`（警探大学走访 + 作家手里亨利口供“讲台上的人戴耳环”）、`d_locket`/`d_kane`/`d_fakes`/`d_motive` 都要作家的档案配私有/现场线索；`intros.det`、`intros.det2` 都写了。
+- 游戏版复盘 `text/ms_game.txt`，`truthGame`、`nightTitle` 已设。
+- 指出关联：补了明显该成立的组合，删掉 `c_autopsy+c_locket`、`c_autopsy+c_robbery`、`c_rose+f_alex_night→d_hand`、`c_ghost+c_ransom`、`c_visit+f_alex_morning`。
+- `node check.js`：迷失港 0 错误 0 警告。
+
+### sim 改前 / 改后（`node test/sim.js mishi`）
+| 局面 | 改前 | 改后 |
+|---|---|---|
+| easy 旁听 | 推论 11/11 | 15/17 |
+| easy 主动 / 双人主动 | 11/11 | 17/17 |
+| std 旁听 | 0/11 | 0/17 |
+| std 主动 / 双人主动 | 11/11（卡17.5 威6.6） | 17/17（卡19.0/20.0 威7.6/8.1） |
+| std 双人·各藏一半 | 0/11 | 0/17 |
+| hard 旁听 | 0/11 | 0/17 |
+| hard 主动 / 双人主动 | 11/11 | 17/17 / 16/17（行动点不够，没搜到吊坠） |
+双人本 AI 不投票，判决取侦探答卷。标准/困难旁听拿不到推论，会做事的侦探能全部推出；困难下行动点不够搜完，得取舍。简单难度 AI 会帮忙推（设计如此），旁听也能拿到 15/17。
+其他测试：smoke（电脑/手机）、talk、ai_all 全过。
+
+### 仍需引擎处理
+- `05_lite.js` 自动互问（asks1、a2_*）不看 `roles.protects`，父女会互相盘问“你都在哪”。本剧本在文件末尾后处理了，建议引擎统一处理。
+- 对话层被追问时，无辜者模板句“你冤枉人了”“你有证据就拿出来”不分情况：莱恩确实写过勒索信，被拿勒索信质问时说“你冤枉人了”不太合适（态度句，不算编造事实）。
+- 简单难度双人本的旁听侦探能拿到大部分推论（15/17），是 easy 让 AI 帮推的设计；要不要给 pair 本的简单难度也留几条，需要引擎层面决定。

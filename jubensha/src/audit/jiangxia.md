@@ -68,3 +68,99 @@
 8. **#23** 凶手的谎话至少要有能撞破的矛盾（交情、收粮信、钢珠失言、"没找到人"）
 9. **#12 / #13** 理顺 d_trade → d_kang 的推理链，不跳步、不泄露李三
 10. **#9** d_burn 不能第一轮靠两条现场线索就得出
+
+## 处理结果（2026-12）
+| # | 结果（已改/引擎已修/不改） | 说明 |
+|---|---|---|
+| 1 | 已改 | 李/白/神的 where、saw 回避句改成不含假事实的说法（"听见爆炸时人就在后院，之前的事容我想想""本座去了哪里用不着向凡人交代""宴席上人来人往，我也走开过一阵"）；f_li_ev/f_bai_ev/f_shen_ev 跟着改；李的 intro 改为"这一声炸响差点要了我的命"，不再和证词撞。 |
+| 2 | 已改 | 白.victim/secret、神.secret、秦/李 dodge 都换成不含事实的回避。 |
+| 3 | 已改 | 秦 where 分两段：默认 evade（前厅主持，f_qin_ev）；被出示 f_kang_lie 后（`show.qin.f_kang_lie brk where`）才说出 f_qin_left。康文那句挪到 `about_kang`，要出示旧信 c_qin_poem 才说。第一轮 AI 不再自动送出矛盾。 |
+| 4 | 已改 | f_qin_left 改为"门房说，两点四十康族长一进门就打听阁主在哪，带着随从往后院去了，一直到爆炸都没回席"。 |
+| 5 | 已改 | 统一为 14:55 枪响（李到门口）→ 15:00 爆炸（与康天寿人物本的 2:55 一致，没用报告建议的 14:58）；f_li_shot/f_kang_frame 正文写明"两点五十五"；时间线表合并成一行；f_qin_left 的 t 改 14:40（正文有"两点四十"）。 |
+| 6 | 已改 | d_li_door 改为"枪响时李开元在门外敲门、屋里有动静没人应——开枪的人不在门口"，去掉"李家火器"。 |
+| 7 | 已改 | 新增现场深入线索 c_window（从里推开的后窗、泥脚印、踩倒的草通向假山）和推论 d_far（c_window+c_ball / c_window+d_gun）；c_window+f_li_shot 也能得 d_li_door；d_far 是 d_kang 的前提之一。 |
+| 8 | 已改 | 新增 c_kang_threat（康的私有线索）、c_li_threat（李的私有线索）；新推论 d_flood（f_li_kang+c_kang_threat），并作为 d_kang 的一条前提（d_flood+d_far）。现在每人 2 条私有线索。 |
+| 9 | 已改 | 删掉 c_bones+c_li_sit；改为 d_gun+f_li_plan、c_bones+f_li_plan → d_burn（用 f_li_plan 而不是 c_li_letter：信里只说图纸烧毁，f_li_plan 才说有高温火枪）。 |
+| 10 | 已改 | d_slow 改由 f_bai_poison+c_bowl / f_bai_poison+d_gun 得出；c_bowl+c_bai_letter 改为逼白 secret；另加 f_bai_240+c_bowl → 逼白 secret（不搜白也能走通）。 |
+| 11 | 已改 | d_bomb 改由 f_shen_why+c_center / f_shen_bomb+c_center 得出；c_center+c_shen_map 改为逼神 where。f_shen_bomb 加 shen+1，d_bomb −1.5 不再抵消地图。 |
+| 12 | 已改 | 拆成 d_trade（f_li_kang+c_kang_letter：有一笔见不得光的买卖）→ d_trade2（+f_li_san：卖家是李三）→ d_kgun（+f_li_ball 或 f_kang_ball：买的是远射燧火枪）。 |
+| 13 | 已改 | d_kang 的 link 改为 d_kgun+d_far、d_kgun+d_li_door、d_motive+d_far、d_flood+d_far、d_trade2+d_li_door（全部 say:false）；推论文本只写前提里有的内容。 |
+| 14 | 已改 | p3 条件改为 any(d_li_door,d_far) && any(d_kgun,d_trade2) && any(d_motive,d_flood)；台词只引用这些。 |
+| 15 | 已改 | d_qin 文本去掉"还没喝到酒"；加 f_qin_poison+d_gun；加 `show.qin.d_slow brk secret`（不搜秦也能逼出下药）。 |
+| 16 | 已改 | contra 文本按报告改。 |
+| 17 | 已改 | o2、o3 按报告改。 |
+| 18 | 已改 | 新增 f_shen_li（who li，14:50），神 saw 一起 reveal；`show.li.f_shen_li brk where` 替换 f_shen_bai；f_li_2250.who 改 li。 |
+| 19 | 已改 | 幻草→白 victim 破防 + 新推论 d_herb（c_bai_herb+f_bai_shame，白支线）；旧信→秦 about_kang；神仙草信→出示给神（已招 f_shen_why 后）reveal 新证词 f_shen_kw（用出示代替报告建议的 link，避免一条只有剧情没有推理的推论）；牌匾用在新第 9 题和李的支线。 |
+| 20 | 已改 | 新写 text/jx_game.txt（truthGame）：凶手手法、逐段时间线、每个怪现象、动机（洛水）、帮凶/背后的人、各人秘密、千机阁真面目、关键推理；原作解析保留为折叠参考。nightTitle='千机宴当日下午'。 |
+| 21 | 已改 | detTitle='五族共推的仲裁使'，detBook 写明五族约定可以问话搜查，并列出要弄清的问题。 |
+| 22 | 已改 | blurb 按报告改，不再剧透火枪/炸药。 |
+| 23 | 已改 | 新证词 f_kang_friend、f_kang_grain、f_kang_ball（kang+1）、f_kang_lisan、f_kang_rumor；新 contra：f_kang_crack×f_qin_left、f_kang_friend×c_kang_threat、f_kang_friend×f_qin_kw、f_kang_grain×f_li_san、f_kang_lisan×d_trade2、f_kang_rumor×d_flood。没用"f_kang_crack×c_window"（脚印和"没找到人就回去了"并不矛盾），改用"一直没回席"去撞。现在简单/标准也有 7 条能对质的矛盾。 |
+| 24 | 已改 | 支线全部改成发现型：李=c_plaque，白=d_herb，神=d_flood，秦=f_bai_shame；后日谈跟着支线（白按 d_herb，神补一句 d_flood）。 |
+| 25 | 已改 | c_bai_letter 改为"最后一剂药已交到千机阁厨子手里，三日之后宴上饮酒……"。 |
+| 26 | 已改 | 加 planAreas（前厅、出入口、卧室后墙、假山）；画出假山、"窗"标签；房间名缩短（阁主卧室/通天楼/假山）；c_li_sit、c_bones、c_bowl 挪位，互不重叠。 |
+| 27 | 已改 | 四封信改成"李家下属的回信（工匠与图纸）""康家搜出的密约（信末三个点）""白家搜出的信（必死无疑）""神农族的运货信（神仙草）"，新信"千机阁给李家的信""娄万智给康家的信"；c_center 正文只写爆炸位置。证词/推论都加了 title。 |
+| 28 | 已改 | 新话题 gun（公开钢珠后才能问），topicScope/topicWords；李被出示钢珠或问到时说出 f_li_ball，康撒谎→d_kgun 后崩溃，其余人照实"没见过"。 |
+| 29 | 已改 | 干扰项换成"药被秦世今换掉了/娄万智验出了毒没喝/神农济给他服了解药"。 |
+| 30 | 已改 | 加三题：屋里的"动静"是谁、娄万智握着康家什么把柄、牌匾说明千机阁是什么。 |
+| 31 | 已改 | 康 ans 里给两条谎话加 tip（"原文推荐：先咬死没去过后院""被秦世今说破后退一步""被搜出娄万智的来信时用"），deck 自动带出；where 末尾加 `when: () => false` 的认罪条目（confess:1，tip"等于认罪"），AI 不会说，真人被问到时可选。 |
+| 32 | 已改 | c_li_letter 只 brk victim；where 完整版要 brk(where) && any(d_gun,d_burn)；李变成三步：坐在废墟边/神农济的证词→承认进后院和听见枪响→钢珠/焚尸推论→承认焚尸。 |
+| 33 | 已改 | 康每个话题前加 crack（d_kang / d_far / d_flood / d_kgun 后崩溃），中间一层改口（victim"是有些误会"、where"去后院找过阁主"）；show.kang 加 f_qin_kw、f_li_san（reveal f_kang_lisan）、f_qin_left（逼出改口）、c_kang_threat、c_window、d_flood、d_kang。 |
+| 34 | 已改 | `show.li.c_ball brk gun` → f_li_ball（"李家新式燧火枪的钢珠，能远射数百步"），供 d_kgun。 |
+| 35 | 已改 | bai.c_bowl（只说话，不破防，避免第一轮一出示就招）、li.d_burn（brk where）、shen.c_center、qin.f_kang_lie 都写了。 |
+| 36 | 已改 | 李 secret 两段（默认回避 / 有 c_li_threat 后照实说被逼遣散手下，不提匪帮）；f_li_kang 只在 about_kang：第一轮回避、第二轮照实、被出示密约后两条一起说并一起 reveal。 |
+| 37 | 已改 | 秦 saw 改成前厅所见（不 reveal）；两年前的事挪到 about_bai（reveal f_qin_bai）。 |
+| 38 | 已改 | 手写 about：李↔白、李/康、康→李（lie）、神→康、神→白、秦→康、秦→白、白→秦、康→神/秦。 |
+| 39 | 已改 | 每人写 introStrong/introMislead（带本座/老夫）和 finals；康的最终陈述不再是模板"还是那句话"。 |
+| 40 | 已改 | 每人 2 条 idle（康那句"洛水两岸的百姓又难熬了"是暗示）。 |
+| 41 | 已改 | "……好，我全说。"放开头，去掉拼接重复。 |
+| 42 | 已改 | 写了 `confess`（老夫/我 + 杀/打死/开的枪/开枪打…、"人/枪是老夫"、"是老夫开的"、"老夫让仆人…"，排除"不是/没"）；引擎 CONFESS0 也已认"老夫"。crimeWord='杀死娄万智的真凶'（没用"开枪打死…"：22_talk 指认台词"我看<crimeWord>就是你"会在第一轮剧透凶器）。 |
+| 43 | 已改 | voice 按报告改，去掉动作描写；秦改成"说到康文时会下意识替他开脱"。 |
+| 44 | 已改 | "埋"→"埋炸药/埋好"；新增 丑事/堵洛水/造天灾、仆人/翻窗、匪帮、幻草、燧火枪/远射（"洛水"本身在背景里公开，不列）。 |
+| 45 | 引擎已修 | 05_lite 默认 about 已是不含事实的 evade；本剧本另外手写了有关系的 about。 |
+| 46 | 引擎已修 | 22_talk 只引用 lie/evade 的话、优先 contra；本剧本给证词/推论都写了 title，引用不再被硬截。 |
+| 47 | 引擎已修 | cp 已带 when；本剧本 deck 里康的改口/认罪、李的焚尸都不能提前主动说。 |
+| 48 | 引擎已修（部分）+ 剧本配合 | 本剧本手写了 idle、introStrong/introMislead、finals。引擎里 `sc.idle = d.idle \|\| sc.dodge` 和模板"我是 X"仍在，见下"仍需引擎处理"。 |
+| 49 | 引擎已修 | CONFESS0 / 自由回答检查已认老夫、本座等自称；ai_all 的凶手"认罪"改写被拦。 |
+| 50 | 引擎已修 | drawPlanSpec 房间名最小 10px；本剧本也把房间名缩短到 ≤4 字。 |
+
+小计：已改 44，引擎已修 6（其中 #48 部分仍需引擎），不改 0。
+
+### 必做清单
+- **sex / about**：5 人都写了 sex（白凤儿 f）；有关系的人手写 about（见 #38），没有和关系不符的话。
+- **只有凶手说谎**：逐句过了无辜者的 ans/show/intro/intros/finals/idle/dodge：去掉了"我在前厅赴宴""我什么都没看见""与此案无关""这是军务""跟这事没关系（康文）"等不实/牵强的话；信仰类（白说李家机械招灾）是她的看法，不是事实陈述。
+- **凶手谎话能说出口、contra 能触发、分层**：where 先咬死（f_kang_lie）→ 被秦拆穿后改口（f_kang_crack，又撞"一直没回席"）→ d_kang 后崩溃；victim/secret/gun 同样三层。check.js 的"谎话说不出口"无警告；实测 std 旁听局两条 where 矛盾先后被秦当场指出。
+- **推论只靠公开信息**：d_flood 用到的"洛水上游涝下游旱"在背景/侦探剧本里；每条证词都有出示/关联/提问路径（check.js 无"永远拿不到"警告）；动机 d_motive/d_flood 都拿得到。
+- **不在第一轮送掉**：第一轮 AI 只拿到 f_kang_lie 这一句谎话，矛盾要第二轮（或玩家自己把 f_kang_lie 出示给秦）才出；d_kang 至少要钢珠/后窗 + 密约/李三 + 动机。简介、头衔、题干不含答案（crimeWord 不写凶器）。
+- **时间线板**：所有 t 都是 HH:MM；指认康的证词（f_qin_left、f_qin_kw、f_li_kang、f_li_san）都放在说话人那一列，不挂在康那一列；李的 14:50 证词放回李那一列。
+- **双人本**：不适用（pair 未设）。
+- **游戏版复盘**：jx_game.txt + truthGame + nightTitle。
+- **指出关联**：牵强的 c_bones+c_li_sit、c_bowl+c_bai_letter→d_slow、c_center+c_shen_map→d_bomb 已删/改；补了明显该成立的 c_window+c_ball、f_bai_240+c_bowl、c_bai_herb+f_bai_shame、c_kang_threat+f_qin_left 等。
+- **AI 台词**：秦的实话第一句直接给事实（重复回答不再只剩"不得不讲一句"）；康的崩溃按话题各不相同；答非所问的 saw/secret 改掉。
+- **check.js**：本剧本 0 错误 0 警告。
+
+### sim 改前 / 改后（`node test/sim.js jiangxia`）
+| 局面 | 改前 | 改后 |
+|---|---|---|
+| easy 侦探·旁听 | 康13.5 李3.5，推论 9/9 | 康15.5 李3.5，推论 11/14 |
+| easy 侦探·主动 | 康13.5，9/9 | 康22.5，14/14 |
+| easy 凶手·消极 | 康12.0 vs 1.5 | 康14.0 vs 3.0 |
+| std 侦探·旁听 | 康12.3 李3.5，推论 9/9（不劳而获拿满） | 康13.5 李3.5，推论 9/14 |
+| std 侦探·主动 | 康13.5，9/9 | 康22.0，14/14 |
+| std 凶手·消极 | 康11.5 vs 1.5（第一轮秦就送出矛盾） | 康13.5 vs 3.0 |
+| std 无辜×4 | 判决都是康（康 9.7–13.5） | 判决都是康（康 13.5–18.5） |
+| hard 侦探·旁听 | 康8.5 李6.5，推论 0/9 | 康11.0 李6.5，推论 0/14 |
+| hard 侦探·主动 | 康17.5，9/9 | 康21.2，14/14 |
+| hard 凶手·消极 | 康9.0 vs 2.5（被抓） | 康5.0 vs 2.0（仍被抓，但差距缩小） |
+
+改后：会做事的侦探三档都 14/14；旁听侦探标准 9/14（拿不满）；标准消极凶手被投出且领先 ≥4；无辜者局判决都是真凶。困难·消极凶手仍被投出（改前也是）——AI 搜证会翻出康的两封信，AI 讨论又会把李开元洗清（d_li_door/d_far），sus 调低（威胁信 1→0.5、d_trade 1.5→1、d_flood 2→1.5）后差距从 6.5 缩到 3。sim 没有"聪明凶手"局，聪明凶手（嫁祸李开元 push 2、反驳 d_trade2/d_motive）困难难度能否脱身没法用现有脚本验证。
+
+### 测试
+check.js 本剧本 0 错误 0 警告；`node --check game.js` 通过；sim、smoke、smoke --phone、talk（矛盾命中 2/9，无 ✗）、ai_all（退回脚本 0，凶手认罪改写被拦）全部通过。
+
+### 仍需引擎处理
+1. `05_lite.js`：`sc.idle = d.idle || sc.dodge`——没写 idle 的本仍会主动冒出 dodge 句（#48 前半）。
+2. `05_lite.js`：introStrong/introMislead/finals 的默认模板固定"我是 X"，不认自称（#48 后半）；古风本只能手写。
+3. 没写出示反应时的默认回避"「X」？这个我不清楚。"对知情的无辜者（例如被出示自己摔的药碗）其实是一句假话；建议默认改成不表态的"……"/"这个我不想多说"。
+4. `deckFor`：条件未满足的实话（如李开元的整段焚尸坦白）仍排在可选列表第一位，smoke 里真人李开元总选第一条，第一轮就自曝焚尸、最后被投出。建议把当前条件满足的条目排前面。
+5. 困难难度、侦探局里 AI 一条推论都不说（sim 旁听 0/14，改前 0/9）——如果这是有意设计就忽略；否则看一下 hard + det 下推论台词被跳过的原因。
+6. `test/sim.js` 没有通用的"聪明凶手"局（撒谎/嫁祸/反驳/藏线索），第 5 节"聪明凶手困难有机会脱身"无法验证。

@@ -59,3 +59,91 @@
 
 ## 最该先改的 10 点
 21、22、47、1、2、3、9、34、38、36
+
+## 处理结果（2026-12）
+| # | 结果（已改/引擎已修/不改） | 说明 |
+|---|---|---|
+| 1 | 已改 | 删掉 `f_yang_drip+c_ward`；新增 `f_yang_bag`（iv 谎话拆出）× `f_xiao_bag`（肖翎看见她抱走输液袋）的 contra |
+| 2 | 已改 | 删掉 `f_yang_lie+f_zhang_back`；换成 `f_yang_frame × f_xiao_nurse`（假护士进门时她在厕所，不可能看见） |
+| 3 | 已改 | 新增第二轮现场线索 `c_sink`（洗手池药渍、量杯水线 100ml、12:40 配药人杨小小）；`c_monitor+c_rx`/`c_monitor+f_zhang_iv` → 中间推论 `d_rate`（半小时=100ml），`d_rate+c_sink`、`d_rate+c_balloon`、`c_sink+c_cause` → `d_100`；d_100 文本不再用“地上没洒⇒空气”的错误推理 |
+| 4 | 已改 | 新增 `c_tap`（穿刺记录：微量气泡回流，记录人杨小小）；拆成 `d_liu_harm`（c_tap+c_rx / c_tap+c_cause）和 `d_liu_boss`（c_weibo+c_ref / c_ref+c_daughter）；`c_ref` 用上；删 c_rx+c_cause |
+| 5 | 已改 | 新推论 `d_nurse`（c_cam+c_downduty / c_cam+f_xiao_nurse / c_rag+c_downduty），`d_nurse+c_monitor`、`f_huang_conf+c_monitor` → `d_huang`；删 c_monitor+c_downduty |
+| 6 | 已改 | 删 c_safe+c_cause；加 c_meds+c_safe、c_meds+c_boat，保留 c_safe+c_boat |
+| 7 | 已改 | d_dive 只说“13.69 米的急升要不了命”；新增 `d_xiao`（c_watch+c_plan、c_weibo+c_plan） |
+| 8 | 已改 | f_xiao_corr 改成“13:20 刚过往西头厕所去了；她回来时张太太正好从病房里跑出来”，删“五六分钟”；时间线行改 13:20–13:28 |
+| 9 | 已改 | 新写游戏版复盘 `text/yz_game.txt`，设 `truthGame: 'yz_game'`、`nightTitle`；原作复盘留作参考 |
+| 10 | 已改 | 结局改为“袋子找到了，气球皮早被夹走洗净”；刘光建未招认分支改为“针筒的来历到最后也没说” |
+| 11 | 已改 | c_meds 加“家属陈述‘夫妻争执中摔倒’”；张思晏破防后 victim 说出丈夫出轨、流产（`f_zhang_affair`） |
+| 12 | 已改 | 拉黑消息挪到新线索 `c_maphone`（马明远的手机），内容带“你当了主任，我在这医院还待得下去吗？”；d_motive 文本与线索一致 |
+| 13 | 已改 | 删掉阿托品（时间线、复盘都不再提） |
+| 14 | 已改 | bgText 补：死亡记录、当天签和解书不尸检、傍晚有人往市局寄针眼照片、你们赶到时病房未清理 |
+| 15 | 已改 | blurb 换成不剧透的版本 |
+| 16 | 已改 | 张思晏的“药液下去三分之一”单独成证词 `f_zhang_iv`（iv 话题） |
+| 17 | 已改 | f_liu_work 台词里说出“12:40 前后”；f_zhang_back 去掉 t（她说不出准点） |
+| 18 | 已改 | c_monitor 改成“床旁监护仪…13:27 氧流量曲线中断（面罩离开口鼻）”+“门口监控 13:10 起画面一片灰”，标题“病房监测与监控记录” |
+| 19 | 已改 | “是刘光建跟我说，我父亲是死在马明远的手术台上” |
+| 20 | 已改 | 五人都有尾声；张、黄按是否招认分两句 |
+| 21 | 已改 | d_100 必须第二轮的 c_sink 或 c_balloon；d_yang 只留 d_100+d_trick、d_trick+f_xiao_bag（都要第二轮线索）；删 d_100+d_huang。实测第一轮所有证词问满、所有关联指出，只能得到 d_dive/d_boat/d_tissue/d_nurse/d_huang/d_rate/d_bag，指认推论出不来 |
+| 22 | 已改 | 开局档案/第一轮现场只给反应不破防；破防改为第二轮硬证据或推论：刘 c_weibo/c_tap/d_tissue，张 c_meds/d_boat，肖 c_plan/c_weibo/d_xiao，黄 d_nurse/c_daughter/c_rag。每句破防前有各自的过渡句 |
+| 23 | 已改 | 第二轮线索 8 → 14（6 条现场深入：学习资料、洗手池量杯、同事的话、马明远的手机、穿刺记录、楼梯门禁；8 条私有）；杨小小身上只剩 2 条 |
+| 24 | 已改 | 删同一持有人的组合（c_rx+c_cause、c_rx+c_ward、c_monitor+c_downduty）；跨档案推论：d_dive（甲潜水表+乙死因）、d_boat（甲保险箱+乙船夫）、d_rate（甲监测+乙医嘱）；d_100/d_yang 都建立在 d_rate 上 |
+| 25 | 已改 | c_stair+c_safe、c_stair+c_stairlog → `d_tissue`；c_trash+c_ward、c_trash+f_xiao_bag → `d_bag`；d_bag+c_balloon → d_clean；c_cam+c_downduty → d_nurse；c_meds+c_safe → d_boat |
+| 26 | 已改 | f_yang_frame→yang，f_xiao_nurse/f_xiao_corr/f_xiao_bag→xiao，f_zhang_back→zhang |
+| 27 | 已改 | `crimeWord:'真正要了马明远命的人'`；删掉与第 1 题重复的题；新增“针眼是谁扎的”“空气何时开始进入血管”“杨小小为什么要杀他” |
+| 28 | 已改 | 所有复原题干扰项写成同样长、同样具体 |
+| 29 | 已改 | 平面图重画：病房/隔壁值班室/楼梯拐角一排，中间横贯走廊（西端“← 西头厕所”、东端“楼梯 → 楼下”），下排楼下值班室、工具房；删“潜水船”框；planAreas 给工具房、西头厕所、输液架 |
+| 30 | 已改 | 标题改为“楼下值班室：被穿过的护士服”“楼梯垃圾桶：不见了的纸巾”“刘光建写的推荐信（黄雄）”“病房：空着的输液架” |
+| 31 | 引擎已修 | 05_lite 现在给 pair 本默认双人玩法说明（档案各一半、告诉搭档、标准/困难 AI 不替推、没有投票），本剧本沿用 |
+| 32 | 已改 | detBook 末尾列出 5 项复原清单 |
+| 33 | 已改 | 新话题 `dive`（含 topicScope/topicWords）：肖、张先回避，破防后说实话；刘、杨、黄回“不在场” |
+| 34 | 已改 | 杨小小分层：where 谎话 →（f_xiao_corr 公开后）承认去了厕所 `f_yang_toilet` →（d_yang）“没有尸检，你们拿什么证明”；saw 谎话 → 承认是听肖翎说的；iv 谎话 → 承认袋子是她收的 →（d_trick）“气球是道具”；victim 谎话 → 私事 →（d_motive）承认有过一段 |
+| 35 | 已改 | show.yang 补 c_study/c_sink/c_maphone/c_video/c_monitor/c_ward/c_tap/f_xiao_corr/f_xiao_bag/d_trick |
+| 36 | 已改 | 所有人两两写了 about（同事/夫妻/潜友/推荐人），破防或相关线索公开后换实话；无辜者的 about 只有实话或不含事实的回避 |
+| 37 | 已改 | yang dodge：“这跟护理没关系吧。”“我都是按规范来的。”；xiao dodge：“我不清楚。”“这个问我没用。” |
+| 38 | 已改 | 刘 saw、黄 where/saw、肖 iv 全部改成不含假话的回避或实话（肖翎 iv：12:55 挂输液时在病房，随后被请出；抢救时看见杨护士抱走袋子） |
+| 39 | 已改 | 四个无辜者的 saw/iv/victim/dive/about 都有 `P.brk(r,'where')` 后的实话版（黄雄 saw 破防后还说出张思晏扔纸巾 `f_huang_tissue`） |
+| 40 | 已改 | o2 改由肖翎说出“看见杨护士抱着它进了隔壁值班室”，reveal `f_xiao_bag` |
+| 41 | 已改 | 每人每条破防出示都有自己的过渡句 |
+| 42 | 已改 | 氧气阀的 ok 删掉 c_watch；新增 女儿/洋洋/瓣膜、出轨/打胎/流产/黑诊所/拉黑、私信/挑唆、气球/套娃/气囊/镊子、倒掉/量杯、气泡、针眼、假护士 |
+| 43 | 已改 | liu.dodge[1]“穿刺本来就有风险，鉴定专家应该比我清楚。”；huang.voice 不再写“女儿” |
+| 44 | 已改 | 张思晏 where（回来、听肖翎说有怪护士、进去发现面罩脱落）/ saw（按铃、回头看见杨在弄输液管）/ iv（药液下去三分之一）三条各说各的，各 reveal 一条证词 |
+| 45 | 已改 | 时间线重排：12:30 穿刺、12:40 配药、12:55 挂输液（肖翎在病房，随后被请出；张思晏去办手续扔针筒）、13:10 糊镜头/13:12 刘捡针筒、13:20–13:28、13:28 以后 |
+| 46 | 引擎已修 | tkDefend 对已招认的人只复述认过的话，不再“不是我” |
+| 47 | 引擎已修（部分） | pairNoAi：不出示逼破防、不自动喊破 contra（实测 sim 标准/困难旁听推论 0/15、contraUsed 为空）。`a1_*` 互问仍不检查破防（第一轮一般还没人破防，影响很小），见下 |
+| 48 | 引擎已修 | tkView 的嫁祸只在 `dif(g).frame` 时 |
+| 49 | 引擎已修 | 默认 about 改成 evade 中性回避、代词按 sex；本剧本也全部手写了 |
+| 50 | 引擎已修 | 双人本规则文案、AI 不搜证（aiAp=0）、final 阶段不投票 |
+
+**统计**：已改 44，引擎已修 6（其中 #47 部分），不改 0。
+
+### 必做清单
+- `sex`：五人都设（杨、张、肖 f；刘、黄 m）。about：所有两两关系手写。`protects` 未设（没有人在立场上护着别人）。
+- 只有凶手说谎：逐条检查无辜者 ans/show/about/intros/finals/dodge——删掉“我在办公室写病历，没看见”“我在走廊擦天花板”“我没进过病房”“我在走廊等着”“我和他不算熟”这类假话；肖翎“到了医院一直在走廊”改为“挂上输液以后”。无辜者的 intros/finals 全部手写为实话或回避。
+- 凶手谎话都能说出口：where/saw/iv/victim 的 lie 前面的 crack 条件都依赖谎话本身已公开（`f_yang_lie`/`f_yang_frame`/`f_yang_bag`）或第二轮推论；三条 contra 都能触发（实测）。破防三层：撒谎 → 证据顶住后承认一部分（去过厕所、没亲眼看见、袋子是她收的、和他有过一段）→ d_yang 后“没有尸检，你们拿什么证明”（不认罪，契合无证之罪）。
+- 推论只靠公开信息：每条推论的每条路径都只用线索/证词；证词来源：f_xiao_nurse/f_xiao_corr/f_xiao_bag/f_xiao_iv（问肖翎、o2），f_zhang_iv（问张思晏 iv），f_zhang_affair（张破防后 victim），f_huang_conf（出示 d_nurse/c_daughter/c_rag）。动机靠 c_affair+c_maphone / c_affair+c_study / c_maphone+f_zhang_affair。
+- 第一轮不送案：实测第一轮问满+关联指满只能得到 7 条非关键推论，`d_100`/`d_trick`/`d_yang`/`d_motive` 都要第二轮。简介/背景/头衔/题干无答案。
+- 时间线板：别人的证词不挂在嫌疑人那一列；`t` 都是补零 HH:MM，且台词里说过。
+- 双人：d_dive、d_boat、d_rate 需要甲乙档案各一条，d_100/d_yang 又建立在 d_rate 上；`intros.det`/`intros.det2` 手写（刑警/鉴定专家口吻）。
+- 游戏版复盘 `text/yz_game.txt` + `truthGame` + `nightTitle: '7 月 21 日经过'`。
+- 指出关联：补了明显该成立的组合（c_stair+c_safe、c_trash+c_ward、c_cam+c_downduty、c_meds+c_safe 等），删掉跳步的组合。
+- AI 台词：voice 更新，每人话题不再重复同一段，出示反应贴合物件。
+- `node check.js`：本剧本 0 错误 0 警告。
+
+### sim 改前改后（`node test/sim.js yizhe`）
+| 局面 | 改前 | 改后 |
+|---|---|---|
+| easy 侦探·旁听 | 推论 9/9 | 15/15（简单难度 AI 会推，设计如此） |
+| easy 侦探·主动 / 双人·主动 | 9/9 / 9/9 | 15/15 / 15/15 |
+| std 侦探·旁听 | 0/9 | 0/15 |
+| std 侦探·主动 | 9/9（第一轮三次关联就能出 d_yang） | 15/15（d_yang 要第二轮） |
+| std 双人·主动 | 9/9 | 15/15 |
+| std 双人·各藏一半 | 0/9 | 0/15 |
+| hard 侦探·旁听 | 0/9 | 0/15 |
+| hard 侦探·主动 | 9/9 | 14/15（缺 d_liu_harm：行动点不够搜 c_tap，属于取舍） |
+| hard 双人·主动 | 9/9 | 15/15 |
+双人本 AI 不投票，判决都是杨小小。第二轮线索 14 条：单人标准 11 点、困难 10 点；双人标准 6+6、困难 5+5，搜不完要取舍。
+
+### 仍需引擎处理
+- `05_lite.js` 自动生成的第一轮互问 `a1_*` 不检查 `P.brk(t,'where')`：已招认的人再被问 where 会回“我刚才说过了。<招认>”。本剧本破防都在第二轮，影响很小。
+- `sim.js` 的“双人·主动”里乙的搜证固定从线索表末尾往前取，结果对 `clues` 的书写顺序很敏感（本剧本调过 r2 线索顺序：现场深入的关键线索放在开头和末尾）。建议 sim 的乙也按“没人搜过的现场线索优先”取。
+- 验证中途其他剧本改到一半让 `build.py` 失败时，临时用 /tmp 副本构建（别人的半成品在副本里换回 git HEAD 版）；最终一轮测试用的是仓库里的真实构建，全部通过。

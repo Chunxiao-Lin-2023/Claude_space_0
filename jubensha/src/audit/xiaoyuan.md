@@ -70,3 +70,93 @@
 8. **#24** 赵帅哥的 crack 档永远取不到，一条证据就全招
 9. **#14 / #15** p2、p3 的台词引用了未公开的证词或线索
 10. **#38** 矛盾台词的说话人和第一人称对不上（真人扮李小弟时必现）
+
+## 处理结果（2026-12）
+| # | 结果（已改/引擎已修/不改） | 说明 |
+|---|---|---|
+| 1 | 已改 | `f_li_ghost.who='li'`、`f_wang_ghost.who='wang'`、`f_wang_shadow.who='wang'`、`f_hao_zhao.who='hao'`；`f_lin_frame` 是林自己的话，留在林那一列 |
+| 2 | 已改 | `ans.wang.where` 的回避改成“灯灭以后我没出过楼，后来回了 4 楼生物室，11:45 才出去”（全真，只省略）；`f_wang_ev` 同步；dodge 换成不含事实的两句 |
+| 3 | 已改 | 赵的回避去掉“一直”：“灯一灭大家都散了，后来我在校园里找张恶霸，最后去了校长像”；dodge 换成“该说的我会说，别逼我”等；`victim` 的回避“我们是好兄弟”也是假话，改成“试胆是我跟他打的赌。别的，我不想多说” |
+| 4 | 已改 | 删掉 contra（f_lin_lie+f_li_3f）和对应 link；`d_lin_out` 改成“装鬼时见过人却说谁也没看见 + 11:25–11:50 无人见过”，由 d_ghost + 林的三种说法（f_lin_lie / f_lin_lie2 / f_lin_ghost）推出；`f_li_3f` 去掉“谁也没上下过”；反驳回击改成只依赖 d_ghost / d_lin_out |
+| 5 | 已改 | 嫁祸删掉“他一开始就想骗……”，改成“我躲在 3 楼教室的时候，从窗口看见赵帅哥往枯井那边跑”；`ans.lin.saw` 公开新证词 `f_lin_saw`，contra 改成 f_lin_saw × f_lin_frame |
+| 6 | 已改 | 三张收据各有编号和品类：李 HX-03 致幻液剂一小瓶；王 SM-11 昏迷喷雾 + XB-02 血浆袋；林 DS-07 粉剂一盒 + 配套口服液剂一瓶（品名被撕）。`c_poison` 补“通常和一瓶事先服用的解药配套出售”。新推论 `d_lin_poison`（c_poison 或 c_toilet + c_lin_receipt）；结局的解药有了伏笔 |
+| 7 | 已改 | d_drug 的关联改为 c_li_receipt（现在写明致幻液剂）+f_li_5f、f_li_drug+f_hao_forest、c_poison（血液里有致幻成分）+f_li_5f |
+| 8 | 已改 | 删掉 d_lihao。新 `d_hao_clear`（f_hao_zhao 或 f_zhao_chase + f_li_statue：11:30、11:40 她都在小树林，来回枯井要跑 15 分钟）；新 `d_li_clear`（李的收据/口供 + 尸检：他买的是致幻液剂不是毒粉）。李小弟的证词按原作补了“11:40 出楼远远看见郝闺蜜从小树林走向校长像” |
+| 9 | 已改 | `c_poison` 补“结合尸僵，死亡时间约在 11:30 到 11:40 之间”；`c_body` 保留宽口径 |
+| 10 | 已改 | d_zhao_late 改成原作顺序（11:25 张跑向枯井、11:30 赵才到小树林、被引向教学楼、11:40 到时人已死） |
+| 11 | 已改 | `f_wang_clean.t='11:25'`，文案“11:25 前后我回了 4 楼生物室……一直弄到 11:45” |
+| 12 | 已改 | `f_wang_blood.t='11:15'`；detBook 改成“先在 4 楼西头楼梯数台阶，11:15 到 4 楼生物室”；timeline 11:00 数台阶、11:15 生物室 |
+| 13 | 已改 | timeline 重写：李 11:30/11:33 在 3 楼楼梯、11:40 出楼；郝 11:33 遮坑、11:40 从小树林往校长像走；另补 11:55 一行，各格和证词一致 |
+| 14 | 已改 | p2 条件 `has('d_ghost') && any(f_lin_lie, f_lin_lie2, f_lin_ghost)`；d_lin_out 不再引用李小弟的证词 |
+| 15 | 已改 | p3 拆成 p3a（有 c_toilet 时说厕所的白粉和说明书）和 p3b（有 d_lin_poison 时说收据）；都要求 d_lin_out 已公开 |
+| 16 | 已改 | `ans.lin.buy` 三档：d_lin_poison 后慌乱改口 → 有收据时“化妆品”（f_lin_buy）→ 默认“黑市？我一个女生去那种地方干嘛”（f_lin_nobuy）；rebut[1] 改成不提收据 |
+| 17 | 已改 | `victim` 拆档：有日记时提日记，只有合同时不提日记，默认谎称“在培养感情”（f_lin_love，可被日记戳穿） |
+| 18 | 已改 | `sides.li` 同时看 f_li_drug、d_drug、d_li_clear；epilogue 同步 |
+| 19 | 已改 | 新现场深入线索 `c_toilet`（2 楼东头厕所最后一格：白色粉末 + “投放前请提前服下配套药剂”的说明书残片）；关联 d_ghost+c_toilet、d_lin_out+c_toilet → d_lin；c_toilet+c_poison → d_cause；c_toilet+c_lin_receipt → d_lin_poison |
+| 20 | 已改 | 加 planAreas（旧教学楼、新教学楼）、说明文字移到 [.21,.45]、加“正门”；c_map 改成“旧楼到校长像约 3 分钟，到小树林、枯井各约 5 分钟”（和王学习 11:45 出楼 11:50 到枯井一致） |
+| 21 | 已改 | 加 show.li.f_wang_up / f_wang_ghost、show.hao.f_wang_up / f_zhao_chase、show.wang.f_li_ghost / f_hao_5f；`f_wang_ghost` 开头加“张恶霸搂着郝闺蜜走了”；新证词 `f_wang_up`，link f_wang_ghost+f_wang_up → d_ghost |
+| 22 | 已改 | 加 link c_guard+f_li_statue、f_wang_shadow+c_stone → 赵 where 破防 |
+| 23 | 已改 | 加 link c_poison+c_pit → d_cause |
+| 24 | 已改 | 全招的条件改成 `brk && any(c_zhao_photo, f_wang_shadow, d_zhao_late)`；只被 f_li_3f 戳时只认 3 楼和小树林那段（crack，结尾“后来的事……我不想说”） |
+| 25 | 已改 | 王 where 分两档：只破防 where → f_wang_up / f_wang_ghost / f_wang_clean；有收据或 buy 破防 → 再加血包和昏迷药（f_wang_blood、f_wang_5f） |
+| 26 | 已改 | 加 show.zhao.c_zhao_poor（brk victim），另加 link c_zhao_photo+c_zhao_poor → 赵 victim 破防 |
+| 27 | 已改 | 见下方 sim 对比。调了林相关的权重（日记 1→.5、收据 1.5→.5、合同 1→.5、情书 1→.5、d_ghost 2.5→2、d_lin_out 2→1.5、d_lin 4→2.5、新 d_lin_poison 1）、删掉不成立的矛盾、加第三条反驳（d_lin_out）、嫁祸 push 2→3 |
+| 28 | 已改 | 新话题 ghost（topicScope、topicWords）；李、王破防后说实话，赵、郝如实说自己不在场，林先撒谎“我又不在 2 楼”（f_lin_ghost），contra f_lin_ghost×d_ghost |
+| 29 | 已改 | `topicWords.buy` 改成 `/黑市|收据|买了?什么|买过|假人|假发|血包|迷幻药|昏迷药/` |
+| 30 | 已改 | `about_zhao` 谎话公开 f_lin_zhao，contra 对 c_zhao_letter（第三人称，由李/王/郝说）；有情书时改口；加 show.lin.c_zhao_letter |
+| 31 | 已改 | Q2 “张恶霸”换成“李小弟自导自演”；Q5 换成“11:45 从枯井跑向小树林的男人是谁”；新增“林校花撒毒粉自己为什么没事”（解药）。`crimeWord` 用“害死张恶霸的人”（报告建议的“在枯井边毒死……”会在第一题题干里写出死因，没采用） |
+| 32 | 已改 | 林的 where/ghost 三层：谎话 → d_ghost 后 crack（认装鬼、仍称没去过枯井，f_lin_crack，可被 c_toilet 戳穿）→ d_lin 后崩溃哭喊“你们就是想找个人顶罪” |
+| 33 | 已改 | deck.lin.where 加原文推荐说法“我在旧教学楼里呆了半天，谁也没碰见”（f_lin_lie2，同样会被 d_ghost 撞破）和“弃车保帅：只认装鬼”。“东头楼梯”的反驳不再需要（那条矛盾已删） |
+| 34 | 已改 | 五人都手写了 intros 三选一；林的误导指向赵（push .5）；无辜者的误导都是真话 |
+| 35 | 已改 | finals 全部手写；林两条谎话（含嫁祸 push 赵 2）；无辜者各一句贴合动机的真话 + 一句回避 |
+| 36 | 已改 | 每人 2 条 idle，不含秘密词、不含事实 |
+| 37 | 已改 | 写了 `about` 表（16 对）；林对李、王写进 ans（truth）；赵对林有情书前后两档；`sex` 已设 |
+| 38 | 已改 | 所有 contra / rebut counter 改成第三人称或只对林说话，`by`/`counterBy` 排除台词里被点名的人（郝的 counter 不再由郝说） |
+| 39 | 已改 | 李 voice 改成“一提到家里人语气就变了”；林 voice 补“先装可怜，被逼急就把话头引向赵帅哥，咬死没去过枯井” |
+| 40 | 已改 | secrets 补：保险金/装成富二代、情书、强奸、假发、病历/霸凌、石头是我/搬的石头、擦血/擦干净、配套/说明书，ok 列表按线索/证词 |
+| 41 | 已改 | `confess` 加“粉是我/毒是我/我撒的毒/我追到枯井/我去过枯井”等，并保留通用写法；crimeWord 见 #31 |
+| 42 | 已改 | show.lin 加 c_poison、c_toilet、c_lin_contract、c_zhao_letter、d_lin_out、d_lin_poison、d_lin，情绪递进 |
+| 43 | 已改 | 改成“林校花在张恶霸的葬礼上哭得梨花带雨” |
+| 44 | 引擎已修 | 默认 about 改成 evade、代词按 sex；本剧本另外设了 sex 并手写 about |
+| 45 | 引擎已修 | itemTitle 按标点截断、facts 可写 title；本剧本给全部 48 条证词/推论写了短 title |
+| 46 | 引擎已修 | L* 排除被点名的人和凶手；本剧本的 link.by 也排除了被点名的人 |
+| 47 | 引擎已修 | 线索箱组名改成“关于 X”；本剧本 who 已按 #1 修正 |
+| 48 | 引擎已修 | 空房间有提示；本剧本另写了 planAreas |
+| 49 | 引擎已修 | 误导对象取 frame.push、凶手“还是那句话”只在嫁祸后；本剧本手写了 intros/finals |
+| 50 | 引擎已修 | `roleName(r, g)`；sim 日志名字正确 |
+
+合计：已改 43，引擎已修 7，不改 0。
+
+### 必做清单
+- **sex / about**：五人都设了 sex（林、郝 'f'）；郝 `protects: ['lin']`（闺蜜）。有关系的人两两写了 about（跟班/同学/未婚妻/闺蜜/情书），没有“不算熟”之类和关系不符的话。
+- **只有凶手说谎**：逐条查了无辜者的 ans/evade/dodge/intro/intros/finals/idle/about：去掉了“一直在生物室谁也没看见”“我一直找他”“我们是好兄弟”“没买过什么”“我没去过黑市”“我没看见什么”“别的不知道”“我太害怕了一直躲着”等假话或带事实的回避。原作里李、王对大家说过的假话写进了游戏版复盘的“不同之处”。
+- **凶手谎话说得出口、contra 能触发、破防有层次**：林的每个谎话（where/ghost/saw/victim/buy/about_zhao）都是无条件的最后一档或只依赖第二轮线索，check.js 无“说不出口”警告；9 条 contra 全是林自己说过的话 × 公开证据。实测（标准·主动侦探）：先“一直躲在 3 楼”→ d_ghost 后改口认装鬼 → c_toilet 戳穿 → d_lin 后崩溃；buy、victim、about_zhao 也各有改口档。
+- **推论只靠公开信息、证词有获取途径、动机能拿到**：10 条推论都至少两条路径（link + AI 台词/第二条 link；d_lin 三条 say:false link + p3a/p3b）；全部证词都可由提问/出示/关联拿到（check.js 无“永远拿不到”警告）；林的动机在日记、合同、情书、victim 改口里。
+- **不在第一轮送掉案子**：旁听侦探第一轮推论 0 条；会做事的侦探第一轮最多推出 d_ghost / d_lin_out（要连续出示 4–5 条交叉证词），定罪的 d_lin 必须用第二轮的厕所隔间或收据。简介、背景、头衔、题干不含答案（Q1 用“害死张恶霸的人”）。
+- **时间线板**：who 不再把别人的证词挂到林那一列；所有 t 为 HH:MM 且时间在证词原文里出现。
+- **双人本**：不适用（pair: false）。
+- **游戏版复盘**：新写 `text/xy_game.txt`，设 `truthGame: 'xy_game'`（人物动机、逐分钟经过、每个怪现象、推理链、林的破防顺序、与原作的不同）。案发在夜里，nightTitle 用默认。
+- **指出关联**：补了 c_poison+c_pit、c_toilet+c_poison、c_guard+f_li_statue、f_wang_shadow+c_stone、c_zhao_photo+c_zhao_poor、c_li_cousin+f_wang_bully 等；删掉牵强的 f_lin_lie+f_li_3f、f_li_3f+f_li_statue。
+- **AI 台词**：手写 idle、intros、finals、更多 show，回避句不再前后重复；第一句直接给事实。
+- **check.js**：本剧本 0 错误 0 警告。
+
+### sim 对比（`node test/sim.js xiaoyuan`；“聪明凶手”是另写的脚本：where 用原文推荐说法、第二轮嫁祸赵、推论一出就反驳、最终陈述嫁祸）
+| 局面 | 改前 | 改后 |
+|---|---|---|
+| easy 侦探·旁听 | 4/5，林 20.0，推论 8/8 | 4/5，林 11.0 vs 王 2.0，推论 9/10 |
+| easy 侦探·主动 | 4/5，推论 8/8 | 4/5，推论 10/10 |
+| easy 凶手·消极 | 4/4，林 14.0 vs 1.0 | 4/4，林 6.0 vs 2.0 |
+| std 侦探·旁听 | 4/5，林 18.5，推论 **8/8** | 4/5，林 10.0 vs 2.5，推论 8/10 |
+| std 侦探·主动 | 4/5，推论 8/8 | 4/5，推论 9/10（缺 d_lin_poison：没搜林的收据） |
+| std 凶手·消极 | 4/4，林 13.0 vs 0.5 | 4/4，林 5.0 vs 郝 2.0 |
+| std 无辜×4 | 判决都是林，林 18.5–20 | 判决都是林，林 10–12 vs ≤2.5 |
+| hard 侦探·旁听 | 4/5，推论 0/8 | 0/5（AI 被嫁祸带向赵），推论 0/10（困难难度 AI 不替侦探推理） |
+| hard 侦探·主动 | 4/5，推论 8/8 | 4/5，推论 9/10 |
+| hard 凶手·消极 | 4/4，林 9.0 vs 2.5 | 4/4，林 4.0 vs 1.5 |
+| 聪明凶手 easy/std/hard | （改前未测） | easy 林 6.9 vs 赵 4.5 被抓；std 林 6.4 vs 赵 5.0 被抓；**hard 赵 5.5 vs 林 4.9，脱身** |
+
+### 仍需引擎处理
+- `contraCheck` 在 `by` 里的人全是真人时退回 `c.by[0]`，让真人座位“说”出这句指认。本剧本把所有 contra 台词写成第三人称绕开了，但第一人称的写法在别的本里仍会出错。
+- `defineScript` 的 `about` 表对凶手一律标 `kind: 'lie'`，即使那句是真话；本剧本把林对李、王的评价写进 ans（truth）绕开。
+- `test/talk.js` 的状态停在第二轮开头、没让 AI 说推论，而且只问 where/saw/victim、证据已全部公开（林直接走改口档，不再说原谎），所以本剧本的矛盾（要么依赖推论，要么要先问 buy/about_zhao 拿到谎话）都显示“命中 0/9”，不代表对质失效（标准局实测矛盾能自动和对质触发）。
+- 困难难度消极凶手在本剧本仍会被投出（林 4.0 vs 1.5）：其他四人都能被推论洗清，林只要被推出装鬼就领先。属于剧本结构，没再压权重（再压会让标准难度凶手过松）。

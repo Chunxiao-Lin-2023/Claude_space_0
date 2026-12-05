@@ -59,3 +59,94 @@
 
 ## 最该先改的 10 点
 2、3、12、25、26、28、1、33、43、5
+
+## 处理结果（2026-12）
+| # | 结果（已改/引擎已修/不改） | 说明 |
+|---|---|---|
+| 1 | 已改 | 新写 `text/tb_game.txt`（动机、8 步经过、怪现象、董欣的改口过程、其他三人、两条 FAQ），设 `truthGame: 'tb_game'`；原作复盘留在折叠区 |
+| 2 | 已改 | 新增 `f_dong_hotel`（前天 23:00 外地酒店，真话），由 `ans.dong.where` 公开；`d_delay` 用它做路径 |
+| 3 | 已改 | 董欣的谎话拆成 `morning`（前天早上）和 `afternoon`（昨天下午）两个话题；改口条目的条件都要求原谎话（`f_dong_lie` / `f_dong_home`）已公开，原谎话一定先说出口，check.js 无“说不出口”警告 |
+| 4 | 已改 | 改口也会被撞破：`f_dong_crack`+`c_chat`（08:02 婷婷说去开门）；昨天下午 `f_dong_home`+`f_qian_car` → 改口 `f_dong_back`（“回去过，门没锁，她已经死了”）→ 被 `c_door`/`c_receipt`/`c_trunk` 三条 contra 撞破 → 项圈/刀片/胶推论出来后 crack 说不出话（不认罪） |
+| 5 | 已改 | 全部 `t` 改成“前天/昨天 + HH:MM” |
+| 6 | 已改 | `c_bg` 写明白色 SUV；新增 link `f_zhao_car`+`c_bg` → 董欣 morning 破防 |
+| 7 | 已改 | 删掉 `f_dong_frame`+`c_game` 这条 contra；赵宏的辩白挪进 `show.zhao.f_dong_frame` |
+| 8 | 已改 | `c_cabinet` 改成“靠对面墙、来回划痕延伸到椅子、朝椅子一侧有血、12 厘米圆印” |
+| 9 | 已改 | 菜刀统一为“厨房的小刀” |
+| 10 | 已改 | `c_spray` 只写现象；新增推论 `d_spray`（c_spray+c_autopsy） |
+| 11 | 已改 | `c_mist` 只写“直径 12 厘米”，`c_knife` 只写“两指宽”，比对交给推论 |
+| 12 | 已改 | `d_delay` 改文案，路径换成 `d_bound`+`f_dong_hotel`/`f_feng_home`/`c_game`；删 c_game+c_cabinet；c_spray+c_cabinet 改为得出新推论 `d_cabinet`（柜子当时在她身边），它再和 c_mist 得出 `d_remote` |
+| 13 | 已改 | 拆成 `d_cash`（伪装图财；c_wallet+c_game / f_zhao_night）和 `d_phone`（c_phone+d_remote / c_mist）；现金题正确项改为“伪装成图财的入室抢劫” |
+| 14 | 已改 | 新增 `d_blade2`（c_trunk+c_autopsy / d_blade）；`d_collar` 由 c_collar+d_ring/d_bound/d_blade2/c_glue 得出，文案不再凭空出现刀片 |
+| 15 | 已改 | 新增 `d_window`（c_window+f_qian_found / d_bound / c_winframe），并作为 `d_return` 的路径（c_door+d_window） |
+| 16 | 已改 | 钱心怡的下午：去店里→坐公交→15:40 街口看见白车→敲门等到 18:20 叫开锁 |
+| 17 | 已改 | 新增 `f_qian_night`（前天 23:00 一个人在家） |
+| 18 | 已改 | `c_draft` 改为前天 9:12 未读；新增 `c_chat`（08:02“有人按门铃”）和推论 `d_morning`；时间线对齐 |
+| 19 | 已改 | 结局改成“上飞机前老冯告诉她官司稳赢，她已经回不了头”，并交代她被带走 |
+| 20 | 已改 | 加董欣、钱心怡的后来；悬案结局不再写钱心怡寄申诉书 |
+| 21 | 已改 | 时间线：前天 07:00 遛狗、08:00 敲门、08:30 布置、上午（冯 10:50 电话、赵宏送修、钱 09:12 消息）、23:00、昨天 13:40、15:00、傍晚 |
+| 22 | 已改 | 新增复原题：被控制的时间、为什么锁门带走钥匙、冯教授的角色（共 9 道复原题） |
+| 23 | 已改 | 干扰项换成“定时雾化器/冯教授在本市动手/半夜飞回”“伪装自杀”等 |
+| 24 | 已改 | `c_door` 补“门锁完好、没撬过”；经过里写明婷婷自己开的门（c_chat） |
+| 25 | 已改 | `c_spray` 移给乙（陈悦：血迹鉴定），`c_thesis` 归甲（王冲：冯教授的论文）；跨档案推论 `d_ring`（乙 c_bg+甲 c_autopsy）、`d_spray`（乙 c_spray+甲 c_autopsy）、`d_feng_out`（乙 c_lawyer+甲 c_thesis）；detBook 分工重写 |
+| 26 | 已改 | 补上 c_autopsy+c_mist、c_trunk+c_autopsy、c_trunk+c_chair/c_collar/c_glue、c_window+f_qian_found、f_zhao_car+c_bg、c_chat/c_draft+f_zhao_car 等，共 49 条 link |
+| 27 | 已改 | c_lawyer+c_thesis/f_feng_conf/c_fcall 只得出 `d_feng_out`；`d_motive` 改由 d_feng_out+d_remote 或 d_feng_out+c_fcall 得出（要第二轮的东西） |
+| 28 | 已改 | 第二轮 13 条：董欣 4（雾化器、项圈、车、机票行程单）、冯 2（手稿、通话记录）、赵 2（维修单、催收短信）、钱 3（第七稿、最后一条消息、开锁收据）、现场深入 2（窗框、胶块）。标准难度两人合计 12 点，搜不完 |
+| 29 | 已改 | 加 `morning`、`afternoon` 两个话题（topicScope/topicWords），四人都有回答；董欣的谎话在这两个话题，where 只说 23 点在酒店 |
+| 30 | 已改 | c_window 挪到地下室右墙；花园加 planAreas；地下室加“楼梯↑”；c_knife 标题改“厨房刀架少了一把小刀” |
+| 31 | 已改 | 标题改“阳台上的遥控雾化器”“书房里的论文手稿”“钱心怡的申诉书第七稿”；victimAlias 改为 婷婷/贾老板/小贾 |
+| 32 | 已改 | 写了 `hintLast` |
+| 33 | 已改 | 12 组 `about` 全写（情侣、师生、闺蜜、同学），每人设 `sex`；董欣/冯教授互设 `protects` |
+| 34 | 已改 | dodge 换成不含事实的句子 |
+| 35 | 已改 | 赵宏 6 条、钱心怡 7 条出示反应 |
+| 36 | 已改 | 董欣 12 条出示反应；分层不靠同一线索的多条反应（引擎一条线索只认一条），改为：f_zhao_car / f_qian_car / d_return 出示时打开 morning/afternoon 改口，项圈/刀片/胶推论出来后 afternoon 变成 crack |
+| 37 | 已改 | 赵宏的 intro / where / o2 都改成对王冲说话 |
+| 38 | 已改 | 写 `intros.det`（老同学口吻）和 `intros.det2`（陈悦） |
+| 39 | 已改 | o2 只给赵宏；o1 改成“喊了也没人听见吗” |
+| 40 | 已改 | `ans.dong.saw` 改成正面撒谎（reveal f_dong_lie），按改口阶段换说法；嫁祸只留在 `frame` |
+| 41 | 已改 | 冯教授 victim/saw/paper/dodge 去重；加 `show.feng.c_lawyer/c_fcall/d_motive` |
+| 42 | 已改 | voice 按建议改（赵宏“偶尔”提欠钱，钱心怡写说话方式，董欣加“出差像背过、不主动提狗车阳台”） |
+| 43 | 已改 | secrets 13 组（雾化/遥控、麻醉、萨摩耶、项圈/遛狗、刀片、卸甲油/打火机/手套、钥匙、白车、送修、第七稿、门铃、阳台、论文） |
+| 44 | 已改 | `crimeWord: '害死贾婷婷的人'`；`confess` 认“是我按/喷/套/粘/绑”“开关是我”“项圈是我”等，“人不是我杀的”不算 |
+| 45 | 已改 | rebut 加 d_return；三条 counter 改口语，counterBy 只给钱心怡/赵宏（冯教授护着董欣） |
+| 46 | 引擎已修 | 时间线板按真实时刻排序（SCRIPT_GUIDE 2026-12-05 E2）；剧本 t 也已统一 |
+| 47 | 引擎已修 | 默认 about_ 改成中性回避、按 sex 取代词；本剧本另写了 12 组 about |
+| 48 | 引擎已修 | 默认出示反应提到线索标题 / 本人物品；本剧本另写了每人的出示反应 |
+| 49 | 引擎已修 | pair 本有双人版默认规则（实测真相页/规则正常） |
+| 50 | 引擎已修 | 引擎支持 `truthGame`，真相页“案件解析”显示游戏版、原作折叠；本剧本已配 `tb_game` |
+
+**统计：已改 45，引擎已修 5，不改 0。**
+
+### 必做清单
+- **sex / about**：四人都设了 sex（董、钱 f），两位侦探也设了（陈悦 f）；12 组 about 全部手写，符合关系（董欣↔冯教授情侣、冯↔钱敌对、赵↔钱同为婷婷的朋友、董与赵/钱不熟）。董欣、冯教授互设 `protects`。
+- **只有凶手说谎**：逐句核对无辜者的 ans/show/about/intro/dodge/默认 finals：冯教授只说可核实的行踪和观点（“她活着对我才有用”等），不替董欣作具体的不在场证明（about 里“前天去外地开会了”属实）；赵宏、钱心怡只说亲历。check.js 无“非凶手说谎”错误。
+- **凶手谎话能出口、contra 能触发、破防有层次**：前天早上 `f_dong_lie` →（白车）改口 `f_dong_crack` →（08:02 门铃消息）被戳；昨天下午 `f_dong_home` →（街口白车 / 回来过的推论 / 出示）改口 `f_dong_back` →（大门反锁、开锁收据、烧过的手套）被戳 → 项圈/刀片/胶推论公开后 crack 不再说话。脚本实测整条链（ask→link contra→ask→show→link contra→ask）按顺序出现，`talk.js` 对质命中所有当局适用的 contra。
+- **推论只靠公开信息**：每条推论的文案都逐条对过它的每条路径（修了 d_delay、d_morning、d_motive、d_glue 的措辞，不再超出路径能给的信息）；需要的证词都有 ans/show 来源；动机 `d_motive` 能拿到（d_feng_out + d_remote / c_fcall）。
+- **不在第一轮送掉、不在文案里写答案**：线索只写现象（c_spray、c_mist、c_knife、c_cabinet）；第一轮能拿到的推论只有 d_bound/d_ring/d_spray/d_blade/d_delay/d_cabinet/d_cash/d_feng_out，凶手相关嫌疑小（d_ring +0.5）；手法、项圈、刀片、回现场都要第二轮搜证。复原题题干不含答案。
+- **时间线板**：`f_zhao_car`、`f_qian_car` 的 who 从 `dong` 改回证人本人（以前挂在凶手那列等于剧透）；t 一律“前天/昨天 HH:MM”。
+- **双人本**：三条推论必须甲乙各出一条（d_ring、d_spray、d_feng_out），d_spray 又是 d_blade、d_cabinet 的路径；乙不再只有动机；写了 `intros.det2`；第二轮 13 条，两人要商量着搜。
+- **游戏版复盘**：`text/tb_game.txt` + `truthGame` + `nightTitle: '前天清早到昨天傍晚'`。
+- **指出关联**：牵强的 c_game+c_cabinet、c_lawyer+c_bg→动机删掉；补齐明显成立的组合（49 条 link）。
+- **AI 台词**：按 voice 重写，去掉重复（冯教授“律师会处理”）和答非所问（董欣 saw 答成嫁祸）。
+- **check.js**：本剧本 0 错误 0 警告。
+
+### sim 改前 / 改后（`node test/sim.js tianhei`）
+| 局面 | 改前 | 改后 |
+|---|---|---|
+| easy 侦探·旁听 | 推论 9/9（AI 全替你推完） | 14/18 |
+| easy 侦探·主动 / 双人·主动 | 9/9 / 9/9 | 18/18 / 18/18 |
+| std 侦探·旁听 | 0/9 | 0/18 |
+| std 侦探·主动 | 9/9 | 18/18 |
+| std 双人·主动 | 9/9 | 16/18（sim 里乙从线索表末尾搜，没搜董欣的车，缺 d_blade2、d_glue；搜证取舍是玩法） |
+| std 双人·各藏一半 | 0/9 | 0/18 |
+| hard 侦探·旁听 | 0/9 | 0/18 |
+| hard 侦探·主动 | 9/9 | 17/18（没搜赵宏的维修单，缺 d_phone） |
+| hard 双人·主动 | 9/9 | 16/18 |
+双人本 AI 不投票，判决均为董欣。改前第二轮 6 条线索、6 点就能搜完；改后 13 条，标准难度两人 12 点、困难 10 点，搜什么会影响推论数，主动侦探都在 80% 以上，旁听在标准/困难拿不到推论。
+
+### 测试
+`node check.js`（本剧本 0 错 0 警告）、`build.py`、`node --check game.js`、`sim.js`、`smoke.js`、`smoke.js --phone`、`talk.js`、`ai_all.js` 全部通过。
+
+### 仍需引擎处理
+- `show.<人>.<线索>` 一条线索只能有一条反应（`when` 不满足就退到默认回避），写不出“同一件证据，先嘴硬、后改口”的分层；本剧本用“出示打开话题 + 话题里按公开进度分层”绕过。可以考虑允许 `show` 写数组，取第一条 `when` 成立的。
+- 条件函数 `P` 没有“某条 contra 已被戳穿”（`g.contraUsed`）的查询，改口只能按“证据已公开 / 已破防”分层，不能按“谎话已被当面戳穿”分层。建议加 `P.busted(证词id)`。
+- `test/sim.js` 双人·主动里乙按线索表从后往前搜，不看嫌疑，结果对线索在数据里的书写顺序敏感（不影响游戏）。

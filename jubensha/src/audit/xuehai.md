@@ -59,3 +59,92 @@
 
 ## 最该先改的 10 点
 1、3、4、37、36、38、2、31、11、13
+
+## 处理结果（2026-12）
+| # | 结果（已改/引擎已修/不改） | 说明 |
+|---|---|---|
+| 1 | 已改 | f_xue_ev 改为“九点四十我回到教师宿舍。之前在哪……老师也有私事”（21:40 属实）；f_zheng_ev 改为“吃完饭我离开了餐馆。后面的事……我不想说”；两人 intro/ans.where 同步，薛、郑的 intro 不再提行踪。 |
+| 2 | 已改 | 新增庄清纯私有线索 c_zhuang_mail（侦探所邮件）；show.zhuang.c_zhuang_mail reveal f_zhuang_sis；凶手 where 最终崩溃层也 reveal f_zhuang_sis；新推论 d_motive（mail+贾尸 / f_zhuang_sis+贾尸）。秘密词组改为“继母/继兄/我妈嫁/特效药”，ok 含 mail。 |
+| 3 | 已改 | 所有证词 who 改为说话人：f_xue_woods→xue、f_wei_pass→wei、f_zhuang_frame→zhuang、f_xiao_ear→xiao、f_xue_trap→xue、f_zheng_door→zheng、f_xiao_jia→xiao、f_xiao_sms→xiao。指向庄清纯的结论只在推论里。 |
+| 4 | 已改 | 删掉 p2（以及原 p1）；d_zhuang 只靠 4 条 say:false 的 link 得出。 |
+| 5 | 已改 | f_xue_trap 去掉 t；新增 f_xue_sms（t 18:00）；f_xiao_ev 改 t 21:30。 |
+| 6 | 已改 | 删 f_xue_woods+c_map；c_map 改为“从餐馆回学校的路”并补琴房↔宿舍楼、校门↔小树林距离；d_window 改写，路径 f_xue_woods+c_cctv_log、c_piano+c_cctv_log。 |
+| 7 | 已改 | d_zheng_late 按建议改写（以黑衣人 21:30 出楼为据）；f_zheng_night 补“九点二十八离开”。 |
+| 8 | 已改 | 拆成 d_disguise（乔装：c_woods+c_cctv_log / f_xue_woods+c_woods）和 d_mud（c_woods+c_zhuang_mud / f_zhuang_crack+c_woods）；最终 link 改为 d_disguise+d_mud、d_ear+d_disguise、d_ear+d_black、d_mud+d_black。 |
+| 9 | 已改 | 监控记录去掉帽子和“男生”引号，改“短发、低着头看不清脸的男生”；c_woods 写明“男士短发假发”。 |
+| 10 | 已改 | show.wei.c_cctv_log 只说“监控上不是拍得清清楚楚吗”，不破防；韦小弟 where 改由 link c_wei_note+c_qin_body、f_zheng_night+f_wei_ev 打开；条件简化为 P.brk('wei','where')。 |
+| 11 | 已改 | 新增现场深入线索 c_piano（钉子、鱼线、窗框酒红丝线），c_xue_album 补“常穿酒红色长裙”；show.xue.c_piano brk where，link c_piano+c_xue_album brk xue where、c_piano+c_jia_body→d_nails；删掉相册条件的 c_jia_body 出示；show.xue.d_nails 现在可达（c_piano 路径）。 |
+| 12 | 已改 | 新增 f_xue_quake（相册 brk qin → ans.xue.qin truth 层）；f_xue_plan 补“我和秦老大私下在一起”“找小混混用秦老大的名义找她麻烦”（解释陈旧击打伤）。 |
+| 13 | 已改 | 新话题 dinner；韦、郑如实回答敬酒（f_wei_toast、f_zheng_toast）；d_qin_poison 路径 c_qin_body+c_powder、c_powder+f_wei_toast、c_powder+f_zheng_toast；新推论 d_jia_why（f_xue_plan+d_qin_poison）。 |
+| 14 | 已改 | 新增 c_xiao_buy（未开封）+ show 反应 reveal f_xiao_buy；c_powder 改为“贾美丽包里的空药袋”；新推论 d_xiao_powder（c_xiao_buy/f_xiao_buy + c_powder）。 |
+| 15 | 已改 | frame 加 when（f_zhuang_crack 已公开且 f_xiao_jia 未公开）；05_lite 不给 talk F 透传 when，在剧本文件末尾对 defineScript 的返回值补上 F.when（只改本剧本数据）。 |
+| 16 | 已改 | 泥鞋反应改“操场边上到处是泥，谁鞋上没有？”不 reveal；加 contra f_zhuang_lie+c_zhuang_mud。凶手的部分改口改成被监控顶住时才说（ans.where 第二层、show.c_cctv_log）。 |
+| 17 | 已改 | 原 contra[2] 换成 f_zhuang_frame+d_xiao_late，by ['wei','zheng']，台词不再编“灯泡”。 |
+| 18 | 已改 | 加 contra f_zhuang_frame+c_woods（绳子藏在树林里）。 |
+| 19 | 已改 | counter 改“独一无二，只送给了你。另一只呢？”，counterBy 去掉萧体育。 |
+| 20 | 已改 | 结局按建议改写；blurb 改“只有这个人会说谎”。 |
+| 21 | 已改 | 复盘表加 18:00、20:30、20:50、21:28、21:35、21:45 行；21:37 行郑友好列改“—”；庄清纯 21:05/21:10 不再重复；凌晨写成“凌晨 02:30”。 |
+| 22 | 已改 | d_black 改为只排除韦、郑并写“个子不高、肩膀很窄”；f_wei_pass 补“个子不高、肩膀很窄，低着头走得很快”，关联有了新信息。 |
+| 23 | 已改 | f_xiao_ear 写明“在贾美丽宿舍地上捡到”；c_xiao_ear+f_xiao_ear→d_ear 成立且不跳步；c_xiao_ear+c_jia_body 只 brk xiao where。about_zhuang 的 truth 只在 where 破防后。 |
+| 24 | 已改 | 删“黑衣男生是谁”；加“贾美丽为什么要毒死秦老大？”“勒死贾美丽的人，动机是什么？”（题干不写凶手名字）。 |
+| 25 | 已改 | ans.zheng.victim truth reveal f_zheng_love，条件放宽为 brk where 或 f_zheng_door 已公开。 |
+| 26 | 已改 | 加 c_woods+c_cctv_log→d_disguise、c_woods+c_jia_body→d_rope（新推论）。 |
+| 27 | 已改 | 新推论 d_knife_wei（c_qin_body+f_wei_stab）、d_knife_zheng（c_qin_body+f_zheng_night）。 |
+| 28 | 已改 | planAreas：琴房、小树林（提示第二轮深入调查）、教师宿舍、校外餐馆。 |
+| 29 | 已改 | 隔墙改 [.35,.3,.35,.62]（不穿过房间名、不压门的热点）；“大门（有监控）”10 号字放到楼外 .80；c_map 热点挪到餐馆和大门之间的路上 [.5,.92]；1280×800 / 390×844 截图确认不重叠。 |
+| 30 | 已改 | 同第 6 点。 |
+| 31 | 已改 | 删 p1/p2；d_zhuang 2.5、d_disguise 1、d_black 1、d_mud/d_motive 1、泥鞋/邮件 1、contra[0] 2；第二轮先把逼实话的证据摆给无辜者（p1–p4），指向庄清纯的 link 排在最后。sim 见下。 |
+| 32 | 已改 | c_piano（现场深入、搜到即公开）给薛媚娘第二条破防路径；c_zhuang_mail 给凶手一条值得藏的线索；d_window 加 c_piano+c_cctv_log；萧体育 where 加第二条路径 f_zheng_door+c_jia_body（尸体线索写明门口灯泡是新换的、门外刚擦过）。 |
+| 33 | 已改 | deck.zhuang.where 加“原文推荐：先别把行踪说死”的模糊谎话和 confess:1 实话；deck.zhuang.victim 加 confess:1。 |
+| 34 | 已改 | 加话题 dinner（topicScope/topicWords）；topicWords.qin 去掉单字“刀”“秦”，改 秦老大/秦专家/秦家/刀伤/水果刀/军刀…；o4 让老师问韦小弟散伙饭。 |
+| 35 | 已改 | sideText.xue 改 W 市地震、sides.xue 看 f_xue_quake；新增 sideText/sides.zhuang（兄妹关系，f_zhuang_sis）。 |
+| 36 | 已改 | 薛“我看见什么，跟你们有什么关系？”、郑“……我不想说。”、萧“巡逻的事……我得想想怎么说。” |
+| 37 | 已改 | 五人的 dodge 只留态度句，无行踪。 |
+| 38 | 已改 | about 写满 20 组（萧体育对庄清纯用 ans.about_zhuang 两层）；薛萧互称恋人、师生、跟班之间关系都对得上；凶手的 about 是 lie（隐瞒恋情/兄妹）。 |
+| 39 | 已改 | 凶手三层：谎（直接回宿舍）→ 被监控顶住改口（在小树林走了很久，show c_cctv_log / ans.where 第二层）→ d_zhuang 公开后崩溃（不认罪，但说出母亲的事，reveal f_zhuang_sis）；saw、victim、qin 各加一层；show 补 c_cctv_log、c_xiao_ear、c_woods、d_disguise、d_mud、d_ear、d_motive、d_zhuang、c_jia_body。 |
+| 40 | 已改 | dodge 改“这种事，有什么好问的？”“我只是个音乐老师。” |
+| 41 | 已改 | 五人都写 introStrong/introMislead（无辜者的“误导”只说实情，不编），finals 每人一组。 |
+| 42 | 已改 | 萧“她是我教的学生……别的我不想多说。”；薛“他在我班上。别的……我不想谈。”（不说“与案子无关”，那是假话）。 |
+| 43 | 已改 | 秘密词按建议拆分重写（擦血/清理装置分开；加假发/男装/厕所、换衣服、地震/W 市、表白、弟弟、勒索、未开封/网购；迷药改“我下了迷药/下的迷药/往他酒里”）；confess 改为 `/(?<!不)是我(勒\|杀\|害死\|下的手)\|(?<!不是)我(勒死\|勒住\|杀了\|害死\|下的手)\|(?<!不)人是我\|我换(上)?了?男装\|我躲在她(宿舍)?的?厕所/`。 |
+| 44 | 已改 | voice 按建议改成带触发条件。 |
+| 45 | 已改 | 每条 link 写了 by，分散到不同的人；编译器已排除推论里被点名的人（d_black 不会由韦小弟、郑友好说）。 |
+| 46 | 引擎已修 | E2：单元格“某某：”前缀只有说话人等于这一列时才去掉。本剧本 who 也都改成了说话人。 |
+| 47 | 引擎已修 | G：默认 about 改成 evade、代词按 sex；本剧本另写满 about、设了 sex。 |
+| 48 | 引擎已修 | firstSentence 跳过纯语气/让步句；本剧本萧体育 where 也去掉了“我说实话”开头。 |
+| 49 | 引擎已修 | 6b：追问先挑构成 contra 的那句，没有就开放式问。 |
+| 50 | 引擎已修（部分） | 闲话改为每阶段一次、出示默认反应按线索生成（本剧本 _ 不写，走 showDefault）；本剧本 dodge 去掉了全部事实。“dodge 含行踪”的 check.js 警告未加，见下。 |
+
+### 必做清单
+- sex：薛媚娘、庄清纯 `f`，其余缺省 `m`。about：20 组全写；萧体育 `protects: ['zhuang']`（他替她藏耳钉）。
+- 只有凶手说谎：逐条过了无辜者的 evade/dodge/intro/introStrong/introMislead/finals/about（去掉“我在教师宿舍”“我回家了”“我没看见什么”“不算熟”“跟这案子无关”“一个学生罢了”等）；韦小弟 intro 只说回宿舍、九点二十出楼（属实，隐瞒捅刀）。
+- 凶手谎话可说出口：f_zhuang_lie 是 where 默认层（第一轮就能说），f_zhuang_crack 要监控公开（第二轮），f_zhuang_frame 困难难度在改口之后说；5 条 contra 都能触发（check.js 无“死谎话”警告，talk.js 对质命中）。破防三层见第 39 点。
+- 推论可推：每条推论的事实都在已公开证词/线索里（d_window/d_zheng_late/d_black 的时间、体型都来自监控和 f_wei_pass；21:28 写进 f_zheng_night）；每条证词有获取途径（check.js 无“永远拿不到”警告）；动机两条路径（邮件、凶手崩溃）。
+- 不送案：p2 删除，d_zhuang 只能玩家指出；blurb 去掉“她”；监控记录不再带引号；答卷题干不写凶手名字。std 旁听侦探只拿到 10/17。
+- 时间线板：who 全部是说话人；t 全部 HH:MM（凌晨装机关的那条不写 t，以免被排到夜里之后）。
+- 双人本：不适用（非 pair）。
+- 游戏版复盘：新写 text/xh_game.txt，设 `truthGame: 'xh_game'`、`nightTitle: '6 月 1 日夜'`（补的线索、钉子机关细节、各人动机、时间线、破案关键都按游戏版讲；原作复盘里的支线计分、“教室宿舍”错字等放进“原作复盘（参考）”）。
+- 指出关联：补了直觉组合（树林+监控、树林+尸体、两把刀、萧的药+空药袋、泥鞋+树林、邮件+尸体）；删了牵强的 f_xue_woods+c_map、c_xiao_ear+f_xiao_ear（旧版跳步）。
+- AI 台词：voice 带触发条件、dodge 无事实、推论台词分散说话人；对话层抽查（追问引用、指认、问看法）通顺。
+- check.js：本剧本 0 错误 0 警告。
+
+### sim（node test/sim.js xuehai）改前 → 改后
+| 局面 | 改前 | 改后 |
+|---|---|---|
+| easy 侦探·旁听 | 庄15.5 / 1.5，推论 10/10 | 庄11.0 / 薛2.5，推论 13/17 |
+| easy 侦探·主动 | 庄15.5 / 2.8，10/10 | 庄15.0 / 4.1，17/17 |
+| easy 凶手·消极 | 庄12.0 / 2.0（被抓） | 庄8.0 / 2.0（被抓） |
+| std 侦探·旁听 | 庄15.5 / 1.5，10/10 | 庄9.0 / 2.5，10/17 |
+| std 侦探·主动 | 庄15.5 / 2.6，10/10 | 庄15.0 / 4.1，17/17 |
+| std 凶手·消极 | 庄11.5 / 1.5 | 庄6.0 / 1.5（领先 4.5） |
+| std 无辜×4 | 庄15.5 / ≤1.5 | 庄8.0 / ≤2.5（判决都是庄） |
+| hard 侦探·旁听 | 庄8.0 / 5.0，0/10 | 庄9.5 / 4.0，0/17 |
+| hard 侦探·主动 | 庄15.5 / 2.5，10/10 | 庄11.2 / 4.0，17/17 |
+| hard 凶手·消极 | 庄10.5 / 1.0 | 庄3.0 / 1.0（仍被投出，但只领先 2） |
+
+困难难度消极凶手仍以 3.0 对 1.0 被投出：AI 搜证会搜走并公开她的泥鞋和邮件（凶手藏不住被别人搜到的东西），这两条本身就有分。再压低就会让标准难度领先 <4，暂取现在的折中。
+测试：check.js（本剧本 0 错 0 警告）、build、sim、smoke（电脑/手机）、talk、ai_all 全部通过。
+
+### 仍需引擎处理
+- 05_lite.js 生成嫁祸 talk `F` 时不带 `d.frame.when`（本剧本在文件末尾手动给 F 补了 when）；建议编译器透传。
+- check.js 还没有“dodge/idle 里含行踪（几点、在某处、回家）”的警告（第 50 点）。
+- 困难难度消极凶手：AI 第二轮搜证会把真人凶手的私有线索搜出来公开，凶手被动时也很难脱身；是否让 AI 在困难难度少搜凶手、或让凶手的私有线索被搜到后仍归 AI 自己（不立刻公开），需要引擎决定。

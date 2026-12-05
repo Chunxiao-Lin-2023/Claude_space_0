@@ -61,3 +61,94 @@
 
 ## 最该先改的 10 点
 1、2、4、32、28、5、10、33、23、7
+
+## 处理结果（2026-12）
+| # | 结果（已改/引擎已修/不改） | 说明 |
+|---|---|---|
+| 1 | 已改 | 走廊 label 改为“后 台 走 廊”，新增“厕所门口有监控”；`c_cctv` 改名“厕所门口监控”，写明走廊其他地方没有摄像头、当天只有四次记录；热点移到 [.88,.43]；detBook、planCaption 同步说明。 |
+| 2 | 已改 | 魏学霸的 where/saw/letter/spray 回避全部改成不编造的回避；intro、dodge 改中性；删 `f_wei_lie`，换成真话 `f_wei_hall`（15:30 进场）；加 `show.wei.c_cctv`（“后台厕所谁都能去……跟你们没关系”）。about_yan 去掉“他不可能做这种事”。 |
+| 3 | 已改 | 白经纪 victim 回避改“别的是她的私事”；程导演 where 回避改“之后在忙什么没必要汇报”，并补 15:30 去厕所。 |
+| 4 | 已改 | 新增 `c_yan_receipt`（屈臣氏 13:41 小票）；`ans.yan.spray` 先谎 `f_yan_nospray`、被小票顶住改口 `f_yan_gift`；contra 两条（小票 / 厕所里倒掉的原装喷雾）；新推论 `d_receipt`（receipt+toilet、receipt+cctv，留给玩家指出）；秘密词“屈臣氏/小票”改由小票解锁；错判结局改提小票。 |
+| 5 | 已改 | `d_second` 改成“第一个是程导演；第二个人只待 2 分钟——他进去干什么？”（sus 0.5）；“放毒的是严歌手”放进 `d_yan_in`/`d_yan`；`p3` 条件加 `d_wei_no` 和 `d_cheng`/`d_cheng_time`。 |
+| 6 | 已改 | 新推论 `d_cheng_time`（f_cheng_room + c_cctv / f_cheng_wc，sus cheng −2）；`d_cheng` 降为 −1。 |
+| 7 | 已改 | 第 3 题改“14:27 溜进化妆室翻包的人是谁？”；推论统一写“衣柜外的第一个/第二个人”。 |
+| 8 | 已改 | `c_death` 补“死亡时间 18:40–18:50，妆是新补的，粉扑攥在手里”；魏学霸破防后说出“药效三个小时”。 |
+| 9 | 已改 | 甜记者 where 补“12:50 去厕所补妆”，程导演 where 补“15:30 去了趟厕所”（新证词 `f_cheng_wc`），并用于第 6 点。 |
+| 10 | 已改 | `ans.yan.where`：谎（14:30 在自己化妆室）→ 被“程导演撞见”顶住改口 crack `f_yan_crack`（进去对台词、马上出来）→ `d_yan` 公开后崩溃（“就两分钟”）；`show.yan.f_cheng_metyan/d_yan_in` 带 brk；新 contra `f_yan_crack + f_wei_closet`。letter/spray/victim 也各有“谎→改口”两层。 |
+| 11 | 已改 | `ans.yan.letter` reveal `f_yan_noletter`；contra 对 `c_yan_letter`、`f_tian_photo` 各一条；收到信后改口“是收到过一封”。 |
+| 12 | 已改 | 嫁祸改成不涉及恋情的内容（见 13），不再替白经纪泄密。 |
+| 13 | 已改 | 嫁祸改为“18:00 看见白经纪拿着喷雾从化妆室出来”（push bai 3）；新证词 `f_tian_bai`（甜记者 about_bai：白经纪 17:10 起坐在她前排直到 18:50），contra `f_yan_frame + f_tian_bai`——要玩家去问甜记者才撞得破，不再一说就自爆。 |
+| 14 | 已改 | 魏学霸的 letter/spray 破防台词不再提白经纪和甄演员的恋情；白经纪 victim 实话条件加 `f_tian_photo`。 |
+| 15 | 已改 | sideText 改“隐瞒被确诊单勒索的事”；epilogue 按 `f_cheng_bm`、`f_bai_aud` 分别写勒索和酒店的事。 |
+| 16 | 已改 | `sides.wei` 改成守住 `f_wei_fan`（恐吓信），sideText 写“你最想护着的是严歌手”。 |
+| 17 | 已改 | 去掉“伪造”；结局/复盘写“单子是真是假再也没人知道”。 |
+| 18 | 已改 | timeline 改“采访到 14:20 结束”“观众席，看出她精神不济”，并补 10:00/15:30/17:10/18:45 行。 |
+| 19 | 已改 | 魏学霸 where 实话补上 14:00、14:40。 |
+| 20 | 已改 | `c_flow` 删掉 17:05 那句，17:05 由白经纪证词 `f_bai_1705` 给出。 |
+| 21 | 已改 | 加 link `c_yan_photos + f_tian_photo → d_motive`；`c_yan_photos` 写明深夜餐厅包间、海边私下合影、三月底以后；回击句同步。两条路径都留给玩家（AI 不替说）。 |
+| 22 | 已改 | `c_bai_med` 改“家人要住院费，‘钱都在她那儿’”，sus 0.5；加出示反应，`ans.bai.spray` 实话条件含它。 |
+| 23 | 已改 | 新增现场深入线索 `c_closet`（衣柜里的后援会手环）+ `show.wei.c_closet → where`；平面图加“衣柜”和 planArea。 |
+| 24 | 已改 | `planAreas` 加衣柜、严歌手的化妆室、后台采访区；`c_room` 改名“化妆桌”。 |
+| 25 | 已改 | `d_sleep` 路径改为 `c_wei_pills + c_cctv`、`c_wei_chat + c_tian_rec`；新推论 `d_bai_pills`（c_bai_pills + c_cctv / c_toilet，bai −0.5）。 |
+| 26 | 已改 | 加 `c_wei_chat + c_tian_rec → d_sleep`、`f_wei_closet + c_cheng_report → d_second + 程导演 where 破防`；删掉牵强的 `c_wei_chat + c_room`。 |
+| 27 | 已改 | `d_alibi` 文案改“两人互相作证（录音笔也能证明）”。 |
+| 28 | 已改 | 程导演破防的 where 只给 `f_cheng_room`；“碰见严歌手”挪到 `saw`，要出示 `d_second` 才说；contra 降到 1.5；去掉 p4（和自动出示重复）。 |
+| 29 | 已改 | 删掉永远说不出口的 `f_yan_lie` 和两条死 contra；唯一的 where 谎话第一次被问就能说；回击句改成只引用已公开的推论。check.js 警告已清。 |
+| 30 | 已改 | 拆成 `f_bai_day`(10:00)/`f_bai_1705`/`f_bai_1850`、`f_tian_day`(12:30)/`f_tian_1430`、`f_cheng_day`/`f_cheng_wc`，同一句回答一起 reveal。 |
+| 31 | 已改 | 加动机题；第 3 题干扰项换成“严歌手，放毒喷雾 / 魏学霸，放恐吓信 / 白经纪，送盒饭”。 |
+| 32 | 已改 | 写 `about` 表 12 条（姐妹、跟拍、恨意、导演与经纪人……），白经纪 about_yan、甜记者 about_wei/about_bai 手写；没关系的组合用引擎默认回避。 |
+| 33 | 已改 | `introMislead`：魏学霸指向“甄演员和经纪人的关系”，甜记者指向程导演 14:20 后的行踪（都是真话），白经纪、程导演也写了贴人设的。 |
+| 34 | 已改 | 所有指向严歌手的 link/talk/contra/出示的说话人去掉魏学霸（`roles.wei.protects: ['yan']`），出示魏学霸线索的说话人去掉甜记者（`tian.protects: ['wei']`）；p3 改 `['bai','tian']`。 |
+| 35 | 已改 | o2 改 `['tian','cheng']`。 |
+| 36 | 已改 | 程导演 saw 回避改成真实的所见；甜记者 saw 改“采访时白经纪贴在她旁边、18:50 冲去后台”。 |
+| 37 | 已改 | `ans.bai.spray` 开头写明“我包里那瓶安眠药”；`show.bai.c_bai_pills` 改“……你们翻我包了？”。 |
+| 38 | 已改 | 五人 dodge 全部换成不含事实的中性句。 |
+| 39 | 已改 | 写 `idle`（每人一句）。 |
+| 40 | 已改 | 加 `show.yan.c_cctv/c_toilet/c_yan_receipt`、`show.bai.c_room`（reveal f_bai_letters）、`show.tian.c_cctv`、`show.wei.c_cctv`。 |
+| 41 | 已改 | 写 `confess`：杀/毒死/下的毒/干的、喷雾是我放/换/灌、我换了喷雾、毒是我、手套是我（“买”不拦，因为改口里承认买过）。 |
+| 42 | 已改 | “拍到”改“拍到他们/拍到甄”；“屈臣氏”改由小票解锁；加魏学霸下药的说法、“碰见严歌手”；去掉“地下恋情”（采访里公开问过）。 |
+| 43 | 已改 | `topicWords.letter` 改 `/恐吓信|匿名信|信件|那封信|照片|拥吻|偷拍|寄/`；spray 加“小票”。 |
+| 44 | 已改 | voice 加称呼（我姐/我妹）、严歌手对白经纪的冷淡、白经纪说漏“我们”。 |
+| 45 | 已改 | 写 `finals.wei`、`finals.bai`（不含秘密词）。 |
+| 46 | 已改 | 魏学霸 saw 改成补新细节（翻包很急 / 放下东西“咚”一声）。 |
+| 47 | 已改 | `showTopic.c_tian_card = 'letter'`；白经纪对内存卡/匿名信不再 brk（实话条件里已含），`c_yan_letter` 的 showTopic 现在取甜记者的 letter。按人区分的 showTopic 见下（仍需引擎）。 |
+| 48 | 引擎已修 | 22_talk.js 追问引用规则（contra → showTopic 话题 → 不引用）已改；实测 talk.js 通过。 |
+| 49 | 引擎已修 | a2_* 只追问还有新回答的人；实测第二轮没有再刷“我刚才说过了”。 |
+| 50 | 引擎已修（部分） | ① 默认 about_ 已改为回避、代词按 `sex`（本剧本已设五人 sex 并手写有关系的 about）；② 缺省 evade 仍用 `dodge[0]`——本剧本把 dodge 改成放进任何话题都不出戏的中性句来配合；③ showTopic 仍按线索全局，见「仍需引擎处理」。 |
+
+### 必做清单
+- **sex / about**：五人都设了 `sex`；亲人（魏/甜）、跟拍（甜→严）、仇视（严↔白）、导演与经纪人/记者、偶像与会长都写了 about；没关系的用默认回避。`protects`：魏→严、甜→魏。
+- **只有凶手说谎**：逐条重写了无辜者的 evade/dodge/intro/introMislead/finals/about/show（魏学霸、白经纪、程导演的旧假话全部去掉）；甜记者“没进过化妆室”改成“没碰过她的化妆品”。
+- **凶手谎话能说出口、有层次**：where/letter/spray/victim 四个话题各自“谎→被证据顶住改口（crack）”，where 再加一层崩溃；7 条 contra 都能触发（f_yan_frame 那条要玩家去问甜记者 about_bai）。check.js 无警告。
+- **推论只靠公开信息**：12 条推论，每条至少两条 link 路径（`d_yan` 三条，全部 `say:false` 或靠 p3），所需证词都有 ans/show/link 途径；动机 `d_motive` 两条路径，留给玩家。
+- **不在第一轮送案**：第一轮只能推出 d_toilet、d_alibi 两条排除性推论；关键证词（衣柜、程导演撞见）都要第二轮搜证后层层破防。简介/背景/头衔/题干无答案。
+- **时间线板**：所有 `t` 补零 HH:MM；`who` 一律填说话人（以前把程导演、白经纪说严歌手的话挂在严歌手那列），凶手那列只有他自己的话。
+- **游戏版复盘**：新写 `text/jh_game.txt`（谁、手法、化妆室先后三个人、排除逻辑、严歌手的谎、其他人秘密、时间线），设 `truthGame: 'jh_game'`、`nightTitle: '首映礼当天'`。
+- **指出关联**：补了 receipt+toilet/cctv、chat+rec、report+closet、photos+tian_photo、bai_pills+cctv、cheng_room+cctv/wc、wei_room+cctv；删掉 chat+room。
+- **AI 台词**：o2 不再第三人称；推论/出示/回击的说话人排除被点名的人和立场冲突的人；出示过的人已招认后不再被重复出示（show 加 `when`）。
+- **check.js**：本剧本 0 错误、0 警告。
+
+### sim 改前 / 改后（`node test/sim.js jinghun`）
+| 局面 | 改前 | 改后 |
+|---|---|---|
+| easy 侦探·旁听 | 4/5 严16.5 魏2.5，推论 9/9 | 4/5 严12.5 魏4.0，推论 10/12 |
+| easy 侦探·主动 | 严16.5，9/9 | 严22.0，12/12 |
+| easy 凶手·消极 | 4/4 严15.5 程2.5 | 4/4 严12.0 魏2.5 |
+| std 侦探·旁听 | 4/5 严16.5，9/9 | 4/5 严13.0 魏4.0，10/12（不再白拿满：小票推论和动机要自己指出） |
+| std 侦探·主动 | 严16.5，9/9 | 严21.0，12/12 |
+| std 凶手·消极 | 4/4 严14.0 程2.5（领先 11.5） | 4/4 严10.0 魏2.0（领先 8） |
+| std 无辜×4 | 全部判严，严16.5 | 全部判严，严9.0–13.0，第二名 魏3.5–4.0 |
+| hard 侦探·旁听 | AI 4/5，推论 0/9 | AI 0/5（判决靠侦探自己），推论 0/12 |
+| hard 侦探·主动 | 严18.5，9/9 | 严16.5，11/12（缺动机，要搜严歌手两条线索） |
+| hard 凶手·消极 | 4/4 严9.5 程2.0 | 4/4 严6.0 魏2.0 |
+
+聪明凶手（自写脚本：撒谎、困难难度嫁祸白经纪、反驳、公开搜到的白经纪线索，4 个种子）：easy/std 4/4 被投出（严11 对 白3.5）；hard 3/4 脱身（白3.0 对 严2.0），1/4 被投出（严4.0 对 白3.0）。消极凶手在困难难度仍会被投出（他的三条私有线索会被 AI 搜出来，第二轮预算正好够走到 `d_yan_in`），没再往下压，避免标准难度失衡。
+
+### 测试
+`node check.js`（本剧本 0 错误 0 警告）、`build.py`、`sim.js`、`smoke.js`、`smoke.js --phone`、`talk.js`、`ai_all.js` 全部通过。
+
+### 仍需引擎处理
+- `showTopic` 只能按线索全局取一个话题（第 50 点③）：`c_yan_letter` 对甜记者应是 letter、对白经纪应是 victim。建议改成 `showTopic[role][id]`，缺省取 `show[role][id].brk[0]`。
+- 自动出示台词 `S_*` 的条件是 `!P.brk(r, 话题)`：真人无辜者在第一轮就如实说完了，没有 brk 标记，AI 仍会把他的每条线索挨个出示一遍（白白吃预算、刷屏）。本剧本用 show 的 `when: !P.has(那条证词)` 绕过；引擎可以改成“该话题的实话已公开就不出示”。
+- `deck` 缺省 evade 仍用 `dodge[0]`、没写的话题回答也用 `dodge[0]`（第 50 点②），剧本只能靠把 dodge 写成万能中性句来配合。
+- sim.js 没有“聪明凶手”局，平衡目标第二条要各剧本自己写脚本测。
