@@ -403,7 +403,7 @@ body.aiming canvas#cv{cursor:none}body.touch #reticle b{left:-34px;top:-38px}
 .bmhead{display:flex;align-items:baseline;justify-content:space-between}.bmhead h3{margin:0}.bmhint{font-size:12px;color:var(--sub)}
 #bigmapC{width:100%;aspect-ratio:1;border-radius:8px;image-rendering:pixelated;background:#1a1d1a}
 .bmleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--sub)}.bmleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
-#objp{width:100%;font-size:12px;text-align:left;background:rgba(0,0,0,.25);border-radius:6px;padding:4px 7px}
+#objp{pointer-events:auto;cursor:pointer;width:100%;font-size:12px;text-align:left;background:rgba(0,0,0,.25);border-radius:6px;padding:4px 7px}
 #objp .ot{display:flex;gap:6px;align-items:baseline;color:#ffe2a0;font-size:13px}#objp .os{color:var(--sub);margin-top:1px}
 #objp .obar{height:4px;background:rgba(255,255,255,.12);border-radius:2px;margin-top:3px;overflow:hidden}#objp .obar i{display:block;height:100%;background:#ffcf6b;width:0}
 #objp.boss .obar{height:6px}#objp.boss .obar i{background:#ff5a4a}
@@ -441,7 +441,7 @@ body.aiming canvas#cv{cursor:none}body.touch #reticle b{left:-34px;top:-38px}
 body.touch .items{flex-wrap:wrap;gap:1px 9px;font-size:12px}
 body.touch .items>div{white-space:nowrap}
 body.touch #iMechW{flex-basis:100%;font-size:11px;opacity:.9}
-body.touch #objp .os{display:none}
+body.touch #objp .os{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
 body.touch #objp{padding:3px 6px}
 body.touch #phase{font-size:12px;line-height:1.3;text-align:center}
 body.touch #hTL .hcard{padding:5px 8px}

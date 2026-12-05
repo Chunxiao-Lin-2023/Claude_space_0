@@ -81,13 +81,13 @@ Object.assign(MODES.siege, {
     });
     // (round 28) turrets moved to turretTick (every mode); refilling is turretUse / turretDone
   },
-  night(n) { modeSay('第 ' + n + ' 夜：尸潮冲你们来了，撑到天亮（' + fmtT(BAL.nightMin(n)) + '）', '#ff9a6a', true); },
+  night(n) { const c = W.obj.occ ? W.obj.occ.filter(q => q.c && !q.out).length : 0; modeSay((n >= SIEGE.nights ? '最后一夜！' : '第 ' + n + '/' + SIEGE.nights + ' 夜：') + '尸潮冲你们来了，撑到天亮（' + fmtT(BAL.nightMin(n)) + '）', '#ff9a6a', true); if (c) say('天亮时没人待着的据点可能被丧尸占回（造满 ' + SIEGE.heldN + ' 件东西的据点很少被占）', '#ffb35a'); }, /* (round 89) */
   // the sun comes up on time: whatever is still far from you wanders off, the rest stay (and stop counting for the next dawn)
-  dawn() { for (const z of W.zs) { if (z.hp <= 0 || z.mz) continue; if (!nearPl(z.x, z.y, 14)) z.hp = 0; else z.mz = 1; } W.zs = W.zs.filter(z => z.hp > 0); if (W.night >= SIEGE.nights) { endGame('win', '撑过了 ' + SIEGE.nights + ' 夜，救援车队开进了城'); return true; } siegeReoccupy(); return false; },
+  dawn() { for (const z of W.zs) { if (z.hp <= 0 || z.mz) continue; if (!nearPl(z.x, z.y, 14)) z.hp = 0; else z.mz = 1; } W.zs = W.zs.filter(z => z.hp > 0); if (W.night >= SIEGE.nights) { endGame('win', '撑过了 ' + SIEGE.nights + ' 夜，救援车队开进了城'); return true; } say('第 ' + W.night + ' 夜撑过去了，还剩 ' + (SIEGE.nights - W.night) + ' 夜', '#8fe39a'); siegeReoccupy(); return false; },
   hud() {
     const O = W.obj, c = O.occ.filter(q => q.c).length;
-    if (W.phase === 'night') { const L = BAL.nightMin(W.night); return { t: '第 ' + W.night + ' 夜 · 天亮还有 ' + fmtT(L - W.nightT), s: '躲进清理过的楼，封门封窗、埋雷、架机枪塔，撑到天亮', p: W.nightT / L }; }
-    return { t: '尸占区 已清 ' + c + '/' + O.occ.length + ' · 蓝图 ' + BP_LIST.filter(k => O.bp.includes(k)).length + '/' + BP_LIST.length + '（商店 → 蓝图图鉴 看全部）' + ' · 第 ' + (W.night + 1) + '/' + SIEGE.nights + ' 夜', s: c < O.occ.length ? '红色是丧尸占着的楼：清掉里面的尸群，拿图纸箱，就地搭据点' : '全城都清过了：搜物资、加固据点', p: c / Math.max(1, O.occ.length) };
+    if (W.phase === 'night') { const L = BAL.nightMin(W.night); return { t: '第 ' + W.night + '/' + SIEGE.nights + ' 夜 · 天亮还有 ' + fmtT(L - W.nightT), s: W.night >= SIEGE.nights ? '最后一夜！撑到天亮就赢' : '躲进清理过的楼，封门封窗、埋雷、架机枪塔，撑到天亮', p: W.nightT / L }; }
+    return { t: '已清 ' + c + '/' + O.occ.length + ' 处 · 蓝图 ' + BP_LIST.filter(k => O.bp.includes(k)).length + '/' + BP_LIST.length + ' · 第 ' + (W.night + 1) + '/' + SIEGE.nights + ' 夜', s: c < O.occ.length ? '红色是丧尸占着的楼：清掉尸群拿图纸箱，就地搭据点（商店 → 蓝图图鉴 看全部）' : '全城都清过了：搜物资、加固据点', p: c / Math.max(1, O.occ.length) }; /* (round 89) a shorter top line */
   },
   marks() {
     const me = W.p[ME], O = W.obj; let near = -1, nd = 1e9;

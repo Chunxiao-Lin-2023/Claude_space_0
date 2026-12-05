@@ -592,16 +592,20 @@ function closeModeSel() { $('modesel').classList.add('hidden'); uiModeLbl(); if 
 function uiObjective() {
   const el = $('objp'), h = W && modeHud(); if (!h) { el.classList.add('hidden'); return; }
   el.classList.remove('hidden'); el.classList.toggle('boss', !!h.boss);
-  $('objI').textContent = MODES[W.mode].icon + ' ' + MODES[W.mode].name; $('objT').textContent = h.t; $('objS').textContent = h.s || ''; $('objB').style.width = Math.round(clamp(h.p || 0, 0, 1) * 100) + '%';
+  let s = h.s || ''; const me = W.p[ME]; /* (round 89) how far the closest marked objective is, unless the text already says */
+  if (me && !/米/.test(s) && !W.vs) { let best = 1e9; for (const m of modeMarks()) if (m.a) best = Math.min(best, Math.hypot(m.x - me.x, m.y - me.y)); if (best < 1e9 && best > 12) s += (s ? ' · ' : '') + '目标 ' + Math.round(best) + ' 米'; }
+  $('objI').textContent = MODES[W.mode].icon + ' ' + MODES[W.mode].name; $('objT').textContent = h.t; $('objS').textContent = s; $('objB').style.width = Math.round(clamp(h.p || 0, 0, 1) * 100) + '%';
+  if (!el.onclick) { el.onclick = e => { e.stopPropagation(); toggleBigMap(true); }; el.title = '点一下打开大地图'; } /* (round 89) tap the objective: the big map */
 }
 function openHelp() { $('help').classList.remove('hidden'); }
 function closeHelp() { $('help').classList.add('hidden'); }
 function showOver(e) {
   const el = $('over'); el.className = 'modal ' + e.v; el.classList.remove('hidden');
   $('oT').textContent = e.v === 'win' ? '获救！' : '失守';
-  $('oWhy').textContent = e.why + (e.v === 'win' ? '，你们撑过了 ' + e.n + ' 夜' : '，倒在第 ' + e.n + ' 夜');
+  $('oWhy').textContent = e.why + (e.v === 'win' ? (e.n ? '，你们撑过了 ' + e.n + ' 夜' : '') : e.n ? '，倒在第 ' + e.n + ' 夜' : '，倒在第 1 天'); /* (round 89) no "撑过了 0 夜" */
   const pk = (e.pk || []).map((k, i) => `<div>${W.p[i] ? W.p[i].name : ''} 击杀<b>${k}</b></div>`).join('');
-  $('oStats').innerHTML = `<div>撑过<b>${e.v === 'win' ? e.n : Math.max(0, e.n - 1)} 夜</b></div><div>总击杀<b>${e.kills}</b></div>` + pk + `<div>建造方块<b>${W.stats ? W.stats.built : '—'}</b></div><div>最佳纪录<b>${lsGet('best', 0)} 夜</b></div>`;
+  const md = MODES[e.mode] || null, bt = e.mode ? lsGet('bestT_' + e.mode, 0) : 0; /* (round 89) the mode, the time it took, what the objective came to, the fastest win */
+  $('oStats').innerHTML = (md ? `<div>模式<b>${md.icon} ${md.name}</b></div>` : '') + (e.mt != null ? `<div>用时<b>${fmtT(e.mt)}${e.pb ? ' · 新纪录！' : ''}</b></div>` : '') + (e.ms || []).map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('') + `<div>撑过<b>${e.v === 'win' ? e.n : Math.max(0, e.n - 1)} 夜</b></div><div>总击杀<b>${e.kills}</b></div>` + pk + `<div>建造方块<b>${W.stats ? W.stats.built : '—'}</b></div>` + (bt && !e.pb ? `<div>本模式最快<b>${fmtT(bt)}</b></div>` : '') + `<div>最佳纪录<b>${lsGet('best', 0)} 夜</b></div>`;
   if (e.vs) { /* (round 59) versus: who won, from this screen's side */ const won = e.vs === 'zk' ? (ME === e.kp ? e.v === 'lose' : e.v === 'win') : e.w === ME, O = W.obj || {}; el.className = 'modal ' + (won ? 'win' : 'lose'); $('oT').textContent = won ? '胜利！' : '落败'; $('oWhy').textContent = e.why;
     $('oStats').innerHTML = e.vs === 'duel' ? W.p.map(p => `<div>${p.name}<b>${(e.sc || O.sc || [])[p.i] || 0} 杀 · 伤害 ${(e.dm || O.dm || [])[p.i] || 0}</b></div>`).join('') : `<div>撑过<b>${e.v === 'win' ? e.n : Math.max(0, e.n - 1)} 夜</b></div><div>幸存者被击倒<b>${e.dn != null ? e.dn : O.downs || 0} 次</b></div><div>尸王倒下<b>${e.kk != null ? e.kk : O.kills || 0} 次</b></div><div>尸王召唤<b>${(e.st || O.st || {}).sum || 0} 只</b></div><div>爪击命中<b>${(e.st || O.st || {}).hits || 0} 次</b></div><div>总击杀<b>${e.kills}</b></div>`; }
   const solo = NETROLE === 'solo', host = NETROLE === 'host';

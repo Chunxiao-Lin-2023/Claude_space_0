@@ -75,7 +75,7 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   }
   check('boss: four kings down wins', await p.evaluate(() => W.over === 'win' && W.obj.dead.length === 4), await p.evaluate(() => JSON.stringify(W.obj.dead)));
   // classic still ends at night 15 only in classic
-  r = await start('classic'); check('classic: no objective panel', !r.hud);
+  r = await start('classic'); check('classic: (round 89) a night counter in the objective panel', r.hud && /15/.test(r.hud.t), JSON.stringify(r.hud));
   // screenshots: HUD with the objective panel and an edge arrow (escape on town)
   await start('escape'); await p.evaluate(() => { window.__dbg.skipDraw = false; }); await p.waitForTimeout(2500); await p.screenshot({ path: OUT + '/mode_escape.png' });
   await p.evaluate(() => toggleBigMap(true)); await p.waitForTimeout(600); await p.screenshot({ path: OUT + '/mode_escape_map.png' }); await p.evaluate(() => toggleBigMap(false));
