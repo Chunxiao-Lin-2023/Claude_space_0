@@ -8,6 +8,7 @@
 <style>
 :root{--bg:#120d1c;--bg2:#1c1529;--bg3:#271d38;--line:#3a2d50;--ink:#efe6f6;--dim:#a596b8;--gold:#f2c45a;--red:#e0503a;--lan:#ff8a3d;--acc:#b98cff;--ok:#6fdc8c;
 --sat:env(safe-area-inset-top,0px);--st:calc(var(--sat) * .74);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--fs:15px}
+:root.inframe{--sat:0px;--sab:0px;--sal:0px;--sar:0px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#07050c;color:var(--ink);font:var(--fs)/1.5 -apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.f1{--fs:16.5px}body.f2{--fs:18px}
@@ -1176,6 +1177,10 @@ const HUB = /\/yedang\/(index\.html)?$/.test(location.pathname);
 const inArtifact = () => !!window.__ARTIFACT__;
 /* ?embed=1: shown inside 百戏茶馆 (baixi) in an iframe — the "back to the hub" actions go back to the tea-house lobby */
 const EMBED = HUB && /[?&]embed=1\b/.test(location.search);
+/* inside an iframe (百戏茶馆, claude.ai) the host page already keeps clear of the notch / home bar; iOS still reports the
+   screen's safe-area insets to the frame, which doubled the gap above the top bar and below the tab bar */
+let INFRAME = false; try { INFRAME = window.self !== window.top; } catch (e) { INFRAME = true; }
+if (INFRAME || EMBED) document.documentElement.classList.add('inframe');
 function toHall() { try { save(); } catch (e) { } if (EMBED) { try { parent.postMessage({ yedang: 1, lobby: 1 }, '*'); } catch (e) { } } else location.href = '../'; }
 window.addEventListener('message', e => { if (e.data && e.data.yedang && e.data.save) try { save(); } catch (x) { } });
 const PREFIX = 'yedang.';

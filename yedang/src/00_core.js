@@ -27,6 +27,10 @@ const HUB = /\/yedang\/(index\.html)?$/.test(location.pathname);
 const inArtifact = () => !!window.__ARTIFACT__;
 /* ?embed=1: shown inside 百戏茶馆 (baixi) in an iframe — the "back to the hub" actions go back to the tea-house lobby */
 const EMBED = HUB && /[?&]embed=1\b/.test(location.search);
+/* inside an iframe (百戏茶馆, claude.ai) the host page already keeps clear of the notch / home bar; iOS still reports the
+   screen's safe-area insets to the frame, which doubled the gap above the top bar and below the tab bar */
+let INFRAME = false; try { INFRAME = window.self !== window.top; } catch (e) { INFRAME = true; }
+if (INFRAME || EMBED) document.documentElement.classList.add('inframe');
 function toHall() { try { save(); } catch (e) { } if (EMBED) { try { parent.postMessage({ yedang: 1, lobby: 1 }, '*'); } catch (e) { } } else location.href = '../'; }
 window.addEventListener('message', e => { if (e.data && e.data.yedang && e.data.save) try { save(); } catch (x) { } });
 const PREFIX = 'yedang.';

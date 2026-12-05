@@ -34592,14 +34592,14 @@ BX.register({
 
 })();}catch(e){console.error("game load failed: yacht",e);(BX.loadErrors=BX.loadErrors||[]).push("yacht: "+e.message);}
 /* ---- games/yedang ---- */
-BX._codeHash='efc1617388';try{(function(){
+BX._codeHash='f7fda39900';try{(function(){
 /* 魔城夜当 — the portrait idle castle + night-pawnshop game lives in its own folder (../yedang/: own build, art in
    ../yedang/art/, saves under the yedang. prefix). Like 房产大亨 and 猫猫咕咕的家 it is shown full-size inside the tea house
    in an iframe instead of having its own card in the game hub. ?embed=1 turns the game's "back to the hub" actions
    (start screen pill, ☰ menu) into a message that brings the player back to the 百戏茶馆 lobby. */
 BX.register({
   id: 'yedang', title: '魔城夜当', cat: 'solo', order: 0.5, sub: '竖屏放置养成 · 魔王城经营',
-  desc: '魔王闭关，你当留守的大总管：经营城下的夜当铺鉴宝砍价，收服魔物、招揽十八位伙伴，守城打退勇者，查清魔王到底去了哪里。离开游戏时城堡也在产出。',
+  desc: '把影子当给了夜当铺，你成了魔王城的掌柜：鉴宝砍价、收当赎当，收服魔物、结识五十位伙伴，在百夜之内赎回妖市的月亮。离开游戏时城堡也在产出。',
   alias: 'yedang 魔城 夜当 魔王 当铺 放置 养成 魔物 伙伴',
   kind: 'solo', hint: false, resume: false,
   howto: [
@@ -34610,7 +34610,7 @@ BX.register({
   ],
   rules: `<p>魔王留下一句“城交给你了”就进了寝殿闭关。你是她挑的大总管：魂火井烧着城就活着，城下的<b>夜当铺</b>什么都收——鉴定真假、砍价收货、转手赚魂火。</p>
 <p>出征时把野生魔物打残，用契约灯笼收进城里；勇者小队会定期来攻城，打赢了俘虏关进地牢，多去劝几次就会成为伙伴。有些伙伴会以客人的身份来当铺，来三次就留下。</p>
-<p>回合制 3 对 3：火克木、木克水、水克火，光暗互克；回魂药不占回合。主线六章到「第一部完」。不受茶馆「经典 / 辅助模式」开关影响。</p>`,
+<p>回合制，最多 5 位出战，另带 2 只后援魔物：火克木、木克水、水克火，光暗互克；回魂药不占回合。新存档走新主线《百夜赎月》（30 章），旧存档继续第一部。不受茶馆「经典 / 辅助模式」开关影响。</p>`,
   icon(g, w, h) {
     const D = BX.draw;
     const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#2a1840'); sky.addColorStop(0.65, '#4a2858'); sky.addColorStop(1, '#1a1024');
