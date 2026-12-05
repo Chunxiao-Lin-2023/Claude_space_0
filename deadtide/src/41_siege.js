@@ -10,7 +10,7 @@ const SIEGE = {
   tRange: 9, tRate: 0.32, tDmg: 18, tAmmo: 240, tRefill: { parts: 3 },  // turret
   loot: 2, mineR: 2.4, mineDmg: 200, spawnR: 24, vSpd: VEH.map(v => v ? v.spd : 1),    // search yield multiplier, mines, horde ring radius, vehicle speed (motorbike 2.3 -> 1.9 in round 20)
   occFrac: 0.55, occFar: 0.22, clearRw: { parts: 6, steel: 4 },
-  reocc: 0.6, reoccHeld: 0.2, heldN: 6, reoccFrac: 0.6, reoccWear: [0.45, 0.75],   // (round 32) at dawn a cleared building is taken back 60% of the time (20% if you built 6+ things in it, never while you're inside), 60% as many sleepers, your things in it left at 45–75% hp
+  reocc: 0.5, reoccHeld: 0.2, /* (round 89) 0.6 → 0.5 */ heldN: 6, reoccFrac: 0.6, reoccWear: [0.45, 0.75],   // (round 32) at dawn a cleared building is taken back 60% of the time (20% if you built 6+ things in it, never while you're inside), 60% as many sleepers, your things in it left at 45–75% hp
   bpOdds: { milcrate: 0.5, toolbox: 0.3, backpack: 0.18, cabinet: 0.14, crate: 0.14, car: 0.1, ammobox: 0.08 },
 };
 MODE_IDS.unshift('siege');
@@ -77,7 +77,7 @@ Object.assign(MODES.siege, {
     const alive = O.occ.map(() => 0); for (const z of W.zs) if (z.hp > 0 && z.occ != null && alive[z.occ] != null) alive[z.occ]++;
     O.occ.forEach((q, k) => {
       if (q.left !== alive[k]) { q.left = alive[k]; objChanged(); }
-      if (!q.c && alive[k] === 0) { q.c = 1; for (const r in SIEGE.clearRw) W.res[r] += SIEGE.clearRw[r]; objChanged(); modeSay((q.out ? '野外尸群清掉了' : '清理完：' + q.name + '，现在是你们的据点了') + '（+' + SIEGE.clearRw.parts + ' 零件 +' + SIEGE.clearRw.steel + ' 钢材）', '#8fe39a', true); }
+      if (!q.c && alive[k] === 0) { q.c = 1; for (const r in SIEGE.clearRw) W.res[r] += SIEGE.clearRw[r]; if (q.n >= 12) for (const pl of activeP()) pl.meds++; /* (round 89) a big building also gives everyone a med */ objChanged(); modeSay((q.out ? '野外尸群清掉了' : '清理完：' + q.name + '，现在是你们的据点了') + '（+' + SIEGE.clearRw.parts + ' 零件 +' + SIEGE.clearRw.steel + ' 钢材）', '#8fe39a', true); }
     });
     // (round 28) turrets moved to turretTick (every mode); refilling is turretUse / turretDone
   },
