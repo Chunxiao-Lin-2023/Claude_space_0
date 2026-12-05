@@ -191,6 +191,8 @@ class App:
         self.linkhub = LinkHub(self)
         from .work_mode import WorkMode
         self.work = WorkMode(self)
+        from .desk_duty import DutyDesk
+        self.desk = DutyDesk(self)                  # 键盘值班 (new model)
         self.make_tray()
         if self.cfg["house"].get("on"):
             self.open_house()
@@ -521,6 +523,12 @@ class App:
             self.work.tick(dt)
         except Exception as ex:
             print("work mode error:", repr(ex), file=sys.stderr)
+        desk = getattr(self, "desk", None)
+        if desk is not None:
+            try:
+                desk.tick(dt)
+            except Exception as ex:
+                print("desk duty error:", repr(ex), file=sys.stderr)
         for t in [self.yarn, self.box, self.laser, self.wand] + self.critters:
             if t is not None and t.alive:
                 try:
@@ -2457,6 +2465,19 @@ class App:
         m.setFont(f)
         return m
 
+    def toggle_desk(self):
+        self.set_cfg("desk.on", not self.cfg["desk"].get("on", True))
+
+    def set_model(self, model):
+        """猫咪模型: "new" (real_poses / art_real) or "classic" (art.py)."""
+        self.set_cfg("look.model", model)
+        for c in self.cats:
+            c.cache.clear()
+            c.nst = c.nst_pure = c.nblend_from = None
+            c.n_head = None
+            c.hit_img = None
+            c.update()
+
     def add(self, m, label, fn, checked=None, enabled=True):
         a = QAction(label, m)
         if checked is not None:
@@ -2651,6 +2672,11 @@ class App:
         m.addSeparator()
         self.add(m, "都过来！", self.call_here)
         self.add(m, "💼 工作模式", self.toggle_work, self.cfg["work"].get("on"))
+        desk = getattr(self, "desk", None)
+        if desk is not None and self.cfg["look"].get("model", "new") == "new":
+            self.add(m, "⌨️ 键盘值班", self.toggle_desk, self.cfg["desk"].get("on"))
+            if desk.active():
+                self.add(m, "换另一只来值班", desk.swap_now)
         m.addSeparator()
         self.todo_menu(m)
         self.focus_menu(m)
@@ -2696,6 +2722,11 @@ class App:
         self.play_menu(m)
         self.add(m, "都过来！", self.call_here)
         self.add(m, "💼 工作模式", self.toggle_work, self.cfg["work"].get("on"))
+        desk = getattr(self, "desk", None)
+        if desk is not None and self.cfg["look"].get("model", "new") == "new":
+            self.add(m, "⌨️ 键盘值班", self.toggle_desk, self.cfg["desk"].get("on"))
+            if desk.active():
+                self.add(m, "换另一只来值班", desk.swap_now)
         m.addSeparator()
         self.todo_menu(m)
         self.focus_menu(m)

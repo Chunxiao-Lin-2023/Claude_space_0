@@ -160,6 +160,8 @@ def points_col(C):
 
 # ---------------------------------------------------------------------------------------------- the head
 HEAD_W, HEAD_H = 40.0, 33.0        # half width / half height of the bean
+HEAD_LOG = []                      # (painter transform at the head centre, head half-width) of each head drawn:
+                                   # the app places hats and speech bubbles with it
 
 
 def head_shape(turn=0.0):
@@ -204,6 +206,7 @@ def draw_head(p, C, kind, cx, cy, s=1.0, turn=0.0, tilt=0.0, pose=None, outline_
     p.translate(cx, cy)
     p.rotate(tilt)
     p.scale(s, s)
+    HEAD_LOG.append((p.transform(), HEAD_W * (1.0 - 0.06 * abs(t))))
     base = C["base"]
     # ears: one solid colour, a soft darker tip; behind the head
     for side, e in ear_shapes(t, pose.get("ears", 0.0)):
@@ -675,6 +678,7 @@ def side_head(p, C, kind, hx, hy, q, s=1.0):
     p.translate(hx, hy)
     p.rotate(q.get("tilt", 0.0))
     p.scale(s, s)
+    HEAD_LOG.append((p.transform(), R))
     # ears: the far one (front) and the near one (back), both behind the head
     for k, (x0, x1, tipx) in enumerate(((-2, 24, 18), (-26, 2, -14))):
         e = QPainterPath()

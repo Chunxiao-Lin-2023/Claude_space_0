@@ -9,7 +9,7 @@ from PySide6.QtCore import Qt, QPointF, QRectF
 from PySide6.QtGui import QColor, QCursor, QFontMetricsF, QPainter, QPainterPath, QPen, QPixmap, QRadialGradient
 from PySide6.QtWidgets import QWidget
 
-from . import art
+from . import art, art_real as AR, real_poses as RP
 from .art import CAT_W, CAT_H, GROUND, TOP, PI, POSES, BLEND_DUR, SIT_POSES, CALM_POSES, RUN_POSES
 from .art import STRIDE_RUN, STRIDE_WALK, clamp, draw_cat, draw_head, draw_particle, LayerCache, blend
 from .config import ACC_LABEL, CHATS, LINES
@@ -47,6 +47,8 @@ def weighted(opts):
             return name
     return opts[-1][0]
 
+
+NEW_SC = 0.45          # the new model's units -> cat units (about the old cat's size)
 
 HIDE_WEIGHT = {"off": 0, "rare": 0.5, "sometimes": 1.2, "often": 3.0}   # 躲猫猫 by themselves (of ~100)
 HUNGER_RATE = 100.0 / (6 * 3600)   # empty in 6 h: hungry enough to beg (75) after about 4.5 h
@@ -107,6 +109,16 @@ class Cat(QWidget):
         self.bubble_rect = None              # where the last speech bubble was drawn (window coordinates)
         self.hide_info = None                # 躲猫猫: {"game", "t0"} while going to hide / hidden
         self.hit_img, self.hit_t = None, 0.0
+        # the new model (real_poses): its own gait, current steps, blending, where its head was drawn
+        self.ngait, self.pose_t = 0.0, 0.0
+        self.nst = self.nst_pure = self.nblend_from = None
+        self.nblend_t = 1.0
+        self.n_head = None
+        # at the keyboard (desk_duty.py): the current keystroke, the mouse reach, key labels floating up
+        self.kb_tap = None
+        self.kb_reach = None
+        self.kb_mx, self.kb_click = 0.0, 9.0
+        self.key_floats = []
         self.resize_to_scale()
         self.area = app.area_for_point(self.fx, self.fy - 10)
 
@@ -120,7 +132,8 @@ class Cat(QWidget):
         return self.app.sc
 
     def resize_to_scale(self):
-        self.setFixedSize(max(int(CAT_W * self.sc), 230), TOP + int(CAT_H * self.sc))
+        # (+14: room below the ground line for the duty keyboard, which stands in front of the cat)
+        self.setFixedSize(max(int(CAT_W * self.sc), 230), TOP + int((CAT_H + 14) * self.sc))
 
     @property
     def ox(self):
@@ -156,8 +169,14 @@ class Cat(QWidget):
         if abs(x - self.fx) > 6 * self.sc:
             self.facing = 1 if x > self.fx else -1
 
+    @property
+    def newmodel(self):
+        return self.app.cfg["look"].get("model", "new") == "new"
+
     def head_widget_pos(self):
         q, sc = self.q, self.sc
+        if self.newmodel and self.n_head is not None:
+            return QPointF(self.n_head.x(), self.n_head.y() - 16 * sc)
         hx = 75 + (q["hx"] - 75) * self.face_draw
         return QPointF(self.ox + hx * sc, TOP + (q["hy"] - 16) * sc)
 
@@ -362,6 +381,9 @@ class Cat(QWidget):
         night = app.night_now()
         quiet = app.quiet
         working = app.working
+        desk = getattr(app, "desk", None)
+        if desk is not None and desk.wants(self):                         # 键盘值班: back to the keyboard
+            return self.set_state("duty_go", 40)
         if s["energy"] < 22 and random.random() < 0.7:
             return self.go_sleep()
         if working and self.platform is not None:
@@ -970,6 +992,9 @@ class Cat(QWidget):
         self.drag_vx = 0.0
         self.airborne = True
         self.set_state("fall", 1e9)
+        desk = getattr(self.app, "desk", None)
+        if desk is not None and desk.active() and desk.duty_cat() is self:
+            desk.move_to(self, self.fx)                  # put the cat on duty somewhere else: the desk moves too
         # dropped onto a window top? perch there
         if self.app.cfg["toys"]["windows"]:
             paw_y = self.fy - self.alt
@@ -1114,6 +1139,68 @@ class Cat(QWidget):
         else:
             self.timeout()
         return "walk"
+
+    # 键盘值班 (desk_duty.py)
+    def st_duty_go(self, dt):
+        desk = self.app.desk
+        if not desk.active():
+            self.idle(1, 3)
+            return "sit"
+        x, y = desk.station(self)
+        rem = self.step_toward(x, y, self.walk_v * (1.6 if abs(x - self.fx) > 400 * self.sc else 1.0), dt)
+        if rem < 2:
+            self.set_state("duty", 1e9)
+            return "kb_rest"
+        if self.timer <= 0:                                # still not there: keep going
+            self.timer = 40
+        return "walk"
+
+    def st_duty(self, dt):
+        desk = self.app.desk
+        if not desk.active() or desk.duty_cat() is not self:
+            self.idle(1, 3)
+            return "sit"
+        x, y = desk.station(self)
+        if abs(x - self.fx) > 6 * self.sc or abs(y - self.fy) > 6 * self.sc:
+            self.set_state("duty_go", 40)
+            return "walk"
+        return desk.pose_for(self)
+
+    def st_duty_relieve(self, dt):
+        """Coming to take over: walk up beside the desk, then press foreheads with the cat on duty."""
+        desk = self.app.desk
+        o = desk.duty_cat()
+        if not desk.active() or o is self or o.state != "duty":
+            self.idle(1, 3)
+            return "sit"
+        x, y = desk.station(self)
+        side = 1 if self.fx >= x else -1
+        rem = self.step_toward(x + side * 52 * self.sc, y, self.walk_v * 1.3, dt)
+        if rem < 2:
+            self.face_to(x)
+            o.interrupt()
+            o.facing = side
+            o.set_state("duty_push", 2.6, o=self)
+            self.set_state("duty_push", 2.6, o=o, takeover=True)
+            self.say(random.choice(["换班啦～", "到我啦！", "你去歇会儿～", "交给我吧！"]))
+            return "headpush"
+        if self.timer <= 0:
+            self.idle(1, 3)
+        return "walk"
+
+    def st_duty_push(self, dt):
+        o = self.data.get("o")
+        if o is not None:
+            self.face_to(o.fx)
+        if self.timer <= 0:
+            if self.data.get("takeover"):
+                self.app.desk.set_duty(self)
+                self.set_state("duty_go", 40)
+                return "walk"
+            self.say(random.choice(["下班咯～", "辛苦啦～", "去溜达溜达～"]), delay=0.4)
+            self.set_state("walk", 12, to=self.random_spot(200, 500))
+            return "walk"
+        return "headpush"
 
     def st_run(self, dt):
         rem = self.step_toward(*self.data["to"], self.run_v, dt)
@@ -1959,6 +2046,8 @@ class Cat(QWidget):
             self.blend_from = self.q
             self.blend_t = 0.0
             self.pose_name = name
+            self.pose_t = 0.0
+            self.nblend_from, self.nblend_t = self.nst_pure, 0.0
 
     def update_anim(self, dt):
         self.anim_t += dt
@@ -1966,12 +2055,13 @@ class Cat(QWidget):
         sc = self.sc
         stride = STRIDE_RUN if self.pose_name in RUN_POSES else STRIDE_WALK
         self.gait = (self.gait + self.moved / (stride * sc)) % 1000.0
+        moved = self.moved
         vx_world = (self.fx - self.prev_fx) / dt if dt > 0 else 0.0
         self.prev_fx = self.fx
         self.moved = 0.0
         self.update_turn(dt, self.anim_t)
 
-        q = POSES[self.pose_name](self.anim_t, self)
+        q = POSES[RP.NEW_ONLY_FALLBACK.get(self.pose_name, self.pose_name)](self.anim_t, self)
         q["acc_h"], q["acc_b"] = self.acc_h, self.acc_b
         fb, fh = self.app.body_shape(self.kind)
         if fb != 1.0:
@@ -2020,6 +2110,8 @@ class Cat(QWidget):
             tt = self.blend_t * self.blend_t * (3 - 2 * self.blend_t)
             q = blend(self.blend_from, q, tt)
         self.q = q
+        if self.newmodel:
+            self.update_new(dt, moved, now)
         for pt in self.particles:
             pt["life"] += dt
             pt["x"] += pt["vx"] * dt
@@ -2027,6 +2119,96 @@ class Cat(QWidget):
             if pt["kind"] in ("heart", "note"):
                 pt["x"] += math.sin(pt["life"] * 6) * 0.4
         self.particles = [pt for pt in self.particles if pt["life"] < pt["max"]]
+
+    def update_new(self, dt, moved, now):
+        """The new model's frame: its action for the current pose (gait by distance, as the old model), the live
+        touches (blink, looking at the pointer, ear twitch, talking, the tail's lag spring) and the blend from
+        the previous action."""
+        sc = self.sc
+        self.pose_t += dt
+        name = RP.OLD_TO_NEW.get(self.pose_name, "sit")
+        dist = RP.POSE_DIST.get(name, RP.WALK_DIST)
+        self.ngait = (self.ngait + moved / (dist * NEW_SC * sc)) % 1000.0
+        for f in self.key_floats:
+            f["age"] += dt
+        self.key_floats = [f for f in self.key_floats if f["age"] < 0.9]
+        try:
+            st = RP.steps(name, self.anim_t, self)
+        except Exception as ex:                       # never let a drawing problem stop the cat
+            print("new model error:", name, repr(ex))
+            st = RP.steps("sit", self.anim_t, None)
+        live = {"tail": (self.tail_o[0], self.tail_o[1])}
+        if now < self.blink_until:
+            live["blink"] = True
+        hp = self.head_widget_pos()
+        cur = QCursor.pos()
+        dx = cur.x() - (self.x() + hp.x())
+        dy = cur.y() - (self.y() + hp.y() + 16 * sc)
+        n = math.hypot(dx, dy) or 1.0
+        k = min(1.0, n / 150)
+        if name not in ("type", "mouse", "kb_rest"):          # at the keyboard it watches the screen
+            live["look"] = (dx / n * k * self.vis, dy / n * k)
+        if self.ear_t < 0.3:
+            live["ear"] = math.sin(PI * min(1.0, self.ear_t / 0.3))
+        b = self.bubble
+        if b and now - b["t0"] < 1.0 and int((now - b["t0"]) * 8) % 2 == 0:
+            live["talk"] = True
+        st = RP.live_overlay(st, live)
+        self.nst_pure = st
+        if self.nblend_t < 1.0 and self.nblend_from:
+            self.nblend_t = min(1.0, self.nblend_t + dt / RP.BLEND_DUR.get(name, 0.22))
+            st = RP.blend_steps(self.nblend_from, st, ease(self.nblend_t))
+        self.nst = st
+
+    def draw_new(self, p):
+        """Draw the new model: origin on the ground under the cat, model units scaled to the cat's size; turning
+        around narrows and cross-fades the drawing (render(facing)); hats go on the head where it was drawn."""
+        sc = self.sc
+        st = self.nst or RP.steps("sit", self.anim_t, None)
+        fb, fh = self.app.body_shape(self.kind)
+        k = sc * NEW_SC
+        p.save()
+        p.translate(self.ox + 75 * sc, TOP + GROUND * sc)
+        p.scale(k * (0.86 + 0.14 * fb), k * (0.96 + 0.04 * fh))
+        facing = self.face_draw if self.turn is not None else float(self.vis)
+        AR.HEAD_LOG.clear()
+        try:
+            RP.render(p, art.COLORS[self.kind], self.kind, RP.OLD_TO_NEW.get(self.pose_name, "sit"),
+                      self.anim_t, None, self, st=st, facing=facing)
+        except Exception as ex:
+            print("new model draw error:", repr(ex))
+        heads = list(AR.HEAD_LOG)
+        p.restore()
+        if heads:
+            tr, r = heads[0]
+            self.n_head = tr.map(QPointF(0, 0))
+            if self.acc_h:
+                p.save()
+                p.setTransform(tr)
+                p.scale(r / 17.0, r / 17.0)
+                try:
+                    art.draw_head_acc(p, self.acc_h, 0.0, 2.0)
+                except Exception:
+                    pass
+                p.restore()
+        for f in self.key_floats:                     # key labels floating up off the keyboard
+            a = 1.0 - f["age"] / 0.9
+            x = self.ox + 75 * sc + f["x"] * k * self.vis
+            y = TOP + GROUND * sc - 30 * k - f["age"] * 40 * sc
+            p.save()
+            p.setOpacity(max(0.0, a))
+            fnt = self.app.bubble_font
+            p.setFont(fnt)
+            fm = QFontMetricsF(fnt)
+            w = max(18.0, fm.horizontalAdvance(f["text"]) + 10)
+            h = fm.height() + 4
+            rect = QRectF(x - w / 2, y - h, w, h)
+            p.setPen(QPen(QColor("#9a8f84"), 1.0))
+            p.setBrush(QColor("#fffaf2"))
+            p.drawRoundedRect(rect, 5, 5)
+            p.setPen(QColor("#5a4636"))
+            p.drawText(rect, Qt.AlignCenter, f["text"])
+            p.restore()
 
     def update_turn(self, dt, now):
         """Turning around: the head leads, the body follows, both ease in and out.
@@ -2114,7 +2296,9 @@ class Cat(QWidget):
             p.drawEllipse(QPointF(sx, sy), w, w)
             p.restore()
         F = sc * self.devicePixelRatioF() * self.app.power["ss"]
-        if self.turn is None:
+        if self.newmodel:
+            self.draw_new(p)
+        elif self.turn is None:
             p.save()
             p.translate(self.ox, TOP)
             p.scale(sc, sc)

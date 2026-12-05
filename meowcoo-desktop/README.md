@@ -59,6 +59,13 @@ Everything is reachable from **right-click on a cat**, the **tray / menu-bar ico
 | Pomodoro, reminders, calendar | Focus timer with quiet cats; reminders (`15:00 开会`, `+10 喝水`, daily / weekdays); .ics file or subscription link | 专注 / 提醒与日历 |
 | Power modes | 极省电 8 fps … 极致 60 fps, auto power-saving on battery | 性能与功耗 |
 
+### New in 1.1.0 (new cat model, keyboard duty)
+
+- A second, cartoon cat model (`desktopcats/art_real.py` drawing, `desktopcats/real_poses.py` motion library), switchable in 设置 → 外观 → 猫咪模型 (`look.model`: `new` default / `classic`). Every old pose maps to a new action (`real_poses.OLD_TO_NEW`); the motion follows the old model's rules: gait advanced by distance moved (`POSE_DIST`, planted paws), the jump driven by the real flight, per-action blends (`BLEND_DUR`, `blend_steps`), turning by narrowing + cross-fade (`render(facing=…)`), live touches (`live_overlay`). Head accessories go on the new head (`art_real.HEAD_LOG`); body accessories show only on the classic model. The house still uses the classic model.
+- 键盘值班 (`desktopcats/desk_duty.py`, `cfg["desk"]`): with the new model one cat sits at a small keyboard on the floor of the primary screen and types along, reaches for its mouse, dozes when idle; the other is free; shift change every `swap` minutes (forehead push). Dropping the cat on duty moves the desk.
+- Input activity (`desktopcats/input_sync.py`) is polled only while a cat sits at the keyboard, never stored: Windows `GetAsyncKeyState`, macOS `CGEventSourceSecondsSinceLastEventType` (+ `CGEventSourceKeyState` for the optional key labels). No hooks.
+- Review tool for the model: `QT_QPA_PLATFORM=offscreen python3 tools/model_review.py OUTDIR [actions] [--big] [--extras] [--gif]`.
+
 ### New in 1.0.0 (renamed)
 
 - The English name is now **MeowCoo** (the Chinese name stays 猫猫咕咕) and versions start again at 1.0.0; the program is PawPals 7.8.2 under the new name. Program / installer / app: `MeowCoo.exe`, `MeowCoo-Setup-<v>.exe`, `MeowCoo.app`; releases are tagged `meowcoo-v<version>`; the source lives in `meowcoo-desktop/`.

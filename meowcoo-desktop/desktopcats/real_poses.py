@@ -27,7 +27,11 @@ POSE_DIST = {"walk": WALK_DIST, "run": RUN_DIST, "annoyed": ANNOY_DIST, "crouch"
 
 def phase_of(c, t, rate):
     """Gait phase: the cat's distance-driven gait in the app, time * rate in the review sheets."""
-    g = getattr(c, "gait", None) if c is not None else None
+    g = None
+    if c is not None:
+        g = getattr(c, "ngait", None)              # the app's new-model gait (its own stride)
+        if g is None:
+            g = getattr(c, "gait", None)
     return g if g is not None else t * rate
 
 
@@ -221,45 +225,96 @@ def a_lick(t, c=None):
                        "tail_up": 0.6, "tail": sway(t, 1.4, 0.5)})]
 
 
-def a_type(t, c=None, keys=((-34, -6), (30, -7), (-16, -4), (40, -8), (-40, -6), (22, -5)), rate=6.0):
-    """Typing along with the keyboard: both front paws rest on its top edge (as the reference); one paw at a time
-    lifts and curls up, then stretches out to slap a key, the body squashing on each slap; left and right in
-    turn. The keys pressed come from the app (c.keys) when it has them."""
-    n = len(keys)
-    k = int(t * rate) % n
-    u = (t * rate) % 1.0
-    side = -1 if k % 2 == 0 else 1
-    kx, ky = keys[k]
+KEY_SPOTS = ((-34, -6), (30, -7), (-16, -4), (40, -8), (-40, -6), (22, -5), (-8, -3), (12, -6))
+TAP = 0.30                                      # one keystroke, seconds
+
+
+def _tap(u, side, kx, ky):
+    """One keystroke at progress u (0..1): curl up just above the keys, slap the key, back to the edge."""
     rest = (side * 15.0, -17.0)
     curl = (side * 14, -32)                     # just above the keys (not up at the chest)
-    if u < 0.4:
-        e = ease(u / 0.4)
-        tgt, sq = (rest[0] + (curl[0] - rest[0]) * e, rest[1] + (curl[1] - rest[1]) * e), -0.15 * e
-    elif u < 0.55:
-        e = ease((u - 0.4) / 0.15)
-        tgt, sq = (curl[0] + (kx - curl[0]) * e, curl[1] + (ky - curl[1]) * e), -0.15 + 0.5 * e
-    elif u < 0.8:
-        tgt, sq = (kx, ky), 0.35 * (1.0 - ease((u - 0.55) / 0.25))
+    if u < 0.35:
+        e = ease(u / 0.35)
+        return (rest[0] + (curl[0] - rest[0]) * e, rest[1] + (curl[1] - rest[1]) * e), -0.15 * e
+    if u < 0.55:
+        e = ease((u - 0.35) / 0.2)
+        return (curl[0] + (kx - curl[0]) * e, curl[1] + (ky - curl[1]) * e), -0.15 + 0.5 * e
+    if u < 0.8:
+        return (kx, ky), 0.35 * (1.0 - ease((u - 0.55) / 0.25))
+    e = ease((u - 0.8) / 0.2)
+    return (kx + (rest[0] - kx) * e, ky + (rest[1] - ky) * e), 0.0
+
+
+def a_type(t, c=None, rate=6.0):
+    """Typing along with the keyboard: both front paws rest on its top edge (as the reference); one paw at a time
+    lifts just above the keys and slaps one, the body giving a little on each slap; left and right in turn.
+    In the app every real keystroke is one slap (c.kb_tap = (n, age, x)); the review sheets type at `rate`."""
+    tap = getattr(c, "kb_tap", None) if c is not None else None
+    if tap is not None:
+        n, age, kx = tap
+        u = age / TAP
+        side = -1 if kx < 0 else 1
+        ky = KEY_SPOTS[n % len(KEY_SPOTS)][1]
     else:
-        e = ease((u - 0.8) / 0.2)
-        tgt, sq = (kx + (rest[0] - kx) * e, ky + (rest[1] - ky) * e), 0.0
+        n = int(t * rate)
+        u = (t * rate) % 1.0
+        kx, ky = KEY_SPOTS[n % len(KEY_SPOTS)]
+        side = -1 if kx < 0 else 1
+    if u >= 1.0:
+        return a_kb_rest(t, c, typing=True)
+    tgt, sq = _tap(u, side, kx, ky)
     on = u < 0.8
     return [("front", {"kb": True, "paw_l": tgt if side < 0 else None, "paw_r": tgt if side > 0 else None,
                        "squash": sq, "lean": side * 4 * (1 if on else 0), "look": (side * 0.5, 1.0),
                        "tilt": side * 4 * (1 if on else 0), "tail": sway(t, 3.0, 0.4), "breathe": sway(t, 3.0),
-                       "_props": "keyboard"})]
+                       "_props": ("desk", MOUSE_X, kx if 0.5 < u < 0.85 else None)})]
+
+
+MOUSE_X = -100.0                                # where the mouse lies beside the keyboard (model units)
+
+
+def a_kb_rest(t, c=None, typing=False):
+    """On duty, nothing to do: both paws on the keyboard's edge, watching the screen, breathing, the tail
+    swaying; now and then a slow blink."""
+    return [("front", {"kb": True, "look": (0.1, 0.9 if typing else 0.6), "tail": sway(t, 4.0, 0.5),
+                       "breathe": sway(t, 3.4), "eyes": blink(t, 4.6), "tilt": sway(t, 9.0, 2.5),
+                       "_props": ("desk", MOUSE_X, None)})]
+
+
+def a_kb_doze(t, c=None):
+    """On duty but nobody's been typing for a while: loafed behind the keyboard, dozing."""
+    q = a_loaf(t, c)[0][1]
+    q = dict(q, eyes=0.0 if (t % 9.0) < 7.5 else 0.45, _props=("desk", MOUSE_X, None))
+    return [("loaf", q)]
 
 
 def a_mouse(t, c=None, T=3.0):
-    """Minding the mouse: the right paw stays on the keyboard, the left stretches out to the mouse and pushes it
-    about, the body leaning after it, eyes on the screen."""
-    u = (t % T) / T
-    e = ease(u / 0.25) if u < 0.25 else (1.0 if u < 0.75 else 1.0 - ease((u - 0.75) / 0.25))
-    wig = math.sin(2 * PI * t * 1.4) * 8 * (1 if 0.3 < u < 0.7 else 0)
-    mx = -96 + wig
-    tgt = (-15 + (mx + 15) * e, -17 + 9 * e)
+    """Minding the mouse: the right paw stays on the keyboard, the left reaches out to the mouse and pushes it
+    about, the body leaning after it, eyes on the screen. In the app the reach and the mouse follow the real
+    pointer (c.kb_reach 0..1, c.kb_mx offset, c.kb_click age)."""
+    if c is not None and getattr(c, "kb_reach", None) is not None:
+        e = ease(c.kb_reach)
+        mx = MOUSE_X + getattr(c, "kb_mx", 0.0) * e
+        click = getattr(c, "kb_click", 9.0)
+    else:
+        u = (t % T) / T
+        e = ease(u / 0.25) if u < 0.25 else (1.0 if u < 0.75 else 1.0 - ease((u - 0.75) / 0.25))
+        mx = MOUSE_X + math.sin(2 * PI * t * 1.4) * 8 * (1 if 0.3 < u < 0.7 else 0)
+        click = (t % 1.1) if 0.3 < u < 0.7 else 9.0
+    press = 1.0 - min(1.0, click / 0.18) if click < 0.18 else 0.0
+    tgt = (-15 + (mx + 15) * e, -17 + 9 * e + 3 * press)
     return [("front", {"kb": True, "paw_l": tgt, "lean": -18 * e, "turn": -0.4 * e, "look": (-1.0 * e, 0.7 * e),
-                       "tilt": -10 * e, "tail": sway(t, 3.0, 0.5), "_props": ("mouse", mx)})]
+                       "tilt": -10 * e, "squash": 0.2 * press, "tail": sway(t, 3.0, 0.5),
+                       "_props": ("desk", mx, None)})]
+
+
+def a_headpush(t, c=None):
+    """The shift change, one cat's half (each cat is its own window in the app): arched, head down, forehead
+    pressed to the other cat's, shoving back and forth."""
+    q = a_standoff(t, c)[0][1]
+    q = {k: v for k, v in q.items() if k not in ("bodyx", "_scale", "_other")}
+    q["sh_dx"] = q.get("sh_dx", 0.0) * 1.0
+    return [("side", q)]
 
 
 # ------------------------------------------------------------------------------------------------ side family
@@ -430,8 +485,11 @@ def a_cradle(t, c=None):
     """Held in arms (the old cradle: the loaf, held): curled up, paws tucked, head up looking around; eyes
     squeezed happy when content (mood > 55)."""
     content = True
-    if c is not None and getattr(c, "src", None) is not None:
-        content = c.src.stats.get("mood", 60) > 55
+    stats = getattr(c, "stats", None) if c is not None else None
+    if stats is None and c is not None and getattr(c, "src", None) is not None:
+        stats = c.src.stats
+    if stats:
+        content = stats.get("mood", 60) > 55
     happy = content and math.sin(t * 0.4) > 0.2
     return [("loaf", {"breathe": sway(t, 3.0), "eyes": 1.0, "mood": "happy" if happy else "",
                       "tilt": -6 + 5 * math.sin(t * 0.7), "turn": 0.2 + 0.25 * math.sin(t * 0.5),
@@ -456,6 +514,8 @@ ACTIONS = {
     # lying / held
     "loaf": (6.0, a_loaf), "sleep": (7.6, a_sleep), "belly": (4.8, a_belly), "kick": (0.7, a_kick),
     "dangle": (3.2, a_dangle), "cradle": (6.0, a_cradle), "wriggle": (1.2, a_wriggle),
+    # the keyboard station
+    "kb_rest": (6.0, a_kb_rest), "kb_doze": (9.0, a_kb_doze), "headpush": (1.8, a_headpush),
 }
 
 # the old model's pose names -> the new model's actions (the house / desktop state machine keeps its names)
@@ -464,7 +524,10 @@ OLD_TO_NEW = {"stand": "stand", "walk": "walk", "run": "run", "jump": "jump", "s
               "swat": "swat", "happy": "happy", "nuzzle": "nuzzle", "groom_other": "groom_other", "beg": "beg",
               "yawn": "yawn", "sleep": "sleep", "eat": "eat", "crouch": "crouch", "land": "land",
               "dangle": "dangle", "annoyed": "annoyed", "pant": "pant", "cradle": "cradle", "wriggle": "wriggle",
-              "kick": "kick", "grumpy": "grumpy", "lick": "lick"}
+              "kick": "kick", "grumpy": "grumpy", "lick": "lick",
+              "type": "type", "mouse": "mouse", "kb_rest": "kb_rest", "kb_doze": "kb_doze", "headpush": "headpush"}
+# poses only the new model has -> what the old model draws meanwhile (its pose data stays valid)
+NEW_ONLY_FALLBACK = {"type": "sit", "mouse": "sit", "kb_rest": "sit", "kb_doze": "loaf", "headpush": "stand"}
 
 
 def draw_bowl(p, x):
@@ -640,6 +703,18 @@ def _faded(p, alpha, fn, box=(-200.0, -300.0, 400.0, 340.0)):
     p.restore()
 
 
+KB_X = 12.0                                     # the keyboard's centre at the station
+
+
+def _desk(p, mx, key_x):
+    keys = ()
+    if key_x is not None:                        # the key under the slapping paw goes down
+        kw = (150 - 12) / 14.5
+        keys = ((1, max(0, min(13, int((key_x - KB_X + 69) / kw)))),)
+    R.draw_keyboard(p, KB_X, -14, 150, keys)
+    R.draw_mouse(p, mx, -14, 0.9)
+
+
 def _draw_step(p, CC, kk, view, q, props, sc, lift):
     p.save()
     shift = q.pop("_shift", None)
@@ -649,7 +724,20 @@ def _draw_step(p, CC, kk, view, q, props, sc, lift):
         p.translate(0, -lift)
     if view in ("side", "side_l"):
         p.scale(sc, sc)
-    if props == "keyboard":
+    if isinstance(props, tuple) and props[0] == "desk":
+        _, mx, key_x = props
+        if view == "front":
+            R.draw_front(p, CC, kk, q, "back")
+            _desk(p, mx, key_x)
+            R.draw_front(p, CC, kk, q, "legs")
+        else:                                          # dozing behind it
+            p.save()
+            p.translate(0, -6)
+            if view == "loaf":
+                R.draw_loaf(p, CC, kk, q)
+            p.restore()
+            _desk(p, mx, key_x)
+    elif props == "keyboard":
         R.draw_front(p, CC, kk, q, "back")
         R.draw_keyboard(p, 4, -14, 150)
         R.draw_front(p, CC, kk, q, "legs")
@@ -674,6 +762,6 @@ def _draw_step(p, CC, kk, view, q, props, sc, lift):
     elif view == "belly":
         R.draw_belly(p, CC, kk, q)
     elif view == "hang":
-        p.translate(0, -165)
+        p.translate(0, -182)                         # the hand (the app's drag point: 82 cat units up)
         R.draw_hang(p, CC, kk, q)
     p.restore()

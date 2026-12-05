@@ -6,8 +6,8 @@ import json
 import os
 import sys
 
-VERSION = "1.0.0"
-VERSION_DATE = "2026-12-05 13:30"        # when this version was made (shown at start, in 关于)
+VERSION = "1.1.0"
+VERSION_DATE = "2026-12-05 18:30"        # when this version was made (shown at start, in 关于)
 IS_WIN = sys.platform.startswith("win")
 IS_MAC = sys.platform == "darwin"
 
@@ -150,7 +150,9 @@ DEFAULT_CFG = dict(
     power=2, battery_save=True, night=True, night_sun=False, multiscreen=True,
     acc=dict(on=True, every=5, slot="any", all=True, off=[], pin={}, weather=True, festival=False),
     colors=dict(calico={}, tabby={}),
-    look=dict(coat={}, eye={}, eye2={}, shape={}, bubble="奶油", font="中", shadow=True),
+    look=dict(coat={}, eye={}, eye2={}, shape={}, bubble="奶油", font="中", shadow=True, model="new"),
+    # 键盘值班 (new model): one cat at a little keyboard, typing along; labels = key names float up (off)
+    desk=dict(on=True, sync=True, labels=False, swap=20, frac=0.78, duty=None),
     sound=dict(on=False, voice="adult", volume=45, freq=1, quiet_night=True, quiet_focus=True,
                events=dict(meow=True, purr=True, trill=True, hiss=True, eat=True, chirp=True, chime=True, house=True)),
     toys=dict(yarn=False, box=False, critters=True, windows=False),

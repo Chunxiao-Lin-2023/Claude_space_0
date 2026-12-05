@@ -190,6 +190,20 @@ def cat_preview(app, kind, w=150, h=108):
     pm.fill(Qt.transparent)
     p = QPainter(pm)
     p.setRenderHint(QPainter.Antialiasing)
+    if app.cfg["look"].get("model", "new") == "new":
+        from . import art_real as AR, real_poses as RP
+        p.translate(w / 2, h - 6)
+        k = (h - 12) / 190.0
+        p.scale(k, k)
+        AR.HEAD_LOG.clear()
+        RP.render(p, art.COLORS[kind], kind, "sit", 0.5)
+        if AR.HEAD_LOG and cat.acc_h:
+            tr, r = AR.HEAD_LOG[0]
+            p.setTransform(tr)
+            p.scale(r / 17.0, r / 17.0)
+            art.draw_head_acc(p, cat.acc_h, 0.0, 2.0)
+        p.end()
+        return pm
     q = art.P(art.SIT, acc_h=cat.acc_h, acc_b=cat.acc_b)
     fb, fh = app.body_shape(kind)
     for k in ("brx", "bry", "cr", "hprx", "hpry"):
@@ -509,7 +523,26 @@ class SettingsWindow(QWidget):
     # ---- look ----------------------------------------------------------------------------
     def page_look(self):
         app = self.app
-        w, lay = self.page("外观", "毛色、眼睛、体型、装饰和对话气泡。")
+        w, lay = self.page("外观", "猫咪模型、毛色、眼睛、体型、装饰和对话气泡。")
+        c = self.card(lay, "猫咪模型")
+        self.row(c, "模型", self.combo([("新模型（卡通，带键盘值班）", "new"), ("经典模型", "classic")],
+                                     app.cfg["look"].get("model", "new"),
+                                     lambda v: (app.set_model(v), self.rebuild("look"))))
+        c.addWidget(hint("新模型是重新绘制的卡通猫，所有动作都有，还会在键盘前值班；经典模型就是以前的样子。"
+                         "小屋里的猫目前仍是经典模型。身上的装饰暂时只在经典模型上显示，头饰两种都有。"))
+        if app.cfg["look"].get("model", "new") == "new":
+            c = self.card(lay, "键盘值班")
+            c.addWidget(self.check("一只在键盘前值班，另一只自由活动", "desk.on"))
+            c.addWidget(self.check("跟着我的键盘和鼠标一起动", "desk.sync"))
+            c.addWidget(self.check("显示按下的键名（从猫咪的键盘上飘起来）", "desk.labels"))
+            swaps = [("10 分钟", 10), ("20 分钟", 20), ("40 分钟", 40), ("1 小时", 60), ("不换班", 0)]
+            self.row(c, "换班间隔", self.combo(swaps, app.cfg["desk"].get("swap", 20),
+                                           lambda v: app.set_cfg("desk.swap", v)),
+                     self.button("现在换班", lambda: app.desk.swap_now()))
+            c.addWidget(hint("只检测“有没有按键 / 点击 / 移动鼠标”，不记录、不保存、不上传任何内容；"
+                             "键名只在打开上面那一项时用来显示，用完即丢。把值班的猫拖到别处放下，键盘就搬过去。"
+                             "macOS 上要显示键名需要在“系统设置 › 隐私与安全性 › 输入监控”里允许 MeowCoo，"
+                             "不允许的话猫咪照样打字，只是不显示键名。"))
         for cat in app.cats:
             self._cat_card(lay, cat)
         c = self.card(lay, "装饰轮换")
