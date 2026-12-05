@@ -35,6 +35,7 @@ function go(tab) {
 function render() {
   if (!S) return;
   ({ castle: renderCastle, pawn: renderPawn, pets: renderPets, heroes: renderHeroes, expe: renderExpe })[TAB]();
+  if (typeof fitTight === 'function') fitTight();
   hudUpdate(true);
 }
 let hudSig = '';
@@ -67,7 +68,7 @@ function renderSide() {
     '<div class="kv"><span>⚔ 勇者</span><b data-sd="rd"></b></div>' +
     '<div class="kv"><span>⛓ 地牢</span><b>' + S.dungeon.length + ' 人</b></div></div>' +
     '<div class="sd" data-go="heroes"><h4>出战队伍</h4><div class="pm">' + pm + '</div></div>' +
-    (talk.length ? '<div class="sd"><h4>💬 想和你聊聊（' + talk.length + '）</h4><div class="q">' + talk.slice(0, 12).map(id => '<img src="' + face(id, 'n') + '" title="' + HEROES[id].n + '" data-sh="' + id + '">').join('') + '</div></div>' : '') +
+    (talk.length ? '<div class="sd"><h4>💬 想和你聊聊（' + talk.length + '）</h4><div class="q">' + talk.slice(0, talk.length > 7 ? 6 : 7).map(id => '<img src="' + face(id, 'n') + '" title="' + HEROES[id].n + '" data-sh="' + id + '">').join('') + (talk.length > 7 ? '<span class="more" data-go="heroes">+' + (talk.length - 6) + '</span>' : '') + '</div></div>' : '') +
     '<div class="sd"><h4>最近</h4><div class="lg">' + (LOG.length ? LOG.slice(0, 14).map(([t, m]) => '<div>' + m + '</div>').join('') : '<span class="dim">还没有动静。</span>') + '</div></div>';
   if (html !== sideSig) { sideSig = html; $('#side').innerHTML = html; }
   const pt = $('[data-sd="pt"]'), rd = $('[data-sd="rd"]');

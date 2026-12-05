@@ -19,7 +19,8 @@ function floorHtml(F) {
   let x = '';
   if (f.lv && F.sv !== null) {
     x += '<button class="slot" data-staff="' + F.id + '" title="驻场伙伴">' + (st ? '<img src="' + face(st, 'h') + '">' : '＋') + '</button>';
-    for (let i = 0; i < sv; i++) x += '<button class="slot sv" data-sv="' + F.id + '">' + (i < f.serv ? '<img src="' + servImg(F.sv) + '">' : '·') + '</button>';
+    if (sv > 4) x += '<button class="slot sv svn" data-sv="' + F.id + '" title="仆从">' + '<img src="' + servImg(F.sv) + '"' + (f.serv ? '' : ' style="opacity:.35"') + '><b>' + f.serv + '/' + sv + '</b></button>';
+    else for (let i = 0; i < sv; i++) x += '<button class="slot sv" data-sv="' + F.id + '">' + (i < f.serv ? '<img src="' + servImg(F.sv) + '">' : '·') + '</button>';
   }
   return '<div class="floor ' + (locked ? 'lock ' : '') + (F.top ? 'top' : '') + '" style="--h:' + F.hue + ';--o:' + (-FLOORS.indexOf(F)) + '" data-f="' + F.id + '">' +
     '<div class="fi">' + F.icon + '<small>' + (f.lv ? 'Lv' + f.lv : '') + '</small></div>' +

@@ -86,10 +86,18 @@ document.addEventListener('visibilitychange', () => { if (!AC) return; try { doc
 /* ---------- desktop: rosters fit one screen, extra cards go to pages (round 8) ---------- */
 const PG = {};
 const isDesk = () => matchMedia('(min-width:1100px)').matches;
+/* any tab: if it still overflows on desktop, step down to tighter layouts (no scrolling) */
+function fitTight() {
+  const m = $('#main'); if (!m) return; m.classList.remove('tight', 'tight2');
+  if (!isDesk()) return;
+  if (m.scrollHeight > m.clientHeight + 1) m.classList.add('tight');
+  if (m.scrollHeight > m.clientHeight + 1) m.classList.add('tight2');
+}
 function fitGrid() {
   const m = $('#main'), g = m && m.querySelector('.grid[data-pg]'); if (!g) return;
   const key = g.dataset.pg, cards = [...g.children]; cards.forEach(c => c.style.display = '');
   const old = m.querySelector('.pager'); if (old) old.remove();
+  m.classList.remove('tight', 'tight2');
   if (!isDesk() || cards.length < 2 || m.scrollHeight <= m.clientHeight + 1) return;
   const top0 = cards[0].offsetTop, cols = cards.filter(c => c.offsetTop === top0).length;
   const rowH = cards[cols] ? cards[cols].offsetTop - top0 : cards[0].offsetHeight + 12, rows = Math.ceil(cards.length / cols);
