@@ -25,7 +25,7 @@ function floorHtml(F) {
   return '<div class="floor ' + (locked ? 'lock ' : '') + (F.top ? 'top' : '') + '" style="--h:' + F.hue + ';--o:' + (-FLOORS.indexOf(F)) + '" data-f="' + F.id + '">' +
     '<div class="fi">' + F.icon + '<small>' + (f.lv ? 'Lv' + f.lv : '') + '</small></div>' +
     '<div class="fb"><div class="fn">' + F.n + (st ? ' <small>· ' + HEROES[st].n + ' 驻场 +' + Math.round(staffBonus(F.id) * 100) + '%</small>' : '') + '</div>' +
-    '<div class="fp" data-p="' + F.id + '">' + (locked ? (S.ch < F.ch ? '第 ' + F.ch + ' 章解锁' : '封印中') : floorProdText(F.id)) + '</div><div class="fx">' + x + '</div></div>' +
+    '<div class="fp" data-p="' + F.id + '">' + (locked ? (S.ch < F.ch ? '第 ' + F.ch + ' 章解锁' : '封印中') : floorProdText(F.id)) + '</div><div class="fslots">' + x + '</div></div>' +
     '<div class="fu">' + (locked ? '<span class="small dim" style="text-align:center">🔒</span>' :
       '<button class="btn ' + (can ? 'pri' : 'no') + '" data-up="' + F.id + '">' + (max ? '已满级<small>章节推进后提升</small>' : (f.lv ? '升级' : '建造') + '<small data-ut="' + F.id + '">' + upTxt(F.id) + '</small>') + '</button>') +
     '</div></div>';

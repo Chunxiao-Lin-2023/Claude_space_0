@@ -53,7 +53,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .slot.svn{width:auto;padding:0 8px 0 3px;gap:4px;border-style:solid}.slot.svn img{width:26px;height:26px}.slot.svn b{font-size:.8em;font-weight:600;color:var(--gold)}
 .fi small{font-size:11px;color:var(--gold);font-weight:700}
 .fb{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.fn{font-weight:600;display:flex;align-items:center;gap:6px}.fn small{font-weight:400;color:var(--dim);font-size:.75em}
-.fp{font-size:.8em;color:#ffdcb0}.fx{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.fp{font-size:.8em;color:#ffdcb0}.fslots{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
 .slot{width:34px;height:34px;border-radius:8px;border:1px dashed #6a5a80;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--dim);overflow:hidden;flex:none}
 .slot img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}.slot.sv{border-style:solid;border-color:#4a3a66}.slot.sv img{object-fit:contain}
 .fu{flex:none;display:flex;flex-direction:column;justify-content:center;gap:4px;width:84px}
@@ -305,6 +305,7 @@ body.nomo *{animation-duration:.01ms!important;transition-duration:.01ms!importa
 .sheet .hfull .y3box{height:calc(58dvh - var(--sat))}
 .sheet .y3act{position:relative;width:100%;align-self:stretch;margin:-4px 0 6px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:0 4px;scrollbar-width:none;z-index:2}
 .sheet .y3act::-webkit-scrollbar{display:none}
+.sheet .y3act .y3f{order:-1;margin:0 6px 0 0;position:sticky;left:0;z-index:1;background:var(--bg2);border-radius:10px;padding-right:4px}.sheet .y3act{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .sheet .y3act .btn.sm{flex:none;min-height:34px;padding:2px 12px;background:#1c1530cc;backdrop-filter:blur(6px)}
 .sheet .row:has(>.hfull)>.grow,.sheet .row:has(>.hfull)~*{position:relative;z-index:3;background:var(--bg2)}
 .sheet .row:has(>.hfull)>.grow{border-radius:16px 16px 0 0;padding:12px 4px 4px;box-shadow:0 -10px 24px #0008}
