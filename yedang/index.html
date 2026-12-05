@@ -266,6 +266,31 @@ body.nomo *{animation-duration:.01ms!important;transition-duration:.01ms!importa
 @keyframes cut{0%{transform:translateX(-100%)}15%{transform:none}85%{transform:none;opacity:1}100%{transform:translateX(30%);opacity:0}}
 .stars{font-size:1.6em;letter-spacing:.15em;color:#ffd75a;margin:2px 0}.stars i{font-style:normal;color:#4a3a66}
 .mvp{display:flex;gap:10px;align-items:center;text-align:left;margin:8px 0;padding:8px;border-radius:10px;background:#1e1730;border:1px solid #6a4a24}.mvp img{width:64px;height:64px;border-radius:10px;object-fit:contain;background:#120d1c}.mvp img.por{object-fit:cover;object-position:50% 6%}
+
+/* ---------- round 11: real-time 3D full-body companions ---------- */
+.y3box{position:relative;width:100%;height:100%}.y3box .y3c{position:absolute;inset:0;width:100%;height:100%;display:block}.y3box .y3s{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}.y3box.y3on .y3s{visibility:hidden}
+.sheet .hfull .y3box{height:min(56vh,460px);cursor:pointer}.y3act{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:4px}.y3act .btn.sm{min-height:28px;padding:2px 8px}.y3f{display:inline-flex;gap:2px;margin-left:4px}
+#vn .who .y3box{height:100%;max-width:min(90%,520px);margin:0 auto}#vn .who .y3box.fade{opacity:0;transition:opacity .35s}#vn .who .y3box.fade.in{opacity:1}
+.hcard{aspect-ratio:9/16}.hcard img{object-fit:contain;object-position:50% 100%}.hcard .y3box.hov{position:absolute;inset:0;z-index:1}.hcard .y3box.hov~img{visibility:hidden}
+.pslot.full img{object-fit:contain;object-position:50% 100%}.sd .pm img.full{object-fit:contain;object-position:50% 100%}
+/* battle: 3D units, attack lunges, hit flash, effects */
+.u .pic.y3p{height:150px}.u .pic.y3p .y3box{position:absolute;inset:0}
+@media (min-width:1100px){.u .pic.y3p{height:min(26vh,280px)}}
+@media (min-width:1100px) and (max-height:940px){.u .pic.y3p{height:min(21vh,220px)}}
+@media (min-width:1100px) and (max-height:780px){.u .pic.y3p{height:17vh}}
+@media (max-height:700px){.u .pic.y3p{height:118px}}
+.u.ally.atk{animation:lungeUp .55s}.u.foe.atk{animation:lungeDn .55s}.u.cast .pic{animation:castGlow .65s}
+@keyframes lungeUp{0%,100%{transform:none}40%{transform:translateY(-26px) scale(1.04)}}@keyframes lungeDn{0%,100%{transform:none}40%{transform:translateY(26px) scale(1.04)}}
+@keyframes castGlow{0%,100%{filter:none}40%{filter:drop-shadow(0 0 14px #fff) brightness(1.25)}}
+.u.flash .pic{animation:hitFlash .32s}@keyframes hitFlash{0%{filter:brightness(2.6) saturate(.2)}100%{filter:none}}
+.fx{position:absolute;left:50%;top:45%;pointer-events:none;z-index:4}
+.fx.slash{width:120%;height:10px;margin-left:-60%;border-radius:50%;background:linear-gradient(90deg,transparent,#fff 45%,var(--c) 60%,transparent);transform:rotate(var(--r)) scaleX(0);animation:slash .38s ease-out forwards;box-shadow:0 0 14px var(--c)}
+.fx.slash.big{height:16px;box-shadow:0 0 24px var(--c),0 0 6px #fff}
+@keyframes slash{0%{transform:rotate(var(--r)) scaleX(0);opacity:1}60%{transform:rotate(var(--r)) scaleX(1);opacity:1}100%{transform:rotate(var(--r)) scaleX(1.1);opacity:0}}
+.fx.magic{width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid var(--c);box-shadow:0 0 18px var(--c),inset 0 0 12px var(--c);animation:burst .55s ease-out forwards}
+.fx.magic.big{border-width:5px}@keyframes burst{0%{transform:scale(.3);opacity:1}100%{transform:scale(6);opacity:0}}
+.fx.aura{left:0;right:0;top:auto;bottom:0;height:70%;background:radial-gradient(60% 50% at 50% 100%,var(--c),transparent 70%);opacity:0;animation:aura .65s ease-out forwards;mix-blend-mode:screen}
+@keyframes aura{0%{opacity:0;transform:scaleY(.4)}40%{opacity:.9}100%{opacity:0;transform:scaleY(1.2)}}
 @media (hover:hover){.btn:hover{filter:brightness(1.15)}#nav button:hover{color:var(--ink)}.li:hover,.region:hover,.hcard:hover,.pcard:hover{border-color:#7a6a9a}}
 
 /* polish */
@@ -492,7 +517,7 @@ body.nomo .breathe,body.nomo #vn .who img,body.nomo .pcard img,body.nomo .pslot 
 <div id="bt"></div>
 <div id="toast"></div>
 <script>
-const ART_NAMES=["adv0", "adv1", "adv10", "adv11", "adv12", "adv13", "adv14", "adv15", "adv16", "adv17", "adv18", "adv19", "adv2", "adv20", "adv21", "adv22", "adv23", "adv3", "adv4", "adv5", "adv6", "adv7", "adv8", "adv9", "baiyan_a", "baiyan_full", "baiyan_h", "baiyan_n", "baiyan_s", "baiyan_u", "c_anime1_n", "c_anime2_n", "c_anime3_n", "c_anime4_n", "c_anime5_n", "c_anime6_n", "c_anime7_n", "c_anime8_n", "c_bone_n", "c_catgirl_n", "c_catpink_n", "c_devil_n", "c_dino_n", "c_gasmask_n", "c_marigold_n", "c_mask_n", "c_pumpkin_n", "c_stitch_n", "c_teary_n", "c_violet_n", "dainiang_a", "dainiang_full", "dainiang_full2", "dainiang_h", "dainiang_k", "dainiang_l", "dainiang_n", "dainiang_p", "dainiang_s", "dainiang_u", "dainiang_w", "dainiang_y", "feiluo_a", "feiluo_full", "feiluo_full2", "feiluo_h", "feiluo_k", "feiluo_l", "feiluo_n", "feiluo_p", "feiluo_s", "feiluo_u", "feiluo_w", "feiluo_y", "feiye_a", "feiye_full", "feiye_full2", "feiye_h", "feiye_k", "feiye_l", "feiye_n", "feiye_p", "feiye_s", "feiye_u", "feiye_w", "feiye_y", "fule_a", "fule_full", "fule_full2", "fule_h", "fule_k", "fule_l", "fule_n", "fule_p", "fule_s", "fule_u", "fule_w", "fule_y", "huxian_a", "huxian_full", "huxian_h", "huxian_n", "huxian_s", "huxian_u", "jiaoling_a", "jiaoling_full", "jiaoling_full2", "jiaoling_h", "jiaoling_k", "jiaoling_l", "jiaoling_n", "jiaoling_p", "jiaoling_s", "jiaoling_u", "jiaoling_w", "jiaoling_y", "lanjing_a", "lanjing_full", "lanjing_full2", "lanjing_h", "lanjing_k", "lanjing_l", "lanjing_n", "lanjing_p", "lanjing_s", "lanjing_u", "lanjing_w", "lanjing_y", "lizi_a", "lizi_full", "lizi_full2", "lizi_h", "lizi_k", "lizi_l", "lizi_n", "lizi_p", "lizi_s", "lizi_u", "lizi_w", "lizi_y", "manao_a", "manao_full", "manao_full2", "manao_h", "manao_k", "manao_l", "manao_n", "manao_p", "manao_s", "manao_u", "manao_w", "manao_y", "moqiang_a", "moqiang_full", "moqiang_full2", "moqiang_h", "moqiang_k", "moqiang_l", "moqiang_n", "moqiang_p", "moqiang_s", "moqiang_u", "moqiang_w", "moqiang_y", "px0", "px1", "px10", "px11", "px12", "px13", "px14", "px15", "px16", "px17", "px2", "px3", "px4", "px5", "px6", "px7", "px8", "px9", "qingteng_a", "qingteng_full", "qingteng_full2", "qingteng_h", "qingteng_k", "qingteng_l", "qingteng_n", "qingteng_p", "qingteng_s", "qingteng_u", "qingteng_w", "qingteng_y", "rosalyn_a", "rosalyn_full", "rosalyn_full2", "rosalyn_h", "rosalyn_k", "rosalyn_l", "rosalyn_n", "rosalyn_p", "rosalyn_s", "rosalyn_u", "rosalyn_w", "rosalyn_y", "shuangli_a", "shuangli_full", "shuangli_full2", "shuangli_h", "shuangli_k", "shuangli_l", "shuangli_n", "shuangli_p", "shuangli_s", "shuangli_u", "shuangli_w", "shuangli_y", "shudeng_a", "shudeng_full", "shudeng_full2", "shudeng_h", "shudeng_k", "shudeng_l", "shudeng_n", "shudeng_p", "shudeng_s", "shudeng_u", "shudeng_w", "shudeng_y", "suwan_a", "suwan_full", "suwan_full2", "suwan_h", "suwan_k", "suwan_l", "suwan_n", "suwan_p", "suwan_s", "suwan_u", "suwan_w", "suwan_y", "tuling_a", "tuling_full", "tuling_full2", "tuling_h", "tuling_k", "tuling_l", "tuling_n", "tuling_p", "tuling_s", "tuling_u", "tuling_w", "tuling_y", "xi_a", "xi_full", "xi_full2", "xi_h", "xi_k", "xi_l", "xi_n", "xi_p", "xi_s", "xi_u", "xi_w", "xi_y", "xuetuan_a", "xuetuan_full", "xuetuan_full2", "xuetuan_h", "xuetuan_k", "xuetuan_l", "xuetuan_n", "xuetuan_p", "xuetuan_s", "xuetuan_u", "xuetuan_w", "xuetuan_y", "yanli_a", "yanli_full", "yanli_full2", "yanli_h", "yanli_k", "yanli_l", "yanli_n", "yanli_p", "yanli_s", "yanli_u", "yanli_w", "yanli_y", "yeqiang_a", "yeqiang_full", "yeqiang_full2", "yeqiang_h", "yeqiang_k", "yeqiang_l", "yeqiang_n", "yeqiang_p", "yeqiang_s", "yeqiang_u", "yeqiang_w", "yeqiang_y", "yingkui_a", "yingkui_full", "yingkui_full2", "yingkui_h", "yingkui_k", "yingkui_l", "yingkui_n", "yingkui_p", "yingkui_s", "yingkui_u", "yingkui_w", "yingkui_y", "yisha_a", "yisha_full", "yisha_full2", "yisha_h", "yisha_k", "yisha_l", "yisha_n", "yisha_p", "yisha_s", "yisha_u", "yisha_w", "yisha_y", "yongzhe_a", "yongzhe_full", "yongzhe_h", "yongzhe_n", "yongzhe_u", "ziyuan_a", "ziyuan_full", "ziyuan_full2", "ziyuan_h", "ziyuan_k", "ziyuan_l", "ziyuan_n", "ziyuan_p", "ziyuan_s", "ziyuan_u", "ziyuan_w", "ziyuan_y", "zongguan_a", "zongguan_full", "zongguan_h", "zongguan_n", "zongguan_u"];const HD_NAMES=["baiyan_a", "baiyan_full", "baiyan_h", "baiyan_n", "baiyan_s", "baiyan_u", "c_catpink_n", "c_dino_n", "c_gasmask_n", "c_mask_n", "c_stitch_n", "c_teary_n", "dainiang_a", "dainiang_full", "dainiang_full2", "dainiang_h", "dainiang_k", "dainiang_l", "dainiang_n", "dainiang_p", "dainiang_s", "dainiang_u", "dainiang_w", "dainiang_y", "feiluo_a", "feiluo_full", "feiluo_full2", "feiluo_h", "feiluo_k", "feiluo_l", "feiluo_n", "feiluo_p", "feiluo_s", "feiluo_u", "feiluo_w", "feiluo_y", "feiye_a", "feiye_full", "feiye_full2", "feiye_h", "feiye_k", "feiye_l", "feiye_n", "feiye_p", "feiye_s", "feiye_u", "feiye_w", "feiye_y", "fule_a", "fule_full", "fule_full2", "fule_h", "fule_k", "fule_l", "fule_n", "fule_p", "fule_s", "fule_u", "fule_w", "fule_y", "huxian_a", "huxian_full", "huxian_h", "huxian_n", "huxian_s", "huxian_u", "jiaoling_a", "jiaoling_full", "jiaoling_full2", "jiaoling_h", "jiaoling_k", "jiaoling_l", "jiaoling_n", "jiaoling_p", "jiaoling_s", "jiaoling_u", "jiaoling_w", "jiaoling_y", "lanjing_a", "lanjing_full", "lanjing_full2", "lanjing_h", "lanjing_k", "lanjing_l", "lanjing_n", "lanjing_p", "lanjing_s", "lanjing_u", "lanjing_w", "lanjing_y", "lizi_a", "lizi_full", "lizi_full2", "lizi_h", "lizi_k", "lizi_l", "lizi_n", "lizi_p", "lizi_s", "lizi_u", "lizi_w", "lizi_y", "manao_a", "manao_full", "manao_full2", "manao_h", "manao_k", "manao_l", "manao_n", "manao_p", "manao_s", "manao_u", "manao_w", "manao_y", "moqiang_a", "moqiang_full", "moqiang_full2", "moqiang_h", "moqiang_k", "moqiang_l", "moqiang_n", "moqiang_p", "moqiang_s", "moqiang_u", "moqiang_w", "moqiang_y", "qingteng_a", "qingteng_full", "qingteng_full2", "qingteng_h", "qingteng_k", "qingteng_l", "qingteng_n", "qingteng_p", "qingteng_s", "qingteng_u", "qingteng_w", "qingteng_y", "rosalyn_a", "rosalyn_full", "rosalyn_full2", "rosalyn_h", "rosalyn_k", "rosalyn_l", "rosalyn_n", "rosalyn_p", "rosalyn_s", "rosalyn_u", "rosalyn_w", "rosalyn_y", "shuangli_a", "shuangli_full", "shuangli_full2", "shuangli_h", "shuangli_k", "shuangli_l", "shuangli_n", "shuangli_p", "shuangli_s", "shuangli_u", "shuangli_w", "shuangli_y", "shudeng_a", "shudeng_full", "shudeng_full2", "shudeng_h", "shudeng_k", "shudeng_l", "shudeng_n", "shudeng_p", "shudeng_s", "shudeng_u", "shudeng_w", "shudeng_y", "suwan_a", "suwan_full", "suwan_full2", "suwan_h", "suwan_k", "suwan_l", "suwan_n", "suwan_p", "suwan_s", "suwan_u", "suwan_w", "suwan_y", "tuling_a", "tuling_full", "tuling_full2", "tuling_h", "tuling_k", "tuling_l", "tuling_n", "tuling_p", "tuling_s", "tuling_u", "tuling_w", "tuling_y", "xi_a", "xi_full", "xi_full2", "xi_h", "xi_k", "xi_l", "xi_n", "xi_p", "xi_s", "xi_u", "xi_w", "xi_y", "xuetuan_a", "xuetuan_full", "xuetuan_full2", "xuetuan_h", "xuetuan_k", "xuetuan_l", "xuetuan_n", "xuetuan_p", "xuetuan_s", "xuetuan_u", "xuetuan_w", "xuetuan_y", "yanli_a", "yanli_full", "yanli_full2", "yanli_h", "yanli_k", "yanli_l", "yanli_n", "yanli_p", "yanli_s", "yanli_u", "yanli_w", "yanli_y", "yeqiang_a", "yeqiang_full", "yeqiang_full2", "yeqiang_h", "yeqiang_k", "yeqiang_l", "yeqiang_n", "yeqiang_p", "yeqiang_s", "yeqiang_u", "yeqiang_w", "yeqiang_y", "yingkui_a", "yingkui_full", "yingkui_full2", "yingkui_h", "yingkui_k", "yingkui_l", "yingkui_n", "yingkui_p", "yingkui_s", "yingkui_u", "yingkui_w", "yingkui_y", "yisha_a", "yisha_full", "yisha_full2", "yisha_h", "yisha_k", "yisha_l", "yisha_n", "yisha_p", "yisha_s", "yisha_u", "yisha_w", "yisha_y", "yongzhe_a", "yongzhe_full", "yongzhe_h", "yongzhe_n", "yongzhe_u", "ziyuan_a", "ziyuan_full", "ziyuan_full2", "ziyuan_h", "ziyuan_k", "ziyuan_l", "ziyuan_n", "ziyuan_p", "ziyuan_s", "ziyuan_u", "ziyuan_w", "ziyuan_y", "zongguan_a", "zongguan_full", "zongguan_h", "zongguan_n", "zongguan_u"];
+const ART_NAMES=["adv0", "adv1", "adv10", "adv11", "adv12", "adv13", "adv14", "adv15", "adv16", "adv17", "adv18", "adv19", "adv2", "adv20", "adv21", "adv22", "adv23", "adv3", "adv4", "adv5", "adv6", "adv7", "adv8", "adv9", "baiyan_a", "baiyan_full", "baiyan_h", "baiyan_n", "baiyan_s", "baiyan_u", "c_anime1_n", "c_anime2_n", "c_anime3_n", "c_anime4_n", "c_anime5_n", "c_anime6_n", "c_anime7_n", "c_anime8_n", "c_bone_n", "c_catgirl_n", "c_catpink_n", "c_devil_n", "c_dino_n", "c_gasmask_n", "c_marigold_n", "c_mask_n", "c_pumpkin_n", "c_stitch_n", "c_teary_n", "c_violet_n", "dainiang_a", "dainiang_full", "dainiang_full2", "dainiang_h", "dainiang_k", "dainiang_l", "dainiang_n", "dainiang_p", "dainiang_s", "dainiang_u", "dainiang_w", "dainiang_y", "feiluo_a", "feiluo_full", "feiluo_full2", "feiluo_h", "feiluo_k", "feiluo_l", "feiluo_n", "feiluo_p", "feiluo_s", "feiluo_u", "feiluo_w", "feiluo_y", "feiye_a", "feiye_full", "feiye_full2", "feiye_h", "feiye_k", "feiye_l", "feiye_n", "feiye_p", "feiye_s", "feiye_u", "feiye_w", "feiye_y", "fule_a", "fule_full", "fule_full2", "fule_h", "fule_k", "fule_l", "fule_n", "fule_p", "fule_s", "fule_u", "fule_w", "fule_y", "huxian_a", "huxian_full", "huxian_h", "huxian_n", "huxian_s", "huxian_u", "jiaoling_a", "jiaoling_full", "jiaoling_full2", "jiaoling_h", "jiaoling_k", "jiaoling_l", "jiaoling_n", "jiaoling_p", "jiaoling_s", "jiaoling_u", "jiaoling_w", "jiaoling_y", "lanjing_a", "lanjing_full", "lanjing_full2", "lanjing_h", "lanjing_k", "lanjing_l", "lanjing_n", "lanjing_p", "lanjing_s", "lanjing_u", "lanjing_w", "lanjing_y", "lizi_a", "lizi_full", "lizi_full2", "lizi_h", "lizi_k", "lizi_l", "lizi_n", "lizi_p", "lizi_s", "lizi_u", "lizi_w", "lizi_y", "manao_a", "manao_full", "manao_full2", "manao_h", "manao_k", "manao_l", "manao_n", "manao_p", "manao_s", "manao_u", "manao_w", "manao_y", "moqiang_a", "moqiang_full", "moqiang_full2", "moqiang_h", "moqiang_k", "moqiang_l", "moqiang_n", "moqiang_p", "moqiang_s", "moqiang_u", "moqiang_w", "moqiang_y", "px0", "px1", "px10", "px11", "px12", "px13", "px14", "px15", "px16", "px17", "px2", "px3", "px4", "px5", "px6", "px7", "px8", "px9", "qingteng_a", "qingteng_full", "qingteng_full2", "qingteng_h", "qingteng_k", "qingteng_l", "qingteng_n", "qingteng_p", "qingteng_s", "qingteng_u", "qingteng_w", "qingteng_y", "rosalyn_a", "rosalyn_full", "rosalyn_full2", "rosalyn_h", "rosalyn_k", "rosalyn_l", "rosalyn_n", "rosalyn_p", "rosalyn_s", "rosalyn_u", "rosalyn_w", "rosalyn_y", "shuangli_a", "shuangli_full", "shuangli_full2", "shuangli_h", "shuangli_k", "shuangli_l", "shuangli_n", "shuangli_p", "shuangli_s", "shuangli_u", "shuangli_w", "shuangli_y", "shudeng_a", "shudeng_full", "shudeng_full2", "shudeng_h", "shudeng_k", "shudeng_l", "shudeng_n", "shudeng_p", "shudeng_s", "shudeng_u", "shudeng_w", "shudeng_y", "suwan_a", "suwan_full", "suwan_full2", "suwan_h", "suwan_k", "suwan_l", "suwan_n", "suwan_p", "suwan_s", "suwan_u", "suwan_w", "suwan_y", "tuling_a", "tuling_full", "tuling_full2", "tuling_h", "tuling_k", "tuling_l", "tuling_n", "tuling_p", "tuling_s", "tuling_u", "tuling_w", "tuling_y", "xi_a", "xi_full", "xi_full2", "xi_h", "xi_k", "xi_l", "xi_n", "xi_p", "xi_s", "xi_u", "xi_w", "xi_y", "xuetuan_a", "xuetuan_full", "xuetuan_full2", "xuetuan_h", "xuetuan_k", "xuetuan_l", "xuetuan_n", "xuetuan_p", "xuetuan_s", "xuetuan_u", "xuetuan_w", "xuetuan_y", "yanli_a", "yanli_full", "yanli_full2", "yanli_h", "yanli_k", "yanli_l", "yanli_n", "yanli_p", "yanli_s", "yanli_u", "yanli_w", "yanli_y", "yeqiang_a", "yeqiang_full", "yeqiang_full2", "yeqiang_h", "yeqiang_k", "yeqiang_l", "yeqiang_n", "yeqiang_p", "yeqiang_s", "yeqiang_u", "yeqiang_w", "yeqiang_y", "yingkui_a", "yingkui_full", "yingkui_full2", "yingkui_h", "yingkui_k", "yingkui_l", "yingkui_n", "yingkui_p", "yingkui_s", "yingkui_u", "yingkui_w", "yingkui_y", "yisha_a", "yisha_full", "yisha_full2", "yisha_h", "yisha_k", "yisha_l", "yisha_n", "yisha_p", "yisha_s", "yisha_u", "yisha_w", "yisha_y", "yongzhe_a", "yongzhe_full", "yongzhe_h", "yongzhe_n", "yongzhe_u", "ziyuan_a", "ziyuan_full", "ziyuan_full2", "ziyuan_h", "ziyuan_k", "ziyuan_l", "ziyuan_n", "ziyuan_p", "ziyuan_s", "ziyuan_u", "ziyuan_w", "ziyuan_y", "zongguan_a", "zongguan_full", "zongguan_h", "zongguan_n", "zongguan_u"];const HD_NAMES=["baiyan_a", "baiyan_full", "baiyan_h", "baiyan_n", "baiyan_s", "baiyan_u", "c_catpink_n", "c_dino_n", "c_gasmask_n", "c_mask_n", "c_stitch_n", "c_teary_n", "dainiang_a", "dainiang_full", "dainiang_full2", "dainiang_h", "dainiang_k", "dainiang_l", "dainiang_n", "dainiang_p", "dainiang_s", "dainiang_u", "dainiang_w", "dainiang_y", "feiluo_a", "feiluo_full", "feiluo_full2", "feiluo_h", "feiluo_k", "feiluo_l", "feiluo_n", "feiluo_p", "feiluo_s", "feiluo_u", "feiluo_w", "feiluo_y", "feiye_a", "feiye_full", "feiye_full2", "feiye_h", "feiye_k", "feiye_l", "feiye_n", "feiye_p", "feiye_s", "feiye_u", "feiye_w", "feiye_y", "fule_a", "fule_full", "fule_full2", "fule_h", "fule_k", "fule_l", "fule_n", "fule_p", "fule_s", "fule_u", "fule_w", "fule_y", "huxian_a", "huxian_full", "huxian_h", "huxian_n", "huxian_s", "huxian_u", "jiaoling_a", "jiaoling_full", "jiaoling_full2", "jiaoling_h", "jiaoling_k", "jiaoling_l", "jiaoling_n", "jiaoling_p", "jiaoling_s", "jiaoling_u", "jiaoling_w", "jiaoling_y", "lanjing_a", "lanjing_full", "lanjing_full2", "lanjing_h", "lanjing_k", "lanjing_l", "lanjing_n", "lanjing_p", "lanjing_s", "lanjing_u", "lanjing_w", "lanjing_y", "lizi_a", "lizi_full", "lizi_full2", "lizi_h", "lizi_k", "lizi_l", "lizi_n", "lizi_p", "lizi_s", "lizi_u", "lizi_w", "lizi_y", "manao_a", "manao_full", "manao_full2", "manao_h", "manao_k", "manao_l", "manao_n", "manao_p", "manao_s", "manao_u", "manao_w", "manao_y", "moqiang_a", "moqiang_full", "moqiang_full2", "moqiang_h", "moqiang_k", "moqiang_l", "moqiang_n", "moqiang_p", "moqiang_s", "moqiang_u", "moqiang_w", "moqiang_y", "qingteng_a", "qingteng_full", "qingteng_full2", "qingteng_h", "qingteng_k", "qingteng_l", "qingteng_n", "qingteng_p", "qingteng_s", "qingteng_u", "qingteng_w", "qingteng_y", "rosalyn_a", "rosalyn_full", "rosalyn_full2", "rosalyn_h", "rosalyn_k", "rosalyn_l", "rosalyn_n", "rosalyn_p", "rosalyn_s", "rosalyn_u", "rosalyn_w", "rosalyn_y", "shuangli_a", "shuangli_full", "shuangli_full2", "shuangli_h", "shuangli_k", "shuangli_l", "shuangli_n", "shuangli_p", "shuangli_s", "shuangli_u", "shuangli_w", "shuangli_y", "shudeng_a", "shudeng_full", "shudeng_full2", "shudeng_h", "shudeng_k", "shudeng_l", "shudeng_n", "shudeng_p", "shudeng_s", "shudeng_u", "shudeng_w", "shudeng_y", "suwan_a", "suwan_full", "suwan_full2", "suwan_h", "suwan_k", "suwan_l", "suwan_n", "suwan_p", "suwan_s", "suwan_u", "suwan_w", "suwan_y", "tuling_a", "tuling_full", "tuling_full2", "tuling_h", "tuling_k", "tuling_l", "tuling_n", "tuling_p", "tuling_s", "tuling_u", "tuling_w", "tuling_y", "xi_a", "xi_full", "xi_full2", "xi_h", "xi_k", "xi_l", "xi_n", "xi_p", "xi_s", "xi_u", "xi_w", "xi_y", "xuetuan_a", "xuetuan_full", "xuetuan_full2", "xuetuan_h", "xuetuan_k", "xuetuan_l", "xuetuan_n", "xuetuan_p", "xuetuan_s", "xuetuan_u", "xuetuan_w", "xuetuan_y", "yanli_a", "yanli_full", "yanli_full2", "yanli_h", "yanli_k", "yanli_l", "yanli_n", "yanli_p", "yanli_s", "yanli_u", "yanli_w", "yanli_y", "yeqiang_a", "yeqiang_full", "yeqiang_full2", "yeqiang_h", "yeqiang_k", "yeqiang_l", "yeqiang_n", "yeqiang_p", "yeqiang_s", "yeqiang_u", "yeqiang_w", "yeqiang_y", "yingkui_a", "yingkui_full", "yingkui_full2", "yingkui_h", "yingkui_k", "yingkui_l", "yingkui_n", "yingkui_p", "yingkui_s", "yingkui_u", "yingkui_w", "yingkui_y", "yisha_a", "yisha_full", "yisha_full2", "yisha_h", "yisha_k", "yisha_l", "yisha_n", "yisha_p", "yisha_s", "yisha_u", "yisha_w", "yisha_y", "yongzhe_a", "yongzhe_full", "yongzhe_h", "yongzhe_n", "yongzhe_u", "ziyuan_a", "ziyuan_full", "ziyuan_full2", "ziyuan_h", "ziyuan_k", "ziyuan_l", "ziyuan_n", "ziyuan_p", "ziyuan_s", "ziyuan_u", "ziyuan_w", "ziyuan_y", "zongguan_a", "zongguan_full", "zongguan_h", "zongguan_n", "zongguan_u"];const MODEL_BASE="models/";const MODEL_NAMES=["baiyan", "dainiang", "feiluo", "feiye", "fule", "huxian", "jiaoling", "lanjing", "lizi", "manao", "moqiang", "qingteng", "rosalyn", "shuangli", "shudeng", "suwan", "tuling", "xi", "xuetuan", "yanli", "yeqiang", "yingkui", "yisha", "yongzhe", "ziyuan", "zongguan"];
 /* TitleKit v1 — one start screen for every game in the Claude_space_0 hub.
    Canonical copy: shared/titlekit/  (README.md there documents the API; sync.py copies it into each <game>/src/vendor/).
 
@@ -1072,7 +1097,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(PREFIX + k, JSON.stringify(v)); } catch (e) { } },
   del(k) { try { localStorage.removeItem(PREFIX + k); } catch (e) { } }
 };
-const SET = Object.assign({ snd: 1, motion: 1, fast: 0, font: 0, autoBattle: 1, tw: 1, vnAuto: 0 }, store.get('set', {}));
+const SET = Object.assign({ snd: 1, motion: 1, fast: 0, font: 0, autoBattle: 1, tw: 1, vnAuto: 0, anim: (typeof matchMedia !== 'undefined' && matchMedia('(pointer:coarse)').matches) ? 2 : 3 }, store.get('set', {}));
 if (!store.get('set', null)) { try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) SET.motion = 0; } catch (e) { } }
 const saveSet = () => store.set('set', SET);
 
@@ -1112,6 +1137,8 @@ const SFX = {
   fail() { tone('sawtooth', 300, 120, 0.3, 0.12, 0, 900); },
   win() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone('triangle', f, f, 0.2, 0.14, i * 0.08)); },
   lose() { [392, 330, 262, 196].forEach((f, i) => tone('triangle', f, f * 0.98, 0.25, 0.12, i * 0.12)); },
+  impact() { tone('sine', 140, 55, 0.16, 0.22); noise(0.08, 0.16, 'lowpass', 900, 300); },
+  impact2() { tone('square', 220, 60, 0.18, 0.12); tone('sine', 110, 40, 0.25, 0.25); noise(0.12, 0.22, 'bandpass', 1600, 500); },
   heart() { [659, 784].forEach((f, i) => tone('sine', f, f * 1.03, 0.22, 0.09, i * 0.16)); },
   page() { noise(0.08, 0.08, 'highpass', 2500, 4000, 0.5); },
   alarm() { [0, 0.25, 0.5].forEach(d => tone('square', 660, 440, 0.18, 0.1, d)); }
@@ -1716,6 +1743,218 @@ function servImg(k) {
   return SERV_CACHE[k] = c.toDataURL('image/png');
 }
 
+/* ===================== real-time 3D companions (round 11) =====================
+   Each companion is a GLB baked from the VRoid kitbash (tools/export_glb.js → tools/compress.mjs): rest pose, design bone scales
+   baked in, MToon replaced by toon materials, plus per-part humanoid bone maps and expression→morph binds in the node extras.
+   three.js comes from jsDelivr (+esm keeps one shared instance). One WebGL renderer draws every visible stage and copies the
+   pixels into that stage's own 2D canvas, so pages keep normal DOM layering. Frame rate follows SET.anim (0 still images,
+   1 only when touched, 2 power-saving 12 fps, 3 smooth 30 fps). */
+const Y3 = (() => {
+  const CDN = 'https://cdn.jsdelivr.net/npm/three@0.160.0';
+  const BASE = typeof MODEL_BASE !== 'undefined' ? MODEL_BASE : 'models/';
+  const HAS = new Set(typeof MODEL_NAMES !== 'undefined' ? MODEL_NAMES : []);
+  let L = null, LP = null, R = null, RW = 0, RH = 0, GRAD = null, failed = false;
+  const tmpl = {}, stages = new Set();
+  function lib() {
+    if (L) return Promise.resolve(L);
+    return LP || (LP = Promise.all([import(CDN + '/+esm'), import(CDN + '/examples/jsm/loaders/GLTFLoader.js/+esm'), import(CDN + '/examples/jsm/libs/meshopt_decoder.module.js/+esm'), import(CDN + '/examples/jsm/utils/SkeletonUtils.js/+esm')])
+      .then(([T, G, M, SU]) => (L = { T, GLTFLoader: G.GLTFLoader, MD: M.MeshoptDecoder, SU }))
+      .catch(e => { failed = true; console.warn('3D unavailable', e); throw e; }));
+  }
+  const has = id => HAS.has(id) && !failed && (SET.anim || 0) > 0;
+  function renderer(w, h) {
+    const T = L.T;
+    if (!R) { try { R = new T.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: false }); } catch (e) { failed = true; throw e; } R.outputColorSpace = T.SRGBColorSpace; R.setClearColor(0, 0); R.setPixelRatio(1); }
+    if (w > RW || h > RH) { RW = Math.max(w, RW); RH = Math.max(h, RH); R.setSize(RW, RH, false); }
+    return R;
+  }
+  function gradient() {
+    if (GRAD) return GRAD; const T = L.T, d = new Uint8Array([150, 150, 150, 255, 255, 255, 255, 255]);
+    GRAD = new T.DataTexture(d, 2, 1, T.RGBAFormat); GRAD.minFilter = GRAD.magFilter = T.NearestFilter; GRAD.needsUpdate = true; return GRAD;
+  }
+  function outlineMat(src) {
+    const T = L.T, m = new T.MeshBasicMaterial({ color: src.color || 0x201418, side: T.BackSide });
+    m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(objectNormal) * 0.0022;'); };
+    m.userData.outline = 1; return m;
+  }
+  function prep(root) {
+    const T = L.T, conv = new Map();
+    root.traverse(o => {
+      if (!o.isMesh) return; o.frustumCulled = false;
+      const ms = Array.isArray(o.material) ? o.material : [o.material];
+      const out = ms.map(x => {
+        if (conv.has(x)) return conv.get(x);
+        let m;
+        if (x.name === 'OUTLINE') m = outlineMat(x);
+        else { m = new T.MeshToonMaterial({ name: x.name, map: x.map, color: x.color, gradientMap: gradient(), transparent: x.transparent, alphaTest: x.alphaTest, side: x.side, depthWrite: x.depthWrite });
+          if (x.emissiveMap) { m.emissiveMap = x.emissiveMap; m.emissive = x.emissive; } }
+        conv.set(x, m); return m;
+      });
+      o.material = Array.isArray(o.material) ? out : out[0];
+    });
+  }
+  function load(id) {
+    return tmpl[id] || (tmpl[id] = lib().then(() => new Promise((res, rej) => {
+      const ld = new L.GLTFLoader(); ld.setMeshoptDecoder(L.MD);
+      ld.load(BASE + id + '.glb', g => { prep(g.scene); res(g.scene); }, undefined, rej);
+    })).catch(e => { delete tmpl[id]; throw e; }));
+  }
+  /* ---------- rig: normalized-humanoid rotations → raw bones (same maths as three-vrm's VRMHumanoidRig) ---------- */
+  function rig(model) {
+    const T = L.T, parts = [];
+    const roots = []; model.traverse(o => { if (o.userData && o.userData.hum) roots.push(o); });
+    for (const p of roots) {
+      const ud = p.userData || {}, hum = {};
+      p.updateMatrixWorld(true);
+      const pInv = new T.Quaternion(); p.getWorldQuaternion(pInv); pInv.invert();
+      for (const [b, n] of Object.entries(ud.hum || {})) {
+        let node = p.getObjectByName(n);
+        if (!node) { const re = new RegExp('^' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '_\\d+$'); p.traverse(o => { if (!node && o.isBone && re.test(o.name)) node = o; }); } /* GLTFLoader renames duplicate node names (donor skeletons) */
+        if (!node) continue;
+        const pw = new T.Quaternion(); if (node.parent) node.parent.getWorldQuaternion(pw); pw.premultiply(pInv);
+        hum[b] = { node, rest: node.quaternion.clone(), pw, pwi: pw.clone().invert(), rp: node.position.clone() };
+      }
+      const ex = {};
+      for (const [e, L2] of Object.entries(ud.ex || {})) ex[e] = L2.map(([mn, i, w]) => { const ms = []; p.traverse(o => { if (o.isMesh && (o.name === mn || (o.parent && o.parent.name === mn))) ms.push(o); }); return [ms, i, w]; });
+      parts.push({ root: p, hum, ex, align: ud.align, body: ud.body, base: p.position.clone() });
+    }
+    return parts;
+  }
+  const _q = () => new L.T.Quaternion(), _e = () => new L.T.Euler();
+  /* ---------- poses: [x,y,z] euler on normalized bones; left side mirrors right by (x, -y, -z) ---------- */
+  const IDLE = { leftUpperArm: [0, 0, 1.22], rightUpperArm: [0, 0, -1.22], leftLowerArm: [0, 0.25, 0], rightLowerArm: [0, -0.25, 0], leftUpperLeg: [0, 0, 0.04], rightUpperLeg: [0, 0, -0.04] };
+  const sin = Math.sin, cos = Math.cos, ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), env = (t, a, b) => ease(t / a) * ease((1 - t) / b);
+  /* each anim: (u = 0..1 progress, s = seconds) → {b: bones, hy: hips drop, hz: forward, hx: sideways, ex: expressions}.
+     Calibrated on this rig: spine/chest/neck x+ = lean/look BACK (x− = forward/down); right arm y+ = forward (left arm y−);
+     right forearm y− bends forward, z+ lifts it up; upper leg x+ = forward; lower leg x− = knee bend. */
+  const ANIM = {
+    idle: { d: 0, f: (u, s) => ({ b: { spine: [-0.02 * sin(s * 1.6), 0.05 * sin(s * 0.5), 0], chest: [-0.015 * sin(s * 1.6 + 0.6), 0, 0], neck: [-0.04, 0.08 * sin(s * 0.37), 0.04 * sin(s * 0.53)], hips: [0, 0, 0.025 * sin(s * 0.8)],
+      leftUpperArm: [0, 0, 1.22 + 0.03 * sin(s * 1.6)], rightUpperArm: [0, 0, -1.22 - 0.03 * sin(s * 1.6)] }, ex: {} }) },
+    stretch: { d: 3.2, f: (u, s) => { const k = env(u, 0.3, 0.3); return { b: { leftUpperArm: [0, 0.25 * k, 1.22 - 2.6 * k], rightUpperArm: [0, -0.25 * k, -1.22 + 2.6 * k], leftLowerArm: [0, 0.25 + 0.5 * k, 0], rightLowerArm: [0, -0.25 - 0.5 * k, 0],
+      spine: [0.16 * k, 0, 0.1 * k * sin(s * 2)], chest: [0.1 * k, 0, 0], neck: [0.28 * k, 0, 0] }, hy: 0.015 * k, ex: { relaxed: 0.7 * k, blink: 0.85 * k } }; } },
+    legs: { d: 4.2, f: (u, s) => { const k = env(u, 0.22, 0.22), b2 = 0.5 + 0.5 * sin(s * 3.2); return { b: { leftUpperLeg: [0, 0, 0.8 * k], leftLowerLeg: [0, 0, 0], rightUpperLeg: [0.75 * k, 0, -0.15 * k], rightLowerLeg: [-1.35 * k, 0, 0],
+      spine: [-0.22 * k - 0.1 * k * b2, 0, 0.3 * k], chest: [-0.08 * k, 0, 0.1 * k], neck: [0.1 * k, 0, 0], leftUpperArm: [0, -0.5 * k, 1.22 - 0.1 * k], leftLowerArm: [0, 0.25 + 0.3 * k, 0], rightUpperArm: [0, 0.9 * k, -1.22 + 0.1 * k], rightLowerArm: [0, -0.25 - 0.6 * k, 0] },
+      hy: -0.2 * k - 0.03 * k * b2, hx: -0.06 * k, ex: { happy: 0.3 * k } }; } },
+    sway: { d: 3.6, f: (u, s) => { const k = env(u, 0.2, 0.2), w = sin(s * 5.2); return { b: { hips: [0, 0.22 * k * w, 0.12 * k * w], spine: [0, -0.16 * k * w, -0.09 * k * w], neck: [0, 0.05 * k * w, 0.08 * k],
+      leftUpperArm: [0, -0.3 * k, 1.22 - 0.2 * k], leftLowerArm: [0, 0.25 + 1.3 * k, 0], rightUpperArm: [0, 0, -1.22 + 0.15 * k * (0.5 + 0.5 * w)], leftUpperLeg: [0, 0, 0.04 + 0.05 * k * w], rightUpperLeg: [0.1 * k * (0.5 - 0.5 * w), 0, -0.04 + 0.05 * k * w], rightLowerLeg: [-0.25 * k * (0.5 - 0.5 * w), 0, 0] },
+      hx: 0.035 * k * w, ex: { happy: 0.5 * k, blinkRight: k } }; } },
+    wave: { d: 2.6, f: (u, s) => { const k = env(u, 0.2, 0.25); return { b: { rightUpperArm: [0, 0.25 * k, -1.22 + 1.5 * k], rightLowerArm: [0, -0.25 * (1 - k), (1.5 + 0.35 * sin(s * 9)) * k], neck: [0, 0, -0.08 * k] }, ex: { happy: 0.8 * k } }; } },
+    attack: { d: 0.8, f: u => { const a = ease(u / 0.35), b = ease((u - 0.35) / 0.2), r = ease((u - 0.65) / 0.35), w = a * (1 - b), st = b * (1 - r);
+      return { b: { rightUpperArm: [0, -0.6 * w + 1.15 * st, -1.22 + 2.1 * w + 1.0 * st], rightLowerArm: [0, -0.25 - 1.2 * w, 1.0 * w], spine: [-0.15 * st, 0.3 * w - 0.35 * st, 0], chest: [-0.08 * st, 0.15 * w - 0.15 * st, 0],
+        leftUpperArm: [0, -0.4 * (w + st), 1.22 - 0.5 * (w + st)], rightUpperLeg: [0.35 * st, 0, -0.04], rightLowerLeg: [-0.3 * st, 0, 0] }, hz: 0.32 * st, hy: -0.05 * st, ex: { angry: 0.75 * (w + st) } }; } },
+    skill: { d: 1.15, f: u => { const k = env(u, 0.25, 0.3); return { b: { leftUpperArm: [0, -1.2 * k, 1.22 - 1.1 * k], rightUpperArm: [0, 1.2 * k, -1.22 + 1.1 * k], leftLowerArm: [0, 0.25 * (1 - k), 0], rightLowerArm: [0, -0.25 * (1 - k), 0], spine: [0.06 * k, 0, 0], neck: [0.06 * k, 0, 0] },
+      hy: 0.02 * k, ex: { angry: 0.4 * k, surprised: 0.2 * k } }; } },
+    hit: { d: 0.6, f: u => { const k = u < 0.15 ? ease(u / 0.15) : 1 - ease((u - 0.15) / 0.85); return { b: { spine: [0.3 * k, 0.12 * k, 0], chest: [0.15 * k, 0, 0], neck: [0.3 * k, 0, 0.1 * k], leftUpperArm: [0, 0.4 * k, 1.22 - 0.4 * k], rightUpperArm: [0, -0.4 * k, -1.22 + 0.4 * k], leftLowerArm: [0, 0.25 + 0.8 * k, 0], rightLowerArm: [0, -0.25 - 0.8 * k, 0] },
+      hz: -0.18 * k, ex: { sad: 0.4 * k, blink: 0.6 * k, angry: 0.3 * k } }; } },
+    ko: { d: 1.2, hold: 1, f: u => { const k = ease(u); return { b: { spine: [-0.35 * k, 0, 0.1 * k], neck: [-0.35 * k, 0, 0.1 * k], leftUpperLeg: [1.4 * k, 0, 0.1], rightUpperLeg: [1.4 * k, 0, -0.1], leftLowerLeg: [-2.3 * k, 0, 0], rightLowerLeg: [-2.3 * k, 0, 0], leftUpperArm: [0, -0.3 * k, 1.22], rightUpperArm: [0, 0.3 * k, -1.22], leftLowerArm: [0, 0.8 * k, 0], rightLowerArm: [0, -0.8 * k, 0] },
+      hy: -0.44 * k, ex: { sad: 0.6 * k, blink: k } }; } },
+    win: { d: 2.4, f: (u, s) => { const k = env(u, 0.15, 0.25); return { b: { rightUpperArm: [0, 0.1 * k, -1.22 + 2.5 * k], rightLowerArm: [0, -0.25 - 0.3 * k, 0], leftUpperArm: [0, -0.3 * k, 1.22 - 0.2 * k], leftLowerArm: [0, 0.25 + 1.3 * k, 0], spine: [0.08 * k, 0, 0.06 * k], neck: [0.1 * k, 0, -0.1 * k] },
+      hy: 0.05 * k * Math.abs(sin(u * 9)), ex: { happy: k } }; } },
+    shy: { d: 3.0, f: (u, s) => { const k = env(u, 0.2, 0.25); return { b: { rightUpperArm: [0, 1.2 * k, -1.22 + 0.72 * k], rightLowerArm: [0, -0.25 * (1 - k), 2.2 * k], leftUpperArm: [0, -1.2 * k, 1.22 - 0.72 * k], leftLowerArm: [0, 0.25 * (1 - k), -2.2 * k], neck: [-0.12 * k, 0.15 * k * sin(s * 2), 0.1 * k], spine: [-0.06 * k, 0, 0] },
+      ex: { happy: 0.35 * k, relaxed: 0.3 * k } }; } }
+  };
+  const EXMAP = { n: {}, h: { happy: 0.7 }, a: { angry: 0.7 }, s: { sad: 0.7 }, u: { surprised: 0.8 }, y: { happy: 0.35, relaxed: 0.3 }, w: { happy: 0.55, blinkRight: 1 }, l: { relaxed: 0.55, happy: 0.25 }, p: { relaxed: 0.3, ou: 0.8, blinkLeft: 1 } };
+  const FACE = { front: 0, side: Math.PI / 2, sideL: -Math.PI / 2, back: Math.PI, back3: Math.PI * 0.8, back3L: -Math.PI * 0.8, three: Math.PI / 5, threeL: -Math.PI / 5 };
+  class Actor {
+    constructor(id, model) {
+      this.id = id; this.model = model; this.parts = rig(model); this.body = this.parts.find(p => p.body) || this.parts[0];
+      this.anim = 'idle'; this.t0 = 0; this.face = 'front'; this.yaw = 0; this.ex = 'n'; this.blinkAt = 2 + Math.random() * 3; this.queue = [];
+      model.updateMatrixWorld(true);
+      const T = L.T, box = new T.Box3().setFromObject(model); this.h = box.max.y - box.min.y; this.y0 = box.min.y;
+    }
+    play(name, opts = {}) { if (!ANIM[name]) return 0; this.anim = name; this.t0 = -1; this.loop = opts.loop; this.onEnd = opts.onEnd; return ANIM[name].d; }
+    setFace(f) { this.face = f; } setEx(e) { this.ex = e || 'n'; }
+    update(time, dt) {
+      const T = L.T;
+      if (this.t0 < 0) this.t0 = time;
+      const A = ANIM[this.anim], s = time;
+      let u = A.d ? (time - this.t0) / A.d : 0;
+      if (A.d && u >= 1) { if (A.hold) u = 1; else if (this.loop) { this.t0 = time; u = 0; } else { const cb = this.onEnd; this.anim = 'idle'; this.onEnd = null; if (cb) cb(); u = 0; } }
+      const base = ANIM.idle.f(0, s), cur = this.anim === 'idle' ? base : ANIM[this.anim].f(u, s);
+      const bones = Object.assign({}, IDLE, base.b, cur.b);
+      const ex = Object.assign({}, EXMAP[this.ex] || {}, cur.ex || {});
+      /* blink */
+      if (time > this.blinkAt) { if (time > this.blinkAt + 0.14) this.blinkAt = time + 2.5 + Math.random() * 3.5; else if (!ex.blink && !ex.blinkLeft && !ex.blinkRight) ex.blink = 1; }
+      /* turn smoothly towards the wanted facing */
+      const want = FACE[this.face] ?? 0; this.yaw += (want - this.yaw) * Math.min(1, dt * 8);
+      this.model.rotation.y = this.yaw;
+      for (const P of this.parts) {
+        for (const [b, H] of Object.entries(P.hum)) {
+          const r = bones[b]; const qn = _q(); if (r) qn.setFromEuler(new T.Euler(r[0], r[1], r[2]));
+          H.node.quaternion.copy(H.pwi).multiply(qn).multiply(H.pw).multiply(H.rest);
+        }
+        const hp = P.hum.hips; if (hp) { hp.node.position.copy(hp.rp); hp.node.position.y += (cur.hy || 0) / (P.root.scale.y || 1); }
+        for (const L2 of Object.values(P.ex)) for (const [ms, i] of L2) for (const m of ms) if (m.morphTargetInfluences) m.morphTargetInfluences[i] = 0;
+        for (const [e, w] of Object.entries(ex)) { const L2 = P.ex[e]; if (L2 && w) for (const [ms, i, bw] of L2) for (const m of ms) if (m.morphTargetInfluences) m.morphTargetInfluences[i] = Math.min(1, m.morphTargetInfluences[i] + bw * w); }
+      }
+      /* forward / sideways body offsets in facing space */
+      const fz = cur.hz || 0, fx = cur.hx || 0; this.model.position.set(fx * cos(this.yaw) + fz * sin(this.yaw), 0, -fx * sin(this.yaw) + fz * cos(this.yaw));
+      this.model.updateMatrixWorld(true);
+      /* hair donors follow the body's head */
+      const bh = this.body.hum.head;
+      if (bh) { const iq = this.model.quaternion.clone().invert();
+        for (const P of this.parts) if (P !== this.body && P.align && P.hum.head) { P.root.position.copy(P.base); P.root.updateMatrixWorld(true);
+          const d = bh.node.getWorldPosition(new T.Vector3()).sub(P.hum.head.node.getWorldPosition(new T.Vector3())).applyQuaternion(iq); P.root.position.add(d); P.root.updateMatrixWorld(true); } }
+    }
+  }
+  /* ---------- stages: a canvas in the page showing one actor ---------- */
+  let raf = 0, last = 0, clock0 = performance.now(), paused = false;
+  const visible = new WeakMap(); const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(es => es.forEach(e => visible.set(e.target, e.isIntersecting))) : null;
+  class Stage {
+    constructor(el, id, o = {}) {
+      this.el = el; this.id = id; this.o = o; this.cv = document.createElement('canvas'); this.cv.className = 'y3c'; el.appendChild(this.cv); this.g = this.cv.getContext('2d');
+      this.ready = load(id).then(m => { if (this.dead) return; const T = L.T; this.model = L.SU.clone(m); this.actor = new Actor(id, this.model);
+        this.scene = new T.Scene(); this.scene.add(this.model); const dl = new T.DirectionalLight(0xffffff, 2.2); dl.position.set(1, 2.2, 3); this.scene.add(dl); this.scene.add(new T.AmbientLight(0xffffff, 1.35));
+        this.cam = new T.PerspectiveCamera(o.fov || 22, 1, 0.1, 50); if (o.face) this.actor.setFace(o.face); if (o.ex) this.actor.setEx(o.ex);
+        el.classList.add('y3on'); stages.add(this); if (io) io.observe(el); this.wake(); kick(); return this; });
+      this.ready.catch(() => el.classList.add('y3off'));
+    }
+    wake(sec = 6) { this.awake = performance.now() + sec * 1000; kick(); }
+    play(a, o) { if (!this.actor) return 0; this.wake((ANIM[a] ? ANIM[a].d : 2) + 2); return this.actor.play(a, o); }
+    draw(time, dt) {
+      const el = this.el, w = Math.round(el.clientWidth * Math.min(2, devicePixelRatio || 1)), h = Math.round(el.clientHeight * Math.min(2, devicePixelRatio || 1));
+      if (!w || !h) return;
+      if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; }
+      this.actor.update(time, dt);
+      const A = this.actor, fr = this.o.frame || 'full', T = L.T;
+      const top = A.y0 + A.h * (this.o.top || 1.16), bot = fr === 'upper' ? A.y0 + A.h * 0.42 : A.y0 - A.h * 0.02, cy = (top + bot) / 2, half = (top - bot) / 2;
+      this.cam.aspect = w / h; const fovR = T.MathUtils.degToRad(this.cam.fov / 2);
+      const dist = Math.max(half / Math.tan(fovR), (A.h * (this.o.wide || 0.24)) / (Math.tan(fovR) * this.cam.aspect)) * 1.02;
+      this.cam.position.set(0, cy + (this.o.camY || 0), dist); this.cam.lookAt(0, cy, 0); this.cam.updateProjectionMatrix();
+      const r = renderer(w, h); r.setViewport(0, RH - h, w, h); r.setScissor(0, RH - h, w, h); r.setScissorTest(true); r.clear(); r.render(this.scene, this.cam);
+      this.g.clearRect(0, 0, w, h); this.g.drawImage(r.domElement, 0, 0, w, h, 0, 0, w, h);
+    }
+    destroy() { this.dead = 1; stages.delete(this); if (io) io.unobserve(this.el); this.cv.remove(); this.el.classList.remove('y3on'); }
+  }
+  function fps() { return [0, 30, 12, 30][SET.anim || 0] || 12; }
+  function loop(now) {
+    raf = 0; if (document.hidden || paused) return;
+    const t = (now - clock0) / 1000, dt = Math.min(0.1, (now - last) / 1000); if (now - last < 1000 / fps() - 2) { raf = requestAnimationFrame(loop); return; } last = now;
+    let any = false;
+    for (const s of stages) {
+      if (!s.el.isConnected) { s.destroy(); continue; }
+      if (!s.actor || (io && visible.get(s.el) === false)) continue;
+      const on = (SET.anim || 0) >= 2 || performance.now() < (s.awake || 0) || s.actor.anim !== 'idle';
+      if (on || !s.drawn) { s.draw(t, dt); s.drawn = 1; } if (on) any = true;
+    }
+    if (any) raf = requestAnimationFrame(loop);
+  }
+  function kick() { if (!raf && stages.size) raf = requestAnimationFrame(loop); }
+  document.addEventListener('visibilitychange', kick);
+  /* mount a stage into el, or a still image when 3D is off / unavailable */
+  function mount(el, id, o = {}) {
+    for (const s of stages) if (s.el === el) s.destroy();
+    const still = o.still || (typeof heroFull === 'function' ? heroFull(id) : '');
+    el.classList.add('y3'); if (!el.querySelector('.y3s') && still) el.insertAdjacentHTML('afterbegin', '<img class="y3s" src="' + still + '" alt="">');
+    if (!has(id)) return null;
+    const s = new Stage(el, id, o);
+    if ((SET.anim || 0) === 1) { const wakeOn = () => { s.wake(8); if (s.actor && s.actor.anim === 'idle') s.play(pick(['stretch', 'sway', 'wave', 'legs'])); }; el.addEventListener('pointerenter', wakeOn); el.addEventListener('click', wakeOn); }
+    return s;
+  }
+  function stageOf(el) { for (const s of stages) if (s.el === el) return s; return null; }
+  return { mount, stageOf, has, load, lib, ANIM, EXMAP, pause(b) { paused = !!b; if (!b) kick(); }, get stages() { return stages; } };
+})();
+
 /* ===================== state: new game, saves, derived numbers, idle ticking ===================== */
 const SLOTS = 3;
 let SLOT = store.get('slot', 1);
@@ -1964,7 +2203,7 @@ function renderSide() {
   if (!WIDE.matches || !S) return;
   const q = S.pawn.q, r = prodRate();
   const talk = HERO_ORDER.filter(id => S.heroes[id] && now() >= (S.heroes[id].chat || 0));
-  const pm = S.party.map(m => { if (m.k === 'h') return '<div><img src="' + face(m.id, 'n') + '">' + HEROES[m.id].n + ' ' + heroLv(m.id) + '</div>'; const p = S.pets.find(x => x.uid === m.id); return p ? '<div><img class="pet" src="' + petImg(p.sp, p.evo) + '">' + petName(p) + ' ' + p.lv + '</div>' : ''; }).join('');
+  const pm = S.party.map(m => { if (m.k === 'h') return '<div><img class="full" src="' + heroFull(m.id) + '">' + HEROES[m.id].n + ' ' + heroLv(m.id) + '</div>'; const p = S.pets.find(x => x.uid === m.id); return p ? '<div><img class="pet" src="' + petImg(p.sp, p.evo) + '">' + petName(p) + ' ' + p.lv + '</div>' : ''; }).join('');
   const html =
     '<div class="sd"><h4>今夜</h4><div class="kv"><span>🔥 魂火</span><b>+' + fmtRate(r.soul) + '/秒</b></div><div class="kv"><span>💎 魔晶</span><b>+' + (r.gem * 3600).toFixed(1) + '/小时</b></div>' +
     '<div class="kv"><span>🏮 门口排队</span><b>' + q.length + ' / ' + custMax() + '</b></div>' + (q.length ? '<div class="q" style="margin:4px 0">' + q.map(x => '<img src="' + face(x.face, 'n') + '" title="' + esc(x.name) + '">').join('') + '</div>' : '') +
@@ -2034,10 +2273,12 @@ function settingsSheet() {
   const row = (k, n, sub) => '<div class="li" data-k="' + k + '"><div class="grow"><b>' + n + '</b><div class="small dim">' + sub + '</div></div><button class="btn sm ' + (SET[k] ? 'ok' : '') + '">' + (SET[k] ? '开' : '关') + '</button></div>';
   sheet(H('设置', '⚙️') + '<div class="opts">' + row('snd', '音效', '合成音效，没有音频文件') + row('mus', '背景音乐', '程序生成的夜曲：城里安静、战斗激烈、剧情柔和') +
     '<div class="li" data-v="1"><div class="grow"><b>音乐音量</b></div>' + [[0.25, '小'], [0.5, '中'], [0.85, '大']].map(([v, n]) => '<button class="btn sm ' + (Math.abs(SET.musVol - v) < 0.01 ? 'ok' : '') + '" data-mv="' + v + '">' + n + '</button>').join('') + '</div>' + row('motion', '动画', '关掉后界面不做动画，战斗伤害数字照常显示') + row('fast', '战斗加速', '战斗动作间隔减半') +
+    '<div class="li" data-an="1"><div class="grow"><b>角色动画</b><div class="small dim">3D 全身角色。手机发热就选省电或点到才动</div></div>' + ['关闭', '点到才动', '省电', '流畅'].map((n, i) => '<button class="btn sm ' + ((SET.anim || 0) === i ? 'ok' : '') + '" data-anv="' + i + '">' + n + '</button>').join('') + '</div>' +
     '<div class="li" data-tw="1"><div class="grow"><b>对话文字</b></div>' + ['瞬间', '逐字', '快速'].map((n, i) => '<button class="btn sm ' + (SET.tw === i ? 'ok' : '') + '" data-twv="' + i + '">' + n + '</button>').join('') + '</div>' +
     '<div class="li" data-f="1"><div class="grow"><b>字号</b></div>' + ['标准', '大', '特大'].map((n, i) => '<button class="btn sm ' + (SET.font === i ? 'ok' : '') + '" data-v="' + i + '">' + n + '</button>').join('') + '</div></div>');
   $$('.li[data-k]').forEach(li => li.querySelector('button').onclick = () => { const k = li.dataset.k; SET[k] = SET[k] ? 0 : 1; saveSet(); applySet(); settingsSheet(); });
   $$('.li[data-f] button').forEach(b => b.onclick = () => { SET.font = +b.dataset.v; saveSet(); applySet(); settingsSheet(); });
+  $$('[data-anv]').forEach(b => b.onclick = () => { SET.anim = +b.dataset.anv; saveSet(); settingsSheet(); render(); });
   $$('[data-twv]').forEach(b => b.onclick = () => { SET.tw = +b.dataset.twv; saveSet(); settingsSheet(); });
   $$('[data-mv]').forEach(b => b.onclick = () => { SET.musVol = +b.dataset.mv; saveSet(); settingsSheet(); });
 }
@@ -2318,7 +2559,7 @@ function partyHtml() {
   for (let i = 0; i < BAL.partyMax; i++) {
     const m = S.party[i];
     if (!m) { h += '<div class="pslot">空位</div>'; continue; }
-    if (m.k === 'h') h += '<div class="pslot" data-ph="' + m.id + '"><img src="' + face(m.id, 'n') + '"><div class="nm">' + HEROES[m.id].n + ' Lv' + heroLv(m.id) + '</div></div>';
+    if (m.k === 'h') h += '<div class="pslot full" data-ph="' + m.id + '"><img src="' + heroFull(m.id) + '"><div class="nm">' + HEROES[m.id].n + ' Lv' + heroLv(m.id) + '</div></div>';
     else { const p = S.pets.find(x => x.uid === m.id); if (!p) continue; h += '<div class="pslot" data-pp="' + p.uid + '"><img class="pet" src="' + petImg(p.sp, p.evo) + '"><div class="nm">' + petName(p) + ' Lv' + p.lv + '</div></div>'; }
   }
   return h + '<button class="pslot rec" data-rec="1">⚡<div class="nm">一键编队</div></button></div>' + partyInfoHtml();
@@ -2403,14 +2644,15 @@ function renderHeroes() {
       return '<div class="li"><img src="' + face(d.id, rd ? 'n' : 's') + '"><div class="grow"><b>' + HEROES[d.id].n + '</b> <span class="small dim">' + HEROES[d.id].t + '</span><div class="small">劝降 ' + d.p + ' / 3' + (rd ? '' : ' · ' + fmtDur((d.next - now()) / 1000) + '后可再去') + '</div></div><button class="btn ' + (rd ? 'pri' : 'no') + '" data-dg="' + d.id + '">去见她</button></div>'; }).join('') + '</div>';
   }
   h += '<div class="sec">伙伴 ' + own.length + ' / ' + HERO_ORDER.length + '<button class="btn sm" id="hSort" style="margin-left:auto">按' + HERO_SORT[heroSort] + ' ⇅</button></div><div class="grid" data-pg="heroes">' +
-    own.map(id => '<div class="hcard" data-h="' + id + '"><img src="' + face(id, 'n') + '"><span class="lv">Lv' + heroLv(id) + '</span>' + (inParty('h', id) ? '<span class="pt">出战</span>' : '') + (now() >= (S.heroes[id].chat || 0) ? '<span class="cm" title="可以聊天">💬</span>' : '') + (S.heroes[id].bond ? '<span class="hb">♥' + S.heroes[id].bond + '</span>' : '') + '<div class="nm">' + elTag(HEROES[id].e) + HEROES[id].n + '</div></div>').join('') +
-    not.map(id => '<div class="hcard lock" data-lk="' + id + '"><img src="' + face(id, 'n') + '"><div class="nm">？？？</div></div>').join('') + '</div>';
+    own.map(id => '<div class="hcard" data-h="' + id + '"><img src="' + heroFull(id) + '"><span class="lv">Lv' + heroLv(id) + '</span>' + (inParty('h', id) ? '<span class="pt">出战</span>' : '') + (now() >= (S.heroes[id].chat || 0) ? '<span class="cm" title="可以聊天">💬</span>' : '') + (S.heroes[id].bond ? '<span class="hb">♥' + S.heroes[id].bond + '</span>' : '') + '<div class="nm">' + elTag(HEROES[id].e) + HEROES[id].n + '</div></div>').join('') +
+    not.map(id => '<div class="hcard lock" data-lk="' + id + '"><img src="' + heroFull(id) + '"><div class="nm">？？？</div></div>').join('') + '</div>';
   $('#main').innerHTML = h; bindParty();
   $$('[data-h]').forEach(b => b.onclick = () => heroSheet(b.dataset.h));
-  /* desktop hover: she reacts with a random look */
-  $$('.hcard[data-h]').forEach(b => { const i = b.querySelector('img'), id = b.dataset.h;
-    b.onmouseenter = () => { const bd = S.heroes[id].bond || 0, L = bd >= 6 ? ['w', 'l', 'p', 'y'] : bd >= 3 ? ['h', 'w', 'y'] : ['h', 'u']; i.src = face(id, pick(L)); };
-    b.onmouseleave = () => { i.src = face(id, 'n'); }; });
+  /* hover (desktop) or touch-mode: the card comes alive in 3D for a moment */
+  $$('.hcard[data-h]').forEach(b => { const id = b.dataset.h; if (!Y3.has(id)) return;
+    b.onmouseenter = () => { if (b._st) return; const box = document.createElement('div'); box.className = 'y3box hov'; b.prepend(box); const st = Y3.mount(box, id, { face: 'front', still: ' ' }); b._st = st;
+      if (st) st.ready.then(() => { const bd = S.heroes[id].bond || 0; st.actor.setEx(bd >= 6 ? pick(['w', 'l', 'p']) : bd >= 3 ? pick(['h', 'y']) : 'h'); st.play(pick(bd >= 6 ? ['sway', 'shy', 'wave'] : ['wave', 'stretch'])); }).catch(() => { }); };
+    b.onmouseleave = () => { if (b._st) { b._st.destroy(); b._st = null; } const x = b.querySelector('.y3box.hov'); if (x) x.remove(); }; });
   $('#hSort').onclick = () => { const k = Object.keys(HERO_SORT); heroSort = k[(k.indexOf(heroSort) + 1) % k.length]; sfx('tap'); renderHeroes(); };
   $$('[data-lk]').forEach(b => b.onclick = () => { const r = HEROES[b.dataset.lk].route; toast({ pawn: '也许哪天她会来当铺', boss: '听说她在「' + (RG[r.r] || {}).n + '」', raid: '也许会跟着勇者来', story: '主线推进后会遇见', start: '' }[r.k] || '还没遇见'); });
   $$('[data-dg]').forEach(b => b.onclick = () => visitDungeon(b.dataset.dg));
@@ -2446,7 +2688,8 @@ function heroSheet(id) {
   const sl = h.sl || 1, nextGem = SL_GEM[sl] || 0, chatOk = now() >= (h.chat || 0);
   const job = FL[Hh.job[0]];
   sheet(H(Hh.n + ' <span class="small dim">' + Hh.t + '</span>', elTag(Hh.e)) +
-    '<div class="row" style="align-items:flex-start"><div class="hfull"><img class="breathe" src="' + heroFull(id) + '">' + (hasFull2(id) ? ((h.bond || 0) >= 6 ? '<button class="btn sm" id="hPic">' + (h.pic ? '原本的样子' : '♥ 羁绊立绘') + '</button>' : '<span class="small dim">♥6 解锁羁绊立绘</span>') : '') + '</div>' +
+    '<div class="row" style="align-items:flex-start"><div class="hfull"><div class="y3box" id="hStage"></div>' + (Y3.has(id) ? '<div class="y3act">' + [['stretch', '伸懒腰'], ['legs', '压腿'], ['sway', '扭一扭'], ['wave', '挥手'], ['shy', '害羞']].map(([a, n]) => '<button class="btn sm" data-ya="' + a + '">' + n + '</button>').join('') +
+      '<span class="y3f">' + [['front', '正'], ['side', '侧'], ['back', '背']].map(([f, n]) => '<button class="btn sm" data-yf="' + f + '">' + n + '</button>').join('') + '</span></div>' : '') + (hasFull2(id) ? ((h.bond || 0) >= 6 ? '<button class="btn sm" id="hPic">' + (h.pic ? '原本的样子' : '♥ 羁绊立绘') + '</button>' : '<span class="small dim">♥6 解锁羁绊立绘</span>') : '') + '</div>' +
     '<div class="grow small"><div>Lv <b>' + h.lv + '</b> / ' + lvCap() + ' · ' + Hh.role + '</div><div class="bar"><i style="width:' + Math.round(h.xp / xpNeed(h.lv) * 100) + '%"></i></div>' +
     '<div style="margin-top:6px">生命 ' + st.hp + ' · 攻击 ' + st.atk + '<br>防御 ' + st.def + ' · 速度 ' + st.spd + '</div>' +
     '<div style="margin-top:6px">羁绊 <span class="gold">' + '♥'.repeat(Math.min(10, h.bond || 0)) + '</span><span class="dim">' + '♡'.repeat(Math.max(0, 10 - (h.bond || 0))) + '</span></div>' + bondHint(id) + matchupTxt(Hh.e) +
@@ -2456,6 +2699,11 @@ function heroSheet(id) {
     '<div class="opts"><button class="btn ' + (ip ? 'red' : 'ok') + '" id="hParty">' + (ip ? '下阵' : '上阵') + '</button>' +
     (sl < 5 ? '<button class="btn ' + (S.res.gem >= nextGem ? 'pri' : 'no') + '" id="hSl">📖 修习技能 → Lv' + (sl + 1) + '<small>💎' + nextGem + '</small></button>' : '<span class="small gold" style="text-align:center">技能已修满</span>') +
     '<button class="btn ' + (chatOk ? '' : 'no') + '" id="hChat">💬 聊聊天' + (chatOk ? '<small>羁绊 +1 · 也许会聊到心事</small>' : '<small>' + fmtDur(((h.chat || 0) - now()) / 1000) + '后</small>') + '</button></div>');
+  const hs = $('#hStage'), stg = Y3.has(id) && !(h.pic && (h.bond || 0) >= 6) ? Y3.mount(hs, id, { face: 'front' }) : (hs.innerHTML = '<img class="y3s breathe" src="' + heroFull(id) + '">', null);
+  if (stg) { stg.ready.then(() => stg.play(pick(['wave', 'stretch', 'sway']))).catch(() => { });
+    $$('[data-ya]').forEach(b => b.onclick = () => { sfx('tap'); stg.play(b.dataset.ya); if (b.dataset.ya === 'shy' || b.dataset.ya === 'sway') sfx('heart'); });
+    $$('[data-yf]').forEach(b => b.onclick = () => { sfx('tap'); if (stg.actor) { stg.actor.setFace(b.dataset.yf); stg.wake(4); } });
+    hs.onclick = () => { if (stg.actor && stg.actor.anim === 'idle') stg.play(pick(['shy', 'wave', 'sway', 'stretch'])); }; }
   if ($('#hPic')) $('#hPic').onclick = () => { h.pic = h.pic ? 0 : 1; sfx('heart'); save(); heroSheet(id); render(); };
   $('#hParty').onclick = () => { if (partyToggle('h', id)) { sfx('tap'); save(); heroSheet(id); render(); } };
   if ($('#hSl')) $('#hSl').onclick = () => { if (!spend({ gem: nextGem })) return toast('魔晶不够：需要 ' + nextGem); h.sl = sl + 1; sfx('up'); save(); heroSheet(id); };
@@ -2662,7 +2910,7 @@ function unitHtml(u, i) {
   const pct = Math.max(0, u.hp / u.max * 100), sh = stv(u, 'shield'), cap = B.cfg.capture && u.side === 'f' && u.wild && u.hp > 0 && u.hp / u.max <= 0.5;
   const it = u.side === 'f' && u.hp > 0 && u.intent ? '<div class="it ' + (u.intent.big ? 'big' : '') + '">' + u.intent.txt + '</div>' : '';
   return '<div class="u ' + (u.side === 'a' ? 'ally' : 'foe') + (u.hp <= 0 ? ' dead' : '') + (B.cur === u && !B.over ? ' act' : '') + (B.tgt === u ? ' tgt' : '') + (cap ? ' cap' : '') + '" data-i="' + i + '">' + it +
-    '<div class="pic"><img class="' + (u.por ? 'por' : '') + '" src="' + u.img + '"><div class="sts">' + u.st.filter(s => STN[s.k]).map(s => '<i>' + STN[s.k] + s.t + '</i>').join('') + '</div></div>' +
+    '<div class="pic' + (u3d(u) ? ' y3p' : '') + '" data-pi="' + i + '">' + (u3d(u) ? '' : '<img class="' + (u.por ? 'por' : '') + '" src="' + u.img + '">') + '<div class="sts">' + u.st.filter(s => STN[s.k]).map(s => '<i>' + STN[s.k] + s.t + '</i>').join('') + '</div></div>' +
     '<div class="nm">' + elTag(u.e) + (u.elite ? '<span class="eli">' + u.elite.n + '</span>' : '') + (u.side === 'f' && u.hp > 0 && B.waiting && B.cur && B.cur.side === 'a' ? (elemMul(B.cur.e, u.e) > 1 ? '<span class="adv">克</span>' : elemMul(B.cur.e, u.e) < 1 ? '<span class="dis">抗</span>' : '') : '') + '<b>' + esc(u.n) + '</b><span class="dim">' + u.lv + '</span></div>' +
     '<div class="hp"><i style="width:' + pct + '%"></i>' + (sh ? '<em style="width:' + Math.min(100, sh / u.max * 100) + '%"></em>' : '') + '</div>' + (u.side === 'f' && u.hp > 0 ? '<div class="brk"><i style="width:' + Math.min(100, (u.brk || 0) / brkMax(u) * 100) + '%"></i></div>' : '') + '<div class="ht"><span>' + Math.max(0, Math.ceil(u.hp)) + '/' + u.max + '</span>' + (u.side === 'a' && u.cd > 0 ? '<span>技 ' + u.cd + '</span>' : u.side === 'a' ? '<span class="gold">技 OK</span>' : '') + '</div></div>';
 }
@@ -2670,6 +2918,7 @@ function drawBattle() {
   if (!B) return;
   $('#sF').innerHTML = B.u.map((u, i) => u.side === 'f' ? unitHtml(u, i) : '').join('');
   $('#sA').innerHTML = B.u.map((u, i) => u.side === 'a' ? unitHtml(u, i) : '').join('');
+  attachStages();
   $('#bRound').textContent = '第 ' + Math.max(1, B.round) + ' 回合'; $('#bAuto').textContent = B.auto ? '⏸ 手动' : '▶ 自动'; $('#bSpd').textContent = '⏩ ' + bSpd() + '×';
   const rest = B.order.slice(B.oi).filter(x => x.hp > 0); $('#bTl').innerHTML = '<span class="dim">出手</span>' + rest.slice(0, 7).map((x, i) => '<img class="' + (x.side === 'a' ? 'a' : 'f') + (i === 0 && B.cur === x ? ' now' : '') + '" src="' + x.img + '">').join('');
   $('#bAuto').classList.toggle('ok', B.auto);
@@ -2811,7 +3060,9 @@ async function doAct(u, act) {
   if (useSk) { u.cd = Math.max(1, K.cd + 1 - (u.cdm || 0)); banner(K.n, u.side === 'f'); sfx('magic'); await wait(250); }
   const k = K.kind;
   const applySt = d => { if (K.st) { const [sk, tt, v] = K.st; if (sk === 'burn' || sk === 'curse') { addSt(d, sk, tt, v); d.st.find(s => s.k === sk).dmg = Math.round(u.atk * v * u.slm); } else if (sk === 'rage') addSt(d, sk, tt, v); else addSt(d, sk, tt, v); } };
-  const hitOne = (d, m, pen) => { const r = dmgCalc(u, d, m, pen); const v = hurt(d, r.v, u); if (!v) return 0; float(d, '-' + v + (r.el > 1 ? ' 克制' : ''), r.crit ? 'c' : ''); sfx(r.crit ? 'crit' : 'hit'); afterHit(u, d, v, r, useSk); return v; };
+  if (['dmg', 'aoe', 'multi', 'dot', 'debuff', 'stun', 'drain', 'taunt'].includes(k)) await actAnim(u, useSk ? 'skill' : 'attack');
+  else if (useSk) await actAnim(u, 'cast');
+  const hitOne = (d, m, pen) => { const r = dmgCalc(u, d, m, pen); const v = hurt(d, r.v, u); if (!v) return 0; float(d, '-' + v + (r.el > 1 ? ' 克制' : ''), r.crit ? 'c' : ''); sfx(r.crit ? 'crit' : 'hit'); hitAnim(d, r.crit, u.e, useSk); afterHit(u, d, v, r, useSk); return v; };
   if (k === 'dmg') { const v = hitOne(t, K.m, K.pen || 0); setLog(esc(u.n) + (useSk ? ' 使出「' + K.n + '」' : ' 攻击') + ' → ' + esc(t.n) + ' ' + v); }
   else if (k === 'aoe') { let tot = 0; for (const d of foes) { tot += hitOne(d, K.m); applySt(d); } if (K.heal) for (const m of mates) { const h = Math.round(m.max * K.heal * 0.4); m.hp = Math.min(m.max, m.hp + h); float(m, '+' + h, 'h'); } setLog(esc(u.n) + ' 的「' + K.n + '」打中全体，共 ' + tot); }
   else if (k === 'multi') { let tot = 0; for (let i = 0; i < (K.n2 || 3); i++) { const pool = alive(u.side === 'a' ? 'f' : 'a'); if (!pool.length) break; const d = pick(pool); tot += hitOne(d, K.m); await wait(140); } setLog(esc(u.n) + ' 「' + K.n + '」连击，共 ' + tot); }
@@ -2839,7 +3090,7 @@ function checkEnd() {
   return false;
 }
 async function endBattle(win, fled) {
-  if (!B || B.over) return; B.over = 1; B.waiting = null; drawBattle();
+  if (!B || B.over) return; B.over = 1; B.waiting = null; drawBattle(); if (win) winPose();
   const cfg = B.cfg, caught = B.caught; S.stats.battles++; if (win) S.stats.wins++;
   let rw = { soul: 0, gem: 0, xp: 0 };
   if (win) {
@@ -2935,6 +3186,7 @@ function bark(u, k) {
 }
 function onDown(u) {
   if (u.downed) return; u.downed = 1;
+  { const S0 = unitStage(u); if (S0 && S0.stage.actor.anim !== 'ko') { S0.stage.actor.setFace('front'); S0.stage.play('ko'); } }
   if (u.side === 'a') { gain(10); bark(u, 'ko'); for (const x of alive('a')) if (x.tr && x.tr.loyal && !x.loyalOn) { x.loyalOn = 1; addSt(x, 'rage', 99, x.tr.loyal * x.tp); float(x, '忠犬之怒', 'c'); } }
 }
 async function doUlt(u) {
@@ -2991,6 +3243,43 @@ function partyInfoHtml() {
   const P = partyBonus(partyUnits());
   return '<div class="pinfo small">' + (P.leadN ? '<div>👑 队长技：' + P.leadN + '</div>' : '<div class="dim">👑 第一位是伙伴时，她的队长技生效</div>') + (P.res.length ? '<div>🔗 共鸣：' + P.res.join('；') + '</div>' : '<div class="dim">🔗 两个同属性、三种不同属性或光暗同行会触发共鸣</div>') + '</div>';
 }
+/* ---------- round 11: 3D full-body units, attack / hit animations, effects ---------- */
+const u3d = u => { const id = u.k === 'h' ? u.id : u.hid; return id && Y3.has(id) ? id : null; };
+function attachStages() {
+  B.st = B.st || {};
+  $$('#bt .pic.y3p').forEach(p => {
+    const i = +p.dataset.pi, u = B.u[i], id = u3d(u); if (!id) return;
+    let S0 = B.st[i];
+    if (!S0) { const box = document.createElement('div'); box.className = 'y3box'; const allies = B.u.filter(x => x.side === 'a'), k = allies.indexOf(u);
+      const home = u.side === 'a' ? ['back3L', 'back', 'back3'][k % 3] : 'front';
+      S0 = B.st[i] = { box, home, stage: null }; p.prepend(box); S0.stage = Y3.mount(box, id, { face: home, home, still: heroFull(id), top: 1.08 }); }
+    else if (S0.box.parentNode !== p) p.prepend(S0.box);
+  });
+}
+const unitEl = u => $('.u[data-i="' + B.u.indexOf(u) + '"]');
+const unitStage = u => { const S0 = B.st && B.st[B.u.indexOf(u)]; return S0 && S0.stage && S0.stage.actor ? S0 : null; };
+async function actAnim(u, kind) {
+  const el = unitEl(u); if (el && SET.motion) { el.classList.remove('atk', 'cast'); void el.offsetWidth; el.classList.add(kind === 'attack' ? 'atk' : 'cast'); setTimeout(() => el && el.classList.remove('atk', 'cast'), 650); }
+  const S0 = unitStage(u);
+  if (S0) { const st = S0.stage, a = kind === 'attack' ? 'attack' : 'skill'; st.actor.setFace(kind === 'attack' ? (u.side === 'a' ? 'side' : 'sideL') : 'front'); st.play(a);
+    setTimeout(() => { if (st.actor && st.actor.anim !== 'ko') st.actor.setFace(S0.home); }, (Y3.ANIM[a].d * 1000 + 150) / bSpd()); }
+  if (kind !== 'attack') fx(u, 'aura', u.e);
+  await wait(kind === 'attack' ? 300 : 420);
+}
+function hitAnim(d, crit, el, sk) {
+  fx(d, sk ? 'magic' : 'slash', el, crit); sfx(crit ? 'impact2' : 'impact');
+  const e = unitEl(d); if (e && SET.motion) { e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash'); }
+  const S0 = unitStage(d); if (!S0) return;
+  if (d.hp <= 0) { S0.stage.actor.setFace('front'); S0.stage.play('ko'); }
+  else { S0.stage.actor.setFace('front'); S0.stage.play('hit', { onEnd: () => S0.stage.actor && S0.stage.actor.setFace(S0.home) }); }
+}
+function fx(u, kind, el, big) {
+  const p = $('.u[data-i="' + B.u.indexOf(u) + '"] .pic'); if (!p || !SET.motion) return;
+  const c = (ELEM[el] || ELEM.none).c, f = document.createElement('div');
+  f.className = 'fx ' + kind + (big ? ' big' : ''); f.style.setProperty('--c', c); f.style.setProperty('--r', (Math.random() * 50 - 25) + 'deg');
+  p.appendChild(f); setTimeout(() => f.remove(), 700);
+}
+function winPose() { if (!B || !B.st) return; for (const [i, S0] of Object.entries(B.st)) { const u = B.u[i]; if (u && u.side === 'a' && u.hp > 0 && S0.stage && S0.stage.actor) { S0.stage.actor.setFace('front'); S0.stage.actor.setEx('h'); S0.stage.play('win'); } } }
 
 /* ===================== story engine: dialogue scenes, chapters, quest goals ===================== */
 const NPC = {
@@ -3026,15 +3315,20 @@ const SHY_RE = /喜欢你|心跳|脸红|陪我|晚安|别放开|不讨厌|想你
 async function vnShow(who, ex, text, nameOverride) {
   const S2 = spk(who), w = $('#vn .who'); if (!w || !VN) return;
   if (ex === 'h' && HEROES[who] && hasArt(who + '_y') && SHY_RE.test(text)) ex = 'y';
-  if (who && who !== 'you' && who !== 'zongguan' && (HEROES[who] || hasArt(who + '_n') || hasArt(who + '_a'))) {
+  if (who && who !== 'you' && Y3.has(who)) {
+    let box = w.querySelector('.y3box');
+    if (!box || box.dataset.who !== who) { w.innerHTML = '<div class="y3box vn fade" data-who="' + who + '"></div>'; box = w.firstChild; VN.st = Y3.mount(box, who, { face: 'front', still: heroFull(who) }); requestAnimationFrame(() => box.classList.add('in')); }
+    box.style.opacity = 1; const st = VN.st, e0 = w.querySelector('.emo'); if (e0) e0.remove();
+    if (st) st.ready.then(() => { if (!st.actor) return; st.actor.setEx(ex || 'n'); const g = { h: 'wave', y: 'shy', p: 'shy', w: 'sway', u: 'hit' }[ex]; if (g && Math.random() < 0.55 && st.actor.anim === 'idle') st.play(g); else st.wake(4); }).catch(() => { });
+  } else if (who && who !== 'you' && who !== 'zongguan' && (HEROES[who] || hasArt(who + '_n') || hasArt(who + '_a'))) {
     const src = face(who, ex || 'n'), style = HEROES[who] ? HEROES[who].style : 'flat';
     const old = w.querySelector('img');
     if (!old || old.dataset.who !== who) { if (hasArt(who + '_k')) new Image().src = ART(who + '_k'); w.innerHTML = '<img class="fade" data-who="' + who + '" src="' + src + '">'; requestAnimationFrame(() => { const i = w.querySelector('img'); if (i) i.classList.remove('fade'); }); }
     else if (old.getAttribute('src') !== src) old.src = src;
     const e = w.querySelector('.emo'); if (e) e.remove();
     if (ex && ex !== 'n' && !hasArt(who + '_' + ex) && EMOTE[ex]) w.insertAdjacentHTML('beforeend', '<div class="emo">' + EMOTE[ex] + '</div>');
-  } else if (!who) { /* narration keeps the last portrait dimmed */ const i = w.querySelector('img'); if (i) i.style.opacity = .35; }
-  if (who) { const i = w.querySelector('img'); if (i) i.style.opacity = who === 'you' ? .55 : 1; }
+  } else if (!who) { /* narration keeps the last portrait dimmed */ const i = w.querySelector('img,.y3box'); if (i) i.style.opacity = .35; }
+  if (who) { const i = w.querySelector('img,.y3box'); if (i) i.style.opacity = who === 'you' ? .55 : 1; }
   const nm = $('#vn .nm'), tx = $('#vn .tx');
   const name = nameOverride || (S2 && S2.n);
   if (name) { nm.hidden = false; nm.textContent = name; nm.style.background = (S2 && S2.c) || '#555'; } else nm.hidden = true;
