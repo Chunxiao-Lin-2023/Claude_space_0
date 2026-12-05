@@ -398,6 +398,29 @@ body.nomo .cust img{animation:none}
 @media (max-width:600px){#main[data-tab=pawn] .counter{min-height:0}#main[data-tab=pawn] .cust{height:214px}#main[data-tab=pawn] .cust img{max-height:210px}}
 @media (max-width:600px) and (max-height:700px){#main[data-tab=pawn] .cust{height:160px}#main[data-tab=pawn] .cust img{max-height:156px}}
 @media (max-width:360px){.pchip{font-size:.72em;padding:2px 5px}.pchip .bar{display:none}}
+
+/* round 17b: pawn result banner + one-screen phone layout */
+.ptop{display:flex;align-items:center;gap:8px;margin:0 0 6px}.ptop .queue{margin:0;flex:1;min-width:0}.ptop .pstats{white-space:nowrap}
+.pres{position:absolute;z-index:4;left:8px;right:8px;top:8px;padding:6px 10px;border-radius:12px;background:#140c08e6;border:1px solid #8a6a3a;box-shadow:0 4px 16px #000a;text-align:center;line-height:1.25}
+.pres .pr1{font-size:.82em;color:#f3e2c0}.pres .pr2{font-size:1.5em;font-weight:800;letter-spacing:.02em}.pres .pr3{font-size:.72em;color:var(--dim)}
+.pres.win{border-color:#4caf6a}.pres.win .pr2{color:#6fdc8c;text-shadow:0 0 12px #6fdc8c66}.pres.loss{border-color:#c0402a}.pres.loss .pr2{color:#ff6a50;text-shadow:0 0 12px #ff6a5066}
+.pres.fresh{animation:prpop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes prpop{from{transform:scale(.6);opacity:0}}
+.counter:has(.pres) .bubble{max-width:58%}
+@media (max-width:600px){
+  #main[data-tab=pawn] .ptop .pstats{display:none}#main[data-tab=pawn] .qface{width:32px;height:32px}
+  #main[data-tab=pawn] .counter .lamps{display:none}
+  #main[data-tab=pawn] .cust{height:142px}#main[data-tab=pawn] .cust img{max-height:138px}
+  #main[data-tab=pawn] .pres{top:6px;left:6px;right:auto;max-width:58%;text-align:left;padding:5px 9px}#main[data-tab=pawn] .pres .pr2{font-size:1.25em}
+  #main[data-tab=pawn] .bubble{bottom:8px;font-size:.82em;padding:5px 9px}
+  #main[data-tab=pawn] .counter~.card{padding:8px 10px;margin-top:6px!important}
+  #main[data-tab=pawn] .item{margin-top:0}#main[data-tab=pawn] .item .ic{width:46px;height:46px;font-size:26px}
+  #main[data-tab=pawn] .mag{margin-top:6px}#main[data-tab=pawn] .spot{min-height:36px}
+  #main[data-tab=pawn] .clue{margin-top:3px;padding:3px 7px;font-size:.74em}#main[data-tab=pawn] .mlook{margin-top:1px}
+  #main[data-tab=pawn] .offers{margin-top:6px}#main[data-tab=pawn] .offers .btn{min-height:44px}
+  #main[data-tab=pawn] .ptip{margin-bottom:4px;padding:4px 28px 4px 8px}
+  #main[data-tab=pawn] #pLook{display:none}#main[data-tab=pawn] #pAsk,#main[data-tab=pawn] #pNo{min-height:38px;padding:2px 10px}#main[data-tab=pawn] .pnote{margin-top:2px!important;font-size:.72em}
+}
+@media (max-width:600px) and (max-height:700px){#main[data-tab=pawn] .cust{height:132px}#main[data-tab=pawn] .cust img{max-height:128px}}
 </style>
 <style>
 /* TitleKit — shared start screen for every game in the Claude_space_0 hub.
@@ -2938,15 +2961,24 @@ function pbarBind() {
   $('#pShelf').onclick = () => { sfx('tap'); shelfSheet(); };
   $('#pStaff').onclick = () => { sfx('tap'); counterSheet(); };
 }
+/* last deal result: big, coloured, stays on the counter until the next one (round 17b: the toast alone was easy to miss) */
+function pawnResult(r) { r.at = now(); S.pawn.last = r; }
+function presHtml() {
+  const r = S.pawn.last; if (!r) return '';
+  const fresh = now() - r.at < 1500, cls = r.net > 0 ? 'win' : r.net < 0 ? 'loss' : 'even';
+  return '<div class="pres ' + cls + (fresh ? ' fresh' : '') + '"><div class="pr1">' + r.t + '</div>' +
+    (r.net != null ? '<div class="pr2">' + (r.net > 0 ? '赚 +' : r.net < 0 ? '亏 −' : '不赚不亏 ') + (r.net ? '🔥' + fmt(Math.abs(r.net)) : '') + '</div>' : '') +
+    (r.d ? '<div class="pr3">' + r.d + '</div>' : '') + '</div>';
+}
 function counterHtml(bub, img) {
-  return '<div class="counter"><div class="cbg"></div><div class="lamps"><span>🏮</span><span>🏮</span><span>🏮</span></div>' + (bub ? '<div class="bubble">' + bub + '</div>' : '') + img + '<div class="desk"></div></div>';
+  return '<div class="counter"><div class="cbg"></div><div class="lamps"><span>🏮</span><span>🏮</span><span>🏮</span></div>' + presHtml() + (bub ? '<div class="bubble">' + bub + '</div>' : '') + img + '<div class="desk"></div></div>';
 }
 function renderPawn() {
   psFix(); psTick(false); pTipNow = null;
   const q = S.pawn.q, c = q[0];
-  let h = '<div class="row small dim" style="margin:2px 2px 6px"><span class="grow">今夜接待 ' + S.stats.customers + ' 位 · 转手共赚 🔥' + fmt(S.pawn.profit) + '</span><span id="pNext"></span></div>';
+  let h = '<div class="ptop"><div class="queue">' + (q.length ? q.map((x, i) => '<div class="qface' + (x.vip ? ' vip' : x.kind === 'redeem' ? ' rdm' : '') + '" style="' + (i ? 'opacity:.65' : 'border-color:#f2c45a') + '"><img src="' + face(x.face, 'n') + '"></div>').join('') : '<span class="small dim">门口没人</span>') + '</div>' +
+    '<span class="pstats small dim">今夜 ' + S.stats.customers + ' 位 · 共赚 🔥' + fmt(S.pawn.profit) + '</span><span id="pNext" class="small dim"></span></div>';
   h += pbar();
-  h += '<div class="queue">' + (q.length ? q.map((x, i) => '<div class="qface' + (x.vip ? ' vip' : x.kind === 'redeem' ? ' rdm' : '') + '" style="' + (i ? 'opacity:.65' : 'border-color:#f2c45a') + '"><img src="' + face(x.face, 'n') + '"></div>').join('') : '<span class="small dim">门口没人。客人会自己来，挂机也会排队。</span>') + '</div>';
   if (!c) {
     h += counterHtml('', '<div class="cust" style="align-items:center"><div class="serif" style="color:#c8a878;letter-spacing:.3em;font-size:1.2em">当 铺 营 业 中</div></div>');
     if (cStaff()) h += '<p class="small dim" style="text-align:center">' + HEROES[cStaff()].n + ' 在柜台后面打着算盘。</p>';
@@ -2973,6 +3005,7 @@ function renderPawn() {
     $('#pRdm').onclick = () => {
       const ps = psFix(); ps.tk.splice(ps.tk.indexOf(tk), 1); q.shift(); S.stats.customers++; ps.st.redeem++;
       addRes('soul', c.due); S.pawn.profit += c.due - tk.paid; repAdd(cSkill('kind') ? 3 : 2);
+      pawnResult({ t: '🎫 ' + tk.icon + ' ' + tk.n + ' 被赎回', net: c.due - tk.paid, d: '当时付 🔥' + fmt(tk.paid) + ' → 收回 🔥' + fmt(c.due) + '（利息）' });
       sfx('deal'); toast('🎫 ' + esc(c.name) + ' 赎回了 ' + tk.icon + ' ' + tk.n + '，收到 🔥' + fmt(c.due) + '（利息 🔥' + fmt(c.due - tk.paid) + '）'); save(); renderPawn();
     };
     pawnLive(); return;
@@ -2984,10 +3017,10 @@ function renderPawn() {
     '<div class="item"><div class="ic">' + I.icon + '</div><div class="grow"><b>' + I.n + '</b>' + (c.kind === 'pledge' ? ' <span class="tag" style="color:#9ad0ff">🎫 典当</span>' : '') + (c.vip ? ' <span class="tag gold">👑 贵客</span>' : '') +
     '<div class="small dim">市价约 🔥' + fmt(I.V) + ' · 开价 <b class="gold">🔥' + fmt(c.ask) + '</b></div>' +
     '<div class="small pstat"><span>耐心 ' + '❤'.repeat(Math.max(0, c.pat)) + '<span class="dim">' + '♡'.repeat(Math.max(0, 4 - c.pat)) + '</span></span><span class="mood">' + moodFace(c.mood) + '<span class="bar"><i style="width:' + c.mood + '%;background:' + (c.mood >= 55 ? '#6fdc8c' : c.mood >= 30 ? '#e0c040' : '#e0503a') + '"></i></span></span></div></div></div>' +
-    (c.kind === 'pledge' ? '<div class="small dim" style="margin-top:4px">成交后开当票：当期约 30 分钟，赎回时她付本金 +' + Math.round(pledgeInt() * 100) + '% 利息；不赎就归你。</div>' : '') +
+    (c.kind === 'pledge' ? '<div class="small dim pnote" style="margin-top:4px">🎫 当期约 30 分钟 · 赎回收本金 +' + Math.round(pledgeInt() * 100) + '% · 不赎归你</div>' : '') +
     (c.story ? '<div class="clue" style="border-color:#d9b86a">📖 来历：' + esc(c.story.t) + '</div>' : '') +
     '<div class="mag">' + c.spots.map((s, i) => '<button class="spot' + (s.seen ? ' on' : '') + '" data-sp="' + i + '" style="' + (s.seen ? 'border-color:' + SPOT_C[s.f] : '') + '">' + (s.seen ? '<b style="color:' + SPOT_C[s.f] + '">' + SPOT_T[s.f] + '</b>' : '🔍') + '<small>' + s.k + '</small></button>').join('') + '</div>' +
-    c.spots.filter(s => s.seen).map(s => '<div class="clue" style="border-color:' + SPOT_C[s.f] + '">' + (s.eye && cStaff() ? '👁 ' + HEROES[cStaff()].n + '：' : '') + s.k + '：' + s.t + '</div>').join('') +
+    c.spots.filter(s => s.seen && s.f).map(s => '<div class="clue" style="border-color:' + SPOT_C[s.f] + '">' + (s.eye && cStaff() ? '👁 ' + HEROES[cStaff()].n + '：' : '') + s.k + '：' + s.t + '</div>').join('') +
     '<div class="small dim mlook" id="pLookN">' + (c.spots.every(s => s.seen) ? '细节都看过了' : extra ? '再看一处要耗 1 点耐心' : '放大镜还能免费看 ' + (freeLooks() - c.looks) + ' 处') + '</div>' +
     appraiserHint(c);
   if (fl && !c.flawUsed) h += '<button class="btn red w" id="pFlaw" style="margin-top:6px">☝ 指出' + (fl.f === 1 ? '破绽' : '旧伤') + '：「' + fl.k + '」<small>她会降价</small></button>';
@@ -2996,9 +3029,11 @@ function renderPawn() {
     h += '<div class="hag"><div class="small">她还价 <b class="gold">🔥' + fmt(c.counter) + '</b>' + (c.hag >= hmax ? '，说不能再少了' : '') + '</div>' +
       '<div class="row" style="margin-top:6px"><button class="btn pri grow" id="pAcc">✅ 成交<small>🔥' + fmt(c.counter) + '</small></button>' +
       (c.hag < hmax ? '<button class="btn grow" id="pHag">🤏 再压一点<small>🔥' + fmt(mid) + '</small></button>' : '') + '</div></div>';
-  } else if (c.flawUsed === 1) {
-    h += '<button class="btn pri w" id="pFake" style="margin-top:8px">🧾 按赝品价收<small>🔥' + fmt(c.fakeP) + '</small></button>';
-  } else h += '<div class="offers">' + OFFERS.map((o, i) => '<button class="btn ' + (i === 1 ? 'pri' : '') + '" data-o="' + i + '">' + o.n + '<small>🔥' + fmt(I.V * o.m) + '</small></button>').join('') + '</div>';
+  } else {
+    if (c.flawUsed === 1) h += '<button class="btn pri w" id="pFake" style="margin-top:8px">🧾 按赝品价收<small>🔥' + fmt(c.fakeP) + ' · 稳赚</small></button>';
+    h += '<div class="offers">' + OFFERS.map((o, i) => { const p = Math.round(I.V * o.m), poor = S.res.soul < p;
+      return '<button class="btn ' + (poor ? 'no' : i === 1 && c.flawUsed !== 1 ? 'pri' : '') + '" data-o="' + i + '">' + o.n + '<small>' + (poor ? '魂火不够' : '🔥' + fmt(p)) + '</small></button>'; }).join('') + '</div>';
+  }
   h += '<div class="row" style="margin-top:6px"><button class="btn grow" id="pLook" ' + (c.spots.every(s => s.seen) || (extra && c.pat <= 1) ? 'disabled' : '') + '>🔍 放大镜' + (extra ? '<small>耗耐心</small>' : '<small>免费 ' + (freeLooks() - c.looks) + '</small>') + '</button><button class="btn" id="pAsk" ' + (c.story || now() - (c.storyBusy || 0) < 30e3 ? 'disabled' : '') + '>' + (now() - (c.storyBusy || 0) < 30e3 && !c.story ? '💬 在讲……' : '💬 问来历') + '<small>免费</small></button><button class="btn red" id="pNo">🚪 不收</button></div></div>';
   $('#main').innerHTML = h; pbarBind();
   const look = i => {
@@ -3009,7 +3044,7 @@ function renderPawn() {
   $$('[data-sp]').forEach(b => b.onclick = () => look(+b.dataset.sp));
   $('#pLook').onclick = () => look(null);
   if ($('#pAsk')) $('#pAsk').onclick = () => { sfx('tap'); pawnStory(c); };
-  $('#pNo').onclick = () => { sfx('door'); q.shift(); S.stats.customers++; save(); renderPawn(); };
+  $('#pNo').onclick = () => { sfx('door'); q.shift(); S.stats.customers++; pawnResult({ t: '🚪 没收 ' + I.icon + ' ' + I.n, net: null, d: '客人走了，不赚不亏' }); save(); renderPawn(); };
   $$('[data-o]').forEach(b => b.onclick = () => offer(c, OFFERS[+b.dataset.o].m));
   if ($('#pFlaw')) $('#pFlaw').onclick = () => {
     psFix().st.flaw++; sfx('stamp');
@@ -3024,6 +3059,7 @@ function renderPawn() {
 }
 function custLeave(c, msg) {
   S.pawn.q.shift(); S.stats.customers++; psFix().st.angry++; repAdd(cSkill('cute') ? -1 : -3);
+  pawnResult({ t: '😠 ' + c.name + ' ' + msg, net: null, d: '没成交 · 口碑 −' + (cSkill('cute') ? 1 : 3) });
   toast(esc(c.name) + ' ' + msg + '（口碑 −' + (cSkill('cute') ? 1 : 3) + '）'); save(); renderPawn();
 }
 function moodHit(c, v) { c.mood = Math.max(0, c.mood - (cSkill('charm') ? Math.ceil(v / 2) : v)); }
@@ -3063,13 +3099,16 @@ function deal(c, price) {
     const ps = psFix(), term = ri(20, 35) * 60e3, pb = [0.3, 0.6, 0.75, 0.85][I.g] + (cSkill('kind') ? 0.15 : 0);
     ps.tk.push({ id: 't' + now() + ri(0, 999), n: I.n, icon: I.icon, cat: I.cat, g: I.g, V: I.V, T: I.T, paid: price, who: c.name, face: c.face, int: pledgeInt(), due: now() + term, back: Math.random() < pb ? now() + term * rnd(0.35, 0.9) : 0 });
     msg = '🎫 开出当票：' + I.icon + ' ' + I.n + '，付 🔥' + fmt(price) + '。当期 ' + fmtDur(term / 1000) + '，回来赎要付 🔥' + fmt(Math.round(price * (1 + pledgeInt()))) + repTxt; sfx('stamp');
+    pawnResult({ t: '🎫 收当 ' + I.icon + ' ' + I.n, net: null, d: '先付 🔥' + fmt(price) + '。赎回能收 🔥' + fmt(Math.round(price * (1 + pledgeInt()))) + '，过期不赎就归你（值约 🔥' + fmt(I.T) + '）' + repTxt });
   } else {
     const sell = Math.round(I.T * (1 + staffBonus('dangpu')));
     if (I.cat === 'egg') {
       const sp = randomSpecies(); const p = addPet(sp, Math.max(1, S.ch * 3 - 2));
       msg = '🥚 蛋孵出来了：<b>' + SPECIES[sp].n + '</b>！' + (p ? '' : '（魔物栏满了，送去了夜市）') + repTxt;
       if (!p) addRes('soul', sell);
-    } else { addRes('soul', sell); S.pawn.profit += sell - price; msg = I.icon + ' ' + I.n + ' 是<b style="color:' + GRADES[I.g].c + '">' + GRADES[I.g].n + '</b>，转手卖了 🔥' + fmt(sell) + '（' + (sell - price >= 0 ? '赚 ' : '亏 ') + fmt(Math.abs(sell - price)) + '）' + repTxt; }
+      pawnResult({ t: '🥚 孵出了 ' + SPECIES[sp].n, net: p ? null : sell - price, d: '付 🔥' + fmt(price) + (p ? '，进了魔物栏' : '，魔物栏满了，卖了 🔥' + fmt(sell)) + repTxt });
+    } else { addRes('soul', sell); S.pawn.profit += sell - price; msg = I.icon + ' ' + I.n + ' 是<b style="color:' + GRADES[I.g].c + '">' + GRADES[I.g].n + '</b>，转手卖了 🔥' + fmt(sell) + '（' + (sell - price >= 0 ? '赚 ' : '亏 ') + fmt(Math.abs(sell - price)) + '）' + repTxt;
+      pawnResult({ t: I.icon + ' ' + I.n + ' · <b style="color:' + GRADES[I.g].c + '">' + GRADES[I.g].n + '</b>', net: sell - price, d: '收 🔥' + fmt(price) + ' → 卖 🔥' + fmt(sell) + repTxt }); }
     sfx(sell >= price ? 'deal' : 'fail');
   }
   toast(msg);
