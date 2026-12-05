@@ -25,26 +25,51 @@ function aiReady() { return !!AIC.on && (window.__ARTIFACT__ ? aiSampleOk !== fa
 const AI_SYS = '你在为竖屏养成放置游戏《魔城夜当》写台词。世界：魔王闭关，玩家是魔王城的「总管」，打理城堡，夜里在城下开一间用魂火收货的「夜当铺」，收留妖魔、精怪与人类女子做伙伴。货币是魂火，还有魔晶、契约灯笼、魔物。基调：轻松、温柔，带一点暧昧的日常。\n' +
   '规则：只写简体中文；所有角色都是成年人；可以调情、暧昧、脸红、牵手、拥抱、靠肩、额头相抵，不写性行为、不写裸露或身体部位描写；不写血腥；不提现实世界、不提 AI 或游戏；每句不超过 40 字；不用英文。\n' +
   '表情代码 ex：n 平静 h 开心 a 生气 s 难过 u 惊讶 y 害羞 w 俏皮眨眼 l 温柔深情 p 嘟嘴撒娇。\n只输出一个 JSON 对象，不要任何其它文字。';
-async function aiCall(user, maxTok = 900) {
-  if (!aiReady() || now() < aiFailT) return null;
-  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 22000);
+/* structured output: Haiku is forced to call a tool whose input is the JSON we need (no free-text parsing).
+   One call at a time; one retry on timeout / 429 / 5xx / bad output; only 3 failures in a row pause AI for 30 s. */
+const LINE = { type: 'object', properties: { ex: { type: 'string', enum: AI_EX.split('') }, t: { type: 'string' } }, required: ['ex', 't'] };
+const AI_SCHEMA = {
+  chat: { type: 'object', properties: { lines: { type: 'array', items: LINE }, choices: { type: 'array', items: { type: 'object', properties: { t: { type: 'string' }, b: { type: 'integer', enum: [0, 1] }, r: { type: 'array', items: LINE } }, required: ['t', 'b', 'r'] } }, mem: { type: 'string' } }, required: ['lines', 'choices', 'mem'] },
+  story: { type: 'object', properties: { t: { type: 'string' }, gossip: { type: 'string' } }, required: ['t'] },
+  night: { type: 'object', properties: { title: { type: 'string' }, lines: { type: 'array', items: LINE }, choices: { type: 'array', items: { type: 'object', properties: { t: { type: 'string' }, r: { type: 'array', items: LINE } }, required: ['t', 'r'] } }, mem: { type: 'string' } }, required: ['title', 'lines', 'choices', 'mem'] },
+  test: { type: 'object', properties: { t: { type: 'string' } }, required: ['t'] }
+};
+const AIS = { ok: 0, fail: 0, streak: 0, last: '' };
+let aiChain = Promise.resolve(), aiToastT = 0;
+function aiCall(user, maxTok = 1500, kind = 'chat') { const p = aiChain.then(() => aiCallNow(user, maxTok, kind)); aiChain = p.catch(() => { }); return p; }
+async function aiOnce(user, maxTok, kind) {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 30000);
   try {
-    let text;
     if (window.__ARTIFACT__) {
-      const s = await aiSample(); if (!s) return null;
-      text = (await s(AI_SYS + '\n\n' + user, { modelTier: 'quick', cache: false, signal: ctl.signal })).text;
-    } else {
-      const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json', 'x-api-key': aiKey(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-        body: JSON.stringify({ model: AIC.model || 'claude-haiku-5-5', max_tokens: maxTok, system: AI_SYS, messages: [{ role: 'user', content: user }] }) });
-      const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || r.status);
-      text = (j.content || []).map(c => c.text || '').join('');
+      const s = await aiSample(); if (!s) { const e = new Error('claude.ai 没有允许这个页面调用 Claude'); e.fatal = 1; throw e; }
+      try { return await s.json(user + '\n\n只输出一个 JSON 对象，结构：' + JSON.stringify(AI_SCHEMA[kind].properties), { modelTier: 'quick', cache: false, signal: ctl.signal }); }
+      catch (e) { if (e && e.code === 'not_granted') { aiSampleOk = false; e.fatal = 1; } if (e && e.code === 'rate_limited') e.retry = 1; throw e; }
     }
-    const m = text.match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : null;
-  } catch (e) {
-    if (e && e.code === 'not_granted') AIC.on = 0, aiSave();
-    aiFailT = now() + 60e3; toast('AI 暂时没有回应，先用写好的对话' + (e && e.message && !window.__ARTIFACT__ ? '（' + esc(String(e.message).slice(0, 40)) + '）' : ''));
-    return null;
-  } finally { clearTimeout(to); }
+    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json', 'x-api-key': aiKey(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: AIC.model || 'claude-haiku-5-5', max_tokens: maxTok, system: [{ type: 'text', text: AI_SYS, cache_control: { type: 'ephemeral' } }], messages: [{ role: 'user', content: user }],
+        tools: [{ name: 'out', description: '给出结果', input_schema: AI_SCHEMA[kind] }], tool_choice: /haiku/.test(AIC.model || 'haiku') ? { type: 'tool', name: 'out' } : { type: 'auto' } }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(r.status === 401 ? '密钥无效（401）' : r.status === 429 ? '调用太频繁或额度用完（429）' : r.status === 529 || r.status >= 500 ? '服务器繁忙（' + r.status + '）' : ((j.error && j.error.message) || 'HTTP ' + r.status)); e.retry = r.status === 429 || r.status >= 500; e.fatal = r.status === 401 || r.status === 403; throw e; }
+    const tu = (j.content || []).find(x => x.type === 'tool_use'); if (tu && tu.input) return tu.input;
+    const txt = (j.content || []).map(c => c.text || '').join(''), m = txt.match(/\{[\s\S]*\}/);
+    if (m) try { return JSON.parse(m[0]); } catch (e) { }
+    const e = new Error(j.stop_reason === 'max_tokens' ? '回答太长被截断' : '没有拿到结构化结果'); e.retry = 1; throw e;
+  } catch (e) { if (e.name === 'AbortError') { const t = new Error('超时（30 秒）'); t.retry = 1; throw t; } if (e instanceof TypeError) { const t = new Error('网络连不上 api.anthropic.com'); t.retry = 1; throw t; } throw e; }
+  finally { clearTimeout(to); }
+}
+async function aiCallNow(user, maxTok, kind) {
+  if (!aiReady() || now() < aiFailT) return null;
+  for (let a = 0; a < 2; a++) {
+    try { const v = await aiOnce(user, maxTok, kind); AIS.ok++; AIS.streak = 0; return v; }
+    catch (e) {
+      AIS.last = (e && e.message) || String(e);
+      if (e && e.retry && !e.fatal && a === 0) { await sleep(1500); continue; }
+      AIS.fail++; AIS.streak++; if (e && e.fatal || AIS.streak >= 3) aiFailT = now() + 30e3;
+      if (now() - aiToastT > 20e3) { aiToastT = now(); toast('AI 这次没接上（' + esc(AIS.last.slice(0, 40)) + '），先用写好的对话'); }
+      return null;
+    }
+  }
+  return null;
 }
 const aiTx = t => String(t || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
 const aiEx = e => AI_EX.includes(e) && e ? e : 'n';
@@ -60,13 +85,19 @@ function aiMem(id, m) { const h = S.heroes[id]; m = aiTx(m).slice(0, 36); if (!m
 function vnWait(id) { vnShow(id, 'n', '……'); const nx = $('#vn .nx'); if (nx) nx.hidden = true; }
 
 /* ---------- 1. companion chat (replaces the hand-written lines when AI is on) ---------- */
-async function aiChat(id) {
-  const h = S.heroes[id];
-  vnOpen(); vnBg(pick(['hall', 'night', 'pawn'])); vnWait(id);
+/* the request starts as soon as her sheet opens, so pressing 聊聊天 rarely waits */
+const AI_PRE = {};
+function aiChatReq(id) {
   const topic = pick(['今晚当铺里来的怪客', '城里的日常琐事', '她自己的过去', '她最近的小烦恼', '她想和总管一起做的事', '魔物们的趣事', '夜市上的新鲜事', '她对总管的看法', '天气和夜色', '她的小爱好']);
-  const J = await aiCall('写一段' + HEROES[id].n + '主动找总管闲聊的对话，话题：' + topic + '。\n人物：' + heroCard(id) +
+  return aiCall('写一段' + HEROES[id].n + '主动找总管闲聊的对话，话题：' + topic + '。\n人物：' + heroCard(id) +
     '\n格式：{"lines":[{"ex":"h","t":"她说的话"}],"choices":[{"t":"总管的回答","b":1,"r":[{"ex":"y","t":"她的反应"}]}],"mem":"用一句话记下这次聊了什么"}' +
-    '\nlines 3 到 5 句，最后一句是向总管提的问题；choices 正好 3 个，两个体贴（b 为 1）、一个不太得体（b 为 0），顺序打乱；每个 r 1 到 2 句。');
+    '\nlines 3 到 5 句，最后一句是向总管提的问题；choices 正好 3 个，两个体贴（b 为 1）、一个不太得体（b 为 0），顺序打乱；每个 r 1 到 2 句。', 1500, 'chat');
+}
+function aiPrefetch(id) { if (!aiReady() || now() < aiFailT) return; const P = AI_PRE[id]; if (P && now() - P.t < 5 * 60e3) return; AI_PRE[id] = { t: now(), p: aiChatReq(id) }; }
+async function aiChat(id) {
+  vnOpen(); vnBg(pick(['hall', 'night', 'pawn'])); vnWait(id);
+  const P = AI_PRE[id]; delete AI_PRE[id];
+  const J = await (P && now() - P.t < 5 * 60e3 ? P.p : aiChatReq(id));
   if (!J || !Array.isArray(J.choices) || J.choices.length < 2) { vnClose(); return null; }
   for (const [ex, t] of aiLines(J.lines)) await vnShow(id, ex, t);
   const C = J.choices.slice(0, 3).map(c => ({ t: aiTx(c.t).slice(0, 30) || '……', b: c.b ? 1 : 0, r: aiLines(c.r) }));
@@ -95,7 +126,7 @@ async function pawnStory(c) {
   if (aiReady()) {
     const J = await aiCall('当铺里的客人「' + c.name + '」想当掉「' + I.n + '」。总管问起它的来历。物品真实品级：' + GRADES[I.g].n + '（' + ['其实是赝品或不值钱', '普通的旧物', '有点来头', '难得的宝贝'][I.g] + '）。' +
       '\n写客人讲的来历，2 到 3 句，用客人的口吻，带一点人情味或八卦；' + (good ? '细节要可信、具体，让人觉得是真货。' : '露出一个让细心的人起疑的小破绽，但不要直说是假的。') +
-      '\n格式：{"t":"客人的话","gossip":"客人顺口说的一句夜市八卦"}', 400);
+      '\n格式：{"t":"客人的话","gossip":"客人顺口说的一句夜市八卦"}', 600, 'story');
     if (J && J.t) t = aiTx(J.t) + (J.gossip ? ' ' + aiTx(J.gossip) : '');
   }
   if (!t) t = pick(PAWN_STORY[I.cat][good ? 'good' : 'bad']);
@@ -115,6 +146,10 @@ const NIGHT_FB = [
   { tt: '许愿灯', l: [['h', '灯笼坊多糊了一盏灯，我们去放了吧？'], ['y', '要许愿的哦，不许偷看我的。']], c: [{ t: '许愿她每天开心', r: [['y', '……都说了不许说出来。'], ['l', '不过，谢谢你。']] }, { t: '偷偷看她写了什么', r: [['a', '不许看！'], ['y', '……反正，和你有关就是了。']] }] },
   { tt: '旧照片', l: [['s', '收拾东西的时候，翻到一张以前的画像。'], ['n', '那时候的我，还没遇见你。']], c: [{ t: '以后我们一起画一张', r: [['h', '好啊，要画在城堡最高的地方。']] }, { t: '那时候的你也很好看', r: [['y', '现在呢？现在就不好看了？'], ['w', '开玩笑的。']] }] }
 ];
+let NIGHT_PRE = null;
+function nightReq(id) { return aiCall('写一个小支线：深夜，' + HEROES[id].n + '来总管的书房找他，带着一件小事（自己编，和城堡、当铺、魔物、夜市或她的过去有关）。\n人物：' + heroCard(id) +
+    '\n格式：{"title":"四到六字的标题","lines":[{"ex":"n","t":"她的话"}],"choices":[{"t":"总管的做法","r":[{"ex":"h","t":"她的反应"}]}],"mem":"一句话记下这件事"}\nlines 4 到 6 句；choices 正好 2 个，都温柔但方向不同；每个 r 1 到 2 句。', 1500, 'night'); }
+function nightPrefetch(id) { if (aiReady() && now() >= aiFailT && (!NIGHT_PRE || NIGHT_PRE.id !== id)) NIGHT_PRE = { id, p: nightReq(id) }; }
 function nightDue() { if (!S || Object.keys(S.heroes).length < 2) return false; if (!S.night) S.night = now() + 8 * 60e3; return now() >= S.night; }
 function nightPick() { const ids = Object.keys(S.heroes).filter(id => HEROES[id] && id !== 'zongguan'); return pick(ids); }
 async function nightTalk() {
@@ -122,8 +157,8 @@ async function nightTalk() {
   S.night = now() + rnd(14, 24) * 60e3; S.nightWho = null;
   vnOpen(); vnBg('night'); vnWait(id);
   let tt, L, C, mem;
-  const J = aiReady() ? await aiCall('写一个小支线：深夜，' + HEROES[id].n + '来总管的书房找他，带着一件小事（自己编，和城堡、当铺、魔物、夜市或她的过去有关）。\n人物：' + heroCard(id) +
-    '\n格式：{"title":"四到六字的标题","lines":[{"ex":"n","t":"她的话"}],"choices":[{"t":"总管的做法","r":[{"ex":"h","t":"她的反应"}]}],"mem":"一句话记下这件事"}\nlines 4 到 6 句；choices 正好 2 个，都温柔但方向不同；每个 r 1 到 2 句。') : null;
+  const pre = NIGHT_PRE && NIGHT_PRE.id === id ? NIGHT_PRE.p : null; NIGHT_PRE = null;
+  const J = pre ? await pre : aiReady() ? await nightReq(id) : null;
   if (J && Array.isArray(J.choices) && J.choices.length >= 2) { tt = aiTx(J.title).slice(0, 10) || '夜谈'; L = aiLines(J.lines); C = J.choices.slice(0, 2).map(c => ({ t: aiTx(c.t).slice(0, 30), r: aiLines(c.r) })); mem = J.mem; }
   else { const F = pick(NIGHT_FB); tt = F.tt; L = F.l; C = F.c; mem = F.tt; }
   for (const [ex, t] of L) await vnShow(id, ex, t);
@@ -147,6 +182,7 @@ function aiSheet() {
     '<div class="li"><div class="grow"><b>使用 AI</b><div class="small dim">' + (art ? '这个版本直接使用 Claude，第一次会请你同意。' : '需要你自己的 Anthropic API 密钥，按调用次数计费（Haiku 很便宜）。') + '</div></div><button class="btn sm ' + (AIC.on ? 'ok' : '') + '" id="aiOn">' + (AIC.on ? '开' : '关') + '</button></div>' +
     (art ? '' : '<div class="li" style="flex-wrap:wrap"><div class="grow"><b>API 密钥</b><div class="small dim">' + (!AIC.key && hubKey() ? '<span class="okc">已经在用游戏厅共享的密钥（剧本杀等游戏里填的那一个）</span>，不用再填。' : '和游戏厅里其它游戏（剧本杀等）共用，只存在这台设备的浏览器里，不进存档、不进云同步。') + '</div></div><input id="aiKey" type="password" autocomplete="off" placeholder="' + (hubKey() ? '留空 = 用共享密钥' : 'sk-ant-…') + '" value="' + esc(AIC.key) + '" style="width:100%;margin-top:6px"></div>' +
       '<div class="li" style="flex-wrap:wrap"><div class="grow"><b>模型</b></div><input id="aiModel" value="' + esc(AIC.model) + '" style="width:100%;margin-top:6px"></div>') +
+    '<div class="small dim" style="margin-top:6px">这次打开以来：成功 ' + AIS.ok + ' 次，失败 ' + AIS.fail + ' 次' + (AIS.last ? '；最近一次失败：' + esc(AIS.last) : '') + '</div>' +
     '<div class="row" style="gap:8px;margin-top:8px"><button class="btn pri grow" id="aiTest">保存并测试</button></div><div id="aiRes" class="small dim" style="margin-top:6px"></div></div>');
   $('#aiOn').onclick = () => { AIC.on = AIC.on ? 0 : 1; aiSave(); aiSheet(); };
   $('#aiTest').onclick = async () => {
@@ -154,7 +190,7 @@ function aiSheet() {
       if (k) { try { const v = JSON.parse(localStorage.getItem('hub.ai') || '{}'); v.key = k; localStorage.setItem('hub.ai', JSON.stringify(v)); } catch (e) { AIC.key = k; } } }
     AIC.on = 1; aiSave(); aiFailT = 0;
     $('#aiRes').textContent = '连接中……';
-    const J = await aiCall('用霜璃（傲娇的冰雪妖狐）的口吻对总管说一句晚安。格式：{"t":"她的话"}', 120);
-    $('#aiRes').textContent = J && J.t ? '✓ 连上了。霜璃：「' + aiTx(J.t) + '」' : '✗ 没连上，检查密钥和模型名。';
+    const J = await aiCall('用霜璃（傲娇的冰雪妖狐）的口吻对总管说一句晚安。格式：{"t":"她的话"}', 200, 'test');
+    $('#aiRes').textContent = J && J.t ? '✓ 连上了。霜璃：「' + aiTx(J.t) + '」' : '✗ 没连上：' + (AIS.last || '检查密钥和模型名');
   };
 }

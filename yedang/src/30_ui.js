@@ -87,7 +87,7 @@ function renderAlerts() {
   const a = [];
   if (S.raid.pending) a.push('<button class="al raid" data-a="raid">⚔ 勇者小队在城门外！产出 -25%</button>');
   if (S.patrol && now() >= S.patrol.end) a.push('<button class="al ok" data-a="patrol">🎁 巡猎回来了，点击领取</button>');
-  if (nightDue()) { if (!S.nightWho || !S.heroes[S.nightWho]) S.nightWho = nightPick(); if (S.nightWho) a.push('<button class="al night" data-a="night">🌙 ' + HEROES[S.nightWho].n + '想找你说件事</button>'); }
+  if (nightDue()) { if (!S.nightWho || !S.heroes[S.nightWho]) S.nightWho = nightPick(); if (S.nightWho) nightPrefetch(S.nightWho); if (S.nightWho) a.push('<button class="al night" data-a="night">🌙 ' + HEROES[S.nightWho].n + '想找你说件事</button>'); }
   const dn = S.dungeon.filter(d => now() >= d.next).length; if (dn) a.push('<button class="al info" data-a="dungeon">⛓ 可以去地牢劝降了</button>');
   $('#alerts').innerHTML = a.join('');
   $$('#alerts .al').forEach(b => b.onclick = () => { sfx('tap'); const k = b.dataset.a; if (k === 'raid') raidSheet(); else if (k === 'night') nightTalk(); else if (k === 'patrol') patrolCollect(); else go('heroes'); });

@@ -64,6 +64,7 @@ function bondHint(id) {
   return '<div class="small ' + (nx ? 'gold' : 'dim') + '" style="margin-top:2px">' + (nx ? '♥' + nx + ' 时，她有话想单独对你说' : '她的心事你都听过了') + '</div>';
 }
 function heroSheet(id) {
+  if (S.heroes[id] && now() >= (S.heroes[id].chat || 0)) aiPrefetch(id);
   const Hh = HEROES[id], h = S.heroes[id], st = heroStats(id), K = SKILLS[Hh.sk], ip = inParty('h', id);
   const sl = h.sl || 1, nextGem = SL_GEM[sl] || 0, chatOk = now() >= (h.chat || 0);
   const job = FL[Hh.job[0]];
