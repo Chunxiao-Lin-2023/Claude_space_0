@@ -1049,7 +1049,7 @@ function hurtPlayer(p, dmg, src) {
   if (p.gone || p.dead || (p.invT || 0) > 0) return; // invT: just respawned
   if (src && src.sq && W.vs === 'zk') zkMark(p); /* (round 88) a night squad's zombie: the 猎印 */
   if (src && src.ev) dmg *= EVK.dmg[src.ev]; /* (round 79) a 强化 zombie hits harder */
-  if (src && src.kmin && W.vs === 'zk') { dmg *= VS.zk.minDmg * (W.phase === 'night' ? VS.zk.minDmgN : 1); if (!inMech(p)) zkPoison(p); } if (src && src.kbT > W.t) dmg *= VS.zk.sk[7].dmg; /* (round 68) 尸潮狂化 */ if (p.ai && W.vs === 'zk' && !p.zk) dmg *= aiK().svT; /* (round 69) */ /* (round 65) the king's own zombies bite hard; (round 67) and poison: slower */
+  if (src && src.kmin && W.vs === 'zk') { dmg *= VS.zk.minDmg * (W.phase === 'night' ? VS.zk.minDmgN : VS.zk.minDmgD); /* (round 89) and ×0.8 by day */ if (!inMech(p)) zkPoison(p); } if (src && src.kbT > W.t) dmg *= VS.zk.sk[7].dmg; /* (round 68) 尸潮狂化 */ if (p.ai && W.vs === 'zk' && !p.zk) dmg *= aiK().svT * (W.phase === 'night' ? aiK().svTN : 1); /* (round 89) and less again at night */ /* (round 69) */ /* (round 65) the king's own zombies bite hard; (round 67) and poison: slower */
   if (sm && !inMech(p)) dmg *= 1 + BAL.gear.dmg * gearG(); /* (round 58) armour pressure: zombies hit people harder (mechs have their own control system) */
   if (p.vulT > W.t) dmg *= STG.spitter.vul.k; /* (round 80) corroded by a spitter III */ if (!inMech(p) && !p.ride && !p.down && armDodge(p) && !(src && src.dot) && (src || W.vs !== 'duel') && rand() < armDodge(p) * (PVP_HULL ? VS.dodgeK : 1)) { /* (round 61) the ring / burning can't be dodged */ /* (round 60) halved against a player */ emit({ k: 'dodge', x: r2(p.x), y: r2(p.y), z: r2(p.z) }); return; } /* (round 53) 疾光: dodged */
   if (src && src.k && ZT[src.k] && (ZT[src.k].kaiju || ZT[src.k].elite) && !inMech(p)) dmg *= BAL.bigFoot; // (round 36) kaiju / 能力者 hit people on foot softer (they're tuned against mechs)
@@ -1092,7 +1092,7 @@ function respawnP(p, at) {
     emit({ k: 'tp', p: p.i, x: p.x, y: p.y, l: p.L }); emit({ k: 'respawn', p: p.i, near: at.i }); return;
   }
   // (round 24) back at the base (the camp / start point), on the nearest free tile; was next to a living teammate
-  const bx = W.radio.x, by = W.radio.y; let done = false;
+  let bx = W.radio.x, by = W.radio.y, done = false; if (W.vs === 'zk') { const s = zkBackSpot(p); if (s) { bx = s[0]; by = s[1]; } } /* (round 89) away from the king */
   for (let r = 1; r <= 6 && !done; r++) for (let dy = -r; dy <= r && !done; dy++) for (let dx = -r; dx <= r && !done; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || !inMap(bx + dx, by + dy)) continue; const l = gAt(bx + dx, by + dy); if (!standable(bx + dx, by + dy, l, 'p') || W.zs.some(z => z.hp > 0 && Math.hypot(z.x - bx - dx - 0.5, z.y - by - dy - 0.5) < 1.2)) continue; x = bx + dx + 0.5; y = by + dy + 0.5; L = l; done = true; }
   const mate = null;
   p.dead = false; p.down = false; p.downT = 0; p.invT = BAL.respawnInv; p.hp = Math.round(p.maxHp * BAL.respawnHp); p.x = x; p.y = y; p.L = L; p.z = surfZ(x, y, L); p.vx = p.vy = 0;
@@ -1109,10 +1109,11 @@ function checkLose() {
 }
 function endGame(kind, why, w) {
   if (W.over || W.demo) return;
-  W.over = kind; W.phase = kind;
+  W.over = kind; W.phase = kind; W.overW = w == null ? -1 : w; /* (round 89) a duel's winner, for the top bar */
   lsSet('best', Math.max(lsGet('best', 0), kind === 'win' ? W.night : W.night - 1));
+  const mt = Math.round(W.t - ((W.obj && W.obj.t0) || 0)), bk = 'bestT_' + W.mode, pb = kind === 'win' && !W.vs && (!lsGet(bk, 0) || mt < lsGet(bk, 0)); if (pb) lsSet(bk, mt); /* (round 89) each mode's fastest win */
   if (NETROLE !== 'guest' && (kind === 'win' || W.vs)) clearSave(); // (round 51) won: the run is over; lost: the last save stays so you can go back to it; (round 78) a finished versus match can't be continued
-  emit({ k: 'over', v: kind, why, w: w == null ? -1 : w, vs: W.vs || '', kp: W.kp, sc: W.vs === 'duel' ? W.obj.sc : undefined, dm: W.vs === 'duel' ? W.obj.dm.map(Math.round) : undefined, st: W.vs === 'zk' ? W.obj.st : undefined, dn: W.vs === 'zk' ? W.obj.downs : undefined, kk: W.vs === 'zk' ? W.obj.kills : undefined, n: W.night, kills: W.kills, pk: W.p.map(p => p.kills), built: W.stats.built });
+  emit({ k: 'over', v: kind, why, w: w == null ? -1 : w, vs: W.vs || '', kp: W.kp, sc: W.vs === 'duel' ? W.obj.sc : undefined, dm: W.vs === 'duel' ? W.obj.dm.map(Math.round) : undefined, st: W.vs === 'zk' ? W.obj.st : undefined, dn: W.vs === 'zk' ? W.obj.downs : undefined, kk: W.vs === 'zk' ? W.obj.kills : undefined, n: W.night, kills: W.kills, pk: W.p.map(p => p.kills), built: W.stats.built, mode: W.mode, mt, pb: pb ? 1 : 0, mp: (() => { const h = modeHud(); return h && h.p != null ? Math.round(clamp(h.p, 0, 1) * 100) : undefined; })(), ms: W.vs ? undefined : modeEndStats() });
 }
 
 /* ---------- discrete actions ---------- */
@@ -1366,7 +1367,7 @@ function startNight() {
   W.p.forEach(p => p.ready = false);
   const n = W.night, blood = isBlood(n), D = W.D;
   const gp = gearG(), GX = BAL.gear, ext = gp >= GX.extra ? 1 : 0; /* (round 58) armour pressure */
-  const count = Math.round(BAL.nightSpawn(BAL.lvN(n)) * D.n * (blood ? BAL.bloodMul : 1) * (1 + GX.n * gp) * (W.vs === 'zk' ? VS.zk.nat : 1)); /* (round 59) the king brings the rest */ // (round 34b) climbs every night
+  const count = Math.round(BAL.nightSpawn(BAL.lvN(n)) * D.n * (blood ? BAL.bloodMul : 1) * (1 + GX.n * gp) * (W.vs === 'zk' ? VS.zk.nat : 1) * (W.mode === 'nests' && W.obj.nests ? 1 + 0.05 * W.obj.nests.filter(q => q.alive).length : 1)); /* (round 59) the king brings the rest; (round 89) every nest still standing adds 5% */ // (round 34b) climbs every night
   // (round 18: every kind arrives 1-2 nights earlier; night 1 already has runners)
   // (round 21) every kind can turn up from night 1-2, rarely at first and more each night
   const wts = { walker: 10, crawler: 1.4, runner: 1 + n * 0.4, dog: 0.35 + n * 0.1, bloater: 0.4 + n * 0.08, climber: 0.35 + n * 0.18,
@@ -1424,6 +1425,7 @@ function dawn() {
   if (W.mode === 'classic' && W.night >= BAL.nights && !W.endless) return endGame('win', '救援直升机到了');
   W.phase = 'day'; W.dayLen = W.clock = BAL.dayFor(W.night + 1); // (round 34b) days get shorter
   rollTasks();
+  if (modeDef().morning) modeSafe('morning', () => modeDef().morning(W.night)); /* (round 89) a mode's morning events */
   setTimeout(() => saveGame(true, true), 0); // autosave every morning (round 45: and the teammate gets a copy)
   for (const i of [...W.srch]) { const S = SPOTS[B[W.blk[i]].spot]; if (!S || rand() < (S.refill || 1)) { W.srch.delete(i); emit({ k: 'spot', i, v: 0 }); } }
   W.ver++; restockSpots(false);

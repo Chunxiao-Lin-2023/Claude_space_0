@@ -66,7 +66,7 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   r = await start('boss'); check('boss: snow map, four kings in order', r.map === 'snow' && await p.evaluate(() => W.obj.order.length === 4), JSON.stringify(r));
   const kinds = await p.evaluate(() => W.obj.order);
   for (let k = 0; k < 4; k++) {
-    const info = await p.evaluate(k => { W.zs.length = 0; W.obj.pools = []; W.night = k + 2; modeNight(k + 2); const z = W.zs.find(z => ZT[z.k].boss); const me = W.p[0]; z.x = me.x + 6; z.y = me.y; z.L = me.L; z.z = me.z; z.abT = 0; return z ? z.k : null; }, k);
+    const info = await p.evaluate(k => { W.zs.length = 0; W.obj.pools = []; W.night = k + 2; modeNight(k + 2); if (W.obj.pend) W.obj.pend.t = 0; MODES.boss.tick(0); /* (round 89) it arrives 20 s in */ const z = W.zs.find(z => ZT[z.k].boss); const me = W.p[0]; z.x = me.x + 6; z.y = me.y; z.L = me.L; z.z = me.z; z.abT = 0; return z ? z.k : null; }, k);
     const seen = await p.evaluate(() => { const o = { leap: 0, dig: 0 }; for (let k = 0; k < 72; k++) { simStep(1 / 60); const z = W.zs.find(z => ZT[z.k].boss); if (z.leap) o.leap = 1; if (z.dig || z.hidden) o.dig = 1; } return o; });
     const ab = await p.evaluate(seen => { const z = W.zs.find(z => ZT[z.k].boss); return { k: z.k, leap: seen.leap, hidden: seen.dig, minions: W.zs.filter(q => q.sum === z.id).length, pools: W.obj.pools.length, acid: W.proj.filter(q => q.pool).length, hud: modeHud().t }; }, seen);
     const used = ab.k === 'leaper' ? !!ab.leap : ab.k === 'digger' ? !!ab.hidden : ab.k === 'summoner' ? ab.minions > 0 : ab.pools > 0 || ab.acid > 0;
@@ -75,7 +75,7 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   }
   check('boss: four kings down wins', await p.evaluate(() => W.over === 'win' && W.obj.dead.length === 4), await p.evaluate(() => JSON.stringify(W.obj.dead)));
   // classic still ends at night 15 only in classic
-  r = await start('classic'); check('classic: no objective panel', !r.hud);
+  r = await start('classic'); check('classic: (round 89) a night counter in the objective panel', r.hud && /15/.test(r.hud.t), JSON.stringify(r.hud));
   // screenshots: HUD with the objective panel and an edge arrow (escape on town)
   await start('escape'); await p.evaluate(() => { window.__dbg.skipDraw = false; }); await p.waitForTimeout(2500); await p.screenshot({ path: OUT + '/mode_escape.png' });
   await p.evaluate(() => toggleBigMap(true)); await p.waitForTimeout(600); await p.screenshot({ path: OUT + '/mode_escape_map.png' }); await p.evaluate(() => toggleBigMap(false));

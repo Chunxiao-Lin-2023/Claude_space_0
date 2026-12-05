@@ -650,6 +650,7 @@ function drawOverlay() {
       let ax = clamp(sx, 56, VW - 56), ay = clamp(sy, 110, VH - 110); const an = Math.atan2(sy - ay, sx - ax);
       if (KO && ax > KO[0] && ax < KO[2] && ay > KO[1] && ay < KO[3]) { if (KO[1] - 34 > 110) ay = KO[1] - 34; else ax = KO[0] - 30; } // not on top of the buttons
       if (INP.touch && ax < 230 && ay > VH - 230) ay = VH - 230;                                                             // nor on the move stick
+      if (ax > VW - 180 && ay < 280) ay = 280; /* (round 89) nor on the sound / pause buttons and the minimap */
       for (const [ux, uy] of used) if (Math.abs(ux - ax) < 90 && Math.abs(uy - ay) < 40) ay += ay > VH / 2 ? -44 : 44; // don't stack labels
       used.push([ax, ay]); arrows++;
       html += `<div class="oa" style="left:${ax | 0}px;top:${ay | 0}px;color:${m.c}"><i style="transform:rotate(${an}rad)">➤</i>${m.n} ${Math.round(m.d)} 米</div>`;
@@ -840,7 +841,7 @@ function fxEvent(e) {
     case 'say': uiMsg(e.text, e.col); break;
     case 'elx': eliteEvent(e); break; // (round 35) 能力者 skill moments
     case 'fdive': fxAdd({ kind: 'ring', x: e.x, y: e.y, z: e.z + 0.05, s0: 0.75, s1: 0.45, life: 0.9, col: '#ff4a3a', op: 0.85 }); fxAdd({ kind: 'shock', x: e.x, y: e.y, z: e.z + 0.04, s0: 1.2, s1: 0.4, life: 0.9, col: '#ff2a1a', op: 0.6 }); break; /* (round 42) */ // (round 36) where a bird is about to dive
-    case 'mbanner': banner(e.t, '', e.c); sfx('ready'); break;
+    case 'mbanner': { if (zkMe() && !e.all) break; /* (round 89) the 尸王 doesn't get the survivor's blueprint / task banners */ const [a, b] = bannerSplit(e.t); banner(a, b, e.c); sfx('ready'); break; }
     case 'dig': if (e.big) { fxShock(e.x, e.y, e.z, 2, '#c8a878', '#5a4530'); addDecal && addDecal(e.x, e.y, e.z, 0.8, '#2a2016'); for (let k = 0; k < 8; k++) addP({ x: e.x + frnd(-0.5, 0.5), y: e.y + frnd(-0.5, 0.5), z: e.z + 0.2, vx: frnd(-0.8, 0.8), vy: frnd(-0.8, 0.8), vz: frnd(0.8, 2), g: -0.4, col: '#7a6448', s: 0.2, life: 1.1, smoke: 1 }); } /* (round 42) */ for (let k = 0; k < (e.big ? 14 : 4); k++) addP({ x: e.x + frnd(-0.4, 0.4), y: e.y + frnd(-0.4, 0.4), z: e.z + 0.05, vx: frnd(-1.2, 1.2), vy: frnd(-1.2, 1.2), vz: frnd(1, 3), col: k % 2 ? '#6a5236' : '#4a3a28', s: frnd(0.08, 0.16), life: 0.8, floor: e.z }); if (e.big) sfx('collapse', e.x, e.y); break;
     case 'craft': if (e.p === ME) { sfx('craft'); toast('制作完成：' + e.name); } break;
     case 'deny': if (e.p === ME && thr('deny', 0.3)) { sfx('deny'); toast(e.why, '#ff8a7a'); } break;

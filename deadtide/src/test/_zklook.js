@@ -1,0 +1,21 @@
+const { chromium, devices } = require('playwright'); const OUT = '/tmp/dt/shots'; require('fs').mkdirSync(OUT, { recursive: true });
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const dev = process.env.DEV || 'pc';
+  const ctx = dev === 'ipad' ? await b.newContext({ ...devices['iPad Pro 11 landscape'], deviceScaleFactor: 1 }) : dev === 'phone' ? await b.newContext({ ...devices['iPhone 13 landscape'], deviceScaleFactor: 1 }) : await b.newContext({ viewport: { width: 1280, height: 760 } });
+  const p = await ctx.newPage(); p.setDefaultTimeout(150000); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('http://localhost:8766/test.html'); await p.waitForFunction(() => window.__ready, null, { timeout: 120000 });
+  const KP = +(process.env.KP || 0); const tag = dev + KP;
+  await p.waitForTimeout(800); await p.screenshot({ path: `${OUT}/${tag}_00title.png` });
+  await p.evaluate(kp => { SET.diff = 'normal'; startSoloVs('zk', 'town', kp, 5); }, KP);
+  await p.waitForTimeout(3000); await p.screenshot({ path: `${OUT}/${tag}_01start.png` });
+  const ff = async (s) => p.evaluate(s => { window.__dbg.skipDraw = true; for (const q of W.p) if (q.i !== ME) q.ai = 1; for (let k = 0; k < s * 60 && !W.over; k++) simStep(1 / 60); window.__dbg.skipDraw = false; }, s);
+  await p.evaluate(() => { W.p[ME].ai = 1; });
+  await ff(100); await p.evaluate(() => document.body.classList.remove('guide')); await p.waitForTimeout(1500); await p.screenshot({ path: `${OUT}/${tag}_02day.png` });
+  await ff(170); await p.waitForTimeout(1500); await p.screenshot({ path: `${OUT}/${tag}_03dusk.png` });
+  await ff(40); await p.waitForTimeout(1500); await p.screenshot({ path: `${OUT}/${tag}_04night.png` });
+  await p.evaluate(() => { const m = document.querySelector('#bigmap,#map'); }); 
+  await ff(60); await p.waitForTimeout(1500); await p.screenshot({ path: `${OUT}/${tag}_05night2.png` });
+  await ff(400); await p.waitForTimeout(2000); await p.screenshot({ path: `${OUT}/${tag}_06later.png` });
+  console.log('over', await p.evaluate(() => W.over), 'errs', JSON.stringify(errs.slice(0, 6))); await b.close();
+})();
