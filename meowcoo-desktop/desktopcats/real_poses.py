@@ -274,7 +274,7 @@ def a_run(t, c=None, T=0.5):
     legs = {"fn": (40 * ext - 22 * gat, -14 * ext - 4 * air), "ff": (32 * ext - 26 * gat, -10 * ext - 4 * air),
             "hn": (-42 * ext + 30 * gat, -12 * ext), "hf": (-36 * ext + 26 * gat, -8 * ext)}
     return [("side", {"legs": legs, "alt": 12 * air, "sh_dx": 8 * ext - 12 * gat, "hip_dx": -8 * ext + 12 * gat,
-                      "sh_dy": 6 * gat, "hip_dy": 4 * gat, "arch": 0.55 * gat, "head_dy": 6 - 4 * s, "head_dx": 4,
+                      "sh_dy": 13 * gat, "hip_dy": 11 * gat, "arch": 0.32 * gat, "head_dy": 6 - 4 * s, "head_dx": 4,
                       "rot": -3 * math.cos(2 * PI * ph), "tilt": 3 * math.cos(2 * PI * ph),
                       "tail_up": 0.15 + 0.2 * math.sin(2 * PI * ph - 1.6), "tail": 0.5 * math.sin(2 * PI * ph - 1.6),
                       "ears": 0.45, "look": (1.0, 0.0)})]
@@ -294,8 +294,8 @@ def a_jump(t, c=None, T=1.3):
     up = ang / 55.0 if ang > 0 else ang / 50.0
     a, d = max(0.0, up), max(0.0, -up)
     stretch = 1.0 - abs(up)
-    legs = {"fn": (30 + 8 * a - 10 * d, 18 - 16 * a + 34 * d, "j"), "ff": (24 + 6 * a - 10 * d, 22 - 14 * a + 32 * d, "j"),
-            "hn": (-40 - 8 * a + 34 * d, 34 + 6 * a - 12 * d, "j"), "hf": (-34 - 8 * a + 32 * d, 36 + 6 * a - 12 * d, "j")}
+    legs = {"fn": (44 + 10 * a - 22 * d, 16 - 12 * a + 38 * d, "j"), "ff": (36 + 8 * a - 20 * d, 22 - 12 * a + 34 * d, "j"),
+            "hn": (-56 - 14 * a + 50 * d, 40 + 10 * a - 14 * d, "j"), "hf": (-50 - 14 * a + 46 * d, 42 + 10 * a - 14 * d, "j")}
     return [("side", {"rot": ang * 0.72, "legs": legs, "sh_dx": 8 + 4 * stretch, "hip_dx": -8 - 4 * stretch,
                       "head_dy": -4 * a + 4 * d, "tilt": -6 * a + 8 * d, "tail_up": 0.05 + 0.35 * d - 0.15 * a,
                       "tail": -0.4, "ears": 0.35 + 0.25 * abs(up), "look": (1.0, 0.5 * d - 0.3 * a),
