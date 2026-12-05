@@ -94,6 +94,7 @@ jobs:
           $p = Start-Process -FilePath .\old.exe -ArgumentList '/S' -Wait -PassThru
           $old = "$env:LOCALAPPDATA\Programs\PawPals"
           if (-not (Test-Path "$old\PawPals.exe")) { throw 'old PawPals did not install' }
+          if (-not (Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run')) { New-Item -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Force | Out-Null }
           New-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name DesktopCats -Value "`"$old\PawPals.exe`"" -Force | Out-Null
           $setup = Get-ChildItem meowcoo-desktop\dist -Filter 'MeowCoo-Setup-*.exe' | Select-Object -First 1
           $p = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait -PassThru
