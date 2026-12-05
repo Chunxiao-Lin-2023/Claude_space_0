@@ -268,6 +268,40 @@ body.nomo *{animation-duration:.01ms!important;transition-duration:.01ms!importa
 /* ---------- round 11: real-time 3D full-body companions ---------- */
 .y3box{position:relative;width:100%;height:100%}.y3box .y3c{position:absolute;inset:0;width:100%;height:100%;display:block}.y3box .y3s{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}.y3box.y3on .y3s{visibility:hidden}
 .sheet .hfull .y3box{height:min(56vh,460px);cursor:pointer}.y3act{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:4px}.y3act .btn.sm{min-height:28px;padding:2px 8px}.y3f{display:inline-flex;gap:2px;margin-left:4px}
+/* round 16: romance panel */
+.sheet .hfull{position:relative}
+.lvbub{position:absolute;top:8px;left:6px;max-width:62%;background:#fff3f8;color:#5a2440;font-size:12px;line-height:1.4;padding:6px 10px;border-radius:12px 12px 12px 3px;box-shadow:0 3px 10px #0006;z-index:2;animation:lvb .5s ease-out both .6s;pointer-events:none}
+@keyframes lvb{from{opacity:0;transform:translateY(6px) scale(.9)}to{opacity:1;transform:none}}
+.lvbox{background:linear-gradient(135deg,#3a1d3a,#24183a);border:1px solid #6a3a6a;border-radius:12px;padding:8px;margin-bottom:8px}
+.lvhd{display:flex;align-items:center;gap:6px;font-size:12px;flex-wrap:wrap}
+.lvtag{background:var(--c);color:#1a0d18;font-weight:700;border-radius:20px;padding:1px 9px;font-size:12px}
+.lvbar{height:5px;margin:6px 0 8px}.lvbar i{background:linear-gradient(90deg,#ff7aa8,#ffd36e)!important}
+.lvacts{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.lvacts .btn{flex-direction:column;min-height:52px;padding:4px 2px;font-size:17px;gap:0;line-height:1.15}
+.lvacts .btn b{font-size:12px;font-weight:600}.lvacts .btn small{font-size:9.5px;opacity:.75;white-space:nowrap}
+.lvgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.lvplace{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;background:#24183a;border:1px solid var(--line);border-radius:12px;padding:10px;color:inherit;font:inherit}
+.lvplace i{font-style:normal;font-size:22px}.lvplace b{font-size:14px}.lvplace small{font-size:11px;opacity:.7}
+.lvplace.wish{border-color:#ff7aa8;box-shadow:0 0 0 1px #ff7aa8 inset}.lvplace[disabled]{opacity:.45}
+.lvpick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.lvpick .btn small{opacity:.7;margin-left:3px}
+.lvrp[disabled]{opacity:.5}
+.lvstages{display:flex;flex-wrap:wrap;align-items:center;gap:3px;font-size:12px;margin:4px 0 10px}.lvstages span{padding:1px 8px;border-radius:20px;background:#2a2040;color:#888}.lvstages span.on{background:var(--c);color:#1a0d18;font-weight:700}.lvstages i{opacity:.4;font-style:normal}
+.lvch{margin-bottom:8px}.lvch.lock{opacity:.55}.lvch p{line-height:1.6}.lvch .btn small{display:block;opacity:.7}
+/* round 16: phone hero sheet = full-screen immersive (picked from 3 layouts, see RULES.md) */
+@media (max-width:600px){
+#veil:has(.sheet .hfull){padding:0!important}
+.sheet:has(.hfull){max-height:100dvh!important;height:100dvh;border-radius:0!important;border:0;padding-top:0}
+.sheet:has(.hfull) h3{position:sticky;top:0;z-index:4;background:linear-gradient(var(--bg2) 70%,transparent);margin:0 -14px;padding:calc(var(--sat) + 8px) 14px 10px}
+.sheet .row:has(>.hfull){flex-direction:column;align-items:stretch!important;gap:0}
+.sheet .hfull{width:100%;position:sticky;top:calc(var(--sat) + 52px);z-index:0}
+.sheet .hfull .y3box{height:calc(58dvh - var(--sat))}
+.sheet .y3act{position:relative;width:100%;align-self:stretch;margin:-4px 0 6px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:0 4px;scrollbar-width:none;z-index:2}
+.sheet .y3act::-webkit-scrollbar{display:none}
+.sheet .y3act .btn.sm{flex:none;min-height:34px;padding:2px 12px;background:#1c1530cc;backdrop-filter:blur(6px)}
+.sheet .row:has(>.hfull)>.grow,.sheet .row:has(>.hfull)~*{position:relative;z-index:3;background:var(--bg2)}
+.sheet .row:has(>.hfull)>.grow{border-radius:16px 16px 0 0;padding:12px 4px 4px;box-shadow:0 -10px 24px #0008}
+.sheet #hPic{position:absolute;top:6px;right:0;z-index:2}
+}
 #vn .who .y3box{height:100%;max-width:min(90%,520px);margin:0 auto}#vn .who .y3box.fade{opacity:0;transition:opacity .35s}#vn .who .y3box.fade.in{opacity:1}
 .hcard{aspect-ratio:9/16}.hcard img{object-fit:contain;object-position:50% 100%}.hcard .y3box.hov{position:absolute;inset:0;z-index:1}.hcard .y3box.hov~img{visibility:hidden}
 .pslot.full img{object-fit:contain;object-position:50% 100%}.sd .pm img.full{object-fit:contain;object-position:50% 100%}

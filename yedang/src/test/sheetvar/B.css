@@ -1,0 +1,8 @@
+@media (max-width:600px){
+.sheet .hfull{width:56%}
+.sheet .hfull .y3box{height:min(54dvh,460px)}
+.sheet .row:has(>.hfull)>.grow{font-size:12px;line-height:1.45}
+.y3act{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%}
+.y3act .btn.sm{min-height:32px;padding:2px 2px;font-size:12px}
+.y3f{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);margin:0}
+}

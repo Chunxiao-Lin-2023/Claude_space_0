@@ -165,8 +165,7 @@ async function heroChat(id) {
     if (before >= 1) await touchChoice(id, before);
   }
   h.bond = Math.min(10, before + gain);
-  for (const lv of [3, 6, 9]) if (before < lv && h.bond >= lv && SCENES['bond_' + id + '_' + lv]) { await playScene('bond_' + id + '_' + lv); break; }
-  if (before < 6 && h.bond >= 6 && hasFull2(id)) { h.pic = 1; setTimeout(() => toast('🖼 解锁了' + HEROES[id].n + '的羁绊立绘（伙伴详情里可以切换）'), 900); }
+  if (h.bond > before) await bondCross(id, before);
   return h.bond - before;
 }
 function chatCd() { return 25 * 60; }

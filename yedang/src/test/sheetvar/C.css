@@ -1,0 +1,14 @@
+@media (max-width:600px){
+#veil{padding:0!important}
+.sheet{max-height:100dvh!important;height:100dvh;border-radius:0!important;border:0;padding-top:0}
+.sheet h3{position:sticky;top:0;z-index:4;background:linear-gradient(var(--bg2) 70%,transparent);margin:0 -14px;padding:calc(var(--sat) + 8px) 14px 10px}
+.sheet .row:has(>.hfull){flex-direction:column;align-items:stretch!important;gap:0}
+.sheet .hfull{width:100%;position:sticky;top:calc(var(--sat) + 52px);z-index:0}
+.sheet .hfull .y3box{height:calc(60dvh - var(--sat))}
+.sheet .y3act{position:relative;width:100%;align-self:stretch;margin:-4px 0 6px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:0 4px;scrollbar-width:none;z-index:2}
+.sheet .y3act::-webkit-scrollbar{display:none}
+.sheet .y3act .btn.sm{flex:none;min-height:34px;padding:2px 12px;background:#1c1530cc;backdrop-filter:blur(6px)}
+.sheet .row:has(>.hfull)>.grow,.sheet .row:has(>.hfull)~*{position:relative;z-index:3;background:var(--bg2)}
+.sheet .row:has(>.hfull)>.grow{border-radius:16px 16px 0 0;padding:12px 4px 4px;box-shadow:0 -10px 24px #0008}
+.sheet #hPic{position:absolute;top:6px;right:0;z-index:2}
+}
