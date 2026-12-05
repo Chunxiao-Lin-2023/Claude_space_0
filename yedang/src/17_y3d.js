@@ -277,6 +277,7 @@ const Y3 = (() => {
       if (!s.actor || (io && visible.get(s.el) === false)) continue;
       const on = (SET.anim || 0) >= 2 || performance.now() < (s.awake || 0) || s.actor.anim !== 'idle';
       if (s.o.fidget && (SET.anim || 0) >= 2 && s.actor.anim === 'idle') { if (!s.nf) s.nf = t + 4 + Math.random() * 5; else if (t > s.nf) { const a = pick(EXTRA.filter(x => x !== s.lastF)); s.lastF = a; s.nf = t + s.actor.play(a) + (s.o.fidget === 'slow' ? 12 : 7) + Math.random() * 7; } }
+      if (s.o.rate && s.actor.anim === 'idle' && s.drawn && (s.tick = (s.tick || 0) + 1) % s.o.rate) { any = true; continue; }
       if (on || !s.drawn) { s.draw(t, dt); s.drawn = 1; } if (on) any = true;
     }
     if (any) raf = requestAnimationFrame(loop);

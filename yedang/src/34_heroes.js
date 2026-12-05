@@ -17,6 +17,14 @@ function imprison(hid) { if (S.heroes[hid] || S.dungeon.some(d => d.id === hid))
 function persuadeCd() { return 15 * 60 / (1 + 0.12 * Math.max(0, S.fl.dilao.lv - 1)) / (1 + staffBonus('dilao')); }
 let heroSort = 'df';
 const HERO_SORT = { df: '默认', lv: '等级', bd: '羁绊', ch: '可聊天' };
+/* round 15: every companion card / party slot is a live 3D figure (idle + an occasional action) when 角色动画 is 省电 or 流畅 */
+function liveCards() {
+  if (typeof Y3 === 'undefined' || (SET.anim || 0) < 2) return;
+  $$('.hcard[data-h], .pslot.full[data-ph]').forEach(el => { if (el._live) return; const id = el.dataset.h || el.dataset.ph; if (!Y3.has(id)) return; el._live = 1;
+    const box = document.createElement('div'); box.className = 'y3box live'; el.prepend(box);
+    const st = Y3.mount(box, id, { face: 'front', still: ' ', fidget: 'slow', rate: 2, top: el.classList.contains('pslot') ? 1.05 : 1.08 }); el._st = st;
+    if (st) st.ready.then(() => { const bd = (S.heroes[id] || {}).bond || 0; st.actor.setEx(bd >= 6 ? pick(['l', 'y', 'n']) : 'n'); }).catch(() => { }); });
+}
 function renderHeroes() {
   const hk = { lv: id => -S.heroes[id].lv, bd: id => -(S.heroes[id].bond || 0), ch: id => now() >= (S.heroes[id].chat || 0) ? 0 : 1 }[heroSort];
   const own = HERO_ORDER.filter(id => S.heroes[id]).sort((a, b) => hk ? hk(a) - hk(b) || HERO_ORDER.indexOf(a) - HERO_ORDER.indexOf(b) : 0), not = HERO_ORDER.filter(id => !S.heroes[id] && !S.dungeon.some(d => d.id === id));
@@ -32,9 +40,9 @@ function renderHeroes() {
   $$('[data-h]').forEach(b => b.onclick = () => heroSheet(b.dataset.h));
   /* hover (desktop) or touch-mode: the card comes alive in 3D for a moment */
   $$('.hcard[data-h]').forEach(b => { const id = b.dataset.h; if (!Y3.has(id)) return;
-    b.onmouseenter = () => { if (b._st) return; const box = document.createElement('div'); box.className = 'y3box hov'; b.prepend(box); const st = Y3.mount(box, id, { face: 'front', still: ' ' }); b._st = st;
+    b.onmouseenter = () => { if (b._st) { if (b._live && b._st.actor && b._st.actor.anim === 'idle') { const bd = S.heroes[id].bond || 0; b._st.play(pick(bd >= 6 ? ['sway', 'kiss', 'lookback', 'hair', 'shh', 'pinup'] : bd >= 3 ? ['wave', 'lean', 'shy', 'heart'] : ['wave', 'stretch'])); } return; } const box = document.createElement('div'); box.className = 'y3box hov'; b.prepend(box); const st = Y3.mount(box, id, { face: 'front', still: ' ' }); b._st = st;
       if (st) st.ready.then(() => { const bd = S.heroes[id].bond || 0; st.actor.setEx(bd >= 6 ? pick(['w', 'l', 'p']) : bd >= 3 ? pick(['h', 'y']) : 'h'); st.play(pick(bd >= 6 ? ['sway', 'kiss', 'lookback', 'legs', 'hair', 'shh', 'pinup'] : bd >= 3 ? ['wave', 'lean', 'stretch', 'shy', 'heart'] : ['wave', 'stretch'])); }).catch(() => { }); };
-    b.onmouseleave = () => { if (b._st) { b._st.destroy(); b._st = null; } const x = b.querySelector('.y3box.hov'); if (x) x.remove(); }; });
+    b.onmouseleave = () => { if (b._live) return; if (b._st) { b._st.destroy(); b._st = null; } const x = b.querySelector('.y3box.hov'); if (x) x.remove(); }; });
   $('#hSort').onclick = () => { const k = Object.keys(HERO_SORT); heroSort = k[(k.indexOf(heroSort) + 1) % k.length]; sfx('tap'); renderHeroes(); };
   $$('[data-lk]').forEach(b => b.onclick = () => { const r = HEROES[b.dataset.lk].route; toast({ pawn: '也许哪天她会来当铺', boss: '听说她在「' + (RG[r.r] || {}).n + '」', raid: '也许会跟着勇者来', story: '主线推进后会遇见', start: '' }[r.k] || '还没遇见'); });
   $$('[data-dg]').forEach(b => b.onclick = () => visitDungeon(b.dataset.dg));

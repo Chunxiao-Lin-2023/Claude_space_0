@@ -316,6 +316,12 @@ body.nomo .breathe,body.nomo #vn .who img,body.nomo .pcard img,body.nomo .pslot 
 #bt .u.act .pic::before{left:6%;right:6%;height:20px;background:radial-gradient(closest-side,rgba(255,214,100,.85),rgba(255,180,60,.25) 70%,transparent)}
 #bt .u.tgt .pic::before{left:6%;right:6%;height:20px;background:radial-gradient(closest-side,rgba(255,96,70,.9),rgba(255,60,40,.25) 70%,transparent)}
 #bt .u .nm{justify-content:center;text-shadow:0 1px 2px #000,0 0 6px #000}#bt .u .ht{text-shadow:0 1px 2px #000}#bt .u .hp{box-shadow:0 0 0 1px #0008}
+/* round 15: live 3D cards; 2D customers breathe */
+.hcard .y3box.live,.pslot .y3box.live{position:absolute;inset:0}.hcard .y3box.live.y3on~img,.pslot .y3box.live.y3on~img{visibility:hidden}
+.cust img:not(.px){transform-origin:50% 100%;animation:cin .45s ease-out,cbr 4.2s ease-in-out .45s infinite}@keyframes cbr{0%,100%{transform:none}50%{transform:scale(1.012,1.018)}}
+body.nomo .cust img{animation:none}
+.hcard.lock{aspect-ratio:3/4}
+@media (max-width:600px) and (max-height:700px){.counter{min-height:0}.cust{height:172px}.cust img{max-height:168px}}
 /* round 13: rendered customer portraits fade into the counter */
 .cust img:not(.px){-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
 #bt .u.y3u .pic.y3p{height:190px}
@@ -2035,6 +2041,7 @@ const Y3 = (() => {
       if (!s.actor || (io && visible.get(s.el) === false)) continue;
       const on = (SET.anim || 0) >= 2 || performance.now() < (s.awake || 0) || s.actor.anim !== 'idle';
       if (s.o.fidget && (SET.anim || 0) >= 2 && s.actor.anim === 'idle') { if (!s.nf) s.nf = t + 4 + Math.random() * 5; else if (t > s.nf) { const a = pick(EXTRA.filter(x => x !== s.lastF)); s.lastF = a; s.nf = t + s.actor.play(a) + (s.o.fidget === 'slow' ? 12 : 7) + Math.random() * 7; } }
+      if (s.o.rate && s.actor.anim === 'idle' && s.drawn && (s.tick = (s.tick || 0) + 1) % s.o.rate) { any = true; continue; }
       if (on || !s.drawn) { s.draw(t, dt); s.drawn = 1; } if (on) any = true;
     }
     if (any) raf = requestAnimationFrame(loop);
@@ -2279,6 +2286,7 @@ function render() {
   if (!S) return;
   ({ castle: renderCastle, pawn: renderPawn, pets: renderPets, heroes: renderHeroes, expe: renderExpe })[TAB]();
   if (typeof fitTight === 'function') fitTight();
+  if (typeof liveCards === 'function') liveCards();
   hudUpdate(true);
 }
 let hudSig = '';
@@ -2735,6 +2743,14 @@ function imprison(hid) { if (S.heroes[hid] || S.dungeon.some(d => d.id === hid))
 function persuadeCd() { return 15 * 60 / (1 + 0.12 * Math.max(0, S.fl.dilao.lv - 1)) / (1 + staffBonus('dilao')); }
 let heroSort = 'df';
 const HERO_SORT = { df: '默认', lv: '等级', bd: '羁绊', ch: '可聊天' };
+/* round 15: every companion card / party slot is a live 3D figure (idle + an occasional action) when 角色动画 is 省电 or 流畅 */
+function liveCards() {
+  if (typeof Y3 === 'undefined' || (SET.anim || 0) < 2) return;
+  $$('.hcard[data-h], .pslot.full[data-ph]').forEach(el => { if (el._live) return; const id = el.dataset.h || el.dataset.ph; if (!Y3.has(id)) return; el._live = 1;
+    const box = document.createElement('div'); box.className = 'y3box live'; el.prepend(box);
+    const st = Y3.mount(box, id, { face: 'front', still: ' ', fidget: 'slow', rate: 2, top: el.classList.contains('pslot') ? 1.05 : 1.08 }); el._st = st;
+    if (st) st.ready.then(() => { const bd = (S.heroes[id] || {}).bond || 0; st.actor.setEx(bd >= 6 ? pick(['l', 'y', 'n']) : 'n'); }).catch(() => { }); });
+}
 function renderHeroes() {
   const hk = { lv: id => -S.heroes[id].lv, bd: id => -(S.heroes[id].bond || 0), ch: id => now() >= (S.heroes[id].chat || 0) ? 0 : 1 }[heroSort];
   const own = HERO_ORDER.filter(id => S.heroes[id]).sort((a, b) => hk ? hk(a) - hk(b) || HERO_ORDER.indexOf(a) - HERO_ORDER.indexOf(b) : 0), not = HERO_ORDER.filter(id => !S.heroes[id] && !S.dungeon.some(d => d.id === id));
@@ -2750,9 +2766,9 @@ function renderHeroes() {
   $$('[data-h]').forEach(b => b.onclick = () => heroSheet(b.dataset.h));
   /* hover (desktop) or touch-mode: the card comes alive in 3D for a moment */
   $$('.hcard[data-h]').forEach(b => { const id = b.dataset.h; if (!Y3.has(id)) return;
-    b.onmouseenter = () => { if (b._st) return; const box = document.createElement('div'); box.className = 'y3box hov'; b.prepend(box); const st = Y3.mount(box, id, { face: 'front', still: ' ' }); b._st = st;
+    b.onmouseenter = () => { if (b._st) { if (b._live && b._st.actor && b._st.actor.anim === 'idle') { const bd = S.heroes[id].bond || 0; b._st.play(pick(bd >= 6 ? ['sway', 'kiss', 'lookback', 'hair', 'shh', 'pinup'] : bd >= 3 ? ['wave', 'lean', 'shy', 'heart'] : ['wave', 'stretch'])); } return; } const box = document.createElement('div'); box.className = 'y3box hov'; b.prepend(box); const st = Y3.mount(box, id, { face: 'front', still: ' ' }); b._st = st;
       if (st) st.ready.then(() => { const bd = S.heroes[id].bond || 0; st.actor.setEx(bd >= 6 ? pick(['w', 'l', 'p']) : bd >= 3 ? pick(['h', 'y']) : 'h'); st.play(pick(bd >= 6 ? ['sway', 'kiss', 'lookback', 'legs', 'hair', 'shh', 'pinup'] : bd >= 3 ? ['wave', 'lean', 'stretch', 'shy', 'heart'] : ['wave', 'stretch'])); }).catch(() => { }); };
-    b.onmouseleave = () => { if (b._st) { b._st.destroy(); b._st = null; } const x = b.querySelector('.y3box.hov'); if (x) x.remove(); }; });
+    b.onmouseleave = () => { if (b._live) return; if (b._st) { b._st.destroy(); b._st = null; } const x = b.querySelector('.y3box.hov'); if (x) x.remove(); }; });
   $('#hSort').onclick = () => { const k = Object.keys(HERO_SORT); heroSort = k[(k.indexOf(heroSort) + 1) % k.length]; sfx('tap'); renderHeroes(); };
   $$('[data-lk]').forEach(b => b.onclick = () => { const r = HEROES[b.dataset.lk].route; toast({ pawn: '也许哪天她会来当铺', boss: '听说她在「' + (RG[r.r] || {}).n + '」', raid: '也许会跟着勇者来', story: '主线推进后会遇见', start: '' }[r.k] || '还没遇见'); });
   $$('[data-dg]').forEach(b => b.onclick = () => visitDungeon(b.dataset.dg));

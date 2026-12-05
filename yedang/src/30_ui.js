@@ -36,6 +36,7 @@ function render() {
   if (!S) return;
   ({ castle: renderCastle, pawn: renderPawn, pets: renderPets, heroes: renderHeroes, expe: renderExpe })[TAB]();
   if (typeof fitTight === 'function') fitTight();
+  if (typeof liveCards === 'function') liveCards();
   hudUpdate(true);
 }
 let hudSig = '';

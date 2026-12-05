@@ -129,3 +129,7 @@ stage stars (win / nobody down / ≤5 rounds, boss ≤7) with +2 gems on first 3
 - Old anims bent the elbows backwards (forearm y sign was wrong) and kept fingers flat. Now every pose is built with `arm(o, side)` / `pose(l, r, extra)` in `17_y3d.js` (calibration in the comment there: upper arm x+ raises forward, right forearm y+ flexes, fingers curl right z- / left z+). Key poses live in `K`; anims lerp `REST` → key pose. Never write raw forearm y values by hand.
 - New extra actions: `shh` (嘘 / cute 戳脸), `pinup` (抱头, not for cute), `heart` (比心). Shy = hands over the face peeking through the fingers (cute: palms on cheeks).
 - Check poses with `src/test/calib.js` (big-cell renders, `js` cells can call `Y3.H.arm`).
+
+## Round 15 — everything moves on phones
+- `liveCards()` (34_heroes.js, called from render()) turns every companion card and party slot into a live 3D figure when 角色动画 ≥ 省电: idle drawn every 2nd tick (`rate: 2`), random slow fidgets, hover plays an action. Off-screen stages are skipped by the IntersectionObserver.
+- 2D pawn customers breathe (CSS `cbr`, off with body.nomo). Locked cards are 3:4 to save space; short phones (≤700px tall) get a shorter pawn counter so the action buttons fit.
