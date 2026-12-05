@@ -135,7 +135,8 @@ function attachStages() {
     const i = +p.dataset.pi, u = B.u[i], id = u3d(u); if (!id) return;
     let S0 = B.st[i];
     if (!S0) { const box = document.createElement('div'); box.className = 'y3box'; const allies = B.u.filter(x => x.side === 'a'), k = allies.indexOf(u);
-      const home = u.side === 'a' ? ['back3L', 'back', 'back3'][k % 3] : 'front';
+      /* three angles, turned towards the middle of the party */
+      const n = allies.length, home = u.side === 'a' ? (n === 1 ? 'front' : n === 2 ? ['three', 'threeL'][k] : ['three', 'front', 'threeL'][k % 3]) : 'front';
       S0 = B.st[i] = { box, home, stage: null }; p.prepend(box); S0.stage = Y3.mount(box, id, { face: home, home, still: heroFull(id), top: 1.08 }); }
     else if (S0.box.parentNode !== p) p.prepend(S0.box);
   });
@@ -145,7 +146,7 @@ const unitStage = u => { const S0 = B.st && B.st[B.u.indexOf(u)]; return S0 && S
 async function actAnim(u, kind) {
   const el = unitEl(u); if (el && SET.motion) { el.classList.remove('atk', 'cast'); void el.offsetWidth; el.classList.add(kind === 'attack' ? 'atk' : 'cast'); setTimeout(() => el && el.classList.remove('atk', 'cast'), 650); }
   const S0 = unitStage(u);
-  if (S0) { const st = S0.stage, a = kind === 'attack' ? 'attack' : 'skill'; st.actor.setFace(kind === 'attack' ? (u.side === 'a' ? 'side' : 'sideL') : 'front'); st.play(a);
+  if (S0) { const st = S0.stage, a = kind === 'attack' ? 'attack' : 'skill'; st.actor.setFace(kind === 'attack' ? (S0.home === 'threeL' ? 'sideL' : 'side') : 'front'); st.play(a);
     setTimeout(() => { if (st.actor && st.actor.anim !== 'ko') st.actor.setFace(S0.home); }, (Y3.ANIM[a].d * 1000 + 150) / bSpd()); }
   if (kind !== 'attack') fx(u, 'aura', u.e);
   await wait(kind === 'attack' ? 300 : 420);

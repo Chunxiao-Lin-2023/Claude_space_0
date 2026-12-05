@@ -40,7 +40,7 @@ function startBattle(cfg) {
 function unitHtml(u, i) {
   const pct = Math.max(0, u.hp / u.max * 100), sh = stv(u, 'shield'), cap = B.cfg.capture && u.side === 'f' && u.wild && u.hp > 0 && u.hp / u.max <= 0.5;
   const it = u.side === 'f' && u.hp > 0 && u.intent ? '<div class="it ' + (u.intent.big ? 'big' : '') + '">' + u.intent.txt + '</div>' : '';
-  return '<div class="u ' + (u.side === 'a' ? 'ally' : 'foe') + (u.hp <= 0 ? ' dead' : '') + (B.cur === u && !B.over ? ' act' : '') + (B.tgt === u ? ' tgt' : '') + (cap ? ' cap' : '') + '" data-i="' + i + '">' + it +
+  return '<div class="u ' + (u.side === 'a' ? 'ally' : 'foe') + (u.hp <= 0 ? ' dead' : '') + (B.cur === u && !B.over ? ' act' : '') + (B.tgt === u ? ' tgt' : '') + (cap ? ' cap' : '') + (u3d(u) ? ' y3u' : '') + '" data-i="' + i + '">' + it +
     '<div class="pic' + (u3d(u) ? ' y3p' : '') + '" data-pi="' + i + '">' + (u3d(u) ? '' : '<img class="' + (u.por ? 'por' : '') + '" src="' + u.img + '">') + '<div class="sts">' + u.st.filter(s => STN[s.k]).map(s => '<i>' + STN[s.k] + s.t + '</i>').join('') + '</div></div>' +
     '<div class="nm">' + elTag(u.e) + (u.elite ? '<span class="eli">' + u.elite.n + '</span>' : '') + (u.side === 'f' && u.hp > 0 && B.waiting && B.cur && B.cur.side === 'a' ? (elemMul(B.cur.e, u.e) > 1 ? '<span class="adv">克</span>' : elemMul(B.cur.e, u.e) < 1 ? '<span class="dis">抗</span>' : '') : '') + '<b>' + esc(u.n) + '</b><span class="dim">' + u.lv + '</span></div>' +
     '<div class="hp"><i style="width:' + pct + '%"></i>' + (sh ? '<em style="width:' + Math.min(100, sh / u.max * 100) + '%"></em>' : '') + '</div>' + (u.side === 'f' && u.hp > 0 ? '<div class="brk"><i style="width:' + Math.min(100, (u.brk || 0) / brkMax(u) * 100) + '%"></i></div>' : '') + '<div class="ht"><span>' + Math.max(0, Math.ceil(u.hp)) + '/' + u.max + '</span>' + (u.side === 'a' && u.cd > 0 ? '<span>技 ' + u.cd + '</span>' : u.side === 'a' ? '<span class="gold">技 OK</span>' : '') + '</div></div>';
@@ -58,7 +58,8 @@ function drawBattle() {
 }
 function drawActs() {
   const A = $('#bActs'), u = B.cur;
-  if (!B.waiting || !u) { A.innerHTML = '<div class="who">' + (B.auto ? '自动战斗中……点「手动」接手' : '……') + '</div>'; return; }
+  /* keep the action bar's height while a unit acts, so the field does not jump */
+  if (!B.waiting || !u) { if (A.offsetHeight > 40 && !B.auto) A.style.minHeight = A.offsetHeight + 'px'; else A.style.minHeight = ''; A.innerHTML = '<div class="who">' + (B.auto ? '自动战斗中……点「手动」接手' : '……') + '</div>'; return; }
   const K = SKILLS[u.sk], ready = u.cd <= 0, t = B.tgt && B.tgt.hp > 0 ? B.tgt : null;
   const capOk = B.cfg.capture && t && t.wild && t.hp / t.max <= 0.5;
   const ultOk = canUlt(u), ug = ROLE_G[(HEROES[u.id] || {}).role], pv = t ? est(u, t, 1) : 0;

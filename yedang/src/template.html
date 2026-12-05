@@ -308,6 +308,17 @@ button,.hcard,.pcard,.floor,.qface{-webkit-user-select:none;user-select:none;-we
 .pcard img,.pslot img.pet,#bt .u:not(.dead) .pic img:not(.por){animation:bob 2.6s ease-in-out infinite}
 .pcard:nth-child(3n+1) img{animation-delay:-.9s}.pcard:nth-child(3n+2) img{animation-delay:-1.7s}
 body.nomo .breathe,body.nomo #vn .who img,body.nomo .pcard img,body.nomo .pslot img,body.nomo #bt .pic img{animation:none}
+/* round 12: battle without cards — units stand on the field with a ground shadow; full-body 3D allies are taller */
+#bt .u{background:none;border-color:transparent;box-shadow:none}#bt .u .pic{overflow:visible}
+#bt .u .pic::before{content:'';position:absolute;left:14%;right:14%;bottom:0;height:16px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);pointer-events:none}
+#bt .u.act .pic::before{left:6%;right:6%;height:20px;background:radial-gradient(closest-side,rgba(255,214,100,.85),rgba(255,180,60,.25) 70%,transparent)}
+#bt .u.tgt .pic::before{left:6%;right:6%;height:20px;background:radial-gradient(closest-side,rgba(255,96,70,.9),rgba(255,60,40,.25) 70%,transparent)}
+#bt .u .nm{justify-content:center;text-shadow:0 1px 2px #000,0 0 6px #000}#bt .u .ht{text-shadow:0 1px 2px #000}#bt .u .hp{box-shadow:0 0 0 1px #0008}
+#bt .u.y3u .pic.y3p{height:190px}
+@media (min-width:1100px){#bt .u.y3u{max-width:250px}#bt .u.y3u .pic.y3p{height:min(32vh,320px)}}
+@media (min-width:1100px) and (max-height:940px){#bt .u.y3u .pic.y3p{height:min(27vh,250px)}}
+@media (min-width:1100px) and (max-height:780px){#bt .u.y3u .pic.y3p{height:22vh}}
+@media (max-height:700px){#bt .u.y3u .pic.y3p{height:150px}}
 </style>
 <body>
 <div id="app" class="off">

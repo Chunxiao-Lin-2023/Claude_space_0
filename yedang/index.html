@@ -310,6 +310,17 @@ button,.hcard,.pcard,.floor,.qface{-webkit-user-select:none;user-select:none;-we
 .pcard img,.pslot img.pet,#bt .u:not(.dead) .pic img:not(.por){animation:bob 2.6s ease-in-out infinite}
 .pcard:nth-child(3n+1) img{animation-delay:-.9s}.pcard:nth-child(3n+2) img{animation-delay:-1.7s}
 body.nomo .breathe,body.nomo #vn .who img,body.nomo .pcard img,body.nomo .pslot img,body.nomo #bt .pic img{animation:none}
+/* round 12: battle without cards — units stand on the field with a ground shadow; full-body 3D allies are taller */
+#bt .u{background:none;border-color:transparent;box-shadow:none}#bt .u .pic{overflow:visible}
+#bt .u .pic::before{content:'';position:absolute;left:14%;right:14%;bottom:0;height:16px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.6),transparent);pointer-events:none}
+#bt .u.act .pic::before{left:6%;right:6%;height:20px;background:radial-gradient(closest-side,rgba(255,214,100,.85),rgba(255,180,60,.25) 70%,transparent)}
+#bt .u.tgt .pic::before{left:6%;right:6%;height:20px;background:radial-gradient(closest-side,rgba(255,96,70,.9),rgba(255,60,40,.25) 70%,transparent)}
+#bt .u .nm{justify-content:center;text-shadow:0 1px 2px #000,0 0 6px #000}#bt .u .ht{text-shadow:0 1px 2px #000}#bt .u .hp{box-shadow:0 0 0 1px #0008}
+#bt .u.y3u .pic.y3p{height:190px}
+@media (min-width:1100px){#bt .u.y3u{max-width:250px}#bt .u.y3u .pic.y3p{height:min(32vh,320px)}}
+@media (min-width:1100px) and (max-height:940px){#bt .u.y3u .pic.y3p{height:min(27vh,250px)}}
+@media (min-width:1100px) and (max-height:780px){#bt .u.y3u .pic.y3p{height:22vh}}
+@media (max-height:700px){#bt .u.y3u .pic.y3p{height:150px}}
 </style>
 <style>
 /* TitleKit — shared start screen for every game in the Claude_space_0 hub.
@@ -1774,7 +1785,7 @@ const Y3 = (() => {
   }
   function outlineMat(src) {
     const T = L.T, m = new T.MeshBasicMaterial({ color: src.color || 0x201418, side: T.BackSide });
-    m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(objectNormal) * 0.0022;'); };
+    m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * 0.0022;'); };
     m.userData.outline = 1; return m;
   }
   function prep(root) {
@@ -1815,7 +1826,7 @@ const Y3 = (() => {
         hum[b] = { node, rest: node.quaternion.clone(), pw, pwi: pw.clone().invert(), rp: node.position.clone() };
       }
       const ex = {};
-      for (const [e, L2] of Object.entries(ud.ex || {})) ex[e] = L2.map(([mn, i, w]) => { const ms = []; p.traverse(o => { if (o.isMesh && (o.name === mn || (o.parent && o.parent.name === mn))) ms.push(o); }); return [ms, i, w]; });
+      for (const [e0, L2] of Object.entries(ud.ex || {})) { const e = /^surprised$/i.test(e0) ? 'surprised' : e0; ex[e] = L2.map(([mn, i, w]) => { const ms = []; p.traverse(o => { if (o.isMesh && (o.name === mn || (o.parent && o.parent.name === mn))) ms.push(o); }); return [ms, i, w]; }); }
       parts.push({ root: p, hum, ex, align: ud.align, body: ud.body, base: p.position.clone() });
     }
     return parts;
@@ -1830,14 +1841,54 @@ const Y3 = (() => {
   const ANIM = {
     idle: { d: 0, f: (u, s) => ({ b: { spine: [-0.02 * sin(s * 1.6), 0.05 * sin(s * 0.5), 0], chest: [-0.015 * sin(s * 1.6 + 0.6), 0, 0], neck: [-0.04, 0.08 * sin(s * 0.37), 0.04 * sin(s * 0.53)], hips: [0, 0, 0.025 * sin(s * 0.8)],
       leftUpperArm: [0, 0, 1.22 + 0.03 * sin(s * 1.6)], rightUpperArm: [0, 0, -1.22 - 0.03 * sin(s * 1.6)] }, ex: {} }) },
-    stretch: { d: 3.2, f: (u, s) => { const k = env(u, 0.3, 0.3); return { b: { leftUpperArm: [0, 0.25 * k, 1.22 - 2.6 * k], rightUpperArm: [0, -0.25 * k, -1.22 + 2.6 * k], leftLowerArm: [0, 0.25 + 0.5 * k, 0], rightLowerArm: [0, -0.25 - 0.5 * k, 0],
-      spine: [0.16 * k, 0, 0.1 * k * sin(s * 2)], chest: [0.1 * k, 0, 0], neck: [0.28 * k, 0, 0] }, hy: 0.015 * k, ex: { relaxed: 0.7 * k, blink: 0.85 * k } }; } },
-    legs: { d: 4.2, f: (u, s) => { const k = env(u, 0.22, 0.22), b2 = 0.5 + 0.5 * sin(s * 3.2); return { b: { leftUpperLeg: [0, 0, 0.8 * k], leftLowerLeg: [0, 0, 0], rightUpperLeg: [0.75 * k, 0, -0.15 * k], rightLowerLeg: [-1.35 * k, 0, 0],
-      spine: [-0.22 * k - 0.1 * k * b2, 0, 0.3 * k], chest: [-0.08 * k, 0, 0.1 * k], neck: [0.1 * k, 0, 0], leftUpperArm: [0, -0.5 * k, 1.22 - 0.1 * k], leftLowerArm: [0, 0.25 + 0.3 * k, 0], rightUpperArm: [0, 0.9 * k, -1.22 + 0.1 * k], rightLowerArm: [0, -0.25 - 0.6 * k, 0] },
-      hy: -0.2 * k - 0.03 * k * b2, hx: -0.06 * k, ex: { happy: 0.3 * k } }; } },
-    sway: { d: 3.6, f: (u, s) => { const k = env(u, 0.2, 0.2), w = sin(s * 5.2); return { b: { hips: [0, 0.22 * k * w, 0.12 * k * w], spine: [0, -0.16 * k * w, -0.09 * k * w], neck: [0, 0.05 * k * w, 0.08 * k],
-      leftUpperArm: [0, -0.3 * k, 1.22 - 0.2 * k], leftLowerArm: [0, 0.25 + 1.3 * k, 0], rightUpperArm: [0, 0, -1.22 + 0.15 * k * (0.5 + 0.5 * w)], leftUpperLeg: [0, 0, 0.04 + 0.05 * k * w], rightUpperLeg: [0.1 * k * (0.5 - 0.5 * w), 0, -0.04 + 0.05 * k * w], rightLowerLeg: [-0.25 * k * (0.5 - 0.5 * w), 0, 0] },
-      hx: 0.035 * k * w, ex: { happy: 0.5 * k, blinkRight: k } }; } },
+    /* ---- extra idle actions (round 12): flirty for most, a cute version for the cute-coded ones (c = cute) ---- */
+    stretch: { d: 3.8, f: (u, s, c) => { const k = env(u, 0.22, 0.25), sb = sin(u * Math.PI * 2) * ease((u - 0.25) / 0.15) * ease((0.9 - u) / 0.15), yawn = env((u - 0.18) / 0.4, 0.3, 0.4) * (u > 0.18 && u < 0.58 ? 1 : 0);
+      return { b: { leftUpperArm: [0, -0.35 * k, 1.22 - 2.75 * k], rightUpperArm: [0, 0.35 * k, -1.22 + 2.75 * k], leftLowerArm: [0, 0.25 + 0.75 * k, 0], rightLowerArm: [0, -0.25 - 0.75 * k, 0],
+        spine: [0.1 * k, 0, 0.2 * sb], chest: [0.12 * k, 0, 0.08 * sb], neck: [0.2 * k, 0, -0.1 * sb], hips: [0, 0, (c ? 0 : -0.07) * sb],
+        leftUpperLeg: [0, 0, 0.04 + (c ? 0 : 0.04) * sb], rightUpperLeg: [0, 0, -0.04 + (c ? 0 : 0.04) * sb], rightLowerLeg: [(c ? 0 : -0.12) * k * (0.5 + 0.5 * sb), 0, 0] },
+        hy: (c ? 0.025 : 0.012) * k, hx: (c ? 0 : 0.03) * sb, ex: { blink: 0.9 * k, aa: 0.7 * yawn, relaxed: 0.5 * k * (1 - yawn), happy: (c ? 0.5 : 0.2) * ease((u - 0.75) / 0.15) } }; } },
+    legs: { d: 4.4, f: (u, s, c) => { const k = env(u, 0.2, 0.22), bob = sin(s * 4.2), wk = env((u - 0.35) / 0.4, 0.2, 0.3) * (u > 0.35 && u < 0.75 ? 1 : 0);
+      if (c) return { b: { rightUpperLeg: [-0.12 * k, 0, -0.04], rightLowerLeg: [(-1.9 - 0.25 * bob) * k, 0, 0], leftLowerLeg: [-0.08 * k, 0, 0],
+          rightUpperArm: [0, 0.55 * k, -1.22 + 0.1 * k], leftUpperArm: [0, -0.55 * k, 1.22 - 0.1 * k], rightLowerArm: [0, 1.25 * k, 0.35 * k], leftLowerArm: [0, -1.25 * k, -0.35 * k],
+          spine: [-0.08 * k, 0, 0.06 * k], neck: [0, 0.05 * k, 0.2 * k] }, hy: -0.01 * k, ex: { happy: 0.85 * k, blinkLeft: wk } };
+      return { b: { rightUpperLeg: [-0.18 * k, 0, -0.06 * k], rightLowerLeg: [(-2.15 - 0.2 * bob) * k, 0, 0], leftLowerLeg: [-0.06 * k, 0, 0], leftUpperLeg: [0, 0, 0.04 + 0.03 * k],
+        hips: [0, -0.18 * k, 0.07 * k], spine: [-0.14 * k, 0.12 * k, -0.05 * k], chest: [-0.04 * k, 0.06 * k, 0], neck: [0.06 * k, -0.1 * k, 0.16 * k],
+        rightUpperArm: [0, -0.7 * k, -1.22 + 0.05 * k], rightLowerArm: [0, -0.25 - 0.5 * k, 0],
+        leftUpperArm: [0, -1.15 * k, 1.22 - 0.75 * k], leftLowerArm: [0, 0.25 * (1 - k), -2.3 * k * (1 - 0.15 * wk)] },
+        hx: 0.03 * k, hy: -0.012 * k, ex: { happy: 0.35 * k, relaxed: 0.3 * k, blinkRight: wk, ou: 0.5 * k * (1 - wk) } }; } },
+    sway: { d: 4.0, f: (u, s, c) => { const k = env(u, 0.18, 0.2), w = sin(s * 3.4), wk = Math.max(0, w) ** 6 * k;
+      if (c) return { b: { hips: [0, 0, 0.1 * k * w], spine: [0, 0, -0.14 * k * w], neck: [0, 0, 0.18 * k * w],
+          rightUpperArm: [0, 0.45 * k, -1.22 + 0.05 * k], leftUpperArm: [0, -0.45 * k, 1.22 - 0.05 * k], rightLowerArm: [0, 1.35 * k, 0.15 * k], leftLowerArm: [0, -1.35 * k, -0.15 * k],
+          rightUpperLeg: [0, 0, -0.04 + 0.06 * k * w], leftUpperLeg: [0, 0, 0.04 + 0.06 * k * w] }, hy: 0.018 * k * Math.abs(sin(s * 6.8)), hx: 0.02 * k * w, ex: { happy: 0.8 * k } };
+      return { b: { hips: [0, 0.2 * k * w, 0.13 * k * w], spine: [0, -0.15 * k * w, -0.13 * k * w], chest: [0, -0.05 * k * w, -0.03 * k * w], neck: [0.04 * k, 0.06 * k * w, 0.1 * k],
+        rightUpperArm: [0.15 * k, 0, -1.22 + 0.27 * k], leftUpperArm: [0.15 * k, 0, 1.22 - 0.27 * k], rightLowerArm: [0, -0.25 - 1.25 * k, 0], leftLowerArm: [0, 0.25 + 1.25 * k, 0],
+        leftUpperLeg: [0, 0, 0.04 + 0.05 * k * w], rightUpperLeg: [0.08 * k * (0.5 - 0.5 * w), 0, -0.04 + 0.05 * k * w], rightLowerLeg: [-0.3 * k * (0.5 - 0.5 * w), 0, 0], leftLowerLeg: [-0.3 * k * (0.5 + 0.5 * w), 0, 0] },
+        hx: 0.04 * k * w, hy: -0.01 * k, ex: { relaxed: 0.45 * k, happy: 0.3 * k, blinkRight: wk } }; } },
+    hair: { d: 3.6, f: (u, s, c) => { const k = env(u, 0.22, 0.25), fl = ease((u - 0.2) / 0.3) * (1 - ease((u - 0.6) / 0.3));
+      if (c) return { b: { rightUpperArm: [0, 1.15 * k, -1.22 + 0.85 * k], leftUpperArm: [0, -1.15 * k, 1.22 - 0.85 * k], rightLowerArm: [0, -0.25 * (1 - k), 2.0 * k], leftLowerArm: [0, 0.25 * (1 - k), -2.0 * k],
+          neck: [0, 0, 0.22 * k * sin(s * 2.6)], spine: [-0.05 * k, 0, 0.05 * k * sin(s * 2.6)] }, hy: 0.015 * k * Math.abs(sin(s * 5.2)), ex: { happy: 0.9 * k } };
+      return { b: { rightUpperArm: [0, 0.35 * k, -1.22 + 2.35 * k], rightLowerArm: [0, 1.95 * k, 0.2 * k], leftUpperArm: [0.15 * k, 0, 1.22 - 0.27 * k], leftLowerArm: [0, 0.25 + 1.25 * k, 0],
+        hips: [0, 0.1 * k, -0.1 * k], spine: [0.04 * k, -0.08 * k, 0.1 * k], chest: [0.05 * k, 0, 0.04 * k], neck: [0.1 * k - 0.08 * fl, 0.15 * fl, -0.14 * k],
+        leftUpperLeg: [0, 0, 0.04 - 0.04 * k], rightUpperLeg: [0.12 * k, 0, -0.04 - 0.04 * k], rightLowerLeg: [-0.35 * k, 0, 0] },
+        hx: -0.035 * k, ex: { relaxed: 0.6 * k, blink: 0.35 * k, happy: 0.2 * k } }; } },
+    kiss: { d: 3.0, f: (u, s, c) => { const k = env(u, 0.15, 0.25), a = ease(u / 0.25) * (1 - ease((u - 0.42) / 0.12)), t = ease((u - 0.42) / 0.15) * (1 - ease((u - 0.8) / 0.2));
+      return { b: { leftUpperArm: [0, -1.15 * a - 1.3 * t, 1.22 - 0.75 * a - 1.0 * t], leftLowerArm: [0, 0.25 * (1 - a - t), -2.35 * a - 0.35 * t], rightUpperArm: [c ? 0 : 0.15 * k, c ? -0.4 * k : 0, -1.22 + (c ? 0.15 : 0.27) * k], rightLowerArm: [0, -0.25 - (c ? 0.6 : 1.25) * k, 0],
+        spine: [-0.06 * t, 0.1 * a - 0.1 * t, 0], neck: [0.05 * a, 0, (c ? 0.2 : 0.12) * k], hips: [0, 0, (c ? 0 : 0.06) * k] },
+        hx: (c ? 0 : 0.02) * k, hy: (c ? 0.02 * t : 0), ex: { ou: 0.85 * a, blinkRight: a + t, happy: (c ? 0.9 : 0.6) * t, relaxed: 0.3 * a } }; } },
+    lookback: { d: 3.6, f: (u, s, c) => { const k = env(u, 0.25, 0.28), wk = env((u - 0.4) / 0.35, 0.25, 0.3) * (u > 0.4 && u < 0.75 ? 1 : 0);
+      return { b: { hips: [0, 0.95 * k, 0.04 * k], spine: [0.04 * k, -0.3 * k, -0.06 * k], chest: [0, -0.22 * k, 0], neck: [0.04 * k, -0.42 * k, -0.12 * k], head: [0, -0.1 * k, 0],
+        rightUpperArm: [c ? 0 : 0.15 * k, c ? -0.4 * k : 0, -1.22 + (c ? 0.2 : 0.27) * k], rightLowerArm: [0, -0.25 - (c ? 0.7 : 1.25) * k, 0], leftUpperArm: [0, c ? 0.4 * k : -0.2 * k, 1.22 - 0.1 * k], leftLowerArm: [0, 0.25 - (c ? 1.0 : 0.6) * k, 0],
+        leftUpperLeg: [0.1 * k, 0, 0.04], leftLowerLeg: [-0.3 * k, 0, 0] },
+        hy: -0.008 * k, ex: { happy: (c ? 0.8 : 0.4) * k, relaxed: c ? 0 : 0.3 * k, blinkLeft: c ? 0 : wk } }; } },
+    lean: { d: 3.8, f: (u, s, c) => { const k = env(u, 0.22, 0.25), bob = sin(s * 3);
+      if (c) return { b: { spine: [-0.32 * k, 0, 0.05 * k * bob], chest: [-0.1 * k, 0, 0], neck: [0.45 * k, 0, 0.15 * k],
+          rightUpperArm: [0, 0.5 * k, -1.22 + 0.05 * k], leftUpperArm: [0, -0.5 * k, 1.22 - 0.05 * k], rightLowerArm: [0, 1.35 * k, 0.15 * k], leftLowerArm: [0, -1.35 * k, -0.15 * k],
+          rightUpperLeg: [-0.05 * k, 0, -0.04], rightLowerLeg: [-0.9 * k * (0.5 + 0.5 * bob), 0, 0] }, hz: -0.03 * k, ex: { happy: 0.85 * k } };
+      return { b: { spine: [-0.36 * k, 0.06 * k, 0], chest: [-0.12 * k, 0, 0], neck: [0.5 * k, 0, 0.12 * k], hips: [0, -0.12 * k, 0.03 * k],
+        rightUpperArm: [0, 0.75 * k, -1.22 + 0.1 * k], leftUpperArm: [0, -0.75 * k, 1.22 - 0.1 * k], rightLowerArm: [0, 0.3 * k, 0], leftLowerArm: [0, -0.3 * k, 0],
+        rightUpperLeg: [0.18 * k, 0, -0.04], rightLowerLeg: [-0.4 * k, 0, 0], leftLowerLeg: [-0.12 * k, 0, 0] },
+        hz: -0.04 * k, hy: -0.03 * k, ex: { ou: 0.55 * k * (u < 0.6 ? 1 : 0), relaxed: 0.35 * k, happy: 0.5 * k * (u >= 0.6 ? 1 : 0), blinkLeft: u > 0.62 && u < 0.85 ? k : 0 } }; } },
+    cal: { d: 0, f: () => ({ b: (typeof window !== 'undefined' && window.CALB) || {} }) },
     wave: { d: 2.6, f: (u, s) => { const k = env(u, 0.2, 0.25); return { b: { rightUpperArm: [0, 0.25 * k, -1.22 + 1.5 * k], rightLowerArm: [0, -0.25 * (1 - k), (1.5 + 0.35 * sin(s * 9)) * k], neck: [0, 0, -0.08 * k] }, ex: { happy: 0.8 * k } }; } },
     attack: { d: 0.8, f: u => { const a = ease(u / 0.35), b = ease((u - 0.35) / 0.2), r = ease((u - 0.65) / 0.35), w = a * (1 - b), st = b * (1 - r);
       return { b: { rightUpperArm: [0, -0.6 * w + 1.15 * st, -1.22 + 2.1 * w + 1.0 * st], rightLowerArm: [0, -0.25 - 1.2 * w, 1.0 * w], spine: [-0.15 * st, 0.3 * w - 0.35 * st, 0], chest: [-0.08 * st, 0.15 * w - 0.15 * st, 0],
@@ -1853,12 +1904,16 @@ const Y3 = (() => {
     shy: { d: 3.0, f: (u, s) => { const k = env(u, 0.2, 0.25); return { b: { rightUpperArm: [0, 1.2 * k, -1.22 + 0.72 * k], rightLowerArm: [0, -0.25 * (1 - k), 2.2 * k], leftUpperArm: [0, -1.2 * k, 1.22 - 0.72 * k], leftLowerArm: [0, 0.25 * (1 - k), -2.2 * k], neck: [-0.12 * k, 0.15 * k * sin(s * 2), 0.1 * k], spine: [-0.06 * k, 0, 0] },
       ex: { happy: 0.35 * k, relaxed: 0.3 * k } }; } }
   };
+  const CUTE = new Set(['xuetuan', 'lizi', 'jiaoling', 'tuling', 'yingkui']);
+  /* 玛瑙's huge sleeves tear when the arms rise: her arms keep only a little of any motion */
+  const NOARMS = new Set(['manao']);
+  const EXTRA = ['stretch', 'legs', 'sway', 'hair', 'kiss', 'lookback', 'lean'];
   const EXMAP = { n: {}, h: { happy: 0.7 }, a: { angry: 0.7 }, s: { sad: 0.7 }, u: { surprised: 0.8 }, y: { happy: 0.35, relaxed: 0.3 }, w: { happy: 0.55, blinkRight: 1 }, l: { relaxed: 0.55, happy: 0.25 }, p: { relaxed: 0.3, ou: 0.8, blinkLeft: 1 } };
   const FACE = { front: 0, side: Math.PI / 2, sideL: -Math.PI / 2, back: Math.PI, back3: Math.PI * 0.8, back3L: -Math.PI * 0.8, three: Math.PI / 5, threeL: -Math.PI / 5 };
   class Actor {
     constructor(id, model) {
       this.id = id; this.model = model; this.parts = rig(model); this.body = this.parts.find(p => p.body) || this.parts[0];
-      this.anim = 'idle'; this.t0 = 0; this.face = 'front'; this.yaw = 0; this.ex = 'n'; this.blinkAt = 2 + Math.random() * 3; this.queue = [];
+      this.anim = 'idle'; this.t0 = 0; this.face = 'front'; this.cute = CUTE.has(id); this.noArms = NOARMS.has(id); this.yaw = 0; this.ex = 'n'; this.blinkAt = 2 + Math.random() * 3; this.queue = [];
       model.updateMatrixWorld(true);
       const T = L.T, box = new T.Box3().setFromObject(model); this.h = box.max.y - box.min.y; this.y0 = box.min.y;
     }
@@ -1870,8 +1925,9 @@ const Y3 = (() => {
       const A = ANIM[this.anim], s = time;
       let u = A.d ? (time - this.t0) / A.d : 0;
       if (A.d && u >= 1) { if (A.hold) u = 1; else if (this.loop) { this.t0 = time; u = 0; } else { const cb = this.onEnd; this.anim = 'idle'; this.onEnd = null; if (cb) cb(); u = 0; } }
-      const base = ANIM.idle.f(0, s), cur = this.anim === 'idle' ? base : ANIM[this.anim].f(u, s);
+      const base = ANIM.idle.f(0, s), cur = this.anim === 'idle' ? base : ANIM[this.anim].f(u, s, this.cute);
       const bones = Object.assign({}, IDLE, base.b, cur.b);
+      if (this.noArms) for (const n of Object.keys(bones)) if (/Arm|Hand|Shoulder/.test(n)) { const r0 = IDLE[n] || [0, 0, 0], r = bones[n]; bones[n] = [r0[0] + (r[0] - r0[0]) * 0.12, r0[1] + (r[1] - r0[1]) * 0.12, r0[2] + (r[2] - r0[2]) * 0.12]; }
       const ex = Object.assign({}, EXMAP[this.ex] || {}, cur.ex || {});
       /* blink */
       if (time > this.blinkAt) { if (time > this.blinkAt + 0.14) this.blinkAt = time + 2.5 + Math.random() * 3.5; else if (!ex.blink && !ex.blinkLeft && !ex.blinkRight) ex.blink = 1; }
@@ -1935,6 +1991,7 @@ const Y3 = (() => {
       if (!s.el.isConnected) { s.destroy(); continue; }
       if (!s.actor || (io && visible.get(s.el) === false)) continue;
       const on = (SET.anim || 0) >= 2 || performance.now() < (s.awake || 0) || s.actor.anim !== 'idle';
+      if (s.o.fidget && (SET.anim || 0) >= 2 && s.actor.anim === 'idle') { if (!s.nf) s.nf = t + 4 + Math.random() * 5; else if (t > s.nf) { const a = pick(EXTRA.filter(x => x !== s.lastF)); s.lastF = a; s.nf = t + s.actor.play(a) + (s.o.fidget === 'slow' ? 12 : 7) + Math.random() * 7; } }
       if (on || !s.drawn) { s.draw(t, dt); s.drawn = 1; } if (on) any = true;
     }
     if (any) raf = requestAnimationFrame(loop);
@@ -1948,11 +2005,11 @@ const Y3 = (() => {
     el.classList.add('y3'); if (!el.querySelector('.y3s') && still) el.insertAdjacentHTML('afterbegin', '<img class="y3s" src="' + still + '" alt="">');
     if (!has(id)) return null;
     const s = new Stage(el, id, o);
-    if ((SET.anim || 0) === 1) { const wakeOn = () => { s.wake(8); if (s.actor && s.actor.anim === 'idle') s.play(pick(['stretch', 'sway', 'wave', 'legs'])); }; el.addEventListener('pointerenter', wakeOn); el.addEventListener('click', wakeOn); }
+    if ((SET.anim || 0) === 1) { const wakeOn = () => { s.wake(8); if (s.actor && s.actor.anim === 'idle') s.play(pick(EXTRA)); }; el.addEventListener('pointerenter', wakeOn); el.addEventListener('click', wakeOn); }
     return s;
   }
   function stageOf(el) { for (const s of stages) if (s.el === el) return s; return null; }
-  return { mount, stageOf, has, load, lib, ANIM, EXMAP, pause(b) { paused = !!b; if (!b) kick(); }, get stages() { return stages; } };
+  return { mount, stageOf, has, load, lib, ANIM, EXMAP, EXTRA, pause(b) { paused = !!b; if (!b) kick(); }, get stages() { return stages; } };
 })();
 
 /* ===================== state: new game, saves, derived numbers, idle ticking ===================== */
@@ -2651,7 +2708,7 @@ function renderHeroes() {
   /* hover (desktop) or touch-mode: the card comes alive in 3D for a moment */
   $$('.hcard[data-h]').forEach(b => { const id = b.dataset.h; if (!Y3.has(id)) return;
     b.onmouseenter = () => { if (b._st) return; const box = document.createElement('div'); box.className = 'y3box hov'; b.prepend(box); const st = Y3.mount(box, id, { face: 'front', still: ' ' }); b._st = st;
-      if (st) st.ready.then(() => { const bd = S.heroes[id].bond || 0; st.actor.setEx(bd >= 6 ? pick(['w', 'l', 'p']) : bd >= 3 ? pick(['h', 'y']) : 'h'); st.play(pick(bd >= 6 ? ['sway', 'shy', 'wave'] : ['wave', 'stretch'])); }).catch(() => { }); };
+      if (st) st.ready.then(() => { const bd = S.heroes[id].bond || 0; st.actor.setEx(bd >= 6 ? pick(['w', 'l', 'p']) : bd >= 3 ? pick(['h', 'y']) : 'h'); st.play(pick(bd >= 6 ? ['sway', 'kiss', 'lookback', 'legs', 'hair'] : bd >= 3 ? ['wave', 'lean', 'stretch', 'shy'] : ['wave', 'stretch'])); }).catch(() => { }); };
     b.onmouseleave = () => { if (b._st) { b._st.destroy(); b._st = null; } const x = b.querySelector('.y3box.hov'); if (x) x.remove(); }; });
   $('#hSort').onclick = () => { const k = Object.keys(HERO_SORT); heroSort = k[(k.indexOf(heroSort) + 1) % k.length]; sfx('tap'); renderHeroes(); };
   $$('[data-lk]').forEach(b => b.onclick = () => { const r = HEROES[b.dataset.lk].route; toast({ pawn: '也许哪天她会来当铺', boss: '听说她在「' + (RG[r.r] || {}).n + '」', raid: '也许会跟着勇者来', story: '主线推进后会遇见', start: '' }[r.k] || '还没遇见'); });
@@ -2688,7 +2745,7 @@ function heroSheet(id) {
   const sl = h.sl || 1, nextGem = SL_GEM[sl] || 0, chatOk = now() >= (h.chat || 0);
   const job = FL[Hh.job[0]];
   sheet(H(Hh.n + ' <span class="small dim">' + Hh.t + '</span>', elTag(Hh.e)) +
-    '<div class="row" style="align-items:flex-start"><div class="hfull"><div class="y3box" id="hStage"></div>' + (Y3.has(id) ? '<div class="y3act">' + [['stretch', '伸懒腰'], ['legs', '压腿'], ['sway', '扭一扭'], ['wave', '挥手'], ['shy', '害羞']].map(([a, n]) => '<button class="btn sm" data-ya="' + a + '">' + n + '</button>').join('') +
+    '<div class="row" style="align-items:flex-start"><div class="hfull"><div class="y3box" id="hStage"></div>' + (Y3.has(id) ? '<div class="y3act">' + [['stretch', '伸懒腰'], ['legs', '压腿'], ['sway', '扭腰'], ['hair', CUTE.has(id) ? '捧脸' : '撩发'], ['kiss', '飞吻'], ['lookback', '回眸'], ['lean', '撒娇'], ['wave', '挥手'], ['shy', '害羞']].map(([a, n]) => '<button class="btn sm" data-ya="' + a + '">' + n + '</button>').join('') +
       '<span class="y3f">' + [['front', '正'], ['side', '侧'], ['back', '背']].map(([f, n]) => '<button class="btn sm" data-yf="' + f + '">' + n + '</button>').join('') + '</span></div>' : '') + (hasFull2(id) ? ((h.bond || 0) >= 6 ? '<button class="btn sm" id="hPic">' + (h.pic ? '原本的样子' : '♥ 羁绊立绘') + '</button>' : '<span class="small dim">♥6 解锁羁绊立绘</span>') : '') + '</div>' +
     '<div class="grow small"><div>Lv <b>' + h.lv + '</b> / ' + lvCap() + ' · ' + Hh.role + '</div><div class="bar"><i style="width:' + Math.round(h.xp / xpNeed(h.lv) * 100) + '%"></i></div>' +
     '<div style="margin-top:6px">生命 ' + st.hp + ' · 攻击 ' + st.atk + '<br>防御 ' + st.def + ' · 速度 ' + st.spd + '</div>' +
@@ -2699,11 +2756,11 @@ function heroSheet(id) {
     '<div class="opts"><button class="btn ' + (ip ? 'red' : 'ok') + '" id="hParty">' + (ip ? '下阵' : '上阵') + '</button>' +
     (sl < 5 ? '<button class="btn ' + (S.res.gem >= nextGem ? 'pri' : 'no') + '" id="hSl">📖 修习技能 → Lv' + (sl + 1) + '<small>💎' + nextGem + '</small></button>' : '<span class="small gold" style="text-align:center">技能已修满</span>') +
     '<button class="btn ' + (chatOk ? '' : 'no') + '" id="hChat">💬 聊聊天' + (chatOk ? '<small>羁绊 +1 · 也许会聊到心事</small>' : '<small>' + fmtDur(((h.chat || 0) - now()) / 1000) + '后</small>') + '</button></div>');
-  const hs = $('#hStage'), stg = Y3.has(id) && !(h.pic && (h.bond || 0) >= 6) ? Y3.mount(hs, id, { face: 'front' }) : (hs.innerHTML = '<img class="y3s breathe" src="' + heroFull(id) + '">', null);
-  if (stg) { stg.ready.then(() => stg.play(pick(['wave', 'stretch', 'sway']))).catch(() => { });
-    $$('[data-ya]').forEach(b => b.onclick = () => { sfx('tap'); stg.play(b.dataset.ya); if (b.dataset.ya === 'shy' || b.dataset.ya === 'sway') sfx('heart'); });
+  const hs = $('#hStage'), stg = Y3.has(id) && !(h.pic && (h.bond || 0) >= 6) ? Y3.mount(hs, id, { face: 'front', fidget: 1 }) : (hs.innerHTML = '<img class="y3s breathe" src="' + heroFull(id) + '">', null);
+  if (stg) { stg.ready.then(() => stg.play(pick(['wave', 'stretch', 'sway', 'kiss', 'hair']))).catch(() => { });
+    $$('[data-ya]').forEach(b => b.onclick = () => { sfx('tap'); stg.play(b.dataset.ya); if (['shy', 'sway', 'kiss', 'lean', 'lookback', 'hair'].includes(b.dataset.ya)) sfx('heart'); });
     $$('[data-yf]').forEach(b => b.onclick = () => { sfx('tap'); if (stg.actor) { stg.actor.setFace(b.dataset.yf); stg.wake(4); } });
-    hs.onclick = () => { if (stg.actor && stg.actor.anim === 'idle') stg.play(pick(['shy', 'wave', 'sway', 'stretch'])); }; }
+    hs.onclick = () => { if (stg.actor && stg.actor.anim === 'idle') stg.play(pick(['shy', 'wave', ...Y3.EXTRA])); }; }
   if ($('#hPic')) $('#hPic').onclick = () => { h.pic = h.pic ? 0 : 1; sfx('heart'); save(); heroSheet(id); render(); };
   $('#hParty').onclick = () => { if (partyToggle('h', id)) { sfx('tap'); save(); heroSheet(id); render(); } };
   if ($('#hSl')) $('#hSl').onclick = () => { if (!spend({ gem: nextGem })) return toast('魔晶不够：需要 ' + nextGem); h.sl = sl + 1; sfx('up'); save(); heroSheet(id); };
@@ -2909,7 +2966,7 @@ function startBattle(cfg) {
 function unitHtml(u, i) {
   const pct = Math.max(0, u.hp / u.max * 100), sh = stv(u, 'shield'), cap = B.cfg.capture && u.side === 'f' && u.wild && u.hp > 0 && u.hp / u.max <= 0.5;
   const it = u.side === 'f' && u.hp > 0 && u.intent ? '<div class="it ' + (u.intent.big ? 'big' : '') + '">' + u.intent.txt + '</div>' : '';
-  return '<div class="u ' + (u.side === 'a' ? 'ally' : 'foe') + (u.hp <= 0 ? ' dead' : '') + (B.cur === u && !B.over ? ' act' : '') + (B.tgt === u ? ' tgt' : '') + (cap ? ' cap' : '') + '" data-i="' + i + '">' + it +
+  return '<div class="u ' + (u.side === 'a' ? 'ally' : 'foe') + (u.hp <= 0 ? ' dead' : '') + (B.cur === u && !B.over ? ' act' : '') + (B.tgt === u ? ' tgt' : '') + (cap ? ' cap' : '') + (u3d(u) ? ' y3u' : '') + '" data-i="' + i + '">' + it +
     '<div class="pic' + (u3d(u) ? ' y3p' : '') + '" data-pi="' + i + '">' + (u3d(u) ? '' : '<img class="' + (u.por ? 'por' : '') + '" src="' + u.img + '">') + '<div class="sts">' + u.st.filter(s => STN[s.k]).map(s => '<i>' + STN[s.k] + s.t + '</i>').join('') + '</div></div>' +
     '<div class="nm">' + elTag(u.e) + (u.elite ? '<span class="eli">' + u.elite.n + '</span>' : '') + (u.side === 'f' && u.hp > 0 && B.waiting && B.cur && B.cur.side === 'a' ? (elemMul(B.cur.e, u.e) > 1 ? '<span class="adv">克</span>' : elemMul(B.cur.e, u.e) < 1 ? '<span class="dis">抗</span>' : '') : '') + '<b>' + esc(u.n) + '</b><span class="dim">' + u.lv + '</span></div>' +
     '<div class="hp"><i style="width:' + pct + '%"></i>' + (sh ? '<em style="width:' + Math.min(100, sh / u.max * 100) + '%"></em>' : '') + '</div>' + (u.side === 'f' && u.hp > 0 ? '<div class="brk"><i style="width:' + Math.min(100, (u.brk || 0) / brkMax(u) * 100) + '%"></i></div>' : '') + '<div class="ht"><span>' + Math.max(0, Math.ceil(u.hp)) + '/' + u.max + '</span>' + (u.side === 'a' && u.cd > 0 ? '<span>技 ' + u.cd + '</span>' : u.side === 'a' ? '<span class="gold">技 OK</span>' : '') + '</div></div>';
@@ -2927,7 +2984,8 @@ function drawBattle() {
 }
 function drawActs() {
   const A = $('#bActs'), u = B.cur;
-  if (!B.waiting || !u) { A.innerHTML = '<div class="who">' + (B.auto ? '自动战斗中……点「手动」接手' : '……') + '</div>'; return; }
+  /* keep the action bar's height while a unit acts, so the field does not jump */
+  if (!B.waiting || !u) { if (A.offsetHeight > 40 && !B.auto) A.style.minHeight = A.offsetHeight + 'px'; else A.style.minHeight = ''; A.innerHTML = '<div class="who">' + (B.auto ? '自动战斗中……点「手动」接手' : '……') + '</div>'; return; }
   const K = SKILLS[u.sk], ready = u.cd <= 0, t = B.tgt && B.tgt.hp > 0 ? B.tgt : null;
   const capOk = B.cfg.capture && t && t.wild && t.hp / t.max <= 0.5;
   const ultOk = canUlt(u), ug = ROLE_G[(HEROES[u.id] || {}).role], pv = t ? est(u, t, 1) : 0;
@@ -3251,7 +3309,8 @@ function attachStages() {
     const i = +p.dataset.pi, u = B.u[i], id = u3d(u); if (!id) return;
     let S0 = B.st[i];
     if (!S0) { const box = document.createElement('div'); box.className = 'y3box'; const allies = B.u.filter(x => x.side === 'a'), k = allies.indexOf(u);
-      const home = u.side === 'a' ? ['back3L', 'back', 'back3'][k % 3] : 'front';
+      /* three angles, turned towards the middle of the party */
+      const n = allies.length, home = u.side === 'a' ? (n === 1 ? 'front' : n === 2 ? ['three', 'threeL'][k] : ['three', 'front', 'threeL'][k % 3]) : 'front';
       S0 = B.st[i] = { box, home, stage: null }; p.prepend(box); S0.stage = Y3.mount(box, id, { face: home, home, still: heroFull(id), top: 1.08 }); }
     else if (S0.box.parentNode !== p) p.prepend(S0.box);
   });
@@ -3261,7 +3320,7 @@ const unitStage = u => { const S0 = B.st && B.st[B.u.indexOf(u)]; return S0 && S
 async function actAnim(u, kind) {
   const el = unitEl(u); if (el && SET.motion) { el.classList.remove('atk', 'cast'); void el.offsetWidth; el.classList.add(kind === 'attack' ? 'atk' : 'cast'); setTimeout(() => el && el.classList.remove('atk', 'cast'), 650); }
   const S0 = unitStage(u);
-  if (S0) { const st = S0.stage, a = kind === 'attack' ? 'attack' : 'skill'; st.actor.setFace(kind === 'attack' ? (u.side === 'a' ? 'side' : 'sideL') : 'front'); st.play(a);
+  if (S0) { const st = S0.stage, a = kind === 'attack' ? 'attack' : 'skill'; st.actor.setFace(kind === 'attack' ? (S0.home === 'threeL' ? 'sideL' : 'side') : 'front'); st.play(a);
     setTimeout(() => { if (st.actor && st.actor.anim !== 'ko') st.actor.setFace(S0.home); }, (Y3.ANIM[a].d * 1000 + 150) / bSpd()); }
   if (kind !== 'attack') fx(u, 'aura', u.e);
   await wait(kind === 'attack' ? 300 : 420);
@@ -3317,9 +3376,9 @@ async function vnShow(who, ex, text, nameOverride) {
   if (ex === 'h' && HEROES[who] && hasArt(who + '_y') && SHY_RE.test(text)) ex = 'y';
   if (who && who !== 'you' && Y3.has(who)) {
     let box = w.querySelector('.y3box');
-    if (!box || box.dataset.who !== who) { w.innerHTML = '<div class="y3box vn fade" data-who="' + who + '"></div>'; box = w.firstChild; VN.st = Y3.mount(box, who, { face: 'front', still: heroFull(who) }); requestAnimationFrame(() => box.classList.add('in')); }
+    if (!box || box.dataset.who !== who) { w.innerHTML = '<div class="y3box vn fade" data-who="' + who + '"></div>'; box = w.firstChild; VN.st = Y3.mount(box, who, { face: 'front', still: heroFull(who), fidget: 'slow' }); requestAnimationFrame(() => box.classList.add('in')); }
     box.style.opacity = 1; const st = VN.st, e0 = w.querySelector('.emo'); if (e0) e0.remove();
-    if (st) st.ready.then(() => { if (!st.actor) return; st.actor.setEx(ex || 'n'); const g = { h: 'wave', y: 'shy', p: 'shy', w: 'sway', u: 'hit' }[ex]; if (g && Math.random() < 0.55 && st.actor.anim === 'idle') st.play(g); else st.wake(4); }).catch(() => { });
+    if (st) st.ready.then(() => { if (!st.actor) return; st.actor.setEx(ex || 'n'); const g = { h: 'wave', y: 'shy', p: 'kiss', w: pick(['sway', 'legs']), l: pick(['lookback', 'hair']), u: 'hit' }[ex]; if (g && Math.random() < 0.55 && st.actor.anim === 'idle') st.play(g); else st.wake(4); }).catch(() => { });
   } else if (who && who !== 'you' && who !== 'zongguan' && (HEROES[who] || hasArt(who + '_n') || hasArt(who + '_a'))) {
     const src = face(who, ex || 'n'), style = HEROES[who] ? HEROES[who].style : 'flat';
     const old = w.querySelector('img');

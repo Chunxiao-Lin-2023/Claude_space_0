@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#2a2238}#g{display:flex;flex-wrap:wrap}.st{width:220px;height:400px;position:relative;background:#3a3050;margin:2px}.st canvas{position:absolute;inset:0;width:100%;height:100%}.st img{display:none}.lb{position:absolute;left:4px;top:2px;color:#fff;font:12px sans-serif;z-index:2}</style></head><body><div id="g"></div>
+<script>var SET={anim:3};function pick(a){return a[0]}function heroFull(){return ''}var MODEL_BASE='/yedang/models/';var MODEL_NAMES=["baiyan", "dainiang", "feiluo", "feiye", "fule", "huxian", "jiaoling", "lanjing", "lizi", "manao", "moqiang", "qingteng", "rosalyn", "shuangli", "shudeng", "suwan", "tuling", "xi", "xuetuan", "yanli", "yeqiang", "yingkui", "yisha", "yongzhe", "ziyuan", "zongguan"];</script>
+<script src="/yedang/src/17_y3d.js"></script>
+<script>
+window.lab=async(cells)=>{const g=document.getElementById('g');g.innerHTML='';Y3.pause(true);const S=[];
+ for(const c of cells){const d=document.createElement('div');d.className='st';d.innerHTML='<div class="lb">'+c.label+'</div>';g.appendChild(d);const s=Y3.mount(d,c.id,{face:c.face||'front'});await s.ready;S.push([s,c]);}
+ for(const [s,c] of S){s.actor.yaw=({front:0,side:Math.PI/2,sideL:-Math.PI/2,back:Math.PI,three:Math.PI/5,threeL:-Math.PI/5,back3:Math.PI*0.8,back3L:-Math.PI*0.8})[c.face||'front'];
+   if(c.ex)s.actor.setEx(c.ex); window.CALB=c.calb||{}; if(c.anim&&c.anim!=='idle'){s.actor.play(c.anim);s.actor.t0=0;} s.actor.blinkAt=1e9;
+   window.CALB=c.calb||{};const d=c.anim&&Y3.ANIM[c.anim]?Y3.ANIM[c.anim].d:1; s.draw((c.u||0)*d+0.0001,1/30);}
+ return S.length;};
+</script></body></html>

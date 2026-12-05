@@ -1,0 +1,168 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{
+"three":"/vrmrender/node_modules/three/build/three.module.js",
+"three/addons/":"/vrmrender/node_modules/three/examples/jsm/",
+"@pixiv/three-vrm":"/vrmrender/node_modules/@pixiv/three-vrm/lib/three-vrm.module.js"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {VRMLoaderPlugin, VRMUtils} from '@pixiv/three-vrm';
+const W=600,H=900;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(W,H);renderer.setClearColor(0,0);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(18,W/H,0.1,50);
+const dl=new THREE.DirectionalLight(0xffffff,Math.PI*0.62);dl.position.set(1.2,2,3);scene.add(dl);
+scene.add(new THREE.AmbientLight(0xffffff,Math.PI*0.38));
+let cur=null, extras=[];
+window.load=async(url)=>{
+  for(const e of extras){scene.remove(e.scene);VRMUtils.deepDispose(e.scene);} extras=[];
+  if(cur){scene.remove(cur.scene);VRMUtils.deepDispose(cur.scene);cur=null;}
+  const loader=new GLTFLoader();loader.register(p=>new VRMLoaderPlugin(p));
+  const gltf=await loader.loadAsync(url);
+  const vrm=gltf.userData.vrm;VRMUtils.rotateVRM0(vrm);
+  scene.add(vrm.scene);cur=vrm;
+  const meta=vrm.meta||{};
+  return {name:meta.name||meta.title,author:meta.authors||meta.author,license:meta.licenseUrl||meta.licenseName||meta.otherLicenseUrl,ver:meta.metaVersion};
+};
+window.pose=(o={})=>{
+  const vrm=cur,h=vrm.humanoid;
+  const b=n=>h.getNormalizedBoneNode(n);
+  if(o.scale)for(const v of [cur,...extras])for(const [n,sc] of Object.entries(o.scale)){const k=v.scene.getObjectByName(n);if(k)k.scale.set(sc[0],sc[1],sc[2]);}
+  const s=(n,x,y,z)=>{for(const v of [cur,...extras]){const k=v.humanoid.getNormalizedBoneNode(n);if(k)k.rotation.set(x,y,z);}};
+  s('leftUpperArm',0,0,o.armL??1.2);s('rightUpperArm',0,0,o.armR??-1.2);
+  s('leftLowerArm',0,o.elbL??0.3,0);s('rightLowerArm',0,o.elbR??-0.3,0);
+  s('spine',0,o.twist??0.12,0);s('neck',o.nod??0.03,o.tilt??0,o.roll??0);
+  s('head',0,0,o.headRoll??0);
+  if(o.bones)for(const [n,r] of Object.entries(o.bones))s(n,r[0],r[1],r[2]);
+  s('leftUpperLeg',0,0,0.04);s('rightUpperLeg',0,0,-0.04);
+  const em=vrm.expressionManager;
+  if(em){for(const k of Object.keys(em._expressionMap||{}))try{em.setValue(k,0)}catch(e){}
+    if(o.expr){const keys=Object.keys(em._expressionMap||{});const k=keys.find(x=>x.toLowerCase()===o.expr.toLowerCase());if(k)em.setValue(k,o.exprW??0.6);}
+    if(o.ex){const keys=Object.keys(em._expressionMap||{});for(const [n,w] of Object.entries(o.ex)){const k=keys.find(x=>x.toLowerCase()===n.toLowerCase());if(k)em.setValue(k,w);}}
+    if(o.look&&vrm.lookAt){vrm.lookAt.autoUpdate=false;}}
+  for(const v of [cur,...extras]){v.humanoid.update(); if(v.springBoneManager) v.springBoneManager.reset();} if(vrm.expressionManager) vrm.expressionManager.update();
+  /* hair donors: move them so their head sits on the body's head */
+  scene.updateMatrixWorld(true);
+  for(const v of extras) if(v.__align){const hp=cur.humanoid.getRawBoneNode('head').getWorldPosition(new THREE.Vector3()),dp=v.humanoid.getRawBoneNode('head').getWorldPosition(new THREE.Vector3());v.scene.position.add(hp.sub(dp));v.scene.updateMatrixWorld(true);if(v.springBoneManager)v.springBoneManager.reset();}
+  // framing
+  scene.updateMatrixWorld(true);
+  const head=b('head').getWorldPosition(new THREE.Vector3());
+  const box=new THREE.Box3().setFromObject(vrm.scene);
+  if(o.shot==='half'){
+    const H=box.max.y-box.min.y, top=box.max.y+0.03, bot=box.max.y-H*(o.frac??0.56), cy=(top+bot)/2;
+    const d=((top-bot)/2)/Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*1.04;
+    cam.position.set(o.camX??0.12,cy+0.04,d); cam.lookAt(0,cy,0);
+  }else if(o.shot==='bust'){
+    const cy=head.y-0.5; cam.position.set(o.camX??0.25,cy+0.12,4.6); cam.lookAt(0,cy,0);
+  }else{
+    const hgt=box.max.y-box.min.y, cy=(box.max.y+box.min.y)/2;
+    const d=(hgt*1.08/2)/Math.tan(THREE.MathUtils.degToRad(cam.fov/2));
+    cam.position.set(o.camX??0.0,cy+0.1,d); cam.lookAt(0,cy,0);
+  }
+  cam.updateProjectionMatrix();
+  renderer.render(scene,cam);
+  if(!o.blush) return renderer.domElement.toDataURL('image/png');
+  /* anime blush: two soft pink ovals under the eyes + a few hatch strokes, placed from the projected eye bones */
+  const c2=document.createElement('canvas');c2.width=W;c2.height=H;const g=c2.getContext('2d');g.drawImage(renderer.domElement,0,0);
+  const P=n=>{const k=b(n);if(!k)return null;const v=k.getWorldPosition(new THREE.Vector3()).project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H];};
+  let L=P('leftEye'),R=P('rightEye');
+  if(!L||!R){const hd=P('head');const hp=b('head').getWorldPosition(new THREE.Vector3());const off=new THREE.Vector3(0.032,0.06,0.08);
+    const q=(dx)=>{const v=hp.clone().add(new THREE.Vector3(dx,0.06,0.08)).project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H];};L=q(0.032);R=q(-0.032);}
+  const d=Math.hypot(L[0]-R[0],L[1]-R[1]),bs=o.blush===true?1:o.blush;
+  for(const [p,sg] of [[L,1],[R,-1]]){const side=Math.sign(p[0]-(L[0]+R[0])/2)||sg;
+    const x=p[0]+side*d*(o.bx??0.12),y=p[1]+d*(o.by??0.55),rx=d*0.42,ry=d*0.2;
+    g.save();g.translate(x,y);g.scale(1,ry/rx);const gr=g.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,'rgba(255,80,110,'+(0.55*bs)+')');gr.addColorStop(1,'rgba(255,80,110,0)');
+    g.fillStyle=gr;g.beginPath();g.arc(0,0,rx,0,Math.PI*2);g.fill();g.restore();
+    g.strokeStyle='rgba(230,60,90,'+(0.55*bs)+')';g.lineWidth=Math.max(1,d*0.035);g.lineCap='round';
+    for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(x+i*d*0.13-d*0.04,y+d*0.06);g.lineTo(x+i*d*0.13+d*0.04,y-d*0.06);g.stroke();}}
+  return c2.toDataURL('image/png');
+};
+/* kitbash: list[0] is the body (face, skin); the others lend only the parts whose material name matches show */
+const vis=(v,show,hide)=>{const S=new RegExp(show||'.','i'),Hd=new RegExp(hide||'^$','i');v.scene.traverse(m=>{if(!m.isMesh)return;const n=(Array.isArray(m.material)?m.material:[m.material]).map(x=>x.name).join(' ');m.visible=S.test(n)&&!Hd.test(n);});};
+const rcOn=(v,f,inc,exc)=>{const keep=cur;cur=v;const n=window.recolor(f,inc,exc);cur=keep;return n;};
+window.kit=async(list)=>{
+  const meta=await window.load(list[0].url); vis(cur,list[0].show,list[0].hide); if(list[0].tex) await window.setBodyTex(list[0].tex); for(const [re,u] of Object.entries(list[0].texs||{})) await window.setMatTex(re,u); if(list[0].noGlow) window.noGlow(list[0].noGlow); if(list[0].cutout) window.cutout(list[0].cutout); for(const t of list[0].tint||[]) window.tint(...t); for(const r of list[0].rc||[])rcOn(cur,...r);
+  for(const p of list.slice(1)){const loader=new GLTFLoader();loader.register(q=>new VRMLoaderPlugin(q));const g=await loader.loadAsync(p.url);const v=g.userData.vrm;VRMUtils.rotateVRM0(v);scene.add(v.scene);extras.push(v);
+    vis(v,p.show,p.hide);for(const r of p.rc||[])rcOn(v,...r);if(p.tint){const keep=cur;cur=v;for(const t of p.tint)window.tint(...t);cur=keep;}if(p.dy)v.scene.position.y=p.dy;if(p.sc)v.scene.scale.setScalar(p.sc);v.__align=!!p.align;}
+  return meta;};
+const bodyMats=v=>{const L=[];v.scene.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(x=>{if(/Body_00_SKIN/.test(x.name)&&!/Outline/.test(x.name))L.push(x);});});return L;};
+window.bodyTexURL=()=>{for(const x of bodyMats(cur)){const t=(x.uniforms&&x.uniforms.map&&x.uniforms.map.value)||x.map;if(t&&t.image){const c=document.createElement('canvas');c.width=t.image.width;c.height=t.image.height;c.getContext('2d').drawImage(t.image,0,0);return c.toDataURL('image/png');}}return null;};
+/* replace the body (skin + painted outfit) texture of the current model with an image (same VRoid UV layout) */
+window.setBodyTex=async(url)=>{const im=new Image();im.src=url;await im.decode();const t=new THREE.Texture(im);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;
+  for(const x of bodyMats(cur)){if(x.uniforms){for(const k of ['map','shadeMultiplyTexture']){if(x.uniforms[k])x.uniforms[k].value=t;}}if('map' in x)x.map=t;if('shadeMultiplyTexture' in x)x.shadeMultiplyTexture=t;x.needsUpdate=true;}};
+window.boneNames=()=>{const o=[];cur.scene.traverse(b=>{if(b.isBone&&/Bust|Hip|Leg|Head|Eye|Neck|Spine|Chest/.test(b.name))o.push(b.name+(b.rotation.x||b.rotation.y||b.rotation.z?'*':''));});return o.join(' ');};
+window.matTexURL=(re)=>{const R=new RegExp(re);let out=null;cur.scene.traverse(o=>{if(!o.isMesh||out)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(x=>{if(out||!R.test(x.name)||/Outline/.test(x.name))return;const t=(x.uniforms&&x.uniforms.map&&x.uniforms.map.value)||x.map;if(t&&t.image){const c=document.createElement('canvas');c.width=t.image.width;c.height=t.image.height;c.getContext('2d').drawImage(t.image,0,0);out=c.toDataURL('image/png');}});});return out;};
+window.setMatTex=async(re,url)=>{const R=new RegExp(re);const im=new Image();im.src=url;await im.decode();const t=new THREE.Texture(im);t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;
+  cur.scene.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(x=>{if(!R.test(x.name))return;if(x.uniforms){for(const k of ['map','shadeMultiplyTexture']){if(x.uniforms[k])x.uniforms[k].value=t;}}if('map' in x)x.map=t;if('shadeMultiplyTexture' in x)x.shadeMultiplyTexture=t;x.needsUpdate=true;});});};
+window.noGlow=(re)=>{const R=new RegExp(re);let n=0;cur.scene.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(x=>{if(!R.test(x.name))return;n++;
+  if(x.uniforms&&x.uniforms.outlineColorFactor)x.uniforms.outlineColorFactor.value.setRGB(0.12,0.08,0.08);if(x.outlineColorFactor)x.outlineColorFactor.setRGB(0.12,0.08,0.08);
+  if(x.uniforms){if(x.uniforms.emissive)x.uniforms.emissive.value.setRGB(0,0,0);if(x.uniforms.emissiveMap)x.uniforms.emissiveMap.value=null;if(x.uniforms.rimColorFactor)x.uniforms.rimColorFactor.value.setRGB(0,0,0);if(x.uniforms.matcapFactor)x.uniforms.matcapFactor.value.setRGB(0,0,0);}
+  if(x.emissive)x.emissive.setRGB(0,0,0);if('emissiveMap' in x)x.emissiveMap=null;if(x.rimColorFactor)x.rimColorFactor.setRGB(0,0,0);if(x.matcapFactor)x.matcapFactor.setRGB(0,0,0);x.needsUpdate=true;});});return n;};
+window.cutout=(re)=>{const R=new RegExp(re);cur.scene.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(x=>{if(!R.test(x.name))return;x.alphaTest=0.5;x.transparent=false;if(x.uniforms&&x.uniforms.alphaTest)x.uniforms.alphaTest.value=0.5;if(/Outline/.test(x.name))o.visible=false;x.needsUpdate=true;});});};
+/* tint: grey the texture, then set the MToon lit/shade colour factors (hair colour often lives in the factor, not the texture) */
+window.tint=(re,hex,shade)=>{const R=new RegExp(re,'i');window.recolor('grayscale(1) brightness(1.15)',re,'Outline');let n=0;cur.scene.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(x=>{if(!R.test(x.name))return;n++;
+  const c=new THREE.Color(hex),sc=new THREE.Color(shade||hex).multiplyScalar(shade?1:0.72);
+  if(x.uniforms){if(x.uniforms.litFactor)x.uniforms.litFactor.value.copy(c);if(x.uniforms.shadeColorFactor)x.uniforms.shadeColorFactor.value.copy(sc);if(x.uniforms.diffuse)x.uniforms.diffuse.value.copy(c);}
+  if(x.color)x.color.copy(c);if(x.shadeColorFactor)x.shadeColorFactor.copy(sc);x.needsUpdate=true;});});return n;};
+window.mats=()=>{const o=[];cur.scene.traverse(m=>{if(m.isMesh)(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>o.push(x.name))});return [...new Set(o)]};
+window.exprs=()=>{const em=cur.expressionManager;return em?Object.keys(em._expressionMap||{}):[]};
+const recolorTex=(tex,f)=>{if(!tex||!tex.image)return tex;const im=tex.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.filter=f;g.drawImage(im,0,0);const t=new THREE.CanvasTexture(c);t.colorSpace=tex.colorSpace;t.flipY=tex.flipY;t.wrapS=tex.wrapS;t.wrapT=tex.wrapT;t.needsUpdate=true;return t;};
+window.recolor=(f,inc,exc)=>{const I=new RegExp(inc,'i'),E=new RegExp(exc||'^$','i');let n=0;cur.scene.traverse(m=>{if(!m.isMesh)return;(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{if(x.__rc||!I.test(x.name)||E.test(x.name))return;x.__rc=1;n++;
+ if(x.map)x.map=recolorTex(x.map,f);if(x.uniforms){for(const k of ['map','shadeMultiplyTexture','emissiveMap']){const u=x.uniforms[k];if(u&&u.value&&u.value.image)u.value=recolorTex(u.value,f);}}
+ if(x.shadeMultiplyTexture)x.shadeMultiplyTexture=recolorTex(x.shadeMultiplyTexture,f);x.needsUpdate=true;})});return n};
+
+/* ---- back-projection passes (recover painted textures from old renders) ---- */
+const _uvMat=(()=>{const m=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});const c=document.createElement('canvas');c.width=c.height=4;const g0=c.getContext('2d');g0.fillStyle='#fff';g0.fillRect(0,0,4,4);m.map=new THREE.CanvasTexture(c);
+  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n vec2 q=clamp(vMapUv,0.,0.99999)*255.; vec2 f=floor(fract(q)*16.); gl_FragColor=vec4(floor(q)/255., (f.x*16.+f.y)/255., 1.);');};return m;})();
+const _blk=new THREE.MeshBasicMaterial({color:0x000000,side:THREE.DoubleSide});
+function _swap(fn){const saved=[];for(const v of [cur,...extras])v.scene.traverse(o=>{if(!o.isMesh)return;saved.push([o,o.material,o.visible]);const ms=Array.isArray(o.material)?o.material:[o.material];const nm=ms.map(x=>fn(x,o));o.material=Array.isArray(o.material)?nm:nm[0];});return ()=>{for(const [o,m,vis] of saved){o.material=m;o.visible=vis;}};}
+window.__rotY=a=>{for(const v of [cur,...extras])v.scene.rotation.y+=a;};window.__rend=()=>{renderer.render(scene,cam);return renderer.domElement.toDataURL('image/png');};
+window.uvPass=(re)=>{const R=new RegExp(re);const inv=new THREE.MeshBasicMaterial({visible:false});
+  const restore=_swap((x)=>/Outline/.test(x.name)?inv:(R.test(x.name)?(x.transparent||x.alphaTest>0?(()=>{const m=_uvMat.clone();m.onBeforeCompile=_uvMat.onBeforeCompile;m.alphaTest=0.5;const t=(x.uniforms&&x.uniforms.map&&x.uniforms.map.value)||x.map;if(t)m.alphaMap=null;return m;})():_uvMat):(()=>{const t=(x.uniforms&&x.uniforms.map&&x.uniforms.map.value)||x.map;const cut=x.transparent||x.alphaTest>0||(x.uniforms&&x.uniforms.alphaTest&&x.uniforms.alphaTest.value>0);if(!cut||!t)return _blk;const m=new THREE.MeshBasicMaterial({color:0,map:t,alphaTest:0.5,side:THREE.DoubleSide});return m;})()));
+  const ocs=renderer.outputColorSpace;renderer.outputColorSpace=THREE.LinearSRGBColorSpace;renderer.render(scene,cam);const url=renderer.domElement.toDataURL('image/png');renderer.outputColorSpace=ocs;restore();return url;};
+window.shadePass=(re)=>{const R=new RegExp(re);const c=document.createElement('canvas');c.width=c.height=4;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,4,4);const wt=new THREE.CanvasTexture(c);wt.colorSpace=THREE.SRGBColorSpace;
+  const keep=[];for(const v of [cur,...extras])v.scene.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(x=>{if(!R.test(x.name))return;if(x.uniforms){for(const k of ['map','shadeMultiplyTexture'])if(x.uniforms[k]){keep.push([x.uniforms[k],x.uniforms[k].value]);x.uniforms[k].value=wt;}}});});
+  renderer.render(scene,cam);const url=renderer.domElement.toDataURL('image/png');for(const [u,v] of keep)u.value=v;return url;};
+
+/* ---- animation frames: fixed camera per kit, full bone control, spring bones stepped between frames ---- */
+const A3={};
+window.animSetup=(o={})=>{const vrm=cur;
+  if(o.scale)for(const v of [cur,...extras])for(const [n,sc] of Object.entries(o.scale)){const k=v.scene.getObjectByName(n);if(k)k.scale.set(sc[0],sc[1],sc[2]);}
+  A3.rest={};for(const v of [cur,...extras]){v.humanoid.resetNormalizedPose&&v.humanoid.resetNormalizedPose();}
+  /* A-pose-ish arms for measuring */
+  for(const v of [cur,...extras]){const h=v.humanoid;const L=h.getNormalizedBoneNode('leftUpperArm'),R=h.getNormalizedBoneNode('rightUpperArm');if(L)L.rotation.set(0,0,1.2);if(R)R.rotation.set(0,0,-1.2);v.humanoid.update();}
+  scene.updateMatrixWorld(true);
+  for(const v of extras) if(v.__align){const hp=cur.humanoid.getRawBoneNode('head').getWorldPosition(new THREE.Vector3()),dp=v.humanoid.getRawBoneNode('head').getWorldPosition(new THREE.Vector3());v.scene.position.add(hp.sub(dp));v.scene.updateMatrixWorld(true);}
+  const box=new THREE.Box3().setFromObject(vrm.scene);A3.foot=box.min.y;A3.H=box.max.y-box.min.y;
+  A3.hips0=cur.humanoid.getNormalizedBoneNode('hips').position.clone();
+  A3.extH0=extras.map(v=>{const k=v.humanoid.getNormalizedBoneNode('hips');return k?k.position.clone():null;});
+  A3.sc0=[cur,...extras].map(v=>v.scene.position.clone());
+  const fh=A3.H*(o.frame??1.22), cy=A3.foot+fh*0.5-A3.H*(o.foot??0.05);
+  const d=(fh/2)/Math.tan(THREE.MathUtils.degToRad(cam.fov/2));cam.position.set(0,cy+0.05,d);cam.lookAt(0,cy,0);cam.updateProjectionMatrix();
+  A3.first=true;return {H:A3.H};};
+const _DEF={leftUpperArm:[0,0,1.2],rightUpperArm:[0,0,-1.2],leftLowerArm:[0,0.3,0],rightLowerArm:[0,-0.3,0],leftUpperLeg:[0,0,0.04],rightUpperLeg:[0,0,-0.04]};
+window.animFrame=(o={},dt=1/24,sub=4)=>{const vrm=cur;
+  for(const [i,v] of [cur,...extras].entries()){const h=v.humanoid;
+    for(const n of Object.keys(h.humanBones||{})){const k=h.getNormalizedBoneNode(n);if(k&&n!=='hips')k.rotation.set(0,0,0);}
+    const B=Object.assign({},_DEF,o.b||{});
+    for(const [n,r] of Object.entries(B)){const k=h.getNormalizedBoneNode(n);if(k)k.rotation.set(r[0],r[1],r[2]);}
+    const hp=h.getNormalizedBoneNode('hips');const p0=i===0?A3.hips0:A3.extH0[i-1];
+    if(hp&&p0){hp.position.copy(p0);if(o.hipsP)hp.position.add(new THREE.Vector3(...o.hipsP));const r=o.hipsR||[0,0,0];hp.rotation.set(r[0],r[1],r[2]);}
+    v.scene.rotation.y=Math.PI+(o.yaw||0);
+    h.update();}
+  const em=vrm.expressionManager;
+  if(em){for(const k of Object.keys(em._expressionMap||{}))try{em.setValue(k,0)}catch(e){}
+    const keys=Object.keys(em._expressionMap||{});for(const [n,w] of Object.entries(o.ex||{})){const k=keys.find(x=>x.toLowerCase()===n.toLowerCase());if(k)em.setValue(k,w);}em.update();}
+  scene.updateMatrixWorld(true);
+  for(const v of extras) if(v.__align){const hp=cur.humanoid.getRawBoneNode('head').getWorldPosition(new THREE.Vector3()),dp=v.humanoid.getRawBoneNode('head').getWorldPosition(new THREE.Vector3());v.scene.position.add(hp.sub(dp));v.scene.updateMatrixWorld(true);}
+  for(const v of [cur,...extras]){if(!v.springBoneManager)continue;if(A3.first||o.reset){v.springBoneManager.reset();for(let i=0;i<40;i++)v.springBoneManager.update(1/30);}else for(let i=0;i<sub;i++)v.springBoneManager.update(dt/sub);}
+  A3.first=false;
+  /* keep the lowest foot on the ground line unless the pose lifts it on purpose */
+  renderer.render(scene,cam);return renderer.domElement.toDataURL('image/png');};
+window.ready=true;
+</script></body></html>
