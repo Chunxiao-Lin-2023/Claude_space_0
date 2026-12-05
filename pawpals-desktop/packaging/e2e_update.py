@@ -7,7 +7,6 @@ Serves dist/ on 127.0.0.1 with a releases list that offers the package just buil
 pretending to be version 0.0.1 with PAWPALS_UPDATE_AUTOAPPLY=1, and waits until it has downloaded and verified the
 package, quit, been replaced by the helper (PowerShell + the installer / sh + ditto) and started again."""
 import functools
-import hashlib
 import http.server
 import json
 import os
@@ -83,10 +82,12 @@ def main():
     ok = False
     while time.time() - t0 < 240:
         time.sleep(2)
+        first.poll()                       # reap it once it ends (a zombie would look alive to the helper)
         if done_mark in read_log():
             ok = True
             break
     print("---- update.log\n" + read_log(), flush=True)
+    print("update took %.0f s from start" % (time.time() - t0), flush=True)
     if not ok:
         print("FAIL: the package was not put in place", flush=True)
         sys.exit(1)

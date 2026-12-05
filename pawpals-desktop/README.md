@@ -1,4 +1,4 @@
-# 猫猫咕咕 PawPals 7.8.1
+# 猫猫咕咕 PawPals 7.8.2
 
 Two vector-drawn desktop pets — **猫猫** (calico) and **咕咕** (tabby) — and a to-do list (**猫猫咕咕待办 / PawPals To-do**, formerly DeskTodo), in one program
 for **Windows, macOS and Linux**. Open both, only the cats, or only the to-do list.

@@ -612,7 +612,8 @@ Start-Process -FilePath $Exe -ArgumentList $AppArgs -WorkingDirectory $Dir
 MAC_SCRIPT = r"""#!/bin/sh
 PID="$1"; ZIP="$2"; APP="$3"; LOG="$4"; shift 4
 note() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG"; }
-n=0; while kill -0 "$PID" 2>/dev/null && [ $n -lt 300 ]; do sleep 0.3; n=$((n+1)); done
+alive() { kill -0 "$PID" 2>/dev/null && [ "$(ps -o stat= -p "$PID" 2>/dev/null | cut -c1)" != "Z" ]; }
+n=0; while alive && [ $n -lt 300 ]; do sleep 0.3; n=$((n+1)); done
 TMP=$(mktemp -d)
 if /usr/bin/ditto -x -k "$ZIP" "$TMP" && NEW=$(ls -d "$TMP"/*.app | head -n 1) && [ -d "$NEW" ]; then
   rm -rf "$APP.old"
@@ -649,9 +650,13 @@ def alive(p):
         return r == 0x102                                                  # WAIT_TIMEOUT: still running
     try:
         os.kill(p, 0)
-        return True
     except OSError:
         return False
+    try:                                                                   # a zombie has ended already
+        st = subprocess.run(["ps", "-o", "stat=", "-p", str(p)], capture_output=True, text=True).stdout.strip()
+        return not st.startswith("Z")
+    except OSError:
+        return True
 
 
 t0 = time.time()

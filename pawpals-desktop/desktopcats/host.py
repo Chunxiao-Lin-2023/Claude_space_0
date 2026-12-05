@@ -418,6 +418,12 @@ class Host(QObject):
             self.server.close()
             self.server = None
         self.save_all()
+        # everything is saved: if anything (a network thread, a stuck dialog) keeps the process alive, end it,
+        # the helper is waiting for that before it puts the new version in place
+        import threading
+        t = threading.Timer(10.0, lambda: os._exit(0))
+        t.daemon = True
+        t.start()
         self.quit_all()
 
     # ---- shared --------------------------------------------------------------------------------
