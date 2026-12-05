@@ -118,3 +118,9 @@ stage stars (win / nobody down / ≤5 rounds, boss ≤7) with +2 gems on first 3
 - Textures used by `tools/designs.json` are now kept in `tools/tex/*.webp` (recovered from the shipped renders by UV back-projection: `tools/bp.js` + `tools/recover.py` with `tools/render_bp.html`). Convert them back to PNG under `/vrmrender/tex/` before running the kit tools.
 
 - Round 12b: desktop battle heroines enlarged (`#bt .u.y3u .pic.y3p`: min(32vh,330px) / ≤940h min(30vh,280px) / ≤780h 24vh). Check 1366×768, 1440×900, 1920×1080: the second action-button row must stay on screen.
+
+## Round 13 — horns + rendered customer portraits
+- Procedural add-ons (`prims` in `tools/designs.json`): `ram` (角铃) and `demon` (绯罗, 夜蔷) horns, `mask` (customers). Made in `tools/render.html` `addPrim` and parented rigidly to the head bone with an OUTLINE shell. Front direction comes from the toe/foot bones; skinned-mesh bounding boxes are unreliable for VRM0 (bind pose can face the other way).
+- Do NOT re-export a whole heroine to add a prim: the committed GLBs don't always match `designs.json` any more (夜蔷 re-exported differently). Export the design, then `node graft.mjs old.glb new_raw.glb out.glb` (needs @gltf-transform 4 + meshoptimizer) copies only the PRIM meshes onto the committed model under the same-named bone.
+- Card art `<id>_full` for the horned three is re-rendered from the live GLB (`src/test/cards.js`), so cards match the 3D model.
+- Pawn-shop customers (user: "精致的2D", not real-time 3D): `tools/customers.json` → `node tools/shoot_cust.js tools/customers.json` (half-body renders to /tmp/cust) → `python3 tools/make_cust.py` (art/<id>_n.webp 300 px + art/hd, crop to width×1.15). Each customer reuses VRoid sample bodies with recolours/hair swaps; never a heroine's body base (玛瑙/伊莎/芙勒/狐先生 use the shiki models). The four pixel customers became c_iron/c_gear/c_cyber/c_neon; px*.webp stay for old saves.
