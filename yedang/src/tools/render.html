@@ -121,6 +121,37 @@ const HB=['hips','spine','chest','upperChest','neck','head','leftEye','rightEye'
  'leftUpperLeg','leftLowerLeg','leftFoot','leftToes','rightUpperLeg','rightLowerLeg','rightFoot','rightToes',
  'leftThumbProximal','leftThumbIntermediate','leftIndexProximal','leftIndexIntermediate','leftMiddleProximal','leftMiddleIntermediate','leftRingProximal','leftRingIntermediate','leftLittleProximal','leftLittleIntermediate',
  'rightThumbProximal','rightThumbIntermediate','rightIndexProximal','rightIndexIntermediate','rightMiddleProximal','rightMiddleIntermediate','rightRingProximal','rightRingIntermediate','rightLittleProximal','rightLittleIntermediate'];
+/* procedural add-ons (round 13): horns etc., parented rigidly to the body's head bone, with an OUTLINE shell */
+function headBox(){const b=new THREE.Box3();let ok=0;cur.scene.traverse(o=>{if(!o.isMesh||!o.visible)return;const ms=Array.isArray(o.material)?o.material:[o.material];if(ms.some(m=>/Face_00_SKIN/.test(m.name))){b.expandByObject(o);ok=1;}});
+  let ez=0,n=0;const eb=new THREE.Box3();cur.scene.traverse(o=>{if(o.isMesh&&o.visible&&(Array.isArray(o.material)?o.material:[o.material]).some(m=>/EyeIris/.test(m.name))){const bb=new THREE.Box3().setFromObject(o);eb.union(bb);ez+=bb.getCenter(new THREE.Vector3()).z;n++;}});
+  const c=b.getCenter(new THREE.Vector3());return {b,c,front:n&&ez/n<c.z?-1:1,E:eb.getCenter(new THREE.Vector3()),ew:eb.max.x-eb.min.x};}
+function taperTube(pts,r0,r1,ridge,seg=48,rad=10){const curve=new THREE.CatmullRomCurve3(pts);const g=new THREE.TubeGeometry(curve,seg,1,rad,false);const P=g.attributes.position,N=g.attributes.normal;
+  for(let i=0;i<=seg;i++){const t=i/seg,c=curve.getPointAt(t);let r=(r0+(r1-r0)*Math.pow(t,0.9))*(t<0.06?Math.sqrt(Math.max(0.0001,t/0.06)):1);if(ridge)r*=1+ridge*Math.max(0,Math.sin(t*seg*0.9));for(let j=0;j<=rad;j++){const k=i*(rad+1)+j;P.setXYZ(k,c.x+N.getX(k)*r,c.y+N.getY(k)*r,c.z+N.getZ(k)*r);}}
+  /* cap the root */ g.computeVertexNormals();return g;}
+function addPrim(pr){const H=headBox(),hb=cur.humanoid.getRawBoneNode('head');const w=H.b.max.x-H.b.min.x,ht=H.b.max.y-H.b.min.y,f=H.front;
+  if(pr.kind==='mask'){const wp=n=>{const b=cur.humanoid.getRawBoneNode(n);return b?b.getWorldPosition(new THREE.Vector3()):null;};
+    const ft=wp('leftToes'),fo=wp('leftFoot');const f=ft&&fo?Math.sign(ft.z-fo.z)||1:1;const le=wp('leftEye'),re=wp('rightEye');
+    let zf;if(le&&re){H.E=le.clone().add(re).multiplyScalar(0.5);const sp=le.distanceTo(re);H.ew=sp*3.0;zf=H.E.z+f*sp*(pr.zs??(pr.cover==='lower'?0.5:1.0));}else zf=f>0?H.b.max.z:H.b.min.z;/* face mask: a shell of an ellipsoid over the front of the face; cover full / lower / upper */
+    const t0={full:0.30,lower:0.53,upper:0.28}[pr.cover||'full']*Math.PI,t1={full:0.70,lower:0.74,upper:0.52}[pr.cover||'full']*Math.PI;
+    const R=H.ew*(pr.rad??0.62);const g=new THREE.SphereGeometry(R,28,16,0,Math.PI,t0,t1-t0);g.scale(1,pr.sy??1.15,pr.sz??0.45);if(f<0)g.rotateY(Math.PI);
+    g.translate(H.E.x,H.E.y-R*(pr.y??0.12),zf+f*((pr.z??0.02)-R*(pr.sz??0.45)));
+    const mat=new THREE.MeshStandardMaterial({name:'PRIM_mask',color:new THREE.Color(pr.color||'#e8e0d0'),roughness:1,metalness:0,side:THREE.DoubleSide,emissive:new THREE.Color(pr.glow||'#000000')});
+    hb.updateMatrixWorld(true);const g2=g.applyMatrix4(hb.matrixWorld.clone().invert());const m=new THREE.Mesh(g2,mat);m.name='prim';hb.add(m);
+    if(pr.eyes){/* two dark eye slits */for(const sd of [1,-1]){const e=new THREE.Mesh(new THREE.SphereGeometry(H.ew*0.09,10,8),new THREE.MeshBasicMaterial({name:'PRIM_eye',color:new THREE.Color(pr.eyes)}));e.scale.set(1.4,0.6,0.4);e.position.set(H.E.x+sd*H.ew*0.27,H.E.y,zf+f*((pr.z??0.02)+0.004));hb.attach(e);}}
+    return;}
+  const sides=pr.sides||[1,-1];
+  for(const sd of sides){const R=new THREE.Vector3(H.c.x+sd*w*(pr.x??0.32),H.b.max.y+ht*(pr.y??0.02),H.c.z+f*ht*(pr.z??-0.05));const pts=[];
+    if(pr.kind==='ram'){const R0=ht*(pr.r??0.26),C=R.clone().add(new THREE.Vector3(0,-R0,0));for(let i=0;i<=24;i++){const t=i/24,ph=t*(pr.turn??1.75)*Math.PI,r=R0*(1-0.42*t);pts.push(new THREE.Vector3(C.x+sd*w*(0.02+0.42*t),C.y+r*Math.cos(ph),C.z-f*r*Math.sin(ph)));}}
+    else{/* demon: up, slightly out, curving back */const L=ht*(pr.len??0.42);for(let i=0;i<=12;i++){const t=i/12;pts.push(new THREE.Vector3(R.x+sd*L*0.28*t,R.y+L*Math.sin(t*1.25)*0.95,R.z-f*L*(0.45*t*t)));}}
+    const g=taperTube(pts,ht*(pr.r0??0.075),ht*(pr.r1??0.008),pr.ridge||0);
+    const mat=new THREE.MeshStandardMaterial({name:'PRIM_'+(pr.kind||'horn'),color:new THREE.Color(pr.color||'#e8dcc0'),roughness:1,metalness:0});
+    const m=new THREE.Mesh(g,mat);m.name='prim';const ol=new THREE.Mesh(g,new THREE.MeshBasicMaterial({name:'OUTLINE',color:new THREE.Color(pr.line||'#3a2a20')}));ol.name='primOL';
+    hb.updateMatrixWorld(true);const inv=hb.matrixWorld.clone().invert();for(const o of [m,ol]){o.geometry=o===m?g:g;}
+    const g2=g.clone().applyMatrix4(inv);m.geometry=g2;ol.geometry=g2;hb.add(m);hb.add(ol);}
+}
+window.__hb=()=>{const H=headBox();const wp=n=>{const b=cur.humanoid.getRawBoneNode(n);return b?b.getWorldPosition(new THREE.Vector3()):null;};return {le:wp('leftEye'),re:wp('rightEye'),toe:wp('leftToes'),foot:wp('leftFoot'),E:H.E,ew:H.ew,c:H.c,front:H.front,hb:cur.humanoid.getRawBoneNode('head').getWorldPosition(new THREE.Vector3()),cam:cam.position};};
+window.__pb=()=>{const o=[];cur.scene.traverse(m=>{if(m.name==='prim'){const b=new THREE.Box3().setFromObject(m);o.push(JSON.stringify([b.min,b.max]));}});return o.join(' ; ');};
+window.addPrims=(L)=>{for(const pr of L||[])addPrim(pr);scene.updateMatrixWorld(true);};
 window.exportKit=async(d)=>{
   await window.kit(d.parts);
   const sc=(d.pose||{}).scale||{};
@@ -128,6 +159,8 @@ window.exportKit=async(d)=>{
   for(const v of [cur,...extras]){v.humanoid.resetNormalizedPose();v.humanoid.update();}
   scene.updateMatrixWorld(true);
   for(const v of extras) if(v.__align){const hp=cur.humanoid.getRawBoneNode('head').getWorldPosition(new THREE.Vector3()),dp=v.humanoid.getRawBoneNode('head').getWorldPosition(new THREE.Vector3());v.scene.position.add(hp.sub(dp));}
+  scene.updateMatrixWorld(true);
+  for(const pr of d.prims||[]) addPrim(pr);
   scene.updateMatrixWorld(true);
   const root=new THREE.Group();root.name='kit';
   const conv=x=>{

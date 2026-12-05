@@ -107,3 +107,25 @@ stage stars (win / nobody down / ≤5 rounds, boss ≤7) with +2 gems on first 3
 - Where: story (speaker in full body, expression → morphs, gestures for h/y/p/w/u), hero sheet (actions + 正/侧/背), hero cards and party (full-body stills, desktop hover animates), battle (heroine units and heroine bosses in 3D: allies stand back/back-¾, turn side to attack, front to take hits, kneel on KO, all turn front and cheer on victory; monsters get CSS lunge/flash; slash / magic burst / aura effects; impact sounds).
 - Artifact build loads models from `cdn.jsdelivr.net/gh/Chunxiao-Lin-2023/Claude_space_0@<last commit touching yedang/models>/yedang/models/` — commit and push the models before building the artifact.
 - Test: `ytest/g3d.js` serves the repo and a jsDelivr mock via `page.route` and screenshots sheet / story / battle with 3D.
+
+## Round 12 — flirty idle actions, battle without cards
+- Extra actions in `17_y3d.js` `ANIM` (all take `(u, s, c)`, `c` = cute-coded → `CUTE` set): stretch 伸懒腰 (yawn + side bend), legs 压腿 (heel pop behind + finger to lips + wink), sway 扭腰 (hands on hips, hip swing), hair 撩发 (cute: 捧脸), kiss 飞吻, lookback 回眸, lean 弯腰撒娇. Cute versions (雪团 栗子 角铃 兔铃 樱葵) are 卖萌 (hands clasped, little hops, kick-back). Content line unchanged.
+- Verified bone signs on this rig: left upper arm y− = forward, z+ = down (right mirrors: y+, z−); **forearm hinge: left y− / right y+ bends forward**, forearm z (left −, right +) lifts the hand towards the face. The old comment "right forearm y− bends forward" was wrong.
+- `NOARMS` (玛瑙): arm bones keep only 12 % of any motion (her sleeves tear otherwise). Expression key `Surprised` is normalised to `surprised`. Outline shader uses `normal` (objectNormal is undeclared on non-skinned meshes).
+- Stages with `fidget: 1` (hero sheet) / `'slow'` (story) play a random `EXTRA` action every ~7–14 s (12–19 s) when `SET.anim >= 2`. Hero sheet has 9 action buttons.
+- Battle: units have no card frame (`#bt .u` transparent, ground-shadow ellipse; gold = acting, red = target); 3D allies are taller (`.u.y3u .pic.y3p`). Ally facings fan towards the middle: 3 allies `three / front / threeL`, 2 allies `three / threeL`; attacks turn `side` (`sideL` for the right one). The action bar keeps its height while a unit acts (no jumping).
+- Tests: `node test/y3lab.js cells.json out.png` renders actors frame-by-frame (cells: id, anim, u, face; three served from a local npm install, CDN mocked); `node test/g3shots.js W H [m]` plays the real game (hero sheet + manual battle) with 3D and writes screenshots.
+- Textures used by `tools/designs.json` are now kept in `tools/tex/*.webp` (recovered from the shipped renders by UV back-projection: `tools/bp.js` + `tools/recover.py` with `tools/render_bp.html`). Convert them back to PNG under `/vrmrender/tex/` before running the kit tools.
+
+- Round 12b: desktop battle heroines enlarged (`#bt .u.y3u .pic.y3p`: min(32vh,330px) / ≤940h min(30vh,280px) / ≤780h 24vh). Check 1366×768, 1440×900, 1920×1080: the second action-button row must stay on screen.
+
+## Round 13 — horns + rendered customer portraits
+- Procedural add-ons (`prims` in `tools/designs.json`): `ram` (角铃) and `demon` (绯罗, 夜蔷) horns, `mask` (customers). Made in `tools/render.html` `addPrim` and parented rigidly to the head bone with an OUTLINE shell. Front direction comes from the toe/foot bones; skinned-mesh bounding boxes are unreliable for VRM0 (bind pose can face the other way).
+- Do NOT re-export a whole heroine to add a prim: the committed GLBs don't always match `designs.json` any more (夜蔷 re-exported differently). Export the design, then `node graft.mjs old.glb new_raw.glb out.glb` (needs @gltf-transform 4 + meshoptimizer) copies only the PRIM meshes onto the committed model under the same-named bone.
+- Card art `<id>_full` for the horned three is re-rendered from the live GLB (`src/test/cards.js`), so cards match the 3D model.
+- Pawn-shop customers (user: "精致的2D", not real-time 3D): `tools/customers.json` → `node tools/shoot_cust.js tools/customers.json` (half-body renders to /tmp/cust) → `python3 tools/make_cust.py` (art/<id>_n.webp 300 px + art/hd, crop to width×1.15). Each customer reuses VRoid sample bodies with recolours/hair swaps; never a heroine's body base (玛瑙/伊莎/芙勒/狐先生 use the shiki models). The four pixel customers became c_iron/c_gear/c_cyber/c_neon; px*.webp stay for old saves.
+
+## Round 14 — anime-style poses
+- Old anims bent the elbows backwards (forearm y sign was wrong) and kept fingers flat. Now every pose is built with `arm(o, side)` / `pose(l, r, extra)` in `17_y3d.js` (calibration in the comment there: upper arm x+ raises forward, right forearm y+ flexes, fingers curl right z- / left z+). Key poses live in `K`; anims lerp `REST` → key pose. Never write raw forearm y values by hand.
+- New extra actions: `shh` (嘘 / cute 戳脸), `pinup` (抱头, not for cute), `heart` (比心). Shy = hands over the face peeking through the fingers (cute: palms on cheeks).
+- Check poses with `src/test/calib.js` (big-cell renders, `js` cells can call `Y3.H.arm`).

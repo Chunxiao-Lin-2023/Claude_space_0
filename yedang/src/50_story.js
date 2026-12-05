@@ -34,9 +34,9 @@ async function vnShow(who, ex, text, nameOverride) {
   if (ex === 'h' && HEROES[who] && hasArt(who + '_y') && SHY_RE.test(text)) ex = 'y';
   if (who && who !== 'you' && Y3.has(who)) {
     let box = w.querySelector('.y3box');
-    if (!box || box.dataset.who !== who) { w.innerHTML = '<div class="y3box vn fade" data-who="' + who + '"></div>'; box = w.firstChild; VN.st = Y3.mount(box, who, { face: 'front', still: heroFull(who) }); requestAnimationFrame(() => box.classList.add('in')); }
+    if (!box || box.dataset.who !== who) { w.innerHTML = '<div class="y3box vn fade" data-who="' + who + '"></div>'; box = w.firstChild; VN.st = Y3.mount(box, who, { face: 'front', still: heroFull(who), fidget: 'slow' }); requestAnimationFrame(() => box.classList.add('in')); }
     box.style.opacity = 1; const st = VN.st, e0 = w.querySelector('.emo'); if (e0) e0.remove();
-    if (st) st.ready.then(() => { if (!st.actor) return; st.actor.setEx(ex || 'n'); const g = { h: 'wave', y: 'shy', p: 'shy', w: 'sway', u: 'hit' }[ex]; if (g && Math.random() < 0.55 && st.actor.anim === 'idle') st.play(g); else st.wake(4); }).catch(() => { });
+    if (st) st.ready.then(() => { if (!st.actor) return; st.actor.setEx(ex || 'n'); const g = { h: 'wave', y: 'shy', p: 'kiss', w: pick(['sway', 'legs']), l: pick(['lookback', 'hair']), u: 'hit' }[ex]; if (g && Math.random() < 0.55 && st.actor.anim === 'idle') st.play(g); else st.wake(4); }).catch(() => { });
   } else if (who && who !== 'you' && who !== 'zongguan' && (HEROES[who] || hasArt(who + '_n') || hasArt(who + '_a'))) {
     const src = face(who, ex || 'n'), style = HEROES[who] ? HEROES[who].style : 'flat';
     const old = w.querySelector('img');
