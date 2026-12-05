@@ -91,7 +91,13 @@ function uiKeys(me) {
   el.innerHTML = `<div class="kh"><span>按键</span><span>${SET.keysOff ? '展开 ▾' : '收起 ▴'}</span></div><div class="kg">` + rows.map(([k, t, c]) => `<kbd${st(c)}>${k}</kbd><span${st(c)}>${t}</span>`).join('') + '</div>';
 }
 function toast(t, col) { const el = $('toast'); el.textContent = t; el.style.color = col || ''; el.classList.add('show'); UI.toastT = 1.6; }
-function banner(t, s, col) { $('bnT').textContent = t; $('bnT').style.color = col || ''; $('bnS').textContent = s || ''; $('banner').classList.add('show'); UI.bannerT = 3.2; }
+function banner(t, s, col) { $('bnT').textContent = t; $('bnT').style.color = col || ''; $('bnT').classList.toggle('long', t.length > 12); $('bnS').textContent = s || ''; $('banner').classList.add('show'); UI.bannerT = 3.2; }
+/* (round 89) a long mode message: the title up to its first ！ (or before a（…）/ ——), the rest as the line under it */
+function bannerSplit(t) {
+  let k = t.indexOf('！'); if (k > 0 && k < t.length - 1) return [t.slice(0, k + 1), t.slice(k + 1).replace(/^（(.*)）$/, '$1')];
+  const m = t.match(/^(.{4,}?)(——|（)(.*)$/); if (m) return [m[1], (m[2] === '（' ? m[3].replace(/）$/, '') : m[3])];
+  return [t, ''];
+}
 function uiMute() { $('muteBtn').textContent = SET.mute ? '🔇' : '🔊'; $('pMute').textContent = '声音：' + (SET.mute ? '关' : '开'); if ($('pQual') && typeof qualLabel === 'function') $('pQual').textContent = qualLabel(); if ($('pFps') && typeof fpsLabel === 'function') $('pFps').textContent = fpsLabel(); }
 /* HUD */
 function blockIcon(id) {
@@ -591,7 +597,8 @@ function openModeSel() {
 function closeModeSel() { $('modesel').classList.add('hidden'); uiModeLbl(); if (NETROLE === 'host') sendLobby(); if (STATE.mode === 'title' && (!W || W.demo) && MAP_ID !== curMap()) startDemo(); }
 function uiObjective() {
   const el = $('objp'), h = W && modeHud(); if (!h) { el.classList.add('hidden'); return; }
-  el.classList.remove('hidden'); el.classList.toggle('boss', !!h.boss);
+  el.classList.remove('hidden'); el.classList.toggle('boss', !!h.boss); el.classList.toggle('warn', !!h.warn); /* (round 89) red when something needs you now */
+  { const st = Math.floor(clamp(h.p || 0, 0, 1) * 20); if (UI.objM === W.mode && UI.objSt != null && st > UI.objSt) { el.classList.remove('ping'); void el.offsetWidth; el.classList.add('ping'); sfx('click'); } UI.objSt = st; UI.objM = W.mode; } /* progress: a pulse and a click */
   let s = h.s || ''; const me = W.p[ME]; /* (round 89) how far the closest marked objective is, unless the text already says */
   if (me && !/米/.test(s) && !W.vs) { let best = 1e9; for (const m of modeMarks()) if (m.a) best = Math.min(best, Math.hypot(m.x - me.x, m.y - me.y)); if (best < 1e9 && best > 12) s += (s ? ' · ' : '') + '目标 ' + Math.round(best) + ' 米'; }
   $('objI').textContent = MODES[W.mode].icon + ' ' + MODES[W.mode].name; $('objT').textContent = h.t; $('objS').textContent = s; $('objB').style.width = Math.round(clamp(h.p || 0, 0, 1) * 100) + '%';
@@ -601,16 +608,18 @@ function openHelp() { $('help').classList.remove('hidden'); }
 function closeHelp() { $('help').classList.add('hidden'); }
 function showOver(e) {
   const el = $('over'); el.className = 'modal ' + e.v; el.classList.remove('hidden');
-  $('oT').textContent = e.v === 'win' ? '获救！' : '失守';
+  const WT = { escape: ['冲出尸城！', '没能冲出去'], nests: ['尸巢清空！', '被尸潮吞没'], towers: ['撤离成功！', '没等到直升机'], airdrop: ['撤离成功！', '没能撤离'], boss: ['猎杀完成！', '倒在尸王手下'] }[e.mode] || ['获救！', '失守']; /* (round 89) each mode's own words */
+  $('oT').textContent = e.v === 'win' ? WT[0] : WT[1];
   $('oWhy').textContent = e.why + (e.v === 'win' ? (e.n ? '，你们撑过了 ' + e.n + ' 夜' : '') : e.n ? '，倒在第 ' + e.n + ' 夜' : '，倒在第 1 天'); /* (round 89) no "撑过了 0 夜" */
   const pk = (e.pk || []).map((k, i) => `<div>${W.p[i] ? W.p[i].name : ''} 击杀<b>${k}</b></div>`).join('');
   const md = MODES[e.mode] || null, bt = e.mode ? lsGet('bestT_' + e.mode, 0) : 0; /* (round 89) the mode, the time it took, what the objective came to, the fastest win */
-  $('oStats').innerHTML = (md ? `<div>模式<b>${md.icon} ${md.name}</b></div>` : '') + (e.mt != null ? `<div>用时<b>${fmtT(e.mt)}${e.pb ? ' · 新纪录！' : ''}</b></div>` : '') + (e.ms || []).map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('') + `<div>撑过<b>${e.v === 'win' ? e.n : Math.max(0, e.n - 1)} 夜</b></div><div>总击杀<b>${e.kills}</b></div>` + pk + `<div>建造方块<b>${W.stats ? W.stats.built : '—'}</b></div>` + (bt && !e.pb ? `<div>本模式最快<b>${fmtT(bt)}</b></div>` : '') + `<div>最佳纪录<b>${lsGet('best', 0)} 夜</b></div>`;
+  const nm = !e.mode || e.mode === 'classic' || e.mode === 'siege', nn = e.v === 'win' ? e.n : Math.max(0, e.n - 1); /* (round 89) night counts only where nights are the goal; one player's kills only when there are two */
+  $('oStats').innerHTML = (md ? `<div>模式<b>${md.icon} ${md.name}</b></div>` : '') + (e.mt != null ? `<div>用时<b>${fmtT(e.mt)}${e.pb ? ' · 新纪录！' : ''}</b></div>` : '') + (e.ms || []).map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('') + (e.v !== 'win' && e.mp != null && !nm ? `<div>目标进度<b>${e.mp}%</b></div>` : '') + (nm || nn ? `<div>撑过<b>${nn} 夜</b></div>` : '') + `<div>总击杀<b>${e.kills}</b></div>` + ((e.pk || []).length > 1 ? pk : '') + `<div>建造方块<b>${W.stats ? W.stats.built : '—'}</b></div>` + (bt && !e.pb ? `<div>本模式最快<b>${fmtT(bt)}</b></div>` : '') + (nm ? `<div>最佳纪录<b>${lsGet('best', 0)} 夜</b></div>` : '');
   if (e.vs) { /* (round 59) versus: who won, from this screen's side */ const won = e.vs === 'zk' ? (ME === e.kp ? e.v === 'lose' : e.v === 'win') : e.w === ME, O = W.obj || {}; el.className = 'modal ' + (won ? 'win' : 'lose'); $('oT').textContent = won ? '胜利！' : '落败'; $('oWhy').textContent = e.why;
     $('oStats').innerHTML = e.vs === 'duel' ? W.p.map(p => `<div>${p.name}<b>${(e.sc || O.sc || [])[p.i] || 0} 杀 · 伤害 ${(e.dm || O.dm || [])[p.i] || 0}</b></div>`).join('') : `<div>撑过<b>${e.v === 'win' ? e.n : Math.max(0, e.n - 1)} 夜</b></div><div>幸存者被击倒<b>${e.dn != null ? e.dn : O.downs || 0} 次</b></div><div>尸王倒下<b>${e.kk != null ? e.kk : O.kills || 0} 次</b></div><div>尸王召唤<b>${(e.st || O.st || {}).sum || 0} 只</b></div><div>爪击命中<b>${(e.st || O.st || {}).hits || 0} 次</b></div><div>总击杀<b>${e.kills}</b></div>`; }
   const solo = NETROLE === 'solo', host = NETROLE === 'host';
   $('oAgain').classList.toggle('hidden', !(solo || host) || (!!e.vs && !(W && W.ai != null) && !(NET.gctl && NET.gctl.open))); /* (round 89) against the computer: 再来一局 is there again */ $('oLobby').classList.toggle('hidden', !host);
-  $('oEndless').classList.toggle('hidden', !(e.v === 'win' && (solo || host) && !e.vs));
+  $('oEndless').classList.toggle('hidden', !(e.v === 'win' && (solo || host) && !e.vs && (!e.mode || e.mode === 'classic' || e.mode === 'siege'))); /* (round 89) endless only where the nights are the game */
   $('oHub').classList.toggle('hidden', !HUB);
   { const S = e.v === 'lose' && !e.vs && SLOT && loadSlot(SLOT), ld = $('oLoad'); ld.classList.toggle('hidden', !(S && solo)); if (S) ld.innerHTML = '读取存档<small>' + saveLabel(S) + '</small>'; /* (round 51) back to the last save */
     if (S && host) $('oWhy').textContent += '。存档还在：回到房间，在「从哪开始」选它就能接着打'; }

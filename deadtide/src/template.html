@@ -407,6 +407,9 @@ body.aiming canvas#cv{cursor:none}body.touch #reticle b{left:-34px;top:-38px}
 #objp .ot{display:flex;gap:6px;align-items:baseline;color:#ffe2a0;font-size:13px}#objp .os{color:var(--sub);margin-top:1px}
 #objp .obar{height:4px;background:rgba(255,255,255,.12);border-radius:2px;margin-top:3px;overflow:hidden}#objp .obar i{display:block;height:100%;background:#ffcf6b;width:0}
 #objp.boss .obar{height:6px}#objp.boss .obar i{background:#ff5a4a}
+#objp.warn{background:rgba(140,30,24,.5);box-shadow:0 0 0 1px rgba(255,110,90,.5)}#objp.warn .ot{color:#ffb0a0}
+#objp.ping .obar i{animation:objPing .6s ease-out}@keyframes objPing{0%{background:#fff;box-shadow:0 0 8px #ffe9a0}100%{background:#ffcf6b;box-shadow:none}}
+#banner h2.long{font-size:clamp(32px,5vw,58px);letter-spacing:.04em}
 .modeBtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border-color:rgba(255,207,107,.6)}
 .modeBtn span{font-size:16px;font-weight:700;color:#ffe2a0}.modeBtn small{font-size:12px;color:var(--sub)}
 .mscard{width:min(980px,96vw)!important}.mscard h3{margin:4px 0 0}

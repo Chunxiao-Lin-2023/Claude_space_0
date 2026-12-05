@@ -81,7 +81,7 @@ Object.assign(MODES.siege, {
     const alive = O.occ.map(() => 0); for (const z of W.zs) if (z.hp > 0 && z.occ != null && alive[z.occ] != null) alive[z.occ]++;
     O.occ.forEach((q, k) => {
       if (q.left !== alive[k]) { q.left = alive[k]; objChanged(); }
-      if (!q.c && alive[k] === 0) { q.c = 1; for (const r in SIEGE.clearRw) W.res[r] += SIEGE.clearRw[r]; if (q.boss) { q.boss = 0; siegeBlueprint('', true); siegeBlueprint('', true); } if (O.bty === k) { O.bty = null; W.res.parts += 10; W.res.steel += 4; modeSay('悬赏完成：+10 零件 +4 钢材', '#8fe39a'); } /* (round 89) */ if (q.n >= 12) for (const pl of activeP()) pl.meds++; /* (round 89) a big building also gives everyone a med */ objChanged(); modeSay((q.out ? '野外尸群清掉了' : '清理完：' + q.name + '，现在是你们的据点了') + '（+' + SIEGE.clearRw.parts + ' 零件 +' + SIEGE.clearRw.steel + ' 钢材）', '#8fe39a', true); }
+      if (!q.c && alive[k] === 0) { q.c = 1; for (const r in SIEGE.clearRw) W.res[r] += SIEGE.clearRw[r]; if (q.boss) { q.boss = 0; siegeBlueprint('', true); siegeBlueprint('', true); } if (O.bty === k) { O.bty = null; W.res.parts += 10; W.res.steel += 4; modeSay('悬赏完成：+10 零件 +4 钢材', '#8fe39a'); emit({ k: 'boom', x: q.x, y: q.y, z: 4, s: 1 }); emit({ k: 'sfx', n: 'craft' }); } /* (round 89) */ if (q.n >= 12) for (const pl of activeP()) pl.meds++; /* (round 89) a big building also gives everyone a med */ objChanged(); modeSay((q.out ? '野外尸群清掉了' : '清理完：' + q.name + '，现在是你们的据点了') + '（+' + SIEGE.clearRw.parts + ' 零件 +' + SIEGE.clearRw.steel + ' 钢材）', '#8fe39a', true); }
     });
     // (round 28) turrets moved to turretTick (every mode); refilling is turretUse / turretDone
   },
@@ -96,12 +96,13 @@ Object.assign(MODES.siege, {
   marks() {
     const me = W.p[ME], O = W.obj; let near = -1, nd = 1e9;
     O.occ.forEach((q, k) => { if (q.c) return; const d = Math.hypot(q.x - me.x, q.y - me.y); if (d < nd) { nd = d; near = k; } });
-    return O.occ.map((q, k) => ({ x: q.x, y: q.y, n: q.c ? '✓' + (q.out ? '' : q.name) : (O.bty === k ? '悬赏 ' : '') + (q.boss ? '尸王楼' : q.out ? '尸群' : '尸占') + ' ' + q.left, c: q.c ? '#8fe39a' : O.bty === k ? '#ffd76a' : '#ff6a5a', a: !q.c && (k === near || O.bty === k) && W.phase === 'day' ? 1 : 0, r: 6 })); /* (round 89) the bounty and the 尸王楼 show */
+    return O.occ.map((q, k) => ({ x: q.x, y: q.y, n: q.c ? '✓' + (q.out ? '' : q.name) : (O.bty === k ? '悬赏 ' : '') + (q.boss ? '尸王楼' : q.out ? '尸群' : '尸占') + ' ' + q.left, c: q.c ? '#8fe39a' : O.bty === k ? '#ffd76a' : q.boss ? '#ff9a3a' : '#ff6a5a', a: !q.c && (k === near || O.bty === k) && W.phase === 'day' ? 1 : 0, r: 6 })); /* (round 89) the bounty and the 尸王楼 show */
   },
 });
 // a zombie wakes (and groans): one close neighbour may stir a second or two later; those don't pass it on
 function siegeWake(z, chained) {
   if (!z.sleep) return; z.sleep = 0; z.wakeAt = 0; z.aw = 0; z.wokeT = W.t;
+  if (z.k === 'boss' && W.mode === 'siege') { modeSay('尸王楼的巨尸王醒了！', '#ff6a5a', true); emit({ k: 'scream', x: r2(z.x), y: r2(z.y), z: r2(z.z + 1) }); } /* (round 89) */
   if (chained) return;
   for (const o of W.zs) if (o.sleep && !o.wakeAt && o.L === z.L && Math.hypot(o.x - z.x, o.y - z.y) < SIEGE.chainR && rand() < SIEGE.chainP) o.wakeAt = W.t + 1 + rand() * 2;
 }

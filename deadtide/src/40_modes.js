@@ -58,7 +58,7 @@ function zAround(k, x, y, rmin, rmax) {
 const modeKind = n => { const r = rand(); return n >= 3 && r < 0.25 ? 'runner' : n >= 4 && r < 0.33 ? 'dog' : n >= 5 && r < 0.4 ? 'armored' : n >= 3 && r < 0.46 ? 'spitter' : n >= 2 && r < 0.5 ? 'bloater' : r < 0.6 ? 'crawler' : 'walker'; }; /* (round 89) spitters and bloaters join the mode crowds */
 const alivePl = () => W.p.filter(p => !p.gone && !p.dead);
 const nearPl = (x, y, r) => alivePl().some(p => Math.hypot(p.x - x, p.y - y) < r);
-function modeSay(text, col, big) { say(text, col || '#ffd76a'); if (big) emit({ k: 'mbanner', t: text, c: col || '#ffd76a', all: big === 'all' ? 1 : 0 }); } /* (round 89) 'all': a versus message for both screens; anything else is the survivors' news (the 尸王's screen skips the big banner) */
+function modeSay(text, col, big) { say(text, col || '#ffd76a'); if (big) emit({ k: 'mbanner', t: text, c: col || '#ffd76a', all: big === 'all' ? 1 : 0 }); } /* (round 89) the banner splits it into a title and a line under it (bannerSplit) */ /* (round 89) 'all': a versus message for both screens; anything else is the survivors' news (the 尸王's screen skips the big banner) */
 function giveAmmo(mul) { for (const p of activeP()) WPN.forEach((w, k) => { if (p.owned[k] && !w.inf) p.ammo[k] += Math.round(w.mag * mul); }); }
 const fmtT = s => Math.floor(Math.max(0, s) / 60) + ':' + String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0');
 /* (round 89) helpers for the objective texts: how far a spot is from me, which way it lies from the camp, how many are playing */
@@ -90,12 +90,12 @@ Object.assign(MODES.escape, {
   },
   done(p, tgt) {
     const O = W.obj, b = W.blk[tgt.i];
-    if (b === 47 && O.stall) { O.stall = 0; modeSay('引擎重新响了！', '#8fe39a'); emit({ k: 'sfx', n: 'craft', x: p.x, y: p.y }); objChanged(); return; }
-    if (b === 43) { const q = O.parts.find(q => q.ci === tgt.i); if (!q || q.got) return; q.got = 1; if (modeRoom()) { const sd = Math.floor(rand() * 4); for (let k = 0; k < dN(3 + Math.min(4, W.night)); k++) { const z = spawnZombie(modeKind(W.night + 1), sd); z.mz = 1; } say('翻找零件的动静引来了一小群丧尸', '#ff9a6a'); } /* (round 89) */ setCell(tgt.i, 0, W.slab[tgt.i], null, 'loot'); W.res.parts += 2; /* (round 89) a part also pays a little */ const n = O.parts.filter(q => q.got).length; modeSay((W.p.length > 1 ? p.name + ' ' : '') + '找到了' + q.n + '（' + n + '/' + PARTS.length + '，+2 零件）——' + (n === PARTS.length ? '零件齐了，回营地装车' : '带回营地装到卡车上'), '#ffd76a', n === PARTS.length); sfx('craft'); }
+    if (b === 47 && O.stall) { O.stall = 0; modeSay('引擎重新响了！', '#8fe39a'); emit({ k: 'sfx', n: 'cannon', x: p.x, y: p.y }); objChanged(); return; }
+    if (b === 43) { const q = O.parts.find(q => q.ci === tgt.i); if (!q || q.got) return; q.got = 1; if (modeRoom()) { const sd = Math.floor(rand() * 4); for (let k = 0; k < dN(3 + Math.min(4, W.night)); k++) { const z = spawnZombie(modeKind(W.night + 1), sd); z.mz = 1; } say('翻找零件的动静引来了一小群丧尸', '#ff9a6a'); } /* (round 89) */ setCell(tgt.i, 0, W.slab[tgt.i], null, 'loot'); W.res.parts += 2; /* (round 89) a part also pays a little */ const n = O.parts.filter(q => q.got).length; emit({ k: 'loot', p: p.i, x: q.x + 0.5, y: q.y + 0.5, z: q.L * FH + 1.2, text: q.n + ' ' + n + '/' + PARTS.length }); modeSay((W.p.length > 1 ? p.name + ' ' : '') + '找到了' + q.n + '（' + n + '/' + PARTS.length + '，+2 零件）——' + (n === PARTS.length ? '零件齐了，回营地装车' : '带回营地装到卡车上'), '#ffd76a', n === PARTS.length); sfx('craft'); }
     else if (b === 47) {
       const got = O.parts.filter(q => q.got).length;
       if (got > O.inst) { O.inst = got; if (O.inst === PARTS.length) { giveAmmo(1); for (const pl of activeP()) pl.meds++; } /* (round 89) all in: ammo and a med each before the stand */ modeSay(O.inst === PARTS.length ? '零件装齐了！准备好就发动引擎（引擎响了尸群会围过来）' : '装好了 ' + O.inst + '/' + PARTS.length + ' 个零件', '#8fe39a'); }
-      else if (O.inst === PARTS.length && O.phase === 'collect') { O.phase = 'start'; O.t = 120; modeSay('引擎启动中！守住卡车 2 分钟', '#ff8a6a', true); }
+      else if (O.inst === PARTS.length && O.phase === 'collect') { O.phase = 'start'; O.t = 120; modeSay('引擎启动中！守住卡车 2 分钟', '#ff8a6a', true); emit({ k: 'sfx', n: 'cannon', x: O.truck.x, y: O.truck.y }); emit({ k: 'slam', x: O.truck.x + 0.5, y: O.truck.y + 0.5, z: gAt(O.truck.x, O.truck.y) * FH, r: 1 }); } /* (round 89) it roars into life */
     }
     objChanged();
   },
@@ -107,19 +107,20 @@ Object.assign(MODES.escape, {
     if (O.phase !== 'start') return;
     const on = nearPl(O.truck.x + 0.5, O.truck.y + 0.5, 14), t0 = O.t; /* (round 89) nobody at the truck: the engine turns over slowly, and somebody has to be there to drive off */
     if ((on ? 0 : 1) !== (O.away || 0)) { O.away = on ? 0 : 1; objChanged(); if (!on && O.t > 0) modeSay('卡车边没人了——引擎转得很慢，回去守着', '#ff9a6a'); }
-    for (const s of [80, 40]) if (t0 > s && O.t <= s && !O.stall && rand() < 0.5) { O.stall = 1; objChanged(); modeSay('引擎熄火了！到卡车边按「交互」重新打火', '#ff6a5a', true); emit({ k: 'sfx', n: 'clank', x: O.truck.x, y: O.truck.y }); } /* (round 89) it may stall twice: somebody has to restart it */
+    for (const s of [80, 40]) if (t0 > s && O.t <= s && !O.stall && rand() < 0.5) { O.stall = 1; objChanged(); modeSay('引擎熄火了！到卡车边按「交互」重新打火', '#ff6a5a', true); emit({ k: 'sfx', n: 'clank', x: O.truck.x, y: O.truck.y }); emit({ k: 'boom', x: O.truck.x + 0.5, y: O.truck.y + 0.5, z: gAt(O.truck.x, O.truck.y) * FH + 0.8, s: 0 }); } /* (round 89) it may stall twice: somebody has to restart it */
     if (!O.stall) O.t = Math.max(0, O.t - dt * (on ? 1 : 0.35)); O.spT -= dt;
     if ((O.rpT = (O.rpT == null ? 30 : O.rpT) - dt) <= 0) { O.rpT = 30; if (modeRoom()) { const sd = Math.floor(rand() * 4); for (let k = 0; k < dN(3 + nPl()); k++) { const z = spawnZombie('runner', sd); z.mz = 1; } modeSay('一群跑尸从' + ['东', '南', '西', '北'][sd] + '边冲过来了！', '#ff9a6a'); } } /* (round 89) a runner pack every 30 s */
     for (const p of alivePl()) if (!p.down && Math.hypot(p.x - O.truck.x - 0.5, p.y - O.truck.y - 0.5) < 2.5) p.hp = Math.min(p.maxHp, p.hp + 1.5 * dt); /* (round 89) the truck's first-aid kit: 1.5 hp/s right by it */
     if (O.spT <= 0) { O.spT = O.t < 40 ? 1.6 : 2.2; const n = Math.max(2, W.night), br = 0.05 + 0.1 * (1 - O.t / 120); if (modeRoom()) for (let k = 0; k < dN(1 + nPl()); k++) { const z = spawnZombie(rand() < br ? 'brute' : modeKind(n), Math.floor(rand() * 4)); z.mz = 1; } } /* (round 89) the last 40 s come harder, more brutes as it goes */
     for (const s of [60, 30, 10]) if (t0 > s && O.t <= s) modeSay('引擎还要 ' + s + ' 秒！', s === 10 ? '#8fe39a' : '#ffd76a', s <= 30);
-    if (Math.floor(O.t) !== Math.floor(t0)) objChanged();
+    if (Math.floor(O.t) !== Math.floor(t0)) { objChanged(); if (O.t <= 10 && O.t > 0) emit({ k: 'sfx', n: 'click' }); } /* (round 89) the last 10 s tick */
+    if (!O.stall && (O.exT = (O.exT || 0) - dt) <= 0) { O.exT = 0.6; emit({ k: 'dig', x: O.truck.x + 1.6, y: O.truck.y + 0.5, z: gAt(O.truck.x, O.truck.y) * FH + 0.3 }); } /* exhaust */
     if (O.t <= 0 && on) { O.phase = 'done'; objChanged(); endGame('win', '卡车发动了！你们冲出了尸潮'); }
   },
   hud() {
     const O = W.obj, got = O.parts.filter(q => q.got).length;
-    if (O.phase === 'start' && O.stall) return { t: '引擎熄火！' + fmtT(O.t), s: '到卡车边按「交互」重新打火', p: 1 - O.t / 120 };
-    if (O.phase === 'start') return { t: O.t > 0 ? '引擎启动中 ' + fmtT(O.t) : '卡车发动了！', s: O.t <= 0 ? '回到卡车边上车就走' : O.away ? '卡车边没人：引擎转得慢（回到卡车 14 格内）' : '守住卡车，别让尸群把你们拖住', p: 1 - O.t / 120 };
+    if (O.phase === 'start' && O.stall) return { t: '引擎熄火！' + fmtT(O.t), s: '到卡车边按「交互」重新打火', p: 1 - O.t / 120, warn: 1 };
+    if (O.phase === 'start') return { t: O.t > 0 ? '引擎启动中 ' + fmtT(O.t) : '卡车发动了！', s: O.t <= 0 ? '回到卡车边上车就走' : O.away ? '卡车边没人：引擎转得慢（回到卡车 14 格内）' : '守住卡车，别让尸群把你们拖住（车边能回血）', p: 1 - O.t / 120, warn: O.away || O.t <= 0 ? 1 : 0 };
     const next = O.parts.filter(q => !q.got).sort((a, b) => distMe(a.x, a.y) - distMe(b.x, b.y))[0]; /* (round 89) the closest part, and how far */
     return { t: '零件 ' + got + '/' + PARTS.length + ' · 已装 ' + O.inst, s: next ? '最近的「' + next.n + '」约 ' + distMe(next.x + next.ox * (next.seen ? 0 : 1), next.y + next.oy * (next.seen ? 0 : 1)) + ' 米' + (next.seen ? '（就在附近的楼里）' : '（大地图上的问号附近）') : O.inst < PARTS.length ? '回营地把零件装到卡车上' : '到卡车旁「发动引擎」', p: (got + O.inst) / (PARTS.length * 2) };
   },
@@ -145,6 +146,7 @@ Object.assign(MODES.nests, {
     for (const q of all) {
       if (!q.alive) continue;
       if (W.blk[q.ci] !== 44) { // destroyed
+        emit({ k: 'slam', x: q.x + 0.5, y: q.y + 0.5, z: q.L * FH, r: 2 }); emit({ k: 'sfx', n: 'smash', x: q.x, y: q.y }); /* (round 89) */
         const pr = 8 + 2 * (O.nests.filter(q => !q.alive).length + 1); q.alive = 0; W.res.parts += pr; giveAmmo(1); for (const pl of activeP()) { pl.meds++; pl.nades++; } objChanged(); /* (round 89) a grenade back too */
         if (!q.big && !W.blk[q.ci]) { placeObj(q.x, q.y, q.L, 36); emit({ k: 'cell', i: q.ci, b: 36, s: W.slab[q.ci], d: 0, c: 'spawn' }); } /* (round 89) what it hoarded: a military crate to search */ /* (round 89) later nests pay more, and a med each */ emit({ k: 'boom', x: q.x + 0.5, y: q.y + 0.5, z: q.L * FH + 0.4, s: q.big ? 2 : 1 }); /* (round 89) it goes up with a bang */
         if (q === O.mother) { O.phase = 'done'; endGame('win', '母巢被摧毁了，尸潮退去'); return; }
@@ -152,6 +154,7 @@ Object.assign(MODES.nests, {
         if (left) modeSay('摧毁了一个尸巢！还剩 ' + left + ' 个（+' + pr + ' 零件、弹药、医疗包）', '#8fe39a', left === 1);
         if (!left) { const s = farSites(1, 40, 0, (x, y) => radioDist(x, y) / 40)[0]; if (s) { const hp = 3600 * (1 + 0.35 * (W.p.length - 1)) * (W.D.hp || 1), i = placeObj(s[0], s[1], s[2], 44); /* (round 89) 4200 → 3600: it calls brutes instead */ W.bhp[i] = hp; emit({ k: 'cell', i, b: 44, s: W.slab[i], d: 0, c: 'spawn' }); O.mother = { x: s[0], y: s[1], L: s[2], ci: i, alive: 1, cd: 1, hp, max: hp, big: 1 }; O.phase = 'mother'; const g = zAround('boss', s[0], s[1], 2, 4); if (g) g.mz = 1;
           for (let k = 0; k < 2 + Math.min(4, W.night); k++) { const m = zAround(k % 2 ? 'armored' : 'runner', s[0], s[1], 3, 6); if (m) m.nest = i; } /* (round 89) the mother has a guard */
+          emit({ k: 'scream', x: s[0] + 0.5, y: s[1] + 0.5, z: s[2] * FH + 1 }); emit({ k: 'sfx', n: 'scream' }); /* (round 89) */
           modeSay('所有尸巢都毁了——母巢出现在营地' + dirTxt(s[0], s[1]) + '边，约 ' + Math.round(radioDist(s[0], s[1])) + ' 米！', '#8fe39a', true); } }
         continue;
       }
@@ -159,8 +162,8 @@ Object.assign(MODES.nests, {
       const near = nearPl(q.x, q.y, 26);
       if (q.hp < q.max && W.t - (q.hitT || 0) > 25 && !near) { q.hp = Math.min(q.max, q.hp + q.max * 0.004 * dt); W.bhp[q.ci] = q.hp; const st = Math.ceil(q.hp / q.max * 20); if (st !== q.st5) { q.st5 = st; W.dirty.add(q.ci); objChanged(); } } /* (round 89) left alone for 25 s, a nest grows back (0.4% a second) */
       if (nearPl(q.x + 0.5, q.y + 0.5, q.big ? 5 : 4)) { if (!q.pu && (q.puT = (q.puT == null ? 6 : q.puT) - dt) <= 0) { q.pu = r2(W.t + 1); emit({ k: 'ktell', s: 'disc', x: q.x + 0.5, y: q.y + 0.5, z: q.L * FH, r: q.big ? 4 : 3, t: 1 }); } } /* (round 89) stand at it too long and it pulses: 1 s warning, then a shove */
-      if (q.pu && W.t >= q.pu) { q.pu = 0; q.puT = 30; const R = q.big ? 4 : 3; for (const p of alivePl()) { const ex = p.x - q.x - 0.5, ey = p.y - q.y - 0.5, e = Math.hypot(ex, ey); if (e < R && !p.down) { hurtPlayer(p, 10 * W.D.dmg); knock(p, ex / (e || 1) * 9, ey / (e || 1) * 9); } } emit({ k: 'slam', x: q.x + 0.5, y: q.y + 0.5, z: q.L * FH, r: 2 }); }
-      if (q.big && near && (q.bT = (q.bT == null ? 12 : q.bT) - dt) <= 0) { q.bT = 25; const g = zAround('brute', q.x, q.y, 2, 4); if (g) { g.nest = q.ci; modeSay('母巢吐出了一只巨尸！', '#ff6a5a'); } } /* (round 89) */
+      if (q.pu && W.t >= q.pu) { q.pu = 0; q.puT = 30; emit({ k: 'sfx', n: 'mdash', x: q.x, y: q.y }); const R = q.big ? 4 : 3; for (const p of alivePl()) { const ex = p.x - q.x - 0.5, ey = p.y - q.y - 0.5, e = Math.hypot(ex, ey); if (e < R && !p.down) { hurtPlayer(p, 10 * W.D.dmg); knock(p, ex / (e || 1) * 9, ey / (e || 1) * 9); } } emit({ k: 'slam', x: q.x + 0.5, y: q.y + 0.5, z: q.L * FH, r: 2 }); }
+      if (q.big && near && (q.bT = (q.bT == null ? 12 : q.bT) - dt) <= 0) { q.bT = 25; const g = zAround('brute', q.x, q.y, 2, 4); if (g) { g.nest = q.ci; modeSay('母巢吐出了一只巨尸！', '#ff6a5a'); emit({ k: 'scream', x: q.x + 0.5, y: q.y + 0.5, z: q.L * FH + 1 }); } } /* (round 89) */
       if (q.cd <= 0 && (near || night)) {
         q.cd = (night ? 5 : 6) * (q.big ? 0.6 : 1);
         const mine = W.zs.filter(z => z.nest === q.ci).length;
@@ -171,10 +174,10 @@ Object.assign(MODES.nests, {
   hud() {
     const O = W.obj;
     if (O.mother) return { t: '母巢 ' + Math.ceil(O.mother.hp / O.mother.max * 100) + '%' + (nestShield(O.mother) ? ' · 护盾' : ''), s: nestShield(O.mother) ? '母巢身边有巨尸时只受一半伤害——先杀巨尸' : '母巢在 ' + distMe(O.mother.x, O.mother.y) + ' 米外，把它打掉', p: 1 - O.mother.hp / O.mother.max };
-    const al = O.nests.filter(q => q.alive), left = al.length, nq = al.sort((a, b) => distMe(a.x, a.y) - distMe(b.x, b.y))[0]; /* (round 89) the closest one, and the night penalty */
-    return { t: '尸巢 剩余 ' + left + '/5', s: (nq ? '最近的尸巢 ' + distMe(nq.x, nq.y) + ' 米' + (nq.hp < nq.max ? '（还剩 ' + Math.ceil(nq.hp / nq.max * 100) + '%）' : '') + ' · ' : '') + '每个活着的尸巢让夜里多来 5% 丧尸', p: (5 - left) / 5 };
+    const al = O.nests.filter(q => q.alive), left = al.length, nq = al.sort((a, b) => distMe(a.x, a.y) - distMe(b.x, b.y))[0]; /* (round 89) the closest one (the night penalty is in the mode's description: the line overflowed) */
+    return { t: '尸巢 剩余 ' + left + '/5' + (W.phase === 'night' ? ' · 夜里多来 ' + left * 5 + '%' : ''), s: nq ? '最近的' + (NEST_N[nq.v] || '尸巢') + ' ' + distMe(nq.x, nq.y) + ' 米' + (nq.hp < nq.max ? '，还剩 ' + Math.ceil(nq.hp / nq.max * 100) + '%' + (W.t - (nq.hitT || 0) > 25 ? '（在长回来）' : '') : '') : '', p: (5 - left) / 5 };
   },
-  marks() { const O = W.obj; return (O.mother ? [O.mother] : O.nests).filter(q => q.alive).map(q => ({ x: q.x + 0.5, y: q.y + 0.5, n: (q.big ? '母巢' : NEST_N[q.v] || '尸巢') + (q.hp < q.max ? ' ' + Math.ceil(q.hp / q.max * 100) + '%' : ''), c: '#ff5a6a', a: 1, hp: q.hp / q.max })); },
+  marks() { const O = W.obj; return (O.mother ? [O.mother] : O.nests).filter(q => q.alive).map(q => ({ x: q.x + 0.5, y: q.y + 0.5, n: (q.big ? (nestShield(q) ? '母巢·护盾' : '母巢') : NEST_N[q.v] || '尸巢') + (q.hp < q.max ? ' ' + Math.ceil(q.hp / q.max * 100) + '%' : ''), c: '#ff5a6a', a: 1, hp: q.hp / q.max })); },
 });
 
 const NEST_K = { spit: 'spitter', run: 'runner', tank: 'armored', bloat: 'bloater' }, NEST_N = { spit: '酸液巢', run: '疾跑巢', tank: '铁甲巢', bloat: '爆尸巢' }; /* (round 89) */
@@ -187,7 +190,7 @@ Object.assign(MODES.towers, {
     W.obj = { towers, phase: 'towers', t: 0, spT: 0 };
   },
   use(p, i, b) { if (b !== 45) return null; const q = W.obj.towers.find(q => q.ci === i); return q && q.st === 0 ? { k: 'obj', i, t: 2, name: '启动信号塔' } : null; },
-  done(p, tgt) { const O = W.obj, q = O.towers.find(q => q.ci === tgt.i); if (!q || q.st) return; q.st = 1; q.T = TOWER_T0 + TOWER_TS * O.towers.filter(q => q.st === 2).length; modeSay('信号塔开始校准（' + q.T + ' 秒）——站在塔边的圈里守住，人越多越快', '#ffd76a'); objChanged(); },
+  done(p, tgt) { const O = W.obj, q = O.towers.find(q => q.ci === tgt.i); if (!q || q.st) return; q.st = 1; emit({ k: 'sfx', n: 'ready', x: q.x, y: q.y }); q.T = TOWER_T0 + TOWER_TS * O.towers.filter(q => q.st === 2).length; modeSay('信号塔开始校准（' + q.T + ' 秒）——站在塔边的圈里守住，人越多越快', '#ffd76a'); objChanged(); },
   tick(dt) {
     const O = W.obj, night = W.phase === 'night';
     for (const q of O.towers) {
@@ -197,15 +200,17 @@ Object.assign(MODES.towers, {
       const nOn = on ? alivePl().filter(p => Math.hypot(p.x - q.x - 0.5, p.y - q.y - 0.5) < TOWER_R).length : 0; q.off = on ? 0 : (q.off || 0) + dt; /* (round 89) more people, faster; it only slips back after 8 s away */
       const before = q.prog; q.prog = clamp(q.prog + (on ? dt / (q.T || TOWER_T) * (1 + 0.25 * (nOn - 1)) * (night ? 1.3 : 1) /* (round 89) the signal carries better at night: 30% faster */ : q.off > 8 ? -dt / 300 : 0), on ? 0 : Math.floor(q.prog * 4) / 4, 1); /* (round 89) it never slips below the last quarter it reached */
       if (Math.floor(before * 20) !== Math.floor(q.prog * 20)) objChanged();
+      if (on && Math.floor(before * 10) !== Math.floor(q.prog * 10)) emit({ k: 'sfx', n: 'click', x: q.x, y: q.y }); /* (round 89) a beep every 10% */
       q.spT -= dt;
-      if (q.prog >= 0.5 && !q.el) { q.el = 1; const z = zAround(ELITES[Math.floor(rand() * ELITES.length)], q.x, q.y, 14, 18); if (z) modeSay('信号引来了能力者：' + ZT[z.k].name + '！', ZT[z.k].elite ? ZT[z.k].elite.col : '#ff9a6a', true); } /* (round 89) halfway: one 能力者 comes for the tower */
+      if (q.prog >= 0.5 && !q.el) { q.el = 1; const z = zAround(ELITES[Math.floor(rand() * ELITES.length)], q.x, q.y, 14, 18); if (z) { modeSay('信号引来了能力者：' + ZT[z.k].name + '！', ZT[z.k].elite ? ZT[z.k].elite.col : '#ff9a6a', true); emit({ k: 'sfx', n: 'ambush', x: z.x, y: z.y }); } } /* (round 89) halfway: one 能力者 comes for the tower */
       if (on && q.spT <= 0) { q.spT = night ? 2.8 : 4.0; if (modeRoom()) for (let k = 0; k < dN(1 + nPl()); k++) zAround(modeKind(W.night + 1), q.x, q.y, 15, 22); } /* (round 89) 3.4 / 2.4 → 4.0 / 2.8 s: the count now grows with the players */
       if (q.prog >= 1) { towerGun(q); q.st = 2; W.res.parts += 8; giveAmmo(1); for (const p of alivePl()) if (Math.hypot(p.x - q.x - 0.5, p.y - q.y - 0.5) < TOWER_R && !p.down) p.hp = Math.min(p.maxHp, p.hp + 30); /* (round 89) those who held it get 30 hp back */ emit({ k: 'sfx', n: 'craft', x: q.x, y: q.y }); emit({ k: 'boom', x: q.x + 0.5, y: q.y + 0.5, z: q.L * FH + 3, s: 1 }); const n = O.towers.filter(q => q.st === 2).length; modeSay(n < O.towers.length ? '信号塔校准完成（' + n + '/' + O.towers.length + '）+8 零件、弹药' : '四座塔都连上了！直升机 2 分钟后到营地，守住！', '#8fe39a', true); if (n === O.towers.length) { O.phase = 'evac'; O.t = O.T0 = EVAC_HELI; } objChanged(); }
     }
     if (O.phase === 'evac') {
       const t0 = O.t; O.t -= dt; O.spT -= dt;
       if (O.spT <= 0) { O.spT = 2.6; if (modeRoom()) for (let k = 0; k < dN(1 + nPl()); k++) { const z = spawnZombie(modeKind(W.night + 2), Math.floor(rand() * 4)); z.mz = 1; } }
-      if (t0 > 0 && O.t <= 0) modeSay('直升机降落了！回营地黄框里登机', '#8fe39a', true); /* (round 89) */
+      if (t0 > 0 && O.t <= 0) { modeSay('直升机降落了！回营地黄框里登机', '#8fe39a', true); emit({ k: 'sfx', n: 'plane' }); } /* (round 89) */
+      if (O.t > 0 && O.t <= 10 && Math.floor(O.t) !== Math.floor(t0)) emit({ k: 'sfx', n: 'click' });
       if (t0 > 30 && O.t <= 30) modeSay('直升机还有 30 秒', '#ffd76a');
       if (Math.floor(t0 / 30) !== Math.floor(O.t / 30) && O.t > 0 && modeRoom()) { const z = spawnZombie('brute', Math.floor(rand() * 4)); z.mz = 1; say('一只巨尸冲着营地来了', '#ff9a6a'); } /* (round 89) a brute every 30 s */
       if (Math.floor(O.t) !== Math.floor(t0)) objChanged();
@@ -216,7 +221,8 @@ Object.assign(MODES.towers, {
     const O = W.obj;
     if (O.phase === 'evac') return { t: '直升机 ' + (O.t > 0 ? fmtT(O.t) + ' 后到达' : '到了！回营地'), s: O.t > 0 ? '守住营地，时间到时要有人在黄框里' : '直升机在营地等着：进黄框就走', p: 1 - Math.max(0, O.t) / (O.T0 || 150) };
     const done = O.towers.filter(q => q.st === 2).length, acts = O.towers.filter(q => q.st === 1), act = acts.find(q => q.on) || acts[0], idle = O.towers.filter(q => q.st === 0).sort((a, b) => distMe(a.x, a.y) - distMe(b.x, b.y))[0]; /* (round 89) several at once; the closest idle one */
-    return { t: '信号塔 ' + done + '/' + O.towers.length + (act ? ' · 校准 ' + Math.floor(act.prog * 100) + '%' + (acts.length > 1 ? '（' + acts.length + ' 座在校准）' : '') : ''), s: act ? (act.on ? '守住！丧尸会围上来' : act.prog > 0 ? '塔边没人：校准在倒退，回到圈里' : '回到塔边的圈里，离开会停下') : idle ? '最近的信号塔 ' + distMe(idle.x, idle.y) + ' 米：去塔边按「交互」启动校准' : '去塔边按「交互」启动校准', p: (done + acts.reduce((s, q) => s + q.prog, 0)) / O.towers.length };
+    const eta = act && act.on ? Math.ceil((1 - act.prog) * (act.T || TOWER_T) / (W.phase === 'night' ? 1.3 : 1)) : 0; /* (round 89) about how long is left */
+    return { warn: act && !act.on && act.prog > 0 ? 1 : 0, t: '信号塔 ' + done + '/' + O.towers.length + (act ? ' · 校准 ' + Math.floor(act.prog * 100) + '%' + (eta ? '（约 ' + eta + ' 秒）' : '') + (acts.length > 1 ? '（' + acts.length + ' 座在校准）' : '') : ''), s: act ? (act.on ? '守住！丧尸会围上来' : act.prog > 0 ? '塔边没人：校准在倒退，回到圈里' : '回到塔边的圈里，离开会停下') : idle ? '最近的信号塔 ' + distMe(idle.x, idle.y) + ' 米：去塔边按「交互」启动校准' : '去塔边按「交互」启动校准', p: (done + acts.reduce((s, q) => s + q.prog, 0)) / O.towers.length };
   },
   marks() { const O = W.obj; const m = O.towers.filter(q => q.st < 2).map(q => ({ x: q.x + 0.5, y: q.y + 0.5, n: q.st === 1 ? '校准中 ' + Math.floor(q.prog * 100) + '%' + (q.on ? '' : '（没人）') : '信号塔', c: q.st === 1 ? '#ffd76a' : '#9ad0ff', a: 1, ring: q.st === 1 ? TOWER_R : 0 })); if (O.phase === 'evac') m.push({ x: W.radio.x + 0.5, y: W.radio.y + 0.5, n: '直升机', c: '#8fe39a', a: 1 }); return m; },
 });
@@ -230,7 +236,7 @@ Object.assign(MODES.airdrop, {
   use(p, i, b) { if (b !== 46) return null; return W.obj.drops.find(q => q.ci === i && q.st === 1) ? { k: 'obj', i, t: 2.5, name: '打开空投' } : null; },
   done(p, tgt) {
     const O = W.obj, q = O.drops.find(q => q.ci === tgt.i && q.st === 1); if (!q) return;
-    q.st = 2; setCell(tgt.i, 0, W.slab[tgt.i], null, 'loot');
+    q.st = 2; setCell(tgt.i, 0, W.slab[tgt.i], null, 'loot'); emit({ k: 'sfx', n: 'parcel', x: q.x, y: q.y }); if (q.gold) emit({ k: 'boom', x: q.x + 0.5, y: q.y + 0.5, z: q.L * FH + 1, s: 1 }); /* (round 89) */
     const parts = 10 + Math.floor(rand() * 7); W.res.parts += parts; giveAmmo(2); for (const pl of activeP()) { if (pl.meds < 8) pl.meds++; if (pl.nades < 8) pl.nades++; } /* (round 89) no hoarding past 8 from drops */
     const lock = WPN.map((w, k) => k).filter(k => !p.owned[k]); let gun = '';
     if (q.gold) { W.res.parts += parts; O.got = Math.min(DROP_NEED, O.got + 1); } /* (round 89) a golden drop: double parts, two beacons, a gun for sure */
@@ -257,12 +263,14 @@ Object.assign(MODES.airdrop, {
     if (O.phase === 'evac') {
       const e = O.ev, on = nearPl(e.x + 0.5, e.y + 0.5, EVAC_R);
       if (on || e.t > 0) { const b0 = e.t; e.off = on ? 0 : (e.off || 0) + dt; if (on) e.t += dt; else if (e.off > 5) e.t = Math.max(0, e.t - dt * 0.5); /* (round 89) nobody in the ring for 5 s: the count slips back at half speed */ if (Math.floor(b0) !== Math.floor(e.t)) objChanged(); e.sp = (e.sp || 0) - dt; if (e.sp <= 0) { e.sp = 2.2; if (modeRoom()) for (let k = 0; k < dN(1 + nPl()); k++) zAround(modeKind(W.night + 2), e.x, e.y, 13, 20); } }
+      if (on && EVAC_T - e.t <= 10 && Math.floor(EVAC_T - e.t) !== Math.floor(EVAC_T - e.t + dt)) emit({ k: 'sfx', n: 'click' }); /* (round 89) the last 10 s tick */
       if (e.t >= EVAC_T) { O.phase = 'done'; objChanged(); endGame('win', '撤离直升机接到了你们'); }
     }
   },
   hud() {
     const O = W.obj;
-    if (O.phase === 'evac') return { t: '撤离点 ' + fmtT(EVAC_T - O.ev.t), s: nearPl(O.ev.x + 0.5, O.ev.y + 0.5, EVAC_R) ? '守在圈里！' : O.ev.t > 0 ? '圈里没人：计时在倒退——回撤离点（' + distMe(O.ev.x, O.ev.y) + ' 米）' : '去撤离点（' + distMe(O.ev.x, O.ev.y) + ' 米），站在圈里计时', p: O.ev.t / EVAC_T };
+    const inR = O.phase === 'evac' ? alivePl().filter(p => Math.hypot(p.x - O.ev.x - 0.5, p.y - O.ev.y - 0.5) < EVAC_R).length : 0;
+    if (O.phase === 'evac') return { warn: !inR && O.ev.t > 0 ? 1 : 0, t: '撤离点 ' + fmtT(EVAC_T - O.ev.t), s: inR ? '守在圈里！' + (W.p.length > 1 ? '（圈里 ' + inR + ' 人）' : '') : O.ev.t > 0 ? '圈里没人：计时在倒退——回撤离点（' + distMe(O.ev.x, O.ev.y) + ' 米）' : '去撤离点（' + distMe(O.ev.x, O.ev.y) + ' 米），站在圈里计时', p: O.ev.t / EVAC_T };
     const fall = O.drops.find(q => q.st === 0), open = O.drops.filter(q => q.st === 1).length;
     return { t: '信标 ' + O.got + '/' + DROP_NEED + (fall ? ' · 空投落下中' : open >= 3 ? ' · 先开掉地上的空投' : ' · 下个空投 ' + fmtT(O.next)), s: open ? '有 ' + open + ' 个空投还没打开——尸群在附近' : '空投落地会引来尸群，小心', p: O.got / DROP_NEED };
   },
@@ -280,7 +288,7 @@ Object.assign(MODES.boss, {
   },
   arrive(k, n) {
     const O = W.obj, z = spawnZombie(k, Math.floor(rand() * 4));
-    if (O.dead.length === BOSSES.length - 1) { for (let j = 0; j < 2; j++) { const e = zAround(ELITES[Math.floor(rand() * ELITES.length)], z.x, z.y, 2, 5); if (e) e.mz = 1; } say('最后一只尸王带着两个能力者', '#ff9a6a'); } /* (round 89) the last one has an escort */ z.mz = 1; z.max = z.hp = ZT[k].hp * (1 + 0.25 * (W.p.length - 1)) * (W.D.hp || 1) * (1 + (Math.min(n, 6) - 2) * 0.12); O.cur = z.id; O.curK = k; O.bs.push({ id: z.id, k, x: r2(z.x), y: r2(z.y) });
+    if (O.dead.length === BOSSES.length - 1) { for (let j = 0; j < 2; j++) { const e = zAround(ELITES[Math.floor(rand() * ELITES.length)], z.x, z.y, 2, 5); if (e) e.mz = 1; } say('最后一只尸王带着两个能力者', '#ff9a6a'); } /* (round 89) the last one has an escort */ z.mz = 1; z.max = z.hp = ZT[k].hp * (1 + 0.25 * (W.p.length - 1)) * (W.D.hp || 1) * (1 + (Math.min(n, 6) - 2) * 0.12); O.cur = z.id; O.curK = k; O.bs.push({ id: z.id, k, x: r2(z.x), y: r2(z.y) }); emit({ k: 'scream', x: r2(z.x), y: r2(z.y), z: r2(z.z + 1) }); emit({ k: 'sfx', n: 'scream' }); /* (round 89) a roar you hear wherever you are */
     modeSay((n > 5 ? '尸王又回来了：' : '尸王来了：') + ZT[k].name + '！（从营地' + dirTxt(z.x, z.y) + '边来）', '#ff6a5a', true); objChanged();
   },
   tick(dt) {
@@ -290,7 +298,7 @@ Object.assign(MODES.boss, {
       const z = W.zs.find(q => q.id === b.id); if (z && z.hp > 0) { b.x = r2(z.x); b.y = r2(z.y); continue; }
       O.bs.splice(O.bs.indexOf(b), 1); if (O.cur === b.id) O.cur = O.bs.length ? O.bs[O.bs.length - 1].id : null;
       if (b.k === 'summoner') for (const q of W.zs) if (q.sum === b.id) q.hp = 0; /* (round 89) its summons fall with it */
-      if (!O.dead.includes(b.k)) { const pr = 15 + 5 * O.dead.length; O.dead.push(b.k); W.res.parts += pr; giveAmmo(2); for (const pl of activeP()) pl.meds++; W.upg = Math.min(BAL.upgMax, (W.upg || 0) + 1); /* (round 89) a trophy: the bullets get one level better */ if (b.x != null) emit({ k: 'boom', x: b.x, y: b.y, z: 0.5, s: 2 }); modeSay(ZT[b.k].name + ' 倒下了！（' + O.dead.length + '/4）+' + pr + ' 零件、弹药、医疗包，弹头升一级', '#8fe39a', true); } /* (round 89) 15 → 15 / 20 / 25 / 30, and a med each */
+      if (!O.dead.includes(b.k)) { emit({ k: 'sfx', n: 'bigdie' }); const pr = 15 + 5 * O.dead.length; O.dead.push(b.k); W.res.parts += pr; giveAmmo(2); for (const pl of activeP()) pl.meds++; W.upg = Math.min(BAL.upgMax, (W.upg || 0) + 1); /* (round 89) a trophy: the bullets get one level better */ if (b.x != null) emit({ k: 'boom', x: b.x, y: b.y, z: 0.5, s: 2 }); modeSay(ZT[b.k].name + ' 倒下了！（' + O.dead.length + '/4）+' + pr + ' 零件、弹药、医疗包，弹头升一级', '#8fe39a', true); } /* (round 89) 15 → 15 / 20 / 25 / 30, and a med each */
       objChanged(); if (O.dead.length >= BOSSES.length) { endGame('win', '四只尸王都被你们猎杀了'); return; }
     }
     if (O.bs.length && Math.random() < dt * 2) objChanged();
@@ -300,12 +308,12 @@ Object.assign(MODES.boss, {
   },
   hud() {
     const O = W.obj, ids = (O.bs || []).map(b => b.id).concat(O.cur != null ? [O.cur] : []), zz = W.zs.filter(q => ids.includes(q.id) && q.hp > 0).sort((a, b) => distMe(a.x, a.y) - distMe(b.x, b.y)), z = zz[0]; /* (round 89) the closest boss; how many are about */
-    if (z) return { t: ZT[z.k].name + ' ' + Math.ceil(z.hp / z.max * 100) + '%' + (zz.length > 1 ? '（场上 ' + zz.length + ' 只）' : ''), s: { leaper: '它会跳过墙扑向你——别站在一起', digger: '它会钻进地下从你脚下冒出来——看到土包就跑', summoner: '它会召唤小弟——先打它本体', venom: '它会喷毒，地上的绿圈别站' }[z.k], p: 1 - z.hp / z.max, boss: 1 };
+    if (z) return { t: ZT[z.k].name + ' ' + Math.ceil(z.hp / z.max * 100) + '%' + (z.rage ? ' · 暴怒' : '') + (zz.length > 1 ? '（场上 ' + zz.length + ' 只）' : ''), s: z.xpT > 0 ? '破绽！现在打它伤害翻倍' : { leaper: '它会跳过墙扑向你——别站在一起', digger: '它会钻进地下从你脚下冒出来——看到土包就跑', summoner: '它会召唤小弟——先打它本体', venom: '它会喷毒，地上的绿圈别站' }[z.k], p: 1 - z.hp / z.max, boss: 1 };
     const nx = O.order.find(k => !O.dead.includes(k)), when = O.order.indexOf(nx) + 2;
     if (O.pend) return { t: '尸王 ' + O.dead.length + '/4', s: ZT[O.pend.k].name + ' ' + Math.max(0, Math.ceil(O.pend.t - W.t)) + ' 秒后到', p: O.dead.length / 4 };
     return { t: '尸王 ' + O.dead.length + '/4', s: nx ? (W.night >= when ? ZT[nx].name + ' 逃掉了，下一夜还会回来' : '第 ' + when + ' 夜：' + ZT[nx].name + '（' + (W.phase === 'day' && W.night + 1 === when ? '今晚就来！' : '还没来') + '）') : '', p: O.dead.length / 4 };
   },
-  marks() { const O = W.obj, ids = (O.bs || []).map(b => b.id).concat(O.cur != null ? [O.cur] : []); return W.zs.filter(q => ids.includes(q.id) && q.hp > 0).map(z => ({ x: z.x, y: z.y, n: ZT[z.k].name, c: '#ff6a5a', a: 1, hp: z.hp / z.max })); },
+  marks() { const O = W.obj, ids = (O.bs || []).map(b => b.id).concat(O.cur != null ? [O.cur] : []); return W.zs.filter(q => ids.includes(q.id) && q.hp > 0).map(z => ({ x: z.x, y: z.y, n: ZT[z.k].name + (z.rage ? '·暴怒' : ''), c: '#ff6a5a', a: 1, hp: z.hp / z.max })); },
 });
 
 /* ---------- hooks used by the rest of the game ---------- */
@@ -313,14 +321,14 @@ function modeInit() { const M = modeDef(); W.obj = {}; W.obv = 1; if (M.init) M.
 /* (round 89) 经典守夜 gets an objective panel too: which night, how far to the rescue, blood moons */
 MODES.classic.hud = function () {
   const N = BAL.nights, n = W.night, end = W.endless;
-  if (W.phase === 'night') { const left = (NETROLE === 'guest' ? W.spawnLeft || 0 : W.spawnQ.length) + W.zs.filter(z => !z.mz && !z.sleep && z.hp > 0).length; return { t: (end ? '无尽 · ' : '') + '第 ' + n + (end ? '' : '/' + N) + ' 夜 · 还剩 ' + left + ' 只', s: (isBlood(n) ? '血月：尸潮更凶——' : '') + (n >= N && !end ? '最后一夜！杀光这一波就获救' : '守住堡垒，杀光这一波就天亮'), p: end ? 0 : n / N }; }
+  if (W.phase === 'night') { const left = (NETROLE === 'guest' ? W.spawnLeft || 0 : W.spawnQ.length) + W.zs.filter(z => !z.mz && !z.sleep && z.hp > 0).length; return { t: (isBlood(n) ? '🩸 ' : '') + (end ? '无尽 · ' : '') + '第 ' + n + (end ? '' : '/' + N) + ' 夜 · 还剩 ' + left + ' 只', s: (isBlood(n) ? '血月：尸潮更凶——' : '') + (n >= N && !end ? '最后一夜！杀光这一波就获救' : '守住堡垒，杀光这一波就天亮'), p: end ? 0 : n / N }; }
   const nx = n + 1; return { t: end ? '无尽模式 · 下一夜第 ' + nx + ' 夜' : '第 ' + nx + '/' + N + ' 天 · 救援还差 ' + (N - n) + ' 夜', s: isBlood(nx) ? '今晚是血月：尸潮翻倍，多造防御' : nx >= N && !end ? '今晚是最后一夜！' : '白天搜刮、建造，天黑前回堡垒', p: end ? 0 : n / N };
 };
 /* (round 89) 经典守夜 mornings: the count of nights left; after a blood moon +15 零件; most mornings a military crate lands near the camp */
 MODES.classic.morning = function (n) {
   const O = W.obj; if (n < 1) return; say('第 ' + n + ' 夜撑过去了' + (W.endless ? '' : '，还剩 ' + Math.max(0, BAL.nights - n) + ' 夜'), '#8fe39a');
   if (isBlood(n)) { W.res.parts += 15; modeSay('血月过去了：+15 零件', '#8fe39a'); }
-  if (rand() < 0.6) for (let t = 0; t < 300; t++) { const a = rand() * Math.PI * 2, d = 18 + rand() * 27, x = Math.floor(W.radio.x + Math.cos(a) * d), y = Math.floor(W.radio.y + Math.sin(a) * d); if (!openCell(x, y, 1)) continue; const L = gAt(x, y), i = placeObj(x, y, L, 36); emit({ k: 'cell', i, b: 36, s: W.slab[i], d: 0, c: 'spawn' }); O.cr = { x, y, L, ci: i }; modeSay('清晨的补给箱落在营地' + dirTxt(x, y) + '边（' + Math.round(d) + ' 米）', '#9ad0ff'); break; }
+  if (rand() < 0.6) for (let t = 0; t < 300; t++) { const a = rand() * Math.PI * 2, d = 18 + rand() * 27, x = Math.floor(W.radio.x + Math.cos(a) * d), y = Math.floor(W.radio.y + Math.sin(a) * d); if (!openCell(x, y, 1)) continue; const L = gAt(x, y), i = placeObj(x, y, L, 36); emit({ k: 'cell', i, b: 36, s: W.slab[i], d: 0, c: 'spawn' }); emit({ k: 'sfx', n: 'plane' }); emit({ k: 'boom', x: x + 0.5, y: y + 0.5, z: L * FH + 0.3, s: 0 }); /* (round 89) */ O.cr = { x, y, L, ci: i }; modeSay('清晨的补给箱落在营地' + dirTxt(x, y) + '边（' + Math.round(d) + ' 米）', '#9ad0ff'); break; }
   objChanged();
 };
 MODES.classic.marks = function () { const c = W.obj && W.obj.cr; return c && W.blk[c.ci] === 36 && !W.srch.has(c.ci) ? [{ x: c.x + 0.5, y: c.y + 0.5, n: '补给箱', c: '#9ad0ff', a: W.phase === 'day' ? 1 : 0 }] : []; };
@@ -350,7 +358,7 @@ function bossStep(z, dt) {
   const T = ZT[z.k]; if (!T.boss) return false;
   const tgt = alivePl().filter(p => !p.down).sort((a, b) => Math.hypot(a.x - z.x, a.y - z.y) - Math.hypot(b.x - z.x, b.y - z.y))[0];
   if (z.xpT > 0) z.xpT -= dt; /* (round 89) 破绽 after a big move (double damage) */
-  if (!z.rage && z.hp < z.max * 0.5) { z.rage = 1; z.spd *= 1.15; say(T.name + '暴怒了！技能更快——抓住它落地、钻出时的破绽', '#ff6a5a'); emit({ k: 'sfx', n: 'scream', x: z.x, y: z.y }); } /* (round 89) berserk at half health */
+  if (!z.rage && z.hp < z.max * 0.5) { z.rage = 1; z.spd *= 1.15; say(T.name + '暴怒了！技能更快——抓住它落地、钻出时的破绽', '#ff6a5a'); emit({ k: 'sfx', n: 'scream', x: z.x, y: z.y }); emit({ k: 'kroar', id: z.id, x: r2(z.x), y: r2(z.y), z: r2(z.z + 2) }); objChanged(); } /* (round 89) berserk at half health */
   z.abT = (z.abT == null ? 3 : z.abT) - dt * (z.rage ? 1.4 : 1);
   if (z.leap) { // a big arcing jump that ignores walls
     const J = z.leap; J.t += dt; const f = Math.min(1, J.t / J.T);

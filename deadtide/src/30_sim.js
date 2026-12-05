@@ -1113,7 +1113,7 @@ function endGame(kind, why, w) {
   lsSet('best', Math.max(lsGet('best', 0), kind === 'win' ? W.night : W.night - 1));
   const mt = Math.round(W.t - ((W.obj && W.obj.t0) || 0)), bk = 'bestT_' + W.mode, pb = kind === 'win' && !W.vs && (!lsGet(bk, 0) || mt < lsGet(bk, 0)); if (pb) lsSet(bk, mt); /* (round 89) each mode's fastest win */
   if (NETROLE !== 'guest' && (kind === 'win' || W.vs)) clearSave(); // (round 51) won: the run is over; lost: the last save stays so you can go back to it; (round 78) a finished versus match can't be continued
-  emit({ k: 'over', v: kind, why, w: w == null ? -1 : w, vs: W.vs || '', kp: W.kp, sc: W.vs === 'duel' ? W.obj.sc : undefined, dm: W.vs === 'duel' ? W.obj.dm.map(Math.round) : undefined, st: W.vs === 'zk' ? W.obj.st : undefined, dn: W.vs === 'zk' ? W.obj.downs : undefined, kk: W.vs === 'zk' ? W.obj.kills : undefined, n: W.night, kills: W.kills, pk: W.p.map(p => p.kills), built: W.stats.built, mode: W.mode, mt, pb: pb ? 1 : 0, ms: W.vs ? undefined : modeEndStats() });
+  emit({ k: 'over', v: kind, why, w: w == null ? -1 : w, vs: W.vs || '', kp: W.kp, sc: W.vs === 'duel' ? W.obj.sc : undefined, dm: W.vs === 'duel' ? W.obj.dm.map(Math.round) : undefined, st: W.vs === 'zk' ? W.obj.st : undefined, dn: W.vs === 'zk' ? W.obj.downs : undefined, kk: W.vs === 'zk' ? W.obj.kills : undefined, n: W.night, kills: W.kills, pk: W.p.map(p => p.kills), built: W.stats.built, mode: W.mode, mt, pb: pb ? 1 : 0, mp: (() => { const h = modeHud(); return h && h.p != null ? Math.round(clamp(h.p, 0, 1) * 100) : undefined; })(), ms: W.vs ? undefined : modeEndStats() });
 }
 
 /* ---------- discrete actions ---------- */
