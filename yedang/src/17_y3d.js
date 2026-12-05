@@ -88,7 +88,7 @@ const Y3 = (() => {
     b[S + 'LowerArm'] = [o.fx || 0, m * (o.f || 0), m * (o.fz || 0)];
     const w = o.w || [0, 0, 0]; b[S + 'Hand'] = [w[0], m * w[1], m * w[2]];
     const c = o.c ?? 0.5;
-    FING.forEach((f, i) => { const k = (f === 'Index' && o.pt) ? 0.05 : c * (0.8 + 0.22 * i); b[S + f + 'Proximal'] = [0, 0, -m * 0.75 * k]; b[S + f + 'Intermediate'] = [0, 0, -m * 0.9 * k]; });
+    FING.forEach((f, i) => { const k = ((f === 'Index' && (o.pt || o.v)) || (f === 'Middle' && o.v)) ? 0.05 : c * (0.8 + 0.22 * i); b[S + f + 'Proximal'] = [0, 0, -m * 0.75 * k]; b[S + f + 'Intermediate'] = [0, 0, -m * 0.9 * k]; });
     const th = o.th ?? 0.25; b[S + 'ThumbProximal'] = [0, -m * th, 0]; b[S + 'ThumbIntermediate'] = [0, -m * th * 0.8, 0];
     return b;
   }
@@ -145,6 +145,64 @@ const Y3 = (() => {
     hit: P({ r: 0.7, t: 0.6, up: -0.3, f: 1.7, c: 0.6 }, { r: 0.7, t: 0.6, up: -0.3, f: 1.7, c: 0.6 }, Object.assign({ spine: [0.3, 0.12, 0], chest: [0.15, 0, 0], neck: [0.25, 0, 0.12] }, KNEESIN)),
     ko: P({ r: 0.45, up: -0.1, f: 0.5, c: 0.4 }, { r: 0.45, up: -0.1, f: 0.5, c: 0.4 }, { spine: [-0.35, 0, 0.1], neck: [-0.35, 0, 0.1], leftUpperLeg: [1.4, 0, 0.1], rightUpperLeg: [1.4, 0, -0.1], leftLowerLeg: [-2.3, 0, 0], rightLowerLeg: [-2.3, 0, 0] })
   };
+  /* ---------- round 17: magical-girl battle moves (keyframe sequences; ry spins the whole body on the hips) ---------- */
+  const POINT = { r: 1.45, up: 0.15, f: 0.05, c: 0.9, pt: 1, th: 0.5 },
+    HEARTF = { r: 1.05, t: 0.55, up: -0.2, f: 1.05, fz: 0.35, c: 0.5, w: [0, 0, 0.3] },
+    PUSH = { r: 1.4, up: 0.12, f: 0.12, c: 0.1, w: [-0.75, 0, 0] },
+    SKY = { up: 2.9, r: 0.1, f: 0.05, c: 0.9, pt: 1 },
+    OPEN = { up: 1.3, r: 0.3, f: 0.2, c: 0.15, w: [0, 0, -0.25] },
+    CROSS = { r: 1.15, t: 0.9, up: -0.1, f: 1.55, fz: 0.9, c: 0.5 },
+    VEYE = { r: 1.0, t: 0.75, up: 0.15, f: 2.0, fz: 0.35, c: 0.9, v: 1, w: [0, 0, 0.3] },
+    HI = { up: 2.3, r: 0.6, t: 0.5, f: 0.35, c: 0.9, pt: 1 },
+    LOW = { r: 0.75, up: 0.55, t: -0.3, f: 0.1, c: 0.9, pt: 1 },
+    BACK = { r: -0.5, up: 0.5, f: 0.3, c: 0.2 };
+  const KICK = { rightUpperLeg: [1.25, 0, -0.08], rightLowerLeg: [-0.35, 0, 0], leftLowerLeg: [-0.12, 0, 0], spine: [-0.15, 0, 0] },
+    TIPTOE = { leftFoot: [-0.3, 0, 0], rightFoot: [-0.3, 0, 0] },
+    BENDL = { rightUpperLeg: [0.2, -0.1, -0.03], rightLowerLeg: [-0.7, 0, 0], rightFoot: [0.2, 0, 0] };
+  const MG = {
+    ready: P(HIP, HEARTF, { neck: [0, 0, -0.08] }),
+    point: P(HIP, POINT, Object.assign({ spine: [0, -0.2, 0], neck: [0, 0.15, -0.1] }, BENDL)),
+    heart: P(HEARTF, HEARTF, Object.assign({ neck: [0, 0, 0.12] }, KNEESIN)),
+    push: P(PUSH, PUSH, { spine: [0.18, 0, 0], chest: [0.1, 0, 0], rightUpperLeg: [-0.25, 0, -0.02], leftUpperLeg: [0.3, 0, 0.02], leftLowerLeg: [-0.3, 0, 0] }),
+    kick: P(OPEN, LOW, Object.assign({ neck: [0, 0, 0.1] }, KICK)),
+    hi: P(BACK, HI, { spine: [0.05, 0.4, 0], chest: [0, 0.2, 0], neck: [0, -0.2, 0] }),
+    low: P(BACK, LOW, Object.assign({ spine: [0.12, -0.45, 0], chest: [0.05, -0.2, 0], neck: [0, 0.3, 0] }, BENDL)),
+    over: P(OVER, OVER, Object.assign({ spine: [-0.1, 0, 0], neck: [-0.15, 0, 0] }, TIPTOE)),
+    pray: P(PLEAD, PLEAD, Object.assign({ neck: [0.15, 0, 0] }, KNEESIN, TIPTOE)),
+    open: P(OPEN, OPEN, Object.assign({ spine: [-0.12, 0, 0], chest: [-0.08, 0, 0], neck: [-0.1, 0, 0] }, TIPTOE)),
+    sky: P(HIP, SKY, Object.assign({ neck: [-0.2, 0, -0.05] }, TIPTOE)),
+    cross: P(CROSS, CROSS, Object.assign({ spine: [0.1, 0, 0], neck: [0.15, 0, 0] }, KNEESIN)),
+    fling: P(LOW, HI, { spine: [-0.08, 0, 0.1], neck: [-0.05, 0, -0.1], leftUpperLeg: [0, 0, 0.12], rightUpperLeg: [0, 0, -0.12] }),
+    veye: P(HIP, VEYE, Object.assign({ neck: [0, 0, 0.15], spine: [0, 0, 0.06] }, BENDL)),
+    vfront: P(REL, Object.assign({}, POINT, { v: 1, pt: 0 }), { neck: [0, 0, 0.12], hips: [0, 0.1, 0.05] })
+  };
+  /* seq(keys): keys = [[t, pose, {hy,hz,ry,ex}]], linear in t with smoothstep easing between keys */
+  const seq = (d, keys) => ({ d, f: u => {
+    let i = 0; while (i < keys.length - 2 && u > keys[i + 1][0]) i++;
+    const [t0, p0, x0 = {}] = keys[i], [t1, p1, x1 = {}] = keys[i + 1], k = ease((u - t0) / ((t1 - t0) || 1));
+    const num = n => (x0[n] || 0) + ((x1[n] || 0) - (x0[n] || 0)) * k, ex = {};
+    for (const n of new Set([...Object.keys(x0.ex || {}), ...Object.keys(x1.ex || {})])) ex[n] = ((x0.ex || {})[n] || 0) + (((x1.ex || {})[n] || 0) - ((x0.ex || {})[n] || 0)) * k;
+    const b = lerpB(p0, p1, k), ry = num('ry'); if (ry) add(b, { hips: [0, ry, 0] });
+    return { b, hy: num('hy'), hz: num('hz'), hx: num('hx'), ex };
+  } });
+  const W = { happy: 0.6, blinkRight: 1 }, HP = { happy: 0.8 }, FO = { relaxed: 0.4, happy: 0.3 };
+  const MGANIM = {
+    /* attacks */
+    mgPoint: seq(1.0, [[0, REST], [0.18, MG.ready, { ex: HP }], [0.42, MG.ready, { ry: Math.PI * 2, hy: 0.05, ex: HP }], [0.55, MG.point, { ry: Math.PI * 2, hz: 0.12, ex: W }], [0.8, MG.point, { ry: Math.PI * 2, hz: 0.12, ex: W }], [1, REST, { ry: Math.PI * 2 }]]),
+    mgHeart: seq(1.0, [[0, REST], [0.25, MG.heart, { ex: HP }], [0.4, MG.heart, { hy: 0.03, ex: W }], [0.55, MG.push, { hz: 0.18, ex: FO }], [0.82, MG.push, { hz: 0.18, ex: FO }], [1, REST]]),
+    mgKick: seq(0.95, [[0, REST], [0.2, MG.ready, { hy: 0.02, ex: HP }], [0.42, MG.kick, { hz: 0.25, hy: 0.06, ex: W }], [0.62, MG.kick, { hz: 0.25, hy: 0.04, ex: W }], [0.8, MG.vfront, { hz: 0.05, ex: W }], [1, REST]]),
+    mgSlash: seq(0.95, [[0, REST], [0.22, MG.hi, { ex: FO }], [0.45, MG.low, { hz: 0.22, ex: W }], [0.65, MG.low, { hz: 0.22, ry: Math.PI * 2, ex: W }], [1, REST, { ry: Math.PI * 2 }]]),
+    /* skills */
+    mgCast: seq(1.5, [[0, REST], [0.2, MG.over, { hy: 0.02, ex: FO }], [0.45, MG.over, { ry: Math.PI * 2, hy: 0.1, ex: { blink: 1, relaxed: 0.5 } }], [0.6, MG.push, { ry: Math.PI * 2, hy: 0.04, hz: 0.1, ex: W }], [0.85, MG.push, { ry: Math.PI * 2, hy: 0.02, hz: 0.1, ex: W }], [1, REST, { ry: Math.PI * 2 }]]),
+    mgPray: seq(1.6, [[0, REST], [0.25, MG.pray, { hy: 0.04, ex: { blink: 1, relaxed: 0.5 } }], [0.5, MG.pray, { hy: 0.1, ex: { blink: 1, relaxed: 0.6 } }], [0.62, MG.open, { hy: 0.08, ex: HP }], [0.85, MG.open, { hy: 0.05, ex: HP }], [1, REST]]),
+    mgStar: seq(1.4, [[0, REST], [0.25, MG.sky, { hy: 0.06, ex: HP }], [0.45, MG.sky, { hy: 0.1, ry: Math.PI, ex: HP }], [0.6, MG.point, { ry: Math.PI * 2, hz: 0.1, ex: W }], [0.85, MG.point, { ry: Math.PI * 2, hz: 0.1, ex: W }], [1, REST, { ry: Math.PI * 2 }]]),
+    mgCross: seq(1.4, [[0, REST], [0.25, MG.cross, { ex: { blink: 1 } }], [0.45, MG.cross, { hy: -0.02, ex: { blink: 1 } }], [0.58, MG.fling, { hy: 0.08, ex: W }], [0.85, MG.fling, { hy: 0.06, ex: W }], [1, REST]]),
+    /* wins */
+    mgWin1: seq(2.4, [[0, REST], [0.2, MG.veye, { ex: W }], [0.8, MG.veye, { ex: W }], [1, REST]]),
+    mgWin2: seq(2.4, [[0, REST], [0.25, MG.sky, { ry: Math.PI * 2, hy: 0.06, ex: HP }], [0.45, MG.vfront, { ry: Math.PI * 2, ex: W }], [0.85, MG.vfront, { ry: Math.PI * 2, ex: W }], [1, REST, { ry: Math.PI * 2 }]])
+  };
+  const MG_SET = { attack: ['mgPoint', 'mgHeart', 'mgKick', 'mgSlash', 'attack'], skill: ['mgCast', 'mgPray', 'mgStar', 'mgCross'], win: ['mgWin1', 'mgWin2', 'win'] };
+  const pickMove = (kind, id) => { const L = MG_SET[kind] || [kind]; let x = 0; for (const ch of (id || '')) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return Math.random() < 0.5 ? L[x % L.length] : L[Math.floor(Math.random() * L.length)]; };
   /* each anim: (u = 0..1 progress, s = seconds, c = cute) → {b: bones, hy: hips drop, hz: forward, hx: sideways, ex: expressions} */
   const ANIM = {
     idle: { d: 0, f: (u, s) => ({ b: add(Object.assign({}, REST), { spine: [-0.02 * sin(s * 1.6), 0.05 * sin(s * 0.5), 0], chest: [-0.015 * sin(s * 1.6 + 0.6), 0, 0], neck: [-0.04, 0.08 * sin(s * 0.37), 0.06 + 0.04 * sin(s * 0.53)], hips: [0, 0, 0.02 * sin(s * 0.8)],
@@ -189,6 +247,7 @@ const Y3 = (() => {
     shy: { d: 3.2, f: (u, s, c) => { const k = env(u, 0.2, 0.25); return { b: add(mixP(c ? K.cheeks : K.shy, k), { neck: [0, 0.14 * k * sin(s * 2.2), 0], spine: [0, 0.05 * k * sin(s * 2.2), 0] }), hy: -0.012 * k,
       ex: { happy: 0.35 * k, relaxed: 0.3 * k } }; } }
   };
+  Object.assign(ANIM, MGANIM);
   const CUTE = new Set(['xuetuan', 'lizi', 'jiaoling', 'tuling', 'yingkui']);
   /* 玛瑙's huge sleeves tear when the arms rise: her arms keep only a little of any motion */
   const NOARMS = new Set(['manao']);
@@ -295,5 +354,5 @@ const Y3 = (() => {
     return s;
   }
   function stageOf(el) { for (const s of stages) if (s.el === el) return s; return null; }
-  return { mount, stageOf, has, load, lib, ANIM, EXMAP, EXTRA, H: { arm, arms, lerpB }, pause(b) { paused = !!b; if (!b) kick(); }, get stages() { return stages; } };
+  return { mount, stageOf, has, load, lib, ANIM, EXMAP, EXTRA, H: { arm, arms, lerpB }, pickMove, pause(b) { paused = !!b; if (!b) kick(); }, get stages() { return stages; } };
 })();

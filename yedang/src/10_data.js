@@ -10,7 +10,7 @@ const BAL = {
   lanternEvery: 300,         /* seconds per lantern at 灯笼坊 lv1 */
   potionSoul: 120, lanternSoul: 150,
   elemUp: 1.5, elemDown: 0.7,
-  partyMax: 3,
+  partyMax: 5, supMax: 2,
   petMax: 40
 };
 const ELEM = {

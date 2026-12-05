@@ -27,7 +27,25 @@ function setupParty(al, foes) {
   }
   for (const f of foes) { f.brk = 0; if (P.lead === 'slow') f.spd = Math.round(f.spd * 0.88); if (P.lead === 'armor') f.def = Math.round(f.def * 0.88); }
 }
+function setupSupport(al, foes) {
+  B.sup = (S.support || []).map(u => S.pets.find(p => p.uid === u)).filter(p => p && !S.party.some(m => m.k === 'p' && m.id === p.uid))
+    .map(p => { const st = petStats(p); return { n: petName(p), img: petImg(p.sp, p.evo), e: SPECIES[p.sp].e, atk: st.atk, k: supKind(p.sp), sk: SKILLS[SPECIES[p.sp].sk].n, m: 0.5 + 0.1 * p.evo }; });
+  /* bigger parties face sturdier foes so fights stay fair */
+  const extra = Math.max(0, al.length - 3) * 0.22 + B.sup.length * 0.06;
+  if (extra > 0) for (const f of foes) { f.max = f.hp = Math.round(f.max * (1 + extra)); f.atk = Math.round(f.atk * (1 + extra * 0.35)); }
+}
+function supportCast() {
+  if (!B.sup || !B.sup.length) return;
+  for (const s of B.sup) {
+    const fo = alive('f'), al = alive('a'); if (!fo.length || !al.length) return;
+    if (s.k === 'heal') { const m = al.slice().sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; const h = Math.min(m.max - m.hp, Math.round(s.atk * 1.4 * s.m)); if (h > 0) { m.hp += h; float(m, '+' + h, 'h'); } }
+    else if (s.k === 'shield') { const m = al.slice().sort((a, b) => a.hp / a.max - b.hp / b.max)[0]; const v = Math.round(m.max * 0.08 * (s.m / 0.5)); addSt(m, 'shield', 2, v); float(m, '护盾 ' + v, 's'); }
+    else { const d = pick(fo); const v = Math.max(1, Math.round(s.atk * 1.2 * s.m * elemMul(s.e, d.e) - d.def * 0.3)); d.hp = Math.max(0, d.hp - v); float(d, '-' + v, ''); if (s.k === 'debuff' && d.hp > 0) addSt(d, 'weak', 1, 0.15); }
+  }
+  setLog('🐾 后援 ' + B.sup.map(s => esc(s.n) + '「' + esc(s.sk) + '」').join('、'));
+}
 function roundStart() {
+  supportCast();
   for (const u of B.u) {
     if (u.hp <= 0) continue;
     let h = 0;
@@ -110,6 +128,10 @@ function makeElite(u) {
 }
 /* ---------- recommended party ---------- */
 function unitPower(c) { const s = c.k === 'h' ? heroStats(c.id) : petStats(S.pets.find(p => p.uid === c.uid)); return s.hp / 4 + s.atk * 2 + s.def * 1.5 + s.spd; }
+function recommendSupport() {
+  const used = new Set(S.party.filter(m => m.k === 'p').map(m => m.id));
+  S.support = S.pets.filter(p => !used.has(p.uid)).sort((a, b) => petPower(b) - petPower(a)).slice(0, BAL.supMax).map(p => p.uid);
+}
 function recommendParty(foeEls) {
   const C = Object.keys(S.heroes).filter(id => HEROES[id]).map(id => ({ k: 'h', id, e: HEROES[id].e, g: ROLE_G[HEROES[id].role] }))
     .concat(S.pets.map(p => ({ k: 'p', uid: p.uid, e: SPECIES[p.sp].e })));
@@ -120,7 +142,7 @@ function recommendParty(foeEls) {
   const sup = C.find(c => c.k === 'h' && (c.g === 'heal' || c.g === 'shield') && !pick3.includes(c));
   for (const c of C) { if (pick3.length >= BAL.partyMax) break; if (pick3.includes(c)) continue;
     if (pick3.length === BAL.partyMax - 1 && sup && !pick3.some(x => x.g === 'heal' || x.g === 'shield') && sup.sc > c.sc * 0.8) { pick3.push(sup); continue; } pick3.push(c); }
-  S.party = pick3.map(c => c.k === 'h' ? { k: 'h', id: c.id } : { k: 'p', id: c.uid });
+  S.party = pick3.map(c => c.k === 'h' ? { k: 'h', id: c.id } : { k: 'p', id: c.uid }); recommendSupport();
   save(); sfx('tap'); toast('⚡ 已按' + (foeEls ? '敌人属性' : '战力') + '排好队伍：' + S.party.map(m => m.k === 'h' ? HEROES[m.id].n : petName(S.pets.find(p => p.uid === m.id))).join('、'));
 }
 function partyInfoHtml() {
@@ -146,10 +168,11 @@ const unitStage = u => { const S0 = B.st && B.st[B.u.indexOf(u)]; return S0 && S
 async function actAnim(u, kind) {
   const el = unitEl(u); if (el && SET.motion) { el.classList.remove('atk', 'cast'); void el.offsetWidth; el.classList.add(kind === 'attack' ? 'atk' : 'cast'); setTimeout(() => el && el.classList.remove('atk', 'cast'), 650); }
   const S0 = unitStage(u);
-  if (S0) { const st = S0.stage, a = kind === 'attack' ? 'attack' : 'skill'; st.actor.setFace(kind === 'attack' ? (S0.home === 'threeL' ? 'sideL' : 'side') : 'front'); st.play(a);
+  if (S0) { const st = S0.stage, a = Y3.pickMove ? Y3.pickMove(kind === 'attack' ? 'attack' : 'skill', u.id) : (kind === 'attack' ? 'attack' : 'skill'); st.actor.setFace(kind === 'attack' ? (S0.home === 'threeL' ? 'sideL' : 'side') : 'front'); st.play(a);
     setTimeout(() => { if (st.actor && st.actor.anim !== 'ko') st.actor.setFace(S0.home); }, (Y3.ANIM[a].d * 1000 + 150) / bSpd()); }
   if (kind !== 'attack') fx(u, 'aura', u.e);
-  await wait(kind === 'attack' ? 300 : 420);
+  if (S0) fx(u, 'stars', u.e);
+  await wait(S0 ? (kind === 'attack' ? 430 : 620) : (kind === 'attack' ? 300 : 420));
 }
 function hitAnim(d, crit, el, sk) {
   fx(d, sk ? 'magic' : 'slash', el, crit); sfx(crit ? 'impact2' : 'impact');
@@ -164,4 +187,4 @@ function fx(u, kind, el, big) {
   f.className = 'fx ' + kind + (big ? ' big' : ''); f.style.setProperty('--c', c); f.style.setProperty('--r', (Math.random() * 50 - 25) + 'deg');
   p.appendChild(f); setTimeout(() => f.remove(), 700);
 }
-function winPose() { if (!B || !B.st) return; for (const [i, S0] of Object.entries(B.st)) { const u = B.u[i]; if (u && u.side === 'a' && u.hp > 0 && S0.stage && S0.stage.actor) { S0.stage.actor.setFace('front'); S0.stage.actor.setEx('h'); S0.stage.play('win'); } } }
+function winPose() { if (!B || !B.st) return; for (const [i, S0] of Object.entries(B.st)) { const u = B.u[i]; if (u && u.side === 'a' && u.hp > 0 && S0.stage && S0.stage.actor) { S0.stage.actor.setFace('front'); S0.stage.actor.setEx('h'); S0.stage.play(Y3.pickMove ? Y3.pickMove('win', u.id) : 'win'); } } }

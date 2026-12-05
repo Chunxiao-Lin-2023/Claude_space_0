@@ -26,7 +26,7 @@ function startBattle(cfg) {
   return new Promise(res => {
     const al = S.party.map(mkAlly).filter(Boolean);
     music('battle'); B = { cfg, u: [...al, ...cfg.foes], round: 0, res, auto: SET.autoBattle, busy: false, tgt: null, log: '', caught: [], over: false, potUsed: 0, gauge: 0, dmg: new Map(), heal: new Map(), order: [], oi: 0, lead: null };
-    setupParty(al, cfg.foes);
+    setupParty(al, cfg.foes); setupSupport(al, cfg.foes);
     const bt = $('#bt'); bt.classList.add('on');
     bt.innerHTML = '<div class="bbg" style="background:radial-gradient(120% 70% at 50% 20%,' + (cfg.bg ? cfg.bg[1] : '#3a2458') + ',' + (cfg.bg ? cfg.bg[0] : '#120d1c') + ')"></div>' +
       '<div class="btop"><span class="t">' + esc(cfg.title) + '</span><span id="bRound" class="dim"></span><button class="btn sm" id="bSpd"></button><button class="btn sm" id="bAuto"></button>' + (cfg.flee !== false ? '<button class="btn sm" id="bFlee">撤退</button>' : '') + '</div>' +
@@ -49,6 +49,7 @@ function drawBattle() {
   if (!B) return;
   $('#sF').innerHTML = B.u.map((u, i) => u.side === 'f' ? unitHtml(u, i) : '').join('');
   $('#sA').innerHTML = B.u.map((u, i) => u.side === 'a' ? unitHtml(u, i) : '').join('');
+  $('#sA').classList.toggle('many', B.u.filter(u => u.side === 'a').length > 3); $('#sF').classList.toggle('many', B.u.filter(u => u.side === 'f').length > 3);
   attachStages();
   $('#bRound').textContent = '第 ' + Math.max(1, B.round) + ' 回合'; $('#bAuto').textContent = B.auto ? '⏸ 手动' : '▶ 自动'; $('#bSpd').textContent = '⏩ ' + bSpd() + '×';
   const rest = B.order.slice(B.oi).filter(x => x.hp > 0); $('#bTl').innerHTML = '<span class="dim">出手</span>' + rest.slice(0, 7).map((x, i) => '<img class="' + (x.side === 'a' ? 'a' : 'f') + (i === 0 && B.cur === x ? ' now' : '') + '" src="' + x.img + '">').join('');
