@@ -9,7 +9,7 @@ ORDER = sorted(f for f in os.listdir(D) if re.match(r'^\d\d_.*\.js$', f))
 game = '\n'.join(src(f) for f in ORDER)
 S3 = sorted(f for f in os.listdir(os.path.join(D, 'story3')) if f.endswith('.js')) if os.path.isdir(os.path.join(D, 'story3')) else []
 story3 = '\n'.join(src('story3/' + f) for f in S3)
-game += '\n/* ===== story3: 《百夜赎月》 new main line ===== */\n' + story3
+game += '\n/* ===== story3: 《百夜赎月》 new main line ===== */\n' + story3 + '\nsplitStory();\n'
 man = json.load(open(os.path.join(D, 'art', 'manifest.json')))
 names = sorted(man)
 errs = []

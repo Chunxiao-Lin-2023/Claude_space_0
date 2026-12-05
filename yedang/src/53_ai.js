@@ -150,11 +150,11 @@ let NIGHT_PRE = null;
 function nightReq(id) { return aiCall('写一个小支线：深夜，' + HEROES[id].n + '来总管的书房找他，带着一件小事（自己编，和城堡、当铺、魔物、夜市或她的过去有关）。\n人物：' + heroCard(id) +
     '\n格式：{"title":"四到六字的标题","lines":[{"ex":"n","t":"她的话"}],"choices":[{"t":"总管的做法","r":[{"ex":"h","t":"她的反应"}]}],"mem":"一句话记下这件事"}\nlines 4 到 6 句；choices 正好 2 个，都温柔但方向不同；每个 r 1 到 2 句。', 1500, 'night'); }
 function nightPrefetch(id) { if (aiReady() && now() >= aiFailT && (!NIGHT_PRE || NIGHT_PRE.id !== id)) NIGHT_PRE = { id, p: nightReq(id) }; }
-function nightDue() { if (!S || Object.keys(S.heroes).length < 2) return false; if (!S.night) S.night = now() + 8 * 60e3; return now() >= S.night; }
+function nightDue() { if (!S || Object.keys(S.heroes).length < 2) return false; if (!S.night) S.night = now() + 4 * 60e3; return now() >= S.night; }
 function nightPick() { const ids = Object.keys(S.heroes).filter(id => HEROES[id] && id !== 'zongguan'); return pick(ids); }
 async function nightTalk() {
   const id = S.nightWho && S.heroes[S.nightWho] ? S.nightWho : nightPick(); if (!id) return;
-  S.night = now() + rnd(14, 24) * 60e3; S.nightWho = null;
+  S.night = now() + rnd(6, 10) * 60e3; S.nightWho = null;
   vnOpen(); vnBg('night'); vnWait(id);
   let tt, L, C, mem;
   const pre = NIGHT_PRE && NIGHT_PRE.id === id ? NIGHT_PRE.p : null; NIGHT_PRE = null;

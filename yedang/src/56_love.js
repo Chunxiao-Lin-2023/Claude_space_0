@@ -19,6 +19,12 @@ function LH(id) { const a = LOVE_DATA.h[id], b = LOVE2 && LOVE2.h[id]; if (!a &&
   return o; }
 const lvName = (id, s) => s >= 4 && LH(id) && LH(id).nick ? LH(id).nick : '总管';
 /* plays a beats array: ["ex","line"] her line, ["_","narration"], {ch:[{t,g,r}]} a choice; who(i) maps to a speaker for roleplay */
+/* where to break a long chat in two: right after a choice near the middle (only when it has 24+ lines) */
+function beatSplit(B) {
+  const n = B.length; if (n < 24) return 0; let best = 0, bd = 1e9;
+  for (let i = Math.floor(n * 0.35); i <= Math.ceil(n * 0.65); i++) if (B[i - 1] && B[i - 1].ch && Math.abs(i - n / 2) < bd) { bd = Math.abs(i - n / 2); best = i; }
+  return best;
+}
 async function playBeats(id, beats, name) {
   let g = 0, n = 0;
   for (const b of beats) {
@@ -33,6 +39,13 @@ async function playBeats(id, beats, name) {
 async function loveChat(id) {
   await Promise.race([loadLove2(), sleep(2500)]);
   const H0 = LH(id), h = S.heroes[id]; if (!H0 || !H0.chats) return null;
+  /* round 17b: a long chat is told over two sittings — the second half comes first next time */
+  if (h.cpend && H0.chats[h.cpend.i]) {
+    const C = H0.chats[h.cpend.i], from = h.cpend.from; h.cpend = null; const before = h.bond || 0;
+    vnOpen(); vnBg(C.bg || pick(['hall', 'night', 'pawn'])); await chapterCard('💬 ' + C.topic + '（续）', HEROES[id].n + ' · 接着上次');
+    const r = await playBeats(id, C.beats.slice(from)); vnClose();
+    const gain = 26 + r.g * 7; toast('💬 接着聊完了　好感 +' + gain); await loveGain(id, gain); return h.bond - before;
+  }
   if (aiReady() && h.chats % 3 === 0) return null;
   const s = loveStage(id), seen = h.cseen || [], all = H0.chats.map((c, i) => [c, i]);
   let pool = all.filter(([c, i]) => (c.s === s || c.s === s - 1) && !seen.includes(i));
@@ -40,9 +53,11 @@ async function loveChat(id) {
   if (!pool.length) { if (aiReady()) return null; h.cseen = seen.filter(i => H0.chats[i].s > s); pool = all.filter(([c]) => c.s === s || c.s === s - 1); }
   const [C, i] = pick(pool); h.cseen = (h.cseen || []).concat(i);
   const before = h.bond || 0;
+  const cut = beatSplit(C.beats);
   vnOpen(); vnBg(C.bg || pick(['hall', 'night', 'pawn'])); await chapterCard('💬 ' + C.topic, HEROES[id].n + ' · ' + STAGE_N[s]);
-  const r = await playBeats(id, C.beats); vnClose();
-  const gain = 45 + r.g * 9; toast('💬 聊了很久　好感 +' + gain);
+  const r = await playBeats(id, cut ? C.beats.slice(0, cut) : C.beats); vnClose();
+  if (cut) h.cpend = { i, from: cut };
+  const gain = cut ? 26 + r.g * 7 : 45 + r.g * 9; toast(cut ? '💬 她说下次接着讲　好感 +' + gain : '💬 聊了很久　好感 +' + gain);
   await loveGain(id, gain);
   return h.bond - before;
 }

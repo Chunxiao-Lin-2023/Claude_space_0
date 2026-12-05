@@ -141,6 +141,21 @@ const NC_TITLE = ['', '暴雨夜的当票', '柜台下的黑团子', '月亮缺�
   '百夜祭开市', '双子魔术', '猫咖与青蛇', '被扣下的月兔', '祭典最后一夜', '霜原的狼', '冰湖下的水灵', '名单上的名字', '唱歌的人鱼', '教团的船',
   '酒与角', '独眼修女', '九尾的空尾巴', '裂隙', '见习天使', '裂隙那头', '无面', '九十九样', '第一百夜', '夜当'];
 const NC_AFTER = { 10: 'x_ch3_feiye' };
+const pNC = n => 'n' + String(n).padStart(2, '0');
+/* round 17b: chapter openings were long; split each at a choice near the middle. The second half (…_open_b) plays when the
+   chapter's first goal is done (or just before the chapter's ending if it has only one goal). Ch10 stays whole (x_ch3_feiye follows it). */
+function splitStory() {
+  for (let n = 1; n <= 30; n++) {
+    const id = pNC(n) + '_open', sc = SCENES[id]; if (!sc || n === 10) continue;
+    const L = sc.map((e, i) => Array.isArray(e) ? i : -1).filter(i => i >= 0); if (L.length < 36) continue;
+    const mid = L[Math.floor(L.length / 2)]; let best = -1, bd = 1e9;
+    sc.forEach((e, i) => { if (e && e.ch && i > L[Math.floor(L.length * 0.35)] && i < L[Math.floor(L.length * 0.7)] && Math.abs(i - mid) < bd) { bd = Math.abs(i - mid); best = i; } });
+    if (best < 0) continue;
+    let bg = null; for (let i = 0; i <= best; i++) if (sc[i] && sc[i].bg) bg = sc[i].bg;
+    SCENES[id + '_b'] = (bg ? [{ bg }] : []).concat(sc.slice(best + 1)); SCENES[id] = sc.slice(0, best + 1);
+  }
+}
+async function playOpenB(nc) { const k = pNC(nc) + '_open_b'; if (SCENES[k] && !S.story.done[k]) { await sleep(300); await playScene(k); } }
 const FIGHTS = {
   wumian: { title: '无面大祭司', lv: 50, foes: () => [mkFoe({ n: '收月使', art: 'adv', e: 'light', st: [190, 22, 13, 12], sk: 'holy_heal' }, 48), mkFoe('cust:c_mask', 52, '无面大祭司'), mkFoe({ n: '收月使', art: 'adv', e: 'light', st: [190, 22, 13, 12], sk: 'hero_slash' }, 48)], bg: ['#0a0a0e', '#2a2a34'] },
   shouyue: { title: '第一百夜 · 收月使', lv: 56, foes: () => [mkFoe({ n: '收月使', art: 'adv', e: 'light', st: [190, 22, 13, 12], sk: 'hero_slash' }, 55), mkFoe({ n: '收月使长', art: 'adv', e: 'light', st: [260, 26, 16, 13], sk: 'holy_heal', lead: 1 }, 57), mkFoe({ n: '收月使', art: 'adv', e: 'light', st: [190, 22, 13, 12], sk: 'hero_slash' }, 55)], bg: ['#1a2040', '#3a4a7a'] }
@@ -240,7 +255,7 @@ function goalSheet() {
     (s.nc && S.story.done['n' + String(s.nc).padStart(2, '0') + '_open'] ? '<button class="btn sm w" id="gRe" style="margin-top:6px">重看本章开场</button>' : ''));
   if ($('#gGo')) $('#gGo').onclick = () => { closeSheet(); storyCheck(true); };
   if ($('#gFight')) $('#gFight').onclick = () => { closeSheet(); storyFight(s.fight); };
-  if ($('#gRe')) $('#gRe').onclick = () => { closeSheet(); playScene('n' + String(s.nc).padStart(2, '0') + '_open'); };
+  if ($('#gRe')) $('#gRe').onclick = async () => { closeSheet(); await playScene(pNC(s.nc) + '_open'); const b = pNC(s.nc) + '_open_b'; if (SCENES[b] && S.story.done[b]) await playScene(b); };
 }
 function goalHint(s) {
   const H2 = { c1a: '城堡页面里点魂火井右边的「升级」。', c1b: '去「当铺」页面，鉴定一下再出价。', c1c: '城堡页下方「仆从 · 管理」，雇一名再按 ＋ 安排。', c2a: '灯笼坊在城堡第四层。', c2b: '「出征」→ 魔境之森。', c2c: '把野生魔物打到半血以下，手动回合点「🪔 收服」（自动战斗不会用灯笼）。',
@@ -259,7 +274,8 @@ async function storyCheck(force) {
   try {
     if (s.end) { await sleep(300); await playScene(s.end); }
     const i = STEPS.indexOf(s); const nx = STEPS[i + 1];
-    if (s.nc && nx.nc !== s.nc) { const p = n => 'n' + String(n).padStart(2, '0');
+    if (s.nc && nx.nc === s.nc) await playOpenB(s.nc);
+    if (s.nc && nx.nc !== s.nc) { const p = pNC; await playOpenB(s.nc);
       await sleep(300); await playScene(p(s.nc) + '_end');
       if (nx.nc <= 30) { await playScene(p(nx.nc) + '_open'); if (NC_AFTER[nx.nc]) await playScene(NC_AFTER[nx.nc]); } }
     S.story.step = nx.id; if (nx.ch > S.ch) S.ch = nx.ch;

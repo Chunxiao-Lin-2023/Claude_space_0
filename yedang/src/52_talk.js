@@ -369,7 +369,7 @@ async function heroChat(id) {
   if (h.bond > before) await bondCross(id, before);
   return h.bond - before;
 }
-function chatCd() { return 12 * 60; }
+function chatCd() { return 5 * 60; }
 /* round 8: a small closeness choice after ordinary chats (no extra bond; purely for mood) */
 const ARCH = { shuangli: 'tsun', fule: 'tsun', xuetuan: 'tsun', yanli: 'tsun', shudeng: 'gentle', rosalyn: 'gentle', yisha: 'gentle', manao: 'gentle', xi: 'gentle',
   ziyuan: 'play', lizi: 'play', jiaoling: 'play', yingkui: 'play', qingteng: 'play', feiye: 'cool', moqiang: 'cool', lanjing: 'cool', tuling: 'shy',
