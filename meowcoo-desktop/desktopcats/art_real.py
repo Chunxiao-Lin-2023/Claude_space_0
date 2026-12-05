@@ -502,8 +502,14 @@ def _front_arms(p, C, kind, q):
             continue
         sx, sy = side * 15, -78
         tx, ty = target
-        mx, my = (sx + tx) / 2 + side * 6, (sy + ty) / 2
-        path, c = tube([(sx, sy), (mx, my), (tx, ty - 5)], 10.5, 8.5, round_start=False)
+        # rubber-hose: the leg is as long as it needs to be (a paw curled up at the chest, or stretched far out to
+        # the mouse); it keeps its volume, so it gets a little thinner when stretched and plumper when short
+        L = max(1.0, math.hypot(tx - sx, ty - sy))
+        k = max(0.80, min(1.30, (72.0 / L) ** 0.4))
+        curled = ty < -36
+        bow = side * (6 if not curled else 2)
+        mx, my = (sx + tx) / 2 + bow, (sy + ty) / 2
+        path, c = tube([(sx, sy), (mx, my), (tx, ty - (2 if curled else 5))], 10.5 * k, 8.5 * k, round_start=False)
         g = QLinearGradient(sx, sy, tx, ty)
         g.setColorAt(0, QColor(C["base"]))
         g.setColorAt(0.55, QColor(C["base"]))
@@ -528,7 +534,10 @@ def _front_arms(p, C, kind, q):
         p.setBrush(Qt.NoBrush)
         p.drawPath(path)
         p.restore()
-        draw_paw(p, C, tx, ty + 1, 19, 10)
+        if curled:                                   # a paw held up, curled under: rounder, smaller
+            draw_paw(p, C, tx, ty + 5, 15 * k, 12 * k)
+        else:
+            draw_paw(p, C, tx, ty + 1, 19, 10)
 
 
 def _shoulder_mask(sx, sy):
