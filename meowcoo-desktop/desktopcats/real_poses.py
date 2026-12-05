@@ -19,6 +19,10 @@ WALK_STRIDE = 30.0                       # paw sweep while on the ground (art_re
 WALK_DIST = WALK_STRIDE / R.WALK_STANCE  # = 50 units per walk cycle
 RUN_DIST = 170.0                         # per gallop cycle
 STALK_DIST = 18.0 / R.WALK_STANCE        # the low creep
+ANNOY_STRIDE = 56.0                      # the huffy trot: big straight steps
+ANNOY_DIST = ANNOY_STRIDE / R.WALK_STANCE
+# distance per gait cycle for each moving action (the app: gait += moved / (POSE_DIST[pose] * scale))
+POSE_DIST = {"walk": WALK_DIST, "run": RUN_DIST, "annoyed": ANNOY_DIST, "crouch": STALK_DIST, "jump": RUN_DIST}
 
 
 def phase_of(c, t, rate):
@@ -91,10 +95,10 @@ def a_happy(t, c=None):
     k = (t / 0.9) % 1.0
     left = k < 0.5
     press = tri(k * 2.0)
-    pl = (-13, -2 - 8 * press) if left else None
-    pr = (13, -2 - 8 * press) if not left else None
-    return [("front", {"mood": "happy", "paw_l": pl, "paw_r": pr, "squash": 0.25 * press,
-                       "lean": (-2 if left else 2) * press, "tail": sway(t, 2.2, 0.8), "tail_up": 0.4,
+    pl = (-13, -2 - 15 * press) if left else None
+    pr = (13, -2 - 15 * press) if not left else None
+    return [("front", {"mood": "happy", "paw_l": pl, "paw_r": pr, "squash": 0.35 * (1.0 - press),
+                       "lean": (-5 if left else 5) * press, "tail": sway(t, 2.2, 0.8), "tail_up": 0.4,
                        "breathe": sway(t, 3.0), "tilt": sway(t, 1.8, 3.0)})]
 
 
@@ -117,7 +121,7 @@ def a_groom(t, c=None, T=2.4):
                            "head": (-2, -126 + 3 * lick), "tail": sway(t, 3.0, 0.4), "lean": 2, "breathe": sway(t, 3.0)})]
     e = ease((u - 0.55) / 0.45)
     w = math.sin(PI * e)
-    paw = (8 + 16 * w, -100 - 44 * w)
+    paw = (8 + 18 * w, -100 - 30 * w)
     return [("front", {"paw_r": paw, "tilt": -10 + 22 * w, "eyes": 0.0, "head": (-2 - 3 * w, -126 + 2 * w),
                        "ears": 0.35 * w, "tail": sway(t, 3.0, 0.4), "lean": 2 + 3 * w, "breathe": sway(t, 3.0)})]
 
@@ -170,10 +174,13 @@ def a_nuzzle(t, c=None):
 
 
 def a_groom_other(t, c=None):
-    k = (t / 1.2) % 1.0
-    lick = tri(k * 2.0)
-    return [("front", {"turn": 0.55, "tilt": 10 + 8 * lick, "head": (6 + 4 * lick, -124 + 4 * lick), "eyes": 0.0,
-                       "mouth": "tongue" if lick > 0.4 else "", "lean": 6, "tail": sway(t, 2.4, 0.5)})]
+    """Washing the other cat beside it: head turned and reaching over and down to it, each lick a downward drag of
+    the tongue, eyes shut."""
+    k = (t / 0.6) % 1.0
+    drag = ease(k / 0.7) if k < 0.7 else 1.0 - ease((k - 0.7) / 0.3)
+    return [("front", {"turn": 0.75, "tilt": 22 + 6 * drag, "head": (16 + 2 * drag, -122 + 7 * drag), "eyes": 0.0,
+                       "mouth": "tongue" if k < 0.75 else "", "lean": 9, "ears": 0.15, "tail": sway(t, 2.4, 0.5),
+                       "tail_up": 0.5})]
 
 
 def a_pant(t, c=None):
@@ -193,11 +200,17 @@ def a_grumpy(t, c=None):
 
 
 def a_annoyed(t, c=None):
-    """Had enough (the old model's annoyed): stomping off at a huffy trot, eyes narrowed, ears back, muttering;
-    the legs only move while it actually moves (distance-driven, like the walk)."""
-    q = a_run(t, c, 0.5)[0][1]
-    q.update(mood="angry", ears=0.9, mouth="open" if (t % 0.9) < 0.3 else "", tail_up=0.25, look=(1.0, 0.0))
-    return [("side", q)]
+    """Had enough: a stiff-legged huffy trot away (big straight steps, a bouncy gait), nose in the air, eyes
+    shut in disdain, tail straight up flicking its tip, muttering. Distance-driven like the walk (ANNOY_DIST per
+    cycle), so it only trots while it actually moves."""
+    ph = phase_of(c, t, 1.0 / 0.5) % 1.0
+    w = 2 * PI * ph
+    legs = R.walk_legs(ph, ANNOY_STRIDE, 9)
+    return [("side", {"legs": legs, "bob": -2.5 * abs(math.sin(2 * w)), "rot": 2.0,
+                      "tilt": -12 + 2 * math.sin(2 * w), "head_dy": -3, "mood": "" if (t % 1.8) < 1.2 else "angry",
+                      "eyes": 0.0 if (t % 1.8) < 1.2 else 1.0, "ears": 0.6,
+                      "mouth": "open" if 1.2 <= (t % 1.8) < 1.5 else "", "tail_up": 1.0, "tail_curl": 0.5,
+                      "tail": 0.5 * math.sin(2 * PI * t / 0.3), "look": (1.0, -0.2)})]
 
 
 def a_lick(t, c=None):
@@ -208,38 +221,44 @@ def a_lick(t, c=None):
                        "tail_up": 0.6, "tail": sway(t, 1.4, 0.5)})]
 
 
-def a_type(t, c=None, keys=((-34, -2), (30, -3), (-16, -1), (40, -4), (-40, -3), (22, -2)), rate=6.0):
-    """Typing along with the keyboard: a paw curls up to the chest, then stretches out to slap the key; the body
-    squashes on each slap. One paw at a time, left and right in turn."""
+def a_type(t, c=None, keys=((-34, -6), (30, -7), (-16, -4), (40, -8), (-40, -6), (22, -5)), rate=6.0):
+    """Typing along with the keyboard: both front paws rest on its top edge (as the reference); one paw at a time
+    lifts and curls up, then stretches out to slap a key, the body squashing on each slap; left and right in
+    turn. The keys pressed come from the app (c.keys) when it has them."""
     n = len(keys)
-    k = int(t * rate / 6.0 * 6) % n
-    u = (t * rate / 6.0 * 6) % 1.0
+    k = int(t * rate) % n
+    u = (t * rate) % 1.0
     side = -1 if k % 2 == 0 else 1
     kx, ky = keys[k]
-    curl = (side * 10, -60)
+    rest = (side * 15.0, -17.0)
+    curl = (side * 12, -52)
     if u < 0.4:
         e = ease(u / 0.4)
-        tgt, sq = (side * 13 + (curl[0] - side * 13) * e, -2 + (curl[1] + 2) * e), -0.4 * e
+        tgt, sq = (rest[0] + (curl[0] - rest[0]) * e, rest[1] + (curl[1] - rest[1]) * e), -0.4 * e
     elif u < 0.55:
         e = ease((u - 0.4) / 0.15)
         tgt, sq = (curl[0] + (kx - curl[0]) * e, curl[1] + (ky - curl[1]) * e), -0.4 + 1.4 * e
     elif u < 0.8:
         tgt, sq = (kx, ky), 1.0 - ease((u - 0.55) / 0.25)
     else:
-        tgt, sq = None, 0.0
-    return [("front", {"paw_l": tgt if side < 0 else None, "paw_r": tgt if side > 0 else None, "squash": sq,
-                       "lean": side * 4 * (1 if tgt else 0), "look": (side * 0.5, 1.0),
-                       "tilt": side * 4 * (1 if tgt else 0), "tail": sway(t, 3.0, 0.4), "breathe": sway(t, 3.0),
+        e = ease((u - 0.8) / 0.2)
+        tgt, sq = (kx + (rest[0] - kx) * e, ky + (rest[1] - ky) * e), 0.0
+    on = u < 0.8
+    return [("front", {"kb": True, "paw_l": tgt if side < 0 else None, "paw_r": tgt if side > 0 else None,
+                       "squash": sq, "lean": side * 4 * (1 if on else 0), "look": (side * 0.5, 1.0),
+                       "tilt": side * 4 * (1 if on else 0), "tail": sway(t, 3.0, 0.4), "breathe": sway(t, 3.0),
                        "_props": "keyboard"})]
 
 
 def a_mouse(t, c=None, T=3.0):
+    """Minding the mouse: the right paw stays on the keyboard, the left stretches out to the mouse and pushes it
+    about, the body leaning after it, eyes on the screen."""
     u = (t % T) / T
     e = ease(u / 0.25) if u < 0.25 else (1.0 if u < 0.75 else 1.0 - ease((u - 0.75) / 0.25))
     wig = math.sin(2 * PI * t * 1.4) * 8 * (1 if 0.3 < u < 0.7 else 0)
     mx = -96 + wig
-    tgt = (-13 + (mx + 13) * e, -2 - 4 * e) if e > 0.02 else None
-    return [("front", {"paw_l": tgt, "lean": -18 * e, "turn": -0.4 * e, "look": (-1.0 * e, 0.7 * e),
+    tgt = (-15 + (mx + 15) * e, -17 + 9 * e)
+    return [("front", {"kb": True, "paw_l": tgt, "lean": -18 * e, "turn": -0.4 * e, "look": (-1.0 * e, 0.7 * e),
                        "tilt": -10 * e, "tail": sway(t, 3.0, 0.5), "_props": ("mouse", mx)})]
 
 
@@ -306,15 +325,15 @@ def a_crouch(t, c=None, pounce=None):
     """Low to the ground, eyes locked on. Stalking (state stalk / hunt) it creeps along with the gait; otherwise
     the butt wiggles and the tail tip twitches (pounce 0..1: the wiggle before a leap, sinking lower)."""
     st = getattr(c, "state", "") if c is not None else ""
-    base = {"sh_dy": 28, "hip_dy": 22, "head_dy": 22, "head_dx": 8, "tail_up": -0.3, "ears": 0.2, "look": (1.0, 0.2)}
+    base = {"sh_dy": 28, "hip_dy": 18, "head_dy": 34, "head_dx": 12, "tail_up": -0.3, "ears": 0.2, "look": (1.0, 0.2)}
     if st in ("stalk", "hunt"):
         ph = phase_of(c, t, 1.2) % 1.0
         legs = R.walk_legs(ph, 18, 6)
         return [("side", dict(base, legs=legs, bob=0.8 * math.cos(4 * PI * ph), tail=0.4 * math.sin(2 * PI * t / 0.6)))]
     w = math.sin(2 * PI * t / 0.35)
     e = 1.0 if pounce is None else ease(pounce)
-    return [("side", dict(base, sh_dy=28 * e, hip_dy=(22 + 1.5 * abs(w)) * e, hip_dx=3 * w * e, head_dy=22 * e,
-                          head_dx=8 * e, legs={"fn": (6, 0), "ff": (2, 0), "hn": (-4, 0), "hf": (0, 0)},
+    return [("side", dict(base, sh_dy=28 * e, hip_dy=(18 - 3 * abs(w)) * e, hip_dx=6 * w * e, head_dy=34 * e,
+                          head_dx=12 * e, legs={"fn": (6, 0), "ff": (2, 0), "hn": (-4, 0), "hf": (0, 0)},
                           tail=0.5 * math.sin(2 * PI * t / 0.5), tail_up=0.6 - 0.9 * e))]
 
 
@@ -340,11 +359,15 @@ def a_stretch(t, c=None, T=3.0):
 
 
 def a_arch(t, c=None):
-    """Frightened: back arched high, fur up, sidestepping."""
-    hop = abs(math.sin(2 * PI * t / 0.7))
-    return [("side", {"arch": 1.0, "puff": 3.0, "alt": 3 * hop, "ears": 0.9, "mood": "angry", "mouth": "open",
-                      "head_drop": 22, "tail_up": 1.0, "tail_curl": 0.9, "look": (1.0, 0.2),
-                      "legs": {"fn": (8, 0), "ff": (3, 0), "hn": (-8, 0), "hf": (-3, 0)}})]
+    """Frightened (the Halloween cat): on tiptoe, back arched high, fur and tail bristling like a bottle brush,
+    ears flat, eyes wide with shrunk pupils, hissing; crab-hopping sideways."""
+    ph = (t / 0.7) % 1.0
+    hop = abs(math.sin(PI * ph))
+    return [("side", {"arch": 1.15, "puff": 3.4, "alt": 5 * hop, "bodyx": -4 * math.cos(2 * PI * ph), "ears": 1.0,
+                      "mood": "", "eyes": 1.15, "pupil": 0.5, "mouth": "hiss" if (t % 1.4) < 0.9 else "open",
+                      "head_drop": 22, "tail_up": 1.0, "tail_curl": 0.7, "tail": 0.15 * math.sin(2 * PI * t / 0.35),
+                      "look": (0.6, 0.1), "legs": {"fn": (6, -2 * hop), "ff": (2, -1 * hop), "hn": (-6, -2 * hop),
+                                                   "hf": (-2, -1 * hop)}})]
 
 
 def a_eat(t, c=None):
@@ -356,13 +379,14 @@ def a_eat(t, c=None):
 
 
 def a_standoff(t, c=None):
-    """The shift change: two cats forehead to forehead, backs arched, glaring (the other cat drawn mirrored)."""
-    push = math.sin(2 * PI * t / 0.9) * 2.0
-    q = {"arch": 1.0, "puff": 3.0, "head_drop": 30, "bob": -16, "ears": 0.9, "mood": "angry", "tail_up": 1.0,
-         "tail_curl": 0.4, "look": (1.0, 0.3), "tilt": 10, "tail": sway(t, 0.7, 0.3),
+    """The shift change: two cats forehead to forehead, backs arched, glaring and shoving: one pushes, the other
+    gives a little, then back (the other cat drawn mirrored)."""
+    push = math.sin(2 * PI * t / 0.9) * 3.0
+    q = {"arch": 1.0, "puff": 3.0, "head_drop": 30, "bob": -4, "ears": 0.9, "mood": "angry", "tail_up": 1.0,
+         "tail_curl": 0.4, "look": (1.0, 0.3), "tilt": 26, "head_dx": -2, "tail": sway(t, 0.7, 0.3),
          "legs": {"fn": (10, 0), "ff": (4, 0), "hn": (-10, 0), "hf": (-4, 0)}}
-    return [("side", dict(q, bodyx=-96 + push, _scale=0.8)), ("side_l", dict(q, bodyx=-96 + push, _scale=0.8,
-                                                                               _other=True))]
+    return [("side", dict(q, bodyx=-90 + push, sh_dx=push * 0.6, _scale=0.8)),
+            ("side_l", dict(q, bodyx=-90 - push, sh_dx=-push * 0.6, _scale=0.8, _other=True))]
 
 
 # ------------------------------------------------------------------------------------------------ lying, held
@@ -398,18 +422,19 @@ def a_dangle(t, c=None):
         sw = getattr(c, "swing", 0.0) * getattr(c, "facing", 1) / 7.0
     else:
         sw = sway(t, 1.6, 1.0) if c is None else 0.0
-    return [("hang", {"swing": sw, "tilt": -4 * sw, "ears": 0.3, "eyes": 1.0, "look": (0.0, 0.3),
+    return [("hang", {"swing": sw, "tilt": -4 * sw, "ears": 0.3, "eyes": 1.0, "look": (0.0, 0.3), "tuck": True,
                       "tail": -0.8 * sw + sway(t, 1.6, 0.3, 0.2), "pedal": 0.15 * math.sin(2 * PI * t / 1.0)})]
 
 
 def a_cradle(t, c=None):
-    """Held in arms: curled up, head up, looking around; eyes half shut when content (mood > 55), as before."""
+    """Held in arms (the old cradle: the loaf, held): curled up, paws tucked, head up looking around; eyes
+    squeezed happy when content (mood > 55)."""
     content = True
     if c is not None and getattr(c, "src", None) is not None:
         content = c.src.stats.get("mood", 60) > 55
     happy = content and math.sin(t * 0.4) > 0.2
-    return [("hang", {"curl": 1.0, "swing": sway(t, 3.0, 0.3), "eyes": 0.5 if happy else 1.0,
-                      "mood": "happy" if happy else "", "tilt": -6 + 5 * math.sin(t * 0.7),
+    return [("loaf", {"breathe": sway(t, 3.0), "eyes": 1.0, "mood": "happy" if happy else "",
+                      "tilt": -6 + 5 * math.sin(t * 0.7), "turn": 0.2 + 0.25 * math.sin(t * 0.5),
                       "look": (0.6 * math.sin(t * 0.5), -0.2), "tail": sway(t, 3.0, 0.4)})]
 
 
@@ -509,6 +534,7 @@ def _lerp_v(a, b, k):
 
 
 _REST = {"paw_l": (-13.0, -2.0), "paw_r": (13.0, -2.0)}
+_HEAD_AT = {"front": (0.0, -128.0), "side": (58.0, -116.0)}      # where each view's head sits (rest pose)
 _DEFAULTS = {"front": R.FRONT, "side": R.SIDE, "side_l": R.SIDE, "loaf": R.LOAF, "sleep": getattr(R, "SLEEP", {}),
              "belly": R.BELLY, "hang": R.HANG}
 
@@ -544,6 +570,11 @@ def blend_steps(a, b, k):
     if va == "front":
         qa["turn"] = qa.get("turn", 0.0) + 0.7 * k
     qb = dict(b[0][1], _alpha=k)
+    if va in _HEAD_AT and vb in _HEAD_AT:            # slide the two drawings so their heads meet mid-fade
+        (ax, ay), (bx, by) = _HEAD_AT[va], _HEAD_AT[vb]
+        dx, dy = bx - ax, by - ay
+        qa["_shift"] = (dx * k, dy * k)
+        qb["_shift"] = (-dx * (1.0 - k), -dy * (1.0 - k))
     return [(va, qa), (vb, qb)] + list(b[1:])
 
 
@@ -609,6 +640,9 @@ def _faded(p, alpha, fn, box=(-200.0, -300.0, 400.0, 340.0)):
 
 def _draw_step(p, CC, kk, view, q, props, sc, lift):
     p.save()
+    shift = q.pop("_shift", None)
+    if shift:
+        p.translate(*shift)
     if lift:
         p.translate(0, -lift)
     if view in ("side", "side_l"):
@@ -633,6 +667,7 @@ def _draw_step(p, CC, kk, view, q, props, sc, lift):
     elif view == "loaf":
         R.draw_loaf(p, CC, kk, q)
     elif view == "sleep":
+        p.scale(1.12, 1.12)                          # curled up it keeps the loaf's volume
         R.draw_sleep(p, CC, kk, q)
     elif view == "belly":
         R.draw_belly(p, CC, kk, q)

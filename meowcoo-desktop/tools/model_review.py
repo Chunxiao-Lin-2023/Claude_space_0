@@ -91,7 +91,8 @@ def slide_check():
         pass
     c = Cat()
     worst = {}
-    for name, state, dist in (("walk", "walk", RP.WALK_DIST), ("crouch", "stalk", RP.STALK_DIST)):
+    for name, state, dist in (("walk", "walk", RP.WALK_DIST), ("crouch", "stalk", RP.STALK_DIST),
+                              ("annoyed", "annoyed", RP.ANNOY_DIST)):
         c.state = state
         track, w = {}, 0.0
         for i in range(600):

@@ -10,7 +10,7 @@ walking, facing +x; facing = -1 mirrors). A pose is a dict; missing keys take FR
 import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QBrush, QColor, QLinearGradient, QPainterPath, QPen, QRadialGradient
+from PySide6.QtGui import QBrush, QColor, QLinearGradient, QPainterPath, QPen, QRadialGradient, QTransform
 
 PI = math.pi
 LINE = 1.15                     # outline width
@@ -155,7 +155,7 @@ def soft_stroke(p, pts, w, col, a=170):
 def points_col(C):
     """Paw / leg-end colour: a little darker than the coat (a white coat only a touch, warm)."""
     b = QColor(C["base"])
-    return mix(C["base"], "#b99a86", 0.30) if b.lightness() > 200 else dk(C["base"], 0.20)
+    return mix(C["base"], "#c4beb8", 0.16) if b.lightness() > 200 else dk(C["base"], 0.20)   # white stays white
 
 
 # ---------------------------------------------------------------------------------------------- the head
@@ -397,7 +397,7 @@ def draw_head(p, C, kind, cx, cy, s=1.0, turn=0.0, tilt=0.0, pose=None, outline_
 
 # ---------------------------------------------------------------------------------------------- front: sitting
 FRONT = dict(head=(0.0, -128.0), turn=0.0, tilt=0.0, lean=0.0, breathe=0.0, squash=0.0,
-             paw_l=None, paw_r=None, tail=0.0, tail_up=0.0, eyes=1.0, look=None, ears=0.0, mood="", mouth="")
+             paw_l=None, paw_r=None, tail=0.0, tail_up=0.0, eyes=1.0, look=None, ears=0.0, mood="", mouth="", kb=False)
 
 
 def front_body(dx=0.0):
@@ -461,8 +461,11 @@ def draw_front(p, C, kind, pose=None, layer="all"):
     p.restore()
 
 
-def _near_rest(side, target):
-    """A paw only lifted a little (kneading, a small step) stays a column; only a real reach becomes an arm."""
+def _near_rest(side, target, q=None):
+    """A paw only lifted a little (kneading, a small step) stays a column; only a real reach becomes an arm.
+    At the keyboard (q["kb"]) both front legs are arms in front of it, resting on its top edge."""
+    if q is not None and q.get("kb"):
+        return False
     if target is None:
         return True
     return abs(target[0] - side * 13) < 9 and target[1] > -22
@@ -505,7 +508,7 @@ def _front_back(p, C, kind, q):
 
     hx, hy = q["head"]
     body = front_body(hx + q["lean"] * 0.5)
-    sil = body.united(_head_at(hx + q["lean"] * 0.5, hy))
+    sil = body.united(_head_at(hx + q["lean"] * 0.5, hy, q["turn"], q["tilt"]))
     g = QRadialGradient(-8, -78, 80)
     g.setColorAt(0, lt(base, 0.10))
     g.setColorAt(0.6, QColor(base))
@@ -530,7 +533,7 @@ def _front_back(p, C, kind, q):
     # resting front legs: columns
     rest = {}
     for side, key in ((-1, "paw_l"), (1, "paw_r")):
-        if _near_rest(side, q[key]):
+        if _near_rest(side, q[key], q):
             tx, ty = q[key] if q[key] is not None else (side * 13, -2)
             rest[key] = (tx, ty)
             _leg_column(p, C, kind, tx, -66, ty, 20)
@@ -551,17 +554,21 @@ def _front_back(p, C, kind, q):
                "ears": q["ears"], "mood": q["mood"], "mouth": q["mouth"]}, outline_chin=False)
 
 
-def _head_at(x, y):
-    h = head_shape()
-    h.translate(x, y)
-    return h
+def _head_at(x, y, turn=0.0, tilt=0.0):
+    """The head's outline where draw_head puts it (same turn and tilt), for the one silhouette with the body."""
+    tr = QTransform()
+    tr.translate(x, y)
+    tr.rotate(tilt)
+    return tr.map(head_shape(max(-1.0, min(1.0, turn))))
 
 
 def _front_arms(p, C, kind, q):
     """A raised or reaching front leg: a thick soft tube from the shoulder, darker towards the paw."""
     for side, key in ((-1, "paw_l"), (1, "paw_r")):
         target = q[key]
-        if _near_rest(side, target):
+        if q.get("kb") and target is None:
+            target = (side * 15.0, -17.0)                 # resting on the keyboard's top edge
+        if _near_rest(side, target, q):
             continue
         tx, ty = target
         held = ty < -70                 # a paw held up at the chest / face: the forearm rises from the lower chest
@@ -574,7 +581,8 @@ def _front_arms(p, C, kind, q):
         raised = not held and ty < -36  # swiping / lifted high: the paw turns its pads to you
         bow = side * (2 if held else 9)
         mx, my = (sx + tx) / 2 + bow, (sy + ty) / 2 + (0 if held else 4)
-        path, c = tube([(sx, sy), (mx, my), (tx, ty - (2 if curled else 5))], 11.5 * k, 8.5 * k, round_start=False)
+        w0, w1 = (9.5, 7.5) if held else (11.5, 8.5)
+        path, c = tube([(sx, sy), (mx, my), (tx, ty - (2 if curled else 5))], w0 * k, w1 * k, round_start=False)
         g = QLinearGradient(sx, sy, tx, ty)
         g.setColorAt(0, QColor(C["base"]))
         g.setColorAt(0.75, QColor(C["base"]))
@@ -593,9 +601,10 @@ def _front_arms(p, C, kind, q):
         p.save()
         clip = QPainterPath()
         clip.addRect(QRectF(-300, -300, 600, 600))
-        clip = clip.subtracted(_shoulder_mask(sx, sy))
+        clip = clip.subtracted(_shoulder_mask(sx, sy) if not held else _shoulder_mask(sx, sy - 10))
         p.setClipPath(clip)
-        p.setPen(outline(C))
+        # a forearm held up in front of the chest is the chest's own colour: only a soft edge, no hard line
+        p.setPen(outline(C) if not held else QPen(qc(dk(C["base"], 0.35).name(), 38), 1.0))
         p.setBrush(Qt.NoBrush)
         p.drawPath(path)
         p.restore()
@@ -715,7 +724,8 @@ def side_head(p, C, kind, hx, hy, q, s=1.0):
         p.setClipPath(path)
         p.setPen(Qt.NoPen)
         p.setBrush(QColor("#17110f"))
-        p.drawEllipse(QPointF(lx * 3.0 + 1.5, ly * 2.5), 4.6, 8.2)
+        pk = q.get("pupil", 1.0)                       # < 1: shrunk pupils, a fright
+        p.drawEllipse(QPointF(lx * 3.0 + 1.5, ly * 2.5), 4.6 * pk, 8.2 * pk)
         if near:
             p.setBrush(qc("#ffffff", 240))
             p.drawEllipse(QPointF(lx * 3.0 - 2.4, ly * 2.5 - 4.6), 2.6, 2.6)
@@ -774,6 +784,22 @@ def side_head(p, C, kind, hx, hy, q, s=1.0):
         p.setPen(QPen(qc(C["outline"], 180), 1.0))
         p.setBrush(QColor("#8a3f45"))
         p.drawPath(mo)
+    elif q.get("mouth") == "hiss":                # a wide open hiss with a fang
+        mo = QPainterPath()
+        mo.moveTo(R * 0.98, R * 0.36)
+        mo.quadTo(R * 0.92, R * 0.90, R * 0.46, R * 0.66)
+        mo.quadTo(R * 0.62, R * 0.50, R * 0.98, R * 0.36)
+        p.setPen(QPen(qc(C["outline"], 200), 1.0))
+        p.setBrush(QColor("#7c3640"))
+        p.drawPath(mo)
+        f = QPainterPath()
+        f.moveTo(R * 0.90, R * 0.40)
+        f.lineTo(R * 0.80, R * 0.44)
+        f.lineTo(R * 0.86, R * 0.58)
+        f.closeSubpath()
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor("#fffaf2"))
+        p.drawPath(f)
     # whiskers: back over the cheek
     wcol = "#2c241e"
     p.setBrush(Qt.NoBrush)
@@ -849,7 +875,7 @@ def side_tail(t0, up, sway, curl, puff, arch):
         y += -math.sin(th) * seg
         pts.append((x, y))
         th += b
-    return tube(pts, 6.6 + puff * 0.8, 6.6 + puff * 0.8)
+    return tube(pts, 6.6 + puff * 1.9, 6.6 + puff * 1.9)       # fur up: a bottle-brush tail
 
 
 def draw_side(p, C, kind, pose=None, facing=1):
@@ -877,12 +903,19 @@ def draw_side(p, C, kind, pose=None, facing=1):
             return (joint[0] + v[0], joint[1] + v[1]), max(0.0, -v[1])
         return (joint[0] + v[0], ground + v[1] - 6), max(0.0, -v[1])
 
+    light = QColor(base).lightness() > 200
+
     def leg_fill(joint, ty, near):
-        col = QColor(base) if near else dk(base, 0.16)
+        if light:                      # a white coat: white legs, only a cool shadow on the far ones (no grey socks)
+            col = QColor(base) if near else mix(base, "#b8b6bd", 0.30)
+            end = dk(col.name(), 0.05)
+        else:
+            col = QColor(base) if near else dk(base, 0.16)
+            end = dk(col.name(), 0.26)
         g = QLinearGradient(0, joint[1], 0, ty + 6)
         g.setColorAt(0, col)
         g.setColorAt(0.45, col)
-        g.setColorAt(1, dk(col.name(), 0.26))
+        g.setColorAt(1, end)
         return QBrush(g)
 
     def paw(path_end, near, front):
@@ -1130,9 +1163,9 @@ def draw_belly(p, C, kind, pose=None):
     k1, k2 = kick, -kick
     legs = {
         "hf": ((-36, -44), (-30 + 10 * k2, -80 + 6 * k2), (-48 - 14 * k2, -96 - 6 * k2)),
-        "ff": ((22, -50), (24 - 4 * hug, -88), (38 - 26 * hug, -84 + 6 * hug)),
+        "ff": ((18, -52), (22 - 4 * hug, -90), (32 - 22 * hug, -84 + 6 * hug)),
         "hn": ((-24, -46), (-14 + 10 * k1, -84 + 6 * k1), (-36 - 14 * k1, -104 - 6 * k1)),
-        "fn": ((34, -48), (40 - 6 * hug, -88), (56 - 30 * hug, -80 + 6 * hug)),
+        "fn": ((30, -50), (38 - 6 * hug, -90), (48 - 26 * hug, -80 + 6 * hug)),
     }
     for key, v in paws.items():
         if key in legs:
@@ -1140,22 +1173,24 @@ def draw_belly(p, C, kind, pose=None):
     for key in ("hf", "ff"):
         a, m, b = legs[key]
         _limb(p, C, a, b, 13 if key[0] == "h" else 11.5, 9, 0, far, mid=m)
-    body = QPainterPath()
-    body.moveTo(-64, -22)
-    body.cubicTo(-66, -66, 52, -70, 62, -30)
-    body.cubicTo(66, -6, -60, 4, -64, -22)
-    body.closeSubpath()
-    _bean_body(p, C, kind, body, (-66, -68, 66, 0), belly_up=True)
+    # the near legs too grow from behind the body's upper edge (a clean join, no notch)
     for key in ("hn", "fn"):
         a, m, b = legs[key]
         _limb(p, C, a, b, 13.5 if key[0] == "h" else 12, 9.5, 0, None, mid=m)
+    body = QPainterPath()
+    body.moveTo(-64, -24)
+    body.cubicTo(-68, -64, 50, -72, 62, -32)
+    body.cubicTo(66, -6, -60, 4, -64, -24)
+    body.closeSubpath()
+    _bean_body(p, C, kind, body, (-66, -68, 66, 0), belly_up=True)
     draw_head(p, C, kind, 68, -40, 0.95, 0.15, -34,
               {"eyes": q["eyes"], "look": q["look"] if q["look"] is not None else (0.0, 0.0), "ears": q["ears"],
                "mood": q["mood"], "mouth": q["mouth"]})
     p.restore()
 
 
-HANG = dict(eyes=1.0, look=None, ears=0.3, mood="", mouth="", tilt=0.0, swing=0.0, pedal=0.0, curl=0.0, tail=0.0)
+HANG = dict(eyes=1.0, look=None, ears=0.3, mood="", mouth="", tilt=0.0, swing=0.0, pedal=0.0, curl=0.0, tail=0.0,
+            tuck=False)
 
 
 def _limb(p, C, a, b, w0, w1, bow=0.0, col=None, paw=(17, 10), mid=None):
@@ -1196,10 +1231,13 @@ def draw_hang(p, C, kind, pose=None):
     p.save()
     p.rotate(q["swing"] * 7)
     cu, ped = q["curl"], q["pedal"]
-    bot = 104 - 14 * cu                                   # bottom of the body
+    limp = 1.0 - cu
+    bot = 104 + 12 * limp - 26 * cu                       # bottom of the body: hanging limp it stretches long
     # tail: hangs, or wraps up round the front when curled
     sw = q["tail"]
-    if cu < 0.5:
+    if cu < 0.5 and q["tuck"]:                          # limp: the tail hangs and curls under, between the legs
+        tpts = [(6, bot - 4), (12 + 4 * sw, bot + 20), (6 + 6 * sw, bot + 34), (-8 + 6 * sw, bot + 30)]
+    elif cu < 0.5:
         tpts = [(6, bot - 4), (14 + 6 * sw, bot + 20), (8 + 12 * sw, bot + 42), (-6 + 12 * sw, bot + 48)]
     else:
         tpts = [(14, bot - 8), (34, bot - 10), (36, bot - 36), (22 + 4 * sw, bot - 52)]
@@ -1209,8 +1247,8 @@ def draw_hang(p, C, kind, pose=None):
     for side in (-1, 1):
         kk = ped * math.sin(side * 1.3) * 9
         a = (side * 20, bot - 14)
-        b = (side * (19 + 6 * cu) + kk * 0.3, bot + 22 - 34 * cu + kk)
-        _limb(p, C, a, b, 14.5, 10.5, side * 4)
+        b = (side * (19 + 6 * cu) + kk * 0.3, bot + 22 + 8 * limp - 34 * cu + kk)
+        _limb(p, C, a, b, 14.5, 10.5, side * 4 * (1 - 0.7 * limp))
     body = QPainterPath()
     body.moveTo(-18, 26)
     body.cubicTo(-34, 44, -40, bot - 26, -32, bot - 4)
@@ -1222,8 +1260,17 @@ def draw_hang(p, C, kind, pose=None):
     for side in (-1, 1):
         kk = ped * math.sin(side * 1.3 + 1.7) * 9
         a = (side * 14, 48)
-        b = (side * (11 - 3 * cu) + kk * 0.3, 86 - 28 * cu + kk)
-        _limb(p, C, a, b, 9.5, 7.2, -side * 3)
+        b = (side * (11 - 3 * cu) + kk * 0.3, 86 + 10 * limp - 38 * cu + kk)
+        _limb(p, C, a, b, 9.5, 7.2, -side * 3 * (1 - 0.7 * limp))
+    if cu < 0.5:                                          # the scruff, pinched up by the hand
+        sc = QPainterPath()
+        sc.moveTo(-9, -25)
+        sc.quadTo(-4, -33, 0, -39)
+        sc.quadTo(4, -33, 9, -25)
+        sc.closeSubpath()
+        p.setPen(outline(C))
+        p.setBrush(QColor(C["base"]))
+        p.drawPath(sc)
     draw_head(p, C, kind, 0, 4, 1.0, 0.0, q["tilt"],
               {"eyes": q["eyes"], "look": q["look"] if q["look"] is not None else (0.0, 0.2), "ears": q["ears"],
                "mood": q["mood"], "mouth": q["mouth"]})
