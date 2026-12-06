@@ -2173,7 +2173,7 @@ class Cat(QWidget):
         facing = self.face_draw if self.turn is not None else float(self.vis)
         AR.HEAD_LOG.clear()
         try:
-            RP.render(p, art.NEW_COLORS[self.kind], self.kind, RP.OLD_TO_NEW.get(self.pose_name, "sit"),
+            RP.render(p, art.COLORS[self.kind], self.kind, RP.OLD_TO_NEW.get(self.pose_name, "sit"),
                       self.anim_t, None, self, st=st, facing=facing)
         except Exception as ex:
             print("new model draw error:", repr(ex))

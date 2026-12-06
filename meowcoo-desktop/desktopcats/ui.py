@@ -196,7 +196,7 @@ def cat_preview(app, kind, w=150, h=108):
         k = (h - 12) / 190.0
         p.scale(k, k)
         AR.HEAD_LOG.clear()
-        RP.render(p, art.NEW_COLORS[kind], kind, "sit", 0.5)
+        RP.render(p, art.COLORS[kind], kind, "sit", 0.5)
         if AR.HEAD_LOG and cat.acc_h:
             tr, r = AR.HEAD_LOG[0]
             p.setTransform(tr)

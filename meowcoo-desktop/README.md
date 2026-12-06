@@ -59,9 +59,9 @@ Everything is reachable from **right-click on a cat**, the **tray / menu-bar ico
 | Pomodoro, reminders, calendar | Focus timer with quiet cats; reminders (`15:00 开会`, `+10 喝水`, daily / weekdays); .ics file or subscription link | 专注 / 提醒与日历 |
 | Power modes | 极省电 8 fps … 极致 60 fps, auto power-saving on battery | 性能与功耗 |
 
-### New in 1.2.x
+### 1.2.x
 
-- The classic model recoloured after the real cats (`art.DEFAULT_COLORS`, Maomao's cap / blaze / ringed tail in `art.py`); the new model keeps its own palette (`art.NEW_COLORS`). (1.2.0 also shipped a Blender-rendered third model; 1.2.1 removed it, and a saved `look.model` other than `new` / `classic` falls back to `new`.)
+- 1.2.0 shipped a Blender-rendered third model and recoloured the classic model; 1.2.1 removed the third model and 1.2.2 restored the classic model's original colours, so the app is back to 1.1.2's models. A saved `look.model` other than `new` / `classic` falls back to `new`.
 
 ### New in 1.1.0 (new cat model, keyboard duty)
 
