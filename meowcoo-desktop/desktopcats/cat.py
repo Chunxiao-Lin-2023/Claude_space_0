@@ -171,7 +171,7 @@ class Cat(QWidget):
 
     @property
     def newmodel(self):
-        return self.app.cfg["look"].get("model", "new") == "new"
+        return self.app.cfg["look"].get("model", "new") in ("new", "mix")
 
     def head_widget_pos(self):
         q, sc = self.q, self.sc
@@ -2174,7 +2174,8 @@ class Cat(QWidget):
         AR.HEAD_LOG.clear()
         try:
             RP.render(p, art.COLORS[self.kind], self.kind, RP.OLD_TO_NEW.get(self.pose_name, "sit"),
-                      self.anim_t, None, self, st=st, facing=facing)
+                      self.anim_t, None, self, st=st, facing=facing,
+                      classic=self.app.cfg["look"].get("model") == "mix")
         except Exception as ex:
             print("new model draw error:", repr(ex))
         heads = list(AR.HEAD_LOG)

@@ -59,6 +59,10 @@ Everything is reachable from **right-click on a cat**, the **tray / menu-bar ico
 | Pomodoro, reminders, calendar | Focus timer with quiet cats; reminders (`15:00 开会`, `+10 喝水`, daily / weekdays); .ics file or subscription link | 专注 / 提醒与日历 |
 | Power modes | 极省电 8 fps … 极致 60 fps, auto power-saving on battery | 性能与功耗 |
 
+### New in 1.3.0 (经典脸 + 新身体)
+
+- A third model, `look.model = "mix"`: the new model's machinery and drawing (`real_poses` / `art_real`: body, jointed legs, tail, every action, the keyboard duty) with the classic head (`art.head_content`, placed by `art_real.classic_head`) and the classic bold outline, crisp patches and bold tabby stripes. Switched per draw by `real_poses.render(..., classic=True)` (sets `art_real.STYLE`); the face pose maps to the classic face via `art_real._classic_q`.
+
 ### 1.2.x
 
 - 1.2.0 shipped a Blender-rendered third model and recoloured the classic model; 1.2.1 removed the third model and 1.2.2 restored the classic model's original colours, so the app is back to 1.1.2's models. A saved `look.model` other than `new` / `classic` falls back to `new`.

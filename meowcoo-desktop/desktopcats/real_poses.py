@@ -641,7 +641,18 @@ def blend_steps(a, b, k):
     return [(va, qa), (vb, qb)] + list(b[1:])
 
 
-def render(p, C, kind, name, t, other=None, c=None, st=None, facing=1.0):
+def render(p, C, kind, name, t, other=None, c=None, st=None, facing=1.0, classic=False):
+    """classic=True: the mixed model -- this model's body, legs and poses with the classic outline and head."""
+    old = R.STYLE["classic"]
+    R.STYLE["classic"] = classic
+    R.STYLE["stripe"] = C.get("stripe")
+    try:
+        return _render(p, C, kind, name, t, other, c, st, facing)
+    finally:
+        R.STYLE["classic"] = old
+
+
+def _render(p, C, kind, name, t, other=None, c=None, st=None, facing=1.0):
     """Draw action `name` at time t (seconds), or the given steps st (blended / with live touches). C: this
     cat's colours; other: (C, kind) of the second cat for two-cat actions (the standoff); c: the cat (gait,
     flight, swing, ...) or None for the review sheets. facing: -1 .. 1, the cat's continuous body projection
@@ -661,7 +672,7 @@ def render(p, C, kind, name, t, other=None, c=None, st=None, facing=1.0):
                 pp.scale(sgn * sx, sy)
                 st2 = st if sgn > 0 else [(v, dict(q, flip=True) if v in ("front", "loaf", "sleep") else q)
                                           for v, q in st]
-                render(pp, C, kind, name, t, other, c, st2, 1.0)
+                _render(pp, C, kind, name, t, other, c, st2, 1.0)
                 pp.restore()
             if a >= 0.999:
                 one(p)

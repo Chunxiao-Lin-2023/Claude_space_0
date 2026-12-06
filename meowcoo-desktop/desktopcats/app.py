@@ -2469,7 +2469,8 @@ class App:
         self.set_cfg("desk.on", not self.cfg["desk"].get("on", True))
 
     def set_model(self, model):
-        """猫咪模型: "new" (real_poses / art_real) or "classic" (art.py)."""
+        """猫咪模型: "new" (real_poses / art_real), "mix" (the same with the classic head and outline) or
+        "classic" (art.py)."""
         self.set_cfg("look.model", model)
         for c in self.cats:
             c.cache.clear()
@@ -2625,11 +2626,13 @@ class App:
         m.addMenu(hm)
 
     def model_menu(self, parent):
-        """🐱 猫咪模型 ▸ 新模型 / 经典模型, and with the new model the keyboard duty items."""
+        """🐱 猫咪模型 ▸ 新模型 / 经典脸 + 新身体 / 经典模型, and with the first two the keyboard duty items."""
         m = self.styled_menu("🐱 猫咪模型", parent)
-        new = self.cfg["look"].get("model", "new") == "new"
-        self.add(m, "新模型（卡通）", lambda: self.set_model("new"), new)
-        self.add(m, "经典模型", lambda: self.set_model("classic"), not new)
+        cur = self.cfg["look"].get("model", "new")
+        new = cur in ("new", "mix")
+        self.add(m, "新模型（卡通）", lambda: self.set_model("new"), cur == "new")
+        self.add(m, "经典脸 + 新身体", lambda: self.set_model("mix"), cur == "mix")
+        self.add(m, "经典模型", lambda: self.set_model("classic"), cur == "classic")
         desk = getattr(self, "desk", None)
         if desk is not None and new:
             m.addSeparator()

@@ -190,13 +190,13 @@ def cat_preview(app, kind, w=150, h=108):
     pm.fill(Qt.transparent)
     p = QPainter(pm)
     p.setRenderHint(QPainter.Antialiasing)
-    if app.cfg["look"].get("model", "new") == "new":
+    if app.cfg["look"].get("model", "new") in ("new", "mix"):
         from . import art_real as AR, real_poses as RP
         p.translate(w / 2, h - 6)
         k = (h - 12) / 190.0
         p.scale(k, k)
         AR.HEAD_LOG.clear()
-        RP.render(p, art.COLORS[kind], kind, "sit", 0.5)
+        RP.render(p, art.COLORS[kind], kind, "sit", 0.5, classic=app.cfg["look"].get("model") == "mix")
         if AR.HEAD_LOG and cat.acc_h:
             tr, r = AR.HEAD_LOG[0]
             p.setTransform(tr)
@@ -525,12 +525,14 @@ class SettingsWindow(QWidget):
         app = self.app
         w, lay = self.page("外观", "猫咪模型、毛色、眼睛、体型、装饰和对话气泡。")
         c = self.card(lay, "猫咪模型")
-        self.row(c, "模型", self.combo([("新模型（卡通，带键盘值班）", "new"), ("经典模型", "classic")],
+        self.row(c, "模型", self.combo([("新模型（卡通，带键盘值班）", "new"), ("经典脸 + 新身体（带键盘值班）", "mix"),
+                                      ("经典模型", "classic")],
                                      app.cfg["look"].get("model", "new"),
                                      lambda v: (app.set_model(v), self.rebuild("look"))))
-        c.addWidget(hint("新模型是重新绘制的卡通猫，所有动作都有，还会在键盘前值班；经典模型就是以前的样子。"
-                         "小屋里的猫目前仍是经典模型。身上的装饰暂时只在经典模型上显示，头饰两种都有。"))
-        if app.cfg["look"].get("model", "new") == "new":
+        c.addWidget(hint("新模型是重新绘制的卡通猫，所有动作都有，还会在键盘前值班；经典模型就是以前的样子；"
+                         "“经典脸 + 新身体”是经典模型的脸和粗描边，配上新模型的身体、腿和全部动作（也会值班）。"
+                         "小屋里的猫目前仍是经典模型。身上的装饰暂时只在经典模型上显示，头饰都有。"))
+        if app.cfg["look"].get("model", "new") in ("new", "mix"):
             c = self.card(lay, "键盘值班")
             c.addWidget(self.check("一只在键盘前值班，另一只自由活动", "desk.on"))
             c.addWidget(self.check("跟着我的键盘和鼠标一起动", "desk.sync"))

@@ -6,8 +6,8 @@ import json
 import os
 import sys
 
-VERSION = "1.2.2"
-VERSION_DATE = "2026-12-06 00:45"        # when this version was made (shown at start, in 关于)
+VERSION = "1.3.0"
+VERSION_DATE = "2026-12-06 02:30"        # when this version was made (shown at start, in 关于)
 IS_WIN = sys.platform.startswith("win")
 IS_MAC = sys.platform == "darwin"
 
@@ -203,7 +203,7 @@ def load_cfg():
         cfg["look"]["model"] = "new"
         cfg["desk"]["labels"] = True
         cfg["desk"]["v"] = 2
-    if cfg["look"].get("model") not in ("new", "classic"):  # 1.2.1: the 3D model (1.2.0's "real") is gone
+    if cfg["look"].get("model") not in ("new", "classic", "mix"):  # 1.2.1: the 3D model (1.2.0's "real") is gone
         cfg["look"]["model"] = "new"
     if not isinstance(cfg["size"], (int, float)) and cfg["size"] not in SIZES:
         cfg["size"] = "中"

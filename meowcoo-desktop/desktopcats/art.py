@@ -991,7 +991,7 @@ def head_content(p, q, C, kind):
         brush = QBrush(g)
     else:
         brush = QBrush(QColor(C["base"]))
-    fx = 2.0
+    fx = q.get("fx", 2.0)                 # where the face looks: 0 straight ahead, + to the right
     fill_with_outline(p, parts, brush, C)
     p.save()
     p.setClipPath(shape, Qt.IntersectClip)

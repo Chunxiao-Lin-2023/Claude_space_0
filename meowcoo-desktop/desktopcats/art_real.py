@@ -46,7 +46,16 @@ def ease(x):
     return 0.5 - 0.5 * math.cos(PI * max(0.0, min(1.0, x)))
 
 
+# The mixed model (经典头 + 新身体): the new model's body, legs, tail and poses, drawn with the classic model's
+# bold outline and the classic head. Set by the caller around a draw (cat.draw_new / real_poses.render).
+STYLE = {"classic": False}
+CLASSIC_LINE, CLASSIC_A = 3.6, 255
+CLASSIC_HEAD = 2.25               # classic head units -> new model units
+
+
 def outline(C, w=LINE, a=LINE_A):
+    if STYLE["classic"]:
+        w, a = w * CLASSIC_LINE / LINE, max(a, CLASSIC_A)
     pen = QPen(qc(C["outline"], a), w)
     pen.setJoinStyle(Qt.RoundJoin)
     pen.setCapStyle(Qt.RoundCap)
@@ -121,6 +130,8 @@ def tube(points, w0, w1, round_start=True):
 
 def soft_spot(p, x, y, rx, ry, col, a=255, hard=0.55, rot=0.0):
     """A coat marking with a soft (airbrushed) edge."""
+    if STYLE["classic"]:
+        hard = max(hard, 0.9)                     # the classic model's patches have crisp edges
     p.save()
     p.translate(x, y)
     p.rotate(rot)
@@ -137,6 +148,8 @@ def soft_spot(p, x, y, rx, ry, col, a=255, hard=0.55, rot=0.0):
 
 def soft_stroke(p, pts, w, col, a=170):
     """A soft stripe: a few strokes of falling alpha on top of each other."""
+    if STYLE["classic"] and STYLE.get("stripe") and QColor(col).name() == QColor(STYLE["stripe"]).name():
+        w, a = w * 1.7, min(235, int(a * 2.1))   # the classic model's bold, dark tabby stripes
     path = QPainterPath()
     path.moveTo(*pts[0])
     if len(pts) == 3:
@@ -196,9 +209,48 @@ def ear_shapes(turn=0.0, flat=0.0):
     return out
 
 
+def _classic_q(pose):
+    """The new model's face pose -> the classic head's (art.head_content) face parameters."""
+    eyes = pose.get("eyes", 1.0)
+    mood = pose.get("mood", "")
+    if eyes < 0.4:
+        st = "happy" if mood == "happy" else ("sleep" if pose.get("asleep") else "closed")
+    elif mood == "happy":
+        st = "happy"
+    elif mood in ("angry", "grumpy") or eyes < 0.75:
+        st = "half"
+    elif pose.get("mouth") == "hiss" or eyes > 1.05:
+        st = "wide"
+    else:
+        st = "open"
+    mouth = {"open": "open", "hiss": "open", "yawn": "yawn", "tongue": "tongue", "pant": "tongue"}.get(
+        pose.get("mouth", ""), "w")
+    lx, ly = pose.get("look") or (0.6, 0.0)
+    return dict(ear=max(0.0, min(1.0, pose.get("ears", 0.0))), eyes=st, mouth=mouth,
+                blush=1.0 if mood == "happy" else 0.0, lookx=lx, looky=ly, acc_h=None)
+
+
+def classic_head(p, C, kind, cx, cy, s=1.0, tilt=0.0, pose=None, fx=2.0):
+    """The classic model's head (art.head_content) at the new model's head position and size."""
+    from . import art
+    p.save()
+    p.translate(cx, cy)
+    p.rotate(tilt)
+    k = s * CLASSIC_HEAD
+    p.scale(k, k)
+    p.translate(0, 3.0)
+    HEAD_LOG.append((p.transform(), 17.0))          # (already in classic head units: hats at scale 1)
+    q = _classic_q(pose or {})
+    q["fx"] = fx
+    art.head_content(p, q, C, kind)
+    p.restore()
+
+
 def draw_head(p, C, kind, cx, cy, s=1.0, turn=0.0, tilt=0.0, pose=None, outline_chin=True):
     """Head centred at (cx, cy). turn -1..1 (towards the screen's left / right), pose: eyes (open 0..1),
     look (dx, dy) -1..1, ears (0 up .. 1 flat back), mood ('', 'angry', 'happy'), mouth ('' / 'open')."""
+    if STYLE["classic"]:
+        return classic_head(p, C, kind, cx, cy, s, tilt, pose, max(-3.0, min(3.0, 0.6 + 4.0 * turn)))
     pose = pose or {}
     t = max(-1.0, min(1.0, turn))
     fxm = -1 if pose.get("flip") else 1            # drawn mirrored (turned the other way): keep the patches put
@@ -429,6 +481,20 @@ def _leg_column(p, C, kind, x, top, bottom, w, lifted=False):
     # the leg's edges: soft shading down both sides, so the column reads against the chest (as the reference)
     edge = dk(C["base"], 0.30).name()
     for sx in (-1, 1):
+        if STYLE["classic"]:                      # one clean ink line, fading in from the chest
+            g2 = QLinearGradient(0, top + 14, 0, bottom)
+            g2.setColorAt(0.0, qc(C["outline"], 0))
+            g2.setColorAt(0.4, qc(C["outline"], 150))
+            g2.setColorAt(1.0, qc(C["outline"], 200))
+            pen = QPen(QBrush(g2), 2.0)
+            pen.setCapStyle(Qt.RoundCap)
+            p.setPen(pen)
+            p.setBrush(Qt.NoBrush)
+            path = QPainterPath()
+            path.moveTo(x + sx * (w / 2 - 0.8), top + 14)
+            path.quadTo(pt(x + sx * (w / 2 - 0.2), (top + bottom) / 2), pt(x + sx * (w / 2 - 0.6), bottom - 4))
+            p.drawPath(path)
+            continue
         soft_stroke(p, [(x + sx * (w / 2 - 1.2), top + 18), (x + sx * (w / 2 - 0.8), (top + bottom) / 2),
                         (x + sx * (w / 2 - 1.0), bottom - 4)], 1.5, edge, 75)
     if kind == "tabby":
@@ -444,7 +510,7 @@ def draw_paw(p, C, x, y, w=21, h=11, col=None):
     c = col or points_col(C)
     g.setColorAt(0, lt(c.name(), 0.06))
     g.setColorAt(1, dk(c.name(), 0.14))
-    p.setPen(QPen(qc(C["outline"], 95), 1.0))       # a light edge only: the paw is part of the leg
+    p.setPen(outline(C, 0.8) if STYLE["classic"] else QPen(qc(C["outline"], 95), 1.0))   # (new: a light edge)
     p.setBrush(QBrush(g))
     p.drawPath(paw)
 
@@ -568,6 +634,11 @@ def _head_at(x, y, turn=0.0, tilt=0.0):
     tr = QTransform()
     tr.translate(x, y)
     tr.rotate(tilt)
+    if STYLE["classic"]:                          # the classic head's outline (as classic_head places it)
+        from . import art
+        tr.scale(CLASSIC_HEAD, CLASSIC_HEAD)
+        tr.translate(0, 3.0)
+        return tr.map(art.head_parts(0.0)[1])
     return tr.map(head_shape(max(-1.0, min(1.0, turn))))
 
 
@@ -613,7 +684,12 @@ def _front_arms(p, C, kind, q):
         clip = clip.subtracted(_shoulder_mask(sx, sy) if not held else _shoulder_mask(sx, sy - 10))
         p.setClipPath(clip)
         # a forearm held up in front of the chest is the chest's own colour: only a soft edge, no hard line
-        p.setPen(outline(C) if not held else Qt.NoPen)
+        if STYLE["classic"]:
+            # bold for an arm out in the air; a curled paw tucked to the chest only a fine line
+            tucked = curled or L < 40                # a short forearm in front of the chest
+            p.setPen(QPen(qc(C["outline"], 110), 1.4) if tucked else outline(C, 1.0 if not held else 0.6))
+        else:
+            p.setPen(outline(C) if not held else Qt.NoPen)
         p.setBrush(Qt.NoBrush)
         p.drawPath(path)
         p.restore()
@@ -671,6 +747,8 @@ def walk_legs(ph, stride=30.0, lift=12.0):
 def side_head(p, C, kind, hx, hy, q, s=1.0):
     """The head in profile, facing +x: round, a small muzzle bump, the near eye big at the front, the far eye
     peeking out past the face, both ears up on top."""
+    if STYLE["classic"]:
+        return classic_head(p, C, kind, hx + 4, hy, s * 0.95, q.get("tilt", 0.0), q, 3.0)
     base = C["base"]
     mood = q.get("mood", "")
     flat = q.get("ears", 0.0)
