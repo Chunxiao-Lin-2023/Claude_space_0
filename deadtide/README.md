@@ -1467,3 +1467,31 @@ Measured first (`test/ttk63.js`). It prints a time-to-kill matrix: every gun, gu
 - The swamp (腐沼 and 尸潭) is a painted sludge decal now (`stgSwampMake` / `stgSwampDraw`: ragged edge, scum, ripples, bubbles, popping bubbles and a little vapour), not a flat blue disc with a rim; squads come up with dirt only (no big rings).
 - The computer king casts its form's squad at night (24 cells, when it sees or recently saw the survivor) instead of the old right-button skills, pounces as the wolf.
 - Tests: `test/round88.js`; look: `test/look88.js` (`s88_night.png`).
+
+## Round 89 — 尸王夜袭 debugged by computer-vs-computer runs; every other mode improved in five rounds (257 points)
+
+### 尸王夜袭 (debug + balance; old → new)
+Computer-vs-computer runs on normal lost the survivor in night 1 within 30–60 s every time. Causes and fixes:
+- Night summons landed 0.5–3 cells from the survivor: now pushed ≥ `VS.zk.sumMinD` 8 cells away and they rise for `sumRise` 0.6 s (`zkAway`).
+- At dusk the king surfaced on top of the survivor with its day minions: it now surfaces ≥ `duskD` 24 cells away and day minions within 24 of a survivor crumble (`zkDuskAway`, `zkDisperse`).
+- Night minions stayed at dawn (57 in one run): all of the king's minions crumble at dawn (`MODES.zk.dawn`).
+- A knocked-down survivor came back at the camp into the horde: back away from the king (`zkBackSpot`, 35–60 cells), 6 s invulnerable (`backInv`), minions within 18 crumble on a knock-down.
+- Numbers: `nightSpd` 1.3 → 1.2, `chase.recover` 1.6 → 2, `guard.shareN` 0.45 → 0.35, `minDmgN` 1.3 → 1.15 (+ `minDmgD` 0.8 by day), cap 45+5n → 38+4n, night wave 10+3n → 9+2n; the AI survivor takes ×0.7 / 0.45 / 0.4 (easy / normal / hard) at night (`svTN`), rides the motorbike, runs from pending day waves.
+- After: 8 runs → 1 ends night 1, 4 day 2, 3 night 2.
+- UI found from screenshots: trap count NaN, survivor banners on the king's screen (`mbanner` `all`), top bar said 失守 on a win, banner left over the result, dead text, the night HUD text, 再来一局 against the computer, the survivor's touch guide on the king's iPad, the squad key clipped on touch.
+
+### Other modes, five rounds (details in the knowledge docs)
+- **Round 1 (clarity, 55)**: distances and directions everywhere (`distMe`, `dirTxt`), exact part spots within 16 cells, engine slows with nobody at the truck and needs someone there to drive off, countdowns, tower ring leave / landing messages, airdrop skip / landing messages, the boss hunt tracks every boss on the field (`O.bs`; a boss that lived through its night used to drop out of the count and the hunt could never be won) and one that got away returns from night 6, 经典守夜 gets an objective panel, end screen shows mode / time / objective / fastest win (`bestT_<mode>`), tap the objective panel for the big map, iPad shows its second line.
+- **Round 2 (pacing, 50)**: parts spread and guarded; last 40 s of the engine harder; nests regrow 0.4 %/s after 25 s alone, mother 4200 → 3600 + a brute every 25 s, night bonus 8 % → 5 % per nest, far nests cap 5 at night; towers 60/70/80/90 s (`TOWER_T0`, `TOWER_TS`), +25 % per extra player, slip back only after 8 s and never below the last quarter, helicopter 150 → 120 s; drops every 80–120 s (was 95–140), the evac count slips back at half speed when the ring is empty; bosses come 20 s into the night (`BOSS_LATE`), rewards 15/20/25/30, venom pools 12 → 10/s; mode spawns follow the difficulty (`dN`) and pause past 1.2× the zombie cap (`modeRoom`); AI `aiHold`.
+- **Round 3 (mechanics, 50)**: engine stalls (restart at the truck), runner packs, truck first-aid; nest kinds (`NEST_K` / `NEST_N`), nest pulse, military crate left behind, mother shield while its brutes live (`nestShield`); a 能力者 at half calibration, an MG turret by each calibrated tower (`towerGun`), +30 % at night; golden drops (2 beacons, gun, brute); boss openings after leap / burst / summon (`zExpose`), berserk at half health, bullets +1 level per kill, escort for the last; 经典 mornings (`MODES.classic.morning`: crate, blood-moon bonus); 尸城 尸王楼 (sleeping `boss`, two blueprints) and a daily bounty (`O.bty`); duel 复仇; modeKind adds spitters / bloaters.
+- **Round 4 (feel, 52)**: `bannerSplit` (title + line, `.long` titles shrink), red objective panel when something needs you (`h.warn`), progress pulse + click, per-mode win / lose titles, night stats only where nights matter, endless only in 经典 / 尸城, sounds and effects for every objective event; edge arrows keep clear of the top-right buttons.
+- **Round 5 (robustness, 50)**: `modeSafe` (a throwing mode hook is logged once, the game goes on), `modeGuard` (lost truck / parts / towers / drops come back); fixed the engine stall never firing (checked before the count moved) and the boss berserk flag clashing with the screamer's `rage` (now `brg`).
+
+Tests: `test/modes89.js` (27 checks), `test/modes.js` updated; probes `test/_modeflow.js`, `_modehold.js`, `_modesoak.js`, `_modelook.js`, `_bosscarry.js`, `_morning.js`, `_zk*.js`. Known old failures unrelated to this round: `siege.js` (blueprint lock text, riding fire cooldown), `round24.js`, `round35.js`, `coop.js` (old lobby buttons).
+
+## Round 90 — the 尸王's chase in two tiers
+- Tier 1: at night, while one of the king's night-squad zombies is still alive, the gap-closers reach farther: 跃斩 15 → 18, 恶狼扑咬 8 → 10, 窜咬 11 → 13, 俯冲 10 → 12; the tongue snaps from 0.8 rad (was 0.45).
+- Tier 2 (猎印, a squad zombie bit / grabbed the survivor): 3 → 4 s; reach 22/12/15/14 → 24/14/17/16 and onto them; the king runs ×1.25. Only one attack: the first gap-closer / tongue / claw at a marked survivor uses every mark up, and once that attack is over the king rests 0.6 s.
+- `zkReach(f, O, s)` gives the reach for the move, the AI and the landing ring; `W.obj.sqU` / `W.obj.mkT` carry the tiers to the king's own client (speed) and the HUD.
+- Computer-vs-computer, night 1, 150 s × 4: before, 61 squad hits but only 3 pounces during a mark, 1 knock-down; after, 21 marks used, 3 knock-downs. Test: `test/round90.js`.
+

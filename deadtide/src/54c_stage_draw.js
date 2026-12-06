@@ -219,8 +219,8 @@ function stgFx(e) {
       if (me && W.p[ME]) { W.p[ME]._twT = W.t + e.t; shake(e.x, e.y, 0.25); if (thr('trapwTip', 90)) uiMsg('尸王的陷阱：裂开的一圈和中间会伸出手抓人，没裂开的缺口能跑出去；刚钻出来的丧尸 0.6 秒不能咬、挨打更疼', '#ff8a5a'); }
       for (let k = 0; k < 14; k++) addP({ x: e.x + frnd(-0.5, 0.5), y: e.y + frnd(-0.5, 0.5), z: e.z + 0.05, vx: frnd(-1.5, 1.5), vy: frnd(-1.5, 1.5), vz: frnd(0.6, 2), col: '#6a5236', s: 0.08, life: 0.6, floor: e.z }); break; }
     case 'kmark': { const q = W.p[e.p]; if (q) q._kMkV = W.t + e.t; /* (round 88) 猎印 */
-      if (e.p === ME && thr('kmarkTip', 120)) uiMsg('被尸王的小队咬中，身上冒紫烟：3 秒内尸王能从更远扑到你身上——赶紧拉开距离', '#c87aff');
-      else if (typeof zkMe === 'function' && zkMe() && thr('kmarkTipK', 120)) uiMsg('小队咬中了幸存者（猎印 3 秒）：瞄着他，跃斩 / 扑咬 / 窜咬 / 俯冲够得更远、直接扑到他身上，毒舌自动勾他', '#c87aff'); break; }
+      if (!(e.t > 0)) break; /* (round 90) used up */ if (e.p === ME && thr('kmarkTip', 120)) uiMsg('被尸王的小队咬中，身上冒紫烟：' + e.t + ' 秒内尸王跑得更快、能从更远扑到你身上（只扑一次）——赶紧拉开距离', '#c87aff');
+      else if (typeof zkMe === 'function' && zkMe() && thr('kmarkTipK', 120)) uiMsg('小队咬中了幸存者（猎印 ' + e.t + ' 秒）：你移速 ×' + VS.zk.mark.spd + '，瞄着他，跃斩 / 扑咬 / 窜咬 / 俯冲够得最远、直接扑到他身上，毒舌自动勾他——只有一次出手，之后停顿 ' + VS.zk.mark.rest + ' 秒', '#c87aff'); break; }
     case 'trape': { const set = new Set(e.ids || []); for (const z of W.zs) if (set.has(z.id)) z.riseT = W.t + e.t; for (const q of RND.trw || []) if (Math.hypot(q.x - e.x, q.y - e.y) < 0.5 && q.burst == null) q.burst = W.t; /* (round 86b) the cracks flare and cool; hands clutch */
       shake(e.x, e.y, 0.35); for (let k = 0; k < 24; k++) { const a = Math.random() * 6.283, r = 3 * Math.sqrt(Math.random()); addP({ x: e.x + Math.cos(a) * r, y: e.y + Math.sin(a) * r, z: e.z + 0.05, vx: Math.cos(a) * 1.5, vy: Math.sin(a) * 1.5, vz: frnd(1.5, 3.5), col: '#5a4430', s: 0.1, life: 0.7, floor: e.z }); } break; }
     case 'lsteal': if (me) RND.floats.push({ x: e.x + frnd(-0.3, 0.3), y: e.y, z: e.z + 1.6, text: '+' + e.d, col: '#6aff8a', t: 0 }); break;

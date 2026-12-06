@@ -8,9 +8,9 @@
    - 尸王夜袭, computer king: walks the zombies' flow field to the survivor, smashes walls in the way, claws + 尸气刃, and casts its 8 skills.
    Difficulty (the game's 简单 / 普通 / 困难) sets aim error, reaction, burst length, skill use. */
 const AIK = {
-  easy: { err: 0.16, react: 0.8, burst: 0.7, rest: 0.7, think: 0.7, nade: 0.12, sk: 0.45, vis: 26, hear: 32, svT: 0.7 },
-  normal: { err: 0.085, react: 0.45, burst: 1.2, rest: 0.45, think: 0.45, nade: 0.3, sk: 0.75, vis: 32, hear: 42, svT: 0.5 },
-  hard: { err: 0.045, react: 0.25, burst: 2, rest: 0.25, think: 0.3, nade: 0.5, sk: 1, vis: 38, hear: 55, svT: 0.35 },
+  easy: { err: 0.16, react: 0.8, burst: 0.7, rest: 0.7, think: 0.7, nade: 0.12, sk: 0.45, vis: 26, hear: 32, svT: 0.7, svTN: 0.7 },
+  normal: { err: 0.085, react: 0.45, burst: 1.2, rest: 0.45, think: 0.45, nade: 0.3, sk: 0.75, vis: 32, hear: 42, svT: 0.5, svTN: 0.45 },
+  hard: { err: 0.045, react: 0.25, burst: 2, rest: 0.25, think: 0.3, nade: 0.5, sk: 1, vis: 38, hear: 55, svT: 0.35, svTN: 0.4 },
   /* svT: the computer survivor can't build a base, so it takes less damage (harder = tougher) */
 };
 const aiK = () => AIK[W.diff] || AIK.normal;
@@ -227,9 +227,11 @@ function aiFighter(p, A, dt) {
     const th = A.th, swarm = th.n >= 4 || (th.n >= 2 && (th.nd < 2.2 || p.hp < p.maxHp * 0.45));
     const night = W.phase === 'night', dE = A.esc ? Math.hypot(A.esc.x - p.x, A.esc.y - p.y) : 0;
     if (A.esc && night && dE < 8 && th.n12 >= 2) A.esc = null; /* at night it keeps moving: a new way out before the old one is reached */
+    { const pw = !night && (O.pend || []).find(w => Math.hypot(w.x - p.x, w.y - p.y) < 13); if (pw && !(A.esc && A.esc.w === pw.t)) { const e = aiEscPt(p, { cx: pw.x, cy: pw.y, n: 6, nd: 3, n12: 4 }); A.esc = { x: e.x, y: e.y, t: W.t + 6, id: (A.escN = (A.escN || 0) + 1), w: pw.t }; A.spot = null; I.use = 0; } } /* (round 89) a purple ring on the ground near it (a wave about to climb out): it leaves before they're up */
     if (swarm && !(A.esc && W.t < A.esc.t)) { const e = aiEscPt(p, th); A.esc = { x: e.x, y: e.y, t: W.t + (night ? 4 : 8), id: (A.escN = (A.escN || 0) + 1) }; }
     if (A.esc && (W.t >= A.esc.t || (dE < 5 && th.n < 2))) A.esc = null;
-    if (!goal && A.esc) goal = { x: A.esc.x, y: A.esc.y, k: 'esc' + A.esc.id, near: 4, far: true, pref: night && ownsVeh(p, 4) ? 4 : 2 }; /* the armoured car by night (takes less, rams), the motorbike by day */
+    if (A.esc && p.aiHold && p.hp > p.maxHp * 0.5) A.esc = null; /* (round 89) holding a spot: it stands its ground while it can */
+    if (!goal && A.esc) goal = { x: A.esc.x, y: A.esc.y, k: 'esc' + A.esc.id, near: 4, far: true, pref: 2 }; /* (round 89) the motorbike day and night: in the armoured car the night squads caught and ate it (dogs grab a vehicle) */
     if (!goal && !night && W.clock < 50 && Math.hypot(W.radio.x + 0.5 - p.x, W.radio.y + 0.5 - p.y) > 6) goal = { x: W.radio.x + 0.5, y: W.radio.y + 0.5, k: 'dusk', near: 5, far: true, pref: ownsVeh(p, 4) ? 4 : 2 }; /* dusk: back to the camp to restock and set turrets before dark */
     if (!goal && !night && W.clock < 50) { aiFortify(p, A); }
   }
@@ -251,6 +253,7 @@ function aiFighter(p, A, dt) {
     if (dr) goal = { x: dr.q.x + 0.5, y: dr.q.y + 0.5, L: dr.q.L, k: 'drop' + dr.q.ci, near: 1.05, use: dr.q.ci };
     else if (A.mem && W.t - A.mem.t < (hunt ? 32 : 15) && (p.hp > p.maxHp * 0.5 || !p.meds)) { const ns = A.mem.hunch && Math.hypot(A.mem.x - p.x, A.mem.y - p.y) < 14 ? aiSpot(p, A, 8) : null; if (ns) A.spot = ns; else goal = { x: A.mem.x, y: A.mem.y, L: A.mem.L, k: 'hunt' + Math.round(A.mem.t), near: 2 }; }
   }
+  if (!goal && !duel && p.aiHold) { const H = p.aiHold, d = Math.hypot(H.x - p.x, H.y - p.y); if (d > H.r) goal = { x: H.x, y: H.y, L: H.L, k: 'hold', near: H.r * 0.5 }; else { I.mx = I.my = 0; I.use = 0; return; } } /* (round 89) hold an objective (the mode tests; an AI teammate later) */
   if (!goal && !duel && W.phase === 'night') { const d = Math.hypot(W.radio.x + 0.5 - p.x, W.radio.y + 0.5 - p.y); if (d > 7) goal = { x: W.radio.x + 0.5, y: W.radio.y + 0.5, k: 'camp', near: 4 }; else { I.mx = I.my = 0; I.use = 0; aiFortify(p, A); return; } }
   if (!goal) { // search
     if (!A.spot || W.t > (A.spT || 0)) { A.spT = W.t + 8; const ns = duel ? aiSpot(p, A, hunt ? 10 : 26) || (hunt ? null : aiSpot(p, A, 48)) : aiSpot(p, A, 26, W.radio.x, W.radio.y, 75) || aiSpot(p, A, 50, W.radio.x, W.radio.y, 75); if (ns && (!A.spot || ns.i !== A.spot.i)) { A.spot = ns; A.useT = 0; } }
@@ -319,8 +322,8 @@ function aiKing(p, A, dt) {
   if (p.kChg) return; /* no steering: the charge homes on its own */
   aiKingForm(p, A, s, d, sees, night); const f = O.kf | 0;
   if (sees && A.seen > K.react) { /* (round 72) this form's attack: claws (+ 尸气刃) / bites / fangs up close, the tongue at range, the dive from the air */
-    const a = Math.atan2(s.y - z.y, s.x - z.x) + (AIR() - 0.5) * K.err, rng = f === 0 ? Math.max((night ? VS.zk.blade.RN : VS.zk.blade.R) - 0.5, W.t >= (O.lsC || 0) ? VS.zk.leap.R : 0) : f === 1 ? (night && W.t >= (O.lsC || 0) ? VS.zk.pounce.R : VS.zk.bite.reach + 0.6) /* (round 88) 扑咬 */ : f === 2 ? (W.t >= (O.lsC || 0) ? VS.zk.fang.R : VS.zk.fang.reach + 0.4) /* (round 75) 跃斩 12 / 窜咬 6 */ : f === 3 ? VS.zk.sk[2].R - 2 : VS.zk.dive.R + 1;
-    if (d < rng && !(f === 3 && !night && s.hp > s.maxHp * 0.5)) { const lead = f === 0 ? VS.zk.leap.crouch + VS.zk.leap.T : f === 1 ? VS.zk.pounce.crouch + VS.zk.pounce.T : f === 2 ? VS.zk.fang.crouch + VS.zk.fang.T : f === 4 ? VS.zk.dive.fall : 0, sk = 0.5 + AIR() * 0.6; /* (round 76) the pounces and the dive land where it aimed: aim where you'll be (not perfectly) */ p.aim = a; p.aimPt = { x: s.x + (s.vx || 0) * lead * sk, y: s.y + (s.vy || 0) * lead * sk, z: aiZ(s) }; I.fire = f !== 0 || d < VS.zk.claw.reach + 0.8 || W.t >= (O.bc || 0) || (d < VS.zk.leap.R && W.t >= (O.lsC || 0)) ? 1 : 0; /* (round 74) 跃斩 */ } } /* by day it doesn't reel you in with the tongue until you're hurt */
+    const a = Math.atan2(s.y - z.y, s.x - z.x) + (AIR() - 0.5) * K.err, rng = f === 0 ? Math.max((night ? VS.zk.blade.RN : VS.zk.blade.R) - 0.5, W.t >= (O.lsC || 0) ? zkReach(0, O, s) : 0) : f === 1 ? (night && W.t >= (O.lsC || 0) ? zkReach(1, O, s) : VS.zk.bite.reach + 0.6) /* (round 88) 扑咬 */ : f === 2 ? (W.t >= (O.lsC || 0) ? zkReach(2, O, s) : VS.zk.fang.reach + 0.4) /* (round 75) 跃斩 12 / 窜咬 6 */ : f === 3 ? VS.zk.sk[2].R - 2 : zkReach(4, O, s) + 1; /* (round 90) the chase tiers */
+    if (d < rng && !(f === 3 && !night && s.hp > s.maxHp * 0.5)) { const lead = f === 0 ? VS.zk.leap.crouch + VS.zk.leap.T : f === 1 ? VS.zk.pounce.crouch + VS.zk.pounce.T : f === 2 ? VS.zk.fang.crouch + VS.zk.fang.T : f === 4 ? VS.zk.dive.fall : 0, sk = 0.5 + AIR() * 0.6; /* (round 76) the pounces and the dive land where it aimed: aim where you'll be (not perfectly) */ p.aim = a; p.aimPt = { x: s.x + (s.vx || 0) * lead * sk, y: s.y + (s.vy || 0) * lead * sk, z: aiZ(s) }; I.fire = f !== 0 || d < VS.zk.claw.reach + 0.8 || W.t >= (O.bc || 0) || (d < zkReach(0, O, s) && W.t >= (O.lsC || 0)) ? 1 : 0; /* (round 74) 跃斩 */ } } /* by day it doesn't reel you in with the tongue until you're hurt */
   if (A.flee > W.t && !s.dead) { const ax = z.x - s.x, ay = z.y - s.y, dd = Math.hypot(ax, ay) || 1; aiStep(p, ax / dd, ay / dd); if (!I.fire) p.aim = Math.atan2(p.inp.my, p.inp.mx); return; }
   if (sees && d < 1.6) { if (!I.fire) p.aim = Math.atan2(s.y - z.y, s.x - z.x); return; }
   if (!night && sees && s.hp > s.maxHp * 0.5 && d < 9) { const ax = z.x - s.x, ay = z.y - s.y, dd = Math.hypot(ax, ay) || 1; aiStep(p, ax / dd, ay / dd); return; } /* by day: harass from blade range, close in once it's hurt */

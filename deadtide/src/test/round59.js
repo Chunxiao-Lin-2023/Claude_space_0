@@ -45,7 +45,7 @@ const { chromium } = require('playwright'); const OUT = process.env.OUT || '/tmp
   const h3 = await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1), s = W.p[0]; return { d: +Math.hypot(s.x - z.x, s.y - z.y).toFixed(1), hp: s.hp }; });
   check('3 尸链: the survivor 12 away is dragged to the king and hurt', h3.d < 3.5 && h3.hp < 100, JSON.stringify(h3));
   // claw: the survivor stands in front of the king; the king aims at it and claws
-  await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1), s = W.p[0]; for (const o of W.zs) if (o.kmin) o.hp = 0; s.x = z.x + 1.1; s.y = z.y; s.L = z.L; s.z = surfZ(s.x, s.y, s.L); s.invT = 0; s.hp = 100; });
+  await H.evaluate(() => { const z = W.zs.find(z => z.ctl === 1), s = W.p[0]; for (const o of W.zs) if (o.kmin) o.hp = 0; s.x = z.x + 1.1; s.y = z.y; s.L = z.L; s.z = surfZ(s.x, s.y, s.L); s.invT = 0; s.hp = 100; W.obj.kr = 0; /* (round 89) the 尸链's recovery (2 s) is over */ });
   await G.evaluate(() => { W.obj.kfT = 0; zkSetForm(0); }); await simWait(H, 0.3); /* (round 72) the claw is the 尸王 form's */
   await G.evaluate(() => { window.__dbg.aimAt = () => { const s = W.p[0]; return { x: s.x, y: s.y, z: s.z + 1 }; }; INP.mL = true; }); await simWait(H, 1.2); await G.evaluate(() => { INP.mL = false; });
   const c1 = await H.evaluate(() => ({ hp: W.p[0].hp, q: W.obj.zq }));
