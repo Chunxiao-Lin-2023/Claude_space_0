@@ -2624,6 +2624,22 @@ class App:
         self.add(hm, "全部设置…", lambda: self.open_settings())
         m.addMenu(hm)
 
+    def model_menu(self, parent):
+        """🐱 猫咪模型 ▸ 新模型 / 经典模型, and with the new model the keyboard duty items."""
+        m = self.styled_menu("🐱 猫咪模型", parent)
+        new = self.cfg["look"].get("model", "new") == "new"
+        self.add(m, "新模型（卡通）", lambda: self.set_model("new"), new)
+        self.add(m, "经典模型", lambda: self.set_model("classic"), not new)
+        desk = getattr(self, "desk", None)
+        if desk is not None and new:
+            m.addSeparator()
+            self.add(m, "⌨️ 键盘值班", self.toggle_desk, self.cfg["desk"].get("on"))
+            self.add(m, "飘起按键名", lambda: self.set_cfg("desk.labels", not self.cfg["desk"].get("labels", True)),
+                     self.cfg["desk"].get("labels", True))
+            if desk.active():
+                self.add(m, "换另一只来值班", desk.swap_now)
+        parent.addMenu(m)
+
     def places_menu(self, parent):
         """(v27) 去哪儿 ▸: the house, 远程串门, hiding."""
         m = self.styled_menu("去哪儿", parent)
@@ -2672,11 +2688,7 @@ class App:
         m.addSeparator()
         self.add(m, "都过来！", self.call_here)
         self.add(m, "💼 工作模式", self.toggle_work, self.cfg["work"].get("on"))
-        desk = getattr(self, "desk", None)
-        if desk is not None and self.cfg["look"].get("model", "new") == "new":
-            self.add(m, "⌨️ 键盘值班", self.toggle_desk, self.cfg["desk"].get("on"))
-            if desk.active():
-                self.add(m, "换另一只来值班", desk.swap_now)
+        self.model_menu(m)
         m.addSeparator()
         self.todo_menu(m)
         self.focus_menu(m)
@@ -2722,11 +2734,7 @@ class App:
         self.play_menu(m)
         self.add(m, "都过来！", self.call_here)
         self.add(m, "💼 工作模式", self.toggle_work, self.cfg["work"].get("on"))
-        desk = getattr(self, "desk", None)
-        if desk is not None and self.cfg["look"].get("model", "new") == "new":
-            self.add(m, "⌨️ 键盘值班", self.toggle_desk, self.cfg["desk"].get("on"))
-            if desk.active():
-                self.add(m, "换另一只来值班", desk.swap_now)
+        self.model_menu(m)
         m.addSeparator()
         self.todo_menu(m)
         self.focus_menu(m)

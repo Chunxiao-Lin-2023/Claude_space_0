@@ -6,8 +6,8 @@ import json
 import os
 import sys
 
-VERSION = "1.1.0"
-VERSION_DATE = "2026-12-05 18:30"        # when this version was made (shown at start, in 关于)
+VERSION = "1.1.1"
+VERSION_DATE = "2026-12-05 19:45"        # when this version was made (shown at start, in 关于)
 IS_WIN = sys.platform.startswith("win")
 IS_MAC = sys.platform == "darwin"
 
@@ -151,8 +151,8 @@ DEFAULT_CFG = dict(
     acc=dict(on=True, every=5, slot="any", all=True, off=[], pin={}, weather=True, festival=False),
     colors=dict(calico={}, tabby={}),
     look=dict(coat={}, eye={}, eye2={}, shape={}, bubble="奶油", font="中", shadow=True, model="new"),
-    # 键盘值班 (new model): one cat at a little keyboard, typing along; labels = key names float up (off)
-    desk=dict(on=True, sync=True, labels=False, swap=20, frac=0.78, duty=None),
+    # 键盘值班 (new model): one cat at a little keyboard, typing along; labels = key names float up
+    desk=dict(on=True, sync=True, labels=True, swap=20, frac=0.78, duty=None, v=2),
     sound=dict(on=False, voice="adult", volume=45, freq=1, quiet_night=True, quiet_focus=True,
                events=dict(meow=True, purr=True, trill=True, hiss=True, eat=True, chirp=True, chime=True, house=True)),
     toys=dict(yarn=False, box=False, critters=True, windows=False),
@@ -199,6 +199,10 @@ def load_cfg():
     for gone in ("watch", "ai"):
         data.pop(gone, None)
     cfg = deep_merge(DEFAULT_CFG, data)
+    if (data.get("desk") or {}).get("v", 1) < 2:        # 1.1.1: the new model and the floating key names are on
+        cfg["look"]["model"] = "new"
+        cfg["desk"]["labels"] = True
+        cfg["desk"]["v"] = 2
     if not isinstance(cfg["size"], (int, float)) and cfg["size"] not in SIZES:
         cfg["size"] = "中"
     return cfg

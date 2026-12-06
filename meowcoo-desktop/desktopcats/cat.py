@@ -1175,7 +1175,7 @@ class Cat(QWidget):
             return "sit"
         x, y = desk.station(self)
         side = 1 if self.fx >= x else -1
-        rem = self.step_toward(x + side * 52 * self.sc, y, self.walk_v * 1.3, dt)
+        rem = self.step_toward(x + side * 57 * self.sc, y, self.walk_v * 1.3, dt)
         if rem < 2:
             self.face_to(x)
             o.interrupt()

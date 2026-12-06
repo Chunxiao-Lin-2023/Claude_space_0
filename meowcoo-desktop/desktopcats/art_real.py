@@ -644,6 +644,7 @@ SIDE = dict(bodyx=0.0, bob=0.0, alt=0.0, sh_dx=0.0, sh_dy=0.0, hip_dx=0.0, hip_d
             head_dx=0.0, head_dy=0.0, tilt=0.0, legs=None, tail=0.0, tail_up=0.6, tail_curl=1.0, eyes=1.0, look=None,
             ears=0.0, mood="", mouth="", puff=0.0, rot=0.0)
 LEG_REST = {"front": 74.0, "hind": 76.0}
+SIDE_SH_X, SIDE_HIP_X = 35.0, -42.0      # shoulder / hip along the body: a longer body (1.1.1: +17%)
 SIDE_SH_Y, SIDE_HIP_Y = -80.0, -82.0       # joint heights: legs ~40% of the standing height, as the reference
 
 
@@ -825,8 +826,8 @@ def side_head(p, C, kind, hx, hy, q, s=1.0):
 
 def side_joints(q):
     bx, bob, arch = q["bodyx"], q["bob"], q["arch"]
-    sh = (bx + 30 + q["sh_dx"], SIDE_SH_Y + bob + q["sh_dy"] - q["alt"])
-    hip = (bx - 36 + q["hip_dx"], SIDE_HIP_Y + bob + q["hip_dy"] - 4 * arch - q["alt"])
+    sh = (bx + SIDE_SH_X + q["sh_dx"], SIDE_SH_Y + bob + q["sh_dy"] - q["alt"])
+    hip = (bx + SIDE_HIP_X + q["hip_dx"], SIDE_HIP_Y + bob + q["hip_dy"] - 4 * arch - q["alt"])
     return sh, hip
 
 

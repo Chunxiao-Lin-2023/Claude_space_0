@@ -3,7 +3,7 @@
 you type, reaches for its mouse when you move yours, and dozes off when you stop. The other cat is free. Every so
 often the free one comes over, they press foreheads and swap. Drop the cat on duty somewhere else to move the desk.
 
-Settings (cfg["desk"]): on, sync (follow the real keyboard / mouse), labels (key names float up; off by default),
+Settings (cfg["desk"]): on, sync (follow the real keyboard / mouse), labels (key names float up; on by default),
 swap (minutes between shift changes, 0 = never), frac (where the desk stands across the screen), duty (who's on)."""
 
 import random
@@ -113,7 +113,7 @@ class DutyDesk:
                 self.input.reset()
                 self.polling = True
             try:
-                events = self.input.poll(bool(self.cfg.get("labels", False)))
+                events = self.input.poll(bool(self.cfg.get("labels", True)))
             except Exception as ex:
                 print("input sync error:", repr(ex))
                 events = []
@@ -153,7 +153,7 @@ class DutyDesk:
         x = random.choice(spots)[0]
         c.kb_tap = (self.n, 0.0, x)
         self.last_key = self.last_input = now
-        if label and self.cfg.get("labels", False):
+        if label and self.cfg.get("labels", True):
             c.key_floats.append({"text": label, "age": 0.0, "x": x})
             del c.key_floats[:-6]
 

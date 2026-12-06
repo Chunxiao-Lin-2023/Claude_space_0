@@ -597,7 +597,7 @@ def _lerp_v(a, b, k):
 
 
 _REST = {"paw_l": (-13.0, -2.0), "paw_r": (13.0, -2.0)}
-_HEAD_AT = {"front": (0.0, -128.0), "side": (58.0, -116.0)}      # where each view's head sits (rest pose)
+_HEAD_AT = {"front": (0.0, -128.0), "side": (63.0, -116.0)}      # where each view's head sits (rest pose)
 _DEFAULTS = {"front": R.FRONT, "side": R.SIDE, "side_l": R.SIDE, "loaf": R.LOAF, "sleep": getattr(R, "SLEEP", {}),
              "belly": R.BELLY, "hang": R.HANG}
 
