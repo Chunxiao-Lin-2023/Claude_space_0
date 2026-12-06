@@ -85,30 +85,7 @@ def run():
             raise RuntimeError("house did not paint")
         return [pm.width(), pm.height()]
 
-    def sprites3d():
-        # the 3D model (第三版): its WebP sheets must load in the packaged app (the imageformats plugin) and paint
-        from . import real3d
-        if not real3d.available():
-            raise RuntimeError("3D sprites missing")
-        pm = real3d.sheet("maomao", "walk")
-        if pm is None:
-            raise RuntimeError("3D sprite sheet did not load (WebP)")
-        app_ = host.cats
-        prev = app_.cfg["look"].get("model", "new")
-        app_.set_model("real")
-        try:
-            sizes = []
-            for cat in app_.cats:
-                img = cat.grab()
-                if img.isNull():
-                    raise RuntimeError("3D cat did not paint")
-                sizes.append([img.width(), img.height()])
-        finally:
-            app_.set_model(prev)
-        return {"sheet": [pm.width(), pm.height()], "cats": sizes}
-
-    if not (step("start cats + to-do", start) and step("open and paint the house", house)
-            and step("3D model sprites", sprites3d)):
+    if not (step("start cats + to-do", start) and step("open and paint the house", house)):
         finish(1)
 
     def net_check():

@@ -59,10 +59,9 @@ Everything is reachable from **right-click on a cat**, the **tray / menu-bar ico
 | Pomodoro, reminders, calendar | Focus timer with quiet cats; reminders (`15:00 开会`, `+10 喝水`, daily / weekdays); .ics file or subscription link | 专注 / 提醒与日历 |
 | Power modes | 极省电 8 fps … 极致 60 fps, auto power-saving on battery | 性能与功耗 |
 
-### New in 1.2.0 (the 3D model)
+### New in 1.2.x
 
-- A third cat model, 第三版（真猫 3D） (`look.model`: `real`): Maomao and Gugu modelled in Blender after the reference photos and video (`tools/cat3/`: metaball body, procedural coats, particle fur, rig, action library) and rendered into WebP sprite sheets (`desktopcats/sprites3d/<cat>/<action>.webp` + per-frame anchors in `.json`). `desktopcats/real3d.py` picks and draws the frame; it runs on the new model's machinery (`real_poses` actions and timing, `ngait` converted to the 3D stride so paws stay planted, the jump by flight angle, the keyboard duty: one keystroke = one paw slap, the mouse reach), with per-cat variants (`real3d.VARIANTS`: Maomao `drape` / `chinrub`, Gugu `sprawl` / `sniff` / `fishkick`). At the desk the keyboard is drawn between the body and the front paws (clipped redraw around the paws). Falls back to the new model if the sprites are missing. The smoke test loads a sheet and paints both cats with it.
-- The classic model recoloured after the real cats (`art.DEFAULT_COLORS`, Maomao's cap / blaze / ringed tail in `art.py`); the new model keeps its own palette (`art.NEW_COLORS`).
+- The classic model recoloured after the real cats (`art.DEFAULT_COLORS`, Maomao's cap / blaze / ringed tail in `art.py`); the new model keeps its own palette (`art.NEW_COLORS`). (1.2.0 also shipped a Blender-rendered third model; 1.2.1 removed it, and a saved `look.model` other than `new` / `classic` falls back to `new`.)
 
 ### New in 1.1.0 (new cat model, keyboard duty)
 

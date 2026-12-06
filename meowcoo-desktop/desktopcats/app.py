@@ -2469,7 +2469,7 @@ class App:
         self.set_cfg("desk.on", not self.cfg["desk"].get("on", True))
 
     def set_model(self, model):
-        """猫咪模型: "new" (real_poses / art_real), "real" (the 3D sprites, real3d) or "classic" (art.py)."""
+        """猫咪模型: "new" (real_poses / art_real) or "classic" (art.py)."""
         self.set_cfg("look.model", model)
         for c in self.cats:
             c.cache.clear()
@@ -2625,14 +2625,11 @@ class App:
         m.addMenu(hm)
 
     def model_menu(self, parent):
-        """🐱 猫咪模型 ▸ 新模型 / 第三版 / 经典模型, and with the new or 3D model the keyboard duty items."""
+        """🐱 猫咪模型 ▸ 新模型 / 经典模型, and with the new model the keyboard duty items."""
         m = self.styled_menu("🐱 猫咪模型", parent)
-        cur = self.cfg["look"].get("model", "new")
-        new = cur in ("new", "real")
-        from . import real3d
-        self.add(m, "新模型（卡通）", lambda: self.set_model("new"), cur == "new")
-        self.add(m, "第三版（真猫 3D）", lambda: self.set_model("real"), cur == "real", enabled=real3d.available())
-        self.add(m, "经典模型", lambda: self.set_model("classic"), cur == "classic")
+        new = self.cfg["look"].get("model", "new") == "new"
+        self.add(m, "新模型（卡通）", lambda: self.set_model("new"), new)
+        self.add(m, "经典模型", lambda: self.set_model("classic"), not new)
         desk = getattr(self, "desk", None)
         if desk is not None and new:
             m.addSeparator()
