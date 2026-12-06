@@ -794,14 +794,16 @@ function focusOtherGroup() {
 
 // ---------------------------------------------------------------- breadcrumbs
 function updateBreadcrumbs() {
-  const bar = $('#breadcrumbs');
-  const e = editor;          // the breadcrumb bar belongs to the left / top side
-  const tab = activeIn(0);
+  renderBreadcrumbs($('#breadcrumbs'), editor, activeIn(0));
+  if (editor2) renderBreadcrumbs($('#breadcrumbs2'), editor2, activeIn(1));
+}
+// the path / symbol bar above an editor (each side has its own)
+function renderBreadcrumbs(bar, e, tab) {
   bar.innerHTML = '';
   if (!settings.breadcrumbs || !isText(tab) || !e.getModel()) { bar.style.display = 'none'; return; }
   bar.style.display = '';
   const m = e.getModel();
-  const t = state.tabs.find(x => x.model === m) || tab;
+  const t = tab && tab.model === m ? tab : state.tabs.find(x => x.model === m) || tab;
   if (t.path && state.folder && t.path.startsWith(state.folder)) {
     const rel = t.path.slice(state.folder.length + 1).split(/[\\/]/);
     rel.forEach((seg, i) => { bar.append(h('span', { class: 'bc-seg' + (i === rel.length - 1 ? ' file' : '') }, seg)); bar.append(h('span', { class: 'bc-sep' }, '›')); });

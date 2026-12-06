@@ -140,7 +140,7 @@ body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-sel
 /* ---------- content ---------- */
 #contentArea { flex: 1; position: relative; min-height: 0; }
 #editorWrap { position: absolute; inset: 0; display: flex; flex-direction: column; }
-#breadcrumbs { flex: none; height: 24px; display: flex; align-items: center; gap: 2px; padding: 0 12px; font-size: .9em; color: var(--fg2); background: var(--bg); border-bottom: 1px solid var(--border); overflow: hidden; white-space: nowrap; }
+#breadcrumbs, #breadcrumbs2 { flex: none; height: 24px; display: flex; align-items: center; gap: 2px; padding: 0 12px; font-size: .9em; color: var(--fg2); background: var(--bg); border-bottom: 1px solid var(--border); overflow: hidden; white-space: nowrap; }
 .bc-seg { padding: 0 3px; border-radius: 3px; display: inline-flex; align-items: center; gap: 4px; }
 .bc-seg.sym { cursor: pointer; } .bc-seg.sym:hover { background: var(--hover); color: var(--fg); }
 .bc-seg.file { color: var(--fg); }
@@ -323,6 +323,13 @@ table.sheet td.formula { color: #4ec9b0; }
 .tgroup { display: flex; align-items: center; gap: 2px; }
 .tgroup.tools { background: var(--bg2); border-radius: 7px; padding: 2px; }
 .tgroup.tools .tbtn { height: 26px; }
+/* narrow PDF views: tool names become icons (hover shows the name), then tighter spacing and smaller menus */
+.pdf-toolbar.compact .tgroup.tools .tbtn .tl { display: none; }
+.pdf-toolbar.compact .tgroup.tools .tbtn { min-width: 28px; padding: 0 6px; justify-content: center; }
+.pdf-toolbar.compact .tgroup.tools .tbtn:not(:has(.ti)) .tl { display: inline; }
+.pdf-toolbar.compact { gap: 4px 6px; }
+.pdf-toolbar.compact2 .pdf-scale { max-width: 72px; }
+.pdf-toolbar.compact2 .tgroup:first-child .muted { font-size: .85em; }
 .pdf-page-input { width: 44px; text-align: center; padding: 2px 4px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; }
 .pdf-scale, .pdf-size, .pdf-font { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 2px 4px; height: 26px; }
 .pdf-font { max-width: 130px; }

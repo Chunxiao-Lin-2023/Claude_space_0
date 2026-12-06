@@ -145,6 +145,8 @@ export class PdfView {
         tb('文件 ▾', '导出、拆分、提取、OCR、压缩、PDF/A、打印', (e) => this.fileMenu(e.currentTarget))),
     );
     this.banner = h('div', { class: 'pdf-banner', style: { display: 'none' } });
+    this.fitToolbarSoon = debounce(() => this.fitToolbar(), 60);
+    new ResizeObserver(() => this.fitToolbarSoon()).observe(this.toolbar);
 
     this.thumbBox = h('div', { class: 'pdf-thumbs', tabindex: '0' });
     this.outlineBox = h('div', { class: 'pdf-outline', style: { display: 'none' } });
@@ -1841,6 +1843,26 @@ export class PdfView {
     if (this.compatFonts) items.push({ text: '字体兼容模式', title: '点击关闭', onclick: () => this.setCompatFonts(false) });
     items.push({ text: this.encrypted ? 'PDF · 已加密' : 'PDF', title: '文档信息与字体', onclick: () => this.showDocInfo() });
     return items;
+  }
+  // split "▍高亮" into an icon and a label, then drop labels (and spacing) only as far as needed to stay on one row
+  fitToolbar() {
+    const tbar = this.toolbar;
+    if (!tbar || !tbar.isConnected || !tbar.clientWidth) return;
+    for (const b of tbar.querySelectorAll('.tgroup.tools .tbtn:not([data-split])')) {
+      b.dataset.split = '1';
+      if (b.children.length) continue;
+      const m = /^(\S*?)\s*([\u3400-\u9fff].*)$/.exec(b.textContent.trim());
+      if (!m) continue;
+      b.textContent = '';
+      if (m[1]) b.append(h('span', { class: 'ti' }, m[1]));
+      b.append(h('span', { class: 'tl' }, m[2]));
+    }
+    const oneRow = () => tbar.scrollHeight <= 46;
+    tbar.classList.remove('compact', 'compact2');
+    if (oneRow()) return;
+    tbar.classList.add('compact');
+    if (oneRow()) return;
+    tbar.classList.add('compact2');
   }
   onShow() {
     if (this.compatPending && !this.compatFonts) { this.compatPending = false; this.autoCompatDone = true; setTimeout(() => this.setCompatFonts(true, true), 50); }
