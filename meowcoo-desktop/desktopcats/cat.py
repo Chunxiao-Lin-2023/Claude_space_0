@@ -873,7 +873,8 @@ class Cat(QWidget):
         self.app.add_aff(self, 2 if love else 1)
         self.set_state("eat", 3.5 if kind != "stick" else 5.0, amount=0.0, kind=kind, like="love" if love else "ok",
                        treat=True)
-        self.say(random.choice(CARE["treat_love" if love else "treat_ok"]))
+        from .house_cats import TREATS
+        self.say(random.choice(CARE["treat_love" if love else "treat_ok"]).format(t=TREATS.get(kind, "零食")))
         self.spawn("heart", 3 if love else 1)
         self.app.play_sound("eat", self)
 
@@ -2195,7 +2196,7 @@ class Cat(QWidget):
         for f in self.key_floats:                     # key labels floating up off the keyboard
             a = 1.0 - f["age"] / 0.9
             x = self.ox + 75 * sc + f["x"] * k * self.vis
-            y = TOP + GROUND * sc - 30 * k - f["age"] * 40 * sc
+            y = TOP + GROUND * sc - (30 + RP.DESK_LIFT) * k - f["age"] * 40 * sc
             p.save()
             p.setOpacity(max(0.0, a))
             fnt = self.app.bubble_font

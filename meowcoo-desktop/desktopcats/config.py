@@ -6,8 +6,15 @@ import json
 import os
 import sys
 
-VERSION = "1.3.0"
-VERSION_DATE = "2026-12-06 02:30"        # when this version was made (shown at start, in 关于)
+VERSION = "1.0.0"
+# Version numbers started again at 1.0.0 after 1.3.0 (the user's choice). The updater compares (UPDATE_EPOCH,
+# VERSION): releases of this numbering are tagged meowcoo-e2-v<version>; the old meowcoo-v<version> tags are epoch 1.
+# Copies still on the old numbering (<= 1.3.0) only know meowcoo-v tags, so the first renumbered release is also
+# published as meowcoo-v<BRIDGE_VERSION> (the same files renamed), which they take and so move over.
+# (BRIDGE_VERSION is therefore never used as a version of the new numbering.)
+UPDATE_EPOCH = 2
+BRIDGE_VERSION = "1.3.1"
+VERSION_DATE = "2026-12-06 04:15"        # when this version was made (shown at start, in 关于)
 IS_WIN = sys.platform.startswith("win")
 IS_MAC = sys.platform == "darwin"
 

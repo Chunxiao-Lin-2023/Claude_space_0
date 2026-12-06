@@ -717,6 +717,9 @@ def _faded(p, alpha, fn, box=(-200.0, -300.0, 400.0, 340.0)):
 KB_X = 12.0                                     # the keyboard's centre at the station
 
 
+DESK_LIFT = 33.0                  # units the whole desk scene is raised (keyboard bottom on the ground line)
+
+
 def _desk(p, mx, key_x):
     keys = ()
     if key_x is not None:                        # the key under the slapping paw goes down
@@ -733,6 +736,10 @@ def _draw_step(p, CC, kk, view, q, props, sc, lift):
         p.translate(*shift)
     if lift:
         p.translate(0, -lift)
+    if (isinstance(props, tuple) and props[0] in ("desk", "mouse")) or props == "keyboard":
+        # the keyboard (top edge 14 above the ground, 45 deep) stands on the ground, not over the taskbar:
+        # cat, keyboard and mouse go up together
+        p.translate(0, -DESK_LIFT)
     if view in ("side", "side_l"):
         p.scale(sc, sc)
     if isinstance(props, tuple) and props[0] == "desk":

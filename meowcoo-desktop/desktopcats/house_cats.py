@@ -24,13 +24,19 @@ from . import house_art as H
 
 TRAITS = {
     "calico": {"label": "黏人 · 爱爬高", "w": {"lap": 1.7, "rub": 1.7, "perch": 1.5, "knock": 0.6, "beg": 0.9},
-               "friendly": 0.8, "love": ("chicken", "stick"), "meh": ("dry",)},
+               "friendly": 0.8, "love": ("chicken", "fresh", "stick", "yolk", "goat_milk"),
+               "meh": ("dry", "fish", "dried_fish")},
     "tabby": {"label": "贪吃 · 爱睡懒觉 · 小捣蛋", "w": {"eat": 1.4, "beg": 1.7, "sleep": 1.4, "knock": 1.8,
                                                         "lap": 0.9, "perch": 0.85},
-              "friendly": 0.35, "love": ("fish", "dried_fish"), "meh": ()},
+              "friendly": 0.35, "love": ("raw", "fd_main", "duck", "jerky", "fd", "cheese"),
+              "meh": ("fish",)},
 }
-FOODS = {"dry": "干粮", "wet": "湿粮", "fish": "鱼肉罐头", "chicken": "鸡肉罐头", "fdmix": "冻干拌粮"}
-TREATS = {"stick": "猫条", "dried_fish": "小鱼干", "fd": "冻干", "grass": "猫草"}
+# the meals and treats people actually buy now (dry kibble, low-temperature baked kibble, freeze-dried main
+# meals, raw / fresh-cooked food, main-meal cans; lickable sticks, freeze-dried bits and yolks, goat milk...)
+FOODS = {"dry": "干粮", "baked": "低温烘焙粮", "fdmix": "冻干拌粮", "fd_main": "主食冻干", "wet": "主食湿粮",
+         "chicken": "鸡肉罐头", "duck": "鸭肉罐头", "fish": "鱼肉罐头", "raw": "生骨肉", "fresh": "鲜肉餐包"}
+TREATS = {"stick": "猫条", "fd": "鸡肉冻干", "yolk": "冻干蛋黄", "jerky": "鸡胸肉干", "cheese": "猫用奶酪块",
+          "goat_milk": "羊奶", "dried_fish": "小鱼干", "catnip": "猫薄荷饼干", "grass": "猫草"}
 TREAT_LIMIT = 4                     # treats a day before a cat is fed up with them
 
 VISITORS = {
@@ -49,7 +55,7 @@ LINES = {
     "love": ["好吃！", "这个最好吃了喵～", "（吧唧吧唧）还要！", "幸福～"],
     "ok": ["嗯，能吃", "（埋头吃）", "饱饱的"],
     "meh": ["（闻了闻）……", "又是这个？", "不太想吃……", "喵。（走开）"],
-    "treat_love": ["猫条！！", "最爱这个了！", "呼噜呼噜～还要", "（疯狂舔）"],
+    "treat_love": ["{t}！！", "最爱{t}了！", "呼噜呼噜～还要", "（狼吞虎咽）", "是{t}！快给我"],
     "treat_ok": ["谢谢喵～", "好香", "嗯嗯！"],
     "treat_tired": ["今天吃够啦", "（扭头）不要了", "吃腻了……"],
     "give_treat": ["来，{c}，给你个好吃的", "{c}～零食时间！", "就一点点哦"],
@@ -244,7 +250,7 @@ class CatCareWorld:
             self.app.add_aff(c.src, 1)
         except Exception:
             pass
-        c.say(random.choice(LINES["treat_love" if love else "treat_ok"]), 2.2)
+        c.say(random.choice(LINES["treat_love" if love else "treat_ok"]).format(t=TREATS.get(kind, "零食")), 2.2)
         c.spawn("heart", 3 if love else 1)
         self.tally(giver, "treat")
         if kind == "stick":
@@ -261,7 +267,7 @@ class CatCareWorld:
                 d["x"] = c.x - c.facing * 16
                 c.facing = -c.facing
             self.drops.append(d)
-            c.set_state("treat", 5.0 if kind == "grass" else 3.0, kind=kind, drop=d["id"])
+            c.set_state("treat", 5.0 if kind in ("grass", "goat_milk") else 3.0, kind=kind, drop=d["id"])
             if giver is not None:
                 giver.pose, giver.view = "pet", "side"
                 giver.set_state("act", 1.6)
@@ -514,6 +520,44 @@ def draw_care_drop(p, kind, x, y, t, gift=None):
         for i, (dx, dy) in enumerate(((-3, 0), (1, -1), (4, 1), (0, 2))):
             p.setBrush(QColor(("#f3d9b1", "#e8c08a", "#f7e3c4", "#dcae76")[i]))
             p.drawRect(QRectF(x + dx - 1.6, y + dy - 1.6, 3.2, 3.2))
+        return True
+    if kind == "t_yolk":
+        p.setPen(QPen(QColor("#c98a1a"), 0.6))
+        for dx, dy in ((-3, 0.5), (1.5, -0.5), (4.5, 1)):
+            p.setBrush(QColor("#f6c544"))
+            p.drawEllipse(QPointF(x + dx, y + dy), 2.0, 1.6)
+        return True
+    if kind == "t_jerky":
+        p.setPen(QPen(QColor("#8a5a2b"), 0.6))
+        for i, (dx, dy, a) in enumerate(((-3, 0, -12), (2, -1, 18))):
+            p.save()
+            p.translate(x + dx, y + dy)
+            p.rotate(a)
+            p.setBrush(QColor(("#d9a56a", "#c88d50")[i]))
+            p.drawRoundedRect(QRectF(-4, -1.3, 8, 2.6), 1.0, 1.0)
+            p.restore()
+        return True
+    if kind == "t_cheese":
+        p.setPen(QPen(QColor("#c99a2e"), 0.6))
+        for dx, dy in ((-2.5, 0.5), (2, -0.5)):
+            p.setBrush(QColor("#f7dc72"))
+            p.drawRect(QRectF(x + dx - 1.8, y + dy - 1.8, 3.6, 3.2))
+        return True
+    if kind == "t_goat_milk":
+        p.setPen(QPen(QColor("#9a8a7a"), 0.7))
+        p.setBrush(QColor("#f4f1ea"))
+        p.drawEllipse(QPointF(x, y), 6.5, 2.4)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor("#fffdf6"))
+        p.drawEllipse(QPointF(x, y - 0.7), 4.6, 1.4)
+        return True
+    if kind == "t_catnip":
+        p.setPen(QPen(QColor("#8a6a3a"), 0.6))
+        for dx, dy in ((-3, 0.5), (2.5, -0.3)):
+            p.setBrush(QColor("#d8b47a"))
+            p.drawEllipse(QPointF(x + dx, y + dy), 2.4, 2.0)
+            p.setBrush(QColor("#6fae5a"))
+            p.drawEllipse(QPointF(x + dx, y + dy - 0.3), 0.8, 0.6)
         return True
     if kind == "t_grass":
         p.setPen(QPen(QColor("#9c5a3a"), 0.7))

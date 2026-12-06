@@ -63,7 +63,7 @@ def main():
     with open(os.path.join(DIST, name), "rb") as f:
         size = len(f.read())
     base = "http://127.0.0.1:%d/" % PORT
-    rel = [{"tag_name": "meowcoo-v%s" % v, "name": "e2e", "draft": False, "prerelease": False,
+    rel = [{"tag_name": "meowcoo-e2-v%s" % v, "name": "e2e", "draft": False, "prerelease": False,
             "published_at": "2026-01-01T00:00:00Z", "html_url": base, "body": "e2e test",
             "assets": [{"name": name, "size": size, "browser_download_url": base + name, "url": base + name},
                        {"name": name + ".sha256", "size": 100, "browser_download_url": base + name + ".sha256",

@@ -1,5 +1,7 @@
 # Builds 猫猫咕咕 MeowCoo (meowcoo-desktop/) for Windows and macOS plus the run.bat / run.command source package, and
-# publishes them as one GitHub Release tagged meowcoo-v<version>. MeowCoo' in-app updater (desktopcats/updater.py)
+# publishes them as one GitHub Release tagged meowcoo-e<UPDATE_EPOCH>-v<version> (meowcoo-v<version> for epoch 1, the
+# numbering up to 1.3.x; the first release of a new numbering is also published as meowcoo-v<BRIDGE_VERSION> with the
+# files renamed, so old copies move over). MeowCoo' in-app updater (desktopcats/updater.py)
 # reads these releases. Runs on every push to main that touches meowcoo-desktop/; a version that is already
 # released is skipped, so bump VERSION in meowcoo-desktop/desktopcats/config.py (and add a section to
 # meowcoo-desktop/CHANGELOG.md) to publish.
@@ -26,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
+      tag: ${{ steps.v.outputs.tag }}
+      bridge: ${{ steps.v.outputs.bridge }}
       exists: ${{ steps.v.outputs.exists }}
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -34,11 +38,14 @@ jobs:
       - id: v
         run: |
           V=$(python3 -c "import re;print(re.search(r'^VERSION = \"([^\"]+)\"', open('meowcoo-desktop/desktopcats/config.py', encoding='utf-8').read(), re.M).group(1))")
-          echo "version=$V" >> "$GITHUB_OUTPUT"
+          E=$(python3 -c "import re;m=re.search(r'^UPDATE_EPOCH = (\d+)', open('meowcoo-desktop/desktopcats/config.py', encoding='utf-8').read(), re.M);print(m.group(1) if m else 1)")
+          B=$(python3 -c "import re;m=re.search(r'^BRIDGE_VERSION = \"([^\"]+)\"', open('meowcoo-desktop/desktopcats/config.py', encoding='utf-8').read(), re.M);print(m.group(1) if m else '')")
+          if [ "$E" -gt 1 ]; then T="meowcoo-e$E-v$V"; else T="meowcoo-v$V"; B=""; fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"; echo "tag=$T" >> "$GITHUB_OUTPUT"; echo "bridge=$B" >> "$GITHUB_OUTPUT"
           # a draft left by a publish that failed half-way does not count: it is redone
-          DRAFT=$(gh release view "meowcoo-v$V" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft 2>/dev/null || echo none)
+          DRAFT=$(gh release view "$T" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft 2>/dev/null || echo none)
           if [ "$DRAFT" = "false" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"; echo "meowcoo-v$V is already released - nothing to do"
+            echo "exists=true" >> "$GITHUB_OUTPUT"; echo "$T is already released - nothing to do"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
@@ -192,10 +199,32 @@ jobs:
           ls -la out
       - name: Publish (as a draft first, so the updater never sees a release with files missing)
         run: |
-          V=${{ needs.meta.outputs.version }}; T="meowcoo-v$V"; R="$GITHUB_REPOSITORY"
+          V=${{ needs.meta.outputs.version }}; T="${{ needs.meta.outputs.tag }}"; R="$GITHUB_REPOSITORY"
           if gh release view "$T" --repo "$R" >/dev/null 2>&1; then gh release delete "$T" --repo "$R" --yes --cleanup-tag; fi
           gh release create "$T" --repo "$R" --target "$GITHUB_SHA" --draft --title "猫猫咕咕 MeowCoo $V" --notes-file notes.md
           for i in 1 2 3; do gh release upload "$T" out/* --repo "$R" --clobber && break; sleep 10; done
           N=$(gh release view "$T" --repo "$R" --json assets -q '.assets | length')
           [ "$N" = "$(ls out | wc -l)" ] || { echo "only $N of $(ls out | wc -l) files uploaded"; exit 1; }
+          gh release edit "$T" --repo "$R" --draft=false --latest=false
+      - name: Move-over release for copies on the old numbering (meowcoo-v<bridge>, the same files renamed)
+        if: needs.meta.outputs.bridge != ''
+        run: |
+          V=${{ needs.meta.outputs.version }}; B=${{ needs.meta.outputs.bridge }}; T="meowcoo-v$B"; R="$GITHUB_REPOSITORY"
+          if [ "$(gh release view "$T" --repo "$R" --json isDraft -q .isDraft 2>/dev/null || echo none)" = "false" ]; then
+            echo "$T exists already"; exit 0
+          fi
+          mkdir bridge
+          for f in out/*; do
+            n=$(basename "$f")
+            case "$n" in *.sha256) continue;; esac
+            m="${n/$V/$B}"
+            cp "$f" "bridge/$m"
+            (cd bridge && sha256sum "$m" > "$m.sha256")
+          done
+          ls -la bridge
+          if gh release view "$T" --repo "$R" >/dev/null 2>&1; then gh release delete "$T" --repo "$R" --yes --cleanup-tag; fi
+          gh release create "$T" --repo "$R" --target "$GITHUB_SHA" --draft --title "猫猫咕咕 MeowCoo $V（版本号重新从 1.0 开始）" --notes-file notes.md
+          for i in 1 2 3; do gh release upload "$T" bridge/* --repo "$R" --clobber && break; sleep 10; done
+          N=$(gh release view "$T" --repo "$R" --json assets -q '.assets | length')
+          [ "$N" = "$(ls bridge | wc -l)" ] || { echo "only $N of $(ls bridge | wc -l) files uploaded"; exit 1; }
           gh release edit "$T" --repo "$R" --draft=false --latest=false

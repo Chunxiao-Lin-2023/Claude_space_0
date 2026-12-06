@@ -1888,17 +1888,27 @@ def _food(p, sx, sy, it, t):
         p.setBrush(QColor(255, 255, 255, 90))
         p.drawEllipse(QRectF(sx - 3 * k, sy - 1.5 - 3 * k, 5 * k, 1.4))
         return
-    if kind in ("fish", "chicken"):
-        base, chunk = ("#f2b7a6", "#e98f7a") if kind == "fish" else ("#e9cfa5", "#d4ab72")
+    if kind in ("fish", "chicken", "duck", "raw", "fresh"):
+        base, chunk = {"fish": ("#f2b7a6", "#e98f7a"), "chicken": ("#e9cfa5", "#d4ab72"),
+                       "duck": ("#c98d7a", "#a8664f"), "raw": ("#d9726b", "#b8473f"),
+                       "fresh": ("#e8b48f", "#8cbf5a")}[kind]
         p.setBrush(QColor(base))
         p.drawEllipse(QRectF(sx - 7 * k, sy - 2 - 3 * k, 14 * k, 3 + 3 * k))
         p.setBrush(QColor(chunk))
         for dx, dy in ((-3, -0.5), (1.5, -1.2), (4, 0.2), (-0.5, 0.6)):
             p.drawRoundedRect(QRectF(sx + dx * k - 1.4, sy - 2 - 3 * k + 2 + dy, 2.8, 1.8), 0.6, 0.6)
         return
-    p.setBrush(QColor("#b9763e"))
+    if kind == "fd_main":                       # freeze-dried main meal: pale cubes
+        p.setBrush(QColor("#e6cfa6"))
+        p.drawEllipse(QRectF(sx - 7 * k, sy - 2 - 3 * k, 14 * k, 3 + 3 * k))
+        p.setBrush(QColor("#f7e8cc"))
+        for dx, dy in ((-3.5, -0.4), (0, -1.2), (3.5, -0.2), (-1, 0.6)):
+            p.drawRect(QRectF(sx + dx * k - 1.2, sy - 3.4 - 3 * k + 2 + dy, 2.4, 2.4))
+        return
+    baked = kind == "baked"                    # low-temperature baked kibble: darker, rounder
+    p.setBrush(QColor("#8e5426" if baked else "#b9763e"))
     p.drawEllipse(QRectF(sx - 7 * k, sy - 2 - 3 * k, 14 * k, 3 + 3 * k))
-    p.setBrush(QColor("#d69556"))
+    p.setBrush(QColor("#a8683a" if baked else "#d69556"))
     for dx in (-3, 1, 4):
         p.drawEllipse(QPointF(sx + dx * k, sy - 2 - 3 * k), 1.3, 1.0)
     if kind == "fdmix":

@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """In-app updates from GitHub Releases (the same scheme as the 阅 editor).
 
-Releases of Chunxiao-Lin-2023/Claude_space_0 are tagged  meowcoo-v<version>  and every asset has a .sha256 beside it.
+Releases of Chunxiao-Lin-2023/Claude_space_0 are tagged  meowcoo-e2-v<version>  (the numbering restarted at 1.0.0;
+the old  meowcoo-v<version>  tags are ignored, see config.UPDATE_EPOCH) and every asset has a .sha256 beside it.
 Which asset this copy uses depends on how it was installed:
   Windows, installed with MeowCoo-Setup   MeowCoo-Setup-<v>.exe         run silently into the same folder (/S /UPDATE /D=...)
   macOS MeowCoo.app                       MeowCoo-<v>-mac-<arch>.zip    the .app bundle is replaced after MeowCoo quits
@@ -26,10 +27,24 @@ import time
 from PySide6.QtCore import QObject, QTimer, QUrl, Signal
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
 
-from .config import DATA_DIR, IS_MAC, IS_WIN, VERSION
+from .config import BRIDGE_VERSION, DATA_DIR, IS_MAC, IS_WIN, UPDATE_EPOCH, VERSION
 
 REPO = "Chunxiao-Lin-2023/Claude_space_0"
-TAG_PREFIX = "meowcoo-v"
+TAG_PREFIX = "meowcoo-v"          # epoch 1 (versions up to 1.3.x)
+
+
+def tag_version(tag):
+    """(epoch, version) of a release tag of ours, or None: meowcoo-e<N>-v<version> or (epoch 1) meowcoo-v<version>."""
+    m = re.match(r"^meowcoo-e(\d+)-v(.+)$", tag)
+    if m:
+        return int(m.group(1)), m.group(2)
+    if tag.startswith(TAG_PREFIX):
+        return 1, tag[len(TAG_PREFIX):]
+    return None
+
+
+def our_tag(v):
+    return ("meowcoo-e%d-v%s" % (UPDATE_EPOCH, v)) if UPDATE_EPOCH > 1 else TAG_PREFIX + v
 CHECK_EVERY = 6 * 3600
 CFG_PATH = os.path.join(DATA_DIR, "updates.json")
 DL_DIR = os.path.join(tempfile.gettempdir(), "meowcoo-update")
@@ -278,10 +293,11 @@ class Updater(QObject):
             return
         best = None
         for rel in rels if isinstance(rels, list) else []:
-            tag = str(rel.get("tag_name") or "")
-            if rel.get("draft") or rel.get("prerelease") or not tag.startswith(TAG_PREFIX):
+            tv = tag_version(str(rel.get("tag_name") or ""))
+            # only releases of this numbering: an older epoch is never newer, whatever its number
+            if rel.get("draft") or rel.get("prerelease") or tv is None or tv[0] != UPDATE_EPOCH:
                 continue
-            v = tag[len(TAG_PREFIX):]
+            v = tv[1]
             if best is None or newer(v, best[0]):
                 best = (v, rel)
         if best is None:
@@ -319,9 +335,10 @@ class Updater(QObject):
             if not m:
                 continue
             tag = QUrl.fromPercentEncoding(m.group(1).encode())
-            if not tag.startswith(TAG_PREFIX):
+            tv = tag_version(tag)
+            if tv is None or tv[0] != UPDATE_EPOCH:
                 continue
-            v = tag[len(TAG_PREFIX):]
+            v = tv[1]
             if best is not None and not newer(v, best[0]):
                 continue
             m = re.search(r'<content type="html">(.*?)</content>', e, re.S)
@@ -490,7 +507,9 @@ class Updater(QObject):
         for n in names:
             p = os.path.join(DL_DIR, n)
             m = re.search(r"(\d+\.\d+\.\d+)", n)
-            if n.endswith(".part") or (m and not newer(m.group(1), current_version())) or n.startswith("apply-"):
+            old = m and (not newer(m.group(1), current_version())
+                         or (UPDATE_EPOCH > 1 and m.group(1) == BRIDGE_VERSION))   # the move-over package
+            if n.endswith(".part") or old or n.startswith("apply-"):
                 try:
                     os.remove(p)
                 except OSError:

@@ -51,6 +51,7 @@ def ease(x):
 STYLE = {"classic": False}
 CLASSIC_LINE, CLASSIC_A = 3.6, 255
 CLASSIC_HEAD = 2.25               # classic head units -> new model units
+CLASSIC_FRONT = (0.92, 1.16)      # sitting facing you: the body this much slimmer / taller
 
 
 def outline(C, w=LINE, a=LINE_A):
@@ -235,6 +236,8 @@ def classic_head(p, C, kind, cx, cy, s=1.0, tilt=0.0, pose=None, fx=2.0):
     from . import art
     p.save()
     p.translate(cx, cy)
+    if STYLE.get("front"):                       # the head is not stretched with the body
+        p.scale(1.0 / STYLE["front"][0], 1.0 / STYLE["front"][1])
     p.rotate(tilt)
     k = s * CLASSIC_HEAD
     p.scale(k, k)
@@ -524,10 +527,17 @@ def draw_front(p, C, kind, pose=None, layer="all"):
     # the whole cat leans around its bottom; squash: shorter and wider (a tap, a pounce)
     p.rotate(lean * 0.55)
     p.scale(1.0 + 0.05 * sq + 0.008 * br, 1.0 - 0.06 * sq + 0.010 * br)
-    if layer in ("all", "back"):
-        _front_back(p, C, kind, q)
-    if layer in ("all", "legs"):
-        _front_arms(p, C, kind, q)
+    if STYLE["classic"]:
+        # under the big classic head the pear looked squat: a taller, slimmer body (the head keeps its shape)
+        p.scale(*CLASSIC_FRONT)
+        STYLE["front"] = CLASSIC_FRONT
+    try:
+        if layer in ("all", "back"):
+            _front_back(p, C, kind, q)
+        if layer in ("all", "legs"):
+            _front_arms(p, C, kind, q)
+    finally:
+        STYLE["front"] = None
     p.restore()
 
 
@@ -636,6 +646,11 @@ def _head_at(x, y, turn=0.0, tilt=0.0):
     tr.rotate(tilt)
     if STYLE["classic"]:                          # the classic head's outline (as classic_head places it)
         from . import art
+        if STYLE.get("front"):
+            tr = QTransform()
+            tr.translate(x, y)
+            tr.scale(1.0 / STYLE["front"][0], 1.0 / STYLE["front"][1])
+            tr.rotate(tilt)
         tr.scale(CLASSIC_HEAD, CLASSIC_HEAD)
         tr.translate(0, 3.0)
         return tr.map(art.head_parts(0.0)[1])

@@ -59,7 +59,11 @@ Everything is reachable from **right-click on a cat**, the **tray / menu-bar ico
 | Pomodoro, reminders, calendar | Focus timer with quiet cats; reminders (`15:00 开会`, `+10 喝水`, daily / weekdays); .ics file or subscription link | 专注 / 提醒与日历 |
 | Power modes | 极省电 8 fps … 极致 60 fps, auto power-saving on battery | 性能与功耗 |
 
-### New in 1.3.0 (经典脸 + 新身体)
+### Version numbering (1.0.0 again after 1.3.0)
+
+- The numbering restarted at 1.0.0 after 1.3.0. `config.UPDATE_EPOCH = 2`: releases are tagged `meowcoo-e2-v<version>` and the updater only considers tags of its own epoch (`updater.tag_version`). The first renumbered release is also published as `meowcoo-v<BRIDGE_VERSION>` (1.3.1, the same files renamed) so copies on the old numbering take it and move over; 1.3.1 is never used in the new numbering.
+
+### New in 1.3.0 (old numbering; 经典脸 + 新身体)
 
 - A third model, `look.model = "mix"`: the new model's machinery and drawing (`real_poses` / `art_real`: body, jointed legs, tail, every action, the keyboard duty) with the classic head (`art.head_content`, placed by `art_real.classic_head`) and the classic bold outline, crisp patches and bold tabby stripes. Switched per draw by `real_poses.render(..., classic=True)` (sets `art_real.STYLE`); the face pose maps to the classic face via `art_real._classic_q`.
 
