@@ -24,7 +24,7 @@ PEER_CDN = "https://cdn.jsdelivr.net/npm/peerjs@%s/dist/peerjs.min.js" % PEERJS_
 # version always runs the same house code as the released desktop version
 DESKTOP = os.environ.get("PAWPALS_DESKTOP", os.path.join(os.path.dirname(os.path.dirname(HERE)), "meowcoo-desktop"))
 SKIP = {"host.py", "system.py", "ui.py", "app.py", "cat.py", "toys.py", "desk_link.py", "desk_visit.py", "hide_timer.py",
-        "work_mode.py", "house_upnp.py", "updater.py", "update_ui.py", "smoke.py", "desk_duty.py", "input_sync.py"}
+        "work_mode.py", "house_upnp.py", "updater.py", "update_ui.py", "smoke.py", "desk_duty.py", "input_sync.py", "real3d.py"}
 
 
 def bundle():

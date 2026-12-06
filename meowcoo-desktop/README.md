@@ -59,6 +59,11 @@ Everything is reachable from **right-click on a cat**, the **tray / menu-bar ico
 | Pomodoro, reminders, calendar | Focus timer with quiet cats; reminders (`15:00 开会`, `+10 喝水`, daily / weekdays); .ics file or subscription link | 专注 / 提醒与日历 |
 | Power modes | 极省电 8 fps … 极致 60 fps, auto power-saving on battery | 性能与功耗 |
 
+### New in 1.2.0 (the 3D model)
+
+- A third cat model, 第三版（真猫 3D） (`look.model`: `real`): Maomao and Gugu modelled in Blender after the reference photos and video (`tools/cat3/`: metaball body, procedural coats, particle fur, rig, action library) and rendered into WebP sprite sheets (`desktopcats/sprites3d/<cat>/<action>.webp` + per-frame anchors in `.json`). `desktopcats/real3d.py` picks and draws the frame; it runs on the new model's machinery (`real_poses` actions and timing, `ngait` converted to the 3D stride so paws stay planted, the jump by flight angle, the keyboard duty: one keystroke = one paw slap, the mouse reach), with per-cat variants (`real3d.VARIANTS`: Maomao `drape` / `chinrub`, Gugu `sprawl` / `sniff` / `fishkick`). At the desk the keyboard is drawn between the body and the front paws (clipped redraw around the paws). Falls back to the new model if the sprites are missing. The smoke test loads a sheet and paints both cats with it.
+- The classic model recoloured after the real cats (`art.DEFAULT_COLORS`, Maomao's cap / blaze / ringed tail in `art.py`); the new model keeps its own palette (`art.NEW_COLORS`).
+
 ### New in 1.1.0 (new cat model, keyboard duty)
 
 - A second, cartoon cat model (`desktopcats/art_real.py` drawing, `desktopcats/real_poses.py` motion library), switchable in 设置 → 外观 → 猫咪模型 (`look.model`: `new` default / `classic`). Every old pose maps to a new action (`real_poses.OLD_TO_NEW`); the motion follows the old model's rules: gait advanced by distance moved (`POSE_DIST`, planted paws), the jump driven by the real flight, per-action blends (`BLEND_DUR`, `blend_steps`), turning by narrowing + cross-fade (`render(facing=…)`), live touches (`live_overlay`). Head accessories go on the new head (`art_real.HEAD_LOG`); body accessories show only on the classic model. The house still uses the classic model.

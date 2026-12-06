@@ -48,7 +48,7 @@ class DutyDesk:
 
     def active(self):
         app = self.app
-        return (self.cfg.get("on", True) and app.cfg["look"].get("model", "new") == "new" and len(app.cats) == 2
+        return (self.cfg.get("on", True) and app.cfg["look"].get("model", "new") in ("new", "real") and len(app.cats) == 2
                 and app.house is None and not app.is_hidden())
 
     def duty_cat(self):

@@ -9,7 +9,7 @@ from PySide6.QtCore import Qt, QPointF, QRectF
 from PySide6.QtGui import QColor, QCursor, QFontMetricsF, QPainter, QPainterPath, QPen, QPixmap, QRadialGradient
 from PySide6.QtWidgets import QWidget
 
-from . import art, art_real as AR, real_poses as RP
+from . import art, art_real as AR, real_poses as RP, real3d as R3
 from .art import CAT_W, CAT_H, GROUND, TOP, PI, POSES, BLEND_DUR, SIT_POSES, CALM_POSES, RUN_POSES
 from .art import STRIDE_RUN, STRIDE_WALK, clamp, draw_cat, draw_head, draw_particle, LayerCache, blend
 from .config import ACC_LABEL, CHATS, LINES
@@ -171,7 +171,13 @@ class Cat(QWidget):
 
     @property
     def newmodel(self):
-        return self.app.cfg["look"].get("model", "new") == "new"
+        """The new model's machinery (real_poses: gait, steps, the desk) -- also under the 3D model's sprites."""
+        return self.app.cfg["look"].get("model", "new") in ("new", "real")
+
+    @property
+    def realmodel(self):
+        """第三版 (真猫): the Blender sprites (real3d), when they are there."""
+        return self.app.cfg["look"].get("model", "new") == "real" and R3.available(self.kind)
 
     def head_widget_pos(self):
         q, sc = self.q, self.sc
@@ -2173,7 +2179,7 @@ class Cat(QWidget):
         facing = self.face_draw if self.turn is not None else float(self.vis)
         AR.HEAD_LOG.clear()
         try:
-            RP.render(p, art.COLORS[self.kind], self.kind, RP.OLD_TO_NEW.get(self.pose_name, "sit"),
+            RP.render(p, art.NEW_COLORS[self.kind], self.kind, RP.OLD_TO_NEW.get(self.pose_name, "sit"),
                       self.anim_t, None, self, st=st, facing=facing)
         except Exception as ex:
             print("new model draw error:", repr(ex))
@@ -2191,6 +2197,45 @@ class Cat(QWidget):
                 except Exception:
                     pass
                 p.restore()
+        self.draw_key_floats(p, k)
+
+    def draw_real(self, p):
+        """Draw the 3D model's sprite (real3d): the same place and scale as the new model, hats on its head."""
+        sc = self.sc
+        st = self.nst or RP.steps("sit", self.anim_t, None)
+        props = st[0][1].get("_props") if st else None
+        k = sc * NEW_SC
+        facing = self.face_draw if self.turn is not None else float(self.vis)
+        ox, oy = self.ox + 75 * sc, TOP + GROUND * sc
+        p.save()
+        p.translate(ox, oy)
+        p.setRenderHint(QPainter.SmoothPixmapTransform)
+        try:
+            res = R3.draw(p, self, self.kind, RP.OLD_TO_NEW.get(self.pose_name, "sit"), k, facing,
+                          self.app.body_shape(self.kind), props)
+        except Exception as ex:
+            print("3D model draw error:", repr(ex))
+            res = None
+        p.restore()
+        if res is None:
+            self.draw_new(p)
+            return
+        head, r, fx = res
+        self.n_head = QPointF(ox + head.x(), oy + head.y())
+        if self.acc_h:
+            p.save()
+            p.translate(self.n_head)
+            p.scale(k * (1 if fx >= 0 else -1), k)
+            p.scale(r / 17.0, r / 17.0)
+            try:
+                art.draw_head_acc(p, self.acc_h, 0.0, 2.0)
+            except Exception:
+                pass
+            p.restore()
+        self.draw_key_floats(p, k)
+
+    def draw_key_floats(self, p, k):
+        sc = self.sc
         for f in self.key_floats:                     # key labels floating up off the keyboard
             a = 1.0 - f["age"] / 0.9
             x = self.ox + 75 * sc + f["x"] * k * self.vis
@@ -2296,7 +2341,9 @@ class Cat(QWidget):
             p.drawEllipse(QPointF(sx, sy), w, w)
             p.restore()
         F = sc * self.devicePixelRatioF() * self.app.power["ss"]
-        if self.newmodel:
+        if self.realmodel:
+            self.draw_real(p)
+        elif self.newmodel:
             self.draw_new(p)
         elif self.turn is None:
             p.save()

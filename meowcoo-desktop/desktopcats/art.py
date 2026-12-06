@@ -24,12 +24,12 @@ DEFAULT_COLORS = {
     "calico": dict(
         base="#fcf8f1", belly="#ffffff", back="#f3ece1", outline="#5a463e",
         orange="#ee9646", black="#3f3634",
-        eye_hi="#f7d669", eye_lo="#d48f1f", nose="#f0909b", earin="#f6b7b9", muzzle="#ffffff",
+        eye_hi="#dfe37a", eye_lo="#8fa83a", nose="#f0909b", earin="#f6b7b9", muzzle="#ffffff",
         pad="#f3a3ab"),
     "tabby": dict(
-        base="#a38c6b", belly="#ebe0c9", back="#7b674a", outline="#3c3024",
-        stripe="#3a2e23", eye_hi="#d3e57a", eye_lo="#6f9a35", nose="#c27a6c",
-        earin="#e8aaa3", muzzle="#f2eadb", pad="#c9857c"),
+        base="#9a8b70", belly="#d8a477", back="#75684f", outline="#3a3024",
+        stripe="#2b2520", eye_hi="#f2c85e", eye_lo="#b07c22", nose="#c06a5c",
+        earin="#e8aaa3", muzzle="#f1ebdf", pad="#5a4440"),
 }
 # coats for cats that only visit the garden (no patches or stripes: their pattern is plain)
 VISITOR_COLORS = {
@@ -44,6 +44,13 @@ VISITOR_COLORS = {
 }
 DEFAULT_COLORS.update(VISITOR_COLORS)
 COLORS = {k: dict(v) for k, v in DEFAULT_COLORS.items()}
+# the new (cartoon) model keeps its own tuned palette; the classic one above follows the real cats
+NEW_DEFAULT_COLORS = {k: dict(v) for k, v in DEFAULT_COLORS.items()}
+NEW_DEFAULT_COLORS["calico"].update(eye_hi="#f7d669", eye_lo="#d48f1f")
+NEW_DEFAULT_COLORS["tabby"].update(base="#a38c6b", belly="#ebe0c9", back="#7b674a", outline="#3c3024",
+                                   stripe="#3a2e23", eye_hi="#d3e57a", eye_lo="#6f9a35", nose="#c27a6c",
+                                   muzzle="#f2eadb", pad="#c9857c")
+NEW_COLORS = {k: dict(v) for k, v in NEW_DEFAULT_COLORS.items()}
 # user-editable colours: key -> label (the "eye" key drives both eye_hi and eye_lo)
 COLOR_KEYS = {
     "calico": [("base", "白色毛"), ("orange", "橘色斑"), ("black", "黑色斑"), ("eye", "眼睛")],
@@ -52,17 +59,19 @@ COLOR_KEYS = {
 
 
 def apply_colors(overrides):
-    """Rebuild COLORS from defaults + {kind: {key: '#rrggbb'}} overrides."""
-    for kind, base in DEFAULT_COLORS.items():
-        c = dict(base)
-        for k, v in (overrides or {}).get(kind, {}).items():
-            if k in ("eye", "eye2") and v:
-                col = QColor(v)
-                c[k + "_hi"] = col.lighter(125).name()
-                c[k + "_lo"] = col.darker(135).name()
-            elif k in c:
-                c[k] = v
-        COLORS[kind] = c
+    """Rebuild COLORS (classic model) and NEW_COLORS (new model) from their defaults + {kind: {key: '#rrggbb'}}
+    overrides."""
+    for defaults, target in ((DEFAULT_COLORS, COLORS), (NEW_DEFAULT_COLORS, NEW_COLORS)):
+        for kind, base in defaults.items():
+            c = dict(base)
+            for k, v in (overrides or {}).get(kind, {}).items():
+                if k in ("eye", "eye2") and v:
+                    col = QColor(v)
+                    c[k + "_hi"] = col.lighter(125).name()
+                    c[k + "_lo"] = col.darker(135).name()
+                elif k in c:
+                    c[k] = v
+            target[kind] = c
 
 
 def color_value(kind, key):
@@ -785,7 +794,12 @@ def draw_tail(p, q, C, kind):
     base = C["orange"] if kind == "calico" else C["base"]
     p.strokePath(curve, leg_pen(QColor(base), tw))
     if kind == "calico":
-        p.strokePath(sub_cubic(T, 0.7, 1.0), leg_pen(QColor(C["black"]), tw))
+        p.setPen(QPen(qc(C["black"], 220), 2.6, Qt.SolidLine, Qt.FlatCap))
+        h = tw / 2 - 0.2
+        for f in (0.2, 0.36, 0.52, 0.68):
+            x, y, nx, ny = cubic_at(T, f)
+            p.drawLine(QPointF(x - nx * h, y - ny * h), QPointF(x + nx * h, y + ny * h))
+        p.strokePath(sub_cubic(T, 0.82, 1.0), leg_pen(QColor(C["black"]), tw))
     else:
         p.setPen(QPen(qc(C["stripe"], 205), 2.8, Qt.SolidLine, Qt.FlatCap))
         h = tw / 2 - 0.2
@@ -997,10 +1011,17 @@ def head_content(p, q, C, kind):
     p.setClipPath(shape, Qt.IntersectClip)
     p.setPen(Qt.NoPen)
     if kind == "calico":
-        p.setBrush(QColor(C["orange"]))
-        p.drawPath(blob(-14, -11, 13.5, 17, 5))
+        cap = QPainterPath()
+        cap.addEllipse(QPointF(fx, -13.5), 27.0, 10.5)
+        blaze = QPainterPath()
+        blaze.moveTo(fx - 4.2, -1.0)
+        blaze.quadTo(QPointF(fx - 1.4, -9), QPointF(fx + 0.2, -17))
+        blaze.quadTo(QPointF(fx + 1.8, -9), QPointF(fx + 4.8, -1.0))
+        blaze.closeSubpath()
         p.setBrush(QColor(C["black"]))
-        p.drawPath(blob(16, -15, 10, 11.5, 6))
+        p.drawPath(cap.subtracted(blaze))
+        p.setBrush(QColor(C["orange"]))
+        p.drawPath(blob(-10.5, -10.5, 6.5, 4.6, 5).subtracted(blaze))
     else:
         p.setBrush(QColor(C["muzzle"]))
         p.drawPath(ell(fx + 0.5, 8.0, 8.0, 5.2))

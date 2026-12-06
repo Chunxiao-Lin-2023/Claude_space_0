@@ -75,6 +75,7 @@ def pyinstaller(extra):
     run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--windowed", "--onedir", "--name", "MeowCoo",
          "--paths", ROOT, "--collect-submodules", "desktopcats", "--collect-submodules", "desktodo",
          "--hidden-import", "PySide6.QtNetwork", "--exclude-module", "tkinter",
+         "--add-data", os.path.join(ROOT, "desktopcats", "sprites3d") + os.pathsep + "desktopcats/sprites3d",
          "--distpath", os.path.join(DIST, "pyi"), "--workpath", os.path.join(BUILD, "pyi"),
          "--specpath", os.path.join(BUILD, "pyi")] + extra + [os.path.join(ROOT, "desktop_cats.pyw")], cwd=ROOT)
 
