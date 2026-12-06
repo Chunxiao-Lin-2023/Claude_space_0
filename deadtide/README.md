@@ -1495,3 +1495,9 @@ Tests: `test/modes89.js` (27 checks), `test/modes.js` updated; probes `test/_mod
 - `zkReach(f, O, s)` gives the reach for the move, the AI and the landing ring; `W.obj.sqU` / `W.obj.mkT` carry the tiers to the king's own client (speed) and the HUD.
 - Computer-vs-computer, night 1, 150 s × 4: before, 61 squad hits but only 3 pounces during a mark, 1 knock-down; after, 21 marks used, 3 knock-downs. Test: `test/round90.js`.
 - Round 90b fix: a 尸王夜袭 save loaded at night left the king hidden under the ground (the fresh game's first day had hidden it and nothing unhid it at night). `applySave` now sets `K.hidden` from the saved state, and `zkTick` unhides the king whenever it isn't under by day or digging. Test: `test/round90b.js`.
+- Round 90c — saves put the run back exactly (checked in every mode, day and night, one and two players, and on the teammate's side of a room opened from a save):
+  - Zombies: every own number / string / boolean field is saved (as rows under one key list: `zf` / `zv`), up to 900 (was 10 fields of the first 300). Before, a reload re-rolled each zombie's 强化 stage and speed, lost the night squads' marks (`sq`, `kmin`), screamer / 狂化 states and everything past the 300th (the 尸王 maps have 300–380). Ids are kept (`zid`), so the objective's references (the boss, a possessed zombie) still hold; the king gets a fresh id. `SPAWN_RAW` stops `spawnZombie` rolling a stage while a save puts its zombies back.
+  - Players (`fx`): riding a ground vehicle (or its mech form), burning / bleeding / 尸毒, the 猎印, being held by a trap, just thrown off a vehicle, i-frames, the duel's shield.
+  - World: the stray-zombie timer, smoke / slow clouds / swamps (`cz`), puddles (`goo`), the 尸王's traps about to spring (`tq`); spawn queue times to 0.01 s.
+  - Test: `test/round90c.js` (10 save → load round trips + host → teammate); the probe `test/_savediff.js` diffs the whole state.
+

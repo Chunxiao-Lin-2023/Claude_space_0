@@ -1436,6 +1436,7 @@ function dawn() {
   }
   emit({ k: 'dawn', n: W.night });
 }
+let SPAWN_RAW = false;
 function spawnZombie(k, side, at, f, g) {
   const Z = ZT[k], n = Math.max(1, W.night), D = W.D;
   const list = W.edges[side] && W.edges[side].length ? W.edges[side] : W.edges[0];
@@ -1445,7 +1446,7 @@ function spawnZombie(k, side, at, f, g) {
   const z = { id: W.zid++, k, x: x + 0.5, y: y + 0.5, L, z: L * FH, r: Z.r, h: Z.h, hp: Z.hp * hpM, max: Z.hp * hpM, spd: Z.spd * BAL.spdMul(BAL.lvN(n)) * (f || (0.85 + rand() * 0.3)) * (1 + BAL.gear.spd * gearG()), face: 0, cd: rand(), st: 'walk', stun: 0, kbx: 0, kby: 0, hitT: 0, atk: 0, anim: rand() * 6, seed: (rand() * 1e6) | 0, spitT: 1 + rand() * 2, climbT: 0 };
   if (Z.fly) z.z += Z.fly.alt; // (round 35) a flyer comes in already up in the air
   if (Z.elite) { z.eCD = 2 + rand() * 2; if (Z.elite.k === 'shield') z.sh = z.shMax = z.max * 0.6; if (Z.elite.k === 'cloak') z.ck = 1; }
-  z.evB = W.vs === 'duel' || Z.kaiju || Z.boss ? 0 : zEvRoll(n); if (z.evB) zEvSet(z, z.evB); /* (round 79) a stage from the night */
+  z.evB = SPAWN_RAW || W.vs === 'duel' || Z.kaiju || Z.boss ? 0 : zEvRoll(n); /* (round 90c) SPAWN_RAW: a save putting its own zombies back */ if (z.evB) zEvSet(z, z.evB); /* (round 79) a stage from the night */
   if (Z.elite && Z.elite.k === 'shield') z.sh = z.shMax = z.max * 0.6 * (z.evB ? STG.warden.sh : 1); /* (round 80b) a staged 护盾者's bubble */
   W.zs.push(z);
   return z;
