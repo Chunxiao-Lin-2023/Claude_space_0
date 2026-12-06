@@ -9,7 +9,7 @@ import * as side from './sidebar.js';
 import { checkForUpdates, updateFromFile, updateSettings } from './update.js';
 
 const api = window.api;
-let monaco, editor, editor2 = null, lastFocused = null;
+let monaco, editor, editor2 = null, lastFocused = null, registerEditorKeys = () => {};
 
 // ---------------------------------------------------------------- settings
 const FONT_PRESETS = {
@@ -17,7 +17,7 @@ const FONT_PRESETS = {
   wenkai: "'LXGW WenKai Mono', 'Cascadia Mono', Consolas, monospace",
 };
 const DEFAULTS = {
-  theme: 'dark', themeDark: 'dark', themeLight: 'light', latexEngine: 'auto', latexAutoCompile: true, fontSize: 15, uiFontSize: 13, fontPreset: 'default', fontFamily: FONT_PRESETS.default,
+  theme: 'dark', themeDark: 'dark', themeLight: 'light', splitDir: 'row', splitRatio: 0.5, latexEngine: 'auto', latexAutoCompile: true, fontSize: 15, uiFontSize: 13, fontPreset: 'default', fontFamily: FONT_PRESETS.default,
   tabSize: 4, insertSpaces: true, detectIndentation: true, wordWrap: false, whitespace: 'selection', minimap: true,
   lineNumbers: 'on', stickyScroll: true, bracketColors: true, rulers: '', smoothScroll: true, cursorStyle: 'line',
   fontLigatures: false, restoreSession: true, autoSave: 'off', sidebar: true, sidebarWidth: 280, sidePanel: 'files',
@@ -40,7 +40,7 @@ function paintTheme(id = effectiveTheme()) {
 }
 
 // ---------------------------------------------------------------- state
-const state = { tabs: [], active: null, folder: null, untitledN: 1, nextId: 1, closed: [], split: null };
+const state = { tabs: [], active: null, folder: null, untitledN: 1, nextId: 1, closed: [], active2: null, focusGroup: 0 };
 const ENC_LABEL = { 'utf-8': 'UTF-8', 'utf-8-bom': 'UTF-8 BOM', gb18030: 'GB18030', gbk: 'GBK', big5: 'Big5', 'utf-16le': 'UTF-16 LE', 'utf-16be': 'UTF-16 BE', shift_jis: 'Shift_JIS', 'euc-kr': 'EUC-KR', 'windows-1252': 'Windows-1252', 'iso-8859-1': 'ISO-8859-1' };
 const ENC_LIST = ['utf-8', 'utf-8-bom', 'gb18030', 'big5', 'utf-16le', 'utf-16be', 'shift_jis', 'euc-kr', 'windows-1252', 'iso-8859-1'];
 const encLabel = (tab) => (tab.encoding === 'utf-8' && tab.bom ? 'UTF-8 BOM' : ENC_LABEL[tab.encoding] || tab.encoding.toUpperCase());
@@ -110,22 +110,34 @@ function editorOptions() {
   };
 }
 // the editor commands should act on: the split editor if it was focused last
-const ed = () => (editor2 && state.split && lastFocused === editor2 ? editor2 : editor);
+const ed = () => (state.focusGroup === 1 && editor2 && isText(activeIn(1)) ? editor2 : editor);
 
 // ---------------------------------------------------------------- tabs
-const activeTab = () => state.tabs.find(t => t.id === state.active) || null;
+// two editor groups: 0 = left / top (full features), 1 = right / bottom. Each tab belongs to one group.
+const groupOf = (t) => (t && t.group) || 0;
+const activeIn = (g) => state.tabs.find(t => t.id === (g ? state.active2 : state.active)) || null;
+const activeTab = () => (state.focusGroup === 1 && activeIn(1)) || activeIn(0);
+const groupTabs = (g) => state.tabs.filter(t => groupOf(t) === g);
+const realTabs = () => state.tabs.filter(t => !t.twinOf);
 const isText = (t) => t && t.kind === 'text';
 const samePath = (a, b) => a && b && a.toLowerCase() === b.toLowerCase();
-const findTabByPath = (p) => state.tabs.find(t => samePath(t.path, p) && t.kind !== 'diff');
+const findTabByPath = (p) => state.tabs.find(t => samePath(t.path, p) && t.kind !== 'diff' && !t.twinOf);
 const tabModel = (t) => (t && t.model) || null;
 
 function sortPinned() { state.tabs.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0)); }
 function renderTabs() {
-  const bar = $('#tabs');
+  for (const g of [0, 1]) renderTabBar(g);
+  layoutGroups();
+  $('#welcome').style.display = state.tabs.length ? 'none' : '';
+  $('#tabOverflow').style.display = $('#tabs').scrollWidth > $('#tabs').clientWidth + 4 ? '' : 'none';
+}
+function renderTabBar(g) {
+  const bar = g ? $('#tabs2') : $('#tabs');
   bar.innerHTML = '';
-  for (const t of state.tabs) {
+  const act = g ? state.active2 : state.active;
+  for (const t of groupTabs(g)) {
     const el = h('div', {
-      class: 'tab' + (t.id === state.active ? ' active' : '') + (t.dirty ? ' dirty' : '') + (t.pinned ? ' pinned' : '') + (t.kind === 'lazy' ? ' lazy' : ''),
+      class: 'tab' + (t.id === act ? ' active' : '') + (t.dirty ? ' dirty' : '') + (t.pinned ? ' pinned' : '') + (t.kind === 'lazy' ? ' lazy' : ''),
       title: (t.path || t.title) + (t.readOnly ? '（只读）' : ''), draggable: 'true',
       onmousedown: (e) => { if (e.button === 1) { e.preventDefault(); if (!t.pinned) closeTab(t); } else if (e.button === 0) activate(t); },
       oncontextmenu: (e) => { e.preventDefault(); tabMenu(t, e.clientX, e.clientY); },
@@ -134,17 +146,18 @@ function renderTabs() {
       ondrop: (e) => {
         const id = Number(e.dataTransfer.getData('moyue/tab')); if (!id) return;
         e.preventDefault(); e.stopPropagation();
+        const moving = state.tabs.find(x => x.id === id);
+        if (moving && groupOf(moving) !== g) moveToGroup(moving, g);
         const from = state.tabs.findIndex(x => x.id === id), to = state.tabs.indexOf(t);
         const [m] = state.tabs.splice(from, 1); state.tabs.splice(to, 0, m); sortPinned(); renderTabs();
       },
     }, t.pinned ? h('span', { class: 'pin' }, '📌') : null, iconFor(t.path || t.title, t.kind), h('span', { class: 'tab-title' }, t.title),
     t.readOnly ? h('span', { class: 'ro', title: '只读' }, '🔒') : null,
     t.pinned ? null : h('span', { class: 'tab-close', title: '关闭 (Ctrl+W)', onmousedown: (e) => { e.stopPropagation(); if (e.button === 0) closeTab(t); } }));
+    if (t.twinOf || t.dirty !== undefined) el.classList.toggle('dirty', !!t.dirty);
     bar.append(el);
   }
   const a = bar.querySelector('.tab.active'); if (a) a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  $('#welcome').style.display = state.tabs.length ? 'none' : '';
-  $('#tabOverflow').style.display = bar.scrollWidth > bar.clientWidth + 4 ? '' : 'none';
 }
 function tabMenu(t, x, y) {
   const idx = state.tabs.indexOf(t);
@@ -155,41 +168,51 @@ function tabMenu(t, x, y) {
     { label: '关闭已保存', action: () => closeMany(state.tabs.filter(o => !o.dirty && !o.pinned)) },
     { sep: true },
     { label: t.pinned ? '取消固定' : '固定标签页', action: () => { t.pinned = !t.pinned; sortPinned(); renderTabs(); saveSession(); } },
-    ...(isText(t) ? [{ label: '向右拆分', action: () => { activate(t); splitRight(); } }, { label: '与已保存版本比较', disabled: !t.path, action: () => diffWithSaved(t) }] : []),
+    { label: '向右拆分', action: () => splitTo(t, 'row') },
+    { label: '向下拆分', action: () => splitTo(t, 'col') },
+    { label: groupOf(t) ? (settings.splitDir === 'col' ? '移到上方' : '移到左侧') : (settings.splitDir === 'col' ? '移到下方' : '移到右侧'), action: () => moveToGroup(t, groupOf(t) ? 0 : 1) },
+    ...(isText(t) ? [{ label: '与已保存版本比较', disabled: !t.path, action: () => diffWithSaved(t) }] : []),
     { sep: true },
     { label: '复制路径', disabled: !t.path, action: () => navigator.clipboard.writeText(t.path) },
     { label: '在资源管理器中显示', disabled: !t.path, action: () => api.reveal(t.path) },
     { label: '用系统默认程序打开', disabled: !t.path, action: () => api.openPath(t.path) },
   ]);
 }
-function addTab(tab, index) {
+function addTab(tab, index, group) {
   tab.id = state.nextId++;
+  tab.group = group ?? tab.group ?? (state.focusGroup === 1 && groupTabs(1).length ? 1 : 0);
   if (index != null && index >= 0) state.tabs.splice(index, 0, tab); else state.tabs.push(tab);
   sortPinned();
-  if (tab.view) $('#viewHost').append(tab.view.el);
+  if (tab.view) (tab.group ? $('#viewHost2') : $('#viewHost')).append(tab.view.el);
   activate(tab);
   return tab;
 }
 
-async function activate(tab) {
+async function activate(tab, opts = {}) {
   if (tab && tab.kind === 'lazy') return materialize(tab);
-  const prev = activeTab();
+  if (tab && groupOf(tab) === 1) return activate1(tab, opts);
+  const prev = activeIn(0);
   if (prev && prev !== tab && isText(prev) && editor.getModel() === prev.model) prev.viewState = editor.saveViewState();
   state.active = tab ? tab.id : null;
-  for (const t of state.tabs) if (t.view) t.view.el.style.display = t === tab ? '' : 'none';
+  if (tab && !opts.noFocus) setFocusGroup(0, true);
+  for (const t of groupTabs(0)) if (t.view) t.view.el.style.display = t === tab ? '' : 'none';
   const wrap = $('#editorWrap');
   if (tab && isText(tab)) {
     wrap.style.display = '';
+    if (opts.noFocus && editor.hasTextFocus()) document.activeElement.blur();
     if (editor.getModel() !== tab.model) {
       editor.setModel(tab.model);
       if (tab.viewState) editor.restoreViewState(tab.viewState);
     }
     editor.updateOptions({ readOnly: !!tab.readOnly });
     applyPreviewLayout(tab);
-    setTimeout(() => editor.focus(), 0);
+    if (!opts.noFocus) setTimeout(() => editor.focus(), 0);
   } else {
+    // a hidden editor keeps DOM focus and would report focus again when shown: move it to the view
+    if (document.activeElement && wrap.contains(document.activeElement)) document.activeElement.blur();
     wrap.style.display = 'none';
     if (tab && tab.view && tab.view.onShow) { try { tab.view.onShow(); } catch (e) { console.warn(e); } }
+    if (tab && tab.view && !opts.noFocus) focusView(tab);
   }
   renderTabs();
   updateStatus();
@@ -202,13 +225,14 @@ async function activate(tab) {
 async function materialize(lazy) {
   const idx = state.tabs.indexOf(lazy);
   state.tabs.splice(idx, 1);
-  const t = await openPath(lazy.path, { index: idx, pinned: lazy.pinned, asHex: lazy.asHex });
+  const t = await openPath(lazy.path, { index: idx, pinned: lazy.pinned, asHex: lazy.asHex, group: groupOf(lazy) });
   if (!t) renderTabs();
   return t;
 }
 
 async function closeTab(tab, { skipConfirm = false } = {}) {
   if (!tab) return true;
+  if (tab.twinOf) return closeTwin(tab);
   if (tab.view && tab.view.busy) { toast('PDF 正在处理，请稍候再关闭', 'warn'); return false; }
   if (tab.dirty && !skipConfirm) {
     await activate(tab);
@@ -222,20 +246,47 @@ async function closeTab(tab, { skipConfirm = false } = {}) {
   if (tab.path && tab.kind !== 'lazy') { state.closed.push(tab.path); if (state.closed.length > 30) state.closed.shift(); }
   if (tab.path && !findTabByPath(tab.path)) api.unwatch(tab.path);
   api.backupDelete(backupId(tab));
-  if (state.split && state.split.tab === tab) closeSplit();
+  for (const tw of state.tabs.filter(x => x.twinOf === tab)) closeTwin(tw, true);
   if (isText(tab)) {
     if (editor.getModel() === tab.model) editor.setModel(null);
+    if (editor2 && editor2.getModel() === tab.model) editor2.setModel(null);
     tab.disposers?.forEach(d => d.dispose());
     const usedByDiff = state.tabs.some(t => t.kind === 'diff' && t.view && (t.view.modified === tab.model || t.view.original === tab.model));
     if (!usedByDiff) tab.model.dispose();
   }
   if (tab.view) { try { tab.view.dispose(); } catch { /* ignore */ } tab.view.el.remove(); }
-  if (state.active === tab.id) await activate(state.tabs[Math.min(i, state.tabs.length - 1)] || null);
-  else renderTabs();
+  await afterTabRemoved(tab, i);
   saveSession();
   return true;
 }
+// pick the next tab of the same side; an emptied side closes (the right / bottom one) or takes over the other
+async function afterTabRemoved(tab, i) {
+  const g = groupOf(tab), wasActive = (g ? state.active2 : state.active) === tab.id;
+  if (g === 1) { if (wasActive) state.active2 = null; } else if (wasActive) state.active = null;
+  const left = groupTabs(g);
+  if (!left.length && g === 0 && groupTabs(1).length) { mergeGroups(); return; }
+  if (!left.length && g === 1) { state.active2 = null; setFocusGroup(0); renderTabs(); const a = activeIn(0); if (a) await activate(a); return; }
+  if (wasActive) {
+    const pos = state.tabs.slice(0, i).filter(t => groupOf(t) === g).length;
+    await activate(left[Math.min(pos, left.length - 1)] || null);
+  } else renderTabs();
+}
 async function closeMany(list) { for (const t of [...list]) if (!(await closeTab(t))) return false; return true; }
+// the same text file shown on both sides: a twin tab shares the model (and dirty state, saving) with the original
+function makeTwin(tab) {
+  const tw = Object.create(tab);
+  tw.twinOf = tab; tw.viewState = null; tw.pinned = false;
+  return tw;
+}
+async function closeTwin(tw, quiet) {
+  const i = state.tabs.indexOf(tw);
+  if (i < 0) return true;
+  state.tabs.splice(i, 1);
+  if (editor2 && groupOf(tw) === 1 && state.active2 === tw.id && editor2.getModel() === tw.model) editor2.setModel(null);
+  if (!quiet) await afterTabRemoved(tw, i);
+  else { if (state.active2 === tw.id) state.active2 = null; if (state.active === tw.id) state.active = null; }
+  return true;
+}
 
 function setDirty(tab, dirty) {
   if (tab.dirty === dirty) return;
@@ -294,7 +345,7 @@ async function openTextFile(p, forcedEnc, opts = {}) {
   model.setEOL(r.eol === 'CRLF' ? monaco.editor.EndOfLineSequence.CRLF : monaco.editor.EndOfLineSequence.LF);
   const tab = { kind: 'text', path: p, title: basename(p), model, encoding: r.encoding, bom: r.bom, mtime: r.mtime, dirty: false, mdMode: settings.mdMode };
   setupModel(tab);
-  addTab(tab, opts.index);
+  addTab(tab, opts.index, opts.group);
   if (r.mixedEol) {
     const e = r.eolCounts;
     toast(`此文件混用了换行符（CRLF ${e.crlf} 行、LF ${e.lf} 行${e.cr ? `、CR ${e.cr} 行` : ''}），编辑器已统一显示为 ${r.eol}；保存时会全部改为 ${r.eol}。可点右下角切换。`, 'warn', 9000);
@@ -338,7 +389,7 @@ function newUntitled(text = '', lang = 'plaintext', title, opts = {}) {
   const tab = { kind: 'text', path: null, title: title || `未命名-${state.untitledN++}`, model, encoding: settings.defaultEncoding === 'utf-8-bom' ? 'utf-8' : settings.defaultEncoding, bom: settings.defaultEncoding === 'utf-8-bom', dirty: false, mdMode: settings.mdMode, userLang: lang !== 'plaintext' };
   setupModel(tab);
   if (text) setDirty(tab, true);
-  addTab(tab, opts.index);
+  addTab(tab, opts.index, opts.group);
   if (text) scheduleBackup(tab);
   return tab;
 }
@@ -367,7 +418,7 @@ async function openViewTab(p, kind, st, opts = {}) {
     const Cls = { image: views.ImageView, media: views.MediaView, docx: views.DocxView, sheet: views.SheetView, hex: views.HexView, large: views.LargeFileView, unsupported: views.UnsupportedView }[kind];
     tab.view = new Cls(tab, viewCtx);
   }
-  addTab(tab, opts.index);
+  addTab(tab, opts.index, opts.group);
   try { await tab.view.load(); }
   catch (err) {
     console.error(err);
@@ -384,6 +435,7 @@ async function openViewTab(p, kind, st, opts = {}) {
 
 // ---------------------------------------------------------------- saving
 async function saveTab(tab, saveAs = false) {
+  if (tab && tab.twinOf) tab = tab.twinOf;
   if (!tab) return false;
   if (tab.kind === 'lazy') return true;
   if (tab.kind === 'text') {
@@ -522,9 +574,8 @@ let tex = null;   // LaTeX support (latex.js)
 function applyPreviewLayout(tab) {
   const wrap = $('#editorWrap');
   if (!tab || tab !== activeTab()) return;
-  const pv = hasPreview(tab) && !state.split;
+  const pv = hasPreview(tab);
   wrap.classList.toggle('has-preview', pv);
-  wrap.classList.toggle('split', !!state.split);
   const def = ['csv', 'tsv'].includes(tab.model.getLanguageId()) ? (tab.csvMode || 'edit') : (tab.mdMode || 'split');
   const mode = pv ? def : 'edit';
   wrap.dataset.mode = mode;
@@ -606,42 +657,146 @@ async function pasteImageFromClipboard(file) {
   return true;
 }
 
-// ---------------------------------------------------------------- split editor
-function splitRight(tabArg) {
-  const tab = tabArg || activeTab();
-  if (!isText(tab)) return toast('只能拆分文本文件', 'warn');
-  if (!editor2) {
-    editor2 = monaco.editor.create($('#editorHost2'), { model: null, theme: monacoTheme(), ...editorOptions() });
-    editor2.onDidFocusEditorText(() => { lastFocused = editor2; updateStatus(); updateBreadcrumbs(); });
-    editor2.onDidChangeCursorSelection(() => { if (lastFocused === editor2) { updateStatus(); updateBreadcrumbsSoon(); } });
-    $('#editorHost2').addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); e.stopPropagation(); zoom(e.deltaY < 0 ? 1 : -1); } }, { capture: true, passive: false });
+// ---------------------------------------------------------------- editor groups
+function ensureEditor2() {
+  if (editor2) return editor2;
+  editor2 = monaco.editor.create($('#editorHost2'), { model: null, theme: monacoTheme(), ...editorOptions() });
+  editor2.onDidFocusEditorText(() => { lastFocused = editor2; setFocusGroup(1); updateStatus(); updateBreadcrumbs(); });
+  editor2.onDidChangeCursorSelection(() => { if (lastFocused === editor2) { updateStatus(); updateBreadcrumbsSoon(); } });
+  $('#editorHost2').addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); e.stopPropagation(); zoom(e.deltaY < 0 ? 1 : -1); } }, { capture: true, passive: false });
+  registerEditorKeys(editor2);
+  return editor2;
+}
+async function activate1(tab, opts = {}) {
+  const prev = activeIn(1);
+  if (prev && prev !== tab && isText(prev) && editor2 && editor2.getModel() === prev.model) prev.viewState = editor2.saveViewState();
+  state.active2 = tab ? tab.id : null;
+  for (const t of groupTabs(1)) if (t.view) t.view.el.style.display = t === tab ? '' : 'none';
+  const wrap = $('#editorWrap2');
+  if (tab && isText(tab)) {
+    ensureEditor2();
+    wrap.style.display = '';
+    if (editor2.getModel() !== tab.model) { editor2.setModel(tab.model); if (tab.viewState) editor2.restoreViewState(tab.viewState); }
+    editor2.updateOptions({ readOnly: !!tab.readOnly });
+    setTimeout(() => { editor2.layout(); if (!opts.noFocus) editor2.focus(); }, 0);
+  } else {
+    if (document.activeElement && wrap.contains(document.activeElement)) document.activeElement.blur();
+    wrap.style.display = 'none';
+    if (tab && tab.view && tab.view.onShow) { try { tab.view.onShow(); } catch (e) { console.warn(e); } }
+    if (tab && tab.view && !opts.noFocus) {
+      if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#editorWrap')) document.activeElement.blur();
+      focusView(tab);
+    }
   }
-  state.split = { tab };
-  editor2.setModel(tab.model);
-  renderSplitHead();
-  applyPreviewLayout(activeTab());
-  editor2.focus(); lastFocused = editor2;
+  if (!opts.noFocus) setFocusGroup(1, true);
+  renderTabs();
+  updateStatus();
+  updateBreadcrumbs();
+  api.setTitle(tab ? (tab.dirty ? '● ' : '') + (tab.path || tab.title) : '');
+  side.highlightTree();
+  side.refreshOutlineSoon();
 }
-function renderSplitHead() {
-  const sel = $('#splitSelect');
-  sel.innerHTML = '';
-  for (const t of state.tabs.filter(isText)) { const o = h('option', { value: t.id }, t.title); if (state.split && t === state.split.tab) o.selected = true; sel.append(o); }
+// keyboard focus for a non-text view (the PDF page area, an image…)
+function focusView(tab) {
+  const v = tab && tab.view; if (!v) return;
+  const el = (v.container && v.container.tabIndex >= 0 && v.container) || (v.el.tabIndex >= 0 && v.el) || v.el.querySelector('[tabindex="0"]');
+  if (el) el.focus({ preventScroll: true });
 }
-function closeSplit() {
-  if (!state.split) return;
-  state.split = null;
-  if (editor2) editor2.setModel(null);
-  lastFocused = editor;
-  $('#editorWrap').classList.remove('split');
-  applyPreviewLayout(activeTab());
-  editor.focus();
+function setFocusGroup(g, quiet) {
+  if (g === 1 && !groupTabs(1).length) g = 0;
+  const changed = state.focusGroup !== g;
+  state.focusGroup = g;
+  $('#group0').classList.toggle('focused', g === 0);
+  $('#group1').classList.toggle('focused', g === 1);
+  if (changed && !quiet) {
+    const t = activeTab();
+    updateStatus(); updateBreadcrumbs(); side.highlightTree(); side.refreshOutlineSoon();
+    api.setTitle(t ? (t.dirty ? '● ' : '') + (t.path || t.title) : '');
+  }
+}
+function layoutGroups() {
+  const two = groupTabs(1).length > 0;
+  const dir = settings.splitDir === 'col' ? 'col' : 'row';
+  const groups = $('#groups');
+  groups.classList.toggle('row', dir === 'row'); groups.classList.toggle('col', dir === 'col');
+  groups.classList.toggle('two', two);
+  $('#group1').style.display = two ? '' : 'none';
+  $('#groupSplitter').style.display = two ? '' : 'none';
+  const r = Math.min(0.85, Math.max(0.15, settings.splitRatio || 0.5));
+  $('#group0').style.flex = two ? `0 0 calc(${(r * 100).toFixed(2)}% - 2px)` : '1 1 auto';
+  $('#groupFlip').textContent = dir === 'row' ? '⇅' : '⇆';
+  $('#groupFlip').title = dir === 'row' ? '改为上下排列' : '改为左右排列';
+  if (!two && state.focusGroup === 1) setFocusGroup(0, true);
+}
+function setSplitDir(dir) { settings.splitDir = dir; saveSettings(); layoutGroups(); }
+// move a tab to the other side (its place on the old side is taken by the neighbouring tab)
+async function moveToGroup(tab, g, dir) {
+  if (!tab || groupOf(tab) === g) { if (dir) setSplitDir(dir); return; }
+  if (dir) setSplitDir(dir);
+  const from = groupOf(tab), edFrom = from ? editor2 : editor;
+  if (g === 0 && tab.twinOf) { await closeTwin(tab); return activate(tab.twinOf); }
+  if (isText(tab) && edFrom && edFrom.getModel() === tab.model) { tab.viewState = edFrom.saveViewState(); edFrom.setModel(null); }
+  const i = state.tabs.indexOf(tab);
+  const wasActive = (from ? state.active2 : state.active) === tab.id;
+  tab.group = g;
+  if (tab.view) (g ? $('#viewHost2') : $('#viewHost')).append(tab.view.el);
+  if (wasActive) {
+    if (from) state.active2 = null; else state.active = null;
+    const rest = groupTabs(from);
+    if (!rest.length && from === 0) { mergeGroups(); return; }
+    if (rest.length) { const pos = state.tabs.slice(0, i).filter(t => groupOf(t) === from).length; await activate(rest[Math.min(pos, rest.length - 1)], { noFocus: true }); }
+  }
+  await activate(tab);
+  // the side that was left may grab focus back while it re-shows its editor: hand it to the moved tab afterwards
+  setTimeout(() => {
+    if (!state.tabs.includes(tab)) return;
+    if (isText(tab)) (g ? editor2 : editor)?.focus();
+    else if (tab.view) { if (document.activeElement && document.activeElement.closest && document.activeElement.closest('.monaco-editor')) document.activeElement.blur(); focusView(tab); }
+    setFocusGroup(g);
+  }, 80);
+  saveSession();
+}
+// "split right / down": move the tab over when its side has others; a lone text file is shown on both sides;
+// a lone PDF / image asks which file to put on the other side
+async function splitTo(tabArg, dir) {
+  const tab = tabArg || activeTab();
+  if (!tab) return toast('先打开一个文件', 'warn');
+  setSplitDir(dir);
+  const g = groupOf(tab), other = g ? 0 : 1;
+  if (groupTabs(other).length) return moveToGroup(tab, other, dir);
+  if (groupTabs(g).length > 1) return moveToGroup(tab, other, dir);
+  if (isText(tab)) { const tw = makeTwin(tab); addTab(tw, null, 1); return; }
+  const files = await api.openDialog({ single: true, title: '选择在另一侧打开的文件' }).catch(() => null);
+  const p = Array.isArray(files) ? files[0] : files;
+  if (p) await openPath(p, { group: 1 });
+}
+// one side left: everything goes back to the left / top
+function mergeGroups() {
+  const keep = state.active2;
+  for (const t of groupTabs(1)) {
+    if (t.twinOf) { const i = state.tabs.indexOf(t); state.tabs.splice(i, 1); continue; }
+    if (isText(t) && editor2 && editor2.getModel() === t.model) { t.viewState = editor2.saveViewState(); editor2.setModel(null); }
+    t.group = 0;
+    if (t.view) $('#viewHost').append(t.view.el);
+  }
+  state.active2 = null;
+  setFocusGroup(0, true);
+  const a = state.tabs.find(t => t.id === keep) || activeIn(0) || state.tabs[state.tabs.length - 1] || null;
+  activate(a);
+  saveSession();
+}
+function focusOtherGroup() {
+  const g = state.focusGroup ? 0 : 1;
+  const t = activeIn(g);
+  if (!t) return toast('只有一侧', 'warn');
+  activate(t);
 }
 
 // ---------------------------------------------------------------- breadcrumbs
 function updateBreadcrumbs() {
   const bar = $('#breadcrumbs');
-  const e = ed();
-  const tab = activeTab();
+  const e = editor;          // the breadcrumb bar belongs to the left / top side
+  const tab = activeIn(0);
   bar.innerHTML = '';
   if (!settings.breadcrumbs || !isText(tab) || !e.getModel()) { bar.style.display = 'none'; return; }
   bar.style.display = '';
@@ -1065,7 +1220,7 @@ async function reopenClosed() {
   toast('没有可重新打开的标签页');
 }
 async function tabOverflowMenu() {
-  const v = await pick(state.tabs.map(t => ({ label: (t.dirty ? '● ' : '') + t.title, detail: t.path || '', value: t.id, current: t.id === state.active })), { placeholder: '切换到标签页…' });
+  const v = await pick(state.tabs.map(t => ({ label: (t.dirty ? '● ' : '') + t.title, detail: t.path || '', value: t.id, current: t === activeTab() })), { placeholder: '切换到标签页…' });
   if (v != null) { const t = state.tabs.find(x => x.id === v); if (t) activate(t); }
 }
 async function toolsInfo() {
@@ -1190,7 +1345,7 @@ const APP_COMMANDS = [
   ['另存为', 'saveAs', 'Ctrl+Shift+S'], ['全部保存', 'saveAll'], ['关闭标签页', 'closeTab', 'Ctrl+W'], ['重新打开关闭的标签页', 'reopenClosed', 'Ctrl+Shift+T'],
   ['打印', 'print', 'Ctrl+Alt+P'], ['导出为 PDF', 'exportPdf'], ['导出为 HTML', 'exportHtml'], ['在文件中查找', 'findInFiles', 'Ctrl+Shift+F'],
   ['转到符号', 'gotoSymbol', 'Ctrl+Shift+O'], ['大纲', 'sidePanel:outline'], ['资源管理器', 'sidePanel:files'],
-  ['向右拆分编辑器', 'splitRight', 'Ctrl+\\'], ['关闭拆分', 'closeSplit'], ['与已保存版本比较', 'diffSaved'], ['比较两个文件', 'diffPick'],
+  ['向右拆分（左右两个文件）', 'splitRight', 'Ctrl+\\'], ['向下拆分（上下两个文件）', 'splitDown'], ['把当前文件移到另一侧', 'moveToOtherGroup'], ['切换到另一侧', 'focusOtherGroup', 'Ctrl+Alt+←/→'], ['切换左右 / 上下排列', 'flipSplit'], ['合并为一组', 'closeSplit'], ['与已保存版本比较', 'diffSaved'], ['比较两个文件', 'diffPick'],
   ['语法检查', 'lintNow', 'F8'], ['从模块声明生成例化模板', 'instantiate', 'Ctrl+Alt+I'], ['检测外部工具', 'toolsInfo'],
   ['设置', 'settings', 'Ctrl+,'], ['切换侧边栏', 'toggleSidebar', 'Ctrl+B'], ['切换自动换行', 'toggleWrap', 'Alt+Z'],
   ['切换空白字符显示', 'toggleWhitespace'], ['切换小地图', 'toggleMinimap'], ['选择语言模式', 'pickLanguage'], ['选择编码', 'pickEncoding'],
@@ -1210,7 +1365,7 @@ const commands = {
   reopenClosed,
   save: () => saveTab(activeTab()),
   saveAs: () => saveTab(activeTab(), true),
-  saveAll: async () => { for (const t of state.tabs) if (t.dirty) await saveTab(t); },
+  saveAll: async () => { for (const t of realTabs()) if (t.dirty) await saveTab(t); },
   print: printActive,
   exportPdf, exportHtml,
   diffSaved: () => diffWithSaved(), diffPick,
@@ -1262,7 +1417,7 @@ const commands = {
   columnHint: () => toast('列选择：按住 Shift+Alt 拖动鼠标，或 Ctrl+Shift+Alt+方向键；多光标：Alt+点击', 'info', 5000),
   insertDate,
   sidePanel: (p) => side.showPanel(p),
-  splitRight: () => splitRight(), closeSplit,
+  splitRight: () => splitTo(null, 'row'), splitDown: () => splitTo(null, 'col'), closeSplit: () => mergeGroups(), moveToOtherGroup: () => { const t = activeTab(); if (t) moveToGroup(t, groupOf(t) ? 0 : 1); }, focusOtherGroup: () => focusOtherGroup(), flipSplit: () => setSplitDir(settings.splitDir === 'col' ? 'row' : 'col'),
   lintNow: () => runLint(activeTab(), false),
   toggleLint: () => { settings.lintOnSave = !settings.lintOnSave; saveSettings(); syncMenu(); toast(settings.lintOnSave ? '保存时自动检查：开' : '保存时自动检查：关'); },
   toolsInfo, instantiate: instantiateModule,
@@ -1366,7 +1521,7 @@ async function confirmQuitForUpdate() {
     if (!t.dirty || !isText(t)) continue;
     await api.backupWrite(backupId(t), { path: t.path, title: t.title, text: t.model.getValue(), encoding: t.encoding, bom: t.bom, eol: t.model.getEOL() === '\r\n' ? 'CRLF' : 'LF', lang: t.model.getLanguageId(), mtime: t.mtime, order: state.tabs.indexOf(t), time: Date.now() });
   }
-  const other = state.tabs.filter(t => t.dirty && !isText(t));
+  const other = realTabs().filter(t => t.dirty && !isText(t));
   if (other.length) {
     const r = await api.messageBox({ type: 'warning', title: '阅', message: `更新前需要处理 ${other.length} 个未保存的文档`, detail: other.map(t => t.path || t.title).join('\n') + '\n\n（未保存的文本文件会在更新后自动恢复）', buttons: ['全部保存', '不保存', '取消'], defaultId: 0, cancelId: 2 });
     if (r === 2) return false;
@@ -1379,7 +1534,8 @@ async function confirmQuitForUpdate() {
 
 function saveSession() {
   const s = {
-    files: state.tabs.filter(t => t.path && t.kind !== 'diff').map(t => ({ path: t.path, pinned: !!t.pinned, kind: t.kind === 'hex' ? 'hex' : undefined })),
+    files: state.tabs.filter(t => t.path && t.kind !== 'diff' && !t.twinOf).map(t => ({ path: t.path, pinned: !!t.pinned, kind: t.kind === 'hex' ? 'hex' : undefined, group: groupOf(t) || undefined })),
+    active2: activeIn(1) && !activeIn(1).twinOf ? activeIn(1).path : undefined,
     active: activeTab() && activeTab().path,
     folder: state.folder,
   };
@@ -1399,12 +1555,16 @@ async function restoreSession() {
     const p = typeof f === 'string' ? f : f.path;
     if (findTabByPath(p)) continue;
     const st = await api.stat(p); if (!st || st.isDir) continue;
-    const tab = { kind: 'lazy', path: p, title: basename(p), pinned: !!f.pinned, asHex: f.kind === 'hex', dirty: false, id: state.nextId++ };
+    const tab = { kind: 'lazy', path: p, title: basename(p), pinned: !!f.pinned, asHex: f.kind === 'hex', dirty: false, id: state.nextId++, group: f.group === 1 ? 1 : 0 };
     state.tabs.push(tab);
   }
   sortPinned();
+  // a right / bottom side without its left / top partner is folded back
+  if (!groupTabs(0).length) for (const t of state.tabs) t.group = 0;
   renderTabs();
-  const target = (s.active && findTabByPath(s.active)) || state.tabs[state.tabs.length - 1];
+  const t2 = s.active2 && findTabByPath(s.active2);
+  if (t2 && groupOf(t2) === 1) await activate(t2);
+  const target = (s.active && findTabByPath(s.active)) || groupTabs(0)[groupTabs(0).length - 1];
   if (target) await activate(target);
 }
 
@@ -1434,11 +1594,11 @@ async function init() {
     tabs: () => state.tabs, confirm: (t, m, b) => confirmBox(t, m, b), setMode: (m) => setMdMode(m), layout: () => { editor.layout(); editor2 && editor2.layout(); },
   });
   lastFocused = editor;
-  editor.onDidFocusEditorText(() => { lastFocused = editor; updateStatus(); updateBreadcrumbs(); });
+  editor.onDidFocusEditorText(() => { lastFocused = editor; setFocusGroup(0); updateStatus(); updateBreadcrumbs(); });
   editor.onDidChangeCursorSelection(() => { if (lastFocused === editor) { updateStatus(); updateBreadcrumbsSoon(); side.refreshOutlineSoon(); } });
   $('#editorHost').addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); e.stopPropagation(); zoom(e.deltaY < 0 ? 1 : -1); } }, { capture: true, passive: false });
   editor.onDidScrollChange(() => {
-    const t = activeTab(); if (!hasPreview(t) || t.mdMode !== 'split' || t.model.getLanguageId() !== 'markdown') return;
+    const t = activeIn(0); if (!hasPreview(t) || t.mdMode !== 'split' || t.model.getLanguageId() !== 'markdown') return;
     if (syncing < 0 && Date.now() + syncing < 150) return;
     const d = $('#previewFrame').contentDocument; if (!d) return;
     const top = editor.getScrollTop(), lh = editor.getOption(monaco.editor.EditorOption.lineHeight);
@@ -1449,7 +1609,7 @@ async function init() {
   });
   monaco.editor.onDidChangeMarkers(() => updateStatus());
   const K = monaco.KeyMod, C = monaco.KeyCode;
-  for (const e of [editor]) {
+  registerEditorKeys = (e) => {
     e.addCommand(C.F5, insertDate);
     e.addCommand(C.F8, () => runLint(activeTab(), false));
     e.addCommand(K.CtrlCmd | K.Shift | C.KeyV, () => commands.mdCycle());
@@ -1460,9 +1620,10 @@ async function init() {
     e.addCommand(K.CtrlCmd | C.KeyP, () => commands.quickOpen());
     e.addCommand(K.CtrlCmd | K.Shift | C.KeyP, () => commands.appPalette());
     e.addCommand(K.CtrlCmd | K.Shift | C.KeyF, () => commands.findInFiles());
-    e.addCommand(K.CtrlCmd | C.Backslash, () => splitRight());
+    e.addCommand(K.CtrlCmd | C.Backslash, () => splitTo(null, 'row'));
     e.addCommand(K.CtrlCmd | K.Alt | C.KeyI, () => instantiateModule());
-  }
+  };
+  registerEditorKeys(editor);
   $('#editorWrap').addEventListener('paste', (e) => {
     const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/'));
     if (f && isText(activeTab()) && activeTab().model.getLanguageId() === 'markdown') { e.preventDefault(); e.stopPropagation(); pasteImageFromClipboard(f); }
@@ -1490,7 +1651,7 @@ async function init() {
   });
   api.onBeforeClose(async () => {
     saveSession();
-    const dirty = state.tabs.filter(t => t.dirty);
+    const dirty = realTabs().filter(t => t.dirty);
     if (state.tabs.some(t => t.view && t.view.busy)) { toast('PDF 正在处理，请稍候再关闭', 'warn'); return; }
     if (!dirty.length) return api.closeConfirmed();
     if (closeForUpdate) return api.closeConfirmed();
@@ -1543,8 +1704,60 @@ function bindUi() {
   $('#tabs').addEventListener('wheel', (e) => { $('#tabs').scrollLeft += e.deltaY; }, { passive: true });
   $('#tabOverflow').addEventListener('click', tabOverflowMenu);
   new ResizeObserver(() => { const b = $('#tabs'); $('#tabOverflow').style.display = b.scrollWidth > b.clientWidth + 4 ? '' : 'none'; }).observe($('#tabs'));
-  $('#splitClose').addEventListener('click', closeSplit);
-  $('#splitSelect').addEventListener('change', (e) => { const t = state.tabs.find(x => x.id === Number(e.target.value)); if (t && editor2) { state.split.tab = t; editor2.setModel(t.model); editor2.focus(); } });
+  // ---- two sides: focus follows the pointer, splitter, flip / close, drag a tab to split
+  for (const g of [0, 1]) $('#group' + g).addEventListener('mousedown', () => { if (state.focusGroup !== g && activeIn(g)) setFocusGroup(g); }, true);
+  $('#groupFlip').addEventListener('click', () => setSplitDir(settings.splitDir === 'col' ? 'row' : 'col'));
+  // a side changed size (split, splitter, flip, window): PDFs etc. re-fit (keep "auto / page width" zoom modes)
+  for (const g of [0, 1]) {
+    let timer = null;
+    new ResizeObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const t = activeIn(g), v = t && t.view;
+        if (!v) return;
+        if (v.onResize) { try { v.onResize(); } catch { /* ignore */ } return; }
+        if (v.viewer && v.pdfDoc) { const sv = v.viewer.currentScaleValue; if (/^(auto|page-width|page-fit|page-actual)$/.test(sv)) v.viewer.currentScaleValue = sv; v.viewer.update(); }
+      }, 120);
+    }).observe(g ? $('#contentArea2') : $('#contentArea'));
+  }
+  $('#groupClose').addEventListener('click', () => mergeGroups());
+  $('#groupSplitter').addEventListener('dblclick', () => { settings.splitRatio = 0.5; saveSettings(); layoutGroups(); });
+  $('#groupSplitter').addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    const box = $('#groups').getBoundingClientRect(), col = settings.splitDir === 'col';
+    document.body.classList.add(col ? 'row-resizing' : 'col-resizing');
+    const move = (ev) => { settings.splitRatio = col ? (ev.clientY - box.top) / box.height : (ev.clientX - box.left) / box.width; layoutGroups(); };
+    const up = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); document.body.classList.remove('col-resizing', 'row-resizing'); saveSettings(); };
+    document.addEventListener('mousemove', move); document.addEventListener('mouseup', up);
+  });
+  const isTabDrag = (e) => [...(e.dataTransfer?.types || [])].includes('moyue/tab');
+  const dragged = (e) => state.tabs.find(x => x.id === Number(e.dataTransfer.getData('moyue/tab')));
+  // tab bars accept tabs from the other side (dropped after the last tab)
+  for (const [g, sel] of [[0, '#tabs'], [1, '#tabs2']]) {
+    $(sel).addEventListener('dragover', (e) => { if (isTabDrag(e)) e.preventDefault(); });
+    $(sel).addEventListener('drop', (e) => { if (!isTabDrag(e)) return; e.preventDefault(); const t = dragged(e); if (t && groupOf(t) !== g) moveToGroup(t, g); });
+  }
+  $('#tabs2').addEventListener('wheel', (e) => { $('#tabs2').scrollLeft += e.deltaY; }, { passive: true });
+  $('#tabs2').addEventListener('dblclick', (e) => { if (e.target.id === 'tabs2') { setFocusGroup(1); newUntitled(); } });
+  // dragging a tab over the editor area offers "split left / right" and "split top / bottom"
+  const drop = $('#splitDrop');
+  let dropTimer = null;
+  $('#contentArea').addEventListener('dragover', (e) => {
+    if (!isTabDrag(e)) return;
+    e.preventDefault();
+    drop.classList.add('show');
+    clearTimeout(dropTimer); dropTimer = setTimeout(() => drop.classList.remove('show', 'row', 'col'), 300);
+    const z = e.target.closest && e.target.closest('.sd-zone');
+    drop.classList.toggle('row', !!z && z.dataset.dir === 'row'); drop.classList.toggle('col', !!z && z.dataset.dir === 'col');
+  });
+  drop.addEventListener('drop', (e) => {
+    if (!isTabDrag(e)) return;
+    e.preventDefault(); drop.classList.remove('show', 'row', 'col');
+    const z = e.target.closest && e.target.closest('.sd-zone'), t = dragged(e);
+    if (z && t) splitTo(t, z.dataset.dir);
+  });
+  $('#contentArea2').addEventListener('dragover', (e) => { if (isTabDrag(e)) e.preventDefault(); });
+  $('#contentArea2').addEventListener('drop', (e) => { if (!isTabDrag(e)) return; e.preventDefault(); const t = dragged(e); if (t) moveToGroup(t, 1); });
 
   const sp = $('#splitter');
   sp.title = '拖动调整宽度；拖到最窄即隐藏，从左边缘拖出即显示；双击 显示/隐藏';
@@ -1598,16 +1811,23 @@ function bindUi() {
 
   window.addEventListener('keydown', (e) => {
     const ctrl = e.ctrlKey || e.metaKey;
+    // Ctrl+Alt+← / → : jump between the two sides
+    if (ctrl && e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') && groupTabs(1).length) {
+      e.preventDefault(); e.stopPropagation();
+      const want = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : 0;
+      const t = activeIn(want); if (t) activate(t);
+      return;
+    }
     if (ctrl && e.key === 'Tab') {
       e.preventDefault(); e.stopPropagation();
-      const i = state.tabs.findIndex(t => t.id === state.active);
-      if (state.tabs.length) activate(state.tabs[(i + (e.shiftKey ? -1 : 1) + state.tabs.length) % state.tabs.length]);
+      const list = groupTabs(state.focusGroup), i = list.indexOf(activeTab());
+      if (list.length) activate(list[(i + (e.shiftKey ? -1 : 1) + list.length) % list.length]);
       return;
     }
     if (ctrl && (e.key === 'PageDown' || e.key === 'PageUp')) {
       e.preventDefault();
-      const i = state.tabs.findIndex(t => t.id === state.active);
-      if (state.tabs.length) activate(state.tabs[(i + (e.key === 'PageUp' ? -1 : 1) + state.tabs.length) % state.tabs.length]);
+      const list = groupTabs(state.focusGroup), i = list.indexOf(activeTab());
+      if (list.length) activate(list[(i + (e.key === 'PageUp' ? -1 : 1) + list.length) % list.length]);
       return;
     }
     if (editor && (editor.hasTextFocus() || (editor2 && editor2.hasTextFocus()))) return;

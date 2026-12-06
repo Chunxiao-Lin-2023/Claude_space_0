@@ -82,6 +82,8 @@
     </aside>
     <div id="splitter"></div>
     <section id="workspace">
+     <div id="groups" class="row">
+     <div class="group focused" id="group0" data-g="0">
       <div id="tabbar"><div id="tabs"></div><button id="tabOverflow" class="tbtn icon small" title="所有标签页" style="display:none">⌄</button></div>
       <div id="contentArea">
         <div id="welcome">
@@ -109,6 +111,7 @@
                   <li><kbd>Shift</kbd>+<kbd>Alt</kbd>+拖动 列选择；<kbd>Alt</kbd>+点击 多光标</li>
                   <li>PDF：<kbd>H</kbd> 高亮 <kbd>T</kbd> 文字 <kbd>R</kbd> 替换文字 <kbd>S</kbd> 签名 <kbd>W</kbd> 遮盖</li>
                   <li>Markdown：<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> 切换预览</li>
+                  <li>两个文件并排：<kbd>Ctrl</kbd>+<kbd>\</kbd> 左右分屏，或把标签页拖到编辑区选择左右 / 上下</li>
                 </ul>
               </div>
             </div>
@@ -120,10 +123,6 @@
             <div id="editorHost"></div>
             <div id="mdSplitter"></div>
             <div id="previewPane"><iframe id="previewFrame" sandbox="allow-same-origin" title="预览"></iframe></div>
-            <div id="splitPane">
-              <div id="splitHead"><select id="splitSelect" title="右侧显示的文件"></select><span class="spacer"></span><button class="tbtn icon small" id="splitClose" title="关闭拆分">×</button></div>
-              <div id="editorHost2"></div>
-            </div>
           </div>
           <div id="previewBar">
             <button data-mode="edit" title="仅编辑">编辑</button>
@@ -133,7 +132,20 @@
         </div>
         <div id="viewHost"></div>
         <div id="dropHint">松开以打开文件</div>
+        <div class="split-drop" id="splitDrop"><div class="sd-zone" data-dir="row">拖到这里：左右分屏</div><div class="sd-zone" data-dir="col">拖到这里：上下分屏</div></div>
       </div>
+     </div>
+     <div id="groupSplitter" title="拖动调整大小；双击平分"></div>
+     <div class="group" id="group1" data-g="1" style="display:none">
+      <div id="tabbar2" class="tabbar2"><div id="tabs2" class="tabs2"></div>
+        <button id="groupFlip" class="tbtn icon small" title="切换左右 / 上下排列">⇅</button>
+        <button id="groupClose" class="tbtn icon small" title="关闭这一侧（标签页合并回左侧）">×</button></div>
+      <div id="contentArea2">
+        <div id="editorWrap2" style="display:none"><div id="editorHost2"></div></div>
+        <div id="viewHost2"></div>
+      </div>
+     </div>
+     </div>
     </section>
   </div>
   <footer id="statusbar"><div id="sbLeft"></div><div id="sbRight"></div></footer>

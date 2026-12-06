@@ -148,18 +148,43 @@ body.col-resizing, body.col-resizing * { cursor: col-resize !important; user-sel
 .sym-ic { font: 700 10px/1 'Segoe UI', sans-serif; min-width: 12px; text-align: center; display: inline-block; }
 #editorRow { flex: 1; display: flex; min-height: 0; --split: 50%; position: relative; }
 #editorHost { flex: 1; min-width: 0; height: 100%; }
-#mdSplitter, #previewPane, #previewBar, #splitPane { display: none; }
+#mdSplitter, #previewPane, #previewBar { display: none; }
 #editorWrap.has-preview #previewBar { display: flex; }
-#editorWrap.has-preview[data-mode="split"] #editorHost, #editorWrap.split #editorHost { flex: none; width: var(--split); }
-#editorWrap.has-preview[data-mode="split"] #mdSplitter, #editorWrap.split #mdSplitter { display: block; width: 5px; cursor: col-resize; background: var(--border); flex: none; }
+#editorWrap.has-preview[data-mode="split"] #editorHost { flex: none; width: var(--split); }
+#editorWrap.has-preview[data-mode="split"] #mdSplitter { display: block; width: 5px; cursor: col-resize; background: var(--border); flex: none; }
 #mdSplitter:hover { background: var(--accent) !important; }
 #editorWrap.has-preview[data-mode="split"] #previewPane { display: block; flex: 1; min-width: 0; }
 #editorWrap.has-preview[data-mode="preview"] #editorHost { display: none; }
 #editorWrap.has-preview[data-mode="preview"] #previewPane { display: block; flex: 1; }
-#editorWrap.split #splitPane { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-#splitHead { display: flex; align-items: center; height: 28px; padding: 0 6px; background: var(--bg2); border-bottom: 1px solid var(--border); flex: none; }
-#splitHead select { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 1px 4px; max-width: 70%; }
+/* two editor groups */
+#groups { flex: 1; display: flex; min-height: 0; min-width: 0; }
+#groups.row { flex-direction: row; } #groups.col { flex-direction: column; }
+.group { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
+#group0 { flex: 1 1 auto; } #group1 { flex: 1 1 0; }
+#groupSplitter { flex: none; background: var(--border); z-index: 5; }
+#groups.row #groupSplitter { width: 4px; cursor: col-resize; } #groups.col #groupSplitter { height: 4px; cursor: row-resize; }
+#groupSplitter:hover { background: var(--accent); }
+body.row-resizing, body.row-resizing * { cursor: row-resize !important; user-select: none !important; }
+.tabbar2 { display: flex; height: 36px; background: var(--bg2); border-bottom: 1px solid var(--border); flex: none; align-items: stretch; }
+.tabbar2 .tbtn { align-self: center; margin: 0 2px; }
+.tabs2 { display: flex; flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tabs2::-webkit-scrollbar { display: none; }
+#contentArea2 { flex: 1; position: relative; min-height: 0; }
+#editorWrap2 { position: absolute; inset: 0; display: flex; flex-direction: column; }
 #editorHost2 { flex: 1; min-height: 0; }
+#viewHost2 { position: absolute; inset: 0; pointer-events: none; }
+#viewHost2 > .view { pointer-events: auto; }
+/* which side has the keyboard: the other side's active tab is dimmed */
+#groups.two .group:not(.focused) .tab.active { background: var(--bg2); }
+#groups.two .group:not(.focused) .tab.active::before { opacity: .35; }
+/* drag a tab over the editor to split */
+.split-drop { position: absolute; inset: 0; z-index: 60; display: none; pointer-events: none; }
+.split-drop.show { display: block; pointer-events: auto; }
+.split-drop .sd-zone { position: absolute; display: flex; align-items: center; justify-content: center; color: var(--fg); font-size: .95em;
+  background: color-mix(in srgb, var(--accent) 12%, transparent); border: 2px dashed color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 8px; }
+.split-drop .sd-zone[data-dir="row"] { top: 8%; bottom: 8%; right: 8px; width: 32%; }
+.split-drop .sd-zone[data-dir="col"] { left: 8px; right: calc(32% + 24px); bottom: 8px; height: 30%; }
+.split-drop.row .sd-zone[data-dir="row"], .split-drop.col .sd-zone[data-dir="col"] { background: color-mix(in srgb, var(--accent) 30%, transparent); border-style: solid; }
 #previewFrame { width: 100%; height: 100%; border: 0; display: block; background: var(--bg); }
 #previewBar { position: absolute; top: 30px; right: 22px; z-index: 20; background: var(--bg2); border: 1px solid var(--border); border-radius: 7px; padding: 2px; box-shadow: var(--shadow); }
 #previewBar button { border: 0; background: none; padding: 3px 10px; border-radius: 5px; cursor: pointer; color: var(--fg2); font-size: .92em; }

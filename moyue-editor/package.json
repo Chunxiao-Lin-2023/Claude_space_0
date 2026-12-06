@@ -1,6 +1,6 @@
 {
   "name": "moyue-editor",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "阅 — PDF 阅读编辑与代码文本编辑器",
   "main": "main.js",
   "scripts": {
