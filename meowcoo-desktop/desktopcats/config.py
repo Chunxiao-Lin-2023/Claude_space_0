@@ -6,8 +6,8 @@ import json
 import os
 import sys
 
-VERSION = "1.1.1"
-VERSION_DATE = "2026-12-05 19:45"        # when this version was made (shown at start, in 关于)
+VERSION = "1.1.2"
+VERSION_DATE = "2026-12-05 20:10"        # when this version was made (shown at start, in 关于)
 IS_WIN = sys.platform.startswith("win")
 IS_MAC = sys.platform == "darwin"
 

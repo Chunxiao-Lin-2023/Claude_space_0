@@ -13,6 +13,7 @@ import plistlib
 import re
 import shutil
 import subprocess
+import time
 import sys
 import zipfile
 
@@ -143,7 +144,17 @@ def build_mac(v):
     dmg = os.path.join(DIST, "MeowCoo-%s-mac-%s.dmg" % (v, arch))
     if os.path.exists(dmg):
         os.remove(dmg)
-    run(["hdiutil", "create", "-volname", "MeowCoo %s" % v, "-srcfolder", stage, "-ov", "-format", "UDZO", dmg])
+    # hdiutil now and then fails with "Resource busy" on the hosted runners: try again a few times
+    for attempt in range(6):
+        try:
+            run(["hdiutil", "create", "-volname", "MeowCoo %s" % v, "-srcfolder", stage, "-ov", "-format", "UDZO",
+                 dmg])
+            break
+        except subprocess.CalledProcessError:
+            if attempt == 5:
+                raise
+            print("hdiutil failed, retrying (%d)" % (attempt + 1), flush=True)
+            time.sleep(5 + 5 * attempt)
     sha256_file(dmg)
 
 
