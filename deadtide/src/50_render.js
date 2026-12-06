@@ -497,7 +497,7 @@ function drawKingAim() {
   // the attack: a wedge in front (claws / bites / fangs), the tongue's line, the dive's circle
   if (f <= 2) { const R = f === 0 ? VS.zk.claw.reach : f === 1 ? VS.zk.bite.reach : VS.zk.fang.reach, A = f === 0 ? VS.zk.claw.arc : f === 1 ? VS.zk.bite.arc : VS.zk.fang.arc, w = U.wedge; w.visible = true; w.position.set(z.x, gz, z.y); w.scale.set(R, 1, R); w.rotation.set(0, -a, 0); w.geometry.parameters.thetaLength !== A * 2 && (w.geometry.dispose(), w.geometry = new THREE.CircleGeometry(1, 24, -A, A * 2).rotateX(-Math.PI / 2)); w.material.color.set(f === 2 ? '#9dff4a' : f === 1 ? '#ff5ad2' : '#d27aff'); }
   if (f === 3) { const l = U.line; l.visible = true; l.position.set(z.x, gz, z.y); l.scale.set(VS.zk.sk[2].R, 1, 1); l.rotation.set(0, -a, 0); }
-  if (f === 4) { const d = Math.min(VS.zk.dive.R, Math.hypot(pt.x - z.x, pt.y - z.y)); at(U.ring, z.x + Math.cos(a) * d, z.y + Math.sin(a) * d, VS.zk.dive.r, '#ff6a5a'); }
+  if (f === 4) { const d = Math.min(zkReach(4, W.obj), Math.hypot(pt.x - z.x, pt.y - z.y)); /* (round 90) */ at(U.ring, z.x + Math.cos(a) * d, z.y + Math.sin(a) * d, VS.zk.dive.r, '#ff6a5a'); }
   // the skill (only while it's ready): brighter, pulsing
   if (rdy) {
     if (zkRmbSk(f) >= 8) { const R = S.R || VS.zk.aimR, d = Math.min(R, Math.hypot(pt.x - z.x, pt.y - z.y)), x = z.x + Math.cos(a) * d, y = z.y + Math.sin(a) * d, r = f === 3 ? S.r : 2.6; at(U.disc, x, y, r, ['#d27aff', '#ff5ad2', '#9dff4a', '#8fd14a'][f]); U.disc.material.opacity = 0.16 * pul; at(U.ring, x, y, r, '#ffffff'); } /* (round 88) the night squad: where it comes up */

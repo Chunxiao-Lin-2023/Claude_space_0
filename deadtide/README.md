@@ -1488,3 +1488,10 @@ Computer-vs-computer runs on normal lost the survivor in night 1 within 30–60 
 - **Round 5 (robustness, 50)**: `modeSafe` (a throwing mode hook is logged once, the game goes on), `modeGuard` (lost truck / parts / towers / drops come back); fixed the engine stall never firing (checked before the count moved) and the boss berserk flag clashing with the screamer's `rage` (now `brg`).
 
 Tests: `test/modes89.js` (27 checks), `test/modes.js` updated; probes `test/_modeflow.js`, `_modehold.js`, `_modesoak.js`, `_modelook.js`, `_bosscarry.js`, `_morning.js`, `_zk*.js`. Known old failures unrelated to this round: `siege.js` (blueprint lock text, riding fire cooldown), `round24.js`, `round35.js`, `coop.js` (old lobby buttons).
+
+## Round 90 — the 尸王's chase in two tiers
+- Tier 1: at night, while one of the king's night-squad zombies is still alive, the gap-closers reach farther: 跃斩 15 → 18, 恶狼扑咬 8 → 10, 窜咬 11 → 13, 俯冲 10 → 12; the tongue snaps from 0.8 rad (was 0.45).
+- Tier 2 (猎印, a squad zombie bit / grabbed the survivor): 3 → 4 s; reach 22/12/15/14 → 24/14/17/16 and onto them; the king runs ×1.25. Only one attack: the first gap-closer / tongue / claw at a marked survivor uses every mark up, and once that attack is over the king rests 0.6 s.
+- `zkReach(f, O, s)` gives the reach for the move, the AI and the landing ring; `W.obj.sqU` / `W.obj.mkT` carry the tiers to the king's own client (speed) and the HUD.
+- Computer-vs-computer, night 1, 150 s × 4: before, 61 squad hits but only 3 pounces during a mark, 1 knock-down; after, 21 marks used, 3 knock-downs. Test: `test/round90.js`.
+
