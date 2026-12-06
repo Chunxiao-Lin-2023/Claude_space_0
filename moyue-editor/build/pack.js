@@ -58,7 +58,11 @@ const DROP = [
   /^\/node_modules\/mermaid\/dist\/(?!mermaid\.min\.js$)/, /^\/node_modules\/mermaid\/(?!dist|package\.json)/,
   /^\/node_modules\/katex\/(src|contrib|cli\.js)/, /^\/node_modules\/katex\/dist\/(contrib|katex\.js|katex\.min\.js)/, /^\/node_modules\/katex\/dist\/fonts\/.*\.(ttf|woff)$/,
   /^\/node_modules\/tesseract\.js\/(?!dist|package\.json)/,
-  /^\/node_modules\/tesseract\.js-core\/(?!package\.json|tesseract-core(-simd|-relaxedsimd)?-lstm\.wasm\.js$)/,
+  // Electron always has WebAssembly SIMD: the plain (non-SIMD) core is never loaded
+  /^\/node_modules\/tesseract\.js-core\/(?!package\.json|tesseract-core-(simd|relaxedsimd)-lstm\.wasm\.js$)/,
+  // the renderer loads the minified pdf.js builds; Monaco only needs its Chinese UI strings
+  /^\/node_modules\/pdfjs-dist\/build\/pdf(\.worker)?\.mjs$/,
+  /^\/node_modules\/monaco-editor\/min\/vs\/nls\/lang\/(?!zh-cn\.js$)/,
   /^\/node_modules\/@tesseract\.js-data\/[^/]+\/(?!4\.0\.0_best_int|package\.json)/,
   /^\/node_modules\/lxgw-wenkai-webfont\/(?!package\.json|lxgwwenkaimono-regular\.css|files($|\/lxgwwenkaimono-regular))/,
 ];
@@ -245,12 +249,32 @@ function finishLinux(dir) {
   return [sha256File(debFile), sha256File(tgz)];
 }
 
+// Chromium ships UI strings for ~55 languages (~50 MB unpacked); 阅 only needs Chinese and English
+const KEEP_LOCALES = new Set(['en-US', 'en-GB', 'zh-CN', 'zh-TW']);
+function pruneLocales(dir) {
+  let removed = 0;
+  const loc = path.join(dir, 'locales');
+  if (fs.existsSync(loc)) for (const f of fs.readdirSync(loc)) {
+    if (f.endsWith('.pak') && !KEEP_LOCALES.has(f.slice(0, -4))) { fs.rmSync(path.join(loc, f)); removed++; }
+  }
+  // macOS: Electron Framework.framework/Resources/<lang>.lproj/locale.pak
+  const fw = path.join(dir, 'Yue.app', 'Contents', 'Frameworks', 'Electron Framework.framework', 'Versions', 'A', 'Resources');
+  if (fs.existsSync(fw)) for (const f of fs.readdirSync(fw)) {
+    const m = /^(.+)\.lproj$/.exec(f);
+    if (m && !KEEP_LOCALES.has(m[1].replace('_', '-')) && !['en', 'zh_CN', 'zh_TW', 'Base'].includes(m[1])) {
+      fs.rmSync(path.join(fw, f), { recursive: true, force: true }); removed++;
+    }
+  }
+  console.log('pruned locales:', removed);
+}
+
 (async () => {
   require('./patch-deps.js');
   ({ packager } = await import('@electron/packager'));
   const out = await packager(packOptions());
   for (const dir of out) {
     fs.copyFileSync(path.join(__dirname, 'README.txt'), path.join(dir, 'README.txt'));
+    pruneLocales(dir);
     assertAsciiNames(dir);
     console.log('packaged:', dir);
     if (PLATFORM === 'win32') {

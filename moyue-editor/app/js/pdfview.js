@@ -23,9 +23,9 @@ function installFontFailureHook() {
 }
 async function ensurePdfjs() {
   if (pdfjs) return;
-  pdfjs = await import(NM + 'pdfjs-dist/build/pdf.mjs');
+  pdfjs = await import(NM + 'pdfjs-dist/build/pdf.min.mjs');
   globalThis.pdfjsLib = pdfjs;
-  pdfjs.GlobalWorkerOptions.workerSrc = NM + 'pdfjs-dist/build/pdf.worker.mjs';
+  pdfjs.GlobalWorkerOptions.workerSrc = NM + 'pdfjs-dist/build/pdf.worker.min.mjs';
   installFontFailureHook();
   pv = await import(NM + 'pdfjs-dist/web/pdf_viewer.mjs');
   if (!document.getElementById('pdfjs-css')) {
