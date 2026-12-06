@@ -1494,4 +1494,4 @@ Tests: `test/modes89.js` (27 checks), `test/modes.js` updated; probes `test/_mod
 - Tier 2 (猎印, a squad zombie bit / grabbed the survivor): 3 → 4 s; reach 22/12/15/14 → 24/14/17/16 and onto them; the king runs ×1.25. Only one attack: the first gap-closer / tongue / claw at a marked survivor uses every mark up, and once that attack is over the king rests 0.6 s.
 - `zkReach(f, O, s)` gives the reach for the move, the AI and the landing ring; `W.obj.sqU` / `W.obj.mkT` carry the tiers to the king's own client (speed) and the HUD.
 - Computer-vs-computer, night 1, 150 s × 4: before, 61 squad hits but only 3 pounces during a mark, 1 knock-down; after, 21 marks used, 3 knock-downs. Test: `test/round90.js`.
-
+- Round 90b fix: a 尸王夜袭 save loaded at night left the king hidden under the ground (the fresh game's first day had hidden it and nothing unhid it at night). `applySave` now sets `K.hidden` from the saved state, and `zkTick` unhides the king whenever it isn't under by day or digging. Test: `test/round90b.js`.
