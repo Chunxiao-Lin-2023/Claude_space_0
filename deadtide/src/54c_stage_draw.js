@@ -181,13 +181,7 @@ function stgDraw(dt) {
     setInst(SD.zone, nz++, q.x, q.z + 0.04 + (q.k || 0) * 0.003, q.y, (q.x * 7 + q.y * 3) % 6.28, r, 1, r, Zn.col);
     if (Zn.slow < 1 && q.g !== 'tr' && ne < 72) setInst(SD.edge, ne++, q.x, q.z + 0.05, q.y, 0, r, 1, r, Zn.col); }
   let nt = 0, nm = 0, na = 0;
-  /* (round 80) the stage on the ground stays quiet so tells and zones read first: no ring for I (its tint and eyes show it), a thin ring at
-     the feet for II, a pulsing one for III, purple when possessed; only the 20 nearest you */
-  { const me = W.p[ME] || { x: CAM.tx, y: CAM.ty }, st = [];
-    for (const z of W.zs) if (((z.ev || 0) >= 2 || z.pos || z.posF) && !(ZT[z.k] && ZT[z.k].fly) && !z.hidden && !z.bur && !z.ck && !z.ckF && zSeen(z) && (z.L == null || z.L <= vl)) st.push([Math.hypot(z.x - me.x, z.y - me.y), z]);
-    st.sort((a, b) => a[0] - b[0]);
-    for (const [, z] of st.slice(0, 20)) { const ev = z.ev || 0, T = ZT[z.k] || {}, gz = T.fly ? skyTop(z.x, z.y) * FH : z.z, fl = ev >= 3 ? 1 + 0.1 * Math.sin(W.t * 9 + z.id) : 1, r = (T.fly ? 0.42 : Math.max(0.32, (z.r || 0.3) * 1.15)) * fl;
-      setInst(SD.auraR, na++, z.x, gz + 0.05, z.y, 0, r, 1, r, z.pos || z.posF ? '#c87aff' : EVK.col[ev]); } }
+  /* (round 90d) the 强化 stage is an outline round the body now (drawZombies / zput), not a ring at the feet */
   for (const z of W.zs) {
     if (z.bur && nm < 24) { setInst(SD.mound, nm++, z.x, z.z + 0.02, z.y, W.t * 2, 1, 0.8 + Math.sin(W.t * 14) * 0.15, 1, '#ffffff'); if (Math.random() < dt * 16) addP({ x: z.x + frnd(-0.4, 0.4), y: z.y + frnd(-0.4, 0.4), z: z.z + 0.1, vx: frnd(-1, 1), vy: frnd(-1, 1), vz: frnd(1, 2.4), col: Math.random() < 0.5 ? '#6a5236' : '#4a3a28', s: frnd(0.06, 0.12), life: 0.6, floor: z.z }); continue; }
     if (z.tok && !z.hidden && nt < 24 && zSeen(z) && (z.L == null || z.L <= vl)) { const s = (z.r || 0.3) * 1.8; setInst(SD.tok, nt++, z.x, z.z + 0.08, z.y, W.t * 1.4, s, 1, s, z.tk ? '#ff7a5a' : '#7ae8ff'); }
@@ -212,19 +206,19 @@ function stgFx(e) {
   switch (e.k) {
     case 'pdot': { const q = W.p[e.p]; if (!q) break; const was = q.dotV ? q.dotV.map(t => t > W.t) : [0, 0, 0]; q.dotV = e.d.map(t => t > 0 ? W.t + t : 0);
       if (me) for (let k = 0; k < 3; k++) if (e.d[k] > 0 && !was[k]) RND.floats.push({ x: q.x, y: q.y, z: q.z + 1.8, text: STG.dot.name[k], col: STG.dot.col[k], t: 0 });
-      if (me && e.d.some(t => t > 0) && thr('dotTip', 40)) uiMsg('身上有持续伤害（中毒 / 着火 / 流血）：几秒就消，打药能马上清掉', '#9aff7a'); break; }
-    case 'proot': { const q = W.p[e.p]; if (q) q._grabT = W.t + e.t; if (me && W.p[ME]) { W.p[ME].vx = W.p[ME].vy = 0; RND.floats.push({ x: e.x, y: e.y, z: e.z + 1.9, text: '被抓住 ' + e.t + ' 秒', col: '#c8c0b0', t: 0 }); shake(e.x, e.y, 0.2); if (thr('rootTip', 60)) uiMsg('被丧尸抓住了：一下就松开，之后 3 秒不会再被抓。脚下有锁链光圈的丧尸才会抓人', '#7ae8ff'); }
+      if (me && e.d.some(t => t > 0)) tipOnce('dotTip', '身上有持续伤害（中毒 / 着火 / 流血）：几秒就消，打药能马上清掉', '#9aff7a'); break; }
+    case 'proot': { const q = W.p[e.p]; if (q) q._grabT = W.t + e.t; if (me && W.p[ME]) { W.p[ME].vx = W.p[ME].vy = 0; RND.floats.push({ x: e.x, y: e.y, z: e.z + 1.9, text: '被抓住 ' + e.t + ' 秒', col: '#c8c0b0', t: 0 }); shake(e.x, e.y, 0.2); tipOnce('rootTip', '被丧尸抓住了：一下就松开，之后 3 秒不会再被抓。脚下有锁链光圈的丧尸才会抓人', '#7ae8ff'); }
       sfx('flesh', e.x, e.y); for (let k = 0; k < 6; k++) addP({ x: e.x + frnd(-0.3, 0.3), y: e.y + frnd(-0.3, 0.3), z: e.z + 0.05, vx: frnd(-0.8, 0.8), vy: frnd(-0.8, 0.8), vz: frnd(0.6, 1.6), col: '#5a4a38', s: 0.08, life: 0.5, floor: e.z }); break; }
     case 'trapw': { (RND.trw = RND.trw || []).push({ x: e.x, y: e.y, z: e.z, R: e.R, core: e.core, band: e.band, gaps: e.gaps, m: e.m, t0: W.t, tE: W.t + e.t, sd: Math.random() * 6.283 }); sfx('smash', e.x, e.y);
-      if (me && W.p[ME]) { W.p[ME]._twT = W.t + e.t; shake(e.x, e.y, 0.25); if (thr('trapwTip', 90)) uiMsg('尸王的陷阱：裂开的一圈和中间会伸出手抓人，没裂开的缺口能跑出去；刚钻出来的丧尸 0.6 秒不能咬、挨打更疼', '#ff8a5a'); }
+      if (me && W.p[ME]) { W.p[ME]._twT = W.t + e.t; shake(e.x, e.y, 0.25); tipOnce('trapwTip', '尸王的陷阱：裂开的一圈和中间会伸出手抓人，没裂开的缺口能跑出去；刚钻出来的丧尸 0.6 秒不能咬、挨打更疼', '#ff8a5a'); }
       for (let k = 0; k < 14; k++) addP({ x: e.x + frnd(-0.5, 0.5), y: e.y + frnd(-0.5, 0.5), z: e.z + 0.05, vx: frnd(-1.5, 1.5), vy: frnd(-1.5, 1.5), vz: frnd(0.6, 2), col: '#6a5236', s: 0.08, life: 0.6, floor: e.z }); break; }
     case 'kmark': { const q = W.p[e.p]; if (q) q._kMkV = W.t + e.t; /* (round 88) 猎印 */
-      if (!(e.t > 0)) break; /* (round 90) used up */ if (e.p === ME && thr('kmarkTip', 120)) uiMsg('被尸王的小队咬中，身上冒紫烟：' + e.t + ' 秒内尸王跑得更快、能从更远扑到你身上（只扑一次）——赶紧拉开距离', '#c87aff');
-      else if (typeof zkMe === 'function' && zkMe() && thr('kmarkTipK', 120)) uiMsg('小队咬中了幸存者（猎印 ' + e.t + ' 秒）：你移速 ×' + VS.zk.mark.spd + '，瞄着他，跃斩 / 扑咬 / 窜咬 / 俯冲够得最远、直接扑到他身上，毒舌自动勾他——只有一次出手，之后停顿 ' + VS.zk.mark.rest + ' 秒', '#c87aff'); break; }
+      if (!(e.t > 0)) break; /* (round 90) used up */ if (e.p === ME) tipOnce('kmarkTip', '被尸王的小队咬中，身上冒紫烟：' + e.t + ' 秒内尸王跑得更快、能从更远扑到你身上（只扑一次）——赶紧拉开距离', '#c87aff');
+      else if (typeof zkMe === 'function' && zkMe()) tipOnce('kmarkTipK', '小队咬中了幸存者（猎印 ' + e.t + ' 秒）：你移速 ×' + VS.zk.mark.spd + '，瞄着他，跃斩 / 扑咬 / 窜咬 / 俯冲够得最远、直接扑到他身上，毒舌自动勾他——只有一次出手，之后停顿 ' + VS.zk.mark.rest + ' 秒', '#c87aff'); break; }
     case 'trape': { const set = new Set(e.ids || []); for (const z of W.zs) if (set.has(z.id)) z.riseT = W.t + e.t; for (const q of RND.trw || []) if (Math.hypot(q.x - e.x, q.y - e.y) < 0.5 && q.burst == null) q.burst = W.t; /* (round 86b) the cracks flare and cool; hands clutch */
       shake(e.x, e.y, 0.35); for (let k = 0; k < 24; k++) { const a = Math.random() * 6.283, r = 3 * Math.sqrt(Math.random()); addP({ x: e.x + Math.cos(a) * r, y: e.y + Math.sin(a) * r, z: e.z + 0.05, vx: Math.cos(a) * 1.5, vy: Math.sin(a) * 1.5, vz: frnd(1.5, 3.5), col: '#5a4430', s: 0.1, life: 0.7, floor: e.z }); } break; }
     case 'lsteal': if (me) RND.floats.push({ x: e.x + frnd(-0.3, 0.3), y: e.y, z: e.z + 1.6, text: '+' + e.d, col: '#6aff8a', t: 0 }); break;
-    case 'pvul': if (me) { RND.floats.push({ x: e.x, y: e.y, z: e.z + 1.9, text: '腐蚀：受伤 +15%', col: '#d8ff3a', t: 0 }); if (thr('vulTip', 60)) uiMsg('被强化 Ⅲ 的喷吐者直接喷中：4 秒内受伤加 15%', '#d8ff3a'); } break;
+    case 'pvul': { const q = W.p[e.p]; if (q) q._vulV = W.t + (e.t || 4); } if (me) { RND.floats.push({ x: e.x, y: e.y, z: e.z + 1.9, text: '腐蚀：受伤 +15%', col: '#d8ff3a', t: 0 }); tipOnce('vulTip', '被强化 Ⅲ 的喷吐者直接喷中：4 秒内受伤加 15%', '#d8ff3a'); } break;
     case 'scone': { const zz = e.z; for (const r of [1.5, 3, 4.5]) for (let k = -2; k <= 2; k++) { const a = e.a + k * 0.38, x = e.x + Math.cos(a) * r * (e.r / 6), y = e.y + Math.sin(a) * r * (e.r / 6); fxAdd({ kind: 'disc', x, y, z: zz + 0.06, s0: 0.2, s1: 0.45 + r * 0.12, life: e.t, col: '#ff6ad0', op: 0.35 }); } sfx('scream', e.x, e.y); break; }
     case 'aweb': { RND.tracers.push({ x: e.x0, y: e.y0, z: e.z0, x2: e.x, y2: e.y, z2: e.z, t: 0, life: 0.35, w: 0.05, col: [0.95, 0.95, 1] }); RND.tracers.push({ x: e.x0, y: e.y0, z: e.z0 - 0.05, x2: e.x, y2: e.y, z2: e.z - 0.05, t: 0, life: 0.25, w: 0.02, col: [1, 0.5, 0.65] }); if (e.h) { fxFlash(e.x, e.y, e.z, 0.6, '#ffffff'); for (let k = 0; k < 6; k++) addP({ x: e.x, y: e.y, z: e.z, vx: frnd(-1, 1), vy: frnd(-1, 1), vz: frnd(0, 1), g: 2, col: '#f0f0ff', s: 0.05, life: 0.5 }); } sfx('ewhip', e.x, e.y); sfx('thunk', e.x, e.y); break; } /* (round 81) */
     case 'apull': if (e.p === ME && W.p[ME] && NETROLE === 'guest') amPull(W.p[ME], e.dx, e.dy); break;

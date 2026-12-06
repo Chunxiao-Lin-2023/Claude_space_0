@@ -65,6 +65,7 @@ input:focus{border-color:var(--amber)}
 #hud{position:fixed;inset:0;z-index:5;pointer-events:none}
 #hud button{pointer-events:auto}
 .hcard{background:rgba(10,10,12,.62);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:7px 10px;backdrop-filter:blur(3px)}
+#stbar{display:flex;flex-wrap:wrap;gap:4px;margin-top:-2px}#stbar:empty{display:none}#stbar .stc{font-size:12px;line-height:1;padding:4px 7px 4px 6px;border-radius:11px;background:rgba(12,14,18,.78);border:1px solid currentColor;white-space:nowrap;font-weight:600;display:flex;align-items:center;gap:3px}#stbar .stc b{font-weight:700;opacity:.85;font-variant-numeric:tabular-nums}#stbar .stc.hot{animation:stpulse .6s ease-in-out infinite alternate}@keyframes stpulse{from{background:rgba(12,14,18,.78)}to{background:rgba(90,30,30,.85)}}@media (pointer:coarse) and (max-height:500px){#stbar .stc{font-size:10px;padding:3px 5px}}
 #hTL{position:absolute;left:calc(10px + var(--sa-l));top:calc(10px + var(--sa-t));display:flex;flex-direction:column;gap:6px;width:240px}
 .pbar{display:flex;flex-direction:column;gap:3px}
 .pbar .nm{display:flex;justify-content:space-between;font-size:13px}.pbar .nm i{font-style:normal;color:var(--sub);font-family:var(--num)}
@@ -716,6 +717,7 @@ body.vsduel #tasks,body.vsduel #readyBtn,body.vsduel #phase,body.vsduel #tBuild,
   <div id="stickHint">移动</div>
   <div id="hTL">
     <div class="hcard" id="pcards"></div>
+    <div id="stbar"></div>
     <div class="hcard" id="wcard">
       <div class="wpn ptr"><b id="wName">手枪</b><span class="am" id="wMag">12</span><span class="rs" id="wRes">/ ∞</span></div>
       <div class="rl ptr"><i id="wRl"></i></div>
@@ -5311,7 +5313,7 @@ const ZT = {
   shade: { name: '隐身者', hp: 420, spd: 1.5, r: 0.35, h: 1.6, dmg: 12, bdmg: 10, cd: 0.9, sc: 1.55, look: 'walker', skin: '#50505e', elite: { k: 'cloak', cd: 6, col: '#c0c0e0', tip: '隐身摸到你身边偷袭，留意空气里的扭曲，附近炸一下就现形' } },
 };
 const ELITES = ['blinker', 'caller', 'warden', 'shade'];
-const BUILD_TAG = '第 90c 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
+const BUILD_TAG = '第 90d 轮'; // (round 36b) shown in the pause menu so you can tell whether a phone is still on a cached older version
 // aim assist (SET.assist): fire-button lock range (x weapon range), lock-on time before it fires, spread while auto-aimed, mouse/finger magnet
 const PORT = 1.25; // firing port: your own shots pass a wall / door you built if it is this close to you
 const ASSIST = [{ name: '关', range: 0, acq: 0, spread: 1, mag: 0 }, { name: '标准', range: 0.75, acq: 0.3, spread: 1.5, mag: 1 }, { name: '强', range: 1, acq: 0, spread: 1, mag: 1 }];
@@ -10487,7 +10489,7 @@ MODES.zk = Object.assign({}, MODES.siege, {
   hud() {
     const O = W.obj, z = zkKing(), kh = z ? Math.ceil(z.hp / z.max * 100) : 0, night = W.phase === 'night', nt = night ? '第 ' + W.night + '/' + VS.zk.nights + ' 夜' : '第 ' + (W.night + 1) + '/' + VS.zk.nights + ' 夜前';
     if (zkMe()) return { t: 'Lv ' + zkLv().toFixed(1) + ' · 击倒 ' + (O.downs || 0) + '/' + VS.zk.downs + ' · ' + nt + (night ? ' · 夜里你更强' : ' · 白天你较弱'), s: !z ? '尸王倒下了：' + Math.ceil(O.kd || 0) + ' 秒后在远处复活' : (O.mkT > W.t ? '🎯猎印 ' + Math.ceil(O.mkT - W.t) + 's：移速 ×' + VS.zk.mark.spd + '、扑击最远，只能出手一次 · ' : night && O.sqU ? '小队在场：扑击够得更远 · ' : '') /* (round 90) */ + (O.ck > W.t ? '隐身中 ' + Math.ceil(O.ck - W.t) + 's（出手第一爪 ×1.6）· ' : '') + (O.shd > W.t ? '护盾 ' + Math.ceil(O.shd - W.t) + 's · ' : '') + (O.kbT > W.t ? '狂化 ' + Math.ceil(O.kbT - W.t) + 's · ' : '') + (night ? '夜里：冷却 ×0.6，召唤强化 Ⅱ 尸群——进攻！' : O.lat && !(O.suT > W.t) ? '白天在地下（看得见他）：召唤 ' + (zkDayN('sum') - (O.dS || 0)) + '/' + zkDayN('sum') + ' · 陷阱 ' + (O.trC | 0) + '/' + VS.zk.day.trap.max + (O.trR > W.t ? '（' + Math.ceil(O.trR - W.t) + ' 秒后回一次）' : '') + ' · 现身 ' + (zkDayN('surf') - (O.dSu || 0)) + '/' + zkDayN('surf') + (zkDay0() ? ' · 第一个白天击倒不了他' : '') : '白天现身：' + Math.max(0, Math.ceil((O.suT || 0) - W.t)) + ' 秒后回到地下（爪击 ×0.6）') + (' · ' + VS.zk.forms[zkFormOf(W.p[ME])].ic + VS.zk.forms[zkFormOf(W.p[ME])].n + '：' + (INP.touch ? '攻击键 ' : '左键 ') + VS.zk.forms[zkFormOf(W.p[ME])].lmb + ' · ' + (INP.touch ? '技能键 ' : '右键 / 空格 ') + zkRmbName(zkFormOf(W.p[ME])) /* (round 88) at night: the squad */ + (INP.touch ? ' · 右边换形态' : ' · 1–5 / Q E 换形态')), p: z ? z.hp / z.max : 0 };
-    return { t: nt + ' · 尸王 Lv ' + zkLv().toFixed(1) + ' ' + (z ? kh + '%' : '复活中 ' + Math.ceil(O.kd || 0) + 's') + ' · 被击倒 ' + (O.downs || 0) + '/' + VS.zk.downs, s: (W.p[ME] && !W.p[ME].zk && W.p[ME]._psT > W.t ? '☠ 中了尸毒 ×' + W.p[ME]._psN + '：每秒掉 ' + (STG.dot.kps * W.p[ME]._psN) + ' 血（打药能解）· ' : '') + (night ? '撑到天亮：尸王夜里更快更狠，会派强化小队来追你——被小队咬中会冒紫烟（猎印 4 秒），这时尸王跑得更快、扑击够得更远（但它只能扑一次，扑完会停顿），快拉开距离、看地上的落点圈躲开；别让它把你击倒 ' + VS.zk.downs + ' 次' : (zkDay0() ? '第一个白天：尸王在地下看得见你，但击倒不了你——放心搜刮；' : '白天：尸王在地下，你看不到它在哪，它却看得见你；它会远程召唤强化丧尸，还会在你要搜的东西里下陷阱（打开时地面先裂开一圈，从没裂开的缺口冲出去；慢了会被手抓住，丧尸从缺口两边钻出来）；') + '尸群会扒住车，尸链能把你从车上拽下来。打倒尸王能拖住它，还掉蓝图'), p: z ? z.hp / z.max : 0, boss: !!z };
+    return { t: nt + ' · 尸王 Lv ' + zkLv().toFixed(1) + ' ' + (z ? kh + '%' : '复活中 ' + Math.ceil(O.kd || 0) + 's') + ' · 被击倒 ' + (O.downs || 0) + '/' + VS.zk.downs, s: /* (round 90d) 尸毒 is on the status bar now */ (night ? '撑到天亮：尸王夜里更快更狠，会派强化小队来追你——被小队咬中会冒紫烟（猎印 4 秒），这时尸王跑得更快、扑击够得更远（但它只能扑一次，扑完会停顿），快拉开距离、看地上的落点圈躲开；别让它把你击倒 ' + VS.zk.downs + ' 次' : (zkDay0() ? '第一个白天：尸王在地下看得见你，但击倒不了你——放心搜刮；' : '白天：尸王在地下，你看不到它在哪，它却看得见你；它会远程召唤强化丧尸，还会在你要搜的东西里下陷阱（打开时地面先裂开一圈，从没裂开的缺口冲出去；慢了会被手抓住，丧尸从缺口两边钻出来）；') + '尸群会扒住车，尸链能把你从车上拽下来。打倒尸王能拖住它，还掉蓝图'), p: z ? z.hp / z.max : 0, boss: !!z };
   },
   marks() {
     const out = [], O = W.obj, me = W.p[ME];
@@ -13112,6 +13114,10 @@ function charScene() {
   def('belly', G.belly, lam('#ffffff'), 360); def('pust', G.pust, new THREE.MeshBasicMaterial({ color: '#ffffff' }), 360, false); /* (round 80) 120 → 360: 强化 sacs and pustules */
   def('fist', G.fist, lam('#ffffff'), 120); def('crown', G.crown, lam('#ffffff'), 8); def('spikes', G.spikes, lam('#ffffff'), 360);
   def('helmet', G.helmet, lam('#ffffff'), 300); def('shield', G.shield, lam('#ffffff'), 160);
+  /* (round 90d) the 强化 stage as an outline round the body (an inverted hull: each solid part again, a bit bigger, back faces only, in the stage's colour); was a ring on the ground */
+  { const olMat = new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.BackSide });
+    for (const k of ZOL_PARTS) { const g = ZPOOL[k].m.geometry; g.computeBoundingBox(); const bb = g.boundingBox, c = new THREE.Vector3(), h = new THREE.Vector3(); bb.getCenter(c); bb.getSize(h).multiplyScalar(0.5);
+      const m = inst(g, olMat, k === 'limb' ? ZOL_CAP * 8 : ZOL_CAP * 2, false); m.renderOrder = -1; ZPOOL['o_' + k] = { m, n: 0, cap: k === 'limb' ? ZOL_CAP * 8 : ZOL_CAP * 2, c, h }; } }
   def('evm', new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthWrite: false }), 600, false); /* (round 79) 强化 marks: one to three diamonds over the head */
   // survivors' shared geometry
   PGEO.limb = limbGeo(1, 0.8, 7);
@@ -13120,7 +13126,11 @@ function charScene() {
   OBJ.decal = inst(new THREE.CircleGeometry(1, 9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), 220, false);
   OBJ.decal.receiveShadow = false;
 }
-function zput(k, M, sx, sy, sz, col) { const q = ZPOOL[k]; if (q.n >= q.cap) return; _sm.makeScale(sx, sy, sz); _m2.multiplyMatrices(M, _sm); q.m.setMatrixAt(q.n, _m2); if (col) q.m.setColorAt(q.n, tmpC.set(col)); q.n++; }
+function zput(k, M, sx, sy, sz, col) { const q = ZPOOL[k]; if (q.n >= q.cap) return; _sm.makeScale(sx, sy, sz); _m2.multiplyMatrices(M, _sm); q.m.setMatrixAt(q.n, _m2); if (col) q.m.setColorAt(q.n, tmpC.set(col)); q.n++;
+  if (ZOL.on) { const o = ZPOOL['o_' + k]; if (o && o.n < o.cap) { const t = ZOL.t, c = o.c, h = o.h, f = (e, s) => Math.min(1.7, 1 + t / Math.max(0.004, e * Math.abs(s))); /* the same part, grown by t round its own middle */
+    _om.makeTranslation(c.x, c.y, c.z); _om2.makeScale(f(h.x, sx), f(h.y, sy), f(h.z, sz)); _om.multiply(_om2); _om2.makeTranslation(-c.x, -c.y, -c.z); _om.multiply(_om2); _om2.multiplyMatrices(_m2, _om); o.m.setMatrixAt(o.n, _om2); o.m.setColorAt(o.n, tmpC.set(ZOL.col)); o.n++; } } }
+/* (round 90d) the outline: which parts, how many zombies, how thick per stage (I thin, II, III thicker and pulsing) */
+const ZOL_PARTS = ['limb', 'torso', 'head', 'foot', 'fist', 'belly', 'helmet', 'shield', 'claw'], ZOL_CAP = 40, ZOL_T = [0, 0.022, 0.032, 0.042], ZOL = { on: false, t: 0, col: '#ffffff' }, _om = new THREE.Matrix4(), _om2 = new THREE.Matrix4();
 const ZSHIRT = ['#3c4652', '#4f3e33', '#34402f', '#5a4a3a', '#3e3446', '#46503f', '#5a3434', '#2f3a44', '#6a5a48', '#2c2c30'];
 const ZSKIN = ['#93a383', '#82967a', '#a0aa8e', '#8a9a80', '#b4b8a4'];
 const ZEYE = { zking: '#d27aff', walker: '#ffd36a', runner: '#ff9a3a', climber: '#d6f0ff', spitter: '#b6ff4a', brute: '#ff6a3a', boss: '#ff2a2a', dog: '#ff3a2a', crawler: '#ffd36a', bloater: '#c8ff4a', screamer: '#ff6ad0', armored: '#9ad8ff' };
@@ -13143,6 +13153,7 @@ function drawZombies(vl, dt) {
   const list = W.zs.concat(RND.corpses), dk = darkness();
   ZPOOL.glow.m.material.opacity = 0.1 + dk * 0.9;
   let drawn = 0; const CR = cullR() + 2;
+  const ol = new Set(); { const me = W.p[ME] || { x: CAM.tx, y: CAM.ty }, st = []; for (const z of W.zs) if (((z.ev || 0) >= 1 || z.pos || z.posF) && z.hp > 0 && !z.hidden && !z.bur && !z.ck && !z.ckF && !(ZT[z.k] && (ZT[z.k].fly || ZT[z.k].kaiju)) && z.k !== 'zking') st.push([Math.hypot(z.x - me.x, z.y - me.y), z]); st.sort((a, b) => a[0] - b[0]); for (const [, z] of st.slice(0, ZOL_CAP)) ol.add(z); } /* (round 90d) the 40 nearest staged zombies get the outline */
   for (const z of list) {
     if (drawn >= ZCAP - 2) break;
     if (Math.abs(z.x - CAM.tx) > CR || Math.abs(z.y - CAM.ty) > CR) continue; // off screen (the town's sleeping crowds are mostly far away)
@@ -13157,8 +13168,10 @@ function drawZombies(vl, dt) {
     if (ZT[z.k] && ZT[z.k].kaiju && !ZT[z.k].fly) { drawKaiju(z, corpse, dt); continue; } // (round 34)
     if (ZT[z.k] && ZT[z.k].fly) { drawFlyer(z, corpse, dt); continue; } // (round 35) birds / bats
     if (ZT[z.k] && ZT[z.k].elite && !corpse) { drawElite(z, dt); if (z.ck || z.ckF) continue; } // (round 35) aura etc.; cloaked: only the shimmer
+    ZOL.on = !corpse && ol.has(z); if (ZOL.on) { const ev = z.ev || 0; ZOL.col = z.pos || z.posF ? '#c87aff' : EVK.col[ev] || '#c87aff'; ZOL.t = (ZOL_T[ev] || ZOL_T[2]) * (ev >= 3 ? 1 + 0.25 * Math.sin(W.t * 9 + z.id) : 1); } /* (round 90d) */
     if (!corpse && z.riseT > W.t) { const z0 = z.z; z.z -= (z.riseT - W.t) / VS.zk.day.trap.rise * (ZT[z.k].h || 1.6) * 0.85; rigZombie(z, corpse, dt, dk); z.z = z0; } /* (round 86) climbing out of a trap */
     else rigZombie(z, corpse, dt, dk);
+    ZOL.on = false;
   }
   kaijuSweep(); flySweep(); eliteSweep(dt); kingSweep(); stgDraw(dt); /* (round 80) */
   for (const k in ZPOOL) { const q = ZPOOL[k]; q.m.count = q.n; q.m.instanceMatrix.needsUpdate = true; if (q.m.instanceColor) q.m.instanceColor.needsUpdate = true; }
@@ -14519,13 +14532,7 @@ function stgDraw(dt) {
     setInst(SD.zone, nz++, q.x, q.z + 0.04 + (q.k || 0) * 0.003, q.y, (q.x * 7 + q.y * 3) % 6.28, r, 1, r, Zn.col);
     if (Zn.slow < 1 && q.g !== 'tr' && ne < 72) setInst(SD.edge, ne++, q.x, q.z + 0.05, q.y, 0, r, 1, r, Zn.col); }
   let nt = 0, nm = 0, na = 0;
-  /* (round 80) the stage on the ground stays quiet so tells and zones read first: no ring for I (its tint and eyes show it), a thin ring at
-     the feet for II, a pulsing one for III, purple when possessed; only the 20 nearest you */
-  { const me = W.p[ME] || { x: CAM.tx, y: CAM.ty }, st = [];
-    for (const z of W.zs) if (((z.ev || 0) >= 2 || z.pos || z.posF) && !(ZT[z.k] && ZT[z.k].fly) && !z.hidden && !z.bur && !z.ck && !z.ckF && zSeen(z) && (z.L == null || z.L <= vl)) st.push([Math.hypot(z.x - me.x, z.y - me.y), z]);
-    st.sort((a, b) => a[0] - b[0]);
-    for (const [, z] of st.slice(0, 20)) { const ev = z.ev || 0, T = ZT[z.k] || {}, gz = T.fly ? skyTop(z.x, z.y) * FH : z.z, fl = ev >= 3 ? 1 + 0.1 * Math.sin(W.t * 9 + z.id) : 1, r = (T.fly ? 0.42 : Math.max(0.32, (z.r || 0.3) * 1.15)) * fl;
-      setInst(SD.auraR, na++, z.x, gz + 0.05, z.y, 0, r, 1, r, z.pos || z.posF ? '#c87aff' : EVK.col[ev]); } }
+  /* (round 90d) the 强化 stage is an outline round the body now (drawZombies / zput), not a ring at the feet */
   for (const z of W.zs) {
     if (z.bur && nm < 24) { setInst(SD.mound, nm++, z.x, z.z + 0.02, z.y, W.t * 2, 1, 0.8 + Math.sin(W.t * 14) * 0.15, 1, '#ffffff'); if (Math.random() < dt * 16) addP({ x: z.x + frnd(-0.4, 0.4), y: z.y + frnd(-0.4, 0.4), z: z.z + 0.1, vx: frnd(-1, 1), vy: frnd(-1, 1), vz: frnd(1, 2.4), col: Math.random() < 0.5 ? '#6a5236' : '#4a3a28', s: frnd(0.06, 0.12), life: 0.6, floor: z.z }); continue; }
     if (z.tok && !z.hidden && nt < 24 && zSeen(z) && (z.L == null || z.L <= vl)) { const s = (z.r || 0.3) * 1.8; setInst(SD.tok, nt++, z.x, z.z + 0.08, z.y, W.t * 1.4, s, 1, s, z.tk ? '#ff7a5a' : '#7ae8ff'); }
@@ -14550,19 +14557,19 @@ function stgFx(e) {
   switch (e.k) {
     case 'pdot': { const q = W.p[e.p]; if (!q) break; const was = q.dotV ? q.dotV.map(t => t > W.t) : [0, 0, 0]; q.dotV = e.d.map(t => t > 0 ? W.t + t : 0);
       if (me) for (let k = 0; k < 3; k++) if (e.d[k] > 0 && !was[k]) RND.floats.push({ x: q.x, y: q.y, z: q.z + 1.8, text: STG.dot.name[k], col: STG.dot.col[k], t: 0 });
-      if (me && e.d.some(t => t > 0) && thr('dotTip', 40)) uiMsg('身上有持续伤害（中毒 / 着火 / 流血）：几秒就消，打药能马上清掉', '#9aff7a'); break; }
-    case 'proot': { const q = W.p[e.p]; if (q) q._grabT = W.t + e.t; if (me && W.p[ME]) { W.p[ME].vx = W.p[ME].vy = 0; RND.floats.push({ x: e.x, y: e.y, z: e.z + 1.9, text: '被抓住 ' + e.t + ' 秒', col: '#c8c0b0', t: 0 }); shake(e.x, e.y, 0.2); if (thr('rootTip', 60)) uiMsg('被丧尸抓住了：一下就松开，之后 3 秒不会再被抓。脚下有锁链光圈的丧尸才会抓人', '#7ae8ff'); }
+      if (me && e.d.some(t => t > 0)) tipOnce('dotTip', '身上有持续伤害（中毒 / 着火 / 流血）：几秒就消，打药能马上清掉', '#9aff7a'); break; }
+    case 'proot': { const q = W.p[e.p]; if (q) q._grabT = W.t + e.t; if (me && W.p[ME]) { W.p[ME].vx = W.p[ME].vy = 0; RND.floats.push({ x: e.x, y: e.y, z: e.z + 1.9, text: '被抓住 ' + e.t + ' 秒', col: '#c8c0b0', t: 0 }); shake(e.x, e.y, 0.2); tipOnce('rootTip', '被丧尸抓住了：一下就松开，之后 3 秒不会再被抓。脚下有锁链光圈的丧尸才会抓人', '#7ae8ff'); }
       sfx('flesh', e.x, e.y); for (let k = 0; k < 6; k++) addP({ x: e.x + frnd(-0.3, 0.3), y: e.y + frnd(-0.3, 0.3), z: e.z + 0.05, vx: frnd(-0.8, 0.8), vy: frnd(-0.8, 0.8), vz: frnd(0.6, 1.6), col: '#5a4a38', s: 0.08, life: 0.5, floor: e.z }); break; }
     case 'trapw': { (RND.trw = RND.trw || []).push({ x: e.x, y: e.y, z: e.z, R: e.R, core: e.core, band: e.band, gaps: e.gaps, m: e.m, t0: W.t, tE: W.t + e.t, sd: Math.random() * 6.283 }); sfx('smash', e.x, e.y);
-      if (me && W.p[ME]) { W.p[ME]._twT = W.t + e.t; shake(e.x, e.y, 0.25); if (thr('trapwTip', 90)) uiMsg('尸王的陷阱：裂开的一圈和中间会伸出手抓人，没裂开的缺口能跑出去；刚钻出来的丧尸 0.6 秒不能咬、挨打更疼', '#ff8a5a'); }
+      if (me && W.p[ME]) { W.p[ME]._twT = W.t + e.t; shake(e.x, e.y, 0.25); tipOnce('trapwTip', '尸王的陷阱：裂开的一圈和中间会伸出手抓人，没裂开的缺口能跑出去；刚钻出来的丧尸 0.6 秒不能咬、挨打更疼', '#ff8a5a'); }
       for (let k = 0; k < 14; k++) addP({ x: e.x + frnd(-0.5, 0.5), y: e.y + frnd(-0.5, 0.5), z: e.z + 0.05, vx: frnd(-1.5, 1.5), vy: frnd(-1.5, 1.5), vz: frnd(0.6, 2), col: '#6a5236', s: 0.08, life: 0.6, floor: e.z }); break; }
     case 'kmark': { const q = W.p[e.p]; if (q) q._kMkV = W.t + e.t; /* (round 88) 猎印 */
-      if (!(e.t > 0)) break; /* (round 90) used up */ if (e.p === ME && thr('kmarkTip', 120)) uiMsg('被尸王的小队咬中，身上冒紫烟：' + e.t + ' 秒内尸王跑得更快、能从更远扑到你身上（只扑一次）——赶紧拉开距离', '#c87aff');
-      else if (typeof zkMe === 'function' && zkMe() && thr('kmarkTipK', 120)) uiMsg('小队咬中了幸存者（猎印 ' + e.t + ' 秒）：你移速 ×' + VS.zk.mark.spd + '，瞄着他，跃斩 / 扑咬 / 窜咬 / 俯冲够得最远、直接扑到他身上，毒舌自动勾他——只有一次出手，之后停顿 ' + VS.zk.mark.rest + ' 秒', '#c87aff'); break; }
+      if (!(e.t > 0)) break; /* (round 90) used up */ if (e.p === ME) tipOnce('kmarkTip', '被尸王的小队咬中，身上冒紫烟：' + e.t + ' 秒内尸王跑得更快、能从更远扑到你身上（只扑一次）——赶紧拉开距离', '#c87aff');
+      else if (typeof zkMe === 'function' && zkMe()) tipOnce('kmarkTipK', '小队咬中了幸存者（猎印 ' + e.t + ' 秒）：你移速 ×' + VS.zk.mark.spd + '，瞄着他，跃斩 / 扑咬 / 窜咬 / 俯冲够得最远、直接扑到他身上，毒舌自动勾他——只有一次出手，之后停顿 ' + VS.zk.mark.rest + ' 秒', '#c87aff'); break; }
     case 'trape': { const set = new Set(e.ids || []); for (const z of W.zs) if (set.has(z.id)) z.riseT = W.t + e.t; for (const q of RND.trw || []) if (Math.hypot(q.x - e.x, q.y - e.y) < 0.5 && q.burst == null) q.burst = W.t; /* (round 86b) the cracks flare and cool; hands clutch */
       shake(e.x, e.y, 0.35); for (let k = 0; k < 24; k++) { const a = Math.random() * 6.283, r = 3 * Math.sqrt(Math.random()); addP({ x: e.x + Math.cos(a) * r, y: e.y + Math.sin(a) * r, z: e.z + 0.05, vx: Math.cos(a) * 1.5, vy: Math.sin(a) * 1.5, vz: frnd(1.5, 3.5), col: '#5a4430', s: 0.1, life: 0.7, floor: e.z }); } break; }
     case 'lsteal': if (me) RND.floats.push({ x: e.x + frnd(-0.3, 0.3), y: e.y, z: e.z + 1.6, text: '+' + e.d, col: '#6aff8a', t: 0 }); break;
-    case 'pvul': if (me) { RND.floats.push({ x: e.x, y: e.y, z: e.z + 1.9, text: '腐蚀：受伤 +15%', col: '#d8ff3a', t: 0 }); if (thr('vulTip', 60)) uiMsg('被强化 Ⅲ 的喷吐者直接喷中：4 秒内受伤加 15%', '#d8ff3a'); } break;
+    case 'pvul': { const q = W.p[e.p]; if (q) q._vulV = W.t + (e.t || 4); } if (me) { RND.floats.push({ x: e.x, y: e.y, z: e.z + 1.9, text: '腐蚀：受伤 +15%', col: '#d8ff3a', t: 0 }); tipOnce('vulTip', '被强化 Ⅲ 的喷吐者直接喷中：4 秒内受伤加 15%', '#d8ff3a'); } break;
     case 'scone': { const zz = e.z; for (const r of [1.5, 3, 4.5]) for (let k = -2; k <= 2; k++) { const a = e.a + k * 0.38, x = e.x + Math.cos(a) * r * (e.r / 6), y = e.y + Math.sin(a) * r * (e.r / 6); fxAdd({ kind: 'disc', x, y, z: zz + 0.06, s0: 0.2, s1: 0.45 + r * 0.12, life: e.t, col: '#ff6ad0', op: 0.35 }); } sfx('scream', e.x, e.y); break; }
     case 'aweb': { RND.tracers.push({ x: e.x0, y: e.y0, z: e.z0, x2: e.x, y2: e.y, z2: e.z, t: 0, life: 0.35, w: 0.05, col: [0.95, 0.95, 1] }); RND.tracers.push({ x: e.x0, y: e.y0, z: e.z0 - 0.05, x2: e.x, y2: e.y, z2: e.z - 0.05, t: 0, life: 0.25, w: 0.02, col: [1, 0.5, 0.65] }); if (e.h) { fxFlash(e.x, e.y, e.z, 0.6, '#ffffff'); for (let k = 0; k < 6; k++) addP({ x: e.x, y: e.y, z: e.z, vx: frnd(-1, 1), vy: frnd(-1, 1), vz: frnd(0, 1), g: 2, col: '#f0f0ff', s: 0.05, life: 0.5 }); } sfx('ewhip', e.x, e.y); sfx('thunk', e.x, e.y); break; } /* (round 81) */
     case 'apull': if (e.p === ME && W.p[ME] && NETROLE === 'guest') amPull(W.p[ME], e.dx, e.dy); break;
@@ -18304,6 +18311,26 @@ function backToLobby() {
   STATE.mode = 'lobby'; W = null; showScreen('lobby'); NET.ready = false; lobbyUI('');
   if (NETROLE === 'host') sendLobby();
 }
+/* (round 90d) the long explanation of a status: the first 2 times on this device (90 s apart), then the status bar alone says it */
+function tipOnce(k, t, col, n) { const T = SET.tipN || (SET.tipN = {}); if ((T[k] || 0) >= (n || 2) || performance.now() - (UI.tipAt || -1e9) < 6000 || !thr('tip_' + k, 90)) return; UI.tipAt = performance.now(); T[k] = (T[k] || 0) + 1; saveSet(); uiMsg(t, col); } /* one long explanation at a time (6 s apart): several statuses landing together don't stack four paragraphs */
+/* (round 90d) the status bar under your health: what is holding, slowing or hurting you now, and for how long */
+function uiStatus(me) { const el = $('stbar'); if (!el) return; if (!me || me.zk || me.dead || me.gone || !W || W.over) { if (el.innerHTML) el.innerHTML = ''; return; }
+  const L = [], sec = t => t > 0 ? '<b>' + Math.ceil(t) + 's</b>' : '', add = (ic, n, col, t, hot) => L.push('<span class="stc' + (hot ? ' hot' : '') + '" style="color:' + col + '">' + ic + ' ' + n + (t != null ? ' ' + sec(t) : '') + '</span>');
+  if (me._grabT > W.t) add('✋', '被抓住', '#f0e2c8', me._grabT - W.t, 1);
+  if (me.ccStg > 0) add('💫', '硬直', '#ffd76a', me.ccStg, 1);
+  if (me._twT > W.t && !(me._grabT > W.t)) add('⚠', '陷阱', '#ff8a5a', me._twT - W.t, 1);
+  { const gv = me.ride && VEH[me.veh] && !inMech(me), sp = !me.ride && typeof armOn === 'function' && armOn(me, AS_SP, 2); let m = 1;
+    if (inMud(me.x, me.y, me.L) && !(me.ride && VEH[me.veh] && VEH[me.veh].mud) && !sp) m *= MUD_SLOW;
+    if (!inMech(me) && !sp && typeof zoneMul === 'function') m *= zoneMul(me);
+    if (W.vs === 'zk' && W.cz && W.cz.length && typeof zkSwampAt === 'function' && zkSwampAt(me)) m *= VS.zk.swampSlow;
+    if (me._swT > W.t && gv) m *= VS.zk.swarmSlow; if (me._twT > W.t && gv) m *= VS.zk.day.trap.vehSlow; if (me.ccSlw > 0 && inMech(me)) m *= 1 - (me.ccSlm || 0.4);
+    if (m < 0.97 && !(me._grabT > W.t)) add('🐌', '减速 −' + Math.round((1 - m) * 100) + '%', '#9ad8ff', me.ccSlw > 0 && inMech(me) ? me.ccSlw : null); }
+  if (me._psT > W.t) add('☠', '尸毒 ×' + (me._psN || 1), '#b6ff4a', me._psT - W.t);
+  if (me.dotV) for (let k = 0; k < 3; k++) if (me.dotV[k] > W.t) add(['🧪', '🔥', '🩸'][k], STG.dot.name[k], STG.dot.col[k], me.dotV[k] - W.t);
+  { const v = Math.max(me.vulT || 0, me._vulV || 0); if (v > W.t) add('🫧', '腐蚀 受伤+' + Math.round(STG.spitter.vul.k * 100 - 100) + '%', '#d8ff3a', v - W.t); }
+  if (me.ccBrk > 0 && inMech(me)) add('🛡', '破甲', '#ff9a7a', me.ccBrk);
+  if (me._kMkV > W.t) add('🎯', '猎印', '#d27aff', me._kMkV - W.t, 1);
+  const h = L.join(''); if (h !== el.innerHTML) el.innerHTML = h; }
 /* messages */
 function uiMsg(t, col) {
   const d = document.createElement('div'); d.textContent = t; if (col) d.style.color = col;
@@ -18438,7 +18465,7 @@ function hudTick(dt) {
   UI.hudT -= dt; if (UI.hudT > 0) return; UI.hudT = 0.1;
   if (bigMapOpen() && (UI.bmT = (UI.bmT || 0) + 1) % 3 === 0) drawBigMap();
   uiObjective();
-  const me = W.p[ME]; vsHud(me); /* (round 59) */
+  const me = W.p[ME]; vsHud(me); /* (round 59) */ uiStatus(me); /* (round 90d) */
   // players
   $('pcards').innerHTML = W.p.map(p => {
     const kz = p.zk ? zkKing() : null; if (p.zk) return `<div class="pbar zk${p.i === ME ? '' : ' small'}"><div class="nm"><span>👑 ${p.name}${p.i === ME ? '（你）' : ''}</span><i>${kz ? '尸王 ' + Math.ceil(kz.hp / kz.max * 100) + '%' : '复活中'}</i></div><div class="bar"><i style="width:${kz ? 100 * kz.hp / kz.max : 0}%;background:#a85ad8"></i></div></div>`; /* (round 59) */
@@ -19168,8 +19195,8 @@ function zSavePack() { const L = W.zs.filter(zSaveOk).slice(0, 900), keys = []; 
   return { zf: keys, zv: rows, zid: W.zid }; }
 function zSaveUnpack(S) { let mx = 0; SPAWN_RAW = true; try { for (const r of S.zv || []) { const o = {}; S.zf.forEach((k, j) => { if (r[j] != null) o[k] = r[j]; }); if (!ZT[o.k]) continue; const z = spawnZombie(o.k, 0); Object.assign(z, o); if (z.z == null) z.z = surfZ(z.x, z.y, z.L); mx = Math.max(mx, z.id | 0); } } /* the ids are the saved ones: the objective's references (boss, possessed) still hold */ finally { SPAWN_RAW = false; } W.zid = Math.max(S.zid || 0, mx + 1); }
 /* (round 90c) a player's lasting effects: on a vehicle, burning / bleeding / 尸毒, the 猎印, just thrown off, i-frames, the duel's shield */
-function pSaveFx(p) { return { ride: p.ride && p.veh ? 1 : 0, dot: p.dot ? p.dot.map(r2) : null, psT: p._psT || 0, psN: p._psN || 0, kMk: p._kMk || 0, offT: p._offT || 0, invT: p.invT || 0, sh: p.shield ? 1 : 0, mf: p.ride && p.mform === 1 ? 1 : 0, grab: p._grabT || 0, gc: p._grabCol || '', cc: p.ccImm || 0, tw: p._twT || 0 }; }
-function pLoadFx(p, F) { if (!F) return; if (F.ride && VEH[p.veh] && !VEH[p.veh].fly) { p.ride = true; p.pass = -1; if (F.mf && MECHS[p.veh]) p.mform = 1; } /* on the ground, on its vehicle (or in its mech); a flyer was put down on what's below */ if (F.dot) p.dot = F.dot.slice(); p._psT = F.psT || 0; p._psN = F.psN || 0; p._kMk = F.kMk || 0; if (p._kMk > W.t) p._kMkV = p._kMk; p._offT = F.offT || 0; p.invT = F.invT || 0; if (F.sh && W.vs === 'duel') { p.shield = 1; } if (F.grab > W.t) { p._grabT = F.grab; p._grabCol = F.gc || ''; } p.ccImm = F.cc || 0; p._twT = F.tw || 0; }
+function pSaveFx(p) { return { ride: p.ride && p.veh ? 1 : 0, dot: p.dot ? p.dot.map(r2) : null, psT: p._psT || 0, psN: p._psN || 0, kMk: p._kMk || 0, offT: p._offT || 0, invT: p.invT || 0, sh: p.shield ? 1 : 0, mf: p.ride && p.mform === 1 ? 1 : 0, grab: p._grabT || 0, gc: p._grabCol || '', cc: p.ccImm || 0, tw: p._twT || 0, vul: p.vulT || 0 }; }
+function pLoadFx(p, F) { if (!F) return; if (F.ride && VEH[p.veh] && !VEH[p.veh].fly) { p.ride = true; p.pass = -1; if (F.mf && MECHS[p.veh]) p.mform = 1; } /* on the ground, on its vehicle (or in its mech); a flyer was put down on what's below */ if (F.dot) p.dot = F.dot.slice(); p._psT = F.psT || 0; p._psN = F.psN || 0; p._kMk = F.kMk || 0; if (p._kMk > W.t) p._kMkV = p._kMk; p._offT = F.offT || 0; p.invT = F.invT || 0; if (F.sh && W.vs === 'duel') { p.shield = 1; } if (F.grab > W.t) { p._grabT = F.grab; p._grabCol = F.gc || ''; } p.ccImm = F.cc || 0; p._twT = F.tw || 0; p.vulT = F.vul || 0; }
 function canSave() { return W && !W.demo && !W.over && STATE.mode === 'play' && NETROLE !== 'guest'; } /* (round 78) versus matches are saved too (round 59 didn't) */
 function saveGame(quiet, share) {
   if (!canSave()) return false;

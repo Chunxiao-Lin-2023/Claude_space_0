@@ -1500,4 +1500,9 @@ Tests: `test/modes89.js` (27 checks), `test/modes.js` updated; probes `test/_mod
   - Players (`fx`): riding a ground vehicle (or its mech form), burning / bleeding / 尸毒, the 猎印, being held by a trap, just thrown off a vehicle, i-frames, the duel's shield.
   - World: the stray-zombie timer, smoke / slow clouds / swamps (`cz`), puddles (`goo`), the 尸王's traps about to spring (`tq`); spawn queue times to 0.01 s.
   - Test: `test/round90c.js` (10 save → load round trips + host → teammate); the probe `test/_savediff.js` diffs the whole state.
+- Round 90d — reading your state and the zombies' stage:
+  - A status bar under your health (`#stbar`, `uiStatus`): held, 硬直, a trap opening, 减速 (with how much: mud, goo, 腐沼, zombies on your vehicle, a mech's slow), 尸毒 ×n, 中毒 / 着火 / 流血, 腐蚀, 破甲, 猎印 — each a chip with its seconds. 尸毒 left the objective line for it.
+  - The long explanation of a status (`tipOnce`) shows only the first 2 times on a device, 90 s apart, and one at a time (6 s apart), so four statuses landing together no longer stack four paragraphs in the log.
+  - The 强化 stage is an outline round the body now (an inverted hull: each solid part drawn again a little bigger, back faces only, in the stage colour; I thin green, II orange, III thicker red and pulsing, possessed purple; the 40 nearest), instead of a thin ring at the feet that bodies, the grab-chain ring and your own ring covered; stage I had no mark at all.
+  - Saves also keep the 腐蚀 timer. Test: `test/round90d.js`; screenshots: `test/_statlook.js`.
 

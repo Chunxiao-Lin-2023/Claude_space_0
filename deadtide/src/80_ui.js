@@ -54,6 +54,26 @@ function backToLobby() {
   STATE.mode = 'lobby'; W = null; showScreen('lobby'); NET.ready = false; lobbyUI('');
   if (NETROLE === 'host') sendLobby();
 }
+/* (round 90d) the long explanation of a status: the first 2 times on this device (90 s apart), then the status bar alone says it */
+function tipOnce(k, t, col, n) { const T = SET.tipN || (SET.tipN = {}); if ((T[k] || 0) >= (n || 2) || performance.now() - (UI.tipAt || -1e9) < 6000 || !thr('tip_' + k, 90)) return; UI.tipAt = performance.now(); T[k] = (T[k] || 0) + 1; saveSet(); uiMsg(t, col); } /* one long explanation at a time (6 s apart): several statuses landing together don't stack four paragraphs */
+/* (round 90d) the status bar under your health: what is holding, slowing or hurting you now, and for how long */
+function uiStatus(me) { const el = $('stbar'); if (!el) return; if (!me || me.zk || me.dead || me.gone || !W || W.over) { if (el.innerHTML) el.innerHTML = ''; return; }
+  const L = [], sec = t => t > 0 ? '<b>' + Math.ceil(t) + 's</b>' : '', add = (ic, n, col, t, hot) => L.push('<span class="stc' + (hot ? ' hot' : '') + '" style="color:' + col + '">' + ic + ' ' + n + (t != null ? ' ' + sec(t) : '') + '</span>');
+  if (me._grabT > W.t) add('✋', '被抓住', '#f0e2c8', me._grabT - W.t, 1);
+  if (me.ccStg > 0) add('💫', '硬直', '#ffd76a', me.ccStg, 1);
+  if (me._twT > W.t && !(me._grabT > W.t)) add('⚠', '陷阱', '#ff8a5a', me._twT - W.t, 1);
+  { const gv = me.ride && VEH[me.veh] && !inMech(me), sp = !me.ride && typeof armOn === 'function' && armOn(me, AS_SP, 2); let m = 1;
+    if (inMud(me.x, me.y, me.L) && !(me.ride && VEH[me.veh] && VEH[me.veh].mud) && !sp) m *= MUD_SLOW;
+    if (!inMech(me) && !sp && typeof zoneMul === 'function') m *= zoneMul(me);
+    if (W.vs === 'zk' && W.cz && W.cz.length && typeof zkSwampAt === 'function' && zkSwampAt(me)) m *= VS.zk.swampSlow;
+    if (me._swT > W.t && gv) m *= VS.zk.swarmSlow; if (me._twT > W.t && gv) m *= VS.zk.day.trap.vehSlow; if (me.ccSlw > 0 && inMech(me)) m *= 1 - (me.ccSlm || 0.4);
+    if (m < 0.97 && !(me._grabT > W.t)) add('🐌', '减速 −' + Math.round((1 - m) * 100) + '%', '#9ad8ff', me.ccSlw > 0 && inMech(me) ? me.ccSlw : null); }
+  if (me._psT > W.t) add('☠', '尸毒 ×' + (me._psN || 1), '#b6ff4a', me._psT - W.t);
+  if (me.dotV) for (let k = 0; k < 3; k++) if (me.dotV[k] > W.t) add(['🧪', '🔥', '🩸'][k], STG.dot.name[k], STG.dot.col[k], me.dotV[k] - W.t);
+  { const v = Math.max(me.vulT || 0, me._vulV || 0); if (v > W.t) add('🫧', '腐蚀 受伤+' + Math.round(STG.spitter.vul.k * 100 - 100) + '%', '#d8ff3a', v - W.t); }
+  if (me.ccBrk > 0 && inMech(me)) add('🛡', '破甲', '#ff9a7a', me.ccBrk);
+  if (me._kMkV > W.t) add('🎯', '猎印', '#d27aff', me._kMkV - W.t, 1);
+  const h = L.join(''); if (h !== el.innerHTML) el.innerHTML = h; }
 /* messages */
 function uiMsg(t, col) {
   const d = document.createElement('div'); d.textContent = t; if (col) d.style.color = col;
@@ -188,7 +208,7 @@ function hudTick(dt) {
   UI.hudT -= dt; if (UI.hudT > 0) return; UI.hudT = 0.1;
   if (bigMapOpen() && (UI.bmT = (UI.bmT || 0) + 1) % 3 === 0) drawBigMap();
   uiObjective();
-  const me = W.p[ME]; vsHud(me); /* (round 59) */
+  const me = W.p[ME]; vsHud(me); /* (round 59) */ uiStatus(me); /* (round 90d) */
   // players
   $('pcards').innerHTML = W.p.map(p => {
     const kz = p.zk ? zkKing() : null; if (p.zk) return `<div class="pbar zk${p.i === ME ? '' : ' small'}"><div class="nm"><span>👑 ${p.name}${p.i === ME ? '（你）' : ''}</span><i>${kz ? '尸王 ' + Math.ceil(kz.hp / kz.max * 100) + '%' : '复活中'}</i></div><div class="bar"><i style="width:${kz ? 100 * kz.hp / kz.max : 0}%;background:#a85ad8"></i></div></div>`; /* (round 59) */

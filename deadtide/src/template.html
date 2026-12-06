@@ -62,6 +62,7 @@ input:focus{border-color:var(--amber)}
 #hud{position:fixed;inset:0;z-index:5;pointer-events:none}
 #hud button{pointer-events:auto}
 .hcard{background:rgba(10,10,12,.62);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:7px 10px;backdrop-filter:blur(3px)}
+#stbar{display:flex;flex-wrap:wrap;gap:4px;margin-top:-2px}#stbar:empty{display:none}#stbar .stc{font-size:12px;line-height:1;padding:4px 7px 4px 6px;border-radius:11px;background:rgba(12,14,18,.78);border:1px solid currentColor;white-space:nowrap;font-weight:600;display:flex;align-items:center;gap:3px}#stbar .stc b{font-weight:700;opacity:.85;font-variant-numeric:tabular-nums}#stbar .stc.hot{animation:stpulse .6s ease-in-out infinite alternate}@keyframes stpulse{from{background:rgba(12,14,18,.78)}to{background:rgba(90,30,30,.85)}}@media (pointer:coarse) and (max-height:500px){#stbar .stc{font-size:10px;padding:3px 5px}}
 #hTL{position:absolute;left:calc(10px + var(--sa-l));top:calc(10px + var(--sa-t));display:flex;flex-direction:column;gap:6px;width:240px}
 .pbar{display:flex;flex-direction:column;gap:3px}
 .pbar .nm{display:flex;justify-content:space-between;font-size:13px}.pbar .nm i{font-style:normal;color:var(--sub);font-family:var(--num)}
@@ -520,6 +521,7 @@ body.vsduel #tasks,body.vsduel #readyBtn,body.vsduel #phase,body.vsduel #tBuild,
   <div id="stickHint">移动</div>
   <div id="hTL">
     <div class="hcard" id="pcards"></div>
+    <div id="stbar"></div>
     <div class="hcard" id="wcard">
       <div class="wpn ptr"><b id="wName">手枪</b><span class="am" id="wMag">12</span><span class="rs" id="wRes">/ ∞</span></div>
       <div class="rl ptr"><i id="wRl"></i></div>
