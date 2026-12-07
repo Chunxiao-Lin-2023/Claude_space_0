@@ -290,7 +290,7 @@ function aiZk(p, n, pt) { /* the king's skill n (what zkSkill does on a player's
   else if (n === 2) zkAct(p, { s: 2, a: r2(Math.atan2(pt.y - p.y, pt.x - p.x)) });
   else if (n === 3) { const a = Math.atan2(pt.y - p.y, pt.x - p.x); p.kChg = { t: 0, T: S.T, a }; p.aim = a; zkAct(p, { s: 3, a: r2(a) }); }
   else if (n === 4) { const s = kingDigSpot(p); if (!s) return false; p.kDig = { t: 0, T: S.T, x: s[0], y: s[1], L: s[2] }; zkAct(p, { s: 4, x: r2(s[0]), y: r2(s[1]), l: s[2] }); }
-  else if (n >= 8) { const R = S.R || VS.zk.aimR, dx = pt.x - p.x, dy = pt.y - p.y, d = Math.hypot(dx, dy), k = d > R ? R / d : 1; zkAct(p, { s: n, x: r2(p.x + dx * k), y: r2(p.y + dy * k) }); } /* (round 88) a night squad */
+  else if (n >= 8) zkAct(p, { s: n, x: r2(pt.x), y: r2(pt.y) }); /* (round 90e) no distance limit */ /* (round 88) a night squad */
   else zkAct(p, { s: n });
   return true;
 }
@@ -352,7 +352,7 @@ function aiKingSkills(p, A, z, s, d, sees, night) {
   if (AIR() > K.sk * (night ? 1 : 0.5)) return; /* by day it uses half as many skills */
   if (rdy(6) && hurt && z.hp < z.max * 0.6) { aiZk(p, 6); return; }
   const all = night || s.hp < s.maxHp * 0.5; /* by day it harasses: no hook, charge, burrow or frenzy until the survivor is hurt */
-  if (night && !VS.zk.sqOff) { const n2 = zkRmbSk(O.kf | 0); if (n2 >= 8 && rdy(n2) && (sees || fresh) && d < 24) { aiZk(p, n2, { x: s.x + (s.vx || 0) * 0.5, y: s.y + (s.vy || 0) * 0.5 }); return; } } /* (round 88) this form's squad */
+  if (night && !VS.zk.sqOff) { const n2 = zkRmbSk(O.kf | 0); if (n2 >= 8 && rdy(n2) && (sees || fresh)) { const ux = s.x - z.x, uy = s.y - z.y, ul = Math.hypot(ux, uy) || 1, bk = n2 === 11 ? 0 : 6; aiZk(p, n2, { x: s.x + (s.vx || 0) * 0.5 + ux / ul * bk, y: s.y + (s.vy || 0) * 0.5 + uy / ul * bk }); return; } /* (round 90e) any distance, behind them: a pincer */ } /* (round 88) this form's squad */
   const sq = night && !VS.zk.sqOff; /* at night the old right-button skills are squads */
   if (rdy(0) && d < (all ? VS.zk.aimR + 6 : VS.zk.aimR) && (sees || fresh)) { aiZk(p, 0, { x: s.x, y: s.y }); return; }
   if (!sq && rdy(7) && near >= 4 && d < 24 && all) { aiZk(p, 7); return; }

@@ -1505,4 +1505,9 @@ Tests: `test/modes89.js` (27 checks), `test/modes.js` updated; probes `test/_mod
   - The long explanation of a status (`tipOnce`) shows only the first 2 times on a device, 90 s apart, and one at a time (6 s apart), so four statuses landing together no longer stack four paragraphs in the log.
   - The 强化 stage is an outline round the body now (an inverted hull: each solid part drawn again a little bigger, back faces only, in the stage colour; I thin green, II orange, III thicker red and pulsing, possessed purple; the 40 nearest), instead of a thin ring at the feet that bodies, the grab-chain ring and your own ring covered; stage I had no mark at all.
   - Saves also keep the 腐蚀 timer. Test: `test/round90d.js`; screenshots: `test/_statlook.js`.
+- Round 90e — the king's squads pincer, 强化 zombies grasp:
+  - The night squads have no distance limit from the king (was 16 cells; the 尸潭 20). The squad comes up where you aim, pushed out to 5 / 6 cells on the side you aimed; aimed more than 14 from everyone, it comes up behind the nearest survivor (the side away from the king). The computer king sends them from any distance, 6 cells behind the survivor.
+  - `VS.zk.clutch` / `zkClutch(p)`: a 强化 II / III zombie (awake, not rising, stunned, buried or hidden) grasps at a survivor within 1.2 / 1.5 cells (+ its body): ×0.8 / ×0.7 speed (the strongest counts; half on a vehicle; nothing in a mech or in the air) and 2.5 (+0.25 per level) hp a second per zombie, up to 3, every 0.5 s (can't be dodged). Both sides compute the slow (the mover's speed line); the host hurts. The status bar shows 🖐 被扒住 −n% ×k; a float and a once-per-device tip the first time.
+  - Computer-vs-computer, 6 nights × 150 s: the first numbers (×0.7 / 0.6, 5 / s) took the knock-downs from 2 to 9; these give 4. Test: `test/round90e.js`.
+  - An old (round 89) save made at night, read by this build: the king comes up (checked by saving in the old build and loading here).
 

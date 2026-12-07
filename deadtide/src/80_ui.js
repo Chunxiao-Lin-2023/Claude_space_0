@@ -68,6 +68,8 @@ function uiStatus(me) { const el = $('stbar'); if (!el) return; if (!me || me.zk
     if (W.vs === 'zk' && W.cz && W.cz.length && typeof zkSwampAt === 'function' && zkSwampAt(me)) m *= VS.zk.swampSlow;
     if (me._swT > W.t && gv) m *= VS.zk.swarmSlow; if (me._twT > W.t && gv) m *= VS.zk.day.trap.vehSlow; if (me.ccSlw > 0 && inMech(me)) m *= 1 - (me.ccSlm || 0.4);
     if (m < 0.97 && !(me._grabT > W.t)) add('🐌', '减速 −' + Math.round((1 - m) * 100) + '%', '#9ad8ff', me.ccSlw > 0 && inMech(me) ? me.ccSlw : null); }
+  { const c = typeof zkClutch === 'function' ? zkClutch(me) : { n: 0 }; if (c.n && !(me._grabT > W.t)) add('🖐', '被扒住 −' + Math.round((1 - c.m) * 100) + '%' + (c.n > 1 ? ' ×' + Math.min(c.n, VS.zk.clutch.cap) : ''), '#ff9a7a', null, 1);
+    if (c.n && !UI.clOn) { RND.floats.push({ x: me.x, y: me.y, z: (me.z || 0) + 1.9, text: '被扒住', col: '#ff9a7a', t: 0 }); tipOnce('clutchTip', '强化 Ⅱ / Ⅲ 丧尸身边一圈会扒住你：走得慢、还会持续掉血——从它们中间硬冲很亏，绕开或者先打出缺口', '#ff9a7a'); } UI.clOn = !!c.n; } /* (round 90e) */
   if (me._psT > W.t) add('☠', '尸毒 ×' + (me._psN || 1), '#b6ff4a', me._psT - W.t);
   if (me.dotV) for (let k = 0; k < 3; k++) if (me.dotV[k] > W.t) add(['🧪', '🔥', '🩸'][k], STG.dot.name[k], STG.dot.col[k], me.dotV[k] - W.t);
   { const v = Math.max(me.vulT || 0, me._vulV || 0); if (v > W.t) add('🫧', '腐蚀 受伤+' + Math.round(STG.spitter.vul.k * 100 - 100) + '%', '#d8ff3a', v - W.t); }
