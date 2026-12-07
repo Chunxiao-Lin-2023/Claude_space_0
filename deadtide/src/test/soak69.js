@@ -23,7 +23,7 @@ const { chromium } = require('playwright');
   for (let t = 0; t < (+process.env.ZT || 2400); t += 30) { const r = await chunk(30); ms += r.ms; bad = bad || r.bad; const s = await p.evaluate(() => { const z = zkKing(), O = W.obj; return { t: Math.round(W.t), ph: W.phase[0] + W.night, downs: O.downs, kk: O.kills || 0, kh: z ? Math.round(z.hp / z.max * 100) : -1, sv: Math.round(W.p[0].hp), sk: W.p[0].kills | 0, cast: (O.ce || []).filter(t => t > 0).length, hits: O.st.hits, zs: W.zs.length, srch: W.srch.size, over: W.over }; }); zl.push(s); if (s.over) break; }
   for (const s of zl.filter((s, k) => k % 3 === 2 || s.over)) console.log('  zk', JSON.stringify(s));
   const Z = zl[zl.length - 1];
-  check('尸王夜袭, computer vs computer (' + DIFF + '): the king hunts (hits or knock-downs) and casts; the survivor searches and shoots back', (Z.hits > 0 || Z.downs > 0) && Z.cast > 0 && Z.srch > 3 && zl.some(s => s.kh < 100 && s.kh >= 0 || s.kk > 0 || s.sk >= 10) /* (round 83) shooting back counts the zombies it kills too (by day the king is underground) */, JSON.stringify(Z) + ' sim ' + ms + 'ms');
+  check('尸王夜袭, computer vs computer (' + DIFF + '): the king hunts (hits or knock-downs) and casts; the survivor searches and shoots back', (Z.hits > 0 || Z.downs > 0) && Z.cast > 0 && zl.some(s => s.srch > 3) /* (round 89) W.srch starts over each morning: the game now reaches day 2 */ && zl.some(s => s.kh < 100 && s.kh >= 0 || s.kk > 0 || s.sk >= 10) /* (round 83) shooting back counts the zombies it kills too (by day the king is underground) */, JSON.stringify(Z) + ' sim ' + ms + 'ms');
   check('zk: no NaN', !bad, bad);
   check('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(ok ? 'ALL PASS' : 'SOME FAIL'); await b.close();

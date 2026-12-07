@@ -60,6 +60,10 @@ function charScene() {
   def('belly', G.belly, lam('#ffffff'), 360); def('pust', G.pust, new THREE.MeshBasicMaterial({ color: '#ffffff' }), 360, false); /* (round 80) 120 → 360: 强化 sacs and pustules */
   def('fist', G.fist, lam('#ffffff'), 120); def('crown', G.crown, lam('#ffffff'), 8); def('spikes', G.spikes, lam('#ffffff'), 360);
   def('helmet', G.helmet, lam('#ffffff'), 300); def('shield', G.shield, lam('#ffffff'), 160);
+  /* (round 90d) the 强化 stage as an outline round the body (an inverted hull: each solid part again, a bit bigger, back faces only, in the stage's colour); was a ring on the ground */
+  { const olMat = new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.BackSide });
+    for (const k of ZOL_PARTS) { const g = ZPOOL[k].m.geometry; g.computeBoundingBox(); const bb = g.boundingBox, c = new THREE.Vector3(), h = new THREE.Vector3(); bb.getCenter(c); bb.getSize(h).multiplyScalar(0.5);
+      const m = inst(g, olMat, k === 'limb' ? ZOL_CAP * 8 : ZOL_CAP * 2, false); m.renderOrder = -1; ZPOOL['o_' + k] = { m, n: 0, cap: k === 'limb' ? ZOL_CAP * 8 : ZOL_CAP * 2, c, h }; } }
   def('evm', new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthWrite: false }), 600, false); /* (round 79) 强化 marks: one to three diamonds over the head */
   // survivors' shared geometry
   PGEO.limb = limbGeo(1, 0.8, 7);
@@ -68,7 +72,11 @@ function charScene() {
   OBJ.decal = inst(new THREE.CircleGeometry(1, 9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), 220, false);
   OBJ.decal.receiveShadow = false;
 }
-function zput(k, M, sx, sy, sz, col) { const q = ZPOOL[k]; if (q.n >= q.cap) return; _sm.makeScale(sx, sy, sz); _m2.multiplyMatrices(M, _sm); q.m.setMatrixAt(q.n, _m2); if (col) q.m.setColorAt(q.n, tmpC.set(col)); q.n++; }
+function zput(k, M, sx, sy, sz, col) { const q = ZPOOL[k]; if (q.n >= q.cap) return; _sm.makeScale(sx, sy, sz); _m2.multiplyMatrices(M, _sm); q.m.setMatrixAt(q.n, _m2); if (col) q.m.setColorAt(q.n, tmpC.set(col)); q.n++;
+  if (ZOL.on) { const o = ZPOOL['o_' + k]; if (o && o.n < o.cap) { const t = ZOL.t, c = o.c, h = o.h, f = (e, s) => Math.min(1.7, 1 + t / Math.max(0.004, e * Math.abs(s))); /* the same part, grown by t round its own middle */
+    _om.makeTranslation(c.x, c.y, c.z); _om2.makeScale(f(h.x, sx), f(h.y, sy), f(h.z, sz)); _om.multiply(_om2); _om2.makeTranslation(-c.x, -c.y, -c.z); _om.multiply(_om2); _om2.multiplyMatrices(_m2, _om); o.m.setMatrixAt(o.n, _om2); o.m.setColorAt(o.n, tmpC.set(ZOL.col)); o.n++; } } }
+/* (round 90d) the outline: which parts, how many zombies, how thick per stage (I thin, II, III thicker and pulsing) */
+const ZOL_PARTS = ['limb', 'torso', 'head', 'foot', 'fist', 'belly', 'helmet', 'shield', 'claw'], ZOL_CAP = 40, ZOL_T = [0, 0.022, 0.032, 0.042], ZOL = { on: false, t: 0, col: '#ffffff' }, _om = new THREE.Matrix4(), _om2 = new THREE.Matrix4();
 const ZSHIRT = ['#3c4652', '#4f3e33', '#34402f', '#5a4a3a', '#3e3446', '#46503f', '#5a3434', '#2f3a44', '#6a5a48', '#2c2c30'];
 const ZSKIN = ['#93a383', '#82967a', '#a0aa8e', '#8a9a80', '#b4b8a4'];
 const ZEYE = { zking: '#d27aff', walker: '#ffd36a', runner: '#ff9a3a', climber: '#d6f0ff', spitter: '#b6ff4a', brute: '#ff6a3a', boss: '#ff2a2a', dog: '#ff3a2a', crawler: '#ffd36a', bloater: '#c8ff4a', screamer: '#ff6ad0', armored: '#9ad8ff' };
@@ -91,6 +99,7 @@ function drawZombies(vl, dt) {
   const list = W.zs.concat(RND.corpses), dk = darkness();
   ZPOOL.glow.m.material.opacity = 0.1 + dk * 0.9;
   let drawn = 0; const CR = cullR() + 2;
+  const ol = new Set(); { const me = W.p[ME] || { x: CAM.tx, y: CAM.ty }, st = []; for (const z of W.zs) if (((z.ev || 0) >= 1 || z.pos || z.posF) && z.hp > 0 && !z.hidden && !z.bur && !z.ck && !z.ckF && !(ZT[z.k] && (ZT[z.k].fly || ZT[z.k].kaiju)) && z.k !== 'zking') st.push([Math.hypot(z.x - me.x, z.y - me.y), z]); st.sort((a, b) => a[0] - b[0]); for (const [, z] of st.slice(0, ZOL_CAP)) ol.add(z); } /* (round 90d) the 40 nearest staged zombies get the outline */
   for (const z of list) {
     if (drawn >= ZCAP - 2) break;
     if (Math.abs(z.x - CAM.tx) > CR || Math.abs(z.y - CAM.ty) > CR) continue; // off screen (the town's sleeping crowds are mostly far away)
@@ -105,8 +114,10 @@ function drawZombies(vl, dt) {
     if (ZT[z.k] && ZT[z.k].kaiju && !ZT[z.k].fly) { drawKaiju(z, corpse, dt); continue; } // (round 34)
     if (ZT[z.k] && ZT[z.k].fly) { drawFlyer(z, corpse, dt); continue; } // (round 35) birds / bats
     if (ZT[z.k] && ZT[z.k].elite && !corpse) { drawElite(z, dt); if (z.ck || z.ckF) continue; } // (round 35) aura etc.; cloaked: only the shimmer
+    ZOL.on = !corpse && ol.has(z); if (ZOL.on) { const ev = z.ev || 0; ZOL.col = z.pos || z.posF ? '#c87aff' : EVK.col[ev] || '#c87aff'; ZOL.t = (ZOL_T[ev] || ZOL_T[2]) * (ev >= 3 ? 1 + 0.25 * Math.sin(W.t * 9 + z.id) : 1); } /* (round 90d) */
     if (!corpse && z.riseT > W.t) { const z0 = z.z; z.z -= (z.riseT - W.t) / VS.zk.day.trap.rise * (ZT[z.k].h || 1.6) * 0.85; rigZombie(z, corpse, dt, dk); z.z = z0; } /* (round 86) climbing out of a trap */
     else rigZombie(z, corpse, dt, dk);
+    ZOL.on = false;
   }
   kaijuSweep(); flySweep(); eliteSweep(dt); kingSweep(); stgDraw(dt); /* (round 80) */
   for (const k in ZPOOL) { const q = ZPOOL[k]; q.m.count = q.n; q.m.instanceMatrix.needsUpdate = true; if (q.m.instanceColor) q.m.instanceColor.needsUpdate = true; }

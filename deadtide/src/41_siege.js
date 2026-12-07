@@ -10,7 +10,7 @@ const SIEGE = {
   tRange: 9, tRate: 0.32, tDmg: 18, tAmmo: 240, tRefill: { parts: 3 },  // turret
   loot: 2, mineR: 2.4, mineDmg: 200, spawnR: 24, vSpd: VEH.map(v => v ? v.spd : 1),    // search yield multiplier, mines, horde ring radius, vehicle speed (motorbike 2.3 -> 1.9 in round 20)
   occFrac: 0.55, occFar: 0.22, clearRw: { parts: 6, steel: 4 },
-  reocc: 0.6, reoccHeld: 0.2, heldN: 6, reoccFrac: 0.6, reoccWear: [0.45, 0.75],   // (round 32) at dawn a cleared building is taken back 60% of the time (20% if you built 6+ things in it, never while you're inside), 60% as many sleepers, your things in it left at 45–75% hp
+  reocc: 0.5, reoccHeld: 0.2, /* (round 89) 0.6 → 0.5 */ heldN: 6, reoccFrac: 0.6, reoccWear: [0.45, 0.75],   // (round 32) at dawn a cleared building is taken back 60% of the time (20% if you built 6+ things in it, never while you're inside), 60% as many sleepers, your things in it left at 45–75% hp
   bpOdds: { milcrate: 0.5, toolbox: 0.3, backpack: 0.18, cabinet: 0.14, crate: 0.14, car: 0.1, ammobox: 0.08 },
 };
 MODE_IDS.unshift('siege');
@@ -48,7 +48,11 @@ Object.assign(MODES.siege, {
       O.occ.push({ x: x + 0.5, y: y + 0.5, n, left: n, c: 0, name: '野外尸群', out: 1 });
     }
     for (const q of O.occ) q.left = q.n = W.zs.filter(z => z.occ === O.occ.indexOf(q)).length;
+    /* (round 89) the biggest taken building hides a sleeping 巨尸王; clearing it gives two blueprints (尸城求生 only) */
+    if (W.mode === 'siege') { const big = O.occ.filter(q => !q.out && q.h != null).sort((a, b) => b.n - a.n)[0]; if (big) { const id = O.occ.indexOf(big), zs = W.zs.filter(z => z.occ === id), at = zs[Math.floor(rand() * zs.length)]; if (at) { const z = putZombie('boss', Math.floor(at.x), Math.floor(at.y), at.L); z.sleep = 1; z.mz = 1; z.occ = id; z.face = rand() * 6.28; big.boss = 1; big.n++; big.left++; } } }
   },
+  /* (round 89) each morning one taken building is put up for a bounty: clear it that day for +10 零件 +4 钢材 */
+  morning(n) { if (W.mode !== 'siege') return; const O = W.obj, open = O.occ.map((q, k) => k).filter(k => !O.occ[k].c && !O.occ[k].out); O.bty = open.length ? open[Math.floor(rand() * open.length)] : null; if (O.bty != null) modeSay('今日悬赏：清掉「' + O.occ[O.bty].name + '」（营地' + dirTxt(O.occ[O.bty].x, O.occ[O.bty].y) + '边）+10 零件 +4 钢材', '#ffd76a'); objChanged(); },
   tick(dt) {
     const O = W.obj;
     // waking: someone in sight close by, a gunshot / blast within earshot, or a woken neighbour
@@ -77,27 +81,28 @@ Object.assign(MODES.siege, {
     const alive = O.occ.map(() => 0); for (const z of W.zs) if (z.hp > 0 && z.occ != null && alive[z.occ] != null) alive[z.occ]++;
     O.occ.forEach((q, k) => {
       if (q.left !== alive[k]) { q.left = alive[k]; objChanged(); }
-      if (!q.c && alive[k] === 0) { q.c = 1; for (const r in SIEGE.clearRw) W.res[r] += SIEGE.clearRw[r]; objChanged(); modeSay((q.out ? '野外尸群清掉了' : '清理完：' + q.name + '，现在是你们的据点了') + '（+' + SIEGE.clearRw.parts + ' 零件 +' + SIEGE.clearRw.steel + ' 钢材）', '#8fe39a', true); }
+      if (!q.c && alive[k] === 0) { q.c = 1; for (const r in SIEGE.clearRw) W.res[r] += SIEGE.clearRw[r]; if (q.boss) { q.boss = 0; siegeBlueprint('', true); siegeBlueprint('', true); } if (O.bty === k) { O.bty = null; W.res.parts += 10; W.res.steel += 4; modeSay('悬赏完成：+10 零件 +4 钢材', '#8fe39a'); emit({ k: 'boom', x: q.x, y: q.y, z: 4, s: 1 }); emit({ k: 'sfx', n: 'craft' }); } /* (round 89) */ if (q.n >= 12) for (const pl of activeP()) pl.meds++; /* (round 89) a big building also gives everyone a med */ objChanged(); modeSay((q.out ? '野外尸群清掉了' : '清理完：' + q.name + '，现在是你们的据点了') + '（+' + SIEGE.clearRw.parts + ' 零件 +' + SIEGE.clearRw.steel + ' 钢材）', '#8fe39a', true); }
     });
     // (round 28) turrets moved to turretTick (every mode); refilling is turretUse / turretDone
   },
-  night(n) { modeSay('第 ' + n + ' 夜：尸潮冲你们来了，撑到天亮（' + fmtT(BAL.nightMin(n)) + '）', '#ff9a6a', true); },
+  night(n) { const c = W.obj.occ ? W.obj.occ.filter(q => q.c && !q.out).length : 0, N = W.mode === 'zk' ? VS.zk.nights : SIEGE.nights; /* (round 89) 尸王夜袭 borrows this: its own 5 nights */ modeSay((n >= N ? '最后一夜！' : '第 ' + n + '/' + N + ' 夜：') + '尸潮冲你们来了，撑到天亮（' + fmtT(BAL.nightMin(n)) + '）', '#ff9a6a', true); if (c) say('天亮时没人待着的据点可能被丧尸占回（造满 ' + SIEGE.heldN + ' 件东西的据点很少被占）', '#ffb35a'); }, /* (round 89) */
   // the sun comes up on time: whatever is still far from you wanders off, the rest stay (and stop counting for the next dawn)
-  dawn() { for (const z of W.zs) { if (z.hp <= 0 || z.mz) continue; if (!nearPl(z.x, z.y, 14)) z.hp = 0; else z.mz = 1; } W.zs = W.zs.filter(z => z.hp > 0); if (W.night >= SIEGE.nights) { endGame('win', '撑过了 ' + SIEGE.nights + ' 夜，救援车队开进了城'); return true; } siegeReoccupy(); return false; },
+  dawn() { for (const z of W.zs) { if (z.hp <= 0 || z.mz) continue; if (!nearPl(z.x, z.y, 14)) z.hp = 0; else z.mz = 1; } W.zs = W.zs.filter(z => z.hp > 0); if (W.night >= SIEGE.nights) { endGame('win', '撑过了 ' + SIEGE.nights + ' 夜，救援车队开进了城'); return true; } say('第 ' + W.night + ' 夜撑过去了，还剩 ' + (SIEGE.nights - W.night) + ' 夜', '#8fe39a'); siegeReoccupy(); return false; },
   hud() {
     const O = W.obj, c = O.occ.filter(q => q.c).length;
-    if (W.phase === 'night') { const L = BAL.nightMin(W.night); return { t: '第 ' + W.night + ' 夜 · 天亮还有 ' + fmtT(L - W.nightT), s: '躲进清理过的楼，封门封窗、埋雷、架机枪塔，撑到天亮', p: W.nightT / L }; }
-    return { t: '尸占区 已清 ' + c + '/' + O.occ.length + ' · 蓝图 ' + BP_LIST.filter(k => O.bp.includes(k)).length + '/' + BP_LIST.length + '（商店 → 蓝图图鉴 看全部）' + ' · 第 ' + (W.night + 1) + '/' + SIEGE.nights + ' 夜', s: c < O.occ.length ? '红色是丧尸占着的楼：清掉里面的尸群，拿图纸箱，就地搭据点' : '全城都清过了：搜物资、加固据点', p: c / Math.max(1, O.occ.length) };
+    if (W.phase === 'night') { const L = BAL.nightMin(W.night); return { t: '第 ' + W.night + '/' + SIEGE.nights + ' 夜 · 天亮还有 ' + fmtT(L - W.nightT), s: W.night >= SIEGE.nights ? '最后一夜！撑到天亮就赢' : '躲进清理过的楼，封门封窗、埋雷、架机枪塔，撑到天亮', p: W.nightT / L }; }
+    return { t: '已清 ' + c + '/' + O.occ.length + ' 处 · 蓝图 ' + BP_LIST.filter(k => O.bp.includes(k)).length + '/' + BP_LIST.length + ' · 第 ' + (W.night + 1) + '/' + SIEGE.nights + ' 夜', s: c < O.occ.length ? '红色是丧尸占着的楼：清掉尸群拿图纸箱，就地搭据点（商店 → 蓝图图鉴 看全部）' : '全城都清过了：搜物资、加固据点', p: c / Math.max(1, O.occ.length) }; /* (round 89) a shorter top line */
   },
   marks() {
     const me = W.p[ME], O = W.obj; let near = -1, nd = 1e9;
     O.occ.forEach((q, k) => { if (q.c) return; const d = Math.hypot(q.x - me.x, q.y - me.y); if (d < nd) { nd = d; near = k; } });
-    return O.occ.map((q, k) => ({ x: q.x, y: q.y, n: q.c ? '✓' + (q.out ? '' : q.name) : (q.out ? '尸群' : '尸占') + ' ' + q.left, c: q.c ? '#8fe39a' : '#ff6a5a', a: !q.c && k === near && W.phase === 'day' ? 1 : 0, r: 6 }));
+    return O.occ.map((q, k) => ({ x: q.x, y: q.y, n: q.c ? '✓' + (q.out ? '' : q.name) : (O.bty === k ? '悬赏 ' : '') + (q.boss ? '尸王楼' : q.out ? '尸群' : '尸占') + ' ' + q.left, c: q.c ? '#8fe39a' : O.bty === k ? '#ffd76a' : q.boss ? '#ff9a3a' : '#ff6a5a', a: !q.c && (k === near || O.bty === k) && W.phase === 'day' ? 1 : 0, r: 6 })); /* (round 89) the bounty and the 尸王楼 show */
   },
 });
 // a zombie wakes (and groans): one close neighbour may stir a second or two later; those don't pass it on
 function siegeWake(z, chained) {
   if (!z.sleep) return; z.sleep = 0; z.wakeAt = 0; z.aw = 0; z.wokeT = W.t;
+  if (z.k === 'boss' && W.mode === 'siege') { modeSay('尸王楼的巨尸王醒了！', '#ff6a5a', true); emit({ k: 'scream', x: r2(z.x), y: r2(z.y), z: r2(z.z + 1) }); } /* (round 89) */
   if (chained) return;
   for (const o of W.zs) if (o.sleep && !o.wakeAt && o.L === z.L && Math.hypot(o.x - z.x, o.y - z.y) < SIEGE.chainR && rand() < SIEGE.chainP) o.wakeAt = W.t + 1 + rand() * 2;
 }

@@ -26,5 +26,5 @@ const { chromium } = require('playwright');
   check('the king\'s summons are as tough as the level says (not night 4)', Math.abs(r.gHp - r.gWant) < 1 && (r.gWant !== r.gNight4 || r.l1 >= 3.5), JSON.stringify(r));
   check('no page errors', errs.length === 0, errs.slice(0, 3).join(' | '));
   console.log(ok ? 'ALL PASS' : 'SOME FAIL'); await b.close();
-  function VS_CAP(r) { return 45; } /* (round 79) 30 → 45 */
+  function VS_CAP(r) { return 38; } /* (round 79) 30 → 45; (round 89) → 38 */
 })();

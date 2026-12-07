@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
     startNight(); step(2); out.night = [0, 1, 2, 3, 4].map(f => zkRmbSk(f)); out.names = [0, 1, 2, 3, 4].map(f => zkRmbName(f));
     // an open spot
     let at = null; for (let r = 10; r < 230 && !at; r += 3) for (let a = 0; a < 6.28 && !at; a += 0.2) { const x = Math.floor(W.radio.x + Math.cos(a) * r), y = Math.floor(W.radio.y + Math.sin(a) * r); if (!inMap(x, y)) continue; let good = true; for (let dy = -6; dy <= 6 && good; dy += 2) for (let dx = -12; dx <= 22 && good; dx += 2) { if (!inMap(x + dx, y + dy) || gAt(x + dx, y + dy) !== 0 || skyTop(x + dx, y + dy) > 0 || !standable(x + dx, y + dy, 0, 'p')) good = false; } if (good) at = { x: x + 0.5, y: y + 0.5 }; }
-    const z = zkKing(); const place = (dx) => { W.zs = W.zs.filter(q => q === z); W.cz = []; S.x = at.x - 10 + dx; S.y = at.y; S.L = 0; S.z = surfZ(S.x, S.y, 0); S.vx = S.vy = 0; S.hp = S.maxHp; S.invT = 0; S.ride = false; S._kMk = 0; S._grabT = 0; S.ccImm = 0;
+    const z = zkKing(); const place = (dx) => { W.zs = W.zs.filter(q => q === z); W.cz = []; S.x = at.x - 10 + dx; S.y = at.y; S.L = 0; S.z = surfZ(S.x, S.y, 0); S.vx = S.vy = 0; S.hp = S.maxHp; S.invT = 0; S.ride = false; S._kMk = 0; S._grabT = 0; S.ccImm = 0; O.sqU = 0; O.mkT = 0; O.mkR = 0; /* (round 90) no chase tier */
       K.x = z.x = at.x - 10; K.y = z.y = at.y; K.L = z.L = 0; K.z = z.z = surfZ(z.x, z.y, 0); z.face = 0; K.aim = 0; O.ce = []; O.lsC = 0; O.pj = null; O.kc = 0; O.stg = 0; O.kr = 0; O.wu = null; };
     const sq = n => W.zs.filter(q => q.sq === n && q.hp > 0);
     // each squad
@@ -45,7 +45,7 @@ const { chromium } = require('playwright');
   check('蛇窟: 3 crawlers III, burrowing within a second', s[2].n === 3 && s[2].kinds.join() === 'crawler' && s[2].ev.every(e => e === 3) && s[2].dig >= 2, JSON.stringify(s[2]));
   check('尸潭: a swamp with 3 walkers II climbing out', s[3].n === 3 && s[3].swamp >= 1 && s[3].rise === 3, JSON.stringify(s[3]));
   check('squad cooldown 12 s × 0.6 at night', Math.abs(s[0].cd - 7.2) < 0.2, s[0].cd);
-  check('a squad zombie\'s hit marks the survivor for 3 s', R.mark === 3, R.mark);
+  check('a squad zombie\'s hit marks the survivor for 4 s (round 90: 3 → 4)', R.mark === 4, R.mark);
   check('跃斩: marked → reaches 20 cells and lands on them, a shorter crouch; unmarked → stops at 15', R.leap.marked.ok && R.leap.marked.land < 1 && R.leap.marked.crouch < 0.3 && R.leap.plain.ok && R.leap.plain.land > 4, JSON.stringify(R.leap));
   check('恶狼 扑咬 at night: 6 cells yes; 11 only when marked (onto them)', R.wolf.night.ok && R.wolf.night.land < 1 && R.wolf.marked.ok && R.wolf.marked.land < 1 && R.wolf.far.ok && R.wolf.far.land > 2, JSON.stringify(R.wolf));
   check('...it bites and throws a rider off', R.wolfHit.lost > 0 && !R.wolfHit.ride, JSON.stringify(R.wolfHit));

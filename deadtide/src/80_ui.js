@@ -54,6 +54,28 @@ function backToLobby() {
   STATE.mode = 'lobby'; W = null; showScreen('lobby'); NET.ready = false; lobbyUI('');
   if (NETROLE === 'host') sendLobby();
 }
+/* (round 90d) the long explanation of a status: the first 2 times on this device (90 s apart), then the status bar alone says it */
+function tipOnce(k, t, col, n) { const T = SET.tipN || (SET.tipN = {}); if ((T[k] || 0) >= (n || 2) || performance.now() - (UI.tipAt || -1e9) < 6000 || !thr('tip_' + k, 90)) return; UI.tipAt = performance.now(); T[k] = (T[k] || 0) + 1; saveSet(); uiMsg(t, col); } /* one long explanation at a time (6 s apart): several statuses landing together don't stack four paragraphs */
+/* (round 90d) the status bar under your health: what is holding, slowing or hurting you now, and for how long */
+function uiStatus(me) { const el = $('stbar'); if (!el) return; if (!me || me.zk || me.dead || me.gone || !W || W.over) { if (el.innerHTML) el.innerHTML = ''; return; }
+  const L = [], sec = t => t > 0 ? '<b>' + Math.ceil(t) + 's</b>' : '', add = (ic, n, col, t, hot) => L.push('<span class="stc' + (hot ? ' hot' : '') + '" style="color:' + col + '">' + ic + ' ' + n + (t != null ? ' ' + sec(t) : '') + '</span>');
+  if (me._grabT > W.t) add('✋', '被抓住', '#f0e2c8', me._grabT - W.t, 1);
+  if (me.ccStg > 0) add('💫', '硬直', '#ffd76a', me.ccStg, 1);
+  if (me._twT > W.t && !(me._grabT > W.t)) add('⚠', '陷阱', '#ff8a5a', me._twT - W.t, 1);
+  { const gv = me.ride && VEH[me.veh] && !inMech(me), sp = !me.ride && typeof armOn === 'function' && armOn(me, AS_SP, 2); let m = 1;
+    if (inMud(me.x, me.y, me.L) && !(me.ride && VEH[me.veh] && VEH[me.veh].mud) && !sp) m *= MUD_SLOW;
+    if (!inMech(me) && !sp && typeof zoneMul === 'function') m *= zoneMul(me);
+    if (W.vs === 'zk' && W.cz && W.cz.length && typeof zkSwampAt === 'function' && zkSwampAt(me)) m *= VS.zk.swampSlow;
+    if (me._swT > W.t && gv) m *= VS.zk.swarmSlow; if (me._twT > W.t && gv) m *= VS.zk.day.trap.vehSlow; if (me.ccSlw > 0 && inMech(me)) m *= 1 - (me.ccSlm || 0.4);
+    if (m < 0.97 && !(me._grabT > W.t)) add('🐌', '减速 −' + Math.round((1 - m) * 100) + '%', '#9ad8ff', me.ccSlw > 0 && inMech(me) ? me.ccSlw : null); }
+  { const c = typeof zkClutch === 'function' ? zkClutch(me) : { n: 0 }; if (c.n && !(me._grabT > W.t)) add('🖐', '被扒住 −' + Math.round((1 - c.m) * 100) + '%' + (c.n > 1 ? ' ×' + Math.min(c.n, VS.zk.clutch.cap) : ''), '#ff9a7a', null, 1);
+    if (c.n && !UI.clOn) { RND.floats.push({ x: me.x, y: me.y, z: (me.z || 0) + 1.9, text: '被扒住', col: '#ff9a7a', t: 0 }); tipOnce('clutchTip', '强化 Ⅱ / Ⅲ 丧尸身边一圈会扒住你：走得慢、还会持续掉血——从它们中间硬冲很亏，绕开或者先打出缺口', '#ff9a7a'); } UI.clOn = !!c.n; } /* (round 90e) */
+  if (me._psT > W.t) add('☠', '尸毒 ×' + (me._psN || 1), '#b6ff4a', me._psT - W.t);
+  if (me.dotV) for (let k = 0; k < 3; k++) if (me.dotV[k] > W.t) add(['🧪', '🔥', '🩸'][k], STG.dot.name[k], STG.dot.col[k], me.dotV[k] - W.t);
+  { const v = Math.max(me.vulT || 0, me._vulV || 0); if (v > W.t) add('🫧', '腐蚀 受伤+' + Math.round(STG.spitter.vul.k * 100 - 100) + '%', '#d8ff3a', v - W.t); }
+  if (me.ccBrk > 0 && inMech(me)) add('🛡', '破甲', '#ff9a7a', me.ccBrk);
+  if (me._kMkV > W.t) add('🎯', '猎印', '#d27aff', me._kMkV - W.t, 1);
+  const h = L.join(''); if (h !== el.innerHTML) el.innerHTML = h; }
 /* messages */
 function uiMsg(t, col) {
   const d = document.createElement('div'); d.textContent = t; if (col) d.style.color = col;
@@ -91,7 +113,13 @@ function uiKeys(me) {
   el.innerHTML = `<div class="kh"><span>按键</span><span>${SET.keysOff ? '展开 ▾' : '收起 ▴'}</span></div><div class="kg">` + rows.map(([k, t, c]) => `<kbd${st(c)}>${k}</kbd><span${st(c)}>${t}</span>`).join('') + '</div>';
 }
 function toast(t, col) { const el = $('toast'); el.textContent = t; el.style.color = col || ''; el.classList.add('show'); UI.toastT = 1.6; }
-function banner(t, s, col) { $('bnT').textContent = t; $('bnT').style.color = col || ''; $('bnS').textContent = s || ''; $('banner').classList.add('show'); UI.bannerT = 3.2; }
+function banner(t, s, col) { $('bnT').textContent = t; $('bnT').style.color = col || ''; $('bnT').classList.toggle('long', t.length > 12); $('bnS').textContent = s || ''; $('banner').classList.add('show'); UI.bannerT = 3.2; }
+/* (round 89) a long mode message: the title up to its first ！ (or before a（…）/ ——), the rest as the line under it */
+function bannerSplit(t) {
+  let k = t.indexOf('！'); if (k > 0 && k < t.length - 1) return [t.slice(0, k + 1), t.slice(k + 1).replace(/^（(.*)）$/, '$1')];
+  const m = t.match(/^(.{4,}?)(——|（)(.*)$/); if (m) return [m[1], (m[2] === '（' ? m[3].replace('）', '') : m[3])];
+  return [t, ''];
+}
 function uiMute() { $('muteBtn').textContent = SET.mute ? '🔇' : '🔊'; $('pMute').textContent = '声音：' + (SET.mute ? '关' : '开'); if ($('pQual') && typeof qualLabel === 'function') $('pQual').textContent = qualLabel(); if ($('pFps') && typeof fpsLabel === 'function') $('pFps').textContent = fpsLabel(); }
 /* HUD */
 function blockIcon(id) {
@@ -182,7 +210,7 @@ function hudTick(dt) {
   UI.hudT -= dt; if (UI.hudT > 0) return; UI.hudT = 0.1;
   if (bigMapOpen() && (UI.bmT = (UI.bmT || 0) + 1) % 3 === 0) drawBigMap();
   uiObjective();
-  const me = W.p[ME]; vsHud(me); /* (round 59) */
+  const me = W.p[ME]; vsHud(me); /* (round 59) */ uiStatus(me); /* (round 90d) */
   // players
   $('pcards').innerHTML = W.p.map(p => {
     const kz = p.zk ? zkKing() : null; if (p.zk) return `<div class="pbar zk${p.i === ME ? '' : ' small'}"><div class="nm"><span>👑 ${p.name}${p.i === ME ? '（你）' : ''}</span><i>${kz ? '尸王 ' + Math.ceil(kz.hp / kz.max * 100) + '%' : '复活中'}</i></div><div class="bar"><i style="width:${kz ? 100 * kz.hp / kz.max : 0}%;background:#a85ad8"></i></div></div>`; /* (round 59) */
@@ -224,7 +252,7 @@ function hudTick(dt) {
     ph.className = isBlood(W.night) ? 'blood' : 'night';
     const rest = Math.max(0, Math.ceil(BAL.nightMin(W.night) - W.nightT));
     ph.innerHTML = (UI.phoneTop ? '第' + W.night + '夜' + (isBlood(W.night) ? '·血月' : '') : '第 ' + W.night + ' 夜 · Lv ' + BAL.nightLv(W.night) + (isBlood(W.night) ? ' · 血月' : '')) + (UI.phoneTop ? `<span class="sub">${rest > 0 ? '天亮 ' + Math.floor(rest / 60) + ':' + String(rest % 60).padStart(2, '0') + ' · ' : ''}剩 ${left}</span>` : `<span class="sub">剩余 ${left} 只${rest > 0 ? ' · 天亮还要 ' + Math.floor(rest / 60) + ':' + String(rest % 60).padStart(2, '0') : ''} · ${W.night}/${BAL.nights}</span>`); /* (round 36d) phones: the time to dawn first, short */
-  } else ph.textContent = W.phase === 'win' ? '获救' : '失守';
+  } else ph.textContent = W.vs ? (vsWonMe() ? '胜利' : '落败') : W.phase === 'win' ? '获救' : '失守'; /* (round 89) versus: from this screen's side */
   // tasks: a one-line summary that opens on tap, and pops open for a few seconds when something changes
   if (UI.tkv !== W.tkv) {
     const changed = UI.tkv != null && UI.tkv >= 0 && W.tasks.some(t => t.done) !== UI.tkDone;
@@ -243,7 +271,8 @@ function hudTick(dt) {
   // prompt
   let ptxt = '', prog = 0;
   if (!me.dead && !me.build && !me.ride && !(me.pass >= 0) && pillionFor(me)) ptxt = (INP.touch ? '点「坐后座」' : '按 T ') + '坐上 ' + pillionFor(me).name + ' 的' + VEH[pillionFor(me).veh].name + '后座（后座能开枪）';
-  if (me.dead) ptxt = me.lives > 0 ? '你阵亡了 · ' + Math.ceil(me.downT) + ' 秒后在据点复活（还剩 ' + me.lives + ' 次）· 队友带医疗包到你身边按住交互 6 秒能马上救你' : '你阵亡了 · 复活次数用完了 · 只能等队友带医疗包来救你';
+  if (me.dead && W.vs) ptxt = W.vs === 'zk' ? '你被击倒了（' + ((W.obj && W.obj.downs) | 0) + '/' + VS.zk.downs + '）· ' + Math.max(0, Math.ceil(me.downT)) + ' 秒后满血回来，回到离尸王远的地方，6 秒内碰不到你' : '你被击倒了 · ' + Math.max(0, Math.ceil(me.downT)) + ' 秒后复活，枪和弹药补满'; /* (round 89) no teammates or lives in versus */
+  else if (me.dead) ptxt = me.lives > 0 ? '你阵亡了 · ' + Math.ceil(me.downT) + ' 秒后在据点复活（还剩 ' + me.lives + ' 次）· 队友带医疗包到你身边按住交互 6 秒能马上救你' : '你阵亡了 · 复活次数用完了 · 只能等队友带医疗包来救你';
   if (!me.dead && !me.build && !me.zk) { /* (round 79) not the king (its soul passes over rocks and boxes) */
     const tgt = useTarget(me), inB = canCraft(me); if (inB && !UI.inB) UI.craftHintT = W.t; UI.inB = inB;
     const key = INP.touch ? '点「交互」' : '按 F ';
@@ -590,26 +619,33 @@ function openModeSel() {
 function closeModeSel() { $('modesel').classList.add('hidden'); uiModeLbl(); if (NETROLE === 'host') sendLobby(); if (STATE.mode === 'title' && (!W || W.demo) && MAP_ID !== curMap()) startDemo(); }
 function uiObjective() {
   const el = $('objp'), h = W && modeHud(); if (!h) { el.classList.add('hidden'); return; }
-  el.classList.remove('hidden'); el.classList.toggle('boss', !!h.boss);
-  $('objI').textContent = MODES[W.mode].icon + ' ' + MODES[W.mode].name; $('objT').textContent = h.t; $('objS').textContent = h.s || ''; $('objB').style.width = Math.round(clamp(h.p || 0, 0, 1) * 100) + '%';
+  el.classList.remove('hidden'); el.classList.toggle('boss', !!h.boss); el.classList.toggle('warn', !!h.warn); /* (round 89) red when something needs you now */
+  { const st = Math.floor(clamp(h.p || 0, 0, 1) * 20); if (UI.objM === W.mode && UI.objSt != null && st > UI.objSt) { el.classList.remove('ping'); void el.offsetWidth; el.classList.add('ping'); sfx('click'); } UI.objSt = st; UI.objM = W.mode; } /* progress: a pulse and a click */
+  let s = h.s || ''; const me = W.p[ME]; /* (round 89) how far the closest marked objective is, unless the text already says */
+  if (me && !/米/.test(s) && !W.vs) { let best = 1e9; for (const m of modeMarks()) if (m.a) best = Math.min(best, Math.hypot(m.x - me.x, m.y - me.y)); if (best < 1e9 && best > 12) s += (s ? ' · ' : '') + '目标 ' + Math.round(best) + ' 米'; }
+  $('objI').textContent = MODES[W.mode].icon + ' ' + MODES[W.mode].name; $('objT').textContent = h.t; $('objS').textContent = s; $('objB').style.width = Math.round(clamp(h.p || 0, 0, 1) * 100) + '%';
+  if (!el.onclick) { el.onclick = e => { e.stopPropagation(); toggleBigMap(true); }; el.title = '点一下打开大地图'; } /* (round 89) tap the objective: the big map */
 }
 function openHelp() { $('help').classList.remove('hidden'); }
 function closeHelp() { $('help').classList.add('hidden'); }
 function showOver(e) {
   const el = $('over'); el.className = 'modal ' + e.v; el.classList.remove('hidden');
-  $('oT').textContent = e.v === 'win' ? '获救！' : '失守';
-  $('oWhy').textContent = e.why + (e.v === 'win' ? '，你们撑过了 ' + e.n + ' 夜' : '，倒在第 ' + e.n + ' 夜');
+  const WT = { escape: ['冲出尸城！', '没能冲出去'], nests: ['尸巢清空！', '被尸潮吞没'], towers: ['撤离成功！', '没等到直升机'], airdrop: ['撤离成功！', '没能撤离'], boss: ['猎杀完成！', '倒在尸王手下'] }[e.mode] || ['获救！', '失守']; /* (round 89) each mode's own words */
+  $('oT').textContent = e.v === 'win' ? WT[0] : WT[1];
+  $('oWhy').textContent = e.why + (e.v === 'win' ? (e.n ? '，你们撑过了 ' + e.n + ' 夜' : '') : e.n ? '，倒在第 ' + e.n + ' 夜' : '，倒在第 1 天'); /* (round 89) no "撑过了 0 夜" */
   const pk = (e.pk || []).map((k, i) => `<div>${W.p[i] ? W.p[i].name : ''} 击杀<b>${k}</b></div>`).join('');
-  $('oStats').innerHTML = `<div>撑过<b>${e.v === 'win' ? e.n : Math.max(0, e.n - 1)} 夜</b></div><div>总击杀<b>${e.kills}</b></div>` + pk + `<div>建造方块<b>${W.stats ? W.stats.built : '—'}</b></div><div>最佳纪录<b>${lsGet('best', 0)} 夜</b></div>`;
+  const md = MODES[e.mode] || null, bt = e.mode ? lsGet('bestT_' + e.mode, 0) : 0; /* (round 89) the mode, the time it took, what the objective came to, the fastest win */
+  const nm = !e.mode || e.mode === 'classic' || e.mode === 'siege', nn = e.v === 'win' ? e.n : Math.max(0, e.n - 1); /* (round 89) night counts only where nights are the goal; one player's kills only when there are two */
+  $('oStats').innerHTML = (md ? `<div>模式<b>${md.icon} ${md.name}</b></div>` : '') + (e.mt != null ? `<div>用时<b>${fmtT(e.mt)}${e.pb ? ' · 新纪录！' : ''}</b></div>` : '') + (e.ms || []).map(([a, b]) => `<div>${a}<b>${b}</b></div>`).join('') + (e.v !== 'win' && e.mp != null && !nm ? `<div>目标进度<b>${e.mp}%</b></div>` : '') + (nm || nn ? `<div>撑过<b>${nn} 夜</b></div>` : '') + `<div>总击杀<b>${e.kills}</b></div>` + ((e.pk || []).length > 1 ? pk : '') + `<div>建造方块<b>${W.stats ? W.stats.built : '—'}</b></div>` + (bt && !e.pb ? `<div>本模式最快<b>${fmtT(bt)}</b></div>` : '') + (nm ? `<div>最佳纪录<b>${lsGet('best', 0)} 夜</b></div>` : '');
   if (e.vs) { /* (round 59) versus: who won, from this screen's side */ const won = e.vs === 'zk' ? (ME === e.kp ? e.v === 'lose' : e.v === 'win') : e.w === ME, O = W.obj || {}; el.className = 'modal ' + (won ? 'win' : 'lose'); $('oT').textContent = won ? '胜利！' : '落败'; $('oWhy').textContent = e.why;
     $('oStats').innerHTML = e.vs === 'duel' ? W.p.map(p => `<div>${p.name}<b>${(e.sc || O.sc || [])[p.i] || 0} 杀 · 伤害 ${(e.dm || O.dm || [])[p.i] || 0}</b></div>`).join('') : `<div>撑过<b>${e.v === 'win' ? e.n : Math.max(0, e.n - 1)} 夜</b></div><div>幸存者被击倒<b>${e.dn != null ? e.dn : O.downs || 0} 次</b></div><div>尸王倒下<b>${e.kk != null ? e.kk : O.kills || 0} 次</b></div><div>尸王召唤<b>${(e.st || O.st || {}).sum || 0} 只</b></div><div>爪击命中<b>${(e.st || O.st || {}).hits || 0} 次</b></div><div>总击杀<b>${e.kills}</b></div>`; }
   const solo = NETROLE === 'solo', host = NETROLE === 'host';
-  $('oAgain').classList.toggle('hidden', !(solo || host) || (!!e.vs && !(NET.gctl && NET.gctl.open))); $('oLobby').classList.toggle('hidden', !host);
-  $('oEndless').classList.toggle('hidden', !(e.v === 'win' && (solo || host) && !e.vs));
+  $('oAgain').classList.toggle('hidden', !(solo || host) || (!!e.vs && !(W && W.ai != null) && !(NET.gctl && NET.gctl.open))); /* (round 89) against the computer: 再来一局 is there again */ $('oLobby').classList.toggle('hidden', !host);
+  $('oEndless').classList.toggle('hidden', !(e.v === 'win' && (solo || host) && !e.vs && (!e.mode || e.mode === 'classic' || e.mode === 'siege'))); /* (round 89) endless only where the nights are the game */
   $('oHub').classList.toggle('hidden', !HUB);
   { const S = e.v === 'lose' && !e.vs && SLOT && loadSlot(SLOT), ld = $('oLoad'); ld.classList.toggle('hidden', !(S && solo)); if (S) ld.innerHTML = '读取存档<small>' + saveLabel(S) + '</small>'; /* (round 51) back to the last save */
     if (S && host) $('oWhy').textContent += '。存档还在：回到房间，在「从哪开始」选它就能接着打'; }
-  closeCraft(); closeKit(); $('pause').classList.add('hidden');
+  closeCraft(); closeKit(); $('pause').classList.add('hidden'); $('banner').classList.remove('show'); UI.bannerT = 0; /* (round 89) a knock-down banner no longer sits behind the result */
   if (W.p[ME] && W.p[ME].build) toggleBuild(false);
 }
 function initUI() {
