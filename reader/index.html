@@ -800,7 +800,7 @@ Done? Go back to the library and drop in a file of your own.`],
 };
 
 /* ===================== formats.js — parsers ===================== */
-const BUILD = 'pages'; // build flag: local | artifact | pages | desktop
+const BUILD = 'pages'; // build flag: local | artifact | pages | desktop | yue
 const PAGES_URL = 'https://chunxiao-lin-2023.github.io/Claude_space_0/reader/';
 const PREFER_CDN = BUILD === 'artifact' || BUILD === 'pages';
 const LIBS = {
@@ -2120,6 +2120,7 @@ function relTime(ts) { const m = Math.round((Date.now() - ts) / 60000); if (m < 
 /* ===================== release.js — desktop downloads, updates, Tauri glue ===================== */
 const APP_VERSION = '1.0.0'; // build fills from desktop/src-tauri/tauri.conf.json
 const IS_DESKTOP = BUILD === 'desktop';
+const IS_YUE = BUILD === 'yue'; // embedded in the 阅 desktop editor (it has its own updater)
 const RELEASES_API = 'https://api.github.com/repos/Chunxiao-Lin-2023/Claude_space_0/releases?per_page=30';
 const RELEASES_PAGE = 'https://github.com/Chunxiao-Lin-2023/Claude_space_0/releases';
 function cmpVer(a, b) { const pa = String(a).split('.').map(n => parseInt(n, 10) || 0), pb = String(b).split('.').map(n => parseInt(n, 10) || 0); for (let i = 0; i < 3; i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d; } return 0; }
@@ -2147,7 +2148,7 @@ const Release = {
   os() { const ua = navigator.userAgent; return /Macintosh|Mac OS X/.test(ua) && !/iPhone|iPad/.test(ua) ? 'mac' : /Windows/.test(ua) ? 'win' : 'other'; },
   hasUpdate() { return IS_DESKTOP && this.latest && this.latest.version && cmpVer(this.latest.version, APP_VERSION) > 0; },
   label() { return IS_DESKTOP ? (this.hasUpdate() ? t('updAvailShort') : t('checkUpdate')) : t('getDesktop'); },
-  button(cls = 'btn') { const b = h('button', { class: cls + (this.hasUpdate() ? ' upd' : ''), onclick: () => this.show() }, icon('download'), this.label()); return b; },
+  button(cls = 'btn') { if (IS_YUE) return h('span'); const b = h('button', { class: cls + (this.hasUpdate() ? ' upd' : ''), onclick: () => this.show() }, icon('download'), this.label()); return b; },
   async show() {
     closePops();
     const body = h('div', { class: 'rel' }, h('p', { class: 'muted', text: t('relLoading') }));
@@ -2174,7 +2175,7 @@ const Release = {
     body.append(h('p', {}, h('a', { href: rel.url, target: '_blank', rel: 'noopener' }, t('relNotes')), '   ', h('a', { href: RELEASES_PAGE, target: '_blank', rel: 'noopener' }, t('relAll'))));
   },
   async autoCheck() {
-    if (!IS_DESKTOP) return;
+    if (!IS_DESKTOP || IS_YUE) return;
     if (Date.now() - LS.get('relCheck', 0) < 6 * 3600e3 && !LS.get('relHas', false)) return;
     LS.set('relCheck', Date.now());
     await this.fetch();
@@ -2205,6 +2206,59 @@ const Desktop = {
     }, true);
     try { await window.__TAURI__.event.listen('open-files', e => this.open(e.payload)); } catch {}
     try { const pend = await window.__TAURI__.core.invoke('take_pending'); if (pend && pend.length) this.open(pend); } catch {}
+  },
+};
+
+/* 阅 glue: the reader runs in an iframe of the 阅 editor (origin app://reader) and talks to it with postMessage */
+const Yue = {
+  on: IS_YUE && window.parent !== window,
+  path: null, pathName: null,
+  post(msg) { if (this.on) window.parent.postMessage(Object.assign({ yue: 1 }, msg), '*'); },
+  // tell 阅 what is showing, so the tab can take the book's title
+  doc() {
+    if (!this.on) return;
+    const d = S.doc, path = d && S.file && S.file.name === this.pathName ? this.path : null;
+    this.post({ type: 'doc', title: d ? d.title : '', name: d && S.file ? S.file.name : '', id: d ? S.id : null, fmt: d ? S.fmt : null, path });
+    const ed = $('#b-edit'); if (ed) ed.classList.toggle('hidden', !(path && /^(txt|md|code|html)$/.test(S.fmt || '')));
+  },
+  async open(m) {
+    this.path = m.path || null; this.pathName = m.name;
+    await openFile(new File([m.bytes], m.name));
+  },
+  async openId(id) {
+    let b = null; try { b = await IDB.get('books', id); } catch {}
+    if (b) { this.path = null; await Shelf.open(b); }
+  },
+  init() {
+    if (!this.on) return;
+    document.documentElement.classList.add('desktop', 'yue');
+    addEventListener('message', e => {
+      if (e.source !== window.parent || !e.data || !e.data.yue) return;
+      const m = e.data;
+      if (m.type === 'open') this.open(m).catch(err => toast(String(err), 4000));
+      else if (m.type === 'openId') this.openId(m.id);
+      else if (m.type === 'shelf') { if (S.doc) closeDoc(); }
+      else if (m.type === 'find') { if (S.doc && S.view !== Gallery) { $('#searchbox').classList.add('open'); $('#q').focus(); $('#q').select(); } }
+    });
+    // links open in the system browser
+    document.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+      const href = a.getAttribute('href') || '';
+      if (/^(https?:|mailto:)/i.test(href)) { e.preventDefault(); e.stopPropagation(); this.post({ type: 'external', url: a.href }); }
+    }, true);
+    // 阅's own shortcuts (switch tabs / sides) keep working while the reader has focus
+    addEventListener('keydown', e => {
+      const mod = e.ctrlKey || e.metaKey;
+      if ((mod && (e.key === 'Tab' || e.key === 'PageUp' || e.key === 'PageDown')) || (mod && e.altKey && /^Arrow/.test(e.key))) {
+        e.preventDefault(); e.stopPropagation();
+        this.post({ type: 'key', key: e.key, code: e.code, ctrl: e.ctrlKey, meta: e.metaKey, shift: e.shiftKey, alt: e.altKey });
+      }
+    }, true);
+    addEventListener('pointerdown', () => this.post({ type: 'focus' }), true);
+    // "edit" button: back to 阅's editor for plain-text files opened from disk
+    const ed = h('button', { class: 'ib hidden', id: 'b-edit', title: LANG === 'zh' ? '在编辑器中打开' : 'Open in editor', onclick: () => this.post({ type: 'edit', path: this.path }) }, LANG === 'zh' ? '编辑' : 'Edit');
+    const more = $('#b-more'); if (more) more.before(ed);
+    this.post({ type: 'ready' });
   },
 };
 
@@ -2454,8 +2508,8 @@ const IDB = (() => {
 
 /* ---------- settings ---------- */
 const DEF = { theme: 'paper', lang: null, cjk: 'sys-serif', latin: 'follow', mono: 'sys-mono', fs: 19, lh: 1.85, ps: 0.6, ls: 0, pw: 720, align: 'justify', indent: 'auto', mode: 'scroll', pdfInvert: true, pdfFit: 'width', spread: false, ttsRate: 1, ttsPitch: 1, ttsExpr: true, voiceZh: 'auto', voiceEn: 'auto', ttsEngine: 'system', azVoiceZh: '', azVoiceEn: '', azStyle: 'auto', azDegree: 1.2, autoSpeed: 40, side: true, sideTab: 'toc' };
-const S = { set: Object.assign({}, DEF, LS.get('settings', {})), doc: null, view: null, st: null, id: null, file: null, u8: null, fmt: null, lastAct: Date.now() };
-let LANG = S.set.lang || ((navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+const S = { set: Object.assign({}, DEF, BUILD === 'yue' && !LS.get('settings', null) && /[?&]dark=1/.test(location.search) ? { theme: 'dark' } : {}, LS.get('settings', {})), doc: null, view: null, st: null, id: null, file: null, u8: null, fmt: null, lastAct: Date.now() };
+let LANG = S.set.lang || (BUILD === 'yue' ? 'zh' : null) || ((navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en');
 function t(k, ...a) { const e = I18N[k]; let s = e ? (LANG === 'zh' ? e[0] : e[1]) : k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); }); return s; }
 const saveSet = () => { LS.set('settings', S.set); if (typeof Sync !== 'undefined') Sync.settingsDirty(); };
 function loadSt(id) { const st = Object.assign({ pos: null, posT: 0, bm: [], notes: [], del: {}, ms: 0, enc: 'auto', alt: false }, LS.get('doc.' + id, {})); st.del ||= {}; return st; }
@@ -3550,6 +3604,7 @@ async function mountDoc(doc) {
   UI.updateZoom(); UI.syncBookmark();
   if (S.set.side && innerWidth > 900 && ((doc.toc && doc.toc.length > 1) || view === Pdf)) Side.open(); else if (document.body.classList.contains('side-open')) Side.render();
   stage.focus({ preventScroll: true });
+  Yue.doc();
 }
 async function toggleAlt() {
   const d = S.doc; if (!d || !d.alt) return;
@@ -3570,7 +3625,7 @@ function closeDoc(keepReader) {
   Search.q = ''; Search.res = []; $('#q').value = ''; $('#q-count').textContent = '';
   stage.innerHTML = ''; stage.className = '';
   document.title = t('appName');
-  if (!keepReader) { UI.readerMode(false); Shelf.render(); }
+  if (!keepReader) { UI.readerMode(false); Shelf.render(); Yue.doc(); }
 }
 function showError(e, name) {
   setLoading(null);
@@ -3813,7 +3868,7 @@ function renderMore(pop) {
   if (document.fullscreenEnabled || document.webkitFullscreenEnabled) m.append(item('full', t('fullscreen'), 'F', toggleFullscreen));
   if (S.doc) { m.append(item('eye', t('immersive'), 'Z', () => UI.toggleImmersive())); m.append(item('scroll', t(Auto.on ? 'autoStop' : 'autoScroll'), 'A', () => Auto.toggle(), S.view === Gallery)); }
   m.append(item('globe', t('ghMenu'), '', () => Sync.setup()));
-  m.append(item('download', Release.label(), '', () => Release.show()));
+  if (!IS_YUE) m.append(item('download', Release.label(), '', () => Release.show()));
   m.append(item('key', t('shortcuts'), '?', showKeys));
   m.append(h('hr'));
   m.append(item('globe', LANG === 'zh' ? 'English' : '中文', '', () => { LANG = LANG === 'zh' ? 'en' : 'zh'; S.set.lang = LANG; saveSet(); UI.i18n(); if (S.doc) { Side.render(); UI.updatePos(); UI.updateZoom(); $('#b-alt-l').textContent = S.doc.alt ? t(S.doc.alt.label) : ''; } }));
@@ -3940,7 +3995,7 @@ function init() {
   if (!TTS.ok) $('#b-tts').classList.add('hidden');
   UI.readerMode(false);
   if (Sync.on()) Sync.syncAll();
-  Desktop.init(); Release.autoCheck();
+  Desktop.init(); Yue.init(); Release.autoCheck();
 }
 init();
 

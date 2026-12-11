@@ -1,5 +1,5 @@
 /* ===================== formats.js — parsers ===================== */
-const BUILD = 'local'; // build flag: local | artifact | pages | desktop
+const BUILD = 'local'; // build flag: local | artifact | pages | desktop | yue
 const PAGES_URL = 'https://chunxiao-lin-2023.github.io/Claude_space_0/reader/';
 const PREFER_CDN = BUILD === 'artifact' || BUILD === 'pages';
 const LIBS = {

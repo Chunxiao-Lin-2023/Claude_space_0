@@ -86,8 +86,8 @@ const IDB = (() => {
 
 /* ---------- settings ---------- */
 const DEF = { theme: 'paper', lang: null, cjk: 'sys-serif', latin: 'follow', mono: 'sys-mono', fs: 19, lh: 1.85, ps: 0.6, ls: 0, pw: 720, align: 'justify', indent: 'auto', mode: 'scroll', pdfInvert: true, pdfFit: 'width', spread: false, ttsRate: 1, ttsPitch: 1, ttsExpr: true, voiceZh: 'auto', voiceEn: 'auto', ttsEngine: 'system', azVoiceZh: '', azVoiceEn: '', azStyle: 'auto', azDegree: 1.2, autoSpeed: 40, side: true, sideTab: 'toc' };
-const S = { set: Object.assign({}, DEF, LS.get('settings', {})), doc: null, view: null, st: null, id: null, file: null, u8: null, fmt: null, lastAct: Date.now() };
-let LANG = S.set.lang || ((navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en');
+const S = { set: Object.assign({}, DEF, BUILD === 'yue' && !LS.get('settings', null) && /[?&]dark=1/.test(location.search) ? { theme: 'dark' } : {}, LS.get('settings', {})), doc: null, view: null, st: null, id: null, file: null, u8: null, fmt: null, lastAct: Date.now() };
+let LANG = S.set.lang || (BUILD === 'yue' ? 'zh' : null) || ((navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en');
 function t(k, ...a) { const e = I18N[k]; let s = e ? (LANG === 'zh' ? e[0] : e[1]) : k; a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); }); return s; }
 const saveSet = () => { LS.set('settings', S.set); if (typeof Sync !== 'undefined') Sync.settingsDirty(); };
 function loadSt(id) { const st = Object.assign({ pos: null, posT: 0, bm: [], notes: [], del: {}, ms: 0, enc: 'auto', alt: false }, LS.get('doc.' + id, {})); st.del ||= {}; return st; }
@@ -1182,6 +1182,7 @@ async function mountDoc(doc) {
   UI.updateZoom(); UI.syncBookmark();
   if (S.set.side && innerWidth > 900 && ((doc.toc && doc.toc.length > 1) || view === Pdf)) Side.open(); else if (document.body.classList.contains('side-open')) Side.render();
   stage.focus({ preventScroll: true });
+  Yue.doc();
 }
 async function toggleAlt() {
   const d = S.doc; if (!d || !d.alt) return;
@@ -1202,7 +1203,7 @@ function closeDoc(keepReader) {
   Search.q = ''; Search.res = []; $('#q').value = ''; $('#q-count').textContent = '';
   stage.innerHTML = ''; stage.className = '';
   document.title = t('appName');
-  if (!keepReader) { UI.readerMode(false); Shelf.render(); }
+  if (!keepReader) { UI.readerMode(false); Shelf.render(); Yue.doc(); }
 }
 function showError(e, name) {
   setLoading(null);
@@ -1445,7 +1446,7 @@ function renderMore(pop) {
   if (document.fullscreenEnabled || document.webkitFullscreenEnabled) m.append(item('full', t('fullscreen'), 'F', toggleFullscreen));
   if (S.doc) { m.append(item('eye', t('immersive'), 'Z', () => UI.toggleImmersive())); m.append(item('scroll', t(Auto.on ? 'autoStop' : 'autoScroll'), 'A', () => Auto.toggle(), S.view === Gallery)); }
   m.append(item('globe', t('ghMenu'), '', () => Sync.setup()));
-  m.append(item('download', Release.label(), '', () => Release.show()));
+  if (!IS_YUE) m.append(item('download', Release.label(), '', () => Release.show()));
   m.append(item('key', t('shortcuts'), '?', showKeys));
   m.append(h('hr'));
   m.append(item('globe', LANG === 'zh' ? 'English' : '中文', '', () => { LANG = LANG === 'zh' ? 'en' : 'zh'; S.set.lang = LANG; saveSet(); UI.i18n(); if (S.doc) { Side.render(); UI.updatePos(); UI.updateZoom(); $('#b-alt-l').textContent = S.doc.alt ? t(S.doc.alt.label) : ''; } }));
@@ -1572,6 +1573,6 @@ function init() {
   if (!TTS.ok) $('#b-tts').classList.add('hidden');
   UI.readerMode(false);
   if (Sync.on()) Sync.syncAll();
-  Desktop.init(); Release.autoCheck();
+  Desktop.init(); Yue.init(); Release.autoCheck();
 }
 init();

@@ -248,6 +248,11 @@ Section "右键菜单“用“阅”打开”和“打开方式”" SecShell
   !insertmacro AssocExt tex
   !insertmacro AssocExt docx
   !insertmacro AssocExt xlsx
+  !insertmacro AssocExt epub
+  !insertmacro AssocExt mobi
+  !insertmacro AssocExt azw3
+  !insertmacro AssocExt fb2
+  !insertmacro AssocExt cbz
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 SectionEnd
 
@@ -327,6 +332,11 @@ Section "Uninstall"
   !insertmacro UnAssocExt tex
   !insertmacro UnAssocExt docx
   !insertmacro UnAssocExt xlsx
+  !insertmacro UnAssocExt epub
+  !insertmacro UnAssocExt mobi
+  !insertmacro UnAssocExt azw3
+  !insertmacro UnAssocExt fb2
+  !insertmacro UnAssocExt cbz
   DeleteRegKey HKLM "${UNKEY}"
   DeleteRegKey HKLM "${REGKEY}"
   ; only our own files: never remove the folder wholesale (the user may have chosen an existing folder)

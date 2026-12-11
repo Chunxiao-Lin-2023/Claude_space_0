@@ -2,6 +2,7 @@
 pages (default) -> reader/index.html, libraries from CDN, GitHub sync on
 desktop         -> Tauri app page (reader/desktop/prepare.mjs calls this), local libraries
 artifact        -> claude.ai artifact page (no GitHub sync, system fonts for PDFs)
+yue             -> page embedded in the 阅 desktop editor (moyue-editor/build/reader.js), local libraries
 local           -> loads libraries from ./lib first (offline copy with pdf.js cmaps)"""
 import os, sys, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__))

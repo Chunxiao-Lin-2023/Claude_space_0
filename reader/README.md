@@ -39,3 +39,7 @@
 - 网页版和桌面版里的「下载桌面版 / 检查更新」按钮读取最新的 `reader-v*` Release。
 - 本地构建：`cd reader/desktop && npm ci && npx tauri build`（`beforeBuildCommand` 会运行 `prepare.mjs` 生成 `dist/`）。
 - 安装包未做付费代码签名，macOS 使用 ad-hoc 签名。
+
+## 并入桌面编辑器「阅」
+
+`moyue-editor/build/reader.js` 用 `build.py yue` 生成内嵌版（库来自 `reader/desktop/package.json`），在「阅」里以 `app://reader` 独立源的 iframe 运行，和编辑器通过 postMessage 通信（`release.js` 里的 `Yue`）。改了 `reader/src` 后，下次发布「阅」会自动带上。

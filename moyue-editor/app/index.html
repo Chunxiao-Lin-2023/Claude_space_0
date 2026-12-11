@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' app: mfile: blob: data:; script-src 'self' app: blob: 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' app: 'unsafe-inline'; img-src 'self' app: mfile: data: blob: https: http:; media-src mfile: blob: data:; font-src 'self' app: data:; worker-src 'self' app: blob:; connect-src 'self' app: mfile: blob: data:; frame-src 'self' about: blob: data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' app: mfile: blob: data:; script-src 'self' app: blob: 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' app: 'unsafe-inline'; img-src 'self' app: mfile: data: blob: https: http:; media-src mfile: blob: data:; font-src 'self' app: data:; worker-src 'self' app: blob:; connect-src 'self' app: mfile: blob: data:; frame-src 'self' app://reader about: blob: data:">
 <title>阅</title>
 <link rel="stylesheet" href="style.css">
 <script src="../node_modules/monaco-editor/min/vs/nls/lang/zh-cn.js"></script>
@@ -39,6 +39,7 @@
       <button class="act-btn" data-panel="files" title="资源管理器 (Ctrl+Shift+E)，再次点击隐藏侧边栏">▤</button>
       <button class="act-btn" data-panel="search" title="在文件中查找 (Ctrl+Shift+F)，再次点击隐藏侧边栏">⌕</button>
       <button class="act-btn" data-panel="outline" title="大纲，再次点击隐藏侧边栏">☰</button>
+      <button class="act-btn act-shelf" id="shelfBtn" title="书架：电子书和小说（EPUB / MOBI / AZW3 / FB2 / TXT）">书</button>
       <span class="spacer"></span>
       <button class="act-btn act-toggle" id="sideToggle" title="隐藏侧边栏 (Ctrl+B)">«</button>
     </nav>

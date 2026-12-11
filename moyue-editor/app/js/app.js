@@ -5,6 +5,7 @@ import { registerLanguageFeatures, symbolPath, symbolsForModel, parseVerilogModu
 import * as views from './views.js';
 import { THEMES, themeById, uiVars, monacoThemeData } from './themes.js';
 import { initLatex } from './latex.js';
+import { ReaderView, EBOOK_EXTS, canReadText } from './readerview.js';
 import * as side from './sidebar.js';
 import { checkForUpdates, updateFromFile, updateSettings } from './update.js';
 
@@ -51,7 +52,8 @@ const KIND_BY_EXT = {
   mp4: 'media', webm: 'media', mkv: 'media', mov: 'media', m4v: 'media', ogv: 'media', mp3: 'media', wav: 'media', flac: 'media', ogg: 'media', m4a: 'media', aac: 'media', opus: 'media',
   docx: 'docx', docm: 'docx', dotx: 'docx',
   xlsx: 'sheet', xlsm: 'sheet', xls: 'sheet', ods: 'sheet', xlsb: 'sheet',
-  doc: 'unsupported', ppt: 'unsupported', pptx: 'unsupported', pptm: 'unsupported', odp: 'unsupported', odt: 'unsupported', rtf: 'text',
+  doc: 'unsupported', ppt: 'unsupported', pptm: 'unsupported', odp: 'unsupported', rtf: 'text',
+  ...Object.fromEntries(EBOOK_EXTS.map(e => [e, 'reader'])),
   zip: 'binary', '7z': 'binary', rar: 'binary', exe: 'binary', dll: 'binary', bit: 'binary', bin: 'binary', elf: 'binary', o: 'binary', obj: 'binary', so: 'binary', a: 'binary', lib: 'binary', dcp: 'binary', rbf: 'binary', sof: 'binary', pof: 'binary', jic: 'binary', mcs: 'text',
 };
 const ICONS = {
@@ -64,6 +66,7 @@ const ICONS = {
   csv: ['CSV', '#2e9b55'], tsv: ['TSV', '#2e9b55'], tex: ['TeX', '#3d8b7d'], yml: ['YML', '#b55a9c'], yaml: ['YML', '#b55a9c'], ini: ['INI', '#8a8f98'], ld: ['LD', '#8a8f98'],
 };
 function iconFor(name, kind) {
+  if (kind === 'reader') return h('span', { class: 'ficon', style: { color: '#c0841a' } }, '书');
   const ext = extname(name);
   let [t, c] = ICONS[ext] || [];
   if (!t) {
@@ -396,6 +399,9 @@ function newUntitled(text = '', lang = 'plaintext', title, opts = {}) {
 
 const viewCtx = {
   api, toast, settings,
+  isDark: () => themeKind() !== 'light',
+  refreshTabs: () => { renderTabs(); updateStatus(); saveSession(); },
+  focusTab: (tab) => { const g = groupOf(tab); if (g !== state.focusGroup) setFocusGroup(g); },
   get monaco() { return monaco; },
   theme: () => monacoTheme(),
   languageFor: (p) => languageFor(monaco, p),
@@ -415,8 +421,11 @@ async function openViewTab(p, kind, st, opts = {}) {
     const { PdfView } = await import('./pdfview.js');
     tab.view = new PdfView(tab, viewCtx);
   } else {
+    if (kind === 'reader') tab.view = new ReaderView(tab, viewCtx, { path: p });
+    else {
     const Cls = { image: views.ImageView, media: views.MediaView, docx: views.DocxView, sheet: views.SheetView, hex: views.HexView, large: views.LargeFileView, unsupported: views.UnsupportedView }[kind];
     tab.view = new Cls(tab, viewCtx);
+    }
   }
   addTab(tab, opts.index, opts.group);
   try { await tab.view.load(); }
@@ -431,6 +440,30 @@ async function openViewTab(p, kind, st, opts = {}) {
   }
   updateStatus();
   return tab;
+}
+
+// ---------------------------------------------------------------- reader (墨阅): shelf and reading mode
+function readerTab(src, title, opts = {}) {
+  const tab = { kind: 'reader', path: null, title, dirty: false };
+  tab.view = new ReaderView(tab, viewCtx, src);
+  addTab(tab, opts.index, opts.group);
+  tab.view.load();
+  renderTabs(); updateStatus();
+  return tab;
+}
+function openShelf() {
+  const ex = state.tabs.find(t => t.kind === 'reader' && !t.view.cur);
+  if (ex) { activate(ex); return ex; }
+  return readerTab(null, '书架');
+}
+// TXT / Markdown in the editor → the same text in the reader (pagination, fonts, bookmarks, notes, read-aloud)
+function readMode(tab = activeTab()) {
+  if (tab && tab.twinOf) tab = tab.twinOf;
+  if (!canReadText(tab)) { toast('阅读模式适用于 TXT、Markdown 等文本文件；电子书会直接用阅读模式打开', 'warn'); return; }
+  const src = { text: tab.model.getValue(), name: tab.path ? basename(tab.path) : (/\.\w+$/.test(tab.title) ? tab.title : tab.title + '.txt'), path: tab.path || null };
+  const ex = state.tabs.find(t => t.kind === 'reader' && t.view.cur && t.view.cur.text != null && t.view.cur.path && t.view.cur.path === src.path);
+  if (ex) { ex.view.cur = src; ex.view.send(); activate(ex); return ex; }
+  return readerTab(src, tab.title, { index: state.tabs.indexOf(tab) + 1, group: groupOf(tab) });
 }
 
 // ---------------------------------------------------------------- saving
@@ -818,6 +851,7 @@ function renderBreadcrumbs(bar, e, tab) {
     if (i < path.length - 1) bar.append(h('span', { class: 'bc-sep' }, '›'));
   });
   if (!path.length) bar.lastChild && bar.lastChild.classList.contains('bc-sep') && bar.lastChild.remove();
+  if (canReadText(t)) bar.append(h('button', { class: 'bc-read', title: '用阅读模式打开（分页、字体排版、书签、笔记、朗读）  Ctrl+Alt+R', onclick: () => readMode(t) }, '📖 阅读模式'));
 }
 const updateBreadcrumbsSoon = debounce(updateBreadcrumbs, 150);
 
@@ -1347,7 +1381,7 @@ const APP_COMMANDS = [
   ['另存为', 'saveAs', 'Ctrl+Shift+S'], ['全部保存', 'saveAll'], ['关闭标签页', 'closeTab', 'Ctrl+W'], ['重新打开关闭的标签页', 'reopenClosed', 'Ctrl+Shift+T'],
   ['打印', 'print', 'Ctrl+Alt+P'], ['导出为 PDF', 'exportPdf'], ['导出为 HTML', 'exportHtml'], ['在文件中查找', 'findInFiles', 'Ctrl+Shift+F'],
   ['转到符号', 'gotoSymbol', 'Ctrl+Shift+O'], ['大纲', 'sidePanel:outline'], ['资源管理器', 'sidePanel:files'],
-  ['向右拆分（左右两个文件）', 'splitRight', 'Ctrl+\\'], ['向下拆分（上下两个文件）', 'splitDown'], ['把当前文件移到另一侧', 'moveToOtherGroup'], ['切换到另一侧', 'focusOtherGroup', 'Ctrl+Alt+←/→'], ['切换左右 / 上下排列', 'flipSplit'], ['合并为一组', 'closeSplit'], ['与已保存版本比较', 'diffSaved'], ['比较两个文件', 'diffPick'],
+  ['书架（电子书 / 小说）', 'openShelf'], ['阅读模式（TXT / Markdown）', 'readMode', 'Ctrl+Alt+R'], ['向右拆分（左右两个文件）', 'splitRight', 'Ctrl+\\'], ['向下拆分（上下两个文件）', 'splitDown'], ['把当前文件移到另一侧', 'moveToOtherGroup'], ['切换到另一侧', 'focusOtherGroup', 'Ctrl+Alt+←/→'], ['切换左右 / 上下排列', 'flipSplit'], ['合并为一组', 'closeSplit'], ['与已保存版本比较', 'diffSaved'], ['比较两个文件', 'diffPick'],
   ['语法检查', 'lintNow', 'F8'], ['从模块声明生成例化模板', 'instantiate', 'Ctrl+Alt+I'], ['检测外部工具', 'toolsInfo'],
   ['设置', 'settings', 'Ctrl+,'], ['切换侧边栏', 'toggleSidebar', 'Ctrl+B'], ['切换自动换行', 'toggleWrap', 'Alt+Z'],
   ['切换空白字符显示', 'toggleWhitespace'], ['切换小地图', 'toggleMinimap'], ['选择语言模式', 'pickLanguage'], ['选择编码', 'pickEncoding'],
@@ -1419,6 +1453,7 @@ const commands = {
   columnHint: () => toast('列选择：按住 Shift+Alt 拖动鼠标，或 Ctrl+Shift+Alt+方向键；多光标：Alt+点击', 'info', 5000),
   insertDate,
   sidePanel: (p) => side.showPanel(p),
+  openShelf: () => openShelf(), readMode: () => readMode(),
   splitRight: () => splitTo(null, 'row'), splitDown: () => splitTo(null, 'col'), closeSplit: () => mergeGroups(), moveToOtherGroup: () => { const t = activeTab(); if (t) moveToGroup(t, groupOf(t) ? 0 : 1); }, focusOtherGroup: () => focusOtherGroup(), flipSplit: () => setSplitDir(settings.splitDir === 'col' ? 'row' : 'col'),
   lintNow: () => runLint(activeTab(), false),
   toggleLint: () => { settings.lintOnSave = !settings.lintOnSave; saveSettings(); syncMenu(); toast(settings.lintOnSave ? '保存时自动检查：开' : '保存时自动检查：关'); },
@@ -1468,6 +1503,7 @@ const commands = {
 const FILE_FILTERS = [
   { name: '所有文件', extensions: ['*'] },
   { name: 'PDF', extensions: ['pdf'] },
+  { name: '电子书 / 小说', extensions: ['epub', 'mobi', 'azw', 'azw3', 'fb2', 'cbz', 'txt'] },
   { name: '文本 / Markdown', extensions: ['txt', 'md', 'markdown', 'log', 'csv', 'tsv', 'json', 'ini', 'cfg', 'yaml', 'yml', 'xml'] },
   { name: '代码', extensions: ['py', 'c', 'h', 'cpp', 'hpp', 'cc', 'v', 'vh', 'sv', 'svh', 'vhd', 'vhdl', 'tcl', 'xdc', 'sdc', 'qsf', 'coe', 'mem', 'js', 'ts', 'm', 'sh', 'bat', 'ps1', 'java', 'rs', 'go', 'ld'] },
   { name: 'Office 文档', extensions: ['docx', 'xlsx', 'xls', 'ods', 'csv'] },
@@ -1853,5 +1889,6 @@ function bindUi() {
   // (no focus stealing on window focus: the focused element is kept as the user left it)
 }
 
+$('#shelfBtn').addEventListener('click', () => openShelf());
 window.__moyue = { state, commands, activeTab, settings };
 init().catch(err => { console.error(err); toast('启动失败：' + (err.message || err), 'error', 10000); });

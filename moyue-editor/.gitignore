@@ -3,3 +3,4 @@ dist/
 test/shots/
 test/electron.log
 build/vendor/
+app/reader/

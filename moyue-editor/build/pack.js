@@ -39,7 +39,7 @@ const RENDERER_DEPS = ['@highlightjs/cdn-assets', '@pdf-lib/fontkit', 'katex', '
   '@tesseract.js-data/kor', '@tesseract.js-data/deu', '@tesseract.js-data/fra', 'xlsx', 'lxgw-wenkai-webfont', 'monaco-editor', 'docx'];
 const ALLOWED = new Set([...MAIN_DEPS, ...RENDERER_DEPS]);
 const DROP = [
-  /^\/test($|\/)/, /^\/dist($|\/)/, /^\/build\/(pack(-win)?\.js|README\.txt|icon\.(ico|icns)|installer\.nsi|linux($|\/)|mac($|\/)|vendor($|\/))/,
+  /^\/test($|\/)/, /^\/dist($|\/)/, /^\/build\/(pack(-win)?\.js|reader\.js|README\.txt|icon\.(ico|icns)|installer\.nsi|linux($|\/)|mac($|\/)|vendor($|\/))/,
   /\.map$/, /\.d\.ts$/, /\.d\.mts$/, /\/(CHANGELOG|HISTORY)(\.md)?$/i,
   /^\/node_modules\/monaco-editor\/(esm|dev)($|\/)/,
   /^\/node_modules\/pdfjs-dist\/(legacy|types|image_decoders)($|\/)/,
@@ -98,14 +98,15 @@ const sha256File = (f) => { const h = require('crypto').createHash('sha256').upd
 const sh = (cmd, args, opts = {}) => execFileSync(cmd, args, { stdio: 'inherit', ...opts });
 
 // file types offered in macOS "Open With" (UTIs) — extensions not covered by a system UTI are listed separately
-const MAC_UTIS = ['com.adobe.pdf', 'public.plain-text', 'public.source-code', 'public.script', 'public.shell-script', 'public.python-script', 'public.c-source', 'public.c-header',
+const MAC_UTIS = ['com.adobe.pdf', 'org.idpf.epub-container', 'public.plain-text', 'public.source-code', 'public.script', 'public.shell-script', 'public.python-script', 'public.c-source', 'public.c-header',
   'public.c-plus-plus-source', 'public.c-plus-plus-header', 'net.daringfireball.markdown', 'public.json', 'public.xml', 'public.yaml', 'public.html', 'public.comma-separated-values-text',
   'public.tab-separated-values-text', 'public.log', 'org.openxmlformats.wordprocessingml.document', 'org.openxmlformats.spreadsheetml.sheet', 'public.png', 'public.jpeg', 'public.svg-image'];
-const EXTRA_EXTS = ['v', 'vh', 'sv', 'svh', 'vhd', 'vhdl', 'tcl', 'xdc', 'sdc', 'coe', 'mem', 'qsf', 'm', 'tex', 'md', 'markdown', 'log', 'ini', 'cfg', 'conf', 'txt', 'csv', 'tsv'];
+const EXTRA_EXTS = ['epub', 'mobi', 'azw', 'azw3', 'fb2', 'cbz', 'v', 'vh', 'sv', 'svh', 'vhd', 'vhdl', 'tcl', 'xdc', 'sdc', 'coe', 'mem', 'qsf', 'm', 'tex', 'md', 'markdown', 'log', 'ini', 'cfg', 'conf', 'txt', 'csv', 'tsv'];
 const LINUX_MIME = ['application/pdf', 'text/plain', 'text/markdown', 'text/x-markdown', 'text/x-csrc', 'text/x-chdr', 'text/x-c++src', 'text/x-c++hdr', 'text/x-python', 'text/x-python3',
   'text/x-verilog', 'text/x-systemverilog', 'text/x-vhdl', 'text/x-tcl', 'text/x-tex', 'text/x-log', 'text/csv', 'text/tab-separated-values', 'application/json', 'application/xml', 'text/xml',
   'application/x-yaml', 'text/x-matlab', 'application/x-shellscript', 'text/html', 'image/png', 'image/jpeg', 'image/svg+xml',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'inode/directory'];
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'inode/directory',
+  'application/epub+zip', 'application/x-mobipocket-ebook', 'application/vnd.amazon.mobi8-ebook', 'application/x-fictionbook+xml', 'application/vnd.comicbook+zip'];
 
 // ---------------------------------------------------------------- built-in LaTeX engine (Tectonic, MIT licence)
 const TECTONIC_VERSION = '0.15.0';
@@ -270,6 +271,7 @@ function pruneLocales(dir) {
 
 (async () => {
   require('./patch-deps.js');
+  require('./reader.js').build();
   ({ packager } = await import('@electron/packager'));
   const out = await packager(packOptions());
   for (const dir of out) {

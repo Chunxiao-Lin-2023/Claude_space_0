@@ -33,6 +33,28 @@ function pdfEngine(op, args) {
   return new Promise((resolve, reject) => { enginePending.set(id, { resolve, reject }); engine.postMessage({ id, op, args }); });
 }
 
+// a minimal stored (uncompressed) EPUB for the smoke test
+function smokeEpub(title, body) {
+  const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = (b) => { let c = 0xFFFFFFFF; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const files = [
+    ['mimetype', 'application/epub+zip'],
+    ['META-INF/container.xml', '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'],
+    ['OEBPS/content.opf', `<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="2.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${title}</dc:title><dc:identifier id="id">yue-smoke</dc:identifier><dc:language>en</dc:language></metadata><manifest><item id="c1" href="c1.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c1"/></spine></package>`],
+    ['OEBPS/c1.xhtml', `<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>${title}</title></head><body>${body}</body></html>`],
+  ];
+  const parts = [], central = []; let off = 0;
+  for (const [name, text] of files) {
+    const n = Buffer.from(name), d = Buffer.from(text), c = crc(d);
+    const lh = Buffer.alloc(30); lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(10, 4); lh.writeUInt32LE(c, 14); lh.writeUInt32LE(d.length, 18); lh.writeUInt32LE(d.length, 22); lh.writeUInt16LE(n.length, 26);
+    const ch = Buffer.alloc(46); ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt16LE(20, 4); ch.writeUInt16LE(10, 6); ch.writeUInt32LE(c, 16); ch.writeUInt32LE(d.length, 20); ch.writeUInt32LE(d.length, 24); ch.writeUInt16LE(n.length, 28); ch.writeUInt32LE(off, 42);
+    parts.push(lh, n, d); central.push(ch, n); off += 30 + n.length + d.length;
+  }
+  const cd = Buffer.concat(central), end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10); end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(off, 16);
+  return Buffer.concat([...parts, cd, end]);
+}
+
 const APP_NAME = '阅';
 const ROOT = __dirname;
 
@@ -91,7 +113,7 @@ function filesFromArgv(argv) {
 // ---------- Windows Explorer integration (per-user HKCU, no admin) ----------
 const ASSOC_EXTS = ['pdf', 'txt', 'log', 'md', 'markdown', 'csv', 'tsv', 'ini', 'cfg', 'conf', 'json', 'yaml', 'yml', 'xml', 'html', 'htm',
   'py', 'c', 'h', 'cpp', 'hpp', 'cc', 'v', 'vh', 'sv', 'svh', 'vhd', 'vhdl', 'tcl', 'xdc', 'sdc', 'coe', 'mem', 'qsf', 'm', 'sh', 'bat', 'ps1', 'js', 'ts', 'tex',
-  'docx', 'xlsx', 'png', 'jpg', 'jpeg', 'svg'];
+  'docx', 'xlsx', 'png', 'jpg', 'jpeg', 'svg', 'epub', 'mobi', 'azw3', 'fb2', 'cbz'];
 const PROGID = 'MoyueEditor.Document';
 async function shellIntegration(register) {
   if (process.platform !== 'win32') return { ok: false, msg: '仅 Windows 支持' };
@@ -237,6 +259,7 @@ function buildMenu(state) {
       item('新建 LaTeX 文档…', 'latexNew'),
       item('打开文件…', 'open', 'CmdOrCtrl+O'),
       item('打开文件夹…', 'openFolder', 'CmdOrCtrl+Alt+O'),
+      item('书架（电子书 / 小说）', 'openShelf'),
       { label: '最近打开', submenu: s.recent.length ? [
         ...s.recent.slice(0, 15).map(p => ({ label: p, click: cmd('openPath', p) })),
         { type: 'separator' }, item('清除最近记录', 'clearRecent'),
@@ -312,6 +335,7 @@ function buildMenu(state) {
       item('切换左右 / 上下排列', 'flipSplit'),
       item('合并为一组', 'closeSplit'),
       { type: 'separator' },
+      item('阅读模式（TXT / Markdown）', 'readMode', 'CmdOrCtrl+Alt+R'),
       item('自动换行', 'toggleWrap', 'Alt+Z', { type: 'checkbox', checked: s.wordWrap }),
       item('显示空白字符', 'toggleWhitespace', null, { type: 'checkbox', checked: s.whitespace }),
       item('小地图', 'toggleMinimap', null, { type: 'checkbox', checked: s.minimap }),
@@ -414,6 +438,9 @@ function registerProtocols() {
   protocol.handle('app', async (req) => {
     const u = new URL(req.url);
     let rel = decodeURIComponent(u.pathname);
+    // the embedded 墨阅 reader runs on its own origin (app://reader), isolated from the editor's storage and preload API
+    if (u.host === 'reader') rel = '/app/reader' + (rel === '/' ? '/index.html' : rel);
+    else if (rel.startsWith('/app/reader/')) return new Response('forbidden', { status: 403 });
     // OCR language data lives in per-language npm packages; expose them under one folder
     const td = /^\/tessdata\/([A-Za-z0-9_\-]+)\.traineddata\.gz$/.exec(rel);
     if (td) {
@@ -636,6 +663,16 @@ if (gotLock) {
           const text = pages[0].text.join('');
           if (!/Smoke/.test(text)) throw new Error('engine text: ' + text);
           console.log('SMOKE engine OK:', text.trim());
+          // the embedded reader: open a tiny EPUB and wait for the tab to take the book's title
+          {
+            const ep = path.join(require('os').tmpdir(), 'yue-smoke.epub');
+            fs.writeFileSync(ep, smokeEpub('Smoke Book', '<h1>Chapter 1</h1><p>Hello from the reader.</p>'));
+            await mainWindow.webContents.executeJavaScript(`window.__moyue.commands.openPath(${JSON.stringify(ep)}).then(() => 1)`);
+            let title = '';
+            for (let i = 0; i < 120 && title !== 'Smoke Book'; i++) { await new Promise(r => setTimeout(r, 250)); title = await mainWindow.webContents.executeJavaScript("(window.__moyue.activeTab() || {}).title || ''"); }
+            if (title !== 'Smoke Book') throw new Error('engine: reader did not open the EPUB (tab title: ' + title + ')');
+            console.log('SMOKE reader OK');
+          }
           // MOYUE_SMOKE_TEX=1: compile an English and a Chinese document with the built-in Tectonic (needs the network once)
           if (process.env.MOYUE_SMOKE_TEX === '1') {
             const eng = latex.engines();
