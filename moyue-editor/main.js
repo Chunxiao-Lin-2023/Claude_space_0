@@ -329,9 +329,14 @@ function buildMenu(state) {
       item('小地图', 'toggleMinimap', null, { type: 'checkbox', checked: s.minimap }),
       item('粘性滚动（显示当前作用域）', 'toggleSticky', null, { type: 'checkbox', checked: s.stickyScroll }),
       { type: 'separator' },
-      item('放大', 'zoomIn', 'CmdOrCtrl+=', { local: true }),
-      item('缩小', 'zoomOut', 'CmdOrCtrl+-', { local: true }),
+      item('放大编辑器文字', 'zoomIn', 'CmdOrCtrl+=', { local: true }),
+      item('缩小编辑器文字', 'zoomOut', 'CmdOrCtrl+-', { local: true }),
       item('重置缩放', 'zoomReset', 'CmdOrCtrl+0', { local: true }),
+      { label: '界面缩放（顶部栏、侧边栏、标签…）', submenu: [
+        item('放大界面', 'uiZoomIn', 'CmdOrCtrl+Shift+=', { local: true }),
+        item('缩小界面', 'uiZoomOut', 'CmdOrCtrl+Shift+-', { local: true }),
+        item('恢复 100%', 'uiZoomReset'),
+      ] },
       { type: 'separator' },
       { label: '主题', submenu: [
         item('选择主题…（预览）', 'themePicker'),

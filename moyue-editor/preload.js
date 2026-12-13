@@ -1,5 +1,5 @@
 'use strict';
-const { contextBridge, ipcRenderer, webUtils } = require('electron');
+const { contextBridge, ipcRenderer, webUtils, webFrame } = require('electron');
 
 const on = (ch) => (fn) => { const h = (_e, ...a) => fn(...a); ipcRenderer.on(ch, h); return () => ipcRenderer.removeListener(ch, h); };
 const inv = (ch) => (...a) => ipcRenderer.invoke(ch, ...a);
@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('api', {
   canEncode: inv('fs:canEncode'),
   writeBinary: inv('fs:writeBinary'),
   writeZip: inv('fs:writeZip'),
+  setUiZoom: (f) => { const z = Math.min(2, Math.max(0.5, Number(f) || 1)); webFrame.setZoomFactor(z); },
   readDir: inv('fs:readDir'),
   createEntry: inv('fs:create'),
   rename: inv('fs:rename'),

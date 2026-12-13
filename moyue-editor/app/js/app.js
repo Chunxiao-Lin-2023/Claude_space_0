@@ -18,7 +18,7 @@ const FONT_PRESETS = {
   wenkai: "'LXGW WenKai Mono', 'Cascadia Mono', Consolas, monospace",
 };
 const DEFAULTS = {
-  theme: 'dark', themeDark: 'dark', themeLight: 'light', splitDir: 'row', splitRatio: 0.5, latexEngine: 'auto', latexAutoCompile: true, fontSize: 15, uiFontSize: 13, fontPreset: 'default', fontFamily: FONT_PRESETS.default,
+  theme: 'dark', themeDark: 'dark', themeLight: 'light', splitDir: 'row', splitRatio: 0.5, latexEngine: 'auto', latexAutoCompile: true, fontSize: 15, uiFontSize: 13, uiZoom: 1, sidebarStart: 'remember', fontPreset: 'default', fontFamily: FONT_PRESETS.default,
   tabSize: 4, insertSpaces: true, detectIndentation: true, wordWrap: false, whitespace: 'selection', minimap: true,
   lineNumbers: 'on', stickyScroll: true, bracketColors: true, rulers: '', smoothScroll: true, cursorStyle: 'line',
   fontLigatures: false, restoreSession: true, autoSave: 'off', sidebar: true, sidebarWidth: 280, sidePanel: 'files',
@@ -26,8 +26,15 @@ const DEFAULTS = {
   hideIgnored: false, largeFileMB: 50, breadcrumbs: true,
 };
 const settings = (() => {
-  try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem('moyue.settings') || '{}') }; } catch { return { ...DEFAULTS }; }
+  let s;
+  try { s = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('moyue.settings') || '{}') }; } catch { s = { ...DEFAULTS }; }
+  // 1.7.2: "界面字号" became a whole-interface zoom (it only enlarged some of the text before)
+  if (s.uiFontSize && s.uiFontSize !== 13 && !localStorage.getItem('moyue.settings.zoomMigrated')) { s.uiZoom = Math.round(s.uiFontSize / 13 * 20) / 20; s.uiFontSize = 13; }
+  try { localStorage.setItem('moyue.settings.zoomMigrated', '1'); } catch {}
+  if (s.sidebarStart === 'hidden') s.sidebar = false; else if (s.sidebarStart === 'shown') s.sidebar = true;
+  return s;
 })();
+const UI_ZOOMS = [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
 const saveSettings = () => localStorage.setItem('moyue.settings', JSON.stringify(settings));
 let recent = (() => { try { return JSON.parse(localStorage.getItem('moyue.recent') || '[]'); } catch { return []; } })();
 let systemDark = true;
@@ -94,10 +101,12 @@ const monacoTheme = (id = effectiveTheme()) => {
   return name;
 };
 
+// the editor has its own size (A− / A+): divide out the interface zoom so it stays the same on screen
+const edFontSize = () => Math.round(settings.fontSize / (settings.uiZoom || 1) * 100) / 100;
 function editorOptions() {
   const rulers = String(settings.rulers || '').split(/[,\s]+/).map(Number).filter(n => n > 0);
   return {
-    fontSize: settings.fontSize, fontFamily: settings.fontFamily, lineHeight: Math.round(settings.fontSize * 1.5),
+    fontSize: edFontSize(), fontFamily: settings.fontFamily, lineHeight: Math.round(settings.fontSize * 1.5) / (settings.uiZoom || 1),
     fontLigatures: settings.fontLigatures, wordWrap: settings.wordWrap ? 'on' : 'off',
     renderWhitespace: settings.whitespace, renderControlCharacters: settings.renderControl || settings.whitespace === 'all',
     minimap: { enabled: settings.minimap, renderCharacters: false, showSlider: 'mouseover' },
@@ -969,11 +978,11 @@ async function instantiateModule() {
 }
 
 // ---------------------------------------------------------------- sidebar helpers
-async function openFolder(dir) {
+async function openFolder(dir, opts = {}) {
   if (!dir) { const r = await api.openDialog({ folder: true, title: '打开文件夹' }); if (!r.length) return; dir = r[0]; }
   state.folder = dir; settings.lastFolder = dir; saveSettings();
-  if (!settings.sidebar) toggleSidebar(true);
-  side.showPanel('files');
+  if (!settings.sidebar && !opts.restore) toggleSidebar(true);
+  side.showPanel('files', { quiet: !!opts.restore });
   await side.loadFolder(dir);
   saveSession();
 }
@@ -1014,6 +1023,7 @@ function sbItem(text, title, onclick, cls) {
 function updateStatus() {
   const left = $('#sbLeft'), right = $('#sbRight');
   left.innerHTML = ''; right.innerHTML = '';
+  if ((settings.uiZoom || 1) !== 1) right.append(sbItem(`界面 ${Math.round(settings.uiZoom * 100)}%`, '界面缩放（Ctrl+Shift+= / Ctrl+Shift+-），点击恢复 100%', () => uiZoom(0)));
   const tab = activeTab();
   if (!tab) { left.append(sbItem('就绪')); return; }
   if (isText(tab)) {
@@ -1108,6 +1118,23 @@ function runEditorAction(id) {
   e.trigger('menu', id, null);
   return true;
 }
+// whole-interface zoom (top bar, tabs, sidebar, status bar, dialogs…); the editor text keeps its own size
+function uiZoom(dir) {
+  const cur = settings.uiZoom || 1;
+  let next = 1;
+  if (dir > 0) next = UI_ZOOMS.find(z => z > cur + 0.001) || UI_ZOOMS[UI_ZOOMS.length - 1];
+  else if (dir < 0) next = [...UI_ZOOMS].reverse().find(z => z < cur - 0.001) || UI_ZOOMS[0];
+  if (next === cur && dir) return;
+  settings.uiZoom = next; saveSettings(); applyZoom();
+  toast(`界面缩放 ${Math.round(next * 100)}%`);
+}
+function applyZoom() {
+  api.setUiZoom(settings.uiZoom || 1);
+  if (editor) editor.updateOptions(editorOptions());
+  if (editor2) editor2.updateOptions(editorOptions());
+  for (const t of state.tabs) if (t.view && t.view.onZoom) try { t.view.onZoom(); } catch {}
+  updateStatus();
+}
 function zoom(dir) {
   const tab = activeTab();
   if (tab && tab.view && tab.view.zoom) return tab.view.zoom(dir);
@@ -1118,7 +1145,8 @@ let wenkaiLoaded = false;
 function applySettings() {
   const theme = effectiveTheme();
   paintTheme(theme);
-  document.documentElement.style.setProperty('--ui-font-size', settings.uiFontSize + 'px');
+  document.documentElement.style.setProperty('--ui-font-size', '13px');
+  applyZoom();
   api.setTheme(settings.theme === 'system' ? 'system' : themeKind(theme) === 'light' ? 'light' : 'dark');
   if (settings.fontPreset === 'wenkai' && !wenkaiLoaded) {
     wenkaiLoaded = true;
@@ -1148,7 +1176,8 @@ async function openSettings() {
     { key: 'latexAutoCompile', label: '保存 .tex 时自动编译', type: 'checkbox', value: settings.latexAutoCompile !== false },
     { key: 'theme', label: '主题', type: 'select', value: settings.theme, options: [{ label: '跟随系统（深色 / 浅色自动切换）', value: 'system' }, ...THEMES.map(t => ({ label: `${t.group} · ${t.name}`, value: t.id }))], button: { label: '预览挑选…', action: (set) => themePicker().then(() => set(settings.theme)) } },
     { key: 'fontSize', label: '编辑器字号', type: 'number', value: settings.fontSize, min: 8, max: 48 },
-    { key: 'uiFontSize', label: '界面字号', type: 'number', value: settings.uiFontSize, min: 11, max: 20 },
+    { key: 'uiZoom', label: '界面缩放', type: 'select', value: String(settings.uiZoom || 1), options: UI_ZOOMS.map(z => ({ label: `${Math.round(z * 100)}%` + (z === 1 ? '（默认）' : ''), value: String(z) })), hint: '放大或缩小顶部栏、标签、侧边栏、状态栏和对话框；编辑器字号单独调。\n快捷键 Ctrl+Shift+= / Ctrl+Shift+-，或在这些区域按住 Ctrl 滚动滚轮' },
+    { key: 'sidebarStart', label: '启动时侧边栏', type: 'select', value: settings.sidebarStart || 'remember', options: [{ label: '保持上次关闭时的状态', value: 'remember' }, { label: '总是隐藏', value: 'hidden' }, { label: '总是显示', value: 'shown' }], hint: 'Ctrl+B 随时显示 / 隐藏' },
     { key: 'fontPreset', label: '编辑器字体方案', type: 'select', value: settings.fontPreset, options: [{ label: 'Cascadia / Consolas + 微软雅黑（默认）', value: 'default' }, { label: '霞鹜文楷等宽（中文严格占 2 个英文宽，注释表格对齐）', value: 'wenkai' }, { label: '自定义（使用下一项）', value: 'custom' }] },
     { key: 'fontFamily', label: '自定义字体', value: settings.fontFamily, hint: '字体方案选“自定义”时生效；按顺序回退' },
     { key: 'tabSize', label: '默认缩进宽度', type: 'number', value: settings.tabSize, min: 1, max: 16 },
@@ -1174,6 +1203,7 @@ async function openSettings() {
   ], { ok: '保存设置' });
   if (!r) return;
   Object.assign(settings, r);
+  settings.uiZoom = Number(settings.uiZoom) || 1;
   if (settings.fontPreset !== 'custom') settings.fontFamily = FONT_PRESETS[settings.fontPreset] || FONT_PRESETS.default;
   saveSettings();
   for (const t of state.tabs) if (isText(t) && !settings.detectIndentation) t.model.updateOptions({ tabSize: settings.tabSize, insertSpaces: settings.insertSpaces });
@@ -1466,6 +1496,7 @@ const commands = {
   toggleMinimap: () => toggleSetting('minimap'),
   toggleSticky: () => toggleSetting('stickyScroll'),
   zoomIn: () => zoom(1), zoomOut: () => zoom(-1), zoomReset: () => zoom(0),
+  uiZoomIn: () => uiZoom(1), uiZoomOut: () => uiZoom(-1), uiZoomReset: () => uiZoom(0),
   theme: (t) => { settings.theme = t; saveSettings(); applySettings(); },
   themePicker: () => themePicker(),
   latexCompile: () => tex && tex.compile(),
@@ -1587,7 +1618,7 @@ async function restoreSession() {
   try { s = (await api.backupList()).find(b => b.id === 'session') || null; } catch { /* ignore */ }
   if (!s) { try { s = JSON.parse(localStorage.getItem('moyue.session') || 'null'); } catch { s = null; } }
   if (!s) return;
-  if (s.folder) { const st = await api.stat(s.folder); if (st && st.isDir) await openFolder(s.folder); }
+  if (s.folder) { const st = await api.stat(s.folder); if (st && st.isDir) await openFolder(s.folder, { restore: true }); }
   // tabs are restored as placeholders and really opened when first shown (fast startup)
   for (const f of s.files || []) {
     const p = typeof f === 'string' ? f : f.path;
@@ -1619,7 +1650,7 @@ async function init() {
   document.body.classList.add('ready');
   side.initSidebar({ state, settings, saveSettings, openPath, openFolder, activeTab, findTabByPath, iconFor, toggleSidebar, revealInFile, replaceInModel, saveTab, editor: () => ed(),
     diffWith: (p) => diffWith(p), onRenamed, onDeleted });
-  side.showPanel(settings.sidePanel || 'files');
+  side.showPanel(settings.sidePanel || 'files', { quiet: true });
 
   monaco = await loadMonaco();
   window.monaco = monaco;
@@ -1714,7 +1745,7 @@ async function init() {
   });
 
   if (settings.restoreSession) await restoreSession();
-  else if (settings.lastFolder) { const st = await api.stat(settings.lastFolder); if (st && st.isDir) openFolder(settings.lastFolder); }
+  else if (settings.lastFolder) { const st = await api.stat(settings.lastFolder); if (st && st.isDir) openFolder(settings.lastFolder, { restore: true }); }
   await restoreBackups();
   for (const f of await api.initialFiles()) await openPath(f);
 }
@@ -1868,6 +1899,9 @@ function bindUi() {
       if (list.length) activate(list[(i + (e.key === 'PageUp' ? -1 : 1) + list.length) % list.length]);
       return;
     }
+    // interface zoom works everywhere, also while typing in the editor
+    if (ctrl && e.shiftKey && !e.altKey && (e.code === 'Equal' || e.key === '+' || e.code === 'NumpadAdd')) { e.preventDefault(); e.stopPropagation(); uiZoom(1); return; }
+    if (ctrl && e.shiftKey && !e.altKey && (e.code === 'Minus' || e.key === '_' || e.code === 'NumpadSubtract')) { e.preventDefault(); e.stopPropagation(); uiZoom(-1); return; }
     if (editor && (editor.hasTextFocus() || (editor2 && editor2.hasTextFocus()))) return;
     if (document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !e.altKey) return;
     if (document.activeElement && document.activeElement.isContentEditable) return;
@@ -1890,5 +1924,15 @@ function bindUi() {
 }
 
 $('#shelfBtn').addEventListener('click', () => openShelf());
+{
+  let acc = 0, t = 0;
+  document.addEventListener('wheel', (e) => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    if (!e.target.closest('#toolbar, #activity, #sidebar, #tabbar, #tabbar2, #statusbar, #breadcrumbs, #breadcrumbs2')) return;
+    e.preventDefault();
+    acc += e.deltaY; const now = Date.now();
+    if (Math.abs(acc) >= 40 && now - t > 120) { uiZoom(acc < 0 ? 1 : -1); acc = 0; t = now; }
+  }, { passive: false });
+}
 window.__moyue = { state, commands, activeTab, settings };
 init().catch(err => { console.error(err); toast('启动失败：' + (err.message || err), 'error', 10000); });

@@ -14,8 +14,9 @@ export function initSidebar(host) {
   initSearch();
   initOutline();
 }
-export function showPanel(name) {
-  if (!app.settings.sidebar) app.toggleSidebar(true);
+export function showPanel(name, opts = {}) {
+  // opts.quiet: pick the panel without opening a hidden sidebar (startup, restoring a folder)
+  if (!app.settings.sidebar && !opts.quiet) app.toggleSidebar(true);
   $$('.act-btn[data-panel]').forEach(b => b.classList.toggle('on', b.dataset.panel === name));
   $$('.side-panel').forEach(p => { p.style.display = p.dataset.panel === name ? '' : 'none'; });
   app.settings.sidePanel = name; app.saveSettings();
