@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('api', {
   writeText: inv('fs:writeText'),
   canEncode: inv('fs:canEncode'),
   writeBinary: inv('fs:writeBinary'),
+  writeZip: inv('fs:writeZip'),
   readDir: inv('fs:readDir'),
   createEntry: inv('fs:create'),
   rename: inv('fs:rename'),

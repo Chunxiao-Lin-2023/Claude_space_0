@@ -2,7 +2,7 @@
 // large files, batch processing, header / footer / Bates, advanced watermark, crop / resize / N-up / split pages,
 // insert pages picked from thumbnails, OCR (languages, deskew, image regions, parallel, confidence report),
 // Word / Markdown / table export, metadata & sanitising, repair, vector printing.
-import { h, toast, prompt, confirmBox, form, contextMenu, basename, escapeHtml, formatSize, infoBox, loadUMD } from './util.js';
+import { h, toast, prompt, confirmBox, form, contextMenu, basename, escapeHtml, formatSize, infoBox, loadUMD, modal } from './util.js';
 import * as D from './pdfdraw.js';
 import * as T from './pdftext.js';
 import * as ops from './pdfops.js';
@@ -36,6 +36,7 @@ function methods(prev) {
         { label: '导出当前页 / 全部页为 PNG…', action: () => this.exportPngMenu() },
         head('页面与文档结构'),
         { label: '提取页面为新 PDF…', action: () => this.extractPages() },
+        { label: '自定义拆分（多段，分别命名）…', action: () => this.splitCustom() },
         { label: '拆分为单页 PDF…', action: () => this.splitAll() },
         { label: '按书签拆分…', disabled: !this.outline || !this.outline.length, action: () => this.splitByBookmarks() },
         { label: '智能生成目录（书签）…', action: () => this.smartOutline({ interactive: true }) },
@@ -385,6 +386,48 @@ function methods(prev) {
       const idx = S.parseRanges(r.range, n);
       this._opLabel = '更改页面尺寸';
       return this.pdfOp(async (doc) => { await D.resizePages(doc, idx, size, r.fit); return { oldToNew: (i) => i, newToOld: (i) => (idx.includes(i) ? -1 : i) }; });
+    },
+    // ================================================================ custom split: several page ranges → several named PDFs (folder or ZIP)
+    async splitCustom() {
+      const n = this.pdfDoc.numPages;
+      const base = basename(this.tab.path || 'document.pdf').replace(/\.pdf$/i, '');
+      const r = await splitCustomDialog(n, base, this._splitPlan, (this.outline || []).filter(o => o.page != null).sort((a, b) => a.page - b.page));
+      if (!r) return;
+      this._splitPlan = r.plan; // reopening the dialog keeps the plan for this document
+      await S.ensurePdfLib();
+      toast('正在拆分…');
+      const PDFLib = S.PDFLib;
+      const src = await PDFLib.PDFDocument.load(await this.finalBytes(), { ignoreEncryption: true });
+      const files = [];
+      for (const part of r.parts) {
+        const out = await PDFLib.PDFDocument.create();
+        (await out.copyPages(src, part.idx)).forEach(pg => out.addPage(pg));
+        if (r.keepOutline && this.outline && this.outline.length) ops.writeOutline(out, ops.remapOutline(this.outline, (i) => part.idx.indexOf(i)));
+        out.setTitle(part.name); out.setProducer('阅');
+        files.push({ name: part.name + '.pdf', data: await out.save() });
+      }
+      const api = this.ctx.api;
+      let where;
+      if (r.mode === 'zip') {
+        const p = await api.saveDialog({ title: '保存 ZIP', defaultPath: dirOf(this.tab.path) + r.folder + '.zip', filters: [{ name: 'ZIP 压缩包', extensions: ['zip'] }] });
+        if (!p) return;
+        await api.writeZip(p, files);
+        where = p;
+      } else {
+        const dir = await api.openDialog({ folder: true, title: '选择保存位置' });
+        if (!dir.length) return;
+        const sep = dir[0].includes('\\') ? '\\' : '/';
+        const target = r.newFolder ? dir[0] + sep + r.folder : dir[0];
+        if (r.newFolder) await api.mkdirp(target);
+        const exist = [];
+        for (const f of files) if (await api.stat(target + sep + f.name)) exist.push(f.name);
+        if (exist.length && (await confirmBox('文件已存在', `${exist.length} 个文件已存在：\n${exist.slice(0, 6).join('\n')}${exist.length > 6 ? '\n…' : ''}\n\n要覆盖吗？`, ['覆盖', '取消'])) !== 0) return;
+        for (const f of files) await api.writeBinary(target + sep + f.name, f.data);
+        where = target + sep + files[0].name;
+      }
+      const total = files.reduce((a, f) => a + f.data.length, 0);
+      const msg = `已生成 ${files.length} 个 PDF（共 ${formatSize(total)}）\n${r.mode === 'zip' ? where : dirOf(where).replace(/[\\/]$/, '')}`;
+      if ((await confirmBox('拆分完成', msg, [r.mode === 'zip' ? '在文件夹中显示' : '打开文件夹', '关闭'])) === 0) api.reveal(where);
     },
     async splitPagesDialog() {
       const n = this.pdfDoc.numPages;
@@ -916,4 +959,128 @@ ${pdfa}
   const stream = doc.context.stream(new TextEncoder().encode(xmp), { Type: 'Metadata', Subtype: 'XML' });
   doc.catalog.set(PDFName.of('Metadata'), doc.context.register(stream));
   void PDFDict;
+}
+
+// ---------------------------------------------------------------- custom split dialog
+const dirOf = (p) => (p ? p.replace(/[^\\/]*$/, '') : '');
+const cleanName = (s) => String(s).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/\.pdf$/i, '').trim().replace(/[. ]+$/, '').slice(0, 120);
+
+// plan = { parts: [{ range, name, auto }], mode: 'folder'|'zip', newFolder, folder, keepOutline }
+function splitCustomDialog(n, base, prev, bookmarks) {
+  const autoName = (range) => `${base}_p${range.replace(/\s+/g, '').replace(/[,，]/g, '_')}`;
+  const half = Math.ceil(n / 2);
+  const plan = prev ? JSON.parse(JSON.stringify(prev)) : {
+    parts: (n > 1 ? [`1-${half}`, half + 1 === n ? `${n}` : `${half + 1}-${n}`] : ['1']).map(range => ({ range, name: autoName(range), auto: true })),
+    mode: 'folder', newFolder: true, folder: `${base}_拆分`, keepOutline: true,
+  };
+  return modal((box, close) => {
+    box.classList.add('wide', 'split-dlg');
+    const rowsEl = h('div', { class: 'split-rows' });
+    const sumEl = h('div', { class: 'split-sum' });
+    const render = () => {
+      rowsEl.innerHTML = '';
+      plan.parts.forEach((p, i) => {
+        const cnt = h('span', { class: 'split-cnt' });
+        const range = h('input', { class: 'split-range', value: p.range, placeholder: '如 1-4', spellcheck: 'false' });
+        const name = h('input', { class: 'split-name', value: p.name, placeholder: '文件名', spellcheck: 'false' });
+        const upd = () => {
+          const idx = S.parseRanges(range.value, n);
+          const bad = !range.value.trim() || !idx.length;
+          range.classList.toggle('bad', bad);
+          cnt.textContent = bad ? '页码无效' : `${idx.length} 页`;
+          cnt.classList.toggle('bad', bad);
+        };
+        range.addEventListener('input', () => { p.range = range.value; if (p.auto) { p.name = autoName(p.range); name.value = p.name; } upd(); summary(); });
+        name.addEventListener('input', () => { p.name = name.value; p.auto = !name.value.trim(); summary(); });
+        for (const el of [range, name]) el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); if (i === plan.parts.length - 1) addRow(); else rowsEl.children[i + 1].querySelector(el === range ? '.split-range' : '.split-name').focus(); }
+        });
+        rowsEl.append(h('div', { class: 'split-row' },
+          h('span', { class: 'split-no' }, String(i + 1)), range, name, cnt,
+          Object.assign(h('button', { class: 'split-del', title: '删除这一段', onclick: () => { plan.parts.splice(i, 1); render(); } }, '×'), { disabled: plan.parts.length < 2 })));
+        upd();
+      });
+      summary();
+    };
+    const summary = () => {
+      const covered = new Set();
+      let bad = 0;
+      for (const p of plan.parts) { const idx = S.parseRanges(p.range, n); if (!idx.length) bad++; idx.forEach(i => covered.add(i)); }
+      const miss = n - covered.size;
+      sumEl.textContent = `共 ${n} 页 · ${plan.parts.length} 个文件` + (miss ? ` · ${miss} 页没有包含在任何文件里` : ' · 所有页都已包含') + (bad ? ` · ${bad} 段页码无效` : '');
+      sumEl.classList.toggle('warn', !!bad);
+    };
+    const nextStart = () => { let m = 0; for (const p of plan.parts) { const idx = S.parseRanges(p.range, n); if (idx.length) m = Math.max(m, idx[idx.length - 1] + 1); } return m; };
+    const addRow = () => {
+      const a = nextStart() + 1, range = a > n ? '' : a === n ? `${n}` : `${a}-${n}`;
+      plan.parts.push({ range, name: range ? autoName(range) : '', auto: true });
+      render();
+      const last = rowsEl.lastChild.querySelector('.split-range'); last.focus(); last.select();
+    };
+    const everyN = h('input', { type: 'number', min: 1, max: n, value: Math.max(1, Math.min(10, n)), class: 'split-every' });
+    const byEvery = () => {
+      const k = Math.max(1, Math.floor(Number(everyN.value) || 1));
+      plan.parts = [];
+      for (let a = 1; a <= n; a += k) { const b = Math.min(n, a + k - 1), range = a === b ? `${a}` : `${a}-${b}`; plan.parts.push({ range, name: autoName(range), auto: true }); }
+      render();
+    };
+    const byBookmarks = () => {
+      plan.parts = [];
+      bookmarks.forEach((bm, k) => {
+        const a = bm.page + 1, b = bookmarks[k + 1] ? bookmarks[k + 1].page : n;
+        if (b < a) return;
+        const range = a === b ? `${a}` : `${a}-${b}`;
+        plan.parts.push({ range, name: cleanName(`${String(k + 1).padStart(2, '0')}_${bm.title}`) || autoName(range), auto: false });
+      });
+      render();
+    };
+    // output
+    const modeFolder = h('input', { type: 'radio', name: 'split-mode' }), modeZip = h('input', { type: 'radio', name: 'split-mode' });
+    modeFolder.checked = plan.mode !== 'zip'; modeZip.checked = plan.mode === 'zip';
+    const newFolder = h('input', { type: 'checkbox' }); newFolder.checked = plan.newFolder;
+    const folder = h('input', { class: 'split-folder', value: plan.folder, spellcheck: 'false' });
+    const keep = h('input', { type: 'checkbox' }); keep.checked = plan.keepOutline;
+    const folderLbl = h('span', {});
+    const syncOut = () => {
+      plan.mode = modeZip.checked ? 'zip' : 'folder';
+      newFolder.parentNode.style.display = plan.mode === 'zip' ? 'none' : '';
+      folderLbl.textContent = plan.mode === 'zip' ? 'ZIP 文件名' : '新文件夹名';
+      folder.disabled = plan.mode === 'folder' && !newFolder.checked;
+    };
+    for (const el of [modeFolder, modeZip, newFolder]) el.addEventListener('change', syncOut);
+    folder.addEventListener('input', () => { plan.folder = folder.value; });
+    const submit = () => {
+      const used = new Map(), parts = [];
+      for (let i = 0; i < plan.parts.length; i++) {
+        const p = plan.parts[i], idx = S.parseRanges(p.range, n);
+        if (!idx.length) { const el = rowsEl.children[i].querySelector('.split-range'); el.focus(); el.select(); return toast(`第 ${i + 1} 段的页码无效`, 'warn'); }
+        let name = cleanName(p.name) || autoName(p.range);
+        const key = name.toLowerCase(); const c = used.get(key) || 0; used.set(key, c + 1);
+        if (c) name += ` (${c + 1})`;
+        parts.push({ idx, name });
+      }
+      plan.newFolder = newFolder.checked; plan.keepOutline = keep.checked;
+      plan.folder = cleanName(folder.value) || `${base}_拆分`;
+      close({ parts, mode: plan.mode, newFolder: plan.newFolder, folder: plan.folder, keepOutline: plan.keepOutline, plan: JSON.parse(JSON.stringify(plan)) });
+    };
+    box.append(
+      h('div', { class: 'modal-title' }, '自定义拆分 PDF'),
+      h('div', { class: 'modal-hint' }, '每一行生成一个 PDF。页码写 1-4、5-10 这样的范围，也可以写 1-3,7（不连续的页合进同一个文件）；页码可以重叠或留空。'),
+      h('div', { class: 'split-head' }, h('span', {}, '#'), h('span', {}, '页码'), h('span', {}, '文件名（.pdf）'), h('span', {}, ''), h('span', {}, '')),
+      rowsEl,
+      h('div', { class: 'split-tools' },
+        h('button', { class: 'btn small', onclick: addRow }, '＋ 添加一段'),
+        h('span', { class: 'split-every-wrap' }, '每', everyN, '页一个文件', h('button', { class: 'btn small', onclick: byEvery }, '均分')),
+        bookmarks.length ? h('button', { class: 'btn small', onclick: byBookmarks, title: '每个顶层书签一段，用书签标题命名' }, '按书签生成') : null),
+      sumEl,
+      h('div', { class: 'split-out' },
+        h('div', { class: 'split-out-row' }, h('label', {}, modeFolder, ' 保存到文件夹'), h('label', {}, modeZip, ' 打包成一个 ZIP'), h('label', {}, newFolder, ' 在所选位置新建文件夹')),
+        h('div', { class: 'split-out-row' }, folderLbl, folder),
+        h('div', { class: 'split-out-row' }, h('label', {}, keep, ' 保留每段里的书签'))),
+      h('div', { class: 'modal-actions' },
+        h('button', { class: 'btn', onclick: () => close(undefined) }, '取消'),
+        h('button', { class: 'btn primary', onclick: submit }, '拆分并保存')));
+    render(); syncOut();
+    setTimeout(() => { const f = rowsEl.querySelector('.split-range'); if (f) { f.focus(); f.select(); } }, 0);
+  }).then(r => r || null);
 }

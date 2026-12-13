@@ -33,26 +33,14 @@ function pdfEngine(op, args) {
   return new Promise((resolve, reject) => { enginePending.set(id, { resolve, reject }); engine.postMessage({ id, op, args }); });
 }
 
-// a minimal stored (uncompressed) EPUB for the smoke test
+// a minimal EPUB for the smoke test (mimetype first and stored, as the format requires)
 function smokeEpub(title, body) {
-  const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
-  const crc = (b) => { let c = 0xFFFFFFFF; for (const x of b) c = crcT[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
-  const files = [
-    ['mimetype', 'application/epub+zip'],
-    ['META-INF/container.xml', '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'],
-    ['OEBPS/content.opf', `<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="2.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${title}</dc:title><dc:identifier id="id">yue-smoke</dc:identifier><dc:language>en</dc:language></metadata><manifest><item id="c1" href="c1.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c1"/></spine></package>`],
-    ['OEBPS/c1.xhtml', `<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>${title}</title></head><body>${body}</body></html>`],
-  ];
-  const parts = [], central = []; let off = 0;
-  for (const [name, text] of files) {
-    const n = Buffer.from(name), d = Buffer.from(text), c = crc(d);
-    const lh = Buffer.alloc(30); lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(10, 4); lh.writeUInt32LE(c, 14); lh.writeUInt32LE(d.length, 18); lh.writeUInt32LE(d.length, 22); lh.writeUInt16LE(n.length, 26);
-    const ch = Buffer.alloc(46); ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt16LE(20, 4); ch.writeUInt16LE(10, 6); ch.writeUInt32LE(c, 16); ch.writeUInt32LE(d.length, 20); ch.writeUInt32LE(d.length, 24); ch.writeUInt16LE(n.length, 28); ch.writeUInt32LE(off, 42);
-    parts.push(lh, n, d); central.push(ch, n); off += 30 + n.length + d.length;
-  }
-  const cd = Buffer.concat(central), end = Buffer.alloc(22);
-  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10); end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(off, 16);
-  return Buffer.concat([...parts, cd, end]);
+  return require('./lib/zip').makeZip([
+    { name: 'mimetype', data: 'application/epub+zip', store: true },
+    { name: 'META-INF/container.xml', data: '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>' },
+    { name: 'OEBPS/content.opf', data: `<?xml version="1.0" encoding="utf-8"?><package xmlns="http://www.idpf.org/2007/opf" version="2.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${title}</dc:title><dc:identifier id="id">yue-smoke</dc:identifier><dc:language>en</dc:language></metadata><manifest><item id="c1" href="c1.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c1"/></spine></package>` },
+    { name: 'OEBPS/c1.xhtml', data: `<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>${title}</title></head><body>${body}</body></html>` },
+  ]);
 }
 
 const APP_NAME = '阅';
@@ -523,6 +511,12 @@ function registerIpc() {
   });
   ipcMain.handle('ocr:userLangs', async () => {
     try { return (await fsp.readdir(path.join(app.getPath('userData'), 'tessdata'))).filter(f => f.endsWith('.traineddata.gz')).map(f => f.replace('.traineddata.gz', '')); } catch { return []; }
+  });
+  // entries: [{ name, data }] → one ZIP file (used by "split PDF → ZIP")
+  ipcMain.handle('fs:writeZip', async (_e, p, entries) => {
+    const buf = require('./lib/zip').makeZip(entries.map(e => ({ name: e.name, data: Buffer.from(e.data) })));
+    const st = await fsu.writeAtomic(p, buf);
+    return { mtime: st.mtimeMs, size: st.size };
   });
   ipcMain.handle('fs:writeBinary', async (_e, p, data) => {
     const st = await fsu.writeAtomic(p, Buffer.from(data));
