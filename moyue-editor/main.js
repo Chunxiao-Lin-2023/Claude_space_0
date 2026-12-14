@@ -175,6 +175,7 @@ function createWindow() {
     icon: path.join(ROOT, 'build', 'icon.png'),
     webPreferences: { preload: path.join(ROOT, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false, spellcheck: true },
   });
+  if (process.platform !== 'darwin') mainWindow.setMenuBarVisibility(false);
   if (state.maximized) mainWindow.maximize();
   mainWindow.once('ready-to-show', () => mainWindow.show());
   // full screen hides the menu bar: tell the page so it can offer a way back (Esc, a button at the top edge)
@@ -405,7 +406,41 @@ function buildMenu(state) {
       item('关于“阅”', 'about'),
     ] },
   ];
-  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+  const menu = Menu.buildFromTemplate(template);
+  Menu.setApplicationMenu(menu);
+  sendMenuModel(menu);
+}
+
+// ---------- in-window menu bar (Windows / Linux) ----------
+// The native menu bar is drawn by the OS: it ignores the theme and the interface zoom. The page draws its own
+// from this model instead; clicks come back as ids and run the real MenuItem, so roles and accelerators behave the same.
+let menuItemsById = new Map(), menuModel = [];
+const useInAppMenu = () => process.platform !== 'darwin' && menuState.nativeMenu !== true;
+function accelLabel(a) {
+  if (!a) return '';
+  return String(a).replace(/CmdOrCtrl|CommandOrControl/g, 'Ctrl').replace(/Plus/g, '+').replace(/Escape/g, 'Esc');
+}
+function sendMenuModel(menu) {
+  menuItemsById = new Map();
+  let n = 0;
+  const walk = (items) => items.filter(it => it.visible !== false).map((it) => {
+    if (it.type === 'separator') return { sep: true };
+    const id = 'm' + (++n);
+    menuItemsById.set(id, it);
+    const o = { id, label: it.label, enabled: it.enabled !== false };
+    if (it.type === 'checkbox' || it.type === 'radio') { o.type = it.type; o.checked = !!it.checked; }
+    if (it.accelerator) o.accel = accelLabel(it.accelerator);
+    if (it.submenu) o.submenu = walk(it.submenu.items);
+    return o;
+  });
+  menuModel = walk(menu.items);
+  // drop separators at the edges or doubled (left behind by hidden items)
+  const tidy = (list) => list.filter((x, i, a) => !(x.sep && (i === 0 || i === a.length - 1 || a[i - 1].sep))).map(x => (x.submenu ? { ...x, submenu: tidy(x.submenu) } : x));
+  menuModel = tidy(menuModel);
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('menu:model', { items: menuModel, inApp: useInAppMenu() });
+    if (process.platform !== 'darwin') mainWindow.setMenuBarVisibility(!useInAppMenu());
+  }
 }
 
 // ---------- protocols ----------
@@ -582,6 +617,12 @@ function registerIpc() {
   ipcMain.handle('app:info', () => ({ version: app.getVersion(), platform: process.platform, electron: process.versions.electron, home: os.homedir(), userData }));
   ipcMain.on('app:setTitle', (_e, t) => { if (mainWindow) mainWindow.setTitle(t ? `${t} - ${APP_NAME}` : APP_NAME); });
   ipcMain.on('app:menuState', (_e, st) => buildMenu(st));
+  ipcMain.handle('menu:get', () => ({ items: menuModel, inApp: useInAppMenu() }));
+  ipcMain.on('menu:invoke', (_e, id) => {
+    const it = menuItemsById.get(id);
+    if (!it || !it.enabled) return;
+    try { it.click(undefined, mainWindow, mainWindow.webContents); } catch (e) { console.error('menu', e); }
+  });
   ipcMain.on('app:theme', (_e, src) => { nativeTheme.themeSource = src === 'light' ? 'light' : src === 'system' ? 'system' : 'dark'; });
   ipcMain.handle('app:systemDark', () => nativeTheme.shouldUseDarkColors);
   nativeTheme.on('updated', () => mainWindow && mainWindow.webContents.send('system-theme', nativeTheme.shouldUseDarkColors));

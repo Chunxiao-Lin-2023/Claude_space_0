@@ -6,7 +6,7 @@
 const T = (id, name, group, dark, bg, side, bar, fg, accent, syn) => ({ id, name, group, dark, bg, side, bar, fg, accent, syn });
 const S = (c, k, s, n, t, v, a) => ({ c, k, s, n, t, v, a });
 
-export const THEMES = [
+const RAW_THEMES = [
   // ---------------------------------------------------------------- dark
   T('dark', '默认深色', '深色', true, '#1e1f22', '#26282c', '#2b2d30', '#d7dae0', '#4c9be8', S('7f8c98', 'c678dd', '98c379', 'd19a66', '4ec9b0', '61afef', 'e5c07b')),
   T('onedark', 'One Dark', '深色', true, '#282c34', '#21252b', '#1d2026', '#abb2bf', '#61afef', S('5c6370', 'c678dd', '98c379', 'd19a66', 'e5c07b', 'e06c75', '56b6c2')),
@@ -36,21 +36,40 @@ export const THEMES = [
   // ---------------------------------------------------------------- high contrast
   T('hc', '高对比度', '高对比度', true, '#000000', '#0b0b0b', '#0b0b0b', '#ffffff', '#f38518', S('7ca668', '569cd6', 'ce9178', 'b5cea8', '4ec9b0', '9cdcfe', 'dcdcaa')),
 ];
-export const themeById = (id) => THEMES.find(t => t.id === id) || THEMES[0];
 
 // ---------------------------------------------------------------- colour helpers
 const hex = (c) => { c = c.replace('#', ''); if (c.length === 3) c = [...c].map(x => x + x).join(''); return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
 const toHex = (rgb) => '#' + rgb.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 export const mix = (a, b, f) => { const A = hex(a), B = hex(b); return toHex(A.map((v, i) => v + (B[i] - v) * f)); };
 const lum = (c) => { const [r, g, b] = hex(c).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+export const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+// darken (light themes) or lighten (dark themes) a colour just enough to reach a WCAG contrast ratio on every background
+function ensure(c, bgs, target, dark) {
+  const to = dark ? '#ffffff' : '#000000';
+  let out = c;
+  for (let f = 0.04; f <= 1.0001 && Math.min(...bgs.map(b => contrast(out, b))) < target; f += 0.04) out = mix(c, to, f);
+  return out;
+}
+// Readability floor for every theme: body text ≥ 7:1 (WCAG AAA), syntax colours and comments ≥ 4.5:1 (AA),
+// accent (links, active marks) ≥ 3:1. Themes that already meet it are unchanged.
+function readable(t) {
+  if (t.id === 'hc') return t;
+  const bgs = [t.bg, t.side, t.bar], d = t.dark;
+  const syn = Object.fromEntries(Object.entries(t.syn).map(([k, v]) => [k, ensure('#' + v, [t.bg], 4.5, d).slice(1)]));
+  return { ...t, fg: ensure(t.fg, bgs, 7, d), accent: ensure(t.accent, bgs, 3, d), syn };
+}
+export const THEMES = RAW_THEMES.map(readable);
+export const themeById = (id) => THEMES.find(t => t.id === id) || THEMES[0];
 
 // CSS custom properties for the application UI
 export function uiVars(t) {
   const d = t.dark, hc = t.id === 'hc';
+  const hover = hc ? '#1d1d1d' : mix(t.side, t.fg, d ? 0.09 : 0.07), surfaces = [t.bg, t.side, t.bar, hover];
   return {
     '--bg': t.bg, '--bg2': t.bar, '--bg3': mix(t.bg, t.side, 0.5), '--panel': t.side,
     '--hover': hc ? '#1d1d1d' : mix(t.side, t.fg, d ? 0.09 : 0.07), '--active': hc ? '#2a2a2a' : mix(t.side, t.fg, d ? 0.15 : 0.12),
-    '--fg': t.fg, '--fg2': mix(t.fg, t.bg, 0.25), '--muted': mix(t.fg, t.bg, 0.45),
+    // secondary text ≥ 5.5:1 and hints / icons ≥ 4.5:1 on every surface they sit on
+    '--fg': t.fg, '--fg2': ensure(mix(t.fg, t.bg, 0.25), surfaces, 5.5, d), '--muted': ensure(mix(t.fg, t.bg, 0.45), surfaces, 4.5, d),
     '--border': hc ? '#6fc3df' : mix(t.side, t.fg, d ? 0.13 : 0.14), '--accent': t.accent, '--accent-fg': lum(t.accent) > 0.45 ? '#111111' : '#ffffff',
     '--tab-active': t.bg, '--scroll': mix(t.side, t.fg, d ? 0.22 : 0.25),
     '--shadow': d ? '0 8px 28px rgba(0,0,0,.45)' : '0 8px 28px rgba(0,0,0,.16)',
@@ -86,7 +105,7 @@ export function monacoThemeData(t) {
       'editor.selectionHighlightBackground': t.accent + '22', 'editor.wordHighlightBackground': t.accent + '22',
       'editor.findMatchBackground': t.accent + '66', 'editor.findMatchHighlightBackground': t.accent + '33',
       'editorCursor.foreground': t.accent,
-      'editorLineNumber.foreground': mix(t.fg, t.bg, 0.6), 'editorLineNumber.activeForeground': t.fg,
+      'editorLineNumber.foreground': ensure(mix(t.fg, t.bg, 0.6), [t.bg], 3.5, d), 'editorLineNumber.activeForeground': t.fg,
       'editorIndentGuide.background1': mix(t.bg, t.fg, 0.08), 'editorIndentGuide.activeBackground1': mix(t.bg, t.fg, 0.3),
       'editorGutter.background': t.bg, 'minimap.background': t.bg, 'editorWhitespace.foreground': mix(t.bg, t.fg, 0.18),
       'editorRuler.foreground': mix(t.bg, t.fg, 0.08), 'editorStickyScroll.background': mix(t.bg, t.side, 0.6),
@@ -105,5 +124,5 @@ export function previewVars(t) {
   const d = t.dark;
   return `--scheme:${d ? 'dark' : 'light'};--fg:${t.fg};--bg:${t.bg};--border:${mix(t.bg, t.fg, d ? 0.16 : 0.15)};--link:${t.accent};` +
     `--code-bg:${mix(t.bg, t.fg, d ? 0.08 : 0.06)};--pre-bg:${mix(t.bg, t.fg, d ? 0.04 : 0.03)};--quote:${t.accent};--quote-bg:${mix(t.bg, t.accent, 0.06)};` +
-    `--muted:${mix(t.fg, t.bg, 0.4)};--stripe:${mix(t.bg, t.fg, 0.025)}`;
+    `--muted:${ensure(mix(t.fg, t.bg, 0.4), [t.bg], 4.5, t.dark)};--stripe:${mix(t.bg, t.fg, 0.025)}`;
 }

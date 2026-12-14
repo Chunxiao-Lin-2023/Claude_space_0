@@ -6,6 +6,7 @@ import * as views from './views.js';
 import { THEMES, themeById, uiVars, monacoThemeData } from './themes.js';
 import { initLatex } from './latex.js';
 import { ReaderView, EBOOK_EXTS, canReadText } from './readerview.js';
+import { initMenubar } from './menubar.js';
 import * as side from './sidebar.js';
 import { checkForUpdates, updateFromFile, updateSettings } from './update.js';
 
@@ -18,7 +19,7 @@ const FONT_PRESETS = {
   wenkai: "'LXGW WenKai Mono', 'Cascadia Mono', Consolas, monospace",
 };
 const DEFAULTS = {
-  theme: 'dark', themeDark: 'dark', themeLight: 'light', splitDir: 'row', splitRatio: 0.5, latexEngine: 'auto', latexAutoCompile: true, fontSize: 15, uiFontSize: 13, uiZoom: 1, sidebarStart: 'remember', fontPreset: 'default', fontFamily: FONT_PRESETS.default,
+  theme: 'dark', themeDark: 'dark', themeLight: 'light', splitDir: 'row', splitRatio: 0.5, latexEngine: 'auto', latexAutoCompile: true, fontSize: 15, uiFontSize: 13, uiZoom: 1, sidebarStart: 'remember', nativeMenu: false, fontPreset: 'default', fontFamily: FONT_PRESETS.default,
   tabSize: 4, insertSpaces: true, detectIndentation: true, wordWrap: false, whitespace: 'selection', minimap: true,
   lineNumbers: 'on', stickyScroll: true, bracketColors: true, rulers: '', smoothScroll: true, cursorStyle: 'line',
   fontLigatures: false, restoreSession: true, autoSave: 'off', sidebar: true, sidebarWidth: 280, sidePanel: 'files',
@@ -1163,7 +1164,7 @@ function applySettings() {
   syncMenu(); updateStatus(); updateBreadcrumbs();
 }
 function syncMenu() {
-  api.setMenuState({ recent, wordWrap: settings.wordWrap, minimap: settings.minimap, whitespace: settings.whitespace === 'all', sidebar: settings.sidebar, theme: settings.theme, themes: THEMES.map(t => ({ id: t.id, name: t.name, group: t.group })), stickyScroll: settings.stickyScroll, lintOnSave: settings.lintOnSave });
+  api.setMenuState({ recent, wordWrap: settings.wordWrap, minimap: settings.minimap, whitespace: settings.whitespace === 'all', sidebar: settings.sidebar, theme: settings.theme, themes: THEMES.map(t => ({ id: t.id, name: t.name, group: t.group })), stickyScroll: settings.stickyScroll, lintOnSave: settings.lintOnSave, nativeMenu: !!settings.nativeMenu });
 }
 function toggleSetting(key, on, off) {
   if (on !== undefined) settings[key] = settings[key] === on ? off : on; else settings[key] = !settings[key];
@@ -1177,6 +1178,7 @@ async function openSettings() {
     { key: 'theme', label: '主题', type: 'select', value: settings.theme, options: [{ label: '跟随系统（深色 / 浅色自动切换）', value: 'system' }, ...THEMES.map(t => ({ label: `${t.group} · ${t.name}`, value: t.id }))], button: { label: '预览挑选…', action: (set) => themePicker().then(() => set(settings.theme)) } },
     { key: 'fontSize', label: '编辑器字号', type: 'number', value: settings.fontSize, min: 8, max: 48 },
     { key: 'uiZoom', label: '界面缩放', type: 'select', value: String(settings.uiZoom || 1), options: UI_ZOOMS.map(z => ({ label: `${Math.round(z * 100)}%` + (z === 1 ? '（默认）' : ''), value: String(z) })), hint: '放大或缩小顶部栏、标签、侧边栏、状态栏和对话框；编辑器字号单独调。\n快捷键 Ctrl+Shift+= / Ctrl+Shift+-，或在这些区域按住 Ctrl 滚动滚轮' },
+    ...(/Mac/.test(navigator.platform) ? [] : [{ key: 'nativeMenu', label: '使用系统菜单栏', type: 'checkbox', value: !!settings.nativeMenu, hint: '默认用软件自己画的菜单栏：跟随主题，也跟着界面缩放；勾选后换回 Windows 的白色菜单栏' }]),
     { key: 'sidebarStart', label: '启动时侧边栏', type: 'select', value: settings.sidebarStart || 'remember', options: [{ label: '保持上次关闭时的状态', value: 'remember' }, { label: '总是隐藏', value: 'hidden' }, { label: '总是显示', value: 'shown' }], hint: 'Ctrl+B 随时显示 / 隐藏' },
     { key: 'fontPreset', label: '编辑器字体方案', type: 'select', value: settings.fontPreset, options: [{ label: 'Cascadia / Consolas + 微软雅黑（默认）', value: 'default' }, { label: '霞鹜文楷等宽（中文严格占 2 个英文宽，注释表格对齐）', value: 'wenkai' }, { label: '自定义（使用下一项）', value: 'custom' }] },
     { key: 'fontFamily', label: '自定义字体', value: settings.fontFamily, hint: '字体方案选“自定义”时生效；按顺序回退' },
@@ -1204,6 +1206,7 @@ async function openSettings() {
   if (!r) return;
   Object.assign(settings, r);
   settings.uiZoom = Number(settings.uiZoom) || 1;
+  syncMenu();
   if (settings.fontPreset !== 'custom') settings.fontFamily = FONT_PRESETS[settings.fontPreset] || FONT_PRESETS.default;
   saveSettings();
   for (const t of state.tabs) if (isText(t) && !settings.detectIndentation) t.model.updateOptions({ tabSize: settings.tabSize, insertSpaces: settings.insertSpaces });
@@ -1641,6 +1644,7 @@ async function restoreSession() {
 async function init() {
   // the shell is interactive before Monaco finishes loading
   bindUi();
+  if (!/Mac/.test(navigator.platform)) initMenubar(api, $('#menubar'));
   paintTheme();
   systemDark = await api.systemDark().catch(() => true);
   paintTheme();
