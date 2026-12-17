@@ -81,6 +81,7 @@ jobs:
   windows-smoke:
     needs: [meta, package]
     runs-on: windows-latest
+    timeout-minutes: 15
     defaults: { run: { shell: pwsh } }
     steps:
       - uses: actions/download-artifact@v4
@@ -92,7 +93,9 @@ jobs:
           $dir = "$env:LOCALAPPDATA\Programs\DeskZones"
           $exe = "$dir\DeskZones.exe"
 
-          Start-Process $setup -ArgumentList '/S' -Wait
+          # (Start-Process -Wait would also wait for DeskZones started by the installer, so wait for the setup process only)
+          function Run($file, $argv) { $q = Start-Process $file -ArgumentList $argv -PassThru; if (!$q.WaitForExit(180000)) { throw "$file timed out" } }
+          Run $setup @('/S')
           if (!(Test-Path $exe)) { throw "not installed" }
           if (!(Test-Path "$dir\Uninstall DeskZones.exe")) { throw "no uninstaller" }
           Write-Host "installed version:" (Get-Item $exe).VersionInfo.ProductVersion
@@ -107,16 +110,16 @@ jobs:
           if ($r -notmatch "installed yes") { throw "installed copy not detected" }
 
           # in-place update, as the app does it: the installer must restart DeskZones
-          Start-Process $setup -ArgumentList '/S', '/UPDATE', "/D=$dir" -Wait
+          Run $setup @('/S', '/UPDATE', "/D=$dir")
           Start-Sleep 4
           $running = Get-Process DeskZones -ErrorAction SilentlyContinue
           if (!$running) { throw "update did not restart DeskZones" }
           # a second update while it runs: the installer has to close it first
-          Start-Process $setup -ArgumentList '/S', '/UPDATE', "/D=$dir" -Wait
+          Run $setup @('/S', '/UPDATE', "/D=$dir")
           Start-Sleep 4
           if (!(Get-Process DeskZones -ErrorAction SilentlyContinue)) { throw "update over a running copy failed" }
 
-          Start-Process "$dir\Uninstall DeskZones.exe" -ArgumentList '/S' -Wait
+          Run "$dir\Uninstall DeskZones.exe" @('/S')
           Start-Sleep 6
           if (Test-Path $exe) { throw "uninstall left the program" }
           if (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name DeskZones -ErrorAction SilentlyContinue) { throw "autostart entry left" }
