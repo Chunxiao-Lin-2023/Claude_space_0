@@ -1,0 +1,153 @@
+# Builds DeskZones (deskzones/) and publishes it as a GitHub Release tagged deskzones-v<version>.
+# The app's "Check for updates..." reads these releases.
+# Runs on every push to main that touches deskzones/; a version that is already released is skipped,
+# so bump AppInfo.Version in deskzones/Updater.cs (and add a section to CHANGELOG.md) to publish.
+name: deskzones
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['deskzones/**', '.github/workflows/deskzones.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deskzones
+  cancel-in-progress: false
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      exists: ${{ steps.v.outputs.exists }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          V=$(grep -oP 'const string Version = "\K[^"]+' deskzones/Updater.cs)
+          A=$(grep -oP 'AssemblyInformationalVersion\("\K[^"]+' deskzones/Updater.cs)
+          [ "$V" = "$A" ] || { echo "AppInfo.Version ($V) and AssemblyInformationalVersion ($A) differ"; exit 1; }
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "deskzones-v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"; echo "deskzones-v$V is already released - nothing to do"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # compile with the same in-box csc.exe that build.bat uses
+  build:
+    needs: meta
+    if: needs.meta.outputs.exists == 'false'
+    runs-on: windows-latest
+    defaults: { run: { working-directory: deskzones, shell: pwsh } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        run: |
+          $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          $src = Get-ChildItem -Filter *.cs | ForEach-Object { $_.Name }
+          & $csc /nologo /target:winexe /optimize+ /platform:anycpu /codepage:65001 /out:DeskZones.exe `
+            /win32icon:build\icon.ico `
+            /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:Microsoft.VisualBasic.dll /r:System.Web.Extensions.dll @src
+          if ($LASTEXITCODE -ne 0) { throw "csc failed" }
+          (Get-Item DeskZones.exe).VersionInfo | Format-List ProductVersion, FileVersion
+      - uses: actions/upload-artifact@v4
+        with: { name: exe, path: deskzones/DeskZones.exe }
+
+  package:
+    needs: [meta, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: exe, path: bin }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis zip
+      - name: Installer, portable zip, checksums
+        run: |
+          V=${{ needs.meta.outputs.version }}
+          mkdir -p dist
+          makensis -V2 -DVERSION=$V -DEXEFILE=$PWD/bin/DeskZones.exe -DOUTFILE=$PWD/dist/DeskZones-Setup-$V.exe deskzones/build/installer.nsi
+          (cd bin && zip -9 ../dist/DeskZones-$V-portable.zip DeskZones.exe)
+          cd dist && for f in *; do sha256sum "$f" | cut -d' ' -f1 > "$f.sha256"; done; ls -la
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist/* }
+
+  # on real Windows: install, start (smoke test incl. update check), update in place, uninstall
+  windows-smoke:
+    needs: [meta, package]
+    runs-on: windows-latest
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist }
+      - name: Install, smoke test, update, uninstall
+        run: |
+          $v = '${{ needs.meta.outputs.version }}'
+          $setup = (Resolve-Path "dist\DeskZones-Setup-$v.exe").Path
+          $dir = "$env:LOCALAPPDATA\Programs\DeskZones"
+          $exe = "$dir\DeskZones.exe"
+
+          Start-Process $setup -ArgumentList '/S' -Wait
+          if (!(Test-Path $exe)) { throw "not installed" }
+          if (!(Test-Path "$dir\Uninstall DeskZones.exe")) { throw "no uninstaller" }
+          Write-Host "installed version:" (Get-Item $exe).VersionInfo.ProductVersion
+          Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name DeskZones
+
+          $report = "$env:RUNNER_TEMP\smoke.txt"
+          $p = Start-Process $exe -ArgumentList '--smoke-test', $report -PassThru
+          if (!$p.WaitForExit(120000)) { $p.Kill(); throw "smoke test hung" }
+          Get-Content $report
+          $r = Get-Content $report -Raw
+          if ($r -notmatch "(?m)^ok") { throw "smoke test failed" }
+          if ($r -notmatch "installed yes") { throw "installed copy not detected" }
+
+          # in-place update, as the app does it: the installer must restart DeskZones
+          Start-Process $setup -ArgumentList '/S', '/UPDATE', "/D=$dir" -Wait
+          Start-Sleep 4
+          $running = Get-Process DeskZones -ErrorAction SilentlyContinue
+          if (!$running) { throw "update did not restart DeskZones" }
+          # a second update while it runs: the installer has to close it first
+          Start-Process $setup -ArgumentList '/S', '/UPDATE', "/D=$dir" -Wait
+          Start-Sleep 4
+          if (!(Get-Process DeskZones -ErrorAction SilentlyContinue)) { throw "update over a running copy failed" }
+
+          Start-Process "$dir\Uninstall DeskZones.exe" -ArgumentList '/S' -Wait
+          Start-Sleep 6
+          if (Test-Path $exe) { throw "uninstall left the program" }
+          if (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name DeskZones -ErrorAction SilentlyContinue) { throw "autostart entry left" }
+          if (!(Test-Path "$env:APPDATA\DeskZones\zones.cfg")) { throw "user settings were removed" }
+          Write-Host "all good"
+
+  release:
+    needs: [meta, package, windows-smoke]
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: out }
+      - name: Release notes from CHANGELOG.md
+        run: |
+          V=${{ needs.meta.outputs.version }}
+          awk -v v="## $V" '$0==v{f=1;next} /^## /{if(f)exit} f' deskzones/CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "DeskZones $V" > notes.md
+          cat >> notes.md <<NOTES
+
+          ---
+          **下载**
+          - **安装版（推荐）**：\`DeskZones-Setup-$V.exe\`，可选安装位置，不需要管理员权限。首次运行如出现 SmartScreen，点“更多信息 → 仍要运行”。
+          - **便携版**：\`DeskZones-$V-portable.zip\`，解压后直接运行。
+          - 已安装的版本：托盘图标右键 → “Check for updates...” 即可一键更新（每天也会自动检查）。
+          NOTES
+      - name: Publish release
+        run: |
+          V=${{ needs.meta.outputs.version }}
+          ls -la out
+          gh release create "deskzones-v$V" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "DeskZones $V" --notes-file notes.md out/*
